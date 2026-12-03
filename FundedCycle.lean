@@ -400,7 +400,7 @@ theorem fund_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     ((1 - r.ρ) * (1 - r.κ)) ^ t * p0.2 ≤ (path Av P r cert p0 ξ σ t).2 := by
   obtain ⟨hok, hst, -⟩ := gpath_exists_unique hAv P hr cert hp0 ξ σ
   induction t with
-  | zero => simp
+  | zero => show ((1 - r.ρ) * (1 - r.κ)) ^ 0 * p0.2 ≤ p0.2; rw [pow_zero, one_mul]
   | succ n ih =>
       have hc0 := factor_pos hr
       have hc1 := factor_le hr
