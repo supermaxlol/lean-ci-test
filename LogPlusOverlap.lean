@@ -288,8 +288,8 @@ theorem floor_g [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 
     have a := Real.exp_le_exp.2 hLb
     rw [show L h s = Real.log (max (W R (u h) s) ε) from rfl,
       Real.exp_log (lt_of_lt_of_le hε0 (le_max_right _ _))] at a
-    simp only [hε, eps]
-    linarith
+    have e2 : 2 * ε = Real.exp (-D / m) := by rw [hε, eps]; ring
+    rw [e2]; exact a
   rcases le_total (W R (u h) s) ε with h1 | h1
   · rw [max_eq_right h1] at hmax; linarith
   · rw [max_eq_left h1] at hmax; exact hmax
