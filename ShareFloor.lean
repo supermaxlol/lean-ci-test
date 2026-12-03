@@ -90,7 +90,7 @@ theorem surplus_floor {E : Economy Sx J Hh} {S : Hh → ℝ} {q : J → ℝ} {u 
       not_false_eq_true, zero_pow, min_self]
     exact surplus_nonneg E e
   obtain ⟨j, hj⟩ := Finite.exists_max (fun k => q k * ∑ h, u h k)
-  set n : ℝ := Fintype.card J with hn
+  set n : ℝ := ((Fintype.card J : ℕ) : ℝ) with hn
   have hn0 : 0 < n := by rw [hn]; exact_mod_cast Fintype.card_pos
   set A := ∑ h, S h with hA
   set X := ∑ h, u h j with hX
@@ -227,7 +227,7 @@ theorem share_floor_prim [Nonempty Hh] {P : (J → ℝ) → Setup Sx J Hh} {d : 
         (min (∑ k, (Pa 0).1 k) (K0 / (θ0 * κ / Fintype.card Hh))) / Fintype.card Hh
       ≤ (Pa (t + 1)).1 h :=
   share_floor ha hγ hcm hθm hc hθ hη0 hη hς0 hς
-    (le_min (Finset.sum_nonneg fun k _ => ((hpos 0).1 k).le) (div_nonneg hP.hK0.le hb.le))
+    (le_min (Finset.sum_nonneg fun k _ => ((hpos 0).1 k).le) (div_nonneg hP.hK0 hb.le))
     hstep (fun t => (hpos t).2) (fun t => self_sustaining hP ha hγ hb hab hstep hpos t) t
 
 theorem floor_pos {a η ς0 n cm θm F : ℝ} {N : ℝ} (ha : 0 < a) (hη : 0 < η) (hς : 0 < ς0) (hn : 0 < n)
