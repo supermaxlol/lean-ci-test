@@ -80,9 +80,11 @@ theorem sav_opt {γ a c y : ℝ} (hγ : 0 ≤ γ) (ha : 0 < a) (hc : 0 < c) (hy 
   have hkey : (y - x') / (y - x) - 1 + γ * ((a * x' + c) / (a * x + c) - 1) ≤ 0 := by
     have e : ((y - x') / (y - x) - 1 + γ * ((a * x' + c) / (a * x + c) - 1)) * ((y - x) * (a * x + c))
         = (x' - x) * (γ * a * (y - x) - (a * x + c)) := by
+      have n1 : y - x ≠ 0 := hp.ne'
+      have n2 : a * x + c ≠ 0 := hq.ne'
       field_simp; ring
     by_contra hcon
-    have := mul_pos (lt_of_not_le hcon) (mul_pos hp hq)
+    have := mul_pos (not_le.mp hcon) (mul_pos hp hq)
     linarith
   unfold f
   nlinarith [mul_le_mul_of_nonneg_left h2 hγ]
@@ -94,7 +96,7 @@ theorem savr_slope {γ y k A B : ℝ} {r : ℝ → ℝ} (hγ : 0 ≤ γ) (hk : 0
   have h1 : 0 < 1 + γ := by linarith
   have hd : 0 ≤ k / (1 + γ) * (B - A) := mul_nonneg (div_nonneg hk h1.le) (sub_nonneg.2 hAB)
   have hu : (γ * y - r B) / (1 + γ) ≤ (γ * y - r A) / (1 + γ) + k / (1 + γ) * (B - A) := by
-    rw [div_mul_eq_mul_div, div_add_div_same, div_le_div_iff_of_pos_right h1]; linarith
+    rw [div_mul_eq_mul_div, ← add_div, div_le_div_iff_of_pos_right h1]; linarith
   unfold savr
   have : max 0 ((γ * y - r B) / (1 + γ)) ≤ max 0 ((γ * y - r A) / (1 + γ)) + k / (1 + γ) * (B - A) :=
     max_le (by linarith [le_max_left 0 ((γ * y - r A) / (1 + γ))])
@@ -121,13 +123,13 @@ theorem step_unique {Hh : Type*} [Fintype Hh] {γ y k : Hh → ℝ} {r : Hh → 
     exact sum_le_sum fun h _ => savr_slope (hγ h) (hk h) hAB.le (hr h A B hAB.le)
   rw [← sum_mul] at hs
   have := mul_lt_mul_of_pos_right hK (sub_pos.2 hAB)
-  simp only at hs ⊢
+  show ∑ h, savr (γ h) (r h B) (y h) - ∑ h, savr (γ h) (r h A) (y h) < B - A
   linarith
 
 /-- (iv) Increasing returns: `a(A) = 1/(2 − 2A)` rises strictly on `A < 1`. -/
 theorem a_strictMono : StrictMonoOn (fun A : ℝ => 1 / (2 - 2 * A)) (Iio 1) := by
   intro A hA B hB hAB
-  simp only [mem_Iio] at hA hB
+  simp only [Set.mem_Iio] at hA hB
   exact one_div_lt_one_div_of_lt (by linarith) (by linarith)
 
 /-- (iv) NEGATIVE: with these increasing returns every `A ∈ (0, 1)` is a step (a continuum of steps). -/
