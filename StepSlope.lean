@@ -82,7 +82,9 @@ theorem sav_opt {γ a c y : ℝ} (hγ : 0 ≤ γ) (ha : 0 < a) (hc : 0 < c) (hy 
         = (x' - x) * (γ * a * (y - x) - (a * x + c)) := by
       have n1 : y - x ≠ 0 := hp.ne'
       have n2 : a * x + c ≠ 0 := hq.ne'
-      field_simp; ring
+      have d1 : (y - x') / (y - x) * (y - x) = y - x' := div_mul_cancel₀ _ n1
+      have d2 : (a * x' + c) / (a * x + c) * (a * x + c) = a * x' + c := div_mul_cancel₀ _ n2
+      linear_combination (a * x + c) * d1 + γ * (y - x) * d2
     by_contra hcon
     have := mul_pos (not_le.mp hcon) (mul_pos hp hq)
     linarith
