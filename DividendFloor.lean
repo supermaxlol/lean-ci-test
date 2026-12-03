@@ -42,7 +42,7 @@ theorem volume_lower {A : Type*} [Fintype A] {θ K c q : A → ℝ} {u : Hh → 
   · obtain ⟨j, hj⟩ := hcap
     have := single_le_sum (fun i _ => hV0 i) (mem_univ j)
     exact (min_le_left _ _).trans (by linarith [hk j])
-  · push_neg at hcap
+  · push Not at hcap
     have hper : ∀ j, q j * ∑ h, u h j ≤ Qb * ∑ h, u h j := by
       intro j
       rcases (hV0 j).lt_or_eq with hpos | hz
@@ -57,7 +57,7 @@ theorem volume_lower {A : Type*} [Fintype A] {θ K c q : A → ℝ} {u : Hh → 
           · exact absurd h hne
         rw [hmin] at hc
         have hmx : 0 < max (q j - c j) 0 := by
-          by_contra hle; push_neg at hle
+          by_contra hle; push Not at hle
           have : θ j * max (q j - c j) 0 ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (hθ j).le hle
           linarith
         have hmq : max (q j - c j) 0 = q j - c j := by
@@ -78,6 +78,7 @@ theorem volume_lower {A : Type*} [Fintype A] {θ K c q : A → ℝ} {u : Hh → 
     rw [div_le_iff₀ hQ]; linarith
 
 /-- (ii) Dividend lower bound. -/
+omit [Fintype Sx] [Fintype J] in
 theorem dividend_lower {A : Finset J} {g : J → ℝ} {R : Sx → A → ℝ} {u : Hh → A → ℝ} {s : Sx}
     {g0 r0 : ℝ} (hg0 : 0 ≤ g0) (hr0 : 0 ≤ r0) (hg : ∀ j, g0 ≤ g j) (hR : ∀ i, r0 ≤ R s i)
     (hu : ∀ h i, 0 ≤ u h i) : g0 * r0 * ∑ i, ∑ h, u h i ≤ div g R s u := by
@@ -131,7 +132,8 @@ theorem savings_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   | zero => exact hS0 h
   | succ n ih =>
       rcases hst n with ⟨-, hs⟩ | ⟨-, he⟩
-      · obtain ⟨x, -, rfl⟩ := hs
+      · obtain ⟨x, -, hx⟩ := hs
+        rw [hx]
         exact hm.trans (nS_lower hr (hok n).2 hι hlam hInc hLam h)
       · rw [he]; exact ih h
 
@@ -181,8 +183,9 @@ theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).R (σ n) x.2.2 := by
     intro n x hx
     set p := GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n
-    have hD := dividend_primitive hx (P p.1.2.1 (ξ n) p.1.2.2).hθ hQ (hk _ _ _) (hQb _ _ _) hg0 hr0
-      (hgf p (ξ n)) (s := σ n) (fun i => hRf _ _ _ (σ n) i)
+    have hD := dividend_primitive (A := Av p.1.2.1) hx (P p.1.2.1 (ξ n) p.1.2.2).hθ hQ
+      (hk p.1.2.1 (ξ n) p.1.2.2) (hQb p.1.2.1 (ξ n) p.1.2.2) hg0 hr0
+      (hgf p (ξ n)) (s := σ n) (fun i => hRf p.1.2.1 (ξ n) p.1.2.2 (σ n) i)
     obtain ⟨h0⟩ := ‹Nonempty Hh›
     have hS := savings_lower hAv P hr hg hι hlam hInc hLam hm cert hp0 hS0 ξ σ n
     have hsum : m ≤ ∑ h, p.1.1 h :=
@@ -210,9 +213,10 @@ theorem primitive_d_pos {k0 Qb g0 r0 m : ℝ} (hk0 : 0 < k0) (hQ : 0 < Qb) (hg0 
 theorem m_exists [Nonempty Hh] (hr : Ok r) {ι lam0 : ℝ} (hι : 0 < ι) (hlam : 0 < lam0) {p0 : FSt Hh J}
     (hp0 : FOk p0) : ∃ m, 0 < m ∧ m ≤ lam0 * ((1 - r.τ) * ι) ∧ ∀ h, m ≤ p0.1.1 h := by
   obtain ⟨h0⟩ := ‹Nonempty Hh›
-  set s0 := univ.inf' ⟨h0, mem_univ h0⟩ p0.1.1
+  set s0 := univ.inf' ⟨h0, mem_univ h0⟩ p0.1.1 with hs0def
   have hs0 : 0 < s0 := by
-    rw [Finset.lt_inf'_iff]; exact fun h _ => hp0.1.1 h
+    obtain ⟨b, -, hb⟩ := Finset.exists_mem_eq_inf' (s := univ) ⟨h0, mem_univ h0⟩ p0.1.1
+    rw [hs0def, hb]; exact hp0.1.1 b
   refine ⟨min s0 (lam0 * ((1 - r.τ) * ι)), lt_min hs0 (mul_pos hlam (mul_pos (by linarith [hr.hτ1]) hι)),
     min_le_right _ _, fun h => (min_le_left _ _).trans (Finset.inf'_le _ (mem_univ h))⟩
 
