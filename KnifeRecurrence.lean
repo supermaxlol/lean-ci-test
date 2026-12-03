@@ -162,9 +162,11 @@ theorem recurrence (f : Sx → ℝ) (hm : ∀ i, Measurable (ω i)) (hind : iInd
       have hdt : (0 : ℝ) < d t := by exact_mod_cast hd t
       have hq : ((D / d t : ℕ) : ℝ) * d t = D := by exact_mod_cast Nat.div_mul_cancel (hdvd t)
       have hDr : (0 : ℝ) < D := by exact_mod_cast hD
-      simp only [z, h]; push_cast
-      field_simp
-      nlinarith [hq, e]
+      have goal : f t = (k t : ℝ) * ((D / d t : ℕ) : ℝ) * (f a0 / D) := by
+        rw [eq_comm, mul_div_assoc', div_eq_iff hDr.ne']
+        linear_combination (-((D / d t : ℕ) : ℝ)) * e + f t * hq
+      show f t = ((k t * ((D / d t : ℕ) : ℤ) : ℤ) : ℝ) * (f a0 / D)
+      rw [Int.cast_mul, Int.cast_natCast]; exact goal
     -- the integer walk
     set X : ℕ → Ω → ℤ := fun i x => z (ω i x)
     have hXm : ∀ i, Measurable (X i) := fun i => (meas_any z).comp (hm i)

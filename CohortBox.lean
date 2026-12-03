@@ -144,7 +144,7 @@ theorem cl_pos (hb : ∀ h, 0 < bh h) (hπ : ∀ h, 0 ≤ π h) (hπ1 : 0 < ∑ 
     {M : ℝ} (hM : 0 < M) : 0 < cl N π bh M := by
   obtain ⟨h0, -, hpos⟩ : ∃ h ∈ (univ : Finset H), 0 < π h := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have : ∑ h, π h ≤ 0 := sum_nonpos fun h _ => hc h (mem_univ _)
     linarith
   have hsum : ∀ h, 0 < ∑ k ∈ range (N + 1), bh h ^ k := fun h =>

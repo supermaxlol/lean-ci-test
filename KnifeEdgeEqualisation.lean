@@ -197,7 +197,7 @@ theorem edge_step (hg : PairEdge g lam gmin gmax φ) {w : Fin 2 → ℝ} (hpos :
     have hfin : gmin / (M * τ) ≤ B / (w i + B) := by
       rw [div_le_div_iff₀ (by positivity) hD0]
       have h1 : gmin * (w i + B) ≤ gmin * (M * τ) :=
-        mul_le_mul_of_nonneg_left (by linarith) hg0.le
+        mul_le_mul_of_nonneg_left (by linarith [g_upper hb hpos i]) hg0.le
       have h2 : gmin * (M * τ) ≤ B * (M * τ) :=
         mul_le_mul_of_nonneg_right hBl (by positivity)
       linarith
@@ -354,7 +354,8 @@ theorem knife_identity {lam r ρ : ℝ} (hl0 : 0 < lam) (hl1 : lam < 1)
   have e2 : ρ - phiK lam r (ρ - 1) = ρ * Real.exp (-(r * F lam ρ)) := by
     simp only [phiK, e1]; ring
   rw [e2, Real.rpow_def_of_pos hq, Real.log_div hn.ne' hd.ne']
-  conv_rhs => rw [← Real.exp_log hρ0, ← Real.exp_add]
+  rw [show ρ * Real.exp (-(r * F lam ρ)) = Real.exp (Real.log ρ + -(r * F lam ρ)) by
+    rw [Real.exp_add, Real.exp_log hρ0]]
   congr 1
   simp only [F]
   linear_combination (Real.log ρ) * hra

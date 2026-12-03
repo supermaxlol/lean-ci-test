@@ -103,7 +103,7 @@ theorem order_iter (hg : PowerGap b r lam φ) {u : H → ℝ} (hpos : ∀ k, 0 <
   induction t with
   | zero => exact hij
   | succ t ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply']
     exact order_step hg (pos_iter hg hpos t) ih
 
 theorem sum_step_le (hg : PowerGap b r lam φ) {w : H → ℝ} (hpos : ∀ k, 0 < w k) :
@@ -244,7 +244,7 @@ theorem ratio_tendsto_one (hg : PowerGap b r lam φ) {u : H → ℝ} (hpos : ∀
   have hN : 0 < N0 := Finset.sum_pos (fun k _ => hpos k) ⟨i, Finset.mem_univ i⟩
   have hg0 := gmin_pos hg
   have hbr : 0 < b ^ r := Real.rpow_pos_of_pos hg.b_pos r
-  have hcard : (0 : ℝ) < Fintype.card H := Nat.cast_pos.2 Fintype.card_pos
+  have hcard : (0 : ℝ) < Fintype.card H := Nat.cast_pos.2 (Fintype.card_pos_iff.2 ⟨i⟩)
   set M := N0 + Fintype.card H * b ^ r + b ^ r with hM
   have hM0 : 0 < M := by positivity
   set c := (b * lam) ^ r / M with hc

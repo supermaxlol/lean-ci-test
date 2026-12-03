@@ -107,7 +107,7 @@ def storageSetup [Nonempty Sx] (E : Economy Sx (Option J) Hh) (hS : ∀ s, E.R s
     | none =>
       refine ⟨Classical.arbitrary Sx, ?_⟩
       rw [storage_net hκ C (fun s => by rw [hS]; exact zero_le_one), hS]; exact one_pos
-    | some j => rw [net_some]; exact hpay j
+    | some j => exact hpay j
   hnet := fun s o h => by
     cases o with
     | none =>

@@ -35,7 +35,7 @@ theorem sum_sigma_fin (n : ℕ → ℕ) (f : ℕ → ℝ) :
   refine sum_congr rfl fun j _ => ?_
   simp [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-theorem T_eq : CohortBox.T = LinearNondegenerate.T := by
+theorem T_eq : CohortBox.T = CohortNondegenerate.T := by
   funext N b ρ t; rfl
 
 theorem ext_fin (x : Fin (N + 1) → ℝ) (i : Fin (N + 1)) : ext x i = x i := by
@@ -57,27 +57,27 @@ theorem zero_isFix {B π : ℕ → ℝ} {n : ℕ → ℕ} (hn : ∀ j < m, 0 < n
   · intro t ht1 htN
     have ht := hc ⟨t, by omega⟩
     simp only [Φ] at ht
-    rw [if_neg (by omega)] at ht
+    rw [ite_eq_right (by omega)] at ht
     unfold CohortBox.RHS
     rw [T_eq]
-    have A : ∑ h : Hs m n, π h.1 / n h.1 * (LinearNondegenerate.T N (B h.1) (ext x) t
-        / LinearNondegenerate.T N (B h.1) (ext x) 0)
-        = ∑ j ∈ range m, π j * (LinearNondegenerate.T N (B j) (ext x) t
-          / LinearNondegenerate.T N (B j) (ext x) 0) := by
-      rw [sum_sigma_fin n (fun j => π j / n j * (LinearNondegenerate.T N (B j) (ext x) t
-        / LinearNondegenerate.T N (B j) (ext x) 0))]
+    have A : ∑ h : Hs m n, π h.1 / n h.1 * (CohortNondegenerate.T N (B h.1) (ext x) t
+        / CohortNondegenerate.T N (B h.1) (ext x) 0)
+        = ∑ j ∈ range m, π j * (CohortNondegenerate.T N (B j) (ext x) t
+          / CohortNondegenerate.T N (B j) (ext x) 0) := by
+      rw [sum_sigma_fin n (fun j => π j / n j * (CohortNondegenerate.T N (B j) (ext x) t
+        / CohortNondegenerate.T N (B j) (ext x) 0))]
       refine sum_congr rfl fun j hj => ?_
       have hn0 : (n j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (hn j (mem_range.1 hj)).ne'
       rw [← mul_assoc]
       congr 1
       field_simp
-    have C : ∑ l ∈ Ico 1 t, ext x l ^ p * ∑ h : Hs m n, LinearNondegenerate.T N (B h.1) (ext x) t
-        / LinearNondegenerate.T N (B h.1) (ext x) l
-        = ∑ l ∈ Ico 1 t, ext x l ^ p * ∑ j ∈ range m, (n j : ℝ) * (LinearNondegenerate.T N (B j) (ext x) t
-          / LinearNondegenerate.T N (B j) (ext x) l) :=
+    have C : ∑ l ∈ Ico 1 t, ext x l ^ p * ∑ h : Hs m n, CohortNondegenerate.T N (B h.1) (ext x) t
+        / CohortNondegenerate.T N (B h.1) (ext x) l
+        = ∑ l ∈ Ico 1 t, ext x l ^ p * ∑ j ∈ range m, (n j : ℝ) * (CohortNondegenerate.T N (B j) (ext x) t
+          / CohortNondegenerate.T N (B j) (ext x) l) :=
       sum_congr rfl fun l _ => by
-        rw [sum_sigma_fin n (fun j => LinearNondegenerate.T N (B j) (ext x) t
-          / LinearNondegenerate.T N (B j) (ext x) l)]
+        rw [sum_sigma_fin n (fun j => CohortNondegenerate.T N (B j) (ext x) t
+          / CohortNondegenerate.T N (B j) (ext x) l)]
     rw [A, C]
     linarith
 

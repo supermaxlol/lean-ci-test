@@ -21,7 +21,7 @@ Status: DRAFT (unpublished). -/
 
 noncomputable section
 
-open Finset LinearNondegenerate FrechetLink
+open Finset CohortNondegenerate FrechetLink
 
 namespace IssuanceDeriv
 

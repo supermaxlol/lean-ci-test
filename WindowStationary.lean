@@ -24,11 +24,11 @@ The window map is `Tw b = next(·, b, D−1) ∘ … ∘ next(·, b, 0)`.
 This closes, in the bounded-gaps case, the item left on paper in stage 616. Unbounded gaps remain OPEN.
 Status: PROVED ON PAPER, Lean draft not yet compiled. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
+open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
 open MeasureTheory Filter Finset
 
 namespace WindowStationary
-open OwnershipDynamics ShareForgetting IntermittentContrib
+open ShareDynamics ShareForgetting IntermittentContrib
 
 variable {H : Type*} [Fintype H] [Nonempty H] {B : Type*}
 
@@ -153,7 +153,8 @@ theorem run_contrib (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] (b : B) {x 
   induction r with
   | zero =>
     have hy := run_simplex wb b hx s₀
-    simpa using contrib_floor hy.1 hy.2 (wb.he b s₀) wb.hgmin (wb.hg b s₀) (wb.hD b s₀) wb.hε he
+    rw [pow_zero, mul_one, add_zero]
+    exact contrib_floor hy.1 hy.2 (wb.he b s₀) wb.hgmin (wb.hg b s₀) (wb.hD b s₀) wb.hε he
   | succ r ih =>
     have hc := (c_pos wb).le
     calc ε / Dt * (gmin / Dt) ^ (r + 1) = gmin / Dt * (ε / Dt * (gmin / Dt) ^ r) := by ring
@@ -350,11 +351,7 @@ theorem back_contract (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] {x y : H 
     intro ω
     have hw := window_contract wb (ω 0) (Zb_mem wb hx n (StationaryShares.shift ω))
       (Zb_mem wb hy n (StationaryShares.shift ω)) (ih (StationaryShares.shift ω))
-    have e : 1 + κ gmin G ε Dt D * ((1 + κ gmin G ε Dt D ^ n * (1 / φK gmin ε Dt D ^ 2 - 1)) - 1)
-        = 1 + κ gmin G ε Dt D ^ (n + 1) * (1 / φK gmin ε Dt D ^ 2 - 1) := by ring
-    unfold κ at e
-    rw [e] at hw
-    exact hw
+    convert hw using 1 <;> first | rfl | (unfold κ; ring) | ring
 
 /-- (iv) Stage 618's hypotheses for the window chain. -/
 theorem contracting (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] :

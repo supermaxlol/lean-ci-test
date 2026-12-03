@@ -43,8 +43,11 @@ theorem sum_infinite (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
   -- the weak law of large numbers
   have hs := strong_law_ae X hint (fun i j hij => hX.indepFun hij) hid
   let f : ℕ → Ω → ℝ := fun n ω => (n : ℝ)⁻¹ • ∑ i ∈ range n, X i ω
-  have hfm : ∀ n, AEStronglyMeasurable (f n) μ := fun n =>
-    ((Finset.measurable_sum _ fun i _ => hXm i).const_smul _).aestronglyMeasurable
+  have hfm : ∀ n, AEStronglyMeasurable (f n) μ := fun n => by
+    refine Measurable.aestronglyMeasurable ?_
+    have hs : Measurable fun ω => ∑ i ∈ range n, X i ω := Finset.measurable_sum _ fun i _ => hXm i
+    show Measurable fun ω => (n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω
+    exact hs.const_mul _
   have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n => f n ω) atTop (𝓝 ((fun _ : Ω => (0 : ℝ)) ω)) := by
     filter_upwards [hs] with ω hω
     have e : μ[X 0] = 0 := h0

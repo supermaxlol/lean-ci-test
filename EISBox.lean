@@ -46,13 +46,13 @@ lemma frac_mono {y κ₁ κ₂ : ℝ} (hy : 0 ≤ y) (h1 : 0 ≤ κ₁) (h12 : �
 lemma frac_ge {y κ : ℝ} (hy : 0 ≤ y) (hκ : 0 ≤ κ) : y * min κ 1 / 2 ≤ y * κ / (1 + κ) := by
   rw [div_le_div_iff₀ (by norm_num) (by linarith)]
   rcases le_total κ 1 with h | h
-  · rw [min_eq_left h]; nlinarith
-  · rw [min_eq_right h]; nlinarith
+  · rw [min_eq_left h]; nlinarith [mul_nonneg (mul_nonneg hy hκ) (sub_nonneg.2 h)]
+  · rw [min_eq_right h]; nlinarith [mul_nonneg hy (sub_nonneg.2 h)]
 
 /-- (i) Continuity on positive `m`. -/
 theorem sav_cont {y γ ρ : ℝ} (hγ : 0 < γ) : ContinuousOn (sav y γ ρ) (Ioi 0) := by
   have h1 : ContinuousOn (fun m : ℝ => γ * m ^ ρ) (Ioi 0) :=
-    continuousOn_const.mul (Real.continuousOn_rpow_const_Ioi ρ)
+    continuousOn_const.mul ((continuousOn_id.rpow_const fun m hm => Or.inl (ne_of_gt hm)))
   have h2 : ContinuousOn (kap γ ρ) (Ioi 0) := by
     refine ContinuousOn.rpow_const h1 fun m hm => Or.inl ?_
     exact (mul_pos hγ (Real.rpow_pos_of_pos hm ρ)).ne'
@@ -67,16 +67,15 @@ lemma kap_at {γ ρ μ lo : ℝ} (hγ : 0 < γ) (hμ : 0 < μ) (hlo : 0 < lo) (h
   have hA : 0 < γ * μ ^ ρ := mul_pos hγ (Real.rpow_pos_of_pos hμ ρ)
   rw [Real.div_rpow hμ.le hlo.le, mul_div_assoc', div_eq_mul_inv, Real.mul_rpow hA.le
     (inv_nonneg.2 (Real.rpow_pos_of_pos hlo ρ).le), Real.inv_rpow (Real.rpow_pos_of_pos hlo ρ).le,
-    ← Real.rpow_mul hlo.le, ← Real.rpow_neg (Real.rpow_pos_of_pos hlo _).le]
+    ← Real.rpow_mul hlo.le, ← Real.rpow_neg hlo.le]
   · congr 2; ring
-  · exact (mul_div_assoc γ (μ ^ ρ) (lo ^ ρ)).symm ▸ rfl
 
 /-- (ii) The box exists. -/
 theorem box_exists {y γ ρ μ Y : ℝ} (hy : 0 < y) (hγ : 0 < γ) (hρ1 : ρ < 1) (hμ : 0 < μ) (hY : 0 < Y) :
     ∃ lo, 0 < lo ∧ lo ≤ y ∧ ∀ m ∈ Icc (μ / Y) (μ / lo), sav y γ ρ m ∈ Icc lo y := by
   have ha : 0 < μ / Y := div_pos hμ hY
   have hψ : 0 < 1 / (1 - ρ) := by apply div_pos one_pos; linarith
-  rcases le_or_lt 0 ρ with hρ | hρ
+  rcases le_or_gt 0 ρ with hρ | hρ
   · refine ⟨sav y γ ρ (μ / Y), sav_pos hy hγ ha, (sav_lt hy hγ ha).le, fun m hm => ?_⟩
     have hm0 : 0 < m := ha.trans_le hm.1
     refine ⟨?_, (sav_lt hy hγ hm0).le⟩

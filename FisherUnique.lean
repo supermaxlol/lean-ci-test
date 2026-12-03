@@ -62,9 +62,9 @@ theorem ratio_le (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t • z) 
       linarith
     linarith
   · have hz0 : z = 0 := funext fun j => by
-      have hsum : ∀ j ∈ univ, q j * z j = 0 := (sum_eq_zero_iff_of_nonneg fun j _ =>
+      have hsum : ∀ j ∈ Finset.univ, q j * z j = 0 := (sum_eq_zero_iff_of_nonneg fun j _ =>
         mul_nonneg (hq j).le (hz j)).1 hc.symm
-      rcases mul_eq_zero.1 (hsum j (mem_univ j)) with h | h
+      rcases mul_eq_zero.1 (hsum j (Finset.mem_univ j)) with h | h
       · exact absurd h (hq j).ne'
       · exact h
     rw [hz0, M_zero hhom, zero_div, ← hc, zero_div]
@@ -85,7 +85,7 @@ theorem eqm_maximises (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t �
     have := mul_le_mul_of_nonneg_left (hl.trans (sub_le_sub_right hr 1)) (hB k).le
     rw [mul_sub, mul_sub, mul_one, mul_div_cancel₀ _ (hB k).ne'] at this
     linarith
-  have hsum := sum_le_sum fun k (_ : k ∈ univ) => hterm k
+  have hsum := sum_le_sum fun k (_ : k ∈ Finset.univ) => hterm k
   rw [sum_sub_distrib, sum_sub_distrib] at hsum
   -- total spending on `y` is at most total spending on `x`, which is `Σ B`
   have hY : ∑ k, ∑ j, q j * y k j ≤ ∑ k, B k := by
@@ -116,7 +116,7 @@ theorem values_unique (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t �
   have hMm : ∀ i, 1 / 2 * M i (x i) + 1 / 2 * M i (x' i) ≤ M i (m i) := fun i => by
     have := (hconc i).2 (he.1.1 i) (he'.1.1 i) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)
-    simpa [smul_eq_mul] using this
+    exact this
   have hmpos : ∀ i, 0 < M i (m i) := fun i => lt_of_lt_of_le (by linarith [hu i, hu' i]) (hMm i)
   -- log of the midpoint value beats the average of logs, strictly at `k`
   have hlog : ∀ i, 1 / 2 * Real.log (M i (x i)) + 1 / 2 * Real.log (M i (x' i)) ≤ Real.log (M i (m i)) :=
@@ -133,7 +133,7 @@ theorem values_unique (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t �
   have hstrict : 1 / 2 * F B M x + 1 / 2 * F B M x' < F B M m := by
     unfold F
     rw [mul_sum, mul_sum, ← sum_add_distrib]
-    refine sum_lt_sum (fun i _ => ?_) ⟨k, mem_univ k, ?_⟩
+    refine sum_lt_sum (fun i _ => ?_) ⟨k, Finset.mem_univ k, ?_⟩
     · nlinarith [mul_le_mul_of_nonneg_left (hlog i) (hB i).le]
     · nlinarith [mul_lt_mul_of_pos_left hlogk (hB k)]
   have h1 := eqm_maximises hhom hB he hm hmpos
@@ -157,15 +157,17 @@ theorem linear_ge {v : ι → J → ℝ} (hB : ∀ k, 0 < B k)
     · exact (div_pos (hB k) (hq j)).le
     · exact le_rfl
   have hbud : ∑ l, q l * z l ≤ B k := by
-    simp only [z, mul_ite, mul_zero, sum_ite_eq', mem_univ, if_true]
+    simp only [z, mul_ite, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
     rw [mul_div_cancel₀ _ (hq j).ne']
   have h := hopt k z hz hbud
   have hLz : Lin v k z = v k j * (B k / q j) := by
-    simp only [Lin, z, mul_ite, mul_zero, sum_ite_eq', mem_univ, if_true]
+    simp only [Lin, z, mul_ite, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
+    try simp [Lin, z]
   rw [hLz] at h
   rw [div_le_iff₀ (hu k)]
   have := mul_le_mul_of_nonneg_left h (hq j).le
-  rw [show q j * (v k j * (B k / q j)) = B k * v k j by field_simp] at this
+  rw [show q j * (v k j * (B k / q j)) = B k * v k j by
+    rw [mul_left_comm, mul_div_cancel₀ _ (hq j).ne', mul_comm]] at this
   linarith
 
 /-- (iv) Each price is the largest weighted marginal value. -/
@@ -186,15 +188,15 @@ theorem linear_price {v : ι → J → ℝ} (hB : ∀ k, 0 < B k)
         simp only [Lin, mul_sum]; exact sum_congr rfl fun l _ => by ring
       rw [this, div_mul_cancel₀ _ (hu k).ne']
     simp only [sub_mul, sum_sub_distrib, hsp k, h1, sub_self]
-  have hnn : ∀ l ∈ univ, 0 ≤ (q l - B k * v k l / Lin v k (x k)) * x k l := fun l _ =>
+  have hnn : ∀ l ∈ Finset.univ, 0 ≤ (q l - B k * v k l / Lin v k (x k)) * x k l := fun l _ =>
     mul_nonneg (sub_nonneg.2 (hge k l)) (hx.1 k l)
-  have hj := (sum_eq_zero_iff_of_nonneg hnn).1 hzero j (mem_univ j)
+  have hj := (sum_eq_zero_iff_of_nonneg hnn).1 hzero j (Finset.mem_univ j)
   have heq : q j = B k * v k j / Lin v k (x k) := by
     rcases mul_eq_zero.1 hj with h | h
     · linarith
     · exact absurd h hk.ne'
   rw [heq]
-  refine le_antisymm (le_sup' (fun k => B k * v k j / Lin v k (x k)) (mem_univ k)) (sup'_le _ _ fun k' _ => ?_)
+  refine le_antisymm (le_sup' (fun k => B k * v k j / Lin v k (x k)) (Finset.mem_univ k)) (sup'_le _ _ fun k' _ => ?_)
   rw [← heq]; exact hge k' j
 
 /-- (iv) Equilibrium prices of the risk-neutral market are unique. -/

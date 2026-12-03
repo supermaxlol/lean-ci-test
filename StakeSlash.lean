@@ -71,7 +71,7 @@ theorem unanimous_best {R S g : ℝ} (hRS : -S ≤ R) {k : ℕ} (hk2 : 2 ≤ k)
   unfold pay
   rw [h1, h0, Function.update_self]
   have hr : ((fun _ : A => v) a = v) := rfl
-  rw [if_pos hr]
+  rw [ite_eq_left hr]
   split_ifs <;> linarith
 
 /-- (iii) Truthful reporting is an equilibrium. -/

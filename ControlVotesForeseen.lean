@@ -126,13 +126,19 @@ theorem foreseen_profile [Nonempty ι]
       refine ⟨hcvx h₁.1 h₂.1 ha hb hab, fun j => ⟨?_, ?_⟩⟩
       · have hmin : min (m₁ j) (m₂ j) ≤ (a • m₁ + b • m₂) j := by
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          nlinarith [min_le_left (m₁ j) (m₂ j), min_le_right (m₁ j) (m₂ j)]
+          linarith [mul_le_mul_of_nonneg_left (min_le_left (m₁ j) (m₂ j)) ha,
+            mul_le_mul_of_nonneg_left (min_le_right (m₁ j) (m₂ j)) hb,
+            show a * min (m₁ j) (m₂ j) + b * min (m₁ j) (m₂ j) = min (m₁ j) (m₂ j) by
+              rw [← add_mul, hab, one_mul]]
         rcases min_choice (m₁ j) (m₂ j) with h | h
         · exact low_mono (hw0 j · _) (h ▸ (h₁.2 j).1) (h ▸ hmin)
         · exact low_mono (hw0 j · _) (h ▸ (h₂.2 j).1) (h ▸ hmin)
       · have hmax : (a • m₁ + b • m₂) j ≤ max (m₁ j) (m₂ j) := by
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          nlinarith [le_max_left (m₁ j) (m₂ j), le_max_right (m₁ j) (m₂ j)]
+          linarith [mul_le_mul_of_nonneg_left (le_max_left (m₁ j) (m₂ j)) ha,
+            mul_le_mul_of_nonneg_left (le_max_right (m₁ j) (m₂ j)) hb,
+            show a * max (m₁ j) (m₂ j) + b * max (m₁ j) (m₂ j) = max (m₁ j) (m₂ j) by
+              rw [← add_mul, hab, one_mul]]
         rcases max_choice (m₁ j) (m₂ j) with h | h
         · exact high_mono (hw0 j · _) (h ▸ (h₁.2 j).2) (h ▸ hmax)
         · exact high_mono (hw0 j · _) (h ▸ (h₂.2 j).2) (h ▸ hmax)

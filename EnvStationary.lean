@@ -25,7 +25,7 @@ Share part:
 
 Status: PROVED ON PAPER, Lean draft not yet compiled. No ergodic theorem for averages is used. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
+open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
 open MeasureTheory ProbabilityTheory Filter
 
 namespace EnvStationary
@@ -72,9 +72,7 @@ theorem pst_head (n : ℕ) (ω : ℤ → A) : pst (θn (n + 1) ω) 0 = ω n := b
 theorem pst_θ (ω : ℤ → A) : pst (θ ω) 0 = ω 0 ∧ shift (pst (θ ω)) = pst ω := by
   refine ⟨by simp [pst, θ], funext fun k => ?_⟩
   simp only [shift, pst, θ]
-  congr 1
-  push_cast
-  ring
+  congr 1 <;> (try push_cast) <;> (try ring)
 
 /-- (ii) The forward chain is the backward composition over the past of the shifted path. -/
 theorem Xf_eq (T : A → Y → Y) (x : Y) : ∀ n ω, Xf T n ω x = Zb T n (pst (θn n ω)) x := by
@@ -99,20 +97,20 @@ def UMerge (T : A → Y → Y) (K : Set Y) (Ω₀ : Set (ℕ → A)) : Prop :=
   ∀ ω ∈ Ω₀, ∀ δ > 0, ∃ N, ∀ n ≥ N, ∀ x ∈ K, ∀ y ∈ K, dist (Zb T n ω x) (Zb T n ω y) < δ
 
 /-- (i) The backward limit from the infinite past. -/
-def Zp (T : A → Y → Y) (Ω₀ : Set (ℕ → A)) (x₀ : Y) (ω : ℤ → A) : Y := Zl T Ω₀ x₀ (pst ω)
+def Zp [Nonempty Y] (T : A → Y → Y) (Ω₀ : Set (ℕ → A)) (x₀ : Y) (ω : ℤ → A) : Y := Zl T Ω₀ x₀ (pst ω)
 
 variable [CompleteSpace Y] [Nonempty Y]
 
 variable [MeasurableSpace A] (μ : Measure (ℤ → A)) [IsProbabilityMeasure μ]
 
 theorem measurable_pst : Measurable (pst : (ℤ → A) → ℕ → A) :=
-  measurable_pi_lambda _ fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun k => measurable_pi_apply _
 
 theorem measurable_θ : Measurable (θ : (ℤ → A) → ℤ → A) :=
-  measurable_pi_lambda _ fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun k => measurable_pi_apply _
 
 theorem measurable_θ' : Measurable (θ' : (ℤ → A) → ℤ → A) :=
-  measurable_pi_lambda _ fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun k => measurable_pi_apply _
 
 theorem θ'_preserves (hθ : MeasurePreserving θ μ μ) : MeasurePreserving θ' μ μ := by
   refine ⟨measurable_θ', ?_⟩
@@ -147,7 +145,7 @@ theorem converge (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀) (hθ
     Tendsto (fun n => ∫⁻ ω, (f (Xf T n ω x) : ℝ≥0∞) ∂μ) atTop
       (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂(μ.map (Zp T Ω₀ x₀)))) := by
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   have hZ : Measurable (Zp T Ω₀ x₀) := (Zl_measurable hc hΩ hT hx₀).comp measurable_pst
   have hseq : (fun n => ∫⁻ ω, F (Xf T n ω x) ∂μ) = fun n => ∫⁻ ω, F (Zb T n (pst ω) x) ∂μ :=
     funext fun n => law_eq μ hθ hT x n hF
@@ -190,9 +188,7 @@ theorem unroll {Z' : (ℤ → A) → Y} (hθ : MeasurePreserving θ μ μ)
     have e0 : pst ω 0 = ω (-1) := by simp [pst]
     have e1 : shift (pst ω) = pst (θ' ω) := funext fun k => by
       simp only [shift, pst, θ']
-      congr 1
-      push_cast
-      ring
+      congr 1 <;> (try push_cast) <;> (try ring)
     show Z' ω = T (pst ω 0) (Zb T n (shift (pst ω)) (Z' ((θ')^[n + 1] ω)))
     rw [e0, e1, Function.iterate_succ_apply, ← h2, ← h1]
 
@@ -224,14 +220,15 @@ theorem unique (hc : AeContracting T K Ω₀) (hu : UMerge T K Ω₀) (hθ : Mea
 /-! (vi) Share chains. -/
 
 section Shares
-open GapStationary WindowStationary (Tw Sx)
+open GapStationary
+open WindowStationary (Tw Sx)
 
 variable {H : Type*} [Fintype H] [Nonempty H] {B : Type*}
 variable {gW eW : B → ℕ → H → ℝ} {gmin G ε Dt : ℝ} {L : ℕ} {Gd : Set B}
 
 /-- Merging is uniform over share vectors. -/
 theorem umerge (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW L ε) (hne : Gd.Nonempty) :
-    UMerge (Tw gW eW (L + L)) Sx (Ω₀ Gd) := by
+    UMerge (Tw gW eW (L + L)) Sx (GapStationary.Ω₀ Gd) := by
   intro ω hω δ hδ
   have hev := (tendsto_order.1 (κC_tendsto gb hε hgood hne)).2 δ hδ
   obtain ⟨M, hM⟩ := eventually_atTop.1 hev
@@ -244,17 +241,17 @@ variable [MeasurableSpace B] (μ : Measure (ℤ → B)) [IsProbabilityMeasure μ
 
 /-- (vi) Shares in a stationary environment: convergence in law, stationary solution, uniqueness. -/
 theorem shares (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW L ε) (hne : Gd.Nonempty)
-    (hGd : MeasurableSet Gd) (hθ : MeasurePreserving θ μ μ) (hfull : ∀ᵐ ω ∂μ, pst ω ∈ Ω₀ Gd)
-    (hΦ : ∀ s, Measurable fun p : B × (H → ℝ) => next p.2 (gW p.1 s) (eW p.1 s))
+    (hGd : MeasurableSet Gd) (hθ : MeasurePreserving θ μ μ) (hfull : ∀ᵐ ω ∂μ, pst ω ∈ GapStationary.Ω₀ Gd)
+    (hΦ : ∀ s, Measurable fun p : B × (H → ℝ) => ShareDynamics.next p.2 (gW p.1 s) (eW p.1 s))
     {x₀ : H → ℝ} (hx₀ : x₀ ∈ Sx) :
     (∀ x ∈ Sx, ∀ f : (H → ℝ) →ᵇ ℝ≥0,
       Tendsto (fun n => ∫⁻ ω, (f (Xf (Tw gW eW (L + L)) n ω x) : ℝ≥0∞) ∂μ) atTop
-        (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂(μ.map (Zp (Tw gW eW (L + L)) (Ω₀ Gd) x₀))))) ∧
-    (∀ᵐ ω ∂μ, Zp (Tw gW eW (L + L)) (Ω₀ Gd) x₀ (θ ω)
-      = Tw gW eW (L + L) (ω 0) (Zp (Tw gW eW (L + L)) (Ω₀ Gd) x₀ ω)) ∧
+        (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂(μ.map (Zp (Tw gW eW (L + L)) (GapStationary.Ω₀ Gd) x₀))))) ∧
+    (∀ᵐ ω ∂μ, Zp (Tw gW eW (L + L)) (GapStationary.Ω₀ Gd) x₀ (θ ω)
+      = Tw gW eW (L + L) (ω 0) (Zp (Tw gW eW (L + L)) (GapStationary.Ω₀ Gd) x₀ ω)) ∧
     (∀ Z' : (ℤ → B) → H → ℝ, (∀ᵐ ω ∂μ, Z' ω ∈ Sx) →
       (∀ᵐ ω ∂μ, Z' (θ ω) = Tw gW eW (L + L) (ω 0) (Z' ω)) →
-      ∀ᵐ ω ∂μ, Z' ω = Zp (Tw gW eW (L + L)) (Ω₀ Gd) x₀ ω) := by
+      ∀ᵐ ω ∂μ, Z' ω = Zp (Tw gW eW (L + L)) (GapStationary.Ω₀ Gd) x₀ ω) := by
   have hc := aeContracting gb hε hgood hne
   have hT := WindowStationary.Tw_measurable (D := L + L) hΦ
   refine ⟨fun x hx f => converge μ hc (Ω₀_measurable hGd) hθ hfull hT hx₀ hx f,
@@ -262,13 +259,13 @@ theorem shares (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW
 
 /-- (vii) Ergodicity gives infinitely many good windows in the past. -/
 theorem ergodic_full (hGd : MeasurableSet Gd) (hθ : MeasurePreserving θ μ μ) (herg : Ergodic θ' μ)
-    (hp : μ {ω | ω (-1) ∈ Gd} ≠ 0) : ∀ᵐ ω ∂μ, pst ω ∈ Ω₀ Gd := by
+    (hp : μ {ω | ω (-1) ∈ Gd} ≠ 0) : ∀ᵐ ω ∂μ, pst ω ∈ GapStationary.Ω₀ Gd := by
   have hθ' := θ'_preserves μ hθ
   set s : Set (ℤ → B) := {ω | ω (-1) ∈ Gd}
   have hs : MeasurableSet s := measurable_pi_apply (-1 : ℤ) hGd
   -- paths whose past visits `Gd` infinitely often
   set E : Set (ℤ → B) := {ω | ∃ᶠ n in atTop, (θ')^[n] ω ∈ s}
-  have hpE : ∀ ω, ω ∈ E → pst ω ∈ Ω₀ Gd := by
+  have hpE : ∀ ω, ω ∈ E → pst ω ∈ GapStationary.Ω₀ Gd := by
     intro ω hω
     rw [mem_Ω₀]
     intro a

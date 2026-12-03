@@ -124,9 +124,9 @@ theorem share_one_ae {q : Sx → ℝ} (hq : ∀ s, 0 < q s) (hq1 : ∑ s, q s = 
     refine tendsto_finsetSum _ fun k _ => ?_
     by_cases hk : k = h
     · subst hk
-      simp only [if_pos rfl]
+      simp only [ite_eq_left rfl]
       exact tendsto_const_nhds.congr fun n => (div_self (hT x n k).ne').symm
-    · simp only [if_neg hk]
+    · simp only [ite_eq_right hk]
       exact hx k hk
   simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true] at hlim
   have := (tendsto_inv₀ (one_ne_zero (α := ℝ))).comp hlim

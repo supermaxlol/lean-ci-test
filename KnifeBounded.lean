@@ -87,7 +87,7 @@ theorem exists_eta (hne : 0 < μ {x | X 0 x ≠ 0}) :
     exact Set.mem_iUnion.2 ⟨k, hk⟩
   have hnull : μ {x | X 0 x ≠ 0} = 0 :=
     measure_mono_null hsub (measure_iUnion_null fun k =>
-      le_antisymm (h _ (by positivity)) (zero_le _))
+      le_antisymm (h _ (by positivity)) zero_le)
   exact hne.ne' hnull
 
 /-- (ii) Second Borel–Cantelli: big moves happen infinitely often, almost surely. -/
@@ -110,7 +110,7 @@ theorem freq_big (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     exact ENNReal.tsum_const_eq_top_of_ne_zero hp.ne'
   have h1 := measure_limsup_eq_one hEm hI htsum
   have hae : ∀ᵐ x ∂μ, x ∈ limsup E atTop :=
-    (ae_mem_iff_measure_eq (measurableSet_limsup hEm).nullMeasurableSet).2 (by rw [h1, measure_univ])
+    (ae_mem_iff_measure_eq (MeasurableSet.measurableSet_limsup hEm).nullMeasurableSet).2 (by rw [h1, measure_univ])
   filter_upwards [hae] with x hx
   exact mem_limsup_iff_frequently_mem.1 hx
 
@@ -132,7 +132,7 @@ theorem ae_unbdd (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     (h0 : ∫ x, X 0 x ∂μ = 0) (hne : 0 < μ {x | X 0 x ≠ 0}) :
     ∀ᵐ x ∂μ, ¬ BddAbove (Set.range fun n => S X n x) ∧ ¬ BddBelow (Set.range fun n => S X n x) := by
   obtain ⟨η, hη, hp⟩ := exists_eta hne
-  have hc0 : 0 ≤ c := le_trans (abs_nonneg _) (hc 0 (Classical.arbitrary Ω))
+  have hc0 : 0 ≤ c := le_trans (abs_nonneg _) (hc 0 (nonempty_of_measure_ne_zero hne.ne').some)
   have hM := mart hXm hX hid hc h0
   have hbdd : ∀ᵐ x ∂μ, ∀ i, |M X (i + 1) x - M X i x| ≤ (c.toNNReal : ℝ) :=
     ae_of_all _ fun x i => by
@@ -184,7 +184,7 @@ theorem ae_returns (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
   refine ⟨KnifeReturn.exceeds hA, KnifeReturn.below hB, fun m => ?_⟩
   obtain ⟨a, ham, ha⟩ := KnifeReturn.exceeds hA 0 m
   obtain ⟨b, hba, hb⟩ := KnifeReturn.below hB 0 a
-  obtain ⟨k, hak, -, hk⟩ := KnifeReturn.crossing hstep hba ha hb.le
+  obtain ⟨k, hak, -, hk⟩ := KnifeReturn.crossing (S := fun n => S X n x) hstep hba ha hb.le
   exact ⟨k, le_trans ham hak, hk⟩
 
 end KnifeBounded

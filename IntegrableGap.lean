@@ -69,7 +69,8 @@ theorem maximal' {ν : Measure Ω} (hT : MeasurePreserving T ν ν) (hφm : Meas
       linarith
   have h4 : ∫ x in E, M T φ n (T x) ∂ν ≤ ∫ x, M T φ n (T x) ∂ν :=
     setIntegral_le_integral hMTi (Eventually.of_forall fun x => M_nonneg n (T x))
-  have h5 := integral_comp_T hT hMm
+  have h5 : ∫ x, M T φ n (T x) ∂ν = ∫ x, M T φ n x ∂ν := by
+    rw [← integral_map hT.measurable.aemeasurable hMm.aestronglyMeasurable, hT.map_eq]
   linarith
 
 /-- (ii) Invariance of the unbounded set, no bound on `φ`. -/

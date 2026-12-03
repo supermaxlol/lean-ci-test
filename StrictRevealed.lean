@@ -71,7 +71,7 @@ lemma ψ_cont : Continuous (ψ ε W) := by
   unfold ψ
   refine continuous_if_le continuous_const continuous_id (continuous_id.div_const _).continuousOn
     (continuous_id.div_const _).continuousOn fun t ht => ?_
-  simp only [id] at ht
+  try simp only [id] at ht
   rw [← ht]; simp
 
 variable {h : ℝ → ℝ}
@@ -266,7 +266,7 @@ theorem strict_mono (F : Flat P ε W h k w) {y y' : S → ℝ} (hle : ∀ s, y s
   have hI : I h (trade w k q) q y < I h (trade w k q) q y' := by
     unfold I
     refine sum_lt_sum (fun s _ => mul_le_mul_of_nonneg_left
-      (phi_le F.hsl (by linarith [hle s])) (F.hP hq).2 s |>.le) ⟨s0, mem_univ _, ?_⟩
+      (phi_le F.hsl (by linarith [hle s])) ((F.hP hq).2 s).le) ⟨s0, mem_univ _, ?_⟩
     have hlt : y s0 - trade w k q s0 < y' s0 - trade w k q s0 := by
       have := lt_of_le_of_ne (hle s0) hs0; linarith
     exact mul_lt_mul_of_pos_left (by linarith [F.hsl _ _ hlt]) ((F.hP hq).2 s0)
@@ -278,7 +278,7 @@ theorem strict_mono (F : Flat P ε W h k w) {y y' : S → ℝ} (hle : ∀ s, y s
 theorem continuous (F : Flat P ε W h k w) : Continuous (U P ε W h k w) := by
   have hK : IsCompact (univ : Set P) := isCompact_iff_isCompact_univ.1 F.hPc
   have hc := hK.continuous_sInf (f := fun y (q : P) => G ε W h k w q.1 y)
-    ((G_joint F.hε F.hW F.hw F.hh k).comp continuous_swap)
+    (G_joint F.hε F.hW F.hw F.hh k)
   refine hc.congr fun y => ?_
   unfold U
   congr 1

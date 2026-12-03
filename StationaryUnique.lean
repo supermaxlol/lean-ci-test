@@ -21,7 +21,7 @@ open scoped BigOperators ENNReal NNReal Topology
 open MeasureTheory ProbabilityTheory Filter
 
 namespace StationaryUnique
-open OwnershipDynamics StationaryShares StationaryLaw
+open ShareDynamics StationaryShares StationaryLaw
 
 variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*} [MeasurableSpace A]
 variable (ν : Measure A) [IsProbabilityMeasure ν]
@@ -107,10 +107,10 @@ theorem unique {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] (hΦ : Measu
     (hsupp : ∀ᵐ y ∂π', (∀ h, ε / D ≤ y h) ∧ ∑ k, y k = 1) :
     π' = (μ∞).map (Zlim g e x₀) := by
   have hZ : Measurable (Zlim g e x₀) := Zlim_measurable hb hxφ hx1 (Z_measurable hΦ x₀)
-  haveI : IsProbabilityMeasure ((μ∞).map (Zlim g e x₀)) := isProbabilityMeasure_map hZ.aemeasurable
+  haveI : IsProbabilityMeasure ((μ∞).map (Zlim g e x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : (H → ℝ) → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   set c : ℝ≥0∞ := ∫⁻ z, F z ∂((μ∞).map (Zlim g e x₀)) with hc
   have hc' : c = ∫⁻ ω, F (Zlim g e x₀ ω) ∂(μ∞) := lintegral_map hF hZ
   have hbound : ∀ z, F z ≤ (nndist f 0 : ℝ≥0∞) := fun z =>

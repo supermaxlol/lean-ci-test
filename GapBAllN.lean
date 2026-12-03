@@ -27,7 +27,7 @@ Status: DRAFT (unpublished). -/
 
 noncomputable section
 
-open Finset LinearNondegenerate FrechetLink IssuanceDeriv
+open Finset CohortNondegenerate FrechetLink IssuanceDeriv
 
 namespace GapBAllN
 
@@ -84,7 +84,7 @@ def bc (X : ℕ → ℝ) (p : ℝ) (l i s : ℕ) : ℝ :=
 
 theorem bc_diag (X : ℕ → ℝ) (p : ℝ) (k s : ℕ) : bc X p k k s = 0 := by
   unfold bc
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   ring
 
 /-- Consecutive row differences have nonpositive off-diagonal entries. -/
@@ -94,13 +94,13 @@ theorem bc_step {X : ℕ → ℝ} {p : ℝ} (hp : 1 ≤ p) {l k s : ℕ} (hlk : 
   unfold bc
   have hX2 : 0 < X l ^ 2 := by positivity
   rcases le_or_gt s l with h1 | h1
-  · rw [if_neg (by omega), if_neg (by omega), max_eq_left (show s ≤ k + 1 by omega),
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega), max_eq_left (show s ≤ k + 1 by omega),
       max_eq_left (show s ≤ k by omega), max_eq_left h1]
     have : (X (k + 1) * X l - X (k + 1) * X l) = 0 := by ring
     have : (X k * X l - X k * X l) = 0 := by ring
     simp [*]
   rcases le_or_gt s k with h2 | h2
-  · rw [if_pos ⟨h1, by omega⟩, if_pos ⟨h1, h2⟩, max_eq_left (show s ≤ k + 1 by omega), max_eq_left h2,
+  · rw [ite_eq_left ⟨h1, by omega⟩, ite_eq_left ⟨h1, h2⟩, max_eq_left (show s ≤ k + 1 by omega), max_eq_left h2,
       max_eq_right h1.le]
     have e : p * (X (k + 1) / X l) - (X (k + 1) * X l - X (k + 1) * X s) / X l ^ 2 -
         (p * (X k / X l) - (X k * X l - X k * X s) / X l ^ 2)
@@ -111,7 +111,7 @@ theorem bc_step {X : ℕ → ℝ} {p : ℝ} (hp : 1 ≤ p) {l k s : ℕ} (hlk : 
     exact mul_nonpos_of_nonpos_of_nonneg (by linarith)
       (add_nonneg (mul_nonneg (by linarith) hX.le) hXs)
   · have h3 : k + 1 < s := by omega
-    rw [if_neg (by omega), if_neg (by omega), max_eq_right h3.le, max_eq_right h2.le,
+    rw [ite_eq_right (by omega), ite_eq_right (by omega), max_eq_right h3.le, max_eq_right h2.le,
       max_eq_right h1.le]
     have e : (0 : ℝ) - (X s * X l - X (k + 1) * X s) / X l ^ 2 -
         (0 - (X s * X l - X k * X s) / X l ^ 2) = (X (k + 1) - X k) * X s / X l ^ 2 := by
@@ -125,10 +125,9 @@ theorem bc_last {X : ℕ → ℝ} {p : ℝ} (hp : 1 ≤ p) {l N s : ℕ} (hsN : 
   unfold bc
   rw [max_eq_left hsN]
   rcases le_or_gt s l with h1 | h1
-  · rw [if_neg (by omega), max_eq_left h1]
-    have : X N * X l - X N * X l = 0 := by ring
-    simp [this]
-  · rw [if_pos ⟨h1, hsN⟩, max_eq_right h1.le]
+  · rw [ite_eq_right (by omega), max_eq_left h1]
+    simp
+  · rw [ite_eq_left ⟨h1, hsN⟩, max_eq_right h1.le]
     have e : p * (X N / X l) - (X N * X l - X N * X s) / X l ^ 2
         = X N * ((p - 1) * X l + X s) / X l ^ 2 := by
       field_simp; ring
@@ -140,7 +139,7 @@ theorem bc_last {X : ℕ → ℝ} {p : ℝ} (hp : 1 ≤ p) {l N s : ℕ} (hsN : 
 theorem bc_last0 {X : ℕ → ℝ} {p : ℝ} (hp : 1 ≤ p) {N s : ℕ} (hs : 1 ≤ s) (hsN : s ≤ N)
     (hX : 0 < X 0) (hXs : 0 < X s) (hXN : 0 < X N) : 0 < bc X p 0 N s := by
   unfold bc
-  rw [max_eq_left hsN, if_pos ⟨by omega, hsN⟩, max_eq_right (Nat.zero_le s)]
+  rw [max_eq_left hsN, ite_eq_left ⟨by omega, hsN⟩, max_eq_right (Nat.zero_le s)]
   have e : p * (X N / X 0) - (X N * X 0 - X N * X s) / X 0 ^ 2
       = X N * ((p - 1) * X 0 + X s) / X 0 ^ 2 := by
     field_simp; ring
@@ -156,9 +155,9 @@ theorem u_repr {N : ℕ} (u : ℕ → ℝ) (hu0 : u 0 = 0) {t : ℕ} (ht : t ≤
   rw [← sum_range_add_sum_Ico _ ht]
   have h1 : ∑ s ∈ range t, (if s + 1 ≤ t then u (s + 1) - u s else 0)
       = ∑ s ∈ range t, (u (s + 1) - u s) :=
-    sum_congr rfl fun s hs => if_pos (by have := mem_range.1 hs; omega)
+    sum_congr rfl fun s hs => ite_eq_left (by have := mem_range.1 hs; omega)
   have h2 : ∑ s ∈ Ico t N, (if s + 1 ≤ t then u (s + 1) - u s else 0) = 0 :=
-    sum_eq_zero fun s hs => if_neg (by have := (mem_Ico.1 hs).1; omega)
+    sum_eq_zero fun s hs => ite_eq_right (by have := (mem_Ico.1 hs).1; omega)
   rw [h1, h2, sum_range_sub, hu0]; ring
 
 /-- The tail sums of `v` in the `δ`-basis. -/
@@ -184,8 +183,8 @@ theorem V_repr {N : ℕ} (b : ℝ) (x v u : ℕ → ℝ) (hu0 : u 0 = 0)
             + (u (s + 1) - u s) * T N b x (max (t + 1) (s + 1)) := by
         intro s hs
         by_cases h : s + 1 ≤ t
-        · rw [if_pos h, max_eq_left h, max_eq_left (by omega), T_succ N b x htN]; ring
-        · rw [if_neg h, max_eq_right (by omega), max_eq_right (by omega)]; ring
+        · rw [ite_eq_left h, max_eq_left h, max_eq_left (by omega), T_succ N b x htN]; ring
+        · rw [ite_eq_right h, max_eq_right (by omega), max_eq_right (by omega)]; ring
       rw [sum_congr rfl key, sum_add_distrib, ← sum_mul, ← u_repr u hu0 htN, hvu t htN]
       ring
     · have e : N + 1 - (d + 1) = N + 1 - d := by omega
@@ -209,10 +208,10 @@ theorem bracket {N : ℕ} (b p : ℝ) (x v u : ℕ → ℝ) (hu0 : u 0 = 0)
   refine sum_congr rfl fun s _ => ?_
   unfold bc
   by_cases h1 : s + 1 ≤ l
-  · rw [if_pos h1, if_pos (by omega), if_neg (by omega)]; ring
+  · rw [ite_eq_left h1, ite_eq_left (by omega), ite_eq_right (by omega)]; ring
   · by_cases h2 : s + 1 ≤ i
-    · rw [if_neg h1, if_pos h2, if_pos ⟨by omega, h2⟩]; ring
-    · rw [if_neg h1, if_neg h2, if_neg (by omega)]; ring
+    · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left ⟨by omega, h2⟩]; ring
+    · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right (by omega)]; ring
 
 /-! ### (4) Row `i` of `Lin` -/
 

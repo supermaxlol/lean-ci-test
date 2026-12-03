@@ -27,11 +27,11 @@ unbounded (they are geometric when good windows are the only ones with contribut
 This closes the unbounded-gaps case left OPEN in stages 610 and 619, for i.i.d. windows. Dependence across windows
 is not covered. Status: PROVED ON PAPER, Lean draft not yet compiled. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
+open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
 open MeasureTheory ProbabilityTheory Filter Finset
 
 namespace GapStationary
-open OwnershipDynamics ShareForgetting IntermittentContrib
+open ShareDynamics ShareForgetting IntermittentContrib
 open StationaryShares (shift)
 open WindowStationary (run Tw Sx Kset φK κ WBounds)
 open LetacGeneral (Zb Ψ Zb_succ')
@@ -421,7 +421,7 @@ def Ω₀ (Gd : Set B) : Set (ℕ → B) := limsup (fun k => {ω : ℕ → B | �
 
 theorem mem_Ω₀ {ω : ℕ → B} : ω ∈ Ω₀ Gd ↔ ∀ a, ∃ b, a ≤ b ∧ ω b ∈ Gd := by
   unfold Ω₀
-  rw [Set.mem_limsup_iff_frequently_mem, frequently_atTop]
+  rw [Filter.mem_limsup_iff_frequently_mem, frequently_atTop]
   rfl
 
 theorem shift_Ω₀ {ω : ℕ → B} (hω : ω ∈ Ω₀ Gd) : shift ω ∈ Ω₀ Gd := by
@@ -441,7 +441,9 @@ theorem cnt_tendsto {ω : ℕ → B} (hω : ω ∈ Ω₀ Gd) : Tendsto (fun n =>
     | succ M ih =>
       obtain ⟨n, hn⟩ := ih
       obtain ⟨k, hk, hg⟩ := hω n
-      exact ⟨k + 1, by have := cnt_mono (Gd := Gd) ω hk; have := cnt_good hg; omega⟩
+      exact ⟨k + 1, by
+        have h1 : cnt Gd n ω ≤ cnt Gd k ω := cnt_mono (Gd := Gd) ω hk
+        have := cnt_good hg; omega⟩
   refine tendsto_atTop_atTop.2 fun M => ?_
   obtain ⟨n, hn⟩ := hub M
   exact ⟨n, fun m hm => hn.trans (cnt_mono ω hm)⟩

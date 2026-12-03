@@ -1,4 +1,4 @@
-import OwnershipDynamics
+import ShareDynamics
 import SelectionAS
 
 /-! Stage 605 (draft): ownership shares under random returns.
@@ -47,13 +47,13 @@ theorem log_ratio_sum {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : ℕ
 /-- Stage 531's share step gives the ratio step used here. -/
 theorem step_of_next {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : Hh → ℝ} (hx : ∀ h, 0 < x h)
     [Nonempty Hh] (s : Sx) (h k : Hh) :
-    OwnershipDynamics.next x (fun j => g j s) 0 h / OwnershipDynamics.next x (fun j => g j s) 0 k
+    ShareDynamics.next x (fun j => g j s) 0 h / ShareDynamics.next x (fun j => g j s) 0 k
       = x h / x k * (g h s / g k s) := by
-  have hpos : 0 < ∑ j, OwnershipDynamics.raw x (fun j => g j s) 0 j := by
-    unfold OwnershipDynamics.raw
+  have hpos : 0 < ∑ j, ShareDynamics.raw x (fun j => g j s) 0 j := by
+    unfold ShareDynamics.raw
     simp only [Pi.zero_apply, add_zero]
     exact sum_pos (fun j _ => mul_pos (hx j) (hg j s)) univ_nonempty
-  rw [OwnershipDynamics.ratio_step hpos (mul_pos (hx k) (hg k s))]
+  rw [ShareDynamics.ratio_step hpos (mul_pos (hx k) (hg k s))]
   field_simp [(hx k).ne', (hg k s).ne']
 
 variable [MeasurableSpace Sx] [MeasurableSingletonClass Sx]

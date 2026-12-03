@@ -46,7 +46,7 @@ theorem swap (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB : ∀ k, 0
     have hsum_eq : ∑ k, (∑ j, q j * x' k j - B k) = 0 := by
       rw [sum_sub_distrib]; linarith
     intro k
-    have := (sum_eq_zero_iff_of_nonneg fun k _ => sub_nonneg.2 (hge k)).1 hsum_eq k (mem_univ k)
+    have := (sum_eq_zero_iff_of_nonneg fun k _ => sub_nonneg.2 (hge k)).1 hsum_eq k (Finset.mem_univ k)
     linarith
   have hclear : ∀ j, ∑ k, x' k j = 1 := by
     have hz : ∑ j, q j * (1 - ∑ k, x' k j) = 0 := by
@@ -55,7 +55,7 @@ theorem swap (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB : ∀ k, 0
       linarith
     intro j
     have := (sum_eq_zero_iff_of_nonneg fun j _ => mul_nonneg (hq j).le (sub_nonneg.2 (he'.1.2 j))).1 hz j
-      (mem_univ j)
+      (Finset.mem_univ j)
     rcases mul_eq_zero.1 this with h | h
     · exact absurd h (hq j).ne'
     · linarith
@@ -68,7 +68,7 @@ theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q 
   obtain ⟨hx, hq, -, hsp, hu, hopt⟩ := he
   set d : J → ℝ := fun l => (if l = j then 1 else 0) - q j / B k * x k l
   have hd : ∑ l, q l * d l = 0 := by
-    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true]
+    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
     have : ∑ l, q l * (q j / B k * x k l) = q j / B k * B k := by
       rw [← hsp k, mul_sum]; exact sum_congr rfl fun l _ => by ring
     rw [this, div_mul_cancel₀ _ (hB k).ne', sub_self]
@@ -94,13 +94,14 @@ theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q 
     filter_upwards [hnear] with ε hε
     simpa using hopt k _ hε (hcost ε).le
   have hzero := hmax.hasDerivAt_eq_zero (hM.deriv k (x k) (hx.1 k) (hu k) d)
+  classical
   have heul := euler hM (hx.1 k) (hu k)
   have : ∑ l, g k (x k) l * d l = g k (x k) j - q j / B k * M k (x k) := by
-    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true]
+    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
     rw [← heul, mul_sum]; congr 1; exact sum_congr rfl fun l _ => by ring
   rw [this] at hzero
-  field_simp
-  have := hB k
+  have hBk := hB k
+  rw [eq_div_iff (hu k).ne']
   field_simp at hzero
   linarith
 
@@ -112,7 +113,7 @@ theorem prices_unique (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB :
   obtain ⟨k, hk⟩ : ∃ k, 0 < x' k j := by
     by_contra h
     push_neg at h
-    linarith [he'.2.2.1 j, sum_nonpos fun k (_ : k ∈ univ) => h k]
+    linarith [he'.2.2.1 j, sum_nonpos fun k (_ : k ∈ Finset.univ) => h k]
   rw [price_pin hM hB hs hk, price_pin hM hB he' hk]
 
 end FisherPrices

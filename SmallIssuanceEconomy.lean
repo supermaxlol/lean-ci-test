@@ -143,21 +143,21 @@ theorem ext_eq (hx : ∀ i : Fin (N + 1), x i = ρ i) {k : ℕ} (hk : k ≤ N) :
   rw [ext_lt x (Nat.lt_succ_of_le hk), hx]
 
 theorem T_ext (hx : ∀ i : Fin (N + 1), x i = ρ i) (b : ℝ) (t : ℕ) :
-    LinearNondegenerate.T N b (ext x) t = CohortBox.T N b ρ t := by
+    CohortNondegenerate.T N b (ext x) t = CohortBox.T N b ρ t := by
   rw [SmallIssuanceModel.T_eq]
-  unfold LinearNondegenerate.T
+  unfold CohortNondegenerate.T
   exact sum_congr rfl fun k hk => by rw [ext_eq hx (Nat.lt_succ_iff.1 (mem_Ico.1 hk).2)]
 
 theorem Φ_zero (hx : ∀ i : Fin (N + 1), x i = ρ i) (i : Fin (N + 1)) (hi : (i : ℕ) = 0) :
     Φ N (mc bh) (Bc bh) (pc bh πh) (fun j => (nc bh j : ℝ)) p (x, e) i = ρ 0 - 1 := by
-  simp only [Φ, if_pos hi]
+  simp only [Φ, ite_eq_left hi]
   rw [hx i, hi]
 
 theorem Φ_eq (hx : ∀ i : Fin (N + 1), x i = ρ i) (i : Fin (N + 1)) (hi : (i : ℕ) ≠ 0) :
     Φ N (mc bh) (Bc bh) (pc bh πh) (fun j => (nc bh j : ℝ)) p (x, e) i
       = ρ i ^ p - CohortBox.RHS N πh bh p e ρ i := by
   have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
-  simp only [Φ, if_neg hi, T_ext hx]
+  simp only [Φ, ite_eq_right hi, T_ext hx]
   rw [ext_eq hx hiN]
   unfold CohortBox.RHS
   have A : ∑ j ∈ range (mc bh), pc bh πh j *

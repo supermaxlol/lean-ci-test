@@ -48,13 +48,13 @@ theorem median_undefeated {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
       ∑ k ∈ univ.filter Q, w k ≤ ∑ k ∈ univ.filter (fun k => V k x ≤ V k m), w k := by
     intro Q _ hQ
     refine sum_le_sum_of_subset_of_nonneg (fun k hk => ?_) (fun k _ _ => hw k)
-    simp only [mem_filter, mem_univ, true_and] at hk ⊢
-    exact hQ k hk
+    rw [mem_filter] at hk ⊢
+    exact ⟨mem_univ _, hQ k hk.2⟩
   rcases le_total m x with hmx | hxm
   · refine hlo.trans (mul_le_mul_of_nonneg_left (mono _ fun k hk => ?_) zero_le_two)
-    exact concave_between (hV k) (ht k) hx (hpk k x hx) (mem_uIcc.2 (Or.inl ⟨hk, hmx⟩))
+    exact concave_between (hV k) (ht k) hx (hpk k x hx) (Set.mem_uIcc.2 (Or.inl ⟨hk, hmx⟩))
   · refine hhi.trans (mul_le_mul_of_nonneg_left (mono _ fun k hk => ?_) zero_le_two)
-    exact concave_between (hV k) (ht k) hx (hpk k x hx) (mem_uIcc.2 (Or.inr ⟨hk, hxm⟩))
+    exact concave_between (hV k) (ht k) hx (hpk k x hx) (Set.mem_uIcc.2 (Or.inr ⟨hxm, hk⟩))
 
 /-- (iii) The foreseen rate is undefeated in 524's pool vote at the incomes it induces. -/
 theorem foreseen_cundef {Sx : Type*} [Fintype Sx] {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)

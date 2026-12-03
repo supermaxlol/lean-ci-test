@@ -23,7 +23,7 @@ open scoped Classical
 open MeasureTheory ProbabilityTheory Filter Topology Finset
 
 namespace RandomContrib
-open OwnershipDynamics
+open ShareDynamics
 
 variable {Hh : Type*} [Fintype Hh]
 
@@ -87,6 +87,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
     cmp (fun j => if j = h ∨ j = k then x y 0 j else 1) g (fun i => ω i y) n j
   have hc : ∀ y t j, 0 < c y t j := fun y t j => by
     refine mul_pos ?_ (prod_pos fun i _ => hg j _)
+    dsimp only
     split_ifs with hj
     · rcases hj with rfl | rfl
       · exact hxh y 0
@@ -98,8 +99,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
     have h1 := hc y t h
     have h2 := hc y t k
     simp only [c, cmp] at h1 h2
-    field_simp [(hg k (ω t y)).ne']
-    ring
+    field_simp [(hg k (ω t y)).ne'] <;> ring
   have hlim := RandomShares.ratio_zero_ae hg hgap hm hind hid hlaw hc hcstep
   filter_upwards [hlim] with y hy
   -- squeeze: 0 ≤ x k / x h ≤ c k / c h
@@ -117,8 +117,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
         have h1 := hc y n h
         have h2 := hc y n k
         simp only [c, cmp] at h1 h2
-        field_simp [(hg h (ω n y)).ne']
-        ring
+        field_simp [(hg h (ω n y)).ne'] <;> ring
       rw [hstep']
       exact mul_le_mul_of_nonneg_right ih (div_nonneg (hg k _).le (hg h _).le)
   have hnn : ∀ n, 0 ≤ x y n k / x y n h := fun n => div_nonneg (hx y n k) (hxh y n).le

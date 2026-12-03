@@ -86,7 +86,7 @@ theorem log_equilibrium_exists [Nonempty I] (par : Nd → Option Nd) (rank : Nd 
   refine ⟨q, hq, θ, hmask, hpos, fun i θ' hm' hp' => ?_, hclr⟩
   -- step 2: log-optimality, by a small step towards any rival plan
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set c := cons par d q (e i) (θ i) with hcdef
   set c' := cons par d q (e i) θ' with hc'def
   let θt : ℝ → Nd → J → ℝ := fun t n j => (1 - t) * θ i n j + t * θ' n j

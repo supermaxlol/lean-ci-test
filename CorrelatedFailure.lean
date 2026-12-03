@@ -66,7 +66,7 @@ theorem root_exists {p : S → ℝ} {W : ℝ} {X : J → S → ℝ} (hp : ∀ s,
     apply ContinuousOn.mul continuousOn_const
     apply ContinuousOn.sub continuousOn_const
     apply ContinuousOn.div continuousOn_const (continuousOn_id.add continuousOn_const)
-    intro x hx; have := hD s; have := hx.1; linarith
+    intro x hx; have := hD s; have := hx.1; exact ne_of_gt (show (0:ℝ) < x + D X s by linarith)
   -- value at m1 is at most −1
   have hlow : phi p W X m1 < 0 := by
     have hsplit : phi p W X m1 = ∑ s, p s - ∑ s, p s * (W / (m1 + D X s)) := by
@@ -210,7 +210,7 @@ theorem aggregate_discount {p : S → ℝ} {W m : ℝ} {X : J → S → ℝ} (hp
   have hleft : ∑ s, p s * ((2 * k - (m + D X s)) / k ^ 2) = 1 / k := by
     have e : ∀ s, p s * ((2 * k - (m + D X s)) / k ^ 2)
         = (2 * k / k ^ 2) * p s - (1 / k ^ 2) * (p s * (m + D X s)) := fun s => by
-      field_simp; ring
+      field_simp
     rw [sum_congr rfl fun s _ => e s, sum_sub_distrib, ← mul_sum, ← mul_sum, hp1, hEc]
     field_simp; ring
   rw [hleft, inv_mean hp1 hW hr] at hlt

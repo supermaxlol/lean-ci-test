@@ -75,11 +75,12 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     simp only [u, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     split_ifs <;> nlinarith [hx.1 k l]
   have hφc : Tendsto (fun t : ℝ => M k (x k + t • u j)) (𝓝[>] 0) (𝓝 (M k (x k))) := by
-    have h1 : ContinuousWithinAt (M k) C (x k + (0 : ℝ) • u j) := by
-      rw [zero_smul, add_zero]; exact hM.cont k (x k) (hx.1 k)
+    have h1 : ContinuousWithinAt (M k) C ((fun t : ℝ => x k + t • u j) 0) := by
+      simp only [zero_smul, add_zero]; exact hM.cont k (x k) (hx.1 k)
+    have hmap : Set.MapsTo (fun t : ℝ => x k + t • u j) (Ici 0) C := fun t ht => hpath t ht
     have hcw : ContinuousWithinAt (fun t : ℝ => M k (x k + t • u j)) (Ici 0) 0 :=
-      h1.comp (continuous_const.add (continuous_id.smul continuous_const)).continuousWithinAt
-        fun t ht => hpath t ht
+      h1.comp (f := fun t : ℝ => x k + t • u j)
+        (continuous_const.add (continuous_id.smul continuous_const)).continuousWithinAt hmap
     simpa using (hcw.mono Ioi_subset_Ici_self).tendsto
   -- the value of `k` rises right away
   have hgain : ∀ᶠ t in 𝓝[>] (0 : ℝ), M k (x k) < M k (x k + t • u j) := by
@@ -92,7 +93,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
         B i * (Real.log (M i (z i)) - Real.log (M i (x i))) := by
     intro i hik z hz
     unfold F
-    rw [← sum_sub_distrib, sum_eq_add_of_mem k i (mem_univ _) (mem_univ _) (Ne.symm hik)
+    rw [← sum_sub_distrib, sum_eq_add_of_mem k i (Finset.mem_univ _) (Finset.mem_univ _) (Ne.symm hik)
       fun l _ hl => by rw [hz l hl.1 hl.2, sub_self]]
     ring
   rcases (hx.2 j).lt_or_eq with hlt | heq
@@ -111,11 +112,12 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
       · have hs : ∑ l, (x + t • d) l m = ∑ l, x l m + t * u j m := by
           simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib]
           congr 1
-          rw [sum_eq_single k (fun l _ hl => by simp [d, hl]) (fun h => absurd (mem_univ k) h)]
+          rw [sum_eq_single k (fun l _ hl => by simp [d, hl]) (fun h => absurd (Finset.mem_univ k) h)]
           simp [d]
         rw [hs]
         by_cases hm : m = j
-        · subst hm; simp only [u, if_pos rfl, mul_one]; linarith [ht.2]
+        · have hu1 : u j m = 1 := by simp [u, hm]
+          rw [hu1, mul_one, hm]; linarith [ht.2]
         · simp only [u, if_neg hm, mul_zero, add_zero]; exact hx.2 m
     obtain ⟨t, hF, hg⟩ := (hfe.and hgain).exists
     have hpos : ∀ l, 0 < M l ((x + t • d) l) := fun l => by
@@ -125,7 +127,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     have hle := hopt _ hF hpos
     have hlt' : F B M x < F B M (x + t • d) := by
       unfold F
-      rw [← add_sum_erase _ _ (mem_univ k), ← add_sum_erase _ _ (mem_univ k)]
+      rw [← add_sum_erase _ _ (Finset.mem_univ k), ← add_sum_erase _ _ (Finset.mem_univ k)]
       have hrest : ∑ l ∈ univ.erase k, B l * Real.log (M l ((x + t • d) l)) =
           ∑ l ∈ univ.erase k, B l * Real.log (M l (x l)) :=
         sum_congr rfl fun l hl => by rw [hyl t l (ne_of_mem_erase hl)]
@@ -143,10 +145,10 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     set a := x i j with ha
     set d : ι → J → ℝ := fun l m => if l = k then a * u j m else if l = i then -(a * u j m) else 0
     have hyk : ∀ t : ℝ, (x + t • d) k = x k + (t * a) • u j := fun t => by
-      funext m; simp only [d, if_pos rfl, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+      funext m; simp only [d, eq_self_iff_true, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
     have hyi : ∀ t : ℝ, (x + t • d) i = (1 - t) • x i + t • (x i - a • u j) := fun t => by
       funext m
-      simp only [d, if_neg hik, if_pos rfl, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+      simp only [d, if_neg hik, eq_self_iff_true, ite_true, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
       ring
     have hyl : ∀ t : ℝ, ∀ l, l ≠ k → l ≠ i → (x + t • d) l = x l := fun t l h1 h2 => by
       funext m; simp [d, h1, h2]
@@ -156,7 +158,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
       · subst hm; simp [a]
       · simpa using hx.1 i m
     have hdsum : ∀ m, ∑ l, d l m = 0 := fun m => by
-      rw [sum_eq_add_of_mem k i (mem_univ _) (mem_univ _) (Ne.symm hik) fun l _ hl => by
+      rw [sum_eq_add_of_mem k i (Finset.mem_univ _) (Finset.mem_univ _) (Ne.symm hik) fun l _ hl => by
         simp [d, hl.1, hl.2]]
       simp [d, hik]
     have hfe : ∀ᶠ t in 𝓝[>] (0 : ℝ), Feas (x + t • d) := by
@@ -180,7 +182,9 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     -- the step of size `t a` for `k`
     have hta : Tendsto (fun t : ℝ => t * a) (𝓝[>] 0) (𝓝[>] 0) := by
       refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
-      · simpa using ((continuous_mul_right a).tendsto 0).mono_left nhdsWithin_le_nhds
+      · have h : Tendsto (fun t : ℝ => t * a) (𝓝 0) (𝓝 (0 * a)) := tendsto_id.mul_const a
+        rw [zero_mul] at h
+        exact h.mono_left nhdsWithin_le_nhds
       · filter_upwards [self_mem_nhdsWithin] with t ht
         exact mul_pos ht hi
     set U := M k (x k) + 1
@@ -202,7 +206,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     have hMk0 : 0 < Mk' := (hu k).trans hMk
     -- gain of `k`
     have hKt : K * (t * a) / U = 2 * B i * t / B k := by
-      simp only [K]; field_simp [hi.ne', (hB k).ne', hU0.ne']; ring
+      simp only [K]; field_simp [hi.ne', (hB k).ne', hU0.ne']; try ring
     have hgainK : 2 * B i * t < B k * (Real.log Mk' - Real.log (M k (x k))) := by
       have h1 : K * (t * a) / Mk' < (Mk' - M k (x k)) / Mk' := div_lt_div_of_pos_right hS' hMk0
       have h2 : K * (t * a) / U < K * (t * a) / Mk' := div_lt_div_of_pos_left (mul_pos hK0 hta0) hMk0 hUt
@@ -283,12 +287,14 @@ theorem transfer (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ 
   have hfe : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Feas (x + ε • d) := by
     filter_upwards [Ioo_mem_nhdsGT hkj] with ε hε
     refine ⟨fun i l => ?_, fun l => ?_⟩
-    · simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-      by_cases h1 : i = k' ∧ l = j <;> by_cases h2 : i = k ∧ l = j <;> simp only [h1, h2, if_true, if_false]
-      · exact absurd (h1.1.trans h2.1.symm) hkk
-      · nlinarith [hx.1 i l, hε.1]
-      · obtain ⟨rfl, rfl⟩ := h2; nlinarith [hε.2]
-      · nlinarith [hx.1 i l]
+    · show 0 ≤ x i l + ε * (e k' j i l - e k j i l)
+      have hε0 := hε.1
+      unfold e
+      by_cases h1 : i = k' ∧ l = j <;> by_cases h2 : i = k ∧ l = j
+      · exact absurd (h1.1.symm.trans h2.1) hkk
+      · rw [if_pos h1, if_neg h2]; nlinarith [hx.1 i l]
+      · rw [if_neg h1, if_pos h2]; obtain ⟨rfl, rfl⟩ := h2; linarith [hε.2]
+      · rw [if_neg h1, if_neg h2]; nlinarith [hx.1 i l]
     · have : ∑ i, (x + ε • d) i l = ∑ i, x i l := by
         simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,
           sum_sub_distrib]
@@ -301,17 +307,19 @@ theorem transfer (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ 
     simpa using hopt _ h1 h2)
   have hdk : ∀ i, ∑ l, g i (x i) l * d i l =
       (if i = k' then g k' (x k') j else 0) - (if i = k then g k (x k) j else 0) := fun i => by
-    simp only [d, e, Pi.sub_apply, mul_sub, sum_sub_distrib]
-    by_cases h1 : i = k' <;> by_cases h2 : i = k <;> simp [h1, h2]
-    · exact absurd (h1.symm.trans h2) hkk
-  simp only [hdk] at h
-  rw [sum_eq_add_of_mem k' k (mem_univ _) (mem_univ _) hkk fun i _ hi => by
-    rw [if_neg hi.1, if_neg hi.2]; simp] at h
-  simp only [if_pos rfl, if_neg hkk, if_neg (Ne.symm hkk), sub_zero, zero_sub] at h
-  have e1 : B k' * g k' (x k') j / M k' (x k') = B k' * (g k' (x k') j / M k' (x k')) := by ring
-  have e2 : B k * g k (x k) j / M k (x k) = B k * (g k (x k) j / M k (x k)) := by ring
-  have e3 : B k * (-g k (x k) j / M k (x k)) = -(B k * (g k (x k) j / M k (x k))) := by ring
-  rw [e1, e2]; linarith
+    have he : ∀ k0, ∑ l, g i (x i) l * e k0 j i l = if i = k0 then g k0 (x k0) j else 0 := fun k0 => by
+      by_cases hi : i = k0
+      · subst hi; simp [e]
+      · simp [e, hi]
+    show ∑ l, g i (x i) l * (e k' j - e k j) i l = _
+    simp only [Pi.sub_apply, mul_sub, sum_sub_distrib, he]
+  have hsum : ∑ i, B i * ((∑ l, g i (x i) l * d i l) / M i (x i)) =
+      B k' * g k' (x k') j / M k' (x k') - B k * g k (x k) j / M k (x k) := by
+    simp only [hdk, sub_div, mul_sub, sum_sub_distrib, ite_div, zero_div, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    ring
+  rw [hsum] at h
+  linarith
 
 /-- (iii b) An issue with spare supply has zero marginal value for everyone. -/
 theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
@@ -325,7 +333,7 @@ theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k,
       split_ifs <;> nlinarith [hx.1 i l, hε.1]
     · simp only [e, Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib]
       by_cases hl : l = j
-      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true]
+      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
         linarith [hε.2]
       · simp only [hl, and_false, if_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
   have h := deriv_nonpos (line_deriv (B := B) hM hx hu hin (e k j)) (by
@@ -335,7 +343,7 @@ theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k,
     by_cases hi : i = k
     · subst hi; simp [e]
     · simp [e, hi]
-  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', mem_univ, if_true] at h
+  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', Finset.mem_univ, if_true] at h
   have h0 : 0 ≤ B k * (g k (x k) j / M k (x k)) :=
     mul_nonneg (hB k).le (div_nonneg (hM.gnn k _ j (hin k)) (hu k).le)
   have : B k * (g k (x k) j / M k (x k)) = 0 := le_antisymm (by simpa [mul_div_assoc] using h) h0
@@ -361,11 +369,12 @@ theorem equilibrium (hM : CEI M g P) (hB : ∀ k, 0 < B k)
   have hqpos : ∀ j, 0 < q B M g x j := fun j => by
     obtain ⟨k, hk⟩ := hvalued j x hx hin
     exact (div_pos (mul_pos (hB k) hk) (hu k)).trans_le
-      (le_sup' (fun k => B k * g k (x k) j / M k (x k)) (mem_univ k))
+      (le_sup' (fun k => B k * g k (x k) j / M k (x k)) (Finset.mem_univ k))
   have hqeq : ∀ k j, 0 < x k j → q B M g x j = B k * g k (x k) j / M k (x k) := fun k j hkj =>
-    le_antisymm (sup'_le _ _ fun k' _ => transfer hM hB hx hu hin hopt hkj) (le_sup' _ (mem_univ k))
+    le_antisymm (sup'_le _ _ fun k' _ => transfer hM hB hx hu hin hopt hkj)
+      (le_sup' (fun k => B k * g k (x k) j / M k (x k)) (Finset.mem_univ k))
   have hle : ∀ k j, g k (x k) j ≤ M k (x k) / B k * q B M g x j := fun k j => by
-    have := le_sup' (fun k => B k * g k (x k) j / M k (x k)) (mem_univ k)
+    have := le_sup' (fun k => B k * g k (x k) j / M k (x k)) (Finset.mem_univ k)
     change B k * g k (x k) j / M k (x k) ≤ q B M g x j at this
     rw [div_le_iff₀ (hu k)] at this
     rw [div_mul_eq_mul_div, le_div_iff₀ (hB k)]

@@ -110,7 +110,7 @@ theorem worst_overweight {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) (hπ1 : ∑ s
     {R : Sx → J → ℝ} {S : ℝ} (hS : 0 < S) {q u : J → ℝ} (hk : Kkt π δ R S q u) {s0 : Sx}
     (hworst : ∀ s, W R u s0 ≤ W R u s) : π s0 ≤ Q π δ R S u s0 := by
   have hne : Nonempty Sx := ⟨s0⟩
-  have hM := M_pos hπ hπ1 hS hk.wpos
+  have hM := M_pos (δ := δ) (R := R) hπ hπ1 hS hk.wpos
   have hE : 0 < ∑ t, π t * M π δ R S u t := sum_pos (fun t _ => mul_pos (hπ t) (hM t)) univ_nonempty
   have hle : ∑ t, π t * M π δ R S u t ≤ M π δ R S u s0 := by
     calc ∑ t, π t * M π δ R S u t ≤ ∑ t, π t * M π δ R S u s0 :=

@@ -6,19 +6,21 @@ set -euo pipefail
 cd "$(dirname "$0")"
 SRC=~/Desktop/ge-existence-program/harfe
 cp "$SRC"/*.lean "$SRC"/lean-toolchain "$SRC"/lake-manifest.json "$SRC"/lakefile.toml .
+# Dependencies exactly as compiled locally (the 308 modules behind .work490/real/olean) override harfe copies.
+cp "$SRC"/.work490/real/src/*.lean .
 if [ $# -gt 0 ]; then printf '%s\n' "$@" >| CHECK; fi
 git add -A
 if git diff --cached --quiet; then
   echo "No source changes; re-running the last commit."
-  gh workflow run check -R supermaxlol/lean-checker -f modules="$(tr '\n' ' ' < CHECK)"
+  gh workflow run check -R supermaxlol/lean-ci-test -f modules="$(tr '\n' ' ' < CHECK)"
   sleep 5
 else
   git -c user.name="Shehzad Ahmed" commit -q -m "Check: $(tr '\n' ' ' < CHECK)"
   git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push -q origin main
   sleep 8
 fi
-RUN=$(gh run list -R supermaxlol/lean-checker --limit 1 --json databaseId -q '.[0].databaseId')
-echo "Run $RUN: https://github.com/supermaxlol/lean-checker/actions/runs/$RUN"
-gh run watch "$RUN" -R supermaxlol/lean-checker --interval 30 > /dev/null 2>&1 || true
-rm -rf logs; gh run download "$RUN" -R supermaxlol/lean-checker -n logs -D logs 2>/dev/null || true
-gh run view "$RUN" -R supermaxlol/lean-checker --log 2>/dev/null | grep -A20 "| Module" | cut -f3- | sed 's/^[0-9T:.Z-]* //' | grep '^|' || echo "(no verdict table; see the run page)"
+RUN=$(gh run list -R supermaxlol/lean-ci-test --limit 1 --json databaseId -q '.[0].databaseId')
+echo "Run $RUN: https://github.com/supermaxlol/lean-ci-test/actions/runs/$RUN"
+gh run watch "$RUN" -R supermaxlol/lean-ci-test --interval 30 > /dev/null 2>&1 || true
+rm -rf logs; gh run download "$RUN" -R supermaxlol/lean-ci-test -n logs -D logs 2>/dev/null || true
+gh run view "$RUN" -R supermaxlol/lean-ci-test --log 2>/dev/null | grep -A20 "| Module" | cut -f3- | sed 's/^[0-9T:.Z-]* //' | grep '^|' || echo "(no verdict table; see the run page)"

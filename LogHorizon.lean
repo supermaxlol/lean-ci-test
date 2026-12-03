@@ -211,8 +211,9 @@ theorem policy_value (hπ1 : ∑ s, π s = 1) {zs : J → ℝ} (hzs : ∀ j, 0 �
     | succ n ih =>
       intro h W hW
       obtain ⟨-, -, -, h4, -, h6⟩ := step_attained hπ1 hzs hq hrs hLs (hγ n) hW
-      show Real.log (pol β zs n h W).1 +
-        β * ∑ s, π s * val π R β (pol β zs) n (s :: h) (ret R (pol β zs n h W).2 s) = _
+      show Real.log (W / (1 + β * a β n)) +
+        β * ∑ s, π s * val π R β (pol β zs) n (s :: h)
+          (ret R ((β * a β n * W / (1 + β * a β n)) • zs) s) = _
       rw [sum_congr rfl fun s _ => by rw [ih _ _ (h4 s)], exp_affine hπ1, a_succ]
       simp only [b, pol] at h6 ⊢
       linarith

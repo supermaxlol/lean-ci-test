@@ -99,7 +99,7 @@ theorem levy_io (ℱ : Filtration ℕ m0) {L : ℕ} (hL : 0 < L) {V E : ℕ → 
       funext n
       exact sum_congr rfl fun k _ => hc k
     have hV' : ω ∈ limsup (fun k => V ((k + 1) * L + r)) atTop := by
-      rw [Set.mem_limsup_iff_frequently_mem, frequently_atTop]
+      rw [Filter.mem_limsup_iff_frequently_mem, frequently_atTop]
       intro a
       obtain ⟨k, hk, hv⟩ := hvis (a + 1)
       refine ⟨k - 1, by omega, ?_⟩
@@ -108,7 +108,7 @@ theorem levy_io (ℱ : Filtration ℕ m0) {L : ℕ} (hL : 0 < L) {V E : ℕ → 
       exact hv
     rw [Set.limsup_eq_tendsto_sum_indicator_atTop hp0] at hV'
     have hs' : ω ∈ limsup s atTop := hω.2 (by rw [hsum]; exact hV')
-    rw [Set.mem_limsup_iff_frequently_mem, frequently_atTop] at hs'
+    rw [Filter.mem_limsup_iff_frequently_mem, frequently_atTop] at hs'
     obtain ⟨k, hk, hv, he⟩ := hs' m
     exact ⟨k, hk, hv, he⟩
   have hall := ae_all_iff.2 key
@@ -143,7 +143,7 @@ theorem future_indep (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ) (t : 
     Indep (future X t) (past (m0 := m0) X hXm t) μ := by
   have hI := (iIndepFun_iff_iIndep (fun _ => (inferInstance : MeasurableSpace ℤ)) X μ).1 hX
   exact indep_iSup_of_disjoint (fun j => (hXm j).comap_le) hI
-    (Set.disjoint_left.2 fun j h1 h2 => absurd h2 (not_lt.2 h1))
+    (Set.disjoint_left.2 fun j h1 h2 => absurd (show j < t from h2) (not_lt.2 (show t ≤ j from h1)))
 
 theorem future_le (hXm : ∀ i, Measurable (X i)) (t : ℕ) : future X t ≤ m0 :=
   iSup₂_le fun j _ => (hXm j).comap_le
@@ -165,7 +165,9 @@ theorem S_past (hXm : ∀ i, Measurable (X i)) (t : ℕ) (x : ℤ) :
   have hmi : ∀ i : Fin t, Measurable[past (m0 := m0) X hXm t] (X i) := fun i =>
     measurable_iff_comap_le.2
       (le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | j < t}) => MeasurableSpace.comap (X j) inferInstance) i i.2)
-  have hvec : Measurable[past (m0 := m0) X hXm t] (fun ω (i : Fin t) => X i ω) := measurable_pi_lambda _ hmi
+  have hvec : Measurable[past (m0 := m0) X hXm t] (fun ω (i : Fin t) => X i ω) := by
+    letI := past (m0 := m0) X hXm t
+    exact measurable_pi_iff.2 hmi
   have hset : MeasurableSet {v : Fin t → ℤ | ∑ i, v i = x} := (Set.to_countable _).measurableSet
   have e : {ω | S X t ω = x} = (fun ω (i : Fin t) => X i ω) ⁻¹' {v : Fin t → ℤ | ∑ i, v i = x} := by
     ext ω
@@ -201,7 +203,8 @@ theorem sum_getD (l : List ℤ) : ∑ i ∈ range l.length, l.getD i 0 = l.sum :
   | nil => simp
   | cons a l ih =>
     rw [List.length_cons, sum_range_succ', List.sum_cons]
-    simp [ih, add_comm]
+    simp only [List.getD_cons_zero, List.getD_cons_succ]
+    rw [ih, add_comm]
 
 /-- (iv) Exact return for every lattice knife edge, almost surely. -/
 theorem lattice_return (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
@@ -241,7 +244,6 @@ theorem lattice_return (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     obtain ⟨n, hn, hv, he⟩ := hω hvis m
     refine ⟨n + L, by omega, ?_⟩
     rw [S_word he, hwsum]
-    simp only [Set.mem_setOf_eq] at hv
     rw [hv]
     ring
   -- a union over the countably many points keeps this almost sure
@@ -289,7 +291,6 @@ theorem lattice_return' (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     obtain ⟨n, hn, hv, he⟩ := hω hvis m
     refine ⟨n + L, by omega, ?_⟩
     rw [S_word he, hwsum]
-    simp only [Set.mem_setOf_eq] at hv
     rw [hv]
     ring
   filter_upwards [hio, ae_all_iff.2 hx] with ω hω hall

@@ -46,6 +46,7 @@ def UC (pr : S → ℝ) (W : ℝ) (q : J → ℝ) (X : J → S → ℝ) (e : ℝ
 
 /-- A sum of nonpositive terms is at most any one of them. -/
 theorem sum_le_one_term {f : S → ℝ} (h : ∀ s, f s ≤ 0) (s0 : S) : ∑ s, f s ≤ f s0 := by
+  classical
   rw [← add_sum_erase _ _ (mem_univ s0)]
   linarith [sum_nonpos fun s (_ : s ∈ univ.erase s0) => h s]
 

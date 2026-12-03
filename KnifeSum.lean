@@ -50,6 +50,7 @@ theorem shift_meas (hXm : ∀ i, Measurable (X i)) (m : ℕ) : Measurable (shift
 
 /-- (i) The shifted sequence is measurable for the future after `m`. -/
 theorem shift_future (m : ℕ) : Measurable[KnifeWindow.future X m] (shift X m) := by
+  letI := KnifeWindow.future X m
   refine measurable_pi_iff.2 fun i => ?_
   exact (comap_measurable (X (m + i))).mono
     (le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | m ≤ j}) => MeasurableSpace.comap (X j) inferInstance)
@@ -103,6 +104,7 @@ theorem io_of_sum (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     -- (ii) every path lies in at most `k` of the `A m`
     have hcount : ∀ ω N, ∑ m ∈ range N, (A m).indicator (1 : Ω → ℝ≥0∞) ω ≤ k := by
       intro ω N
+      classical
       set F := (range N).filter (fun m => ω ∈ A m) with hF
       have hs : ∑ m ∈ range N, (A m).indicator (1 : Ω → ℝ≥0∞) ω = F.card := by
         rw [card_eq_sum_ones, Nat.cast_sum, sum_filter]
@@ -140,7 +142,7 @@ theorem io_of_sum (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (le_trans (Nat.le_add_right m k) hn)
       have hj : 2 * ε ≤ |W j (shift X m ω)| := h2 j (by omega)
       rw [← S_sub] at hj
-      have htri := abs_add (KnifeWindow.S id X (m + j) ω) (-KnifeWindow.S id X m ω)
+      have htri := abs_add_le (KnifeWindow.S id X (m + j) ω) (-KnifeWindow.S id X m ω)
       rw [abs_neg, ← sub_eq_add_neg] at htri
       have h1' : |KnifeWindow.S id X m ω| < ε := h1
       linarith

@@ -69,6 +69,7 @@ lemma floor_ne {ε u v : ℝ} (hε : 0 < ε) (hu : 0 ≤ u) (hv : 0 ≤ v) (h : 
 /-- (ii) The never-return set is null. -/
 theorem null_A (hf : Ergodic f μ) (hφm : Measurable φ) (hφ : Integrable φ μ) (h0 : ∫ y, φ y ∂μ = 0)
     {ε : ℝ} (hε : 0 < ε) : μ (A f φ ε) = 0 := by
+  classical
   have hAm := A_meas hf.measurable hφm ε
   by_contra hpos
   set a := (μ (A f φ ε)).toReal with hadef

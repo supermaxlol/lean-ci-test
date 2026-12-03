@@ -76,7 +76,7 @@ lemma H_strictMono {x y : ℝ} (hx : 0 ≤ x) (hxy : x < y) : H x < H y := by
 
 lemma H_strictConv {u v t : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : u ≠ v) (ht0 : 0 < t) (ht1 : t < 1) :
     H (t * u + (1 - t) * v) < t * H u + (1 - t) * H v := by
-  have hlog := Real.strictConcaveOn_log_Ioi.2 (mem_Ioi.2 (by linarith : (0 : ℝ) < 1 + u))
+  have hlog := strictConcaveOn_log_Ioi.2 (mem_Ioi.2 (by linarith : (0 : ℝ) < 1 + u))
     (mem_Ioi.2 (by linarith : (0 : ℝ) < 1 + v)) (by intro e; exact huv (by linarith)) ht0
     (by linarith : (0 : ℝ) < 1 - t) (by ring)
   simp only [smul_eq_mul] at hlog
@@ -138,7 +138,7 @@ lemma K_strict {u v t : ℝ} (huv : u ≠ v) (hmax : 0 < max u v) (ht0 : 0 < t) 
     have hu' : 0 < u := by
       rcases lt_or_eq_of_le hu with h | h
       · exact h
-      · exfalso; rw [← h] at hmax; simp [max_eq_left hv.le] at hmax; linarith
+      · exfalso; rw [← h] at hmax; simp [max_eq_left hv.le] at hmax <;> linarith
     rw [K_nonpos hv.le, mul_zero, add_zero]
     have hlt : max (t * u + (1 - t) * v) 0 < t * u := by
       refine max_lt (by nlinarith) (by positivity)
@@ -151,7 +151,7 @@ lemma K_strict {u v t : ℝ} (huv : u ≠ v) (hmax : 0 < max u v) (ht0 : 0 < t) 
   · have hv' : 0 < v := by
       rcases lt_or_eq_of_le hv with h | h
       · exact h
-      · exfalso; rw [← h] at hmax; simp [max_eq_right hu.le] at hmax; linarith
+      · exfalso; rw [← h] at hmax; simp [max_eq_right hu.le] at hmax <;> linarith
     rw [K_nonpos hu.le, mul_zero, zero_add]
     have hlt : max (t * u + (1 - t) * v) 0 < (1 - t) * v := by
       refine max_lt (by nlinarith) (by nlinarith)
@@ -267,19 +267,19 @@ lemma summ_a (ha : Coef a) : Summable a :=
   Summable.of_nonneg_of_le (fun n => (ha.pos n).le) ha.le geom_sum.summable
 
 lemma tsum_a_le (ha : Coef a) : ∑' n, a n ≤ 1 / 2 :=
-  (tsum_le_tsum ha.le (summ_a ha) geom_sum.summable).trans_eq geom_sum.tsum_eq
+  (Summable.tsum_le_tsum ha.le (summ_a ha) geom_sum.summable).trans_eq geom_sum.tsum_eq
 
 lemma flat_zero (ha : Coef a) : flat a 0 = 0 := by
   unfold flat; simp [T_zero (ρ_pos _).le]
 
 lemma flat_pos (ha : Coef a) {σ : ℝ} (hσ : σ ≠ 0) : 0 < flat a σ := by
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (abs_pos.2 hσ) (by norm_num : (1 / 2 : ℝ) < 1)
-  exact tsum_pos (summ ha σ) (fun m => mul_nonneg (ha.pos m).le (T_nonneg _ _)) n
+  exact Summable.tsum_pos (summ ha σ) (fun m => mul_nonneg (ha.pos m).le (T_nonneg _ _)) n
     (mul_pos (ha.pos n) (T_pos (ρ_pos n).le hn))
 
 lemma flat_lip (ha : Coef a) (x y : ℝ) : |flat a y - flat a x| ≤ 1 / 2 * |y - x| := by
   unfold flat
-  rw [← tsum_sub (summ ha y) (summ ha x)]
+  rw [← Summable.tsum_sub (summ ha y) (summ ha x)]
   have hs : Summable fun n => a n * T (ρ n) y - a n * T (ρ n) x := (summ ha y).sub (summ ha x)
   have hb : Summable fun n => a n * |y - x| := (summ_a ha).mul_right _
   have hterm : ∀ n, |a n * T (ρ n) y - a n * T (ρ n) x| ≤ a n * |y - x| := fun n => by
@@ -289,17 +289,19 @@ lemma flat_lip (ha : Coef a) (x y : ℝ) : |flat a y - flat a x| ≤ 1 / 2 * |y 
     rw [tsum_mul_right]; exact mul_le_mul_of_nonneg_right (tsum_a_le ha) (abs_nonneg _)
   rw [abs_le]
   constructor
-  · have := tsum_le_tsum (fun n => (neg_abs_le _).trans' (neg_le_neg (hterm n)) |>.trans le_rfl)
+  · have := Summable.tsum_le_tsum (fun n => (neg_abs_le _).trans' (neg_le_neg (hterm n)) |>.trans le_rfl)
       (hb.neg) hs
     rw [tsum_neg] at this
     linarith
-  · exact (tsum_le_tsum (fun n => (le_abs_self _).trans (hterm n)) hs hb).trans hsum
+  · exact (Summable.tsum_le_tsum (fun n => (le_abs_self _).trans (hterm n)) hs hb).trans hsum
 
 lemma flat_cont (ha : Coef a) : Continuous (flat a) :=
   (LipschitzWith.of_dist_le' (K := 1 / 2) fun x y => by
-    rw [Real.dist_eq, Real.dist_eq, abs_sub_comm]
-    have := flat_lip ha y x
-    rwa [abs_sub_comm y x] at this).continuous
+    rw [Real.dist_eq, Real.dist_eq]
+    have := flat_lip ha x y
+    have e1 := abs_sub_comm (flat a x) (flat a y)
+    have e2 := abs_sub_comm x y
+    linarith).continuous
 
 lemma flat_slope (ha : Coef a) {x y : ℝ} (hxy : x < y) : flat a y - flat a x < y - x := by
   have := flat_lip ha x y
@@ -317,8 +319,8 @@ lemma flat_strict (ha : Coef a) : StrictConvexOn ℝ univ (flat a) := by
     · exact lt_max_iff.2 (Or.inl (abs_pos.2 h))
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hm (by norm_num : (1 / 2 : ℝ) < 1)
   unfold flat
-  rw [← tsum_mul_left, ← tsum_mul_left, ← tsum_add ((summ ha u).mul_left s) ((summ ha v).mul_left _)]
-  refine tsum_lt_tsum (i := n) (fun m => ?_) ?_ (summ ha _)
+  rw [← tsum_mul_left, ← tsum_mul_left, ← Summable.tsum_add ((summ ha u).mul_left s) ((summ ha v).mul_left _)]
+  refine Summable.tsum_lt_tsum (i := n) (fun m => ?_) ?_ (summ ha _)
     (((summ ha u).mul_left s).add ((summ ha v).mul_left _))
   · have := T_conv (ρ m) (u := u) (v := v) hs (by linarith)
     nlinarith [ha.pos m]
@@ -442,7 +444,7 @@ theorem flat_exists {P : Set (S → ℝ)} {ε W : ℝ} {w : (S → ℝ) → ℝ}
     have hsum : flat a σ ≤ c * d' N ^ 2 / 2 := by
       unfold flat
       calc ∑' n, a n * T (ρ n) σ ≤ ∑' n, (1 / 2 : ℝ) ^ (n + 2) * (c * d' N ^ 2) :=
-            tsum_le_tsum hterm (summ ha σ) (geom_sum.summable.mul_right _)
+            Summable.tsum_le_tsum hterm (summ ha σ) (geom_sum.summable.mul_right _)
         _ = c * d' N ^ 2 / 2 := by rw [tsum_mul_right, geom_sum.tsum_eq]; ring
     calc flat a σ ≤ c * d' N ^ 2 / 2 := hsum
       _ = c * (d' N ^ 2 / 2) := by ring

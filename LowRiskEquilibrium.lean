@@ -53,7 +53,7 @@ theorem wu_mid (h1 : δ ≤ c) (h2 : c ≤ E) : wu p δ E c = c ^ p / p := by
 theorem wu_hi (hE : 0 < E) (hδE : δ < E) (h : E ≤ c) :
     wu p δ E c = E ^ p / p + E ^ p - E ^ (p + 1) * c⁻¹ := by
   unfold wu
-  rw [if_neg (not_le.2 (hδE.trans_le h))]
+  rw [ite_eq_right (not_le.2 (hδE.trans_le h))]
   split_ifs with h3
   · have : c = E := le_antisymm h3 h
     subst this
@@ -62,13 +62,13 @@ theorem wu_hi (hE : 0 < E) (hδE : δ < E) (h : E ≤ c) :
   · rfl
 
 theorem wd_lo (h : c ≤ δ) : wd p δ E c = δ ^ p * c⁻¹ := by
-  unfold wd; rw [if_pos h]
+  unfold wd; rw [ite_eq_left h]
 
 theorem wd_mid (h1 : δ < c) (h2 : c ≤ E) : wd p δ E c = c ^ (p - 1) := by
-  unfold wd; rw [if_neg (not_le.2 h1), if_pos h2]
+  unfold wd; rw [ite_eq_right (not_le.2 h1), ite_eq_left h2]
 
 theorem wd_hi (h1 : δ < c) (h2 : E < c) : wd p δ E c = E ^ (p + 1) * (c ^ 2)⁻¹ := by
-  unfold wd; rw [if_neg (not_le.2 h1), if_neg (not_le.2 h2)]
+  unfold wd; rw [ite_eq_right (not_le.2 h1), ite_eq_right (not_le.2 h2)]
 
 theorem pw {x : ℝ} (hx : 0 < x) : x ^ (p + 1) * (x ^ 2)⁻¹ = x ^ (p - 1) := by
   calc x ^ (p + 1) * (x ^ 2)⁻¹ = x ^ p * (x * x⁻¹) * x⁻¹ := by
@@ -109,16 +109,16 @@ theorem wu_deriv (hp : 0 < p) (hδ : 0 < δ) (hδE : δ < E) (hc : 0 < c) :
   · rw [wd_lo h.le]
     refine (dA hδ hc).congr_of_eventuallyEq ?_
     filter_upwards [Iio_mem_nhds h] with x hx
-    unfold wu; rw [if_pos (le_of_lt hx)]
+    unfold wu; rw [ite_eq_left (le_of_lt hx)]
   · rw [h, wd_lo le_rfl]
     refine glue (G := fun y => δ ^ p / p + δ ^ p * (Real.log y - Real.log δ))
       (H := fun y : ℝ => y ^ p / p) (dA hδ hδ) ?_ ?_ ?_ ?_ ?_
     · exact (dF hp hδ).congr_deriv (by rw [Real.rpow_sub_one hδ.ne', div_eq_mul_inv])
     · filter_upwards [self_mem_nhdsWithin] with x hx
-      unfold wu; rw [if_pos (Set.mem_Iic.1 hx)]
+      unfold wu; rw [ite_eq_left (Set.mem_Iic.1 hx)]
     · filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (Iio_mem_nhds hδE)] with x hx1 hx2
       exact wu_mid (Set.mem_Ici.1 hx1) (le_of_lt hx2)
-    · unfold wu; rw [if_pos le_rfl]
+    · unfold wu; rw [ite_eq_left le_rfl]
     · exact wu_mid le_rfl hδE.le
   · rcases lt_trichotomy c E with h' | h' | h'
     · rw [wd_mid h h'.le]
@@ -156,10 +156,10 @@ theorem wd_ge (hp : 0 < p) (hc : 0 < c) (hcE : c ≤ E) : c ^ (p - 1) ≤ wd p �
 
 theorem wd_le (hp : 0 < p) (hE : 0 < E) (hc : 0 < c) (h : δ < c) : wd p δ E c ≤ c ^ (p - 1) := by
   unfold wd
-  rw [if_neg (not_le.2 h)]
+  rw [ite_eq_right (not_le.2 h)]
   split_ifs with h2
   · exact le_rfl
-  · push_neg at h2
+  · push Not at h2
     have h3 : E ^ (p + 1) ≤ c ^ (p + 1) := Real.rpow_le_rpow hE.le h2.le (by linarith)
     calc E ^ (p + 1) * (c ^ 2)⁻¹ ≤ c ^ (p + 1) * (c ^ 2)⁻¹ :=
           mul_le_mul_of_nonneg_right h3 (inv_nonneg.2 (sq_nonneg c))
@@ -177,7 +177,7 @@ theorem wd_strict (hp : 0 < p) (hp1 : p < 1) (hδ : 0 < δ) (hδE : δ < E) (x y
     have h2 : x ^ 2 < y ^ 2 := by nlinarith
     exact mul_lt_mul_of_pos_left ((inv_lt_inv₀ (pow_pos hy 2) (pow_pos hx 2)).2 h2)
       (Real.rpow_pos_of_pos hE _)
-  push_neg at hyL hxU
+  push Not at hyL hxU
   calc wd p δ E y ≤ y ^ (p - 1) := wd_le hp hE hy hyL
     _ < x ^ (p - 1) := Real.rpow_lt_rpow_of_neg hx hxy (by linarith)
     _ ≤ wd p δ E x := wd_ge hp hx hxU
@@ -192,7 +192,7 @@ theorem wd_mul_le (hp : 0 < p) (hδ : 0 < δ) (hδE : δ < E) {z : ℝ} (hz : 0 
     exact Real.rpow_le_rpow hδ.le hδE.le hp.le
   · rw [Real.rpow_sub_one hz.ne', div_mul_cancel₀ _ hz.ne']
     exact Real.rpow_le_rpow hz.le h2 hp.le
-  · push_neg at h2
+  · push Not at h2
     have h3 : E ^ (p + 1) * (z ^ 2)⁻¹ * z = E ^ p * (E * z⁻¹) := by
       calc E ^ (p + 1) * (z ^ 2)⁻¹ * z = E ^ p * E * z⁻¹ * (z * z⁻¹) := by
             rw [Real.rpow_add_one hE.ne', pow_two, mul_inv]; ring
@@ -320,7 +320,7 @@ theorem foc (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → �
     rw [hcz] at h1
     linarith
   by_contra hneg
-  push_neg at hneg
+  push Not at hneg
   have := mul_neg_of_pos_of_neg ht0 hneg
   linarith
 
@@ -380,7 +380,7 @@ theorem lift2 (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → 
     (hp' : ∀ n, 0 < cons par d q e θ' n) :
     W w π (cons par d q e θ') ≤ W w π (cons par d q e θ) := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set c := cons par d q e θ with hcdef
   set c' := cons par d q e θ' with hc'def
   let θt : ℝ → Nd → J → ℝ := fun t n j => (1 - t) * θ n j + t * θ' n j
@@ -435,7 +435,7 @@ theorem low_opt (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J �
   have hfloor : ∀ n, 2 * δ < cons par d q e θ n := by
     intro n
     by_contra hn
-    push_neg at hn
+    push Not at hn
     have ht0 : 0 < δ / E := div_pos hδ hE
     have ht1 : δ / E < 1 := (div_lt_one hE).2 hδE
     have ht3 : δ / E ≤ 1 / 3 := by rw [div_le_iff₀ hE]; linarith
@@ -554,13 +554,13 @@ theorem crra_equilibrium_exists [Nonempty I] (par : Nd → Option Nd) (rank : Nd
   refine ⟨q, hq, θ, hmask, hpos, fun i θ' hm' hp' => ?_, hclr⟩
   by_cases h : g i < 1
   · have hw : cr (g i) = fun c => c ^ (1 - g i) / (1 - g i) :=
-      funext fun c => by unfold cr; rw [if_pos h]
+      funext fun c => by unfold cr; rw [ite_eq_left h]
     rw [hw]
     have hopt' := hopt i
     rw [Vg_low g hg δ hδ E hE hδE i h] at hopt'
     exact low_opt par d q tr (by linarith) (by linarith [hg i]) (hδ i) (hδE i) hE (π i) (e i)
       (hπ i) (he i) (heE i) (hδ3 i) (hδK i) (θ i) (hmask i) (hpos i) (hlt i) hopt' θ' hm' hp'
-  · have hw : cr (g i) = mu (g i) := funext fun c => by unfold cr; rw [if_neg h]
+  · have hw : cr (g i) = mu (g i) := funext fun c => by unfold cr; rw [ite_eq_right h]
     rw [hw]
     exact lift par d q tr (Vg g hg δ hδ E hE hδE i) (mu (g i)) (mu_conc (not_lt.1 h))
       (Vg_u_hi g hg δ hδ hE hδE i h) (π i) (e i) (hπ i) (θ i) (hmask i) (hpos i) (hlt i)

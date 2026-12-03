@@ -40,20 +40,20 @@ lemma deriv_nonpos {g : ℝ → ℝ} {D ε₀ : ℝ} (hε₀ : 0 < ε₀) (hd : 
     (hmax : ∀ ε ∈ Ioo (0 : ℝ) ε₀, g ε ≤ g 0) : D ≤ 0 := by
   by_contra hD
   push_neg at hD
-  have hsl := hd.hasDerivWithinAt.tendsto_slope (s := Ioi 0)
+  have hsl := hd.tendsto_slope_zero_right
   obtain ⟨z, hz, hzI⟩ := ((hsl.eventually (lt_mem_nhds hD)).and (Ioo_mem_nhdsGT hε₀)).exists
-  rw [slope_def_field, sub_zero] at hz
+  simp only [zero_add, smul_eq_mul] at hz
   have := hmax z hzI
-  have : (g z - g 0) / z ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hzI.1.le
+  have : z⁻¹ * (g z - g 0) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hzI.1.le) (by linarith)
   linarith
 
 /-- The objective along a direction `d`. -/
 lemma line_deriv (B : ι → ℝ) (v : ι → J → ℝ) {x d : ι → J → ℝ} (hu : ∀ k, 0 < u v x k) :
-    HasDerivAt (fun ε => F B v (x + ε • d)) (∑ k, B k * (u v d k / u v x k)) 0 := by
+    HasDerivAt (fun ε : ℝ => F B v (x + ε • d)) (∑ k, B k * (u v d k / u v x k)) 0 := by
   have hlin : ∀ ε k, u v (x + ε • d) k = u v x k + ε * u v d k := fun ε k => by
     simp only [u, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, sum_add_distrib, mul_sum]
     congr 1; exact sum_congr rfl fun j _ => by ring
-  have : (fun ε => F B v (x + ε • d)) = fun ε => ∑ k, B k * Real.log (u v x k + ε * u v d k) := by
+  have : (fun ε : ℝ => F B v (x + ε • d)) = fun ε : ℝ => ∑ k, B k * Real.log (u v x k + ε * u v d k) := by
     funext ε; simp only [F, hlin]
   rw [this]
   refine HasDerivAt.fun_sum fun k _ => ?_
@@ -78,7 +78,7 @@ lemma u_le {v : ι → J → ℝ} (hv : ∀ k j, 0 ≤ v k j) {y : ι → J → 
 theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} (hv : ∀ k j, 0 ≤ v k j)
     (hval : ∀ k, ∃ j, 0 < v k j) :
     ∃ x, Feas x ∧ (∀ k, 0 < u v x k) ∧ ∀ y, Feas y → (∀ k, 0 < u v y k) → F B v y ≤ F B v x := by
-  set n : ℝ := Fintype.card ι
+  set n : ℝ := (Fintype.card ι : ℝ)
   have hn : 0 < n := by simp only [n]; exact_mod_cast Fintype.card_pos
   set x₀ : ι → J → ℝ := fun _ _ => 1 / n
   have hx₀ : Feas x₀ := ⟨fun _ _ => by positivity, fun j => by
@@ -89,7 +89,7 @@ theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} 
       (single_le_sum (f := fun j => v k j * (1 / n)) (fun j _ => by have := hv k j; positivity) (mem_univ j))
   set U : ℝ := 1 + ∑ k, ∑ j, v k j
   have hU1 : 1 ≤ U := by
-    have := sum_nonneg fun k (_ : k ∈ univ) => sum_nonneg fun j (_ : j ∈ univ) => hv k j; linarith
+    have := sum_nonneg fun k (_ : k ∈ Finset.univ) => sum_nonneg fun j (_ : j ∈ Finset.univ) => hv k j; linarith
   have hlogU : 0 ≤ Real.log U := Real.log_nonneg hU1
   set Bmin : ℝ := univ.inf' univ_nonempty B
   have hBmin : 0 < Bmin := (lt_inf'_iff _).2 fun k _ => hB k
@@ -121,8 +121,8 @@ theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} 
       have : ∑ i ∈ univ.erase k, B i * Real.log (u v y i) ≤ ∑ i ∈ univ.erase k, B i * Real.log U :=
         sum_le_sum fun i _ => hrest i
       have e : ∑ i ∈ univ.erase k, B i * Real.log U = Btot * Real.log U - B k * Real.log U := by
-        rw [← sum_mul, ← sum_erase_add _ _ (mem_univ k) (f := B)] at *; simp only [Btot]
-        rw [← add_sum_erase _ _ (mem_univ k)]; ring
+        have hB' : Btot = ∑ i, B i := rfl
+        rw [hB', ← sum_mul, sum_erase_eq_sub (mem_univ k)]; ring
       linarith
     have : 0 ≤ B k * Real.log U := mul_nonneg (hB k).le hlogU
     linarith
@@ -130,15 +130,17 @@ theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} 
   set K : Set (ι → J → ℝ) := (⋂ k, ⋂ j, {y | 0 ≤ y k j}) ∩ (⋂ j, {y | ∑ k, y k j ≤ 1}) ∩
     ⋂ k, {y | η ≤ u v y k}
   have hKmem : ∀ y, y ∈ K ↔ Feas y ∧ ∀ k, η ≤ u v y k := fun y => by
-    simp only [K, mem_inter_iff, mem_iInter, mem_setOf_eq, Feas]; tauto
+    simp only [K, mem_inter_iff, mem_iInter, mem_setOf_eq, Feas]
   have hKc : IsCompact K := by
-    have hsub : K ⊆ Set.pi univ fun _ => Set.pi univ fun _ => Icc (0 : ℝ) 1 := fun y hy k _ j _ => by
+    have hsub : K ⊆ Set.pi Set.univ fun _ => Set.pi Set.univ fun _ => Icc (0 : ℝ) 1 := fun y hy k _ j _ => by
       have hy' := ((hKmem y).1 hy).1
       exact ⟨hy'.1 k j, (single_le_sum (f := fun i => y i j) (fun i _ => hy'.1 i j) (mem_univ k)).trans (hy'.2 j)⟩
     refine (isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc).of_isClosed_subset ?_ hsub
+    have hc1 : ∀ k j, Continuous fun y : ι → J → ℝ => y k j := fun k j =>
+      (continuous_apply j).comp (continuous_apply k)
     refine ((isClosed_iInter fun k => isClosed_iInter fun j => isClosed_le continuous_const
-      ((continuous_apply j).comp (continuous_apply k))).inter (isClosed_iInter fun j => isClosed_le
-      (continuous_finset_sum _ fun k _ => (continuous_apply j).comp (continuous_apply k)) continuous_const)).inter
+      (hc1 k j)).inter (isClosed_iInter fun j => isClosed_le
+      (continuous_finsetSum _ fun k _ => hc1 k j) continuous_const)).inter
       (isClosed_iInter fun k => isClosed_le continuous_const (u_cont v k))
   have hFc : ContinuousOn (F B v) K := by
     refine continuousOn_finset_sum _ fun k _ => continuousOn_const.mul ?_
@@ -189,15 +191,18 @@ theorem transfer (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x)
     rw [← u, ← u, u_e, u_e]
   set ε₀ := min (x k j) (univ.inf' univ_nonempty (fun i => u v x i / (1 + v k j)))
   have hε₀ : 0 < ε₀ := lt_min hkj ((lt_inf'_iff _).2 fun i _ => div_pos (hu i) (by linarith [hv k j]))
-  have h := along (B := B) hε₀ hu hopt fun ε hε => by
+  have h := along (B := B) (d := d) hε₀ hu hopt fun ε hε => by
     refine ⟨⟨fun i l => ?_, fun l => ?_⟩, fun i => ?_⟩
-    · simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-      by_cases h1 : i = k' ∧ l = j <;> by_cases h2 : i = k ∧ l = j <;> simp only [h1, h2, if_true, if_false]
-      · exact absurd (h1.1.symm.trans h2.1).symm (Ne.symm hkk) |>.elim
-      · nlinarith [hx.1 i l, hε.1]
+    · show 0 ≤ x i l + ε * ((if i = k' ∧ l = j then (1:ℝ) else 0) - (if i = k ∧ l = j then (1:ℝ) else 0))
+      have hxl := hx.1 i l
+      have hε0 := hε.1
+      have hεx : ε < x k j := hε.2.trans_le (min_le_left _ _)
+      split_ifs with h1 h2 h2
+      · nlinarith
+      · nlinarith
       · obtain ⟨rfl, rfl⟩ := h2
-        nlinarith [hε.2.trans_le (min_le_left _ _)]
-      · nlinarith [hx.1 i l]
+        nlinarith
+      · nlinarith
     · have : ∑ i, (x + ε • d) i l = ∑ i, x i l := by
         simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,
           sum_sub_distrib]
@@ -213,7 +218,8 @@ theorem transfer (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x)
   rw [sum_eq_add_of_mem k' k (mem_univ _) (mem_univ _) hkk fun i _ hi => by
     rw [hud, if_neg hi.1, if_neg hi.2]; simp] at h
   rw [hud, hud] at h
-  simp only [if_pos rfl, if_neg hkk, if_neg (Ne.symm hkk), sub_zero, zero_sub] at h
+  simp only [if_pos rfl, if_neg hkk, if_neg (Ne.symm hkk), sub_zero, zero_sub, ite_true] at h
+  rw [neg_div, mul_neg] at h
   have e1 : B k' * v k' j / u v x k' = B k' * (v k' j / u v x k') := by ring
   have e2 : B k * v k j / u v x k = B k * (v k j / u v x k) := by ring
   have e3 : B k * (-v k j / u v x k) = -(B k * (v k j / u v x k)) := by ring
@@ -227,11 +233,13 @@ theorem unsold (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x) (
     refine ⟨⟨fun i l => ?_, fun l => ?_⟩, fun i => ?_⟩
     · simp only [e, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
       split_ifs <;> nlinarith [hx.1 i l, hε.1]
-    · simp only [e, Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib]
+    · show ∑ i, (x i l + ε * (if i = k ∧ l = j then (1:ℝ) else 0)) ≤ 1
+      rw [sum_add_distrib]
       by_cases hl : l = j
-      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true]
-        linarith [hε.2]
-      · simp only [hl, and_false, if_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
+      · have : ∑ i, ε * (if i = k ∧ l = j then (1:ℝ) else 0) = ε := by simp [hl]
+        rw [this, hl]; linarith [hε.2]
+      · have : ∑ i, ε * (if i = k ∧ l = j then (1:ℝ) else 0) = 0 := by simp [hl]
+        rw [this, add_zero]; exact hx.2 l
     · rw [u_add, u_e]; split_ifs <;> nlinarith [hv k j, hu i, hε.1]
   simp only [u_e] at h
   rw [sum_eq_single k (fun i _ hi => by simp [hi]) (by simp)] at h
@@ -265,7 +273,8 @@ theorem equilibrium {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ
     obtain ⟨k, hk⟩ := hvalued j
     exact (div_pos (mul_pos (hB k) hk) (hu k)).trans_le (le_sup' (fun k => B k * v k j / u v x k) (mem_univ k))
   have hqeq : ∀ k j, 0 < x k j → q B v x j = B k * v k j / u v x k := fun k j hkj =>
-    le_antisymm (sup'_le _ _ fun k' _ => transfer hB hv hx hu hopt hkj) (le_sup' _ (mem_univ k))
+    le_antisymm (sup'_le _ _ fun k' _ => transfer hB hv hx hu hopt hkj)
+      (le_sup' (fun k => B k * v k j / u v x k) (mem_univ k))
   refine ⟨x, hx, hclear, hqpos, fun k => ?_, fun k z hz hbud => ?_⟩
   · have : ∀ j, q B v x j * x k j = B k * (v k j * x k j) / u v x k := fun j => by
       rcases (hx.1 k j).lt_or_eq with h | h

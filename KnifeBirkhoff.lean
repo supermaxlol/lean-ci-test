@@ -49,7 +49,7 @@ lemma eventuallyEq_add_left {f : Filter α} {f₁ f₂ f₃ : α → ℝ} (h : f
 
 theorem invariant_of_measurable_invariants
     {f : α → α} {g : α → β} [MeasurableSpace α] [MeasurableSpace β] [MeasurableSingletonClass β]
-    (h : Measurable[MeasurableSpace.invariants f] g) : g ∘ f = g := by
+    (h : @Measurable α β (MeasurableSpace.invariants f) _ g) : g ∘ f = g := by
   funext x
   suffices x ∈ f⁻¹' (g⁻¹' {g x}) by simpa
   rw [(h <| measurableSet_singleton (g x)).2]
@@ -76,7 +76,7 @@ lemma birkhoffMax_succ : birkhoffMax f φ n.succ x = φ x + 0 ⊔ birkhoffMax f 
     rfl
   nth_rw 1 [birkhoffMax, this, add_partialSups]
   simp only [Pi.add_apply, add_right_inj]
-  rw [partialSups_add_one']
+  rw [show n.succ = n + 1 from rfl, partialSups_add_one']
   simp only [birkhoffSum_zero, Pi.zero_comp, Pi.sup_apply, Pi.zero_apply]
   simp_rw [Pi.partialSups_apply, Function.comp_apply, ← Pi.partialSups_apply]; rfl
 
@@ -89,10 +89,8 @@ theorem birkhoffMaxDiff_aux : birkhoffMaxDiff f φ n x = φ x - (0 ⊓ birkhoffM
 lemma birkhoffMaxDiff_antitone : Antitone (birkhoffMaxDiff f φ) := by
   intro m n h x
   rw [birkhoffMaxDiff_aux, birkhoffMaxDiff_aux]
-  apply add_le_add_left
-  simp only [neg_le_neg_iff, le_inf_iff, inf_le_left, inf_le_iff, true_and]
-  right
-  exact (birkhoffMax f φ).monotone' h _
+  apply sub_le_sub_left
+  exact inf_le_inf_left 0 ((birkhoffMax f φ).monotone' h (f x))
 
 @[measurability]
 lemma birkhoffSum_measurable [MeasurableSpace α]
@@ -107,7 +105,9 @@ lemma birkhoffMax_measurable [MeasurableSpace α]
     {f : α → α} (hf : Measurable f)
     {φ : α → ℝ} (hφ : Measurable φ) :
     Measurable (birkhoffMax f φ n) := by
-  induction n <;> unfold birkhoffMax <;> measurability
+  show Measurable (partialSups (birkhoffSum f φ ∘ .succ) n)
+  rw [partialSups_apply]
+  exact Finset.measurable_sup' _ fun k _ => birkhoffSum_measurable hf hφ
 
 end BirkhoffMax
 
@@ -141,7 +141,7 @@ lemma divergentSet_invariant : f x ∈ divergentSet f φ ↔ x ∈ divergentSet 
   case mp =>
     cases' hx ↑(- φ x + a) (EReal.coe_lt_top _) with N hN
     norm_cast at *
-    rw [neg_add_lt_iff_lt_add, ← birkhoffSum_succ'] at hN
+    rw [neg_add_lt_iff_lt_add, ← birkhoffSum_succ_apply'] at hN
     use N + 1
   case mpr =>
     cases' hx ↑(φ x + a) (EReal.coe_lt_top _) with N hN
@@ -149,7 +149,7 @@ lemma divergentSet_invariant : f x ∈ divergentSet f φ ↔ x ∈ divergentSet 
     conv =>
       congr
       intro i
-      rw [← add_lt_add_iff_left (φ x), ← birkhoffSum_succ']
+      rw [← add_lt_add_iff_left (φ x), ← birkhoffSum_succ_apply']
     cases' N with N
     · /- ugly case! :( -/
       cases' hx ↑(birkhoffSum f φ 1 x) (EReal.coe_lt_top _) with N hNN
@@ -208,7 +208,7 @@ lemma birkhoffAverage_tendsto_nonpos_of_not_mem_divergentSet
 
   /- the upper bound is, in fact, a real number -/
   cases' M' using EReal.rec with M
-  case bot => exfalso; exact (EReal.bot_lt_coe _).not_le (M_is_bound 0)
+  case bot => exfalso; exact (not_le.mpr (EReal.bot_lt_coe _)) (M_is_bound 0)
   case top => contradiction
   norm_cast at M_is_bound
 
@@ -241,7 +241,7 @@ lemma iterates_integrable {i : ℕ} (hf : MeasurePreserving f μ μ) (hφ : Inte
 
 lemma birkhoffSum_integrable (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) :
     Integrable (birkhoffSum f φ n) μ :=
-  integrable_finset_sum _ fun _ _ ↦ iterates_integrable μ hf hφ
+  integrable_finsetSum _ fun _ _ ↦ iterates_integrable μ hf hφ
 
 lemma birkhoffMax_integrable (hf : MeasurePreserving f μ μ) (hφ : Integrable φ μ) : Integrable (birkhoffMax f φ n) μ := by
   unfold birkhoffMax
@@ -269,7 +269,7 @@ lemma int_birkhoffMaxDiff_in_divergentSet_tendsto (hf : MeasurePreserving f μ �
     apply ae_of_all
     intro x
     rw [Real.norm_eq_abs]
-    exact abs_le_max_abs_abs (by simp [birkhoffMaxDiff_aux]) (birkhoffMaxDiff_antitone (zero_le n) _)
+    exact abs_le_max_abs_abs (by simp [birkhoffMaxDiff_aux]) (birkhoffMaxDiff_antitone (Nat.zero_le n) _)
   · exact (ae_restrict_iff' (divergentSet_measurable hf.measurable hφ')).mpr
       (ae_of_all _ fun _ hx ↦ birkhoffMaxDiff_tendsto_of_mem_divergentSet hx)
 
@@ -327,14 +327,14 @@ lemma divergentSet_zero_meas_of_condexp_neg
         exact (le_trans (invariants_le f) nullMeasurableSpace_le)
     · exact ae_le_of_ae_lt pos
     · exact integrable_condExp.restrict.neg
-  exact this.not_le (int_in_divergentSet_nonneg μ hf hφ hφ')
+  exact (not_le.mpr this) (int_in_divergentSet_nonneg μ hf hφ hφ')
 
 lemma limsup_birkhoffAverage_nonpos_of_condexp_neg (hf : MeasurePreserving f μ μ)
     (hφ : Integrable φ μ) (hφ' : Measurable φ) (h : ∀ᵐ x ∂μ, (μ[φ|invariants f]) x < 0) :
     ∀ᵐ x ∂μ, Tendsto (birkhoffAverage ℝ f φ · x) atTop nonneg := by
   apply Eventually.mono _ fun _ ↦ birkhoffAverage_tendsto_nonpos_of_not_mem_divergentSet
   apply ae_iff.mpr
-  simp only [not_not, Set.setOf_mem_eq]
+  simp only [not_not, Set.ofPred_mem_eq]
   exact divergentSet_zero_meas_of_condexp_neg μ h hf hφ hφ'
 
 def invCondexp (μ : Measure α := by volume_tac) [IsProbabilityMeasure μ]
@@ -346,7 +346,7 @@ theorem birkhoffErgodicTheorem_aux {ε : ℝ} (hε : 0 < ε) (hf : MeasurePreser
   let ψ := φ - (invCondexp μ f φ + fun _ ↦ ε)
   have ψ_integrable : Integrable ψ μ := hφ.sub (integrable_condExp.add (integrable_const _))
   have ψ_measurable : Measurable ψ := by
-    suffices Measurable (invCondexp μ f φ) by measurability
+    suffices h : Measurable (invCondexp μ f φ) by exact hφ'.sub (h.add measurable_const)
     exact stronglyMeasurable_condExp.measurable.le (invariants_le f)
 
   have condexpψ_const : invCondexp μ f ψ =ᵐ[μ] - fun _ ↦ ε := calc
@@ -436,11 +436,13 @@ theorem birkhoffErgodicTheorem' {Φ : α → ℝ} (hf : MeasurePreserving f μ �
   obtain ⟨s, hs, hs'⟩ : ∃ s ∈ ae μ, Set.EqOn (invCondexp μ f Φ) (invCondexp μ f φ) s :=
     eventuallyEq_iff_exists_mem.mp <| condExp_congr_ae hΦ'
   obtain ⟨t, ht, ht'⟩ := eventually_iff_exists_mem.mp <| birkhoffErgodicTheorem μ hf hφ hφ'
-  have := ae_all_iff.mpr <| birkhoffAverage_ae_eq_of_ae_eq ℝ hf.quasiMeasurePreserving hΦ'
+  have := ae_all_iff.mpr <| MeasureTheory.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq ℝ hf.quasiMeasurePreserving hΦ'
   obtain ⟨u, hu, hu'⟩ := eventually_iff_exists_mem.mp this
   -- Apply the three results on the chosen set.
   refine eventually_iff_exists_mem.mpr ⟨s ∩ t ∩ u, inter_mem (inter_mem hs ht) hu, fun y hy ↦ ?_⟩
   simp [hs' hy.1.1, ht' y hy.1.2, hu' y hy.2]
+
+end BirkhoffThm
 
 end KnifeBirkhoff
 

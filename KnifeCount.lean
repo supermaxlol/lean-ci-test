@@ -66,9 +66,11 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     · simp only [Set.mem_iInter, mem_range, Set.mem_setOf_eq, Set.mem_compl_iff]
       exact fun i hi => Nat.find_min hex hi
     · have h1 : S n ω ∈ I := h
-      rw [hIdef, Set.mem_Ico] at h1 hj
+      obtain ⟨h1a, h1b⟩ : a ≤ S n ω ∧ S n ω < a + ε := by rw [← Set.mem_Ico, ← hIdef]; exact h1
+      obtain ⟨hja, hjb⟩ : a ≤ S (Nat.find hex) ω ∧ S (Nat.find hex) ω < a + ε := by
+        rw [← Set.mem_Ico, ← hIdef]; exact hj
       rw [abs_sub_lt_iff]
-      constructor <;> linarith [h1.1, h1.2, hj.1, hj.2]
+      constructor <;> linarith
   have hDm : ∀ m, MeasurableSet {x : ℕ → ℝ | |W m x| < ε} := fun m =>
     measurableSet_lt (continuous_abs.measurable.comp (W_meas m)) measurable_const
   -- each row sums to `P(first entry at j) · A`

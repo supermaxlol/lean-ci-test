@@ -40,7 +40,8 @@ theorem strict_up {V : ℝ → ℝ} (hV : StrictConcaveOn ℝ (Icc (0 : ℝ) 1) 
   · set θ := (t - x) / (t - m)
     have hθ0 : 0 < θ := div_pos (by linarith) (by linarith)
     have hθ1 : 0 < 1 - θ := by
-      rw [show 1 - θ = (x - m) / (t - m) by field_simp; ring]; exact div_pos (by linarith) (by linarith)
+      have : θ < 1 := (div_lt_one (by linarith)).2 (by linarith)
+      linarith
     have hx : θ • m + (1 - θ) • t = x := by
       simp only [smul_eq_mul, θ]; field_simp; ring
     have h := hV.2 hm ht hmt.ne hθ0 hθ1 (by ring)
@@ -55,14 +56,14 @@ theorem strict_down {V : ℝ → ℝ} (hV : StrictConcaveOn ℝ (Icc (0 : ℝ) 1
     (hxm : x < m) (htx : t ≤ x) : V m < V x := by
   have hV' : StrictConcaveOn ℝ (Icc (0 : ℝ) 1) (fun z => V (1 - z)) := by
     have e : Icc (0 : ℝ) 1 = (fun z => 1 - z) ⁻¹' Icc 0 1 := by
-      ext z; simp only [mem_Icc, mem_preimage]; constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
+      ext z; simp only [Set.mem_Icc, Set.mem_preimage]; constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
     refine ⟨convex_Icc 0 1, fun a ha b hb hab p q hp hq hpq => ?_⟩
     have := hV.2 (show 1 - a ∈ Icc (0 : ℝ) 1 from ⟨by linarith [ha.2], by linarith [ha.1]⟩)
       (show 1 - b ∈ Icc (0 : ℝ) 1 from ⟨by linarith [hb.2], by linarith [hb.1]⟩)
       (fun h => hab (by linarith)) hp hq hpq
     simp only [smul_eq_mul] at this ⊢
     convert this using 2; rw [show 1 - (p * a + q * b) = p * (1 - a) + q * (1 - b) by
-      have : p + q = 1 := hpq; linear_combination this]
+      have : p + q = 1 := hpq; linear_combination -this]
   have := strict_up hV' (t := 1 - t) (m := 1 - m) (x := 1 - x)
     ⟨by linarith [ht.2], by linarith [ht.1]⟩ ⟨by linarith [hm.2], by linarith [hm.1]⟩
     (fun z hz => by simpa using hpk (1 - z) ⟨by linarith [hz.2], by linarith [hz.1]⟩)
@@ -87,17 +88,17 @@ theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
       congr 1; apply sum_congr _ (fun _ _ => rfl); ext k; simp [U, not_le]
     have hUne : U.Nonempty := by
       by_contra hU
-      rw [not_nonempty_iff_eq_empty.1 hU, sum_empty] at hsplit
-      have := sum_nonneg fun k (_ : k ∈ univ) => hw k
+      rw [Finset.not_nonempty_iff_eq_empty.1 hU, sum_empty] at hsplit
+      have := sum_nonneg fun k (_ : k ∈ Finset.univ) => hw k
       nlinarith
     obtain ⟨i, hiU, himin⟩ := U.exists_min_image t hUne
     have hmi : m < t i := (mem_filter.1 hiU).2
     have hsub : univ.filter (fun k => V k (t i) ≤ V k m) ⊆ univ.filter (fun k => t k ≤ m) := by
       intro k hk
-      simp only [mem_filter, mem_univ, true_and] at hk ⊢
+      simp only [mem_filter, Finset.mem_univ, true_and] at hk ⊢
       by_contra hkm
       push_neg at hkm
-      have := strict_up (hV k) (ht k) hm (hpk k) hmi (himin k (mem_filter.2 ⟨mem_univ _, hkm⟩))
+      have := strict_up (hV k) (ht k) hm (hpk k) hmi (himin k (mem_filter.2 ⟨Finset.mem_univ _, hkm⟩))
       linarith
     have := hund (t i) (ht i)
     have h2 := sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => hw k)
@@ -110,17 +111,17 @@ theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
       congr 1; apply sum_congr _ (fun _ _ => rfl); ext k; simp [U, not_le]
     have hUne : U.Nonempty := by
       by_contra hU
-      rw [not_nonempty_iff_eq_empty.1 hU, sum_empty] at hsplit
-      have := sum_nonneg fun k (_ : k ∈ univ) => hw k
+      rw [Finset.not_nonempty_iff_eq_empty.1 hU, sum_empty] at hsplit
+      have := sum_nonneg fun k (_ : k ∈ Finset.univ) => hw k
       nlinarith
     obtain ⟨i, hiU, himax⟩ := U.exists_max_image t hUne
     have hmi : t i < m := (mem_filter.1 hiU).2
     have hsub : univ.filter (fun k => V k (t i) ≤ V k m) ⊆ univ.filter (fun k => m ≤ t k) := by
       intro k hk
-      simp only [mem_filter, mem_univ, true_and] at hk ⊢
+      simp only [mem_filter, Finset.mem_univ, true_and] at hk ⊢
       by_contra hkm
       push_neg at hkm
-      have := strict_down (hV k) (ht k) hm (hpk k) hmi (himax k (mem_filter.2 ⟨mem_univ _, hkm⟩))
+      have := strict_down (hV k) (ht k) hm (hpk k) hmi (himax k (mem_filter.2 ⟨Finset.mem_univ _, hkm⟩))
       linarith
     have := hund (t i) (ht i)
     have h2 := sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => hw k)

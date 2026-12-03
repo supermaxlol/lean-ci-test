@@ -27,6 +27,13 @@ open Set Finset
 
 namespace ForeseenTransfers
 
+lemma one_le_rpow_iff_of_pos' {x y : ℝ} (hx : 0 < x) :
+    1 ≤ x ^ y ↔ 1 ≤ x ∧ 0 ≤ y ∨ x ≤ 1 ∧ y ≤ 0 := by
+  rw [← Real.log_nonneg_iff (Real.rpow_pos_of_pos hx y), Real.log_rpow hx, mul_nonneg_iff,
+    Real.log_nonneg_iff hx, Real.log_nonpos_iff hx.le]
+  tauto
+
+
 variable {Sx J : Type*} [Fintype Sx] [Fintype J] [Nonempty Sx]
 
 /-- Positive vectors. -/
@@ -95,18 +102,18 @@ lemma M_ge_one_iff (hρ : ρ ≠ 0) (hπ : ∀ s, 0 < π s) {w : Sx → ℝ} (hw
   have hS := S_pos (ρ := ρ) hπ hw
   unfold M
   rcases lt_or_gt_of_ne hρ with hn | hp
-  · rw [Real.one_le_rpow_iff_of_pos hS]
+  · rw [one_le_rpow_iff_of_pos' hS]
     constructor
     · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
       · exact absurd h2 (not_le.2 (one_div_neg.2 hn))
-      · exact ⟨fun h => absurd h (not_lt.2 hn.le), fun _ => h1.le⟩
+      · exact ⟨fun h => absurd h (not_lt.2 hn.le), fun _ => h1⟩
     · rintro ⟨-, h⟩
       exact Or.inr ⟨h hn, (one_div_neg.2 hn).le⟩
-  · rw [Real.one_le_rpow_iff_of_pos hS]
+  · rw [one_le_rpow_iff_of_pos' hS]
     constructor
     · rintro (⟨h1, -⟩ | ⟨-, h2⟩)
       · exact ⟨fun _ => h1, fun h => absurd h (not_lt.2 hp.le)⟩
-      · exact absurd h2 (not_le.2 (one_div_pos.2 hp)) |>.elim
+      · exact absurd h2 (not_le.2 (one_div_pos.2 hp))
     · rintro ⟨h, -⟩; exact Or.inl ⟨h hp, (one_div_pos.2 hp).le⟩
 
 /-- Convex upper level set `{M ≥ 1}`. -/
@@ -158,9 +165,12 @@ theorem M_concave (hρ : ρ ≠ 0) (hρ1 : ρ < 1) (hπ : ∀ s, 0 < π s) : Con
   have hlev := M_level hρ hρ1 hπ hxa hyb hMxa.ge hMyb.ge hθ0 hθ1
   have hmix : l • x + m • y = (l * a + m * b) • (θ • a⁻¹ • x + (1 - θ) • b⁻¹ • y) := by
     funext s
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, θ]
-    field_simp
-    ring
+    have h1 : (l * a + m * b) * θ = l * a := by simp only [θ]; field_simp
+    have h2 : (l * a + m * b) * (1 - θ) = m * b := by rw [mul_sub, h1]; ring
+    have ha1 : a * a⁻¹ = 1 := mul_inv_cancel₀ ha.ne'
+    have hb1 : b * b⁻¹ = 1 := mul_inv_cancel₀ hb.ne'
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linear_combination (-(a⁻¹ * x s)) * h1 + (-(b⁻¹ * y s)) * h2 + (-(l * x s)) * ha1 + (-(m * y s)) * hb1
   have hmP : θ • a⁻¹ • x + (1 - θ) • b⁻¹ • y ∈ P := P_convex hxa hyb hθ0 (by linarith) (by ring)
   rw [hmix, M_smul hρ hπ hs hmP]
   nlinarith
@@ -218,10 +228,10 @@ theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : 
   set Box : Set (J → ℝ) := {z | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ y}
   have hqz : ∀ z : J → ℝ, (∀ j, 0 ≤ z j) → ∀ j, q j * z j ≤ ∑ j, q j * z j := fun z hz j =>
     single_le_sum (f := fun j => q j * z j) (fun j _ => mul_nonneg (hq j).le (hz j)) (mem_univ j)
-  have hcl : ∀ c : ℝ, IsClosed {z : J → ℝ | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ c} := fun c =>
-    (isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)).inter
-      (isClosed_le (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)) continuous_const)
-      |>.congr (by ext z; simp)
+  have hcl : ∀ c : ℝ, IsClosed {z : J → ℝ | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ c} := fun c => by
+    simp only [Set.setOf_and, Set.setOf_forall]
+    exact (isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)).inter
+      (isClosed_le (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)) continuous_const)
   have hbdd : ∀ c : ℝ, IsCompact {z : J → ℝ | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ c} := fun c => by
     refine (isCompact_univ_pi fun j => isCompact_Icc (a := (0 : ℝ)) (b := |c| / q j)).of_isClosed_subset (hcl c)
       fun z hz j _ => ⟨hz.1 j, ?_⟩
@@ -251,7 +261,7 @@ theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : 
     refine ContinuousOn.add ?_ (continuousOn_const.mul (hLc.mono fun z hz => ⟨hz.1, by linarith [hz.2]⟩))
     refine (continuousOn_const.sub (continuous_finset_sum _ fun j _ =>
       continuous_const.mul (continuous_apply j)).continuousOn).log fun z hz => ?_
-    have := hz.2; linarith
+    exact (show 0 < y - ∑ j, q j * z j by linarith [hz.2]).ne'
   have h0K : (0 : J → ℝ) ∈ K := ⟨fun _ => le_rfl, by simp; linarith⟩
   obtain ⟨z, hzK, hmax⟩ := (hbdd (y - η)).exists_isMaxOn ⟨0, h0K⟩ hVc
   refine ⟨z, hKsub z hzK, fun z' hz' => ?_⟩
@@ -270,15 +280,15 @@ theorem saving_unique (hLcv : ConcaveOn ℝ P Lf) (hγ : 0 ≤ γ) (hR : ∀ s j
   have hsum : ∑ j, q j * zm j = (1 / 2) * ∑ j, q j * z₁ j + (1 / 2) * ∑ j, q j * z₂ j := by
     simp only [zm, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_sum, ← sum_add_distrib]
     exact sum_congr rfl fun j _ => by ring
-  have hm : Fz y q zm := ⟨fun j => by simp only [zm, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith [h₁.1 j, h₂.1 j], by rw [hsum]; linarith [h₁.2, h₂.2]⟩
+  have hm : Fz y q zm := ⟨fun j => by
+      show 0 ≤ (1 / 2 : ℝ) * z₁ j + (1 / 2 : ℝ) * z₂ j; linarith [h₁.1 j, h₂.1 j], by rw [hsum]; linarith [h₁.2, h₂.2]⟩
   have hW : Wt R τ zm = (1 / 2 : ℝ) • Wt R τ z₁ + (1 / 2 : ℝ) • Wt R τ z₂ := by
     funext s
-    simp only [Wt, zm, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, mul_sum, ← sum_add_distrib]
-    rw [show τ s = 1 / 2 * τ s + 1 / 2 * τ s by ring]
-    rw [← add_assoc, add_right_comm _ (1 / 2 * τ s), ← sum_add_distrib]
-    congr 1
-    · exact sum_congr rfl fun j _ => by ring
+    simp only [Wt, zm, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    have e : ∑ j, R s j * (1 / 2 * z₁ j + 1 / 2 * z₂ j)
+        = 1 / 2 * ∑ j, R s j * z₁ j + 1 / 2 * ∑ j, R s j * z₂ j := by
+      rw [mul_sum, mul_sum, ← sum_add_distrib]; exact sum_congr rfl fun j _ => by ring
+    rw [e]; ring
   have hLm : (1 / 2) * Lf (Wt R τ z₁) + (1 / 2) * Lf (Wt R τ z₂) ≤ Lf (Wt R τ zm) := by
     rw [hW]
     have := hLcv.2 (Wt_pos hR hτ h₁.1) (Wt_pos hR hτ h₂.1) (by norm_num : (0 : ℝ) ≤ 1 / 2)

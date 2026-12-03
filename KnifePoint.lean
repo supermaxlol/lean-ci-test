@@ -81,12 +81,13 @@ theorem ae_point (f : Sx → ℝ) {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurab
   have hstep : ∀ i, ∃ k : ℤ, -1 ≤ k ∧ psum f ω (i + 1) x - psum f ω i x = k * h := fun i => by
     simp only [psum, sum_range_succ, add_sub_cancel_left]
     exact hlat _
-  obtain ⟨n, han, -, hn⟩ := hits_zero hh hS0 hstep ha b hba hb.le
+  obtain ⟨n, han, -, hn⟩ := hits_zero (S := fun n => psum f ω n x) hh hS0 hstep ha b hba hb.le
   exact ⟨n, by omega, hn⟩
 
 /-- (ii) Incommensurate moves: no exact return after date zero, on any path. -/
 theorem no_return {f : Sx → ℝ} (hinc : ∀ N : Sx → ℕ, ∑ t, (N t : ℝ) * f t = 0 → ∀ t, N t = 0)
     (ω : ℕ → Sx) {n : ℕ} (hn : 0 < n) : ∑ i ∈ range n, f (ω i) ≠ 0 := by
+  classical
   intro h
   set N : Sx → ℕ := fun t => ((range n).filter fun i => ω i = t).card with hN
   have hcount : ∑ i ∈ range n, f (ω i) = ∑ t, (N t : ℝ) * f t := by

@@ -52,7 +52,7 @@ theorem log_price {π : Sx → ℝ} {R : Sx → J → ℝ} {q : J → ℝ} {w : 
       conv_rhs => enter [2, s]; rw [show pay R v s = ∑ i, R s i * v i from rfl, mul_sum]
       simp only [sum_mul]
       rw [sum_comm]
-      exact sum_congr rfl fun i _ => sum_congr rfl fun s _ => by ring
+      exact sum_congr rfl fun i _ => sum_congr rfl fun s _ => by simp only [SpannedPortfolio.pay]; ring
     rw [e, ← hπ1]
     exact sum_congr rfl fun s _ => by rw [mul_assoc, inv_mul_cancel₀ (ho.pos s).ne', mul_one]
   have hmq : ∑ i, m π (fun c => c⁻¹) R v i * v i = lam * w := by
@@ -109,8 +109,7 @@ theorem wealth_eq [Nonempty Hh] (hspan : ∀ x : Sx → ℝ, ∃ v, pay R v = x)
   have hc : ∀ k, 0 < pay R (v k) s := fun k => (ho k).pos s
   have ha0 : 0 < a := div_pos (mul_pos (hS h) (hπ h s)) (hc h)
   have hck : ∀ k, pay R (v k) s = S k * π k s / a := fun k => by
-    rw [ha, common hspan hπ1 hS ho h k s]
-    field_simp [(hc k).ne', (mul_pos (hS k) (hπ k s)).ne']
+    rw [ha, common hspan hπ1 hS ho h k s, div_div_cancel₀ (mul_pos (hS k) (hπ k s)).ne']
   have hA : 0 < ∑ k, S k := sum_pos (fun k _ => hS k) univ_nonempty
   have hB : 0 < ∑ k, S k * π k s := sum_pos (fun k _ => mul_pos (hS k) (hπ k s)) univ_nonempty
   have hsum : (∑ k, S k * π k s) / a = Rt s * ∑ k, S k := by

@@ -18,7 +18,7 @@ The averaging operators `P`, `gn`, `hn` and the identities `gₙ = hₙ = Pⁿ` 
 contraction. Stage 621 applies this to share chains whose contribution gaps are unbounded.
 Status: PROVED ON PAPER, Lean draft not yet compiled. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
+open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
 open MeasureTheory ProbabilityTheory Filter
 
 namespace LetacAe
@@ -45,12 +45,14 @@ theorem Zb_mem (hc : AeContracting T K Ω₀) {x : Y} (hx : x ∈ K) : ∀ n ω,
   | zero => intro ω; exact hx
   | succ n ih => intro ω; exact hc.maps _ _ (ih (shift ω))
 
+variable [Nonempty Y]
+
 open Classical in
 /-- The backward limit on `Ω₀`, the start elsewhere. -/
 def Zl (T : A → Y → Y) (Ω₀ : Set (ℕ → A)) (x₀ : Y) (ω : ℕ → A) : Y :=
   if ω ∈ Ω₀ then limUnder atTop (fun n => Zb T n ω x₀) else x₀
 
-variable [CompleteSpace Y] [Nonempty Y]
+variable [CompleteSpace Y]
 
 theorem Zl_tendsto (hc : AeContracting T K Ω₀) {x₀ : Y} (hx : x₀ ∈ K) {ω : ℕ → A} (hω : ω ∈ Ω₀) :
     Tendsto (fun n => Zb T n ω x₀) atTop (𝓝 (Zl T Ω₀ x₀ ω)) := by
@@ -137,10 +139,10 @@ theorem unique (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀) (hfull
     {π' : Measure Y} [IsProbabilityMeasure π'] (hst : π' = (ν.prod π').map (Ψ T))
     (hsupp : ∀ᵐ y ∂π', y ∈ K) : π' = (μ∞).map (Zl T Ω₀ x₀) := by
   have hZ : Measurable (Zl T Ω₀ x₀) := Zl_measurable hc hΩ hT hx
-  haveI : IsProbabilityMeasure ((μ∞).map (Zl T Ω₀ x₀)) := isProbabilityMeasure_map hZ.aemeasurable
+  haveI : IsProbabilityMeasure ((μ∞).map (Zl T Ω₀ x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   set c : ℝ≥0∞ := ∫⁻ z, F z ∂((μ∞).map (Zl T Ω₀ x₀)) with hc'
   have hcω : c = ∫⁻ ω, F (Zl T Ω₀ x₀ ω) ∂(μ∞) := lintegral_map hF hZ
   have hbound : ∀ z, F z ≤ (nndist f 0 : ℝ≥0∞) := fun z =>
@@ -175,7 +177,7 @@ theorem converge (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀) (hfu
     Tendsto (fun n => ∫⁻ ω, (f (X T n ω x) : ℝ≥0∞) ∂(μ∞)) atTop
       (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂((μ∞).map (Zl T Ω₀ x₀)))) := by
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   have hZ : Measurable (Zl T Ω₀ x₀) := Zl_measurable hc hΩ hT hx₀
   have hseq : (fun n => ∫⁻ ω, F (X T n ω x) ∂(μ∞)) = fun n => gn ν T n F x :=
     funext fun n => by

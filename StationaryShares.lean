@@ -25,7 +25,7 @@ open scoped BigOperators Topology
 open Finset Filter MeasureTheory
 
 namespace StationaryShares
-open OwnershipDynamics ShareForgetting
+open ShareDynamics ShareForgetting
 
 variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*}
 
@@ -104,7 +104,10 @@ theorem Z_contract {G ε D : ℝ} (hb : Bounds g e G ε D) {x y : H → ℝ} (hx
     ∀ n ω, Rb (Z g e n ω x) (Z g e n ω y) (1 + (G / (G + ε)) ^ n * (R - 1)) := by
   intro n
   induction n with
-  | zero => intro ω; simpa using hR
+  | zero =>
+    intro ω
+    rw [show (1 : ℝ) + (G / (G + ε)) ^ 0 * (R - 1) = R by ring]
+    exact hR
   | succ n ih =>
     intro ω
     obtain ⟨hxp, hxs⟩ := Z_simplex hb hx hx1 n (shift ω)
@@ -186,7 +189,8 @@ theorem Zlim_indep {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] {x₀ y�
     rw [tendsto_pi_nhds]
     intro h
     have hg0 : Tendsto (fun n => (G / (G + ε)) ^ n * (1 / (ε / D) ^ 2 - 1)) atTop (𝓝 0) := by
-      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+      have := (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+      rwa [zero_mul] at this
     refine squeeze_zero_norm (fun n => ?_) hg0
     simpa [Real.norm_eq_abs] using Z_close hb hxφ hyφ hx1 hy1 n ω h
   have := (Z_tendsto hb hxφ hx1 ω).sub (Z_tendsto hb hyφ hy1 ω)

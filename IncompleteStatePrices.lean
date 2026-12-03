@@ -65,7 +65,7 @@ theorem foc_dir (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (ho : Optimum π u
     (hd : ∑ j, q j * d j = 0) : ∑ j, m π u' R v j * d j = 0 := by
   set f : ℝ → ℝ := fun t => ∑ s, π s * u (pay R v s + t * pay R d s) with hf
   have hderiv : HasDerivAt f (∑ s, π s * (u' (pay R v s) * pay R d s)) 0 := by
-    refine HasDerivAt.sum fun s _ => ?_
+    refine HasDerivAt.fun_sum fun s _ => ?_
     have hl : HasDerivAt (fun t : ℝ => pay R v s + t * pay R d s) (pay R d s) 0 := by
       simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (pay R d s)).const_add (pay R v s)
     have hu0 : HasDerivAt u (u' (pay R v s)) (pay R v s + 0 * pay R d s) := by
@@ -101,13 +101,18 @@ theorem foc_dir (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (ho : Optimum π u
 theorem m_prop (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (ho : Optimum π u R q w Adm v) {j₀ : J}
     (hj₀ : q j₀ ≠ 0) (j : J) : m π u' R v j = m π u' R v j₀ / q j₀ * q j := by
   set d : J → ℝ := fun i => (if i = j then 1 else 0) - q j / q j₀ * (if i = j₀ then 1 else 0) with hd
-  have hqd : ∑ i, q i * d i = 0 := by
-    simp only [hd, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true]
-    field_simp
+  have e1 : ∀ f : J → ℝ, ∑ i, f i * d i = f j - q j / q j₀ * f j₀ := by
+    intro f
+    simp only [hd, mul_sub, sum_sub_distrib]
+    rw [show (∑ i, f i * (q j / q j₀ * if i = j₀ then (1 : ℝ) else 0))
+        = q j / q j₀ * ∑ i, f i * (if i = j₀ then (1 : ℝ) else 0) by
+      rw [mul_sum]; exact sum_congr rfl fun i _ => by ring]
+    simp
+  have hqd : ∑ i, q i * d i = 0 := by rw [e1, div_mul_cancel₀ _ hj₀, sub_self]
   have := foc_dir hu ho hqd
-  simp only [hd, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', mem_univ, if_true] at this
-  field_simp
-  linarith
+  rw [e1] at this
+  have h2 : m π u' R v j = q j / q j₀ * m π u' R v j₀ := by linarith
+  rw [h2]; ring
 
 /-- (iii) The multiplier is positive. -/
 theorem mv_pos (hu' : ∀ c, 0 < c → 0 < u' c) (hπ : ∀ s, 0 < π s) [Nonempty Sx] (ho : Optimum π u R q w Adm v) :
@@ -117,7 +122,7 @@ theorem mv_pos (hu' : ∀ c, 0 < c → 0 < u' c) (hπ : ∀ s, 0 < π s) [Nonemp
     conv_rhs => enter [2, s]; rw [show pay R v s = ∑ j, R s j * v j from rfl, mul_sum]
     simp only [sum_mul]
     rw [sum_comm]
-    exact sum_congr rfl fun j _ => sum_congr rfl fun s _ => by ring
+    exact sum_congr rfl fun j _ => sum_congr rfl fun s _ => by unfold pay; ring
   rw [e]
   exact sum_pos (fun s _ => mul_pos (mul_pos (hπ s) (hu' _ (ho.pos s))) (ho.pos s)) univ_nonempty
 

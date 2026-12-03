@@ -107,7 +107,7 @@ theorem ratio_bound {lam ρ r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1) (hρ : 
     _ = (1 + (ρ - 1)) ^ (r * ((1 - lam) / (1 + lam))) := by
         rw [← Real.rpow_mul hρ0, mul_comm r]; congr 1; ring
     _ ≤ 1 + r * ((1 - lam) / (1 + lam)) * (ρ - 1) :=
-        Real.rpow_one_add_le_one_add_mul_self (by linarith) (mul_nonneg hr ha) hK
+        rpow_one_add_le_one_add_mul_self (by linarith) (mul_nonneg hr ha) hK
 
 /-! ### (iii) The two-household contraction -/
 
@@ -469,7 +469,7 @@ theorem exists_trap_ratio {r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam < 1)
     have : (0 : ℝ) < 1 + lam := by linarith
     have : (0 : ℝ) < lam + 1 := by linarith
     have e : D = (r * (1 - lam) - (1 + lam)) / (1 + lam) := by
-      rw [hDdef, mul_one, add_comm lam 1]; field_simp; ring
+      rw [hDdef, mul_one, add_comm lam 1]; field_simp <;> ring
     rw [e]; exact div_pos (by linarith) (by linarith)
   have h1 := hfd.tendsto_slope_zero_right
   have h2 : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t⁻¹ • (f (1 + t) - f 1) :=

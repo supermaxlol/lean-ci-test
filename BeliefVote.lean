@@ -66,7 +66,7 @@ theorem median_fixed {f w : ι → ℝ → ℝ} (hf : ∀ k, Continuous (f k)) (
     have hnot : ∑ k ∈ univ.filter (fun k => ¬ f k τ ≤ τ), w k τ ≤ ∑ k ∈ S2, w k τ := by
       refine sum_le_sum_of_subset_of_nonneg (fun k hk => ?_) fun k _ _ => hw0 k τ
       simp only [mem_filter, mem_univ, true_and, not_le] at hk ⊢
-      exact hk.le
+      exact mem_filter.2 ⟨mem_univ _, hk.2.le⟩
     by_cases h1 : ∑ k, w k τ ≤ 2 * ∑ k ∈ S1, w k τ
     · left
       exact mem_iUnion.2 ⟨S1, fun k hk => (mem_filter.1 hk).2, h1⟩
@@ -75,13 +75,13 @@ theorem median_fixed {f w : ι → ℝ → ℝ} (hf : ∀ k, Continuous (f k)) (
       show ∑ k, w k τ ≤ 2 * ∑ k ∈ S2, w k τ
       linarith
   have h1 : (Icc (0 : ℝ) 1 ∩ Lo).Nonempty :=
-    ⟨1, right_mem_Icc.2 zero_le_one, mem_iUnion.2 ⟨univ, fun k _ => (hI k 1 (right_mem_Icc.2 zero_le_one)).2,
-      show ∑ k, w k 1 ≤ 2 * ∑ k ∈ univ, w k 1 by
-        have := sum_nonneg fun k (_ : k ∈ univ) => hw0 k 1; linarith⟩⟩
+    ⟨1, right_mem_Icc.2 zero_le_one, mem_iUnion.2 ⟨Finset.univ, fun k _ => (hI k 1 (right_mem_Icc.2 zero_le_one)).2,
+      show ∑ k, w k 1 ≤ 2 * ∑ k ∈ Finset.univ, w k 1 by
+        have := sum_nonneg fun k (_ : k ∈ Finset.univ) => hw0 k 1; linarith⟩⟩
   have h0 : (Icc (0 : ℝ) 1 ∩ Hi).Nonempty :=
-    ⟨0, left_mem_Icc.2 zero_le_one, mem_iUnion.2 ⟨univ, fun k _ => (hI k 0 (left_mem_Icc.2 zero_le_one)).1,
-      show ∑ k, w k 0 ≤ 2 * ∑ k ∈ univ, w k 0 by
-        have := sum_nonneg fun k (_ : k ∈ univ) => hw0 k 0; linarith⟩⟩
+    ⟨0, left_mem_Icc.2 zero_le_one, mem_iUnion.2 ⟨Finset.univ, fun k _ => (hI k 0 (left_mem_Icc.2 zero_le_one)).1,
+      show ∑ k, w k 0 ≤ 2 * ∑ k ∈ Finset.univ, w k 0 by
+        have := sum_nonneg fun k (_ : k ∈ Finset.univ) => hw0 k 0; linarith⟩⟩
   obtain ⟨τ, hτ, hτL, hτH⟩ :=
     isPreconnected_closed_iff.1 isPreconnected_Icc Lo Hi hLoc hHic hcover h1 h0
   obtain ⟨S, hS, hSw⟩ := mem_iUnion.1 hτL
@@ -135,9 +135,9 @@ lemma V_cont {δ : ℝ} {π : Sx → ℝ} {A B : ℝ → Sx → ℝ} (hAc : ∀ 
   refine continuous_finset_sum _ fun s _ => continuous_const.mul ?_
   refine (ut_contOn δ).comp_continuous ?_ fun p => ?_
   · unfold PoolVote.after
-    have h1 := (hAc s).comp (cl_cont.comp continuous_fst)
-    have h2 := (hBc s).comp (cl_cont.comp continuous_fst)
-    have h3 := cl_cont.comp (continuous_snd (α := ℝ) (β := ℝ))
+    have h1 := (hAc s).comp (cl_cont.comp (continuous_fst : Continuous fun p : ℝ × ℝ => p.1))
+    have h2 := (hBc s).comp (cl_cont.comp (continuous_fst : Continuous fun p : ℝ × ℝ => p.1))
+    have h3 := cl_cont.comp ((continuous_snd : Continuous fun p : ℝ × ℝ => p.2))
     exact ((continuous_const.sub h3).mul h1).add (h3.mul h2)
   · have hm := cl_mem p.2
     unfold PoolVote.after

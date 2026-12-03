@@ -23,7 +23,7 @@ open scoped BigOperators
 open Finset
 
 namespace IntermittentContrib
-open OwnershipDynamics
+open ShareDynamics
 
 variable {Hh : Type*} [Fintype Hh]
 

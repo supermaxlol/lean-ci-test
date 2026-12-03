@@ -124,7 +124,7 @@ def lu (E c : ℝ) : ℝ := if c ≤ E then Real.log c else Real.log E + 1 - E *
 def ld (E c : ℝ) : ℝ := if c ≤ E then c⁻¹ else E * (c ^ 2)⁻¹
 
 theorem lu_of_le {E c : ℝ} (h : c ≤ E) : lu E c = Real.log c := by
-  unfold lu; rw [if_pos h]
+  unfold lu; rw [ite_eq_left h]
 
 theorem lu_deriv {E : ℝ} (hE : 0 < E) {c : ℝ} (hc : 0 < c) : HasDerivAt (lu E) (ld E c) c := by
   have hg : ∀ x : ℝ, 0 < x → HasDerivAt (fun y => Real.log E + 1 - E * y⁻¹) (E * (x ^ 2)⁻¹) x :=
@@ -132,12 +132,12 @@ theorem lu_deriv {E : ℝ} (hE : 0 < E) {c : ℝ} (hc : 0 < c) : HasDerivAt (lu 
       have h := ((hasDerivAt_inv hx.ne').const_mul E).const_sub (Real.log E + 1)
       exact h.congr_deriv (by ring)
   rcases lt_trichotomy c E with h | h | h
-  · unfold ld; rw [if_pos h.le]
+  · unfold ld; rw [ite_eq_left h.le]
     refine (Real.hasDerivAt_log hc.ne').congr_of_eventuallyEq ?_
     filter_upwards [Iio_mem_nhds h] with x hx
     exact lu_of_le (le_of_lt hx)
   · subst h
-    have hd : ld c c = c⁻¹ := by unfold ld; rw [if_pos le_rfl]
+    have hd : ld c c = c⁻¹ := by unfold ld; rw [ite_eq_left le_rfl]
     rw [hd]
     have h1 : HasDerivWithinAt (lu c) c⁻¹ (Set.Iic c) c :=
       (Real.hasDerivAt_log hc.ne').hasDerivWithinAt.congr (fun x hx => lu_of_le hx)
@@ -149,31 +149,31 @@ theorem lu_deriv {E : ℝ} (hE : 0 < E) {c : ℝ} (hc : 0 < c) : HasDerivAt (lu 
       refine h3.congr (fun x hx => ?_) ?_
       · unfold lu
         rcases eq_or_lt_of_le (Set.mem_Ici.1 hx) with h5 | h5
-        · rw [← h5, if_pos le_rfl, mul_inv_cancel₀ hc.ne']; ring
-        · rw [if_neg (not_le.2 h5)]
-      · unfold lu; rw [if_pos le_rfl, mul_inv_cancel₀ hc.ne']; ring
+        · rw [← h5, ite_eq_left le_rfl, mul_inv_cancel₀ hc.ne']; ring
+        · rw [ite_eq_right (not_le.2 h5)]
+      · unfold lu; rw [ite_eq_left le_rfl, mul_inv_cancel₀ hc.ne']; ring
     have h5 := h1.union h2
     rw [Set.Iic_union_Ici] at h5
     exact h5.hasDerivAt Filter.univ_mem
-  · unfold ld; rw [if_neg (not_le.2 h)]
+  · unfold ld; rw [ite_eq_right (not_le.2 h)]
     refine (hg c hc).congr_of_eventuallyEq ?_
     filter_upwards [Ioi_mem_nhds h] with x hx
-    unfold lu; rw [if_neg (not_le.2 hx)]
+    unfold lu; rw [ite_eq_right (not_le.2 hx)]
 
 theorem ld_strict {E : ℝ} (hE : 0 < E) (x y : ℝ) (hx : 0 < x) (hxy : x < y) :
     ld E y < ld E x := by
   have hy : 0 < y := hx.trans hxy
   unfold ld
   by_cases hyE : y ≤ E
-  · rw [if_pos hyE, if_pos (hxy.le.trans hyE)]
+  · rw [ite_eq_left hyE, ite_eq_left (hxy.le.trans hyE)]
     exact (inv_lt_inv₀ hy hx).2 hxy
-  · push_neg at hyE
-    rw [if_neg (not_le.2 hyE)]
+  · push Not at hyE
+    rw [ite_eq_right (not_le.2 hyE)]
     by_cases hxE : x ≤ E
-    · rw [if_pos hxE, show E * (y ^ 2)⁻¹ = E / y ^ 2 by ring, div_lt_iff₀ (by positivity),
+    · rw [ite_eq_left hxE, show E * (y ^ 2)⁻¹ = E / y ^ 2 by ring, div_lt_iff₀ (by positivity),
         inv_mul_eq_div, lt_div_iff₀ hx]
       nlinarith
-    · rw [if_neg hxE]
+    · rw [ite_eq_right hxE]
       exact mul_lt_mul_of_pos_left ((inv_lt_inv₀ (by positivity) (by positivity)).2
         (by nlinarith)) hE
 

@@ -19,7 +19,7 @@ four facts about the map, so here it is stated once for a general map `T : A →
 Stage 619 applies this to the D-period window map of the intermittent-contribution share chain (stage 616).
 Status: PROVED ON PAPER, Lean draft not yet compiled. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
+open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
 open MeasureTheory ProbabilityTheory Filter
 
 namespace LetacGeneral
@@ -207,10 +207,10 @@ theorem unique (hc : Contracting T K C κ) (hT : Measurable (Ψ T)) {x₀ : Y} (
     {π' : Measure Y} [IsProbabilityMeasure π'] (hst : π' = (ν.prod π').map (Ψ T))
     (hsupp : ∀ᵐ y ∂π', y ∈ K) : π' = (μ∞).map (Zlim T x₀) := by
   have hZ : Measurable (Zlim T x₀) := Zlim_measurable hc hT hx
-  haveI : IsProbabilityMeasure ((μ∞).map (Zlim T x₀)) := isProbabilityMeasure_map hZ.aemeasurable
+  haveI : IsProbabilityMeasure ((μ∞).map (Zlim T x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   set c : ℝ≥0∞ := ∫⁻ z, F z ∂((μ∞).map (Zlim T x₀)) with hc'
   have hcω : c = ∫⁻ ω, F (Zlim T x₀ ω) ∂(μ∞) := lintegral_map hF hZ
   have hbound : ∀ z, F z ≤ (nndist f 0 : ℝ≥0∞) := fun z =>
@@ -316,7 +316,7 @@ theorem converge (hc : Contracting T K C κ) (hT : Measurable (Ψ T)) {x₀ : Y}
     Tendsto (fun n => ∫⁻ ω, (f (X T n ω x) : ℝ≥0∞) ∂(μ∞)) atTop
       (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂((μ∞).map (Zlim T x₀)))) := by
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
+  have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
   have hZ : Measurable (Zlim T x₀) := Zlim_measurable hc hT hx₀
   have hseq : (fun n => ∫⁻ ω, F (X T n ω x) ∂(μ∞)) = fun n => gn ν T n F x :=
     funext fun n => by

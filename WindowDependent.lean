@@ -196,6 +196,7 @@ theorem unique_gap (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good G
     exact back_dist gb hε hgood (hYS _) (Xg_mem gb hε hgood hne hx ω _) hn
   exact dist_le_zero.1 (ge_of_tendsto hlim hev)
 
+open Classical in
 /-- Good windows among the first `n` forward windows. -/
 lemma cnt_forward (ω : ℤ → B) (n : ℕ) :
     cnt Gd (n + 1) (past ω ((n + 1 : ℕ) : ℤ))

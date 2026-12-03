@@ -34,7 +34,7 @@ open scoped BigOperators
 open Finset
 
 namespace IntermittentForgetting
-open OwnershipDynamics ContribContraction ShareForgetting IntermittentContrib
+open ShareDynamics ContribContraction ShareForgetting IntermittentContrib
 
 variable {H : Type*} [Fintype H] [Nonempty H]
 

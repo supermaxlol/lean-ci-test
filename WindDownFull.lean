@@ -81,7 +81,7 @@ theorem divisions_total (P : Setup Sx J Hh) (a : J → ℝ) (s : Sx) (j : J) (u 
 theorem claimants_receive (P : Setup Sx J Hh) (a : J → ℝ) (s : Sx) (j : J) :
     (1 - a j) * ∑ i, pay (owners P.κ P.m P.E.R s j) (bucket P.C s j) i
       + a j * ∑ i, pay (owners P.κ P.m P.B s j) (bucket P.C s j) i = paidA P a s j := by
-  have h1 : ∀ s j, 0 ≤ owners P.κ P.m P.E.R s j := fun s j => (withEffort P.E P.κ P.m P.hκ P.hm).hR s j
+  have h1 : ∀ s j, 0 ≤ owners P.κ P.m P.E.R s j := fun s j => (EffortCycle.withEffort P.E P.κ P.m P.hκ P.hm).hR s j
   have h2 : ∀ s j, 0 ≤ owners P.κ P.m P.B s j := fun s j => by
     show 0 ≤ EffortContract.pay P.κ P.m P.B (fun _ => 1 / 2) s j
     rw [EffortContract.pay_half P.hκ]

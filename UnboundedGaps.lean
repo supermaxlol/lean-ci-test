@@ -22,7 +22,7 @@ open scoped BigOperators
 open Finset
 
 namespace UnboundedGaps
-open OwnershipDynamics IntermittentContrib
+open ShareDynamics IntermittentContrib
 
 variable {Hh : Type*} [Fintype Hh]
 
@@ -59,7 +59,7 @@ theorem halve {x : Fin 2 → ℝ} (hx1 : ∑ k, x k = 1) {c : ℝ} (hc : c = 0) 
     next x (fun _ => 1) (fun j => if j = 0 then c else 1) 0 = x 0 / 2 := by
   have hs : x 0 + x 1 = 1 := by simpa [Fin.sum_univ_two] using hx1
   unfold next raw
-  simp only [Fin.sum_univ_two, mul_one, hc, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  simp only [Fin.sum_univ_two, mul_one, hc, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), ite_true, if_true]
   rw [show x 0 + 0 + (x 1 + 1) = 2 by linarith, add_zero]
 
 /-- After `G` idle periods the share is at most `2^(−G)`. -/
@@ -74,7 +74,9 @@ theorem gap_decay {x : ℕ → Fin 2 → ℝ} {c : ℕ → ℝ} (hx : ∀ t h, 0
     exact this
   | succ G ih =>
     have ih' := ih fun i hi => hidle i (by omega)
-    rw [← add_assoc, hnext, ex, halve (hx1 (s + G)) (hidle G (by omega)), pow_succ]
+    rw [← add_assoc, hnext]
+    unfold ex
+    rw [halve (hx1 (s + G)) (hidle G (by omega)), pow_succ]
     linarith
 
 /-- (ii) Unbounded idle stretches: no uniform floor. -/
@@ -93,7 +95,7 @@ theorem restore {x : Fin 2 → ℝ} (hx : ∀ h, 0 ≤ x h) (hx1 : ∑ k, x k = 
     ε / (2 + ε) ≤ next x (fun _ => 1) (fun j => if j = 0 then ε else 1) 0 := by
   have hs : x 0 + x 1 = 1 := by simpa [Fin.sum_univ_two] using hx1
   unfold next raw
-  simp only [Fin.sum_univ_two, mul_one, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+  simp only [Fin.sum_univ_two, mul_one, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), ite_true, if_true]
   rw [show x 0 + ε + (x 1 + 1) = 2 + ε by linarith]
   exact div_le_div_of_nonneg_right (by linarith [hx 0]) (by linarith)
 

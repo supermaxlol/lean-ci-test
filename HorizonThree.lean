@@ -41,15 +41,15 @@ theorem scal_pos {α1 PY PV H1 H2 K G C21 C32 P1 u1 u2 u3 : ℝ}
     add_pos_of_pos_of_nonneg (mul_pos hα (by linarith)) (mul_nonneg (by linarith) hPY)
   have hδ : 0 ≤ u2 - u1 := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [mul_nonneg hu3.le hM, mul_pos (neg_pos.2 h) hc]
   have hu1 : 0 ≤ u1 := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [mul_nonneg hPY hδ, mul_nonneg hPV hu3.le, mul_pos hα (neg_pos.2 h)]
   have hu23 : u2 ≤ u3 := by
     by_contra h
-    push_neg at h
+    push Not at h
     nlinarith [mul_nonneg hH1.le hu1, mul_nonneg hH2.le hδ, mul_pos hK (sub_pos.2 h)]
   have t1 := mul_nonneg hG.le hu1
   have t2 := mul_nonneg hC21.le hδ
@@ -129,7 +129,7 @@ theorem core {m : ℕ} {π nr Tx0 Tx1 Tx2 Tx3 Tv0 Tv1 Tv2 Tv3 : ℕ → ℝ}
     u1 = 0 ∧ u2 = 0 ∧ u3 = 0 := by
   obtain ⟨j0, hj0, hπ0⟩ : ∃ j ∈ range m, 0 < π j := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact absurd hπp (not_lt.2 (sum_nonpos h))
   have h0 : ∃ j ∈ range m, 0 < π j := ⟨j0, hj0, hπ0⟩
   have hp0 : 0 < p - 1 := sub_pos.2 hp
@@ -310,7 +310,7 @@ end HorizonThree
 
 
 noncomputable section
-open Finset LinearNondegenerate FrechetLink IssuanceDeriv
+open Finset CohortNondegenerate FrechetLink IssuanceDeriv
 
 namespace HorizonThree
 

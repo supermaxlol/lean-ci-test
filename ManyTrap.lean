@@ -62,7 +62,7 @@ theorem exists_trap_ratio {m r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam < 1) (hm : 0 
   have hD : 0 < D := by
     have e1 : (1 : ℝ) + lam * (m - 1) + lam * 1 = 1 + lam * m := by ring
     have e : D = (r * (1 - lam) - (1 + m * lam)) / (1 + lam * m) := by
-      rw [hDdef, e1]; field_simp; ring
+      rw [hDdef, e1]; field_simp
     rw [e]; exact div_pos (by linarith) hA
   have h1 := hfd.tendsto_slope_zero_right
   have h2 : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t⁻¹ • (f (1 + t) - f 1) :=
@@ -219,10 +219,10 @@ theorem not_equalise_of_trap {b r ρ : ℝ} (hb : 0 < b) (hr : 0 ≤ r) (hl0 : 0
   set u : H → ℝ := fun k => if k = L then ρ else 1 with hu
   have hpos : ∀ k, 0 < u k := fun k => by
     by_cases h : k = L
-    · simp only [hu, h, if_true]; linarith
-    · simp only [hu, h, if_false]; norm_num
+    · simp only [hu, h, ite_true]; linarith
+    · simp only [hu, h, ite_false]; norm_num
   have hlead : ∀ k, k ≠ L → ρ * u k ≤ u L := fun k hk => by
-    simp only [hu, hk, if_true, if_false]; linarith
+    simp only [hu, hk, ite_true, ite_false]; linarith
   refine ⟨u, hpos, fun hT => ?_⟩
   have htrap : ∀ t : ℕ, ρ / (ρ + mm H) ≤ x ((gstep (fun k => (b * k) ^ r) lam)^[t] u) L :=
     fun t => by

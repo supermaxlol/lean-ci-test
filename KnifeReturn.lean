@@ -190,7 +190,7 @@ theorem ae_returns (f : Sx → ℝ) {ω : ℕ → Ω → Sx} (hm : ∀ i, Measur
   refine ⟨exceeds hA, below hB, fun m => ?_⟩
   obtain ⟨a, ham, ha⟩ := exceeds hA 0 m
   obtain ⟨b, hba, hb⟩ := below hB 0 a
-  obtain ⟨k, hak, -, hk⟩ := crossing hstep hba ha hb.le
+  obtain ⟨k, hak, -, hk⟩ := crossing (S := fun n => psum f ω n x) hstep hba ha hb.le
   exact ⟨k, le_trans ham hak, hk⟩
 
 end KnifeReturn

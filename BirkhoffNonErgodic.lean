@@ -182,8 +182,7 @@ theorem lim_T {x : Ω} {l : ℝ} (hx : Tendsto (fun n : ℕ => S T φ n x / n) a
   rw [add_zero] at hsum
   refine hsum.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
-  have hn0 : (n : ℝ) ≠ 0 := by have : (1 : ℝ) ≤ n := by exact_mod_cast hn
-                                linarith
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
   have hn1 : ((n : ℝ) + 1) ≠ 0 := by positivity
   simp only [u]
   have e : S T φ (n + 1) x = φ x + S T φ n (T x) := birkhoffSum_succ_apply' T φ n x
@@ -230,8 +229,7 @@ theorem integral_lim {ν : Measure Ω} [IsFiniteMeasure ν] (hT : MeasurePreserv
   have hconst : Tendsto (fun n : ℕ => ∫ x, S T φ n x / n ∂ν) atTop (𝓝 (∫ x, φ x ∂ν)) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn0 : (n : ℝ) ≠ 0 := by have : (1 : ℝ) ≤ n := by exact_mod_cast hn
-                                  linarith
+    have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
     rw [integral_div, integral_S hT hφ hC n]
     field_simp
   exact tendsto_nhds_unique hdom hconst

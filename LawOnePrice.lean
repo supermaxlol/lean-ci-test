@@ -86,7 +86,7 @@ theorem lop (o : Opt R q W v₀ U) (b : Sx → J) (j : J) (c : Sx → ℝ)
 theorem no_arb (o : Opt R q W v₀ U) {v : J → ℝ} (hnn : ∀ s, 0 ≤ pay R v s)
     (hpos : ∃ s, 0 < pay R v s) : 0 < cost q v := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   obtain ⟨s, hs⟩ := hpos
   have hb : cost q (v₀ + v) ≤ W := by rw [cost_add]; linarith [o.budget]
   have := o.mono (pay R v₀) (pay R (v₀ + v)) (W - cost q v₀) (W - cost q (v₀ + v))

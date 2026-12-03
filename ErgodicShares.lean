@@ -117,13 +117,14 @@ theorem contrib_ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (
     {h k : Hh} (hgap : ∫ y, Real.log (g k (y 0)) ∂ν < ∫ y, Real.log (g h (y 0)) ∂ν)
     {e : ℕ → Hh → ℝ} (he : ∀ t j, 0 ≤ e t j) (hek : ∀ t, e t k = 0)
     {x : (ℕ → Sx) → ℕ → Hh → ℝ} (hx : ∀ y t j, 0 ≤ x y t j) (hxh : ∀ y t, 0 < x y t h)
-    (hnext : ∀ y t, x y (t + 1) = OwnershipDynamics.next (x y t) (fun j => g j (y t)) (e t))
+    (hnext : ∀ y t, x y (t + 1) = ShareDynamics.next (x y t) (fun j => g j (y t)) (e t))
     (hx0 : ∀ y, 0 < x y 0 k) :
     ∀ᵐ y ∂ν, Tendsto (fun n => x y n k / x y n h) atTop (𝓝 0) := by
   let c : (ℕ → Sx) → ℕ → Hh → ℝ := fun y n j =>
     RandomContrib.cmp (fun j => if j = h ∨ j = k then x y 0 j else 1) g y n j
   have hc : ∀ y t j, 0 < c y t j := fun y t j => by
     refine mul_pos ?_ (prod_pos fun i _ => hg j _)
+    dsimp only
     split_ifs with hj
     · rcases hj with rfl | rfl
       · exact hxh y 0
@@ -135,8 +136,7 @@ theorem contrib_ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (
       have h1 := hc y t h
       have h2 := hc y t k
       simp only [c, RandomContrib.cmp] at h1 h2
-      field_simp [(hg k (y t)).ne']
-      ring
+      field_simp [(hg k (y t)).ne'] <;> ring
   have hlim := ratio_zero_ae hν hg hgap hc hcstep
   filter_upwards [hlim] with y hy
   have hle : ∀ n, x y n k / x y n h ≤ c y n k / c y n h := by
@@ -154,8 +154,7 @@ theorem contrib_ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (
         have h1 := hc y n h
         have h2 := hc y n k
         simp only [c, RandomContrib.cmp] at h1 h2
-        field_simp [(hg h (y n)).ne']
-        ring
+        field_simp [(hg h (y n)).ne'] <;> ring
       rw [hstep']
       exact mul_le_mul_of_nonneg_right ih (div_nonneg (hg k _).le (hg h _).le)
   have hnn : ∀ n, 0 ≤ x y n k / x y n h := fun n => div_nonneg (hx y n k) (hxh y n).le

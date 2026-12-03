@@ -104,7 +104,9 @@ theorem L_strict {ρ : ℝ} (hρ : ρ ≠ 0) (hρ1 : ρ < 1) {π : Sx → ℝ} (
         exact Real.rpow_lt_rpow hS₁.le hlt (one_div_pos.2 hp)
     have := Real.log_lt_log hM₁ hgt
     rw [← hMe] at ⊢
-    nlinarith
+    nlinarith [mul_lt_mul_of_pos_left this ha, mul_lt_mul_of_pos_left this hb,
+      show a * Real.log (M ρ π (a • w₁ + b • w₂)) + b * Real.log (M ρ π (a • w₁ + b • w₂))
+        = Real.log (M ρ π (a • w₁ + b • w₂)) by rw [← add_mul, hab, one_mul]]
   · have hlog := strictConcaveOn_log_Ioi.2 (mem_Ioi.2 hM₁) (mem_Ioi.2 hM₂) hMe ha hb hab
     simp only [smul_eq_mul] at hlog
     exact hlog.trans_le (Real.log_le_log (by nlinarith) hMc)

@@ -38,7 +38,6 @@ theorem demand_sum {W π : I → ℝ} (hW : ∀ i, 0 < W i) (X q : ℝ) :
     exact Finset.sum_congr rfl fun i _ => by ring
   rw [e1]
   field_simp
-  try ring
 
 /-- (ii) The average belief is a probability strictly between 0 and 1. -/
 theorem avg_mem {W π : I → ℝ} (hW : ∀ i, 0 < W i) (hπ0 : ∀ i, 0 < π i) (hπ1 : ∀ i, π i < 1) :

@@ -97,7 +97,6 @@ theorem x_le_X [Nonempty H] {w : H → ℝ} (hpos : ∀ k, 0 < w k) {ℓ : ℝ}
       Finset.card_univ, nsmul_eq_mul]
   have h1 := Finset.single_le_sum (f := fun j => x w j - ℓ) (fun j _ => sub_nonneg.2 (hx j))
     (Finset.mem_univ i)
-  simp only at h1
   unfold mm
   linarith
 
@@ -212,7 +211,7 @@ theorem lift [Nonempty H] (hb : 0 < b) (hr1 : 1 ≤ r) (hl0 : 0 < lam) (hl1 : la
     field_simp; ring
   have hsM : a * C < s * (M ^ 2 * δ) := by
     have := (div_lt_iff₀ (by positivity : 0 < M ^ 2 * δ)).1 hS
-    nlinarith
+    nlinarith [mul_le_mul_of_nonneg_right (show (S : ℝ) ≤ s by linarith) (by positivity : (0 : ℝ) ≤ M ^ 2 * δ)]
   have hsmall : a * C / (M * (C + s * M)) ≤ δ := by
     rw [div_le_iff₀ (by positivity)]
     have e : δ * (M * (C + s * M)) = δ * M * C + s * (M ^ 2 * δ) := by ring

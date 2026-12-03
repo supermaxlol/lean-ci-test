@@ -100,7 +100,7 @@ theorem policy_value (hπ1 : ∀ h, ∑ s, π h s = 1) {zs : List S → J → �
         step_attained (hπ1 h) (hzs h) (hq h) (hrs h) (hLs h) (hγ n) hW
       show Real.log (pol β zs n h W).1 +
         β * ∑ s, π h s * val π R β (pol β zs) n (s :: h) (ret (R h) (pol β zs n h W).2 s) = _
-      rw [sum_congr rfl fun s _ => by rw [ih _ _ (h4 s)], exp_affine (hπ1 h), a_succ]
+      rw [sum_congr rfl fun s _ => by rw [show (pol β zs n h W).2 = (β * a β n * W / (1 + β * a β n)) • zs h from rfl, ih _ _ (h4 s)], exp_affine (hπ1 h), a_succ]
       simp only [b, pol] at h6 ⊢
       linarith
 

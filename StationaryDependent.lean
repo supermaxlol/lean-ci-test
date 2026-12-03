@@ -27,7 +27,7 @@ open scoped BigOperators Topology
 open Finset Filter MeasureTheory
 
 namespace StationaryDependent
-open OwnershipDynamics ShareForgetting StationaryShares
+open ShareDynamics ShareForgetting StationaryShares
 
 variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*} [Nonempty A]
 variable {g e : A → H → ℝ} {G ε D : ℝ}
@@ -98,7 +98,8 @@ theorem forward_tendsto (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ 
     Tendsto (fun n : ℕ => x n h - X g e x₀ ω n h) atTop (𝓝 0) := by
   obtain ⟨hθ0, hθ1⟩ := theta_bounds hb
   have hg0 : Tendsto (fun n : ℕ => (G / (G + ε)) ^ n * (1 / (ε / D) ^ 2 - 1)) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+    have := (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+    rwa [zero_mul] at this
   refine squeeze_zero_norm (fun n => ?_) hg0
   simpa [Real.norm_eq_abs] using forward_close hb hxφ hx1 ω hy0φ hy01 hxs n h
 
@@ -127,12 +128,13 @@ theorem unique (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ h, ε / D
   have hXs := X_simplex hb hxφ hx1 ω
   funext t h
   have hg0 : Tendsto (fun n : ℕ => (G / (G + ε)) ^ n * (1 / (ε / D) ^ 2 - 1)) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+    have := (tendsto_pow_atTop_nhds_zero_of_lt_one hθ0 hθ1).mul_const (1 / (ε / D) ^ 2 - 1)
+    rwa [zero_mul] at this
   have hle : ∀ n : ℕ, |Y t h - X g e x₀ ω t h| ≤ (G / (G + ε)) ^ n * (1 / (ε / D) ^ 2 - 1) := by
     intro n
     have hZ := Z_close hb (hYφ (t - n)) (hXs (t - n)).1 (hY1 (t - n)) (hXs (t - n)).2 n (past ω t) h
     rwa [Z_back ω hYs n t, Z_back ω (fun s => X_step hb hxφ hx1 ω s) n t] at hZ
-  have h0 : |Y t h - X g e x₀ ω t h| ≤ 0 := le_of_tendsto' hg0 hle
+  have h0 : |Y t h - X g e x₀ ω t h| ≤ 0 := ge_of_tendsto' hg0 hle
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h0)
 
 /-- (iv) Stationary dependent states give a stationary share process. -/

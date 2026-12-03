@@ -86,7 +86,7 @@ theorem no_block_prob {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i)) (
   | succ N ih =>
     have e : noBlock ω s K (N + 1) = noBlock ω s K N ∩ (blockE ω s K N)ᶜ := by
       unfold noBlock
-      rw [Finset.range_succ, Finset.set_biInter_insert, Set.inter_comm]
+      rw [Finset.range_add_one, Finset.set_biInter_insert, Set.inter_comm]
     set Sa : Set ℕ := {i | i < N * K} with hSa
     set Tb : Set ℕ := {i | N * K ≤ i ∧ i < N * K + K} with hTb
     have hST : Disjoint Sa Tb := by
@@ -139,7 +139,7 @@ theorem band_null {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Measura
   have hbound : ∀ N, μ {x | ∀ n, |psum f ω n x| ≤ B} ≤ (1 - p ^ K) ^ N := fun N => by
     rw [← no_block_prob hm hind hid s K N]
     exact measure_mono (band_sub hK' N)
-  exact le_antisymm (ge_of_tendsto' hlim hbound) (zero_le _)
+  exact le_antisymm (ge_of_tendsto' hlim hbound) zero_le
 
 /-- (iv) Almost every path leaves every bounded band. -/
 theorem ae_unbounded {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i))

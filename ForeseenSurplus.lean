@@ -61,9 +61,9 @@ theorem opt_exists {γ : ℝ} (hγ : 0 ≤ γ) {π a c : T → ℝ} (hπ : ∀ t
     refine ContinuousOn.add ?_ (continuousOn_const.mul (continuousOn_finset_sum _ fun t _ =>
       continuousOn_const.mul ?_))
     · exact (continuousOn_const.sub continuousOn_id).log fun x hx => by
-        have := hx.2; linarith
+        have := hx.2; exact (sub_pos.2 (by linarith : x < y)).ne'
     · exact ((continuousOn_const.mul continuousOn_id).add continuousOn_const).log fun x hx => by
-        have := hx.1; nlinarith [ha t, hc t]
+        have := hx.1; exact (show 0 < a t * x + c t by nlinarith [ha t, hc t, mul_nonneg (ha t).le this]).ne'
   obtain ⟨x, hx, hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.2 (by linarith)) hcont
   refine ⟨x, ⟨hx.1, by linarith [hx.2]⟩, fun x' hx' => ?_⟩
   by_cases hfx : y - δ < x'
@@ -76,32 +76,33 @@ theorem opt_unique {γ : ℝ} (hγ : 0 ≤ γ) {π a c : T → ℝ} (hπ : ∀ t
     (hm₁ : ∀ x' ∈ Ico (0 : ℝ) y, V γ π a c y x' ≤ V γ π a c y x₁)
     (hm₂ : ∀ x' ∈ Ico (0 : ℝ) y, V γ π a c y x' ≤ V γ π a c y x₂) : x₁ = x₂ := by
   by_contra hne
-  set m := (x₁ + x₂) / 2
-  have hm : m ∈ Ico (0 : ℝ) y := ⟨by linarith [h₁.1, h₂.1], by linarith [h₁.2, h₂.2]⟩
+  set m := (x₁ + x₂) / 2 with hmdef
+  have hm : m ∈ Ico (0 : ℝ) y := ⟨by linarith [h₁.1, h₂.1, hmdef], by linarith [h₁.2, h₂.2, hmdef]⟩
   have hs : Real.log (y - x₁) / 2 + Real.log (y - x₂) / 2 < Real.log (y - m) := by
-    have := Real.strictConcaveOn_log_Ioi.2 (mem_Ioi.2 (sub_pos.2 h₁.2)) (mem_Ioi.2 (sub_pos.2 h₂.2))
+    have := strictConcaveOn_log_Ioi.2 (mem_Ioi.2 (sub_pos.2 h₁.2)) (mem_Ioi.2 (sub_pos.2 h₂.2))
       (by intro h; exact hne (by linarith)) (by norm_num : (0 : ℝ) < 1 / 2)
       (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
     simp only [smul_eq_mul] at this
-    convert this using 2 <;> ring_nf
+    convert this using 2 <;> (try rw [hmdef]) <;> ring_nf
   have hf : ∀ t, Real.log (a t * x₁ + c t) / 2 + Real.log (a t * x₂ + c t) / 2
       ≤ Real.log (a t * m + c t) := fun t => by
     have p1 : 0 < a t * x₁ + c t := by nlinarith [ha t, hc t, h₁.1]
     have p2 : 0 < a t * x₂ + c t := by nlinarith [ha t, hc t, h₂.1]
-    have := Real.strictConcaveOn_log_Ioi.concaveOn.2 (mem_Ioi.2 p1) (mem_Ioi.2 p2)
+    have := strictConcaveOn_log_Ioi.concaveOn.2 (mem_Ioi.2 p1) (mem_Ioi.2 p2)
       (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
     simp only [smul_eq_mul] at this
-    convert this using 2 <;> ring_nf
+    convert this using 2 <;> (try rw [hmdef]) <;> ring_nf
   have hF : γ * ∑ t, π t * Real.log (a t * x₁ + c t) / 2 + γ * ∑ t, π t * Real.log (a t * x₂ + c t) / 2
       ≤ γ * ∑ t, π t * Real.log (a t * m + c t) := by
     have : ∑ t, π t * Real.log (a t * x₁ + c t) / 2 + ∑ t, π t * Real.log (a t * x₂ + c t) / 2
         ≤ ∑ t, π t * Real.log (a t * m + c t) := by
-      rw [← sum_div, ← sum_div, div_add_div_same, div_le_iff₀ two_pos, sum_mul, ← sum_add_distrib]
+      rw [← sum_div, ← sum_div, ← add_div, div_le_iff₀ two_pos, sum_mul, ← sum_add_distrib]
       exact sum_le_sum fun t _ => by nlinarith [mul_le_mul_of_nonneg_left (hf t) (hπ t)]
     nlinarith [mul_le_mul_of_nonneg_left this hγ]
   have hv := hm₁ m hm
   have hv2 := hm₂ m hm
   have h12 : V γ π a c y x₁ = V γ π a c y x₂ := le_antisymm (hm₂ x₁ h₁) (hm₁ x₂ h₂)
+  simp only [← Finset.sum_div] at hF
   unfold V at hv h12
   linarith
 

@@ -76,7 +76,7 @@ theorem optimum_no_arb {R : Matrix Sx Sx ℝ} {q : Sx → ℝ} {U : (Sx → ℝ)
     (hopt : ∀ v, ∑ j, q j * v j ≤ W → U (pay R v) ≤ U (pay R v₀)) : NoArb R q := by
   intro v hnn ⟨s, hs⟩
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have hlin : ∀ t, pay R (v₀ + v) t = pay R v₀ t + pay R v t := fun t => by
     simp [pay, mul_add, Finset.sum_add_distrib]
   have hcost : ∑ j, q j * (v₀ + v) j ≤ W := by

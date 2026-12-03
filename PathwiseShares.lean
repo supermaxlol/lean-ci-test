@@ -26,7 +26,7 @@ open scoped BigOperators Topology
 open Filter Finset MeasureTheory
 
 namespace PathwiseShares
-open OwnershipDynamics
+open ShareDynamics
 
 variable {H : Type*} [Fintype H] [Nonempty H]
 
@@ -110,12 +110,13 @@ theorem gap_of_avg {h k : H} {c : ℝ} (hc : c < 0)
 theorem share_one (hx0 : ∀ h, 0 < x0 h) (hg : ∀ t h, 0 < g t h) (he : ∀ t h, 0 ≤ e t h) {h : H}
     (hek : ∀ k, k ≠ h → ∀ t, e t k = 0) (hgap : ∀ k, k ≠ h → Tendsto (gap g h k) atTop atBot) :
     Tendsto (fun n => xs x0 g e n h) atTop (𝓝 1) := by
+  classical
   set S : ℕ → ℝ := fun n => ∑ k, xs x0 g e n k / xs x0 g e n h
   have hS : Tendsto S atTop (𝓝 1) := by
     have hsplit : ∀ n, S n = 1 + ∑ k ∈ univ.erase h, xs x0 g e n k / xs x0 g e n h := fun n => by
       show ∑ k, xs x0 g e n k / xs x0 g e n h = _
       rw [← add_sum_erase _ _ (mem_univ h), div_self (pos hx0 hg he n h).ne']
-    simp_rw [hsplit]
+    rw [show S = (fun n => 1 + ∑ k ∈ univ.erase h, xs x0 g e n k / xs x0 g e n h) from funext hsplit]
     have : Tendsto (fun n => ∑ k ∈ univ.erase h, xs x0 g e n k / xs x0 g e n h) atTop (𝓝 0) := by
       have := tendsto_finset_sum (univ.erase h) fun k hk =>
         ratio_zero hx0 hg he (hek k (ne_of_mem_erase hk)) (hgap k (ne_of_mem_erase hk))

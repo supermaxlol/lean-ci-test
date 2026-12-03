@@ -133,8 +133,9 @@ theorem sum_getD (l : List ℝ) : ∑ i ∈ range l.length, l.getD i 0 = l.sum :
   induction l with
   | nil => simp
   | cons a l ih =>
-    rw [List.length_cons, sum_range_succ', List.sum_cons]
-    simp [ih, add_comm]
+    rw [List.length_cons, sum_range_succ', List.sum_cons, ← ih]
+    simp only [List.getD_cons_zero, List.getD_cons_succ]
+    rw [add_comm]
 
 end Det
 
@@ -160,13 +161,13 @@ theorem supp_closed : IsClosed (supp μ X) := by
 
 /-- Almost every move of period `0` lies in the support. -/
 theorem supp_null (hXm : ∀ i, Measurable (X i)) : μ (X 0 ⁻¹' (supp μ X)ᶜ) = 0 := by
-  refine le_antisymm ((Measure.le_map_apply (hXm 0).aemeasurable _).trans (le_of_eq ?_)) (zero_le _)
+  refine le_antisymm ((Measure.le_map_apply (hXm 0).aemeasurable _).trans (le_of_eq ?_)) zero_le
   refine measure_null_of_locally_null _ fun v hv => ?_
   simp only [supp, Set.mem_compl_iff, Set.mem_setOf_eq, not_forall, not_lt, exists_prop] at hv
   obtain ⟨η, hη, h0⟩ := hv
   refine ⟨Metric.ball v η, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds v hη), ?_⟩
   rw [Measure.map_apply (hXm 0) measurableSet_ball]
-  exact le_antisymm h0 (zero_le _)
+  exact le_antisymm h0 zero_le
 
 /-- (iv) Almost surely every move lies in the support. -/
 theorem ae_supp (hXm : ∀ i, Measurable (X i)) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) :
@@ -196,7 +197,7 @@ theorem pos_neg (hXm : ∀ i, Measurable (X i)) {c : ℝ} (hc : ∀ i x, |X i x|
       exact hx fun hs => absurd (hno _ hs) (not_le.2 hpos)
     have hz : (fun x => -X 0 x) =ᵐ[μ] 0 :=
       (integral_eq_zero_iff_of_nonneg_ae (hle.mono fun x hx => by simp; linarith) hint.neg).1
-        (by rw [integral_neg, h0, neg_zero])
+        (by simp only [Pi.neg_apply, integral_neg, h0, neg_zero])
     have : μ {x | X 0 x ≠ 0} = 0 := by
       refine measure_mono_null (fun x hx => ?_) (ae_iff.1 hz)
       simp only [Set.mem_setOf_eq, Pi.zero_apply, neg_eq_zero] at hx ⊢
@@ -284,7 +285,7 @@ theorem window_return (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       refine ⟨l, hl, fun y _ hyc => ?_⟩
       have h1 : |y - g| < η := by rw [abs_lt]; constructor <;> linarith [hyc.1, hyc.2, hgc.1, hgc.2]
       calc |y + l.sum| = |(y - g) + (g + l.sum)| := by ring_nf
-        _ ≤ |y - g| + |g + l.sum| := abs_add _ _
+        _ ≤ |y - g| + |g + l.sum| := abs_add_le _ _
         _ < 2 * η := by linarith
     · push_neg at hg
       exact ⟨[], by simp, fun y hy hyc => absurd hyc (hg y hy)⟩
@@ -331,7 +332,7 @@ theorem window_return (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
         = |(KnifeWindow.S id X (n + L) ω - (KnifeWindow.S id X n ω + (l j).sum)) +
             (KnifeWindow.S id X n ω + (l j).sum)| := by ring_nf
       _ ≤ |KnifeWindow.S id X (n + L) ω - (KnifeWindow.S id X n ω + (l j).sum)| +
-            |KnifeWindow.S id X n ω + (l j).sum| := abs_add _ _
+            |KnifeWindow.S id X n ω + (l j).sum| := abs_add_le _ _
       _ < δ := by linarith
   -- the walk stays in the group, returns to `[−c, c]`, hence to one cell, infinitely often
   have hret := KnifeBounded.ae_returns hXm hX hid hc h0 hne

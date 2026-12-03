@@ -47,6 +47,7 @@ lemma sq_le_exp {x : ℝ} (hx : -2 ≤ x) : (1 + x / 2) ^ 2 ≤ Real.exp x := by
   nlinarith
 
 /-- (i) The scalar inequality behind every Afriat inequality. -/
+set_option maxHeartbeats 2000000 in
 lemma core {K ε W A a b c r δ : ℝ} (hK : 0 < K) (hε : 0 < ε) (hW : ε ≤ W) (hA : 0 ≤ A)
     (hKA : 8 * A ^ 2 * W ≤ K * ε ^ 2) (hb : ε ≤ b) (hδ : 0 ≤ δ) (hδc : δ ^ 2 = 2 * (1 - c))
     (hrW : ε ≤ r * W) (hr1 : |r - 1| ≤ A * δ) :
@@ -175,7 +176,7 @@ theorem afriat {P : Set (S → ℝ)} (hP : P ⊆ Cap) (w : (S → ℝ) → ℝ) 
   have hW : ε ≤ W := (hwε p hp).trans (hwW p hp)
   set δ := √(dist2 p q) with hδ
   have hδc : δ ^ 2 = 2 * (1 - dot p q) := by
-    rw [hδ, Real.sq_sqrt (sum_nonneg fun s _ => sq_nonneg _), dist2_eq (hP hp) (hP hq)]
+    rw [hδ, Real.sq_sqrt (show 0 ≤ dist2 p q from sum_nonneg fun s _ => sq_nonneg _), dist2_eq (hP hp) (hP hq)]
   have hrW : ε ≤ w q / w p * W := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hwp]
     have := hwW p hp
@@ -295,7 +296,7 @@ theorem mono {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) (w : (S �
   refine le_csSup_of_le (G_bdd hP hK hε w hwε k y) ⟨p, hp, rfl⟩ ?_
   have hwp : 0 < w p := hε.trans_le (hwε p hp)
   have hd : dot p y ≤ dot p y' :=
-    sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (h s) (hP hp).2 s |>.le
+    sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (h s) ((hP hp).2 s).le
   have : Real.exp (K * p k) / w p * dot p y ≤ Real.exp (K * p k) / w p * dot p y' :=
     mul_le_mul_of_nonneg_left hd (by positivity)
   unfold G

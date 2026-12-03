@@ -135,7 +135,7 @@ theorem future_indep (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ) (t : 
     Indep (future X t) (past (m0 := m0) X hXm t) μ := by
   have hI := (iIndepFun_iff_iIndep (fun _ => (inferInstance : MeasurableSpace β)) X μ).1 hX
   exact indep_iSup_of_disjoint (fun j => (hXm j).comap_le) hI
-    (Set.disjoint_left.2 fun j h1 h2 => absurd h2 (not_lt.2 h1))
+    (Set.disjoint_left.2 fun j h1 h2 => absurd (show j < t from h2) (not_lt.2 (show t ≤ j from h1)))
 
 theorem future_le (hXm : ∀ i, Measurable (X i)) (t : ℕ) : future X t ≤ m0 :=
   iSup₂_le fun j _ => (hXm j).comap_le
@@ -223,7 +223,7 @@ theorem window_return {f : β → ℝ} (hf : Measurable f) (hXm : ∀ i, Measura
       intro x hx s hs
       have h1 : |x - z j| < η := by rw [abs_lt]; constructor <;> linarith [hx.1, hx.2]
       calc |x + s| = |(x - z j) + (s + z j)| := by ring_nf
-        _ ≤ |x - z j| + |s + z j| := abs_add _ _
+        _ ≤ |x - z j| + |s + z j| := abs_add_le _ _
         _ < δ := by linarith
     by_cases hL0 : M + N = 0
     · have hM : (M : ℝ) = 0 := by exact_mod_cast (show M = 0 by omega)

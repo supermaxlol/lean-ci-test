@@ -80,9 +80,8 @@ theorem foreseen_vote_unique {ι Sx : Type*} [Fintype ι] [DecidableEq ι] [Fint
   have hf := cont_of_unique hE hU hK hfK
   exact BeliefVote.foreseen_vote (A := fun k τ s => (f τ).1 k s) (B := fun k τ s => (f τ).2.1 k s)
     (w := fun k τ => (f τ).2.2 k) hδ hπ
-    (fun k s => ((continuous_apply s).comp (continuous_apply k)).comp (continuous_fst.comp hf))
-    (fun k s => ((continuous_apply s).comp (continuous_apply k)).comp
-      (continuous_fst.comp (continuous_snd.comp hf)))
+    (fun k s => by fun_prop)
+    (fun k s => by fun_prop)
     hA hB hdiff (fun k => (continuous_apply k).comp (continuous_snd.comp (continuous_snd.comp hf))) hw0
 
 end EquilibriumContinuity

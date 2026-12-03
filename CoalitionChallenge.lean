@@ -33,9 +33,9 @@ theorem coalition_proof {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool) (r : 
     (hr : r ≠ fun _ => θ) :
     ∃ a, r a ≠ θ ∧ pay' R S g (fin k r θ) r a < pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a := by
   obtain ⟨a, ha⟩ : ∃ a, r a ≠ θ := by
-    by_contra h; push_neg at h; exact hr (funext h)
+    by_contra h; push Not at h; exact hr (funext h)
   refine ⟨a, ha, ?_⟩
-  rw [pay_own, pay_own, if_neg ha, if_pos rfl]
+  rw [pay_own, pay_own, ite_eq_right ha, ite_eq_left rfl]
   linarith
 
 end CoalitionChallenge

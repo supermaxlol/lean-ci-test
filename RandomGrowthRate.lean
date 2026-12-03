@@ -29,7 +29,7 @@ open scoped BigOperators Topology
 open Finset Filter MeasureTheory
 
 namespace RandomGrowthRate
-open OwnershipDynamics StationaryShares StationaryDependent
+open ShareDynamics StationaryShares StationaryDependent
 
 variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*} [Nonempty A]
 variable {g e : A → H → ℝ} {G ε D : ℝ}
@@ -67,7 +67,6 @@ theorem raw_eq (n : ℕ) (k : H) : raw (sh S n) (g (ω n)) (e (ω n)) k = S (n +
   rw [hstep n k]
   unfold tot at ht ⊢
   field_simp
-  ring
 
 theorem tot_step (n : ℕ) : tot S (n + 1) = tot S n * Γ g e (ω n) (sh S n) := by
   have ht := (tot_pos hS n).ne'
@@ -119,7 +118,7 @@ theorem Γ_le (hb : Bounds g e G ε D) {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (
   unfold Γ raw
   rw [sum_add_distrib]
   refine le_trans ?_ (hb.hD a)
-  refine add_le_add_right (sum_le_sum fun k _ => ?_) _
+  refine add_le_add (sum_le_sum fun k _ => ?_) le_rfl
   have hk : x k ≤ 1 := by
     rw [← hx1]; exact single_le_sum (fun j _ => hx j) (mem_univ k)
   exact mul_le_of_le_one_left (hb.hg a k) hk
@@ -199,7 +198,7 @@ theorem rate_gap (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ h, ε /
           - Real.log (Γ g e (ω t) (X g e x₀ ω t))) := by
       rw [log_tot hS hstep n, sum_sub_distrib]; ring
     rw [e1]
-    refine (abs_add_le _ _).trans (add_le_add_left ?_ _)
+    refine (abs_add_le _ _).trans (add_le_add le_rfl ?_)
     refine (abs_sum_le_sum_abs _ _).trans ?_
     calc ∑ t ∈ range n, |Real.log (Γ g e (ω t) (sh S t)) - Real.log (Γ g e (ω t) (X g e x₀ ω t))|
         ≤ ∑ t ∈ range n, K * θ ^ t := sum_le_sum fun t _ => hterm t

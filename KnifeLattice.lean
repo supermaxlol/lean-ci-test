@@ -85,7 +85,7 @@ theorem closure_eq {V : Set ℤ} {p q : ℤ} (hp : p ∈ V) (hp0 : 0 < p) (hq : 
   apply le_antisymm
   · let G : AddSubgroup ℤ :=
       { AddSubmonoid.closure V with neg_mem' := fun hx => neg_closure hp hp0 hq hq0 hx }
-    have : AddSubgroup.closure V ≤ G := AddSubgroup.closure_le.mpr AddSubmonoid.subset_closure
+    have : AddSubgroup.closure V ≤ G := (AddSubgroup.closure_le (K := G)).2 AddSubmonoid.subset_closure
     exact fun x hx => this hx
   · intro x hx
     exact AddSubmonoid.closure_le.mpr AddSubgroup.subset_closure hx

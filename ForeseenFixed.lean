@@ -84,7 +84,7 @@ theorem lmed_upper (hw : ∀ k, 0 ≤ w k) (hW : 0 < ∑ k, w k) (t : ι → ℝ
     ext k; simp [not_lt]
   rw [hnot] at hsplit
   by_contra hc
-  push_neg at hc
+  push Not at hc
   set L := Finset.univ.filter (fun k => t k < m)
   have hL : L ∈ big w := Finset.mem_insert_of_mem (Finset.mem_filter.2 ⟨Finset.mem_univ _, by linarith⟩)
   have hLne := big_ne hw hW hL

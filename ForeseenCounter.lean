@@ -68,13 +68,13 @@ theorem no_increasing_differences :
     ¬ (F 1 0 - F 0 0 < F 1 1 - F 0 1) := by
   intro F hc
   have e00 : F 0 0 = Real.log (1 / 8) := by
-    simp only [F, if_pos rfl]; norm_num [val, S0]
+    simp only [F, ite_eq_left rfl]; norm_num [val, S0]
   have e01 : F 0 1 = Real.log (259 / 1840) := by
-    simp only [F, if_pos rfl]; norm_num [val, S0, Fin.sum_univ_two]
+    simp only [F, ite_eq_left rfl]; norm_num [val, S0, Fin.sum_univ_two]
   have e10 : F 1 0 = Real.log (273 / 2360) := by
-    simp only [F, if_neg one_ne_zero]; norm_num [val, S1]
+    simp only [F, ite_eq_right one_ne_zero]; norm_num [val, S1]
   have e11 : F 1 1 = Real.log (81 / 944) := by
-    simp only [F, if_neg one_ne_zero]; norm_num [val, S1, Fin.sum_univ_two]
+    simp only [F, ite_eq_right one_ne_zero]; norm_num [val, S1, Fin.sum_univ_two]
   rw [e00, e01, e10, e11] at hc
   have h1 : Real.log (1 / 8) < Real.log (259 / 1840) := Real.log_lt_log (by norm_num) (by norm_num)
   have h2 : Real.log (81 / 944) < Real.log (273 / 2360) := Real.log_lt_log (by norm_num) (by norm_num)

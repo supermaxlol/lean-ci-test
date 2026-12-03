@@ -23,12 +23,12 @@ open scoped BigOperators
 open MeasureTheory ProbabilityTheory
 
 namespace StationaryLaw
-open OwnershipDynamics StationaryShares
+open ShareDynamics StationaryShares
 
 variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*} [MeasurableSpace A]
 
 theorem measurable_shift : Measurable (shift : (ℕ → A) → (ℕ → A)) :=
-  measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  measurable_pi_iff.2 fun n => measurable_pi_apply (n + 1)
 
 variable (ν : Measure A) [IsProbabilityMeasure ν]
 
@@ -50,7 +50,7 @@ theorem head_indep_shift :
   have hset := hi.indepFun_set {0} {n | 0 < n} hd fun i => measurable_pi_apply i
   have hφ : Measurable fun v : ({0} : Set ℕ) → A => v ⟨0, rfl⟩ := measurable_pi_apply _
   have hψ : Measurable fun (v : {n : ℕ | 0 < n} → A) (n : ℕ) => v ⟨n + 1, Nat.succ_pos n⟩ :=
-    measurable_pi_lambda _ fun n => measurable_pi_apply _
+    measurable_pi_iff.2 fun n => measurable_pi_apply _
   exact hset.comp hφ hψ
 
 variable {g e : A → H → ℝ}

@@ -43,10 +43,10 @@ theorem opt_pos {γ : ℝ} {π a c : T → ℝ} (ha : ∀ t, 0 < a t) (hc : ∀ 
   rcases hx.1.lt_or_eq with h | h
   · exact h
   subst h
-  have hd := V_deriv (γ := γ) (π := π) hy (fun t => by simpa using hc t)
+  have hd := V_deriv (γ := γ) (π := π) (a := a) (c := c) hy (fun t => by simpa using hc t)
   have hD : 0 < -1 / (y - 0) + γ * ∑ t, π t * (a t / (a t * 0 + c t)) := by
     simp only [sub_zero, mul_zero, zero_add]; rw [neg_div]; linarith
-  have hsl := hd.hasDerivWithinAt.tendsto_slope (s := Ioi 0)
+  have hsl := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi (0 : ℝ)) (by simp)).1 hd.hasDerivWithinAt
   have hev : ∀ᶠ z in 𝓝[>] (0 : ℝ), 0 < slope (V γ π a c y) 0 z ∧ z ∈ Ioo 0 y :=
     (hsl.eventually (lt_mem_nhds hD)).and (Ioo_mem_nhdsGT hy)
   obtain ⟨z, hz, hzI⟩ := hev.exists

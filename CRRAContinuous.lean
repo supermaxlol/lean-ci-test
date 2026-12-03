@@ -93,7 +93,7 @@ theorem iterate_hom (H : Hyp γ β R μ) {A0 : ℝ} (hA0 : 0 < A0) :
   | succ n ih =>
     intro W hW
     rw [Function.iterate_succ_apply']
-    have hpos := coef_pos H.hκ0.le hA0 n
+    have hpos := coef_pos (γ := γ) H.hκ0.le hA0 n
     have e : Tμ γ β R μ ((Tμ γ β R μ)^[n] (hom γ A0)) W =
         Tμ γ β R μ (hom γ (coef γ (kapμ γ β R μ) A0 n)) W := by
       unfold Tμ
@@ -130,7 +130,8 @@ theorem unique_hom (H : Hyp γ β R μ) {A : ℝ} (hA : 0 < A) (hfix : Tμ γ β
     induction n with
     | zero => rfl
     | succ n ih => show next γ _ (coef γ _ A n) = A; rw [ih, hn]
-  simp only [hc] at h
+  have hc' : coef γ (kapμ γ β R μ) A = fun _ => A := funext hc
+  rw [hc'] at h
   exact tendsto_nhds_unique tendsto_const_nhds h
 
 end CRRAContinuous

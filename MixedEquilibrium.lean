@@ -59,7 +59,7 @@ theorem lift (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → �
     (hp' : ∀ n, 0 < cons par d q e θ' n) :
     W w π (cons par d q e θ') ≤ W w π (cons par d q e θ) := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set c := cons par d q e θ with hcdef
   set c' := cons par d q e θ' with hc'def
   let θt : ℝ → Nd → J → ℝ := fun t n j => (1 - t) * θ n j + t * θ' n j

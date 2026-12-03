@@ -1,4 +1,4 @@
-import OwnershipDynamics
+import ShareDynamics
 
 /-! Stage 608 (draft): with every household contributing, shares forget where they started.
 
@@ -30,7 +30,7 @@ open scoped BigOperators
 open Finset
 
 namespace ContribContraction
-open OwnershipDynamics
+open ShareDynamics
 
 variable {H : Type*} [Fintype H]
 

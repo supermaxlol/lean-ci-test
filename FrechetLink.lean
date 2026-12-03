@@ -1,4 +1,4 @@
-import LinearNondegenerate
+import CohortNondegenerate
 import SmallIssuance
 
 /-! Stage 570 (draft): the linearisation of stage 566 is the Fréchet derivative, and it is bounded below
@@ -27,7 +27,7 @@ Status: PROVED. Not done here: the merge of households with equal patience into 
 continuity of `Φ` as stage 564 (ii) asks (Lean's `x/0 = 0` makes `Φ` discontinuous where a tail vanishes; the
 box of stages 565/569 keeps solutions away from there, but the compactness step must be restated on that region). -/
 noncomputable section
-open Finset LinearNondegenerate
+open Finset CohortNondegenerate
 
 namespace FrechetLink
 

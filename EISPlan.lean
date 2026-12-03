@@ -43,13 +43,13 @@ lemma tan_strict {ρ : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) {x : ℝ} (hx : 0 
     have h2 := Real.log_le_sub_one_of_pos hx
     have h3 : 1 + ρ * (x - 1) < x ^ ρ := by nlinarith
     rw [div_lt_iff_of_neg hneg]
-    have : (1 / ρ + (x - 1)) * ρ = 1 + ρ * (x - 1) := by field_simp; ring
+    have : (1 / ρ + (x - 1)) * ρ = 1 + ρ * (x - 1) := by field_simp
     rw [this]; exact h3
-  · have h1 := Real.rpow_one_add_lt_one_add_mul_self (show (-1 : ℝ) ≤ x - 1 by linarith)
+  · have h1 := rpow_one_add_lt_one_add_mul_self (show (-1 : ℝ) ≤ x - 1 by linarith)
       (sub_ne_zero.2 hx1) hpos hρ1
     rw [show 1 + (x - 1) = x by ring] at h1
     rw [div_lt_iff₀ hpos]
-    have : (1 / ρ + (x - 1)) * ρ = 1 + ρ * (x - 1) := by field_simp; ring
+    have : (1 / ρ + (x - 1)) * ρ = 1 + ρ * (x - 1) := by field_simp
     rw [this]; exact h1
 
 lemma tan_le {ρ : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) {x : ℝ} (hx : 0 < x) :
@@ -69,7 +69,6 @@ lemma rescale {ρ a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
   · unfold U
     rw [Real.rpow_sub_one ha.ne']
     field_simp
-    ring
 
 /-- (i) Tangent line. -/
 theorem tangent {ρ : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
@@ -92,8 +91,8 @@ lemma U_mono {ρ : ℝ} (hρ0 : ρ ≠ 0) {a b : ℝ} (ha : 0 < a) (hab : a ≤ 
   unfold U
   rcases lt_or_gt_of_ne hρ0 with hneg | hpos
   · have h := Real.rpow_le_rpow_of_nonpos ha hab hneg.le
-    rw [div_le_div_iff_of_neg hneg hneg]
-    nlinarith
+    rw [div_le_div_right_of_neg hneg]
+    exact h
   · exact div_le_div_of_nonneg_right (Real.rpow_le_rpow ha.le hab hpos.le) hpos.le
 
 variable {J : Type*} [Fintype J]

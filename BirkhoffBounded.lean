@@ -217,12 +217,12 @@ theorem birkhoff [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) (her
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => S T φ n x / n) atTop (𝓝 (∫ y, φ y ∂μ)) := by
   set c := ∫ y, φ y ∂μ
   have hup : ∀ m : ℕ, ∀ᵐ x ∂μ, ∃ R : ℝ, ∀ n, S T (fun y => φ y - (c + 1 / (m + 1))) n x ≤ R := fun m =>
-    bdd_above_ae hT herg hφ hC (by have : (0 : ℝ) < 1 / (m + 1) := by positivity; linarith)
+    bdd_above_ae hT herg hφ hC (by have : (0 : ℝ) < 1 / (m + 1) := (by positivity); linarith)
   have hnφ : Measurable fun y => -φ y := hφ.neg
   have hnC : ∀ x, |-φ x| ≤ C := fun x => by rw [abs_neg]; exact hC x
   have hnint : ∫ y, -φ y ∂μ = -c := integral_neg _
   have hlo : ∀ m : ℕ, ∀ᵐ x ∂μ, ∃ R : ℝ, ∀ n, S T (fun y => -φ y - (-c + 1 / (m + 1))) n x ≤ R := fun m =>
-    bdd_above_ae hT herg hnφ hnC (by rw [hnint]; have : (0 : ℝ) < 1 / (m + 1) := by positivity; linarith)
+    bdd_above_ae hT herg hnφ hnC (by rw [hnint]; have : (0 : ℝ) < 1 / (m + 1) := (by positivity); linarith)
   filter_upwards [ae_all_iff.2 hup, ae_all_iff.2 hlo] with x hu hl
   -- Birkhoff sums of `φ − b` are `S φ − n b`
   have hsub : ∀ (ψ : Ω → ℝ) (b : ℝ) (n : ℕ), S T (fun y => ψ y - b) n x = S T ψ n x - n * b := by

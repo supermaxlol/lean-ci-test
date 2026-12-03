@@ -31,12 +31,12 @@ theorem price_rises {π π' W X q q' : ℝ} (hW : 0 < W) (hX : 0 < X) (hππ : �
     (hq : 0 < q) (hqπ : q < π * X) (hq' : 0 < q') (hqπ' : q' < π' * X)
     (h : gap π W X q = 0) (h' : gap π' W X q' = 0) (hπ' : π' < 1) : q < q' := by
   by_contra hle
-  push_neg at hle
+  push Not at hle
   have hneg : gap π' W X q < 0 := by
     have : gap π' W X q = gap π W X q - W * (π' - π) * X := by unfold gap; ring
     rw [this, h]; nlinarith [mul_pos hW (sub_pos.2 hππ)]
   have hπ0 : 0 < π := by
-    by_contra hc; push_neg at hc; nlinarith
+    by_contra hc; push Not at hc; nlinarith
   have hend : 0 < gap π' W X (π' * X) := by
     have e : gap π' W X (π' * X) = (π' * X) * (X * (1 - π')) := by unfold gap; ring
     rw [e]

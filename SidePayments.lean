@@ -26,11 +26,11 @@ theorem total_falls {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool) (r : A �
     ∑ a ∈ C, pay' R S g (fin k r θ) r a
       < ∑ a ∈ C, pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a := by
   obtain ⟨a0, ha0⟩ : ∃ a, r a ≠ θ := by
-    by_contra h; push_neg at h; exact hr (funext h)
+    by_contra h; push Not at h; exact hr (funext h)
   refine Finset.sum_lt_sum (fun a _ => ?_) ⟨a0, hC a0 ha0, ?_⟩
-  · rw [pay_own, pay_own, if_pos rfl]
+  · rw [pay_own, pay_own, ite_eq_left rfl]
     split_ifs <;> linarith
-  · rw [pay_own, pay_own, if_neg ha0, if_pos rfl]; linarith
+  · rw [pay_own, pay_own, ite_eq_right ha0, ite_eq_left rfl]; linarith
 
 /-- (ii) No zero-sum sharing rule makes a joint lie pay for everyone. -/
 theorem side_payments {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool) (r : A → Bool) (C : Finset A)
@@ -38,7 +38,7 @@ theorem side_payments {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool) (r : A 
     ∃ a ∈ C, pay' R S g (fin k r θ) r a + t a
       < pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hs := Finset.sum_le_sum h
   rw [Finset.sum_add_distrib, ht, add_zero] at hs
   exact absurd hs (not_le.2 (total_falls hRS k θ r C hC hr))

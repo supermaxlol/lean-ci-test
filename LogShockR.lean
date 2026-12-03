@@ -44,7 +44,7 @@ lemma g_pos (hR2 : R < 2) {W κ : ℝ} (hW : W ∈ Ioc (0 : ℝ) R) (hκ : κ �
   unfold g; exact mul_pos (z_mem hW hκ).1 (two_sub hR2 hW hκ).2.2
 
 /-- Shock primitives with bound `R`. -/
-structure Shock {Sx : Type*} (R : ℝ) (p ρ : Sx → ℝ) : Prop where
+structure Shock {Sx : Type*} [Fintype Sx] (R : ℝ) (p ρ : Sx → ℝ) : Prop where
   hR1 : 1 ≤ R
   hR2 : R < 2
   hp0 : ∀ s, 0 ≤ p s

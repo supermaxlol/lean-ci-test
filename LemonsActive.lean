@@ -122,9 +122,9 @@ theorem exists_largest {U : Finset ι} (hU : U.Nonempty) {w v : ι → ℝ} (hw 
     rw [le_div_iff₀ ha]
     nlinarith
   obtain ⟨B, hBF, hmax⟩ := exists_max_image F card ⟨_, hB0⟩
-  obtain ⟨hBU, hBne, ⟨q, hBq⟩, hBT⟩ := by
-    have := mem_filter.1 hBF
-    exact ⟨mem_powerset.1 this.1, this.2.1, this.2.2.1, this.2.2.2⟩
+  have hBF' := mem_filter.1 hBF
+  have hBU := mem_powerset.1 hBF'.1
+  obtain ⟨hBne, ⟨q, hBq⟩, hBT⟩ := hBF'.2
   set p := price g w v B with hp
   -- `T B` is again in `F`
   have hTF : T B ∈ F := by

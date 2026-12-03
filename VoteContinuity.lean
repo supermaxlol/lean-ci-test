@@ -59,7 +59,7 @@ theorem pay_v (hdet : ∀ τ, IsUnit (Rm τ).det) (h : Hh) (τ : ℝ) :
 theorem budget (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : ∀ h s, 0 < π h s)
     (hπ1 : ∀ h, ∑ s, π h s = 1) (hRt : ∀ τ s, 0 < Rt Rm X0 S τ s) (h : Hh) (τ : ℝ) :
     ∑ j, q Rm X0 S π τ j * v Rm X0 S π h τ j = S h := by
-  rw [SpannedPortfolio.cost_eq (p := fun s => BeliefGrowth.P S π s / Rt Rm X0 S τ s) (fun j => rfl),
+  rw [SpannedPortfolio.cost_eq (q := q Rm X0 S π τ) (p := fun s => BeliefGrowth.P S π s / Rt Rm X0 S τ s) (fun j => rfl),
     pay_v hdet, c, LogPortfolio.market_rule hS hπ (hRt τ) h]
   exact LogPortfolio.opt_budget (fun s => div_pos (BeliefGrowth.P_pos hS hπ s) (hRt τ s)) (hπ1 h)
 
@@ -100,7 +100,7 @@ theorem v_cont (hRm : ∀ s j, Continuous fun τ => Rm τ s j) (hdet : ∀ τ, I
   have hinv : ∀ a b, Continuous fun τ => (Rm τ)⁻¹ a b := fun a b => by
     have e : (fun τ => (Rm τ)⁻¹ a b) = fun τ => ((Rm τ).det)⁻¹ * (Rm τ).adjugate a b := by
       funext τ
-      rw [inv_def, Ring.inverse_eq_inv', smul_apply, smul_eq_mul]
+      rw [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
     rw [e]
     exact (hd.inv₀ hdne).mul ((continuous_apply b).comp ((continuous_apply a).comp hadj))
   unfold v
