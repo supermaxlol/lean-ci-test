@@ -1,5 +1,5 @@
 import FundedReturn
-import CycleHandoff
+import PrimaryCRRAFormation
 
 /-! Stage 791 (draft): formation as date 0 of the funded productive cycle (one theorem from initial wealth
 to the whole path).
@@ -7,7 +7,8 @@ to the whole path).
 Date 0 is the accepted voluntary formation (`PrimaryCRRAFormation.Equilibrium`, stages 399/404): buyers choose
 CRRA optima, the issue clears and funds physical cost, buffer and outside option. A state `s` and an operating loss
 `L` are realised; the buffer absorbs the loss first and owners bear the rest under the loss bound (399). Each
-buyer's resources `res_i > 0` are `CycleHandoff.resources`.
+buyer's resources `res_i > 0` are those of 399 (`CycleHandoff.resources`, restated below with the identical
+formula so this file needs only the formation module).
 
 The reserve fund is then seeded by an actual mechanism: the buffer left after the loss, `max (B − L) 0`, plus a
 contribution `τ₀ ∈ (0, 1)` of every buyer's resources. Buyers carry `(1 − τ₀) res_i` as savings into date 1.
@@ -29,9 +30,28 @@ open scoped Classical
 
 namespace FormedCycle
 open OverlapUniqueness OverlapHeteroExistence IncomeMultiplier ReserveLoop ReserveMaster ReserveNetMaster
-  FundedCycle FundedReturn PrimaryCRRA VoluntaryPrimaryMarket PrimaryCRRAFormation CycleHandoff
+  FundedCycle FundedReturn PrimaryCRRA VoluntaryPrimaryMarket PrimaryCRRAFormation
 
 variable {I S Sx J Ξ : Type*} [Fintype I] [Fintype S] [Fintype Sx] [Fintype J]
+
+/-- Per-unit loss borne by owners after the buffer (as `CycleHandoff.unitLoss`, stage 399). -/
+def unitLoss (Pl : Plan) (L : ℝ) : ℝ := max (L - Pl.buffer) 0 / supply Pl
+
+/-- Resources after formation, state `s` and loss `L` (as `CycleHandoff.resources`, stage 399). -/
+def resources (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L : ℝ) (i : I) : ℝ :=
+  (E.buyers i).income s + a i * (E.output s - unitLoss Pl L)
+
+theorem supply_pos (Pl : Plan) : 0 < supply Pl := by
+  unfold supply; exact_mod_cast Pl.cap_pos
+
+theorem resources_pos (Pl : Plan) (E : Economy I S) {q : ℝ} {a : I → ℝ} (he : Equilibrium Pl E q a) (s : S)
+    {L : ℝ} (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) (i : I) : 0 < resources Pl E a s L i := by
+  unfold resources
+  have ha : 0 ≤ a i := (he.feasible i).1
+  have hu : unitLoss Pl L ≤ E.output s := by
+    unfold unitLoss; rw [div_le_iff₀ (supply_pos Pl)]; linarith [hL]
+  have hinc := (E.buyers i).income_pos s
+  nlinarith [mul_nonneg ha (sub_nonneg.mpr hu)]
 
 /-- The date-0 state of the funded cycle after formation, state `s` and loss `L`. -/
 def seed (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 : ℝ) (X0 m0 : J → ℝ) : FSt I J :=
@@ -43,7 +63,7 @@ theorem seed_ok [Nonempty I] (Pl : Plan) (E : Economy I S) {q : ℝ} {a : I → 
     (s : S) {L : ℝ} (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) {τ0 : ℝ} (hτ0 : 0 < τ0)
     (hτ1 : τ0 < 1) {X0 m0 : J → ℝ} (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) :
     FOk (seed Pl E a s L τ0 X0 m0) := by
-  have hr := fun i => resources_pos Pl E he s L hL i
+  have hr := fun i => resources_pos Pl E he s hL i
   refine ⟨⟨fun i => mul_pos (by linarith) (hr i), hX, hm⟩, ?_⟩
   obtain ⟨i0⟩ := ‹Nonempty I›
   have hs : 0 < ∑ i, resources Pl E a s L i :=
@@ -105,6 +125,7 @@ theorem formation_to_cycle [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : �
   obtain ⟨h1, -, h3, -⟩ := formed_cycle hAv P hr hg Pl E he s hL hτ0 hτ1 hX hm cert ξ σ
   exact ⟨q, a, he, h1, h3⟩
 
+#print axioms FormedCycle.resources_pos
 #print axioms FormedCycle.seed_ok
 #print axioms FormedCycle.seed_accounts
 #print axioms FormedCycle.formed_cycle
