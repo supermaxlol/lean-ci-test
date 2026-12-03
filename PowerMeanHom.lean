@@ -111,9 +111,11 @@ theorem pm_concave (ha : ∀ e, 0 ≤ a e) (hπ : ∀ e x, 0 ≤ π e x) (hr0 : 
   have hpm : ∀ h, pm a π r e h = a e * pm (fun _ => (1 : ℝ)) π r e h := fun h => by unfold pm; ring
   have hN0 : ∀ h, 0 ≤ pm (fun _ => (1 : ℝ)) π r e h := fun h => by
     unfold pm; rw [one_mul]; exact Real.rpow_nonneg (sum_nonneg' hπ e h) _
-  have hmono := pm_mono (a := fun _ => (1 : ℝ)) (fun _ => zero_le_one) hπ hr0
-  have hhom := pm_hom (a := fun _ => (1 : ℝ)) hπ hr0
   set N : (E → ℝ) → ℝ := pm (fun _ => (1 : ℝ)) π r e with hNdef
+  have hmono : ∀ f g : E → ℝ, f ≤ g → N f ≤ N g := fun f g h =>
+    pm_mono (a := fun _ => (1 : ℝ)) (fun _ => zero_le_one) hπ hr0 e f g h
+  have hhom : ∀ (f : E → ℝ) (c : ℝ), 0 ≤ c → N (fun x => c * f x) = c * N f := fun f c hc =>
+    pm_hom (a := fun _ => (1 : ℝ)) hπ hr0 e f c hc
   have hmix0 : ∀ x, 0 ≤ t * f x + (1 - t) * g x := fun x =>
     add_nonneg (mul_nonneg ht0 (hf x)) (mul_nonneg (by linarith) (hg x))
   suffices h : t * N f + (1 - t) * N g ≤ N (fun x => t * f x + (1 - t) * g x) by
@@ -122,15 +124,15 @@ theorem pm_concave (ha : ∀ e, 0 ≤ a e) (hπ : ∀ e x, 0 ≤ π e x) (hr0 : 
       _ ≤ _ := mul_le_mul_of_nonneg_left h (ha e)
   rcases (hN0 f).eq_or_lt with hA | hA
   · rw [← hA, mul_zero, zero_add]
-    calc (1 - t) * N g = N (fun x => (1 - t) * g x) := (hhom e g (1 - t) (by linarith)).symm
-      _ ≤ _ := hmono e _ _ fun x => by
+    calc (1 - t) * N g = N (fun x => (1 - t) * g x) := (hhom g (1 - t) (by linarith)).symm
+      _ ≤ _ := hmono _ _ fun x => by
           have := mul_nonneg ht0 (hf x)
           show (1 - t) * g x ≤ t * f x + (1 - t) * g x
           linarith
   rcases (hN0 g).eq_or_lt with hB | hB
   · rw [← hB, mul_zero, add_zero]
-    calc t * N f = N (fun x => t * f x) := (hhom e f t ht0).symm
-      _ ≤ _ := hmono e _ _ fun x => by
+    calc t * N f = N (fun x => t * f x) := (hhom f t ht0).symm
+      _ ≤ _ := hmono _ _ fun x => by
           have := mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - t) (hg x)
           show t * f x ≤ t * f x + (1 - t) * g x
           linarith
@@ -149,9 +151,9 @@ theorem pm_concave (ha : ∀ e, 0 ≤ a e) (hπ : ∀ e x, 0 ≤ π e x) (hr0 : 
     rw [hl, div_le_one hcpos, hc]
     nlinarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 - t) hB.le]
   have hNu : N (fun x => (N f)⁻¹ * f x) = 1 := by
-    rw [hhom e f _ (inv_nonneg.2 hA.le), inv_mul_cancel₀ hA.ne']
+    rw [hhom f _ (inv_nonneg.2 hA.le), inv_mul_cancel₀ hA.ne']
   have hNv : N (fun x => (N g)⁻¹ * g x) = 1 := by
-    rw [hhom e g _ (inv_nonneg.2 hB.le), inv_mul_cancel₀ hB.ne']
+    rw [hhom g _ (inv_nonneg.2 hB.le), inv_mul_cancel₀ hB.ne']
   have hk := key hπ hr0 hr1 e (u := fun x => (N f)⁻¹ * f x) (v := fun x => (N g)⁻¹ * g x)
     (fun x => mul_nonneg (inv_nonneg.2 hA.le) (hf x)) (fun x => mul_nonneg (inv_nonneg.2 hB.le) (hg x))
     hNu hNv hl0 hl1
@@ -162,7 +164,7 @@ theorem pm_concave (ha : ∀ e, 0 ≤ a e) (hπ : ∀ e x, 0 ≤ π e x) (hr0 : 
         (c * l) * (N f)⁻¹ * f x + (c * (1 - l)) * (N g)⁻¹ * g x := by ring
     rw [this, e1, e2]
     field_simp
-  rw [hfun, hhom e _ c hcpos.le, ← hc]
+  rw [hfun, hhom _ c hcpos.le, ← hc]
   nlinarith
 
 /-- (iv) 743 applies to power means of every positive exponent. -/

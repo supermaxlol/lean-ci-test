@@ -54,8 +54,7 @@ theorem kernels_differ :
       ¬ ∃ ψ : Fin 2 → ℝ, ψ = φ 1 2 ∧ ψ = φ 2 1 := by
   have hne : φ 1 2 ≠ φ 2 1 := fun h => by
     have := congrFun h 0
-    simp [φ] at this
-    norm_num at this
+    norm_num [φ] at this
   refine ⟨by simp [φ]; norm_num, by simp [φ]; norm_num, hne, fun ⟨ψ, h1, h2⟩ => hne (h1 ▸ h2)⟩
 
 /-- (iii) Each household overweights the state where its own project fails. -/
