@@ -109,6 +109,7 @@ variable {Av : (J → ℝ) → Finset J} {P : ∀ X : J → ℝ, Ξ → (J → �
   {hτ1 : τ0 < 1} {hL : ∀ s, max (Lm s - Pl.buffer) 0 ≤ supply Pl * E.output s} {X0 m0 : J → ℝ}
   {cert : FSt I J → Ξ → Sx → Prop} {ξ : ℕ → Ξ} {σ : ℕ → Sx}
 
+omit [Fintype J] in
 /-- (i) Correct expectations at the handoff. -/
 theorem joint_consistent {q : ℝ} {a : I → ℝ} {path : S → ℕ → FSt I J}
     (hj : Joint Av P r g Pl E Lm hτ1 hL X0 m0 cert ξ σ q a path) (i : I) (s : S) :
