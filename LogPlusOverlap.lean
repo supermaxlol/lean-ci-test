@@ -215,10 +215,12 @@ theorem floor_g [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 
     refine sub_le_sub_right (Finset.sum_le_sum fun h _ => mul_le_mul_of_nonneg_left ?_ (hwp h).le) _
     have hWe := ev_pos hK hR hcov (Hh := Hh)
     have e : Ebar π R g K h = ∑ s, π h s * (Real.log (W R (ev K h) s) + g h 0) := by
+      have hs : ∑ s, π h s * g h 0 = g h 0 := by rw [← Finset.sum_mul, hπ1 h, one_mul]
+      have hsplit : ∑ s, π h s * (Real.log (W R (ev K h) s) + g h 0)
+          = ∑ s, π h s * Real.log (W R (ev K h) s) + ∑ s, π h s * g h 0 := by
+        rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun s _ => by ring
       unfold Ebar
-      rw [← (show ∑ s, π h s * g h 0 = g h 0 by rw [← Finset.sum_mul, hπ1 h, one_mul]),
-        ← Finset.sum_add_distrib]
-      exact Finset.sum_congr rfl fun s _ => by ring
+      rw [hsplit, hs]
     rw [e]
     refine Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) (hπ h s).le
     · exact Real.log_le_log (hWe h s) (le_max_left _ _)
@@ -278,7 +280,7 @@ theorem floor_g [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 
   have hmw : m ≤ w h * π h s :=
     (hlo h s).trans (mul_le_mul_of_nonneg_right (hw1 h) (hπ h s).le)
   have hmL : -D ≤ m * L h s := by
-    rcases le_or_lt 0 (L h s) with hL0 | hL0
+    rcases le_or_gt 0 (L h s) with hL0 | hL0
     · nlinarith
     · nlinarith
   have hLb : -D / m ≤ L h s := by rw [div_le_iff₀ hm]; linarith
@@ -634,7 +636,7 @@ theorem logplus_exists [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j
   have hWu : ∀ h s, 0 < W R (u h) s := fun h s => by linarith [hflr p u hup h s]
   have hbudgetw : ∀ h, w h * Φ p h = S h := fun h => by
     have h1 := hfix h
-    have e : Φt h w = Φ p h / Bp := by simp only [hΦt, hw, ↓reduceDIte]
+    have e : Φt h w = Φ p h / Bp := by simp only [hΦt, hw, ↓reduceDIte]; rfl
     rw [e] at h1
     have h2 : (w h * (Φ p h / Bp)) * Bp = w h * Φ p h := by
       rw [mul_div_assoc', div_mul_cancel₀ _ hBp0.ne']
