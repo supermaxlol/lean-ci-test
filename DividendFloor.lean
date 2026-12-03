@@ -77,8 +77,8 @@ theorem volume_lower {A : Type*} [Fintype A] {θ K c q : A → ℝ} {u : Hh → 
     refine (min_le_right _ _).trans ?_
     rw [div_le_iff₀ hQ]; linarith
 
-/-- (ii) Dividend lower bound. -/
 omit [Fintype Sx] [Fintype J] in
+/-- (ii) Dividend lower bound. -/
 theorem dividend_lower {A : Finset J} {g : J → ℝ} {R : Sx → A → ℝ} {u : Hh → A → ℝ} {s : Sx}
     {g0 r0 : ℝ} (hg0 : 0 ≤ g0) (hr0 : 0 ≤ r0) (hg : ∀ j, g0 ≤ g j) (hR : ∀ i, r0 ≤ R s i)
     (hu : ∀ h i, 0 ≤ u h i) : g0 * r0 * ∑ i, ∑ h, u h i ≤ div g R s u := by
@@ -89,6 +89,7 @@ theorem dividend_lower {A : Finset J} {g : J → ℝ} {R : Sx → A → ℝ} {u 
   apply mul_le_mul_of_nonneg_right _ hV
   exact mul_le_mul (hg i) (hR i) hr0 (hg0.trans (hg i))
 
+omit [Fintype J] in
 /-- The date's dividend is at least `g₀ r₀ min(k₀, ΣS / Q̄)` (primitive form). -/
 theorem dividend_primitive {A : Finset J} {θ K c : A → ℝ} {π : Hh → Sx → ℝ} {R : Sx → A → ℝ} {y S : Hh → ℝ}
     {x : (Hh → ℝ) × (A → ℝ) × (Hh → A → ℝ)} (hx : IsEq θ K c π R y S x) (hθ : ∀ j, 0 < θ j)
@@ -170,24 +171,15 @@ theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     calc (1 - c) * L ≤ (1 - c) * (d / (1 - c)) := mul_le_mul_of_nonneg_left this (by linarith)
       _ = d := by field_simp
   -- the date's dividend is at least `d` at every reached state
-  have hdiv : ∀ n (x : (Hh → ℝ) × (Av (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.1 → ℝ) ×
-      (Hh → Av (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.1 → ℝ)),
-      IsEq (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).θ
-        (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).K
-        (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).c
-        (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).π
-        (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).R
-        (yF r (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).2)
-        (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.1 x →
-      d ≤ div (g (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n) (ξ n))
-        (P _ (ξ n) (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).1.2.2).R (σ n) x.2.2 := by
-    intro n x hx
-    set p := GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n
-    have hD := dividend_primitive (A := Av p.1.2.1) hx (P p.1.2.1 (ξ n) p.1.2.2).hθ hQ
-      (hk p.1.2.1 (ξ n) p.1.2.2) (hQb p.1.2.1 (ξ n) p.1.2.2) hg0 hr0
-      (hgf p (ξ n)) (s := σ n) (fun i => hRf p.1.2.1 (ξ n) p.1.2.2 (σ n) i)
+  have hdiv : ∀ (p : FSt Hh J) (ξ : Ξ) (s : Sx) (x : (Hh → ℝ) × (Av p.1.2.1 → ℝ) × (Hh → Av p.1.2.1 → ℝ)),
+      (∀ h, m ≤ p.1.1 h) →
+      IsEq (P p.1.2.1 ξ p.1.2.2).θ (P p.1.2.1 ξ p.1.2.2).K (P p.1.2.1 ξ p.1.2.2).c (P p.1.2.1 ξ p.1.2.2).π
+        (P p.1.2.1 ξ p.1.2.2).R (yF r p.2) p.1.1 x → d ≤ div (g p ξ) (P p.1.2.1 ξ p.1.2.2).R s x.2.2 := by
+    intro p ξ s x hS hx
+    have hD := dividend_primitive (A := Av p.1.2.1) hx (P p.1.2.1 ξ p.1.2.2).hθ hQ
+      (hk p.1.2.1 ξ p.1.2.2) (hQb p.1.2.1 ξ p.1.2.2) hg0 hr0
+      (hgf p ξ) (s := s) (fun i => hRf p.1.2.1 ξ p.1.2.2 s i)
     obtain ⟨h0⟩ := ‹Nonempty Hh›
-    have hS := savings_lower hAv P hr hg hι hlam hInc hLam hm cert hp0 hS0 ξ σ n
     have hsum : m ≤ ∑ h, p.1.1 h :=
       (hS h0).trans (single_le_sum (fun h _ => (hm0.trans (hS h))) (mem_univ h0))
     have hmin : min k0 (m / Qb) ≤ min k0 ((∑ h, p.1.1 h) / Qb) :=
@@ -199,7 +191,7 @@ theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   | succ n ih =>
       rcases hst n with ⟨-, hs⟩ | ⟨-, he⟩
       · obtain ⟨x, hx, -, hB⟩ := return_lower hr hg (hok n) hs
-        have := hdiv n x hx
+        have := hdiv _ (ξ n) (σ n) x (savings_lower hAv P hr hg hι hlam hInc hLam hm cert hp0 hS0 ξ σ n) hx
         have h2 := mul_le_mul_of_nonneg_left ih hc0.le
         linarith
       · rw [he]; exact ih
@@ -209,6 +201,7 @@ theorem primitive_d_pos {k0 Qb g0 r0 m : ℝ} (hk0 : 0 < k0) (hQ : 0 < Qb) (hg0 
     (hm : 0 < m) : 0 < g0 * r0 * min k0 (m / Qb) :=
   mul_pos (mul_pos hg0 hr0) (lt_min hk0 (div_pos hm hQ))
 
+omit [Fintype Sx] [Fintype J] in
 /-- A savings level `m > 0` meeting the floor exists whenever `ι, λ₀ > 0` and the start is admissible. -/
 theorem m_exists [Nonempty Hh] (hr : Ok r) {ι lam0 : ℝ} (hι : 0 < ι) (hlam : 0 < lam0) {p0 : FSt Hh J}
     (hp0 : FOk p0) : ∃ m, 0 < m ∧ m ≤ lam0 * ((1 - r.τ) * ι) ∧ ∀ h, m ≤ p0.1.1 h := by
