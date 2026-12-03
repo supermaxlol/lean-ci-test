@@ -274,7 +274,7 @@ theorem rejected_stays [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
       rcases hst (t + k) with ⟨-, -, he⟩ | ⟨-, he⟩
       · rw [show t + (k + 1) = t + k + 1 by omega, he]
         show (upd1 _ _ _ _ _ _).st = Cs.rejected
-        unfold upd1; rw [ih]
+        unfold upd1; rw [ih]; exact ih
       · rw [show t + (k + 1) = t + k + 1 by omega, he]; exact ih
 
 /-- (iv) ... and is never paid again. -/
