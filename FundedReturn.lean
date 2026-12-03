@@ -163,7 +163,7 @@ variable {Sx J Hh Ξ : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 
 /-- The fund's dividend from its tranche. -/
 def div {A : Finset J} (g : J → ℝ) (R : Sx → A → ℝ) (s : Sx) (u : Hh → A → ℝ) : ℝ :=
-  ∑ i, g i * R s i * ∑ h, u h i
+  ∑ i : A, g (i : J) * R s i * ∑ h, u h i
 
 /-- One date with the fund's production tranche. -/
 def RStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh)
