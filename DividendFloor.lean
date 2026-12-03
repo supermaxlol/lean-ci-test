@@ -104,8 +104,8 @@ variable {r : Rules Sx J Hh Ξ} {Av : (J → ℝ) → Finset J} {g : FSt Hh J �
 
 /-- One executed date keeps every household's savings at least `m`. -/
 theorem nS_lower (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) {ξ : Ξ} {s : Sx} {Wv : Hh → ℝ} {V : J → ℝ}
-    {ι λ0 : ℝ} (hι : 0 ≤ ι) (hλ : 0 ≤ λ0) (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h)
-    (hLam : ∀ p ξ s, λ0 ≤ r.Lam p ξ s) (h : Hh) : λ0 * ((1 - r.τ) * ι) ≤ nS r p ξ s Wv V h := by
+    {ι lam0 : ℝ} (hι : 0 ≤ ι) (hlam : 0 ≤ lam0) (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h)
+    (hLam : ∀ p ξ s, lam0 ≤ r.Lam p ξ s) (h : Hh) : lam0 * ((1 - r.τ) * ι) ≤ nS r p ξ s Wv V h := by
   unfold nS res
   have hy := (yF_pos hr hB h).le
   have hc := cl_nonneg (ξ := ξ) (s := s) (Wv := Wv) (V := V) hr hB h
@@ -114,13 +114,13 @@ theorem nS_lower (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) {ξ : Ξ} {s : Sx} {W
     linarith [hInc p ξ s Wv V h]
   have h2 : (1 - r.τ) * ι ≤ (1 - r.τ) * (r.Inc p ξ s Wv V h + yF r p.2 h + cl r p ξ s Wv V h) :=
     mul_le_mul_of_nonneg_left hres h1
-  exact mul_le_mul (hLam p ξ s) h2 (mul_nonneg h1 hι) ((hλ).trans (hLam p ξ s))
+  exact mul_le_mul (hLam p ξ s) h2 (mul_nonneg h1 hι) ((hlam).trans (hLam p ξ s))
 
 /-- (iii) Savings floor along the gated path. -/
 theorem savings_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
-    {ι λ0 m : ℝ} (hι : 0 ≤ ι) (hλ : 0 ≤ λ0) (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h)
-    (hLam : ∀ p ξ s, λ0 ≤ r.Lam p ξ s) (hm : m ≤ λ0 * ((1 - r.τ) * ι))
+    {ι lam0 m : ℝ} (hι : 0 ≤ ι) (hlam : 0 ≤ lam0) (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h)
+    (hLam : ∀ p ξ s, lam0 ≤ r.Lam p ξ s) (hm : m ≤ lam0 * ((1 - r.τ) * ι))
     (cert : FSt Hh J → Ξ → Sx → Prop) {p0 : FSt Hh J} (hp0 : FOk p0) (hS0 : ∀ h, m ≤ p0.1.1 h)
     (ξ : ℕ → Ξ) (σ : ℕ → Sx) (t : ℕ) (h : Hh) :
     m ≤ (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ t).1.1 h := by
@@ -132,18 +132,18 @@ theorem savings_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   | succ n ih =>
       rcases hst n with ⟨-, hs⟩ | ⟨-, he⟩
       · obtain ⟨x, -, rfl⟩ := hs
-        exact hm.trans (nS_lower hr (hok n).2 hι hλ hInc hLam h)
+        exact hm.trans (nS_lower hr (hok n).2 hι hlam hInc hLam h)
       · rw [he]; exact ih h
 
 /-- (iv) The fund floor with a dividend derived from primitives. -/
 theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
-    {k0 Qb g0 r0 ι λ0 m : ℝ} (hQ : 0 < Qb) (hg0 : 0 ≤ g0) (hr0 : 0 ≤ r0) (hι : 0 ≤ ι) (hλ : 0 ≤ λ0)
+    {k0 Qb g0 r0 ι lam0 m : ℝ} (hQ : 0 < Qb) (hg0 : 0 ≤ g0) (hr0 : 0 ≤ r0) (hι : 0 ≤ ι) (hlam : 0 ≤ lam0)
     (hk : ∀ X ξ mv j, k0 ≤ (P X ξ mv).K j)
     (hQb : ∀ X ξ mv j, (P X ξ mv).c j + (P X ξ mv).K j / (P X ξ mv).θ j ≤ Qb)
     (hRf : ∀ X ξ mv s j, r0 ≤ (P X ξ mv).R s j) (hgf : ∀ p ξ j, g0 ≤ g p ξ j)
-    (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h) (hLam : ∀ p ξ s, λ0 ≤ r.Lam p ξ s)
-    (hm0 : 0 ≤ m) (hm : m ≤ λ0 * ((1 - r.τ) * ι))
+    (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h) (hLam : ∀ p ξ s, lam0 ≤ r.Lam p ξ s)
+    (hm0 : 0 ≤ m) (hm : m ≤ lam0 * ((1 - r.τ) * ι))
     (cert : FSt Hh J → Ξ → Sx → Prop) {p0 : FSt Hh J} (hp0 : FOk p0) (hS0 : ∀ h, m ≤ p0.1.1 h)
     (ξ : ℕ → Ξ) (σ : ℕ → Sx) (t : ℕ) :
     min p0.2 (g0 * r0 * min k0 (m / Qb) / (1 - (1 - r.ρ) * (1 - r.κ)))
@@ -184,7 +184,7 @@ theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     have hD := dividend_primitive hx (P p.1.2.1 (ξ n) p.1.2.2).hθ hQ (hk _ _ _) (hQb _ _ _) hg0 hr0
       (hgf p (ξ n)) (s := σ n) (fun i => hRf _ _ _ (σ n) i)
     obtain ⟨h0⟩ := ‹Nonempty Hh›
-    have hS := savings_lower hAv P hr hg hι hλ hInc hLam hm cert hp0 hS0 ξ σ n
+    have hS := savings_lower hAv P hr hg hι hlam hInc hLam hm cert hp0 hS0 ξ σ n
     have hsum : m ≤ ∑ h, p.1.1 h :=
       (hS h0).trans (single_le_sum (fun h _ => (hm0.trans (hS h))) (mem_univ h0))
     have hmin : min k0 (m / Qb) ≤ min k0 ((∑ h, p.1.1 h) / Qb) :=
@@ -207,13 +207,13 @@ theorem primitive_d_pos {k0 Qb g0 r0 m : ℝ} (hk0 : 0 < k0) (hQ : 0 < Qb) (hg0 
   mul_pos (mul_pos hg0 hr0) (lt_min hk0 (div_pos hm hQ))
 
 /-- A savings level `m > 0` meeting the floor exists whenever `ι, λ₀ > 0` and the start is admissible. -/
-theorem m_exists [Nonempty Hh] (hr : Ok r) {ι λ0 : ℝ} (hι : 0 < ι) (hλ : 0 < λ0) {p0 : FSt Hh J}
-    (hp0 : FOk p0) : ∃ m, 0 < m ∧ m ≤ λ0 * ((1 - r.τ) * ι) ∧ ∀ h, m ≤ p0.1.1 h := by
+theorem m_exists [Nonempty Hh] (hr : Ok r) {ι lam0 : ℝ} (hι : 0 < ι) (hlam : 0 < lam0) {p0 : FSt Hh J}
+    (hp0 : FOk p0) : ∃ m, 0 < m ∧ m ≤ lam0 * ((1 - r.τ) * ι) ∧ ∀ h, m ≤ p0.1.1 h := by
   obtain ⟨h0⟩ := ‹Nonempty Hh›
   set s0 := univ.inf' ⟨h0, mem_univ h0⟩ p0.1.1
   have hs0 : 0 < s0 := by
     rw [Finset.lt_inf'_iff]; exact fun h _ => hp0.1.1 h
-  refine ⟨min s0 (λ0 * ((1 - r.τ) * ι)), lt_min hs0 (mul_pos hλ (mul_pos (by linarith [hr.hτ1]) hι)),
+  refine ⟨min s0 (lam0 * ((1 - r.τ) * ι)), lt_min hs0 (mul_pos hlam (mul_pos (by linarith [hr.hτ1]) hι)),
     min_le_right _ _, fun h => (min_le_left _ _).trans (Finset.inf'_le _ (mem_univ h))⟩
 
 #print axioms DividendFloor.volume_lower
