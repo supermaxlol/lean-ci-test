@@ -32,6 +32,7 @@ variable {I S Sx J Ξ : Type*} [Fintype I] [Fintype S] [Fintype Sx] [Fintype J]
 /-- The empty claims register. -/
 def empty : I → Claim := fun _ => ⟨Cs.none, 0, false⟩
 
+omit [Fintype I] in
 /-- (i) The empty register meets the claims invariant. -/
 theorem empty_ok (h : I) : COk1 (empty h) :=
   ⟨le_refl 0, fun hne => absurd rfl hne⟩
