@@ -8,6 +8,8 @@ SRC=~/Desktop/ge-existence-program/harfe
 cp "$SRC"/*.lean "$SRC"/lean-toolchain "$SRC"/lake-manifest.json "$SRC"/lakefile.toml .
 # Dependencies exactly as compiled locally (the 308 modules behind .work490/real/olean) override harfe copies.
 cp "$SRC"/.work490/real/src/*.lean .
+# Subdirectory library (Brouwer / Kakutani) imported as FixedPointTheorems.*
+rm -rf FixedPointTheorems; cp -R "$SRC"/FixedPointTheorems .
 if [ $# -gt 0 ]; then printf '%s\n' "$@" >| CHECK; fi
 git add -A
 if git diff --cached --quiet; then

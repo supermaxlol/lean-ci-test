@@ -214,7 +214,6 @@ theorem ustar_ge (x : X R) :
       have e : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
       rw [e]
       nlinarith [mul_le_mul_of_nonneg_left this hc]
-    simp only [obj] at h1
     linarith
   have : Nonempty (X R) := ⟨one S⟩
   have hi : Rh β R + β / (1 - β) * Lr p ρ + β * i ≤ i := le_ciInf step
