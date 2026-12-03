@@ -43,7 +43,7 @@ variable {I S Sx J Ξ : Type*} [Fintype I] [Fintype S] [Fintype Sx] [Fintype J]
 omit [Fintype I] [Fintype S] in
 theorem unit_le (Pl : Plan) (E : Economy I S) {s : S} {L : ℝ}
     (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) : unitLoss Pl L ≤ E.output s := by
-  unfold unitLoss; rw [div_le_iff₀ (supply_pos Pl)]; linarith [hL]
+  unfold unitLoss; rw [div_le_iff₀ (FormedCycle.supply_pos Pl)]; linarith [hL]
 
 /-- The anticipating economy: buyers' date-1 payoff is what the cycle actually hands them. -/
 def antEconomy (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (hτ1 : τ0 < 1)
@@ -65,7 +65,7 @@ def antEconomy (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (hτ1 
   output_nonneg s := mul_nonneg (by linarith) (sub_nonneg.mpr (unit_le Pl E (hL s)))
   commonOutput _ _ := rfl
 
-omit [Fintype I] [Fintype S] in
+omit [Fintype S] in
 /-- Planned date-1 wealth in the anticipating economy = the cycle's date-1 savings. -/
 theorem future_eq (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (hτ1 : τ0 < 1)
     (hL : ∀ s, max (Lm s - Pl.buffer) 0 ≤ supply Pl * E.output s) (a : I → ℝ) (X0 m0 : J → ℝ) (i : I)
@@ -75,6 +75,7 @@ theorem future_eq (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (h�
     (1 - τ0) * ((E.buyers i).income s + a i * (E.output s - unitLoss Pl (Lm s)))
   ring
 
+omit [Fintype S] [Fintype J] in
 /-- The seed is admissible for any nonnegative holdings. -/
 theorem seed_ok' [Nonempty I] (Pl : Plan) (E : Economy I S) {a : I → ℝ} (ha : ∀ i, 0 ≤ a i) (s : S)
     {L : ℝ} (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) {τ0 : ℝ} (hτ0 : 0 < τ0)
@@ -167,7 +168,7 @@ theorem joint_iff [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : 
       supply Pl ≤ aggregate (antEconomy Pl E Lm hτ1 hL) (floorPrice Pl) := by
   constructor
   · rintro ⟨q, a, -, hj⟩
-    exact (formation_iff_cost_demand Pl _).mp ⟨q, a, hj.formation⟩
+    exact (PrimaryCRRAFormation.formation_iff_cost_demand Pl _).mp ⟨q, a, hj.formation⟩
   · exact joint_exists hAv hr hg hτ0 hX hm
 
 #print axioms AnticipatedCycle.unit_le
