@@ -180,7 +180,9 @@ theorem ustar_le (x : X R) : vstar (HS S hβ0 hβ1 hε0 hε) x ≤ Uc β R (Lr p
         _ = sp := by rw [← Finset.sum_mul, S.hp1, one_mul]
     have := mul_le_mul_of_nonneg_left hE hβ0
     have hr := r0_le S hβ0 hβ1 y.2 (Icc_sub hε0 (clamp_mem hε a))
-    unfold obj rs; linarith
+    simp only [obj, rs]
+    linarith
+  have : Nonempty (X R) := ⟨one S⟩
   have hs : sp ≤ β / (1 - β) * Real.log 2 + β / (1 - β) * Lr p ρ + β * sp := ciSup_le step
   have h1 : 0 < 1 - β := by linarith
   have hs' : sp ≤ Uc β R (Lr p ρ) := by unfold Uc; rw [le_div_iff₀ h1]; linarith
@@ -212,7 +214,7 @@ theorem ustar_ge (x : X R) :
       have e : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
       rw [e]
       nlinarith [mul_le_mul_of_nonneg_left this hc]
-    unfold obj at h1
+    simp only [obj] at h1
     linarith
   have : Nonempty (X R) := ⟨one S⟩
   have hi : Rh β R + β / (1 - β) * Lr p ρ + β * i ≤ i := le_ciInf step
@@ -263,7 +265,6 @@ theorem bell_all (S : Shock R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Small 
       unfold Ev fs
       refine Finset.sum_congr rfl fun s _ => ?_
       congr 3; rw [clamp_id hA]
-    unfold obj at this
     rw [e1, e2] at this; exact this
   · have hE : ∑ s, p s * vstar Hy ⟨ρ s * g x.1 κ, next_mem S x.2 hκ s⟩ ≤ Uc β R (Lr p ρ) := by
       calc _ ≤ ∑ s, p s * Uc β R (Lr p ρ) :=

@@ -46,8 +46,8 @@ lemma sq_le_exp {x : ℝ} (hx : -2 ≤ x) : (1 + x / 2) ^ 2 ≤ Real.exp x := by
   have h3 : 0 ≤ 1 + x / 2 := by linarith
   nlinarith
 
-/-- (i) The scalar inequality behind every Afriat inequality. -/
 set_option maxHeartbeats 2000000 in
+/-- (i) The scalar inequality behind every Afriat inequality. -/
 lemma core {K ε W A a b c r δ : ℝ} (hK : 0 < K) (hε : 0 < ε) (hW : ε ≤ W) (hA : 0 ≤ A)
     (hKA : 8 * A ^ 2 * W ≤ K * ε ^ 2) (hb : ε ≤ b) (hδ : 0 ≤ δ) (hδc : δ ^ 2 = 2 * (1 - c))
     (hrW : ε ≤ r * W) (hr1 : |r - 1| ≤ A * δ) :
