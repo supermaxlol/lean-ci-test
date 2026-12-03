@@ -65,7 +65,7 @@ def antEconomy (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (hτ1 
   output_nonneg s := mul_nonneg (by linarith) (sub_nonneg.mpr (unit_le Pl E (hL s)))
   commonOutput _ _ := rfl
 
-omit [Fintype S] in
+omit [Fintype S] [Fintype J] in
 /-- Planned date-1 wealth in the anticipating economy = the cycle's date-1 savings. -/
 theorem future_eq (Pl : Plan) (E : Economy I S) (Lm : S → ℝ) {τ0 : ℝ} (hτ1 : τ0 < 1)
     (hL : ∀ s, max (Lm s - Pl.buffer) 0 ≤ supply Pl * E.output s) (a : I → ℝ) (X0 m0 : J → ℝ) (i : I)
@@ -167,7 +167,7 @@ theorem joint_iff [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : 
     (∃ q a path, Joint Av P r g Pl E Lm hτ1 hL X0 m0 cert ξ σ q a path) ↔
       supply Pl ≤ aggregate (antEconomy Pl E Lm hτ1 hL) (floorPrice Pl) := by
   constructor
-  · rintro ⟨q, a, -, hj⟩
+  · rintro ⟨q, a, path, hj⟩
     exact (PrimaryCRRAFormation.formation_iff_cost_demand Pl _).mp ⟨q, a, hj.formation⟩
   · exact joint_exists hAv hr hg hτ0 hX hm
 
