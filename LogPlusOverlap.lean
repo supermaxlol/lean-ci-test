@@ -85,7 +85,7 @@ def eps (D m : ℝ) : ℝ := Real.exp (-D / m) / 2
 
 /-! ## Elementary facts -/
 
-theorem costs_nonneg' {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 : ∀ j, 0 ≤ c j)
+theorem costs_nonneg' {θ c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 : ∀ j, 0 ≤ c j)
     {u : Hh → J → ℝ} (hu : ∀ h j, 0 ≤ u h j) : 0 ≤ costs θ c u := by
   unfold costs
   exact Finset.sum_nonneg fun j _ =>
@@ -323,7 +323,7 @@ theorem prof_unique {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → Sx
       + (Real.log (W R (u' h) s) + g h (W R (u' h) s))) / 2
       ≤ Real.log (W R (m h) s) + g h (W R (m h) s) := fun h s => by
     have a := (log_mid (hε.trans_le (hW h s)) (hε.trans_le (hW' h s))).1
-    rw [hWm] at a ⊢
+    rw [hWm]
     have := hgmid h s
     rw [hWm] at this
     linarith
@@ -347,7 +347,7 @@ theorem prof_unique {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → Sx
       + (Real.log (W R (u' h0) s0) + g h0 (W R (u' h0) s0))) / 2
       < Real.log (W R (m h0) s0) + g h0 (W R (m h0) s0) := by
     have a := (log_mid (hε.trans_le (hW h0 s0)) (hε.trans_le (hW' h0 s0))).2 hd
-    rw [hWm] at a ⊢
+    rw [hWm]
     have := hgmid h0 s0
     rw [hWm] at this
     linarith
@@ -426,7 +426,9 @@ theorem planner_vi_g {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → S
     · have h1 : HasDerivAt (fun t : ℝ => W R (u h) s + t * d h s) (d h s) 0 := by
         simpa using ((hasDerivAt_id (0 : ℝ)).mul_const (d h s)).const_add (W R (u h) s)
       have h2 := h1.log (by simp only [zero_mul, add_zero]; exact (hWp h s).ne')
-      have h3 := ((hb h).deriv (W R (u h) s) (hWp h s)).comp_of_eq h1 (by simp)
+      have hg0 : HasDerivAt (g h) (g' h (W R (u h) s)) (W R (u h) s + 0 * d h s) := by
+        rw [zero_mul, add_zero]; exact (hb h).deriv (W R (u h) s) (hWp h s)
+      have h3 := hg0.comp (0 : ℝ) h1
       have h4 := h2.add h3
       simp only [zero_mul, add_zero] at h4
       exact h4
@@ -492,7 +494,7 @@ theorem house_optimal {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) {R : Sx → J �
       rw [← Real.log_div (hWv s).ne' (hWu s).ne']
       have := Real.log_le_sub_one_of_pos (div_pos (hWv s) (hWu s))
       have e : W R v s / W R u s - 1 = (W R v s - W R u s) / W R u s := by
-        field_simp
+        rw [sub_div, div_self (hWu s).ne']
       linarith
     have a2 := tangent hb (hWu s) (hWv s).le
     have e : π s * mu g' (W R u s) * (W R v s - W R u s)
@@ -612,27 +614,33 @@ theorem logplus_exists [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j
     with hΦt
   have hcont : ∀ h, ContinuousOn (Φt h) bx := fun h => by
     rw [continuousOn_iff_continuous_restrict]
-    have e : bx.restrict (Φt h) = fun p : ↥bx => Φ p h / Bp := funext fun p => by
-      simp only [Set.restrict, hΦt, dif_pos p.2]
+    show Continuous fun p : ↥bx => Φt h p.1
+    have e : (fun p : ↥bx => Φt h p.1) = fun p : ↥bx => Φ p h / Bp := funext fun p => by
+      simp only [hΦt, p.2, ↓reduceDIte]
     rw [e]
     exact (hΦc h).div_const _
   have hlow : ∀ h, ∀ w ∈ bx, φ ≤ Φt h w := fun h w hw => by
-    simp only [hΦt, dif_pos hw, hφ]
+    simp only [hΦt, hw, ↓reduceDIte, hφ]
     exact div_le_div_of_nonneg_right (hΦb _ h).1 hBp0.le
   have hhigh : ∀ h, ∀ w ∈ bx, Φt h w ≤ 1 := fun h w hw => by
-    simp only [hΦt, dif_pos hw]
+    simp only [hΦt, hw, ↓reduceDIte]
     rw [div_le_one hBp0]; exact (hΦb _ h).2
-  obtain ⟨w, hw, hfix⟩ := NegishiIncome.weights_exist hSt0 hφ0 hφ1 hcont hlow hhigh
+  obtain ⟨w, hw0, hfix⟩ := NegishiIncome.weights_exist hSt0 hφ0 hφ1 hcont hlow hhigh
+  have hw : w ∈ bx := hw0
   set p : ↥bx := ⟨w, hw⟩
   set u := sel p with hu
   have hup := hsel p
   have hfu : Feas K u := hup.1
   have hWu : ∀ h s, 0 < W R (u h) s := fun h s => by linarith [hflr p u hup h s]
   have hbudgetw : ∀ h, w h * Φ p h = S h := fun h => by
-    have := hfix h
-    simp only [hΦt, dif_pos hw, hSt] at this
-    field_simp at this
-    exact this
+    have h1 := hfix h
+    have e : Φt h w = Φ p h / Bp := by simp only [hΦt, hw, ↓reduceDIte]
+    rw [e] at h1
+    have h2 : (w h * (Φ p h / Bp)) * Bp = w h * Φ p h := by
+      rw [mul_div_assoc', div_mul_cancel₀ _ hBp0.ne']
+    rw [← h2, h1]
+    show S h / Bp * Bp = S h
+    exact div_mul_cancel₀ _ hBp0.ne'
   -- prices
   have hvi : ∀ v : Hh → J → ℝ, Feas K v →
       ∑ j, ∑ h, (resvG (π h) R (g' h) (w h) (u h) j - (c j + (∑ k, u k j) / θ j))
