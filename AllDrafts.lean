@@ -1,0 +1,113 @@
+import CycleHandoff
+import CycleIterate
+import CycleWaterfall
+import CycleResolution
+import CycleReinvest
+import IntegratedCycle
+import IntegratedExample
+import CycleGovernance
+import CycleProduction
+import JointProduction
+import CanonicalState
+import ControlledProduction
+import ProtectionIncentives
+import WriteOffIncidence
+import DisputeAudit
+import MultiIssueEquilibrium
+import SecondaryJoint
+import CreditorPriority
+import RiskAverseProtection
+import ArbiterIncentives
+import PriorityWaterfall
+import CorrelatedPool
+import LogUniqueness
+import CycleOwnershipDynamics
+import MultiPeriodTrace
+import AssetPriceDemand
+import BeyondLogUniqueness
+import CRRAMultiIssue
+import UncertainRun
+import EvidenceGate
+import CrossPriceUniqueness
+import EndToEndRun
+import CESExistence
+import GovernanceWelfare
+import IntegratedEconomy
+import UncertainExample
+import ShareConvergence
+import StochasticOwnership
+import OwnershipComposition
+import ConcreteIntegrated
+import GrowingState
+import FundedIssuance
+import TradeConvergence
+import EndogenousContribution
+import StochasticGrowth
+import GatedGrowth
+import ExpectedGrowth
+import CESComplements
+import DisputedGrowth
+import MarkovGrowth
+import ExpectedWelfare
+import DiscountedWelfare
+import ConvexContribution
+import StateContingentIssues
+import RiskAverseContribution
+import DynamicContribution
+import ReinvestmentRules
+import ValidationSuite
+import HoldingsContribution
+import PricedIssuance
+import RuleProductivity
+import RiskAdjustedProductivity
+import HoldingsFeedback
+import MixedPayoutFeedback
+import MixedWelfarePath
+import IndividualWelfarePath
+import PayoutPath
+import RiskAverseFeedback
+import PowerCostFeedback
+import DiscountedMixedWelfare
+import NavPricedIssuance
+import CESComplementsUnique
+import TradeLimit
+import MixedRate
+import RiskAverseLimit
+import PowerCostLimit
+import MixedGeneralLimit
+import StateContingentCRRA
+import HeterogeneousCRRA
+import BoundedMixedLimit
+import OverlappingPayoffs
+import PowerConcentration
+import ComplementUniqueness
+import OverlapUniqueness
+import HighRiskLimit
+import PowerTrap
+import TradeFeedback
+
+/-! Combined check (draft): every draft module 399–486 in one environment. -/
+
+#print axioms IntegratedEconomy.integrated_economy
+#print axioms CESComplements.ces_exists_all
+#print axioms RiskAverseLimit.share_tendsto
+#print axioms PowerCostLimit.share_tendsto
+#print axioms MixedGeneralLimit.share_tendsto
+#print axioms BoundedMixedLimit.share_tendsto
+#print axioms StateContingentCRRA.crra_exists_unique
+#print axioms HeterogeneousCRRA.crra_hetero_exists
+#print axioms OverlappingPayoffs.kelly_optimal
+#print axioms PowerConcentration.leader_share_tendsto_one
+#print axioms ValidationSuite.validation
+#print axioms EndToEndRun.e2e_invariants
+#print axioms EndToEndRun.e2e_replay
+#print axioms ConcreteIntegrated.two_rules
+#print axioms MultiPeriodTrace.next_resources
+#print axioms UncertainExample.bad_dist_noReserve
+#print axioms EvidenceGate.certified_not_true
+#print axioms ComplementUniqueness.crra_hetero_exists_unique
+#print axioms OverlapUniqueness.overlap_unique
+#print axioms HighRiskLimit.share_tendsto
+#print axioms PowerTrap.trap_not_equalise
+#print axioms TradeFeedback.momentum_persists
+#check @ValidationSuite.validation

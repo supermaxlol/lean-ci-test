@@ -1,0 +1,61 @@
+name: check
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: "Space-separated modules to check (blank = contents of CHECK)"
+        required: false
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Register every stage as a build root
+        run: python3 scripts/add_roots.py
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Restore build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lake/build
+          key: build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+      - name: Build requested stages
+        env:
+          MODS: ${{ inputs.modules }}
+        run: |
+          [ -n "$MODS" ] || MODS=$(grep -v '^\s*#' CHECK | tr '\n' ' ')
+          echo "MODS=$MODS" >> "$GITHUB_ENV"
+          mkdir -p logs
+          for m in $MODS; do
+            echo "::group::$m"
+            if timeout 300m lake build "+$m" > "logs/$m.log" 2>&1; then touch "logs/$m.ok"; fi
+            tail -40 "logs/$m.log"
+            echo "::endgroup::"
+          done
+      - name: Save build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .lake/build
+          key: build-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verdicts
+        if: always()
+        run: python3 scripts/report.py $MODS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: logs/
