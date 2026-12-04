@@ -64,7 +64,7 @@ theorem fund_hat {I E T : ℝ} (hT : 0 < T) (hEI : E < I) (hE : 0 < E) :
     field_simp
     ring
   unfold fund
-  rw [hq, div_div_eq_mul_div, mul_div_assoc, div_self (by linarith : I ≠ 0), mul_one]
+  rw [hq, div_div_eq_mul_div, mul_div_cancel_left₀ (I + T) (by linarith : I ≠ 0)]
 
 theorem capc_hat {I E T : ℝ} (hT : 0 < T) (hEI : E < I) (hE : 0 < E) : capc I (rh I E T) (kh E T) = E := by
   have hIT : 0 < I + T := by linarith
