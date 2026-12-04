@@ -53,7 +53,7 @@ def payV (a : D → ℝ) : ℝ := ∑ d, max (a d) 0
 /-- Gross return. -/
 def ret (a : D → ℝ) : ℝ := payV a / callV a
 
-theorem callV_nonneg (a : D → ℝ) : 0 ≤ callV a := sum_nonneg (fun d _ => le_max_right _ _)
+theorem callV_nonneg (a : D → ℝ) : 0 ≤ callV a := sum_nonneg (fun _ _ => le_max_right _ _)
 
 theorem pay_sub_call (a : D → ℝ) : payV a - callV a = ∑ d, a d := by
   unfold payV callV
@@ -101,23 +101,28 @@ theorem val_L (p : S → ℝ) (e o : ι → S) (a t : ι → ℝ) :
   rw [DynamicEconomy.val_smul, DynamicEconomy.val_use]
   ring
 
+omit [Fintype S] in
 theorem L_lin (e o : ι → S) (a t t' : ι → ℝ) (α β : ℝ) :
     L e o a (α • t + β • t') = α • L e o a t + β • L e o a t' := by
   unfold L
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_smul, mul_smul, sum_add_distrib, ← smul_sum]
 
+omit [Fintype S] in
 theorem L_cont (e o : ι → S) (a : ι → ℝ) : Continuous (L e o a) := by
   unfold L
-  exact continuous_finset_sum _ (fun u _ => (continuous_apply u).smul continuous_const)
+  exact continuous_finsetSum _ (fun u _ => (continuous_apply u).smul continuous_const)
 
 omit [DecidableEq S] in
 theorem feas_compact (cap : ι → ℝ) (Eg : ℝ) : IsCompact {t | EnergyAllocation.feasible cap Eg t} := by
   have hc : IsCompact (Set.pi Set.univ (fun i => Set.Icc 0 (cap i)) ∩ {x : ι → ℝ | ∑ i, x i ≤ Eg}) :=
     (isCompact_univ_pi (fun i => isCompact_Icc)).inter_right
-      (isClosed_le (continuous_finset_sum _ (fun i _ => continuous_apply i)) continuous_const)
-  convert hc using 1
-  ext t
-  simp [EnergyAllocation.feasible, Set.mem_pi]
+      (isClosed_le (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const)
+  have e : {t | EnergyAllocation.feasible cap Eg t} =
+      Set.pi Set.univ (fun i => Set.Icc 0 (cap i)) ∩ {x : ι → ℝ | ∑ i, x i ≤ Eg} := by
+    ext t
+    simp only [EnergyAllocation.feasible, Set.mem_inter_iff, Set.mem_pi, Set.mem_univ, true_implies,
+      Set.mem_Icc, Set.mem_ofPred_eq]
+  rw [e]; exact hc
 
 omit [DecidableEq S] in
 theorem feas_convex (cap : ι → ℝ) (Eg : ℝ) : Convex ℝ {t | EnergyAllocation.feasible cap Eg t} := by
@@ -139,6 +144,7 @@ theorem fundSet_convex (e o : ι → S) (a cap : ι → ℝ) (Eg : ℝ) : Convex
   rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩ α β hα hβ hαβ
   exact ⟨α • t + β • t', feas_convex cap Eg ht ht' hα hβ hαβ, L_lin e o a t t' α β⟩
 
+omit [Fintype S] in
 theorem fundSet_zero (e o : ι → S) (a : ι → ℝ) {cap : ι → ℝ} {Eg : ℝ} (hcap : ∀ u, 0 ≤ cap u)
     (hE : 0 ≤ Eg) : (0 : S → ℝ) ∈ fundSet e o a cap Eg :=
   ⟨0, ⟨fun u => ⟨le_rfl, hcap u⟩, by simp [hE]⟩, by simp [L]⟩
@@ -171,7 +177,7 @@ theorem neg_off [DecidableEq ι] {cap w t : ι → ℝ} {Eg : ℝ} (ht : EnergyA
     rw [← sum_sub_distrib]
     have : ∀ k, w k * t k - w k * t' k = if k = u then w k * t k else 0 := fun k => by
       simp only [ht']; split_ifs <;> ring
-    simp only [this, sum_ite_eq', mem_univ, if_true]
+    simp only [this, sum_ite_eq', mem_univ, ite_true]
   have h := hopt t' hf
   have h0 := (ht.1 u).1
   by_contra hne

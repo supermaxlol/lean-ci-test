@@ -73,6 +73,7 @@ variable {H : Type*} [Fintype H] [Nonempty H]
 /-- The Lipschitz coefficient of fund `f`'s contributions. -/
 def L (δ y : H → F → ℝ) (f : F) : ℝ := ∑ h, Lh (δ h) (y h) f
 
+omit [Nonempty H] in
 theorem Sf_lip {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < δ h f) (hy : ∀ h f, 0 < y h f)
     {R R' : F → ℝ} (hR : ∀ f, 1 ≤ R f) (hR' : ∀ f, 1 ≤ R' f) {D : ℝ} (hD : ∀ g, |R g - R' g| ≤ D)
     (f : F) : |Sf δ y w R f - Sf δ y w R' f| ≤ L δ y f * D := by
@@ -81,6 +82,7 @@ theorem Sf_lip {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < δ h
   exact (abs_sum_le_sum_abs _ _).trans
     (sum_le_sum (fun h _ => tau_lip (hδ h) (hy h) (w h) hR hR' hD f))
 
+omit [Nonempty H] in
 theorem Sf_ge {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < δ h f) (hy : ∀ h f, 0 < y h f)
     {R : F → ℝ} (hR : ∀ f, 1 ≤ R f) (f : F) : m δ y w f ≤ Sf δ y w R f :=
   sum_le_sum (fun h _ => tau_ge (hδ h) (hy h) hR f)
@@ -96,8 +98,8 @@ theorem returns_unique {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 
   | inl _ => funext f; exact isEmptyElim f
   | inr _ =>
   obtain ⟨k, -, hk⟩ := Finset.exists_max_image Finset.univ (fun f => |R f - R' f|) Finset.univ_nonempty
-  set D := |R k - R' k| with hDdef
-  have hD : ∀ g, |R g - R' g| ≤ D := fun g => hk g (Finset.mem_univ g)
+  obtain ⟨D, hDdef⟩ : ∃ D, D = |R k - R' k| := ⟨_, rfl⟩
+  have hD : ∀ g, |R g - R' g| ≤ D := fun g => by rw [hDdef]; exact hk g (Finset.mem_univ g)
   have hS := Sf_ge (w := w) hδ hy hR k
   have hS' := Sf_ge (w := w) hδ hy hR' k
   have hSp : 0 < Sf δ y w R k := (hm k).trans_le hS
@@ -111,8 +113,8 @@ theorem returns_unique {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 
   have hlip := Sf_lip (w := w) hδ hy hR hR' hD k
   have hm2 : m δ y w k ^ 2 ≤ Sf δ y w R k * Sf δ y w R' k := by
     rw [sq]; exact mul_le_mul hS hS' (hm k).le hSp.le
-  have hbound : D ≤ n k * L δ y k * D / m δ y w k ^ 2 := by
-    rw [hDdef, e, abs_div, abs_mul, abs_of_nonneg (hn k), abs_of_pos (mul_pos hSp hSp'), abs_sub_comm]
+  have hbound0 : |R k - R' k| ≤ n k * L δ y k * D / m δ y w k ^ 2 := by
+    rw [e, abs_div, abs_mul, abs_of_nonneg (hn k), abs_of_pos (mul_pos hSp hSp'), abs_sub_comm]
     have hm2p : 0 < m δ y w k ^ 2 := pow_pos (hm k) 2
     calc n k * |Sf δ y w R k - Sf δ y w R' k| / (Sf δ y w R k * Sf δ y w R' k)
         ≤ n k * |Sf δ y w R k - Sf δ y w R' k| / m δ y w k ^ 2 :=
@@ -121,6 +123,7 @@ theorem returns_unique {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 
           apply div_le_div_of_nonneg_right _ hm2p.le
           exact mul_le_mul_of_nonneg_left hlip (hn k)
       _ = n k * L δ y k * D / m δ y w k ^ 2 := by ring
+  have hbound : D ≤ n k * L δ y k * D / m δ y w k ^ 2 := by rw [hDdef]; exact hbound0
   have hm2p : 0 < m δ y w k ^ 2 := pow_pos (hm k) 2
   have hD0 : D = 0 := by
     have hDn : 0 ≤ D := abs_nonneg _
