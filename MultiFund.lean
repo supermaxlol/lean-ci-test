@@ -70,7 +70,7 @@ theorem key {δ y : F → ℝ} (w : ℝ) {R : F → ℝ} (hR : ∀ f, 0 < R f) (
 theorem tau_ge {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f) {w : ℝ} {R : F → ℝ}
     (hR : ∀ f, 1 ≤ R f) (f : F) : δ f * w / (1 + ∑ g, δ g) - y f ≤ tau δ y w R f := by
   have hR0 : ∀ g, 0 < R g := fun g => lt_of_lt_of_le one_pos (hR g)
-  have h1 := mul_le_mul_of_nonneg_left (w_sub_tot_ge hδ hy hR0) (hδ f).le
+  have h1 := mul_le_mul_of_nonneg_left (w_sub_tot_ge (w := w) (R := R) hδ hy hR0) (hδ f).le
   have h2 : y f / R f ≤ y f := div_le_self (hy f).le (hR f)
   unfold tau
   rw [mul_div_assoc]
@@ -82,7 +82,7 @@ theorem tau_opt {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f)
     U δ y w R τ ≤ U δ y w R (tau δ y w R) := by
   have hR0 : ∀ g, 0 < R g := fun g => lt_of_lt_of_le one_pos (hR g)
   have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
-  set T := tot δ y w R
+  set T := tot δ y w R with hT
   have hA : 0 < w - T := lt_of_lt_of_le (div_pos hw hD) (w_sub_tot_ge hδ hy hR0)
   have hA' : 0 < w - ∑ f, τ f := by linarith
   have hB : ∀ f, 0 < y f + R f * tau δ y w R f := fun f => by
@@ -98,9 +98,12 @@ theorem tau_opt {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f)
     have l := Real.log_le_sub_one_of_pos (div_pos (hB' f) (hB f))
     rw [Real.log_div (hB' f).ne' (hB f).ne'] at l
     have e : δ f * ((y f + R f * τ f) / (y f + R f * tau δ y w R f) - 1) = (τ f - tau δ y w R f) / (w - T) := by
-      rw [key w hR0 f]
-      have := (hR0 f).ne'; have := (hδ f).ne'; have := hA.ne'
-      unfold tau at *
+      have kf := key (δ := δ) (y := y) w hR0 f
+      rw [← hT] at kf
+      have hRf := (hR0 f).ne'; have hδf := (hδ f).ne'; have hAT := hA.ne'
+      have hnum : y f + R f * τ f = R f * (δ f * (w - T)) + R f * (τ f - tau δ y w R f) := by
+        linear_combination kf
+      rw [kf, hnum]
       field_simp
       ring
     rw [← mul_sub, ← e]

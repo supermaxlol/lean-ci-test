@@ -40,7 +40,7 @@ theorem V_eq (γ : ℝ) (π : T → ℝ) {a c : T → ℝ} (ha : ∀ t, 0 < a t)
   have e : ∀ t, Real.log (a t * x + c t) = Real.log (x + c t / a t) + Real.log (a t) := fun t => by
     have h1 : 0 < x + c t / a t := by have := div_pos (hc t) (ha t); linarith
     rw [← Real.log_mul h1.ne' (ha t).ne']
-    congr 1; field_simp [(ha t).ne']; ring
+    congr 1; field_simp [(ha t).ne']
   simp_rw [e, mul_add, sum_add_distrib]
   ring
 
@@ -64,7 +64,7 @@ theorem tang {γ : ℝ} (hγ : 0 ≤ γ) {π r : T → ℝ} (hπ : ∀ t, 0 ≤ 
     calc π t * (Real.log (z + r t) - Real.log (w + r t)) ≤ π t * ((z - w) / (w + r t)) :=
           mul_le_mul_of_nonneg_left l (hπ t)
       _ = (z - w) * (π t / (w + r t)) := by ring
-  have hs := sum_le_sum (fun t (_ : t ∈ univ) => l2 t)
+  have hs := sum_le_sum (fun t (_ : t ∈ Finset.univ) => l2 t)
   rw [sum_sub_distrib, ← mul_sum] at hs
   have hs' := mul_le_mul_of_nonneg_left hs hγ
   have e1 : (y - z) / (y - w) - 1 = -((z - w) * (1 / (y - w))) := by field_simp [hA.ne']; ring
@@ -85,7 +85,7 @@ theorem phi_above {γ : ℝ} (hγ : 0 ≤ γ) {π r : T → ℝ} (hπ : ∀ t, 0
   have h := tang hγ hπ hr hx.1 hw
   have h2 := hx.2 w hw
   by_contra hc
-  push_neg at hc
+  push Not at hc
   nlinarith [mul_neg_of_neg_of_pos (sub_neg.2 hxw) hc]
 
 theorem phi_below {γ : ℝ} (hγ : 0 ≤ γ) {π r : T → ℝ} (hπ : ∀ t, 0 ≤ π t) (hr : ∀ t, 0 < r t) {y x v : ℝ}
@@ -94,7 +94,7 @@ theorem phi_below {γ : ℝ} (hγ : 0 ≤ γ) {π r : T → ℝ} (hπ : ∀ t, 0
   have h := tang hγ hπ hr hx.1 hv
   have h2 := hx.2 v hv
   by_contra hc
-  push_neg at hc
+  push Not at hc
   nlinarith [mul_neg_of_pos_of_neg (sub_pos.2 hvx) hc]
 
 /-- (iii) Strict version of the shift bound. -/
@@ -102,7 +102,7 @@ theorem shift_lt {γ : ℝ} (hγ : 0 ≤ γ) {π r r' : T → ℝ} (hπ : ∀ t,
     (hr' : ∀ t, 0 < r' t) {y x x' e : ℝ} (he : 0 < e) (hrr : ∀ t, r t - e ≤ r' t)
     (hx : IsOpt γ π r y x) (hx' : IsOpt γ π r' y x') : x' ≤ x + e := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   set v := (x + e + x') / 2
   set w := v - e
   have hvx' : v < x' := by simp only [v]; linarith
@@ -117,7 +117,7 @@ theorem shift_lt {γ : ℝ} (hγ : 0 ≤ γ) {π r r' : T → ℝ} (hπ : ∀ t,
     have hp : 0 < w + r t := by linarith [hr t]
     apply div_le_div_of_nonneg_left (hπ t) hp
     simp only [w]; linarith [hrr t]
-  have hsum := sum_le_sum (fun t (_ : t ∈ univ) => hterm t)
+  have hsum := sum_le_sum (fun t (_ : t ∈ Finset.univ) => hterm t)
   have hyv : 0 < y - v := by linarith
   have hlast : 1 / (y - w) < 1 / (y - v) := one_div_lt_one_div_of_lt hyv (by simp only [w]; linarith)
   have : φ γ π r' y v < φ γ π r y w := by
@@ -147,7 +147,7 @@ theorem step_unique_multi {Hh : Type*} [Fintype Hh] {γ y k : Hh → ℝ} {π : 
     have := shift (hγ h) (hπ h) (hr h A) (hr h B) (mul_nonneg (hk h) (sub_nonneg.2 hAB.le))
       (fun t => by linarith [hrk h A B hAB.le t]) (hσ h A) (hσ h B)
     linarith
-  have hsum := sum_le_sum (fun h (_ : h ∈ univ) => hs h)
+  have hsum := sum_le_sum (fun h (_ : h ∈ Finset.univ) => hs h)
   rw [sum_sub_distrib, ← sum_mul] at hsum
   have := mul_lt_mul_of_pos_right hK (sub_pos.2 hAB)
   show ∑ h, σ h B - ∑ h, σ h A < B - A

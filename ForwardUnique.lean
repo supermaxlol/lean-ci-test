@@ -34,24 +34,24 @@ theorem fixed_unique_concave [Nonempty S] {Φ : (S → ℝ) → (S → ℝ)}
     {V W : S → ℝ} (hV : ∀ s, 0 < V s) (hW : ∀ s, 0 < W s) (hVf : Φ V = V) (hWf : Φ W = W) : V = W := by
   have half : ∀ V W : S → ℝ, (∀ s, 0 < V s) → (∀ s, 0 < W s) → Φ V = V → Φ W = W → V ≤ W := by
     intro V W hV hW hVf hWf
-    set μ := univ.inf' univ_nonempty (fun s => W s / V s)
-    obtain ⟨s0, -, hs0⟩ := exists_mem_eq_inf' univ_nonempty (fun s => W s / V s)
-    have hμle : ∀ s, μ ≤ W s / V s := fun s => inf'_le _ (mem_univ s)
-    have hμpos : 0 < μ := by rw [hs0]; exact div_pos (hW s0) (hV s0)
-    have hμV : μ • V ≤ W := fun s => by
-      show μ * V s ≤ W s
-      have := hμle s; rwa [le_div_iff₀ (hV s)] at this
-    by_cases h1 : 1 ≤ μ
+    obtain ⟨s0, -, hmin⟩ := Finset.exists_min_image Finset.univ (fun s => W s / V s) Finset.univ_nonempty
+    have hμpos : 0 < W s0 / V s0 := div_pos (hW s0) (hV s0)
+    have hμV : (W s0 / V s0) • V ≤ W := fun s => by
+      show W s0 / V s0 * V s ≤ W s
+      have := hmin s (Finset.mem_univ s)
+      rwa [le_div_iff₀ (hV s)] at this
+    by_cases h1 : 1 ≤ W s0 / V s0
     · intro s
       have := hμV s
       simp only [Pi.smul_apply, smul_eq_mul] at this
       nlinarith [hV s]
-    · push_neg at h1
+    · push Not at h1
       exfalso
       have h2 := hmono _ _ hμV s0
-      have h3 := hsub V hV μ hμpos h1 s0
-      rw [hWf] at h2; rw [hVf] at h3
-      have : W s0 = μ * V s0 := by rw [hs0]; field_simp [(hV s0).ne']
+      have h3 := hsub V hV _ hμpos h1 s0
+      rw [hWf] at h2
+      rw [hVf] at h3
+      have : W s0 / V s0 * V s0 = W s0 := by field_simp [(hV s0).ne']
       linarith
   exact le_antisymm (half V W hV hW hVf hWf) (half W V hW hV hWf hVf)
 
