@@ -43,6 +43,7 @@ theorem depreciation_cost {π R e e' : S → ℝ} {Dx : ℝ} (hπ : ∀ s, 0 ≤
   Finset.sum_le_sum (fun s _ => mul_le_mul_of_nonneg_left
     (max_le_max (by linarith [mul_le_mul_of_nonneg_right (h s) hD]) le_rfl) (hπ s))
 
+omit [Fintype S] in
 theorem own_fx_free {α : ℝ} {R : S → ℝ} (hα1 : α ≤ 1) (hR : ∀ s, 0 ≤ R s) (s : S) :
     α * R s ≤ R s ∧ shortfall (α * R s) (R s) = 0 :=
   ⟨own_le hα1 (hR s), own_shortfall_zero hα1 (hR s)⟩

@@ -48,7 +48,7 @@ theorem shortfall_pos_iff (D r : ℝ) : 0 < shortfall D r ↔ r < D := by
   constructor
   · intro h
     by_contra hc
-    push_neg at hc
+    rw [not_lt] at hc
     rw [max_eq_right (by linarith)] at h
     exact lt_irrefl _ h
   · intro h
