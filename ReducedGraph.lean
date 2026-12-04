@@ -26,6 +26,7 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 def Red (R : Sx → J → ℝ) (x : (Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ)) : (Hh → ℝ) × (Hh → Sx → ℝ) × (J → ℝ) :=
   (x.1, fun h s => W R (x.2.2 h) s, fun j => ∑ h, x.2.2 h j)
 
+omit [Fintype Sx] in
 theorem red_continuous (R : Sx → J → ℝ) : Continuous (Red (Hh := Hh) R) := by
   unfold Red W
   fun_prop
@@ -72,16 +73,14 @@ theorem cond_iff {θ K c : J → ℝ} {π : Hh → Sx → ℝ} {R : Sx → J →
     {p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))}
     (hw : ∀ h, 0 < p.2.1 h) (hq : ∀ j, 0 < p.2.2.1 j) :
     Cond θ K c π R p ↔ IsEq θ K c π R p.1.1 p.1.2 p.2 := by
-  simp only [Cond, mem_Ici, mem_singleton_iff, sub_nonneg, sub_eq_zero]
+  simp only [Cond, Set.mem_Ici, Set.mem_singleton_iff, sub_nonneg, sub_eq_zero]
   constructor
   · rintro ⟨hu, hK, hle, hsl, hcl, hb⟩
-    refine ⟨hw, ⟨fun h j => hu (h, j), hK⟩, hq, fun h j => hle (h, j), fun h j hp => ?_, hcl, hb⟩
-    have h0 := hsl (h, j)
-    exact ((slack_iff (hu (h, j)) (hle (h, j))).2 (by simpa [sub_eq_zero] using h0)) hp
+    exact ⟨hw, ⟨fun h j => hu (h, j), hK⟩, hq, fun h j => hle (h, j),
+      fun h j hp => (slack_iff (hu (h, j)) (hle (h, j))).2 (hsl (h, j)) hp, hcl, hb⟩
   · rintro ⟨-, ⟨hu, hK⟩, -, hle, heq, hcl, hb⟩
-    refine ⟨fun i => hu i.1 i.2, hK, fun i => hle i.1 i.2, fun i => ?_, hcl, hb⟩
-    have := (slack_iff (hu i.1 i.2) (hle i.1 i.2)).1 (heq i.1 i.2)
-    simpa [sub_eq_zero] using this
+    exact ⟨fun i => hu i.1 i.2, hK, fun i => hle i.1 i.2,
+      fun i => (slack_iff (hu i.1 i.2) (hle i.1 i.2)).1 (heq i.1 i.2), hcl, hb⟩
 
 /-- A finite family of closed conditions, each continuous on a closed set. -/
 theorem closed_on {Z ι : Type*} [TopologicalSpace Z] [Finite ι] {s : Set Z} (hs : IsClosed s)
@@ -89,15 +88,16 @@ theorem closed_on {Z ι : Type*} [TopologicalSpace Z] [Finite ι] {s : Set Z} (h
     IsClosed (s ∩ {p | ∀ i, f i p ∈ t}) := by
   have e : s ∩ {p | ∀ i, f i p ∈ t} = s ∩ ⋂ i, (s ∩ f i ⁻¹' t) := by
     ext p
-    simp only [mem_inter_iff, mem_setOf_eq, mem_iInter, mem_preimage]
+    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_iInter, Set.mem_preimage]
     constructor
     · rintro ⟨hp, h⟩; exact ⟨hp, fun i => ⟨hp, h i⟩⟩
     · rintro ⟨hp, h⟩; exact ⟨hp, fun i => (h i).2⟩
   rw [e]
   exact hs.inter (isClosed_iInter fun i => (hf i).preimage_isClosed_of_isClosed hs ht)
 
+omit [Fintype Hh] in
 /-- Reservation prices are continuous where reserve income is positive and holdings nonnegative. -/
-theorem resv_contOn {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j)
+theorem resv_contOn {π : Hh → Sx → ℝ} {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j)
     {s0 : Set (((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ)))}
     (hs : ∀ p ∈ s0, (∀ h, 0 < p.1.1 h) ∧ ∀ h j, 0 ≤ p.2.2.2 h j) (h : Hh) (j : J) :
     ContinuousOn (fun p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ)) =>
