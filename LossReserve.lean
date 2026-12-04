@@ -70,7 +70,7 @@ theorem short_iff [Nonempty Ω] {L : Ω → ℝ} {C T : ℝ} : (∃ ω, T < exce
     exact absurd (hall ω) (not_le.2 h)
   · intro h
     by_contra hn
-    exact h (fun ω => le_of_not_lt (fun hl => hn ⟨ω, hl⟩))
+    exact h (fun ω => not_lt.1 (fun hl => hn ⟨ω, hl⟩))
 
 /-- (iii) Paid in full, claimants receive the mean loss in expectation. -/
 theorem paid_mean (π L : Ω → ℝ) (C : ℝ) : ∑ ω, π ω * (min (L ω) C + excess L C ω) = mean π L := by
