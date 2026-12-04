@@ -39,10 +39,11 @@ theorem exp_floor_net {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsPro
     have hi1 : Integrable (fun ω => c * B n ω) μ := (hint n).const_mul c
     have hi2 : Integrable (fun ω => (G n).indicator (fun _ => d) ω) μ := (integrable_const d).indicator (hG n)
     have hi3 : Integrable (fun ω => (F n).indicator (fun _ => w) ω) μ := (integrable_const w).indicator (hF n)
+    have hi12 : Integrable (fun ω => c * B n ω + (G n).indicator (fun _ => d) ω) μ := hi1.add hi2
     have hm : ∫ ω, (c * B n ω + (G n).indicator (fun _ => d) ω - (F n).indicator (fun _ => w) ω) ∂μ
         ≤ ∫ ω, B (n + 1) ω ∂μ :=
-      integral_mono ((hi1.add hi2).sub hi3) (hint (n + 1)) (fun ω => hstep n ω)
-    rw [integral_sub (hi1.add hi2) hi3, integral_add hi1 hi2, integral_const_mul,
+      integral_mono (hi12.sub hi3) (hint (n + 1)) (fun ω => hstep n ω)
+    rw [integral_sub hi12 hi3, integral_add hi1 hi2, integral_const_mul,
       integral_indicator_const d (hG n), integral_indicator_const w (hF n), smul_eq_mul, smul_eq_mul] at hm
     have h1 := mul_le_mul_of_nonneg_right (hp n) hd
     have h2 := mul_le_mul_of_nonneg_right (hq n) hw
