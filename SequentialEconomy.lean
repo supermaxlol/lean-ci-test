@@ -192,6 +192,7 @@ theorem vd_sum {K : Type*} [Fintype K] (p : D × G → ℝ) (d : D) (f : K → D
   simp only [vd, Finset.sum_apply, Finset.mul_sum]
   exact Finset.sum_comm
 
+omit [Fintype D] in
 theorem Pset_closed : IsClosed (Pset D G) := by
   show IsClosed {p : D × G → ℝ | ∀ d, block p d ∈ priceSimplex G}
   simp only [Set.ofPred_forall]
@@ -230,6 +231,7 @@ theorem retrP_fix (p : D × G → ℝ) (hp : p ∈ Pset D G) : retrP p = p := by
   rw [retr_fix _ (hp s.1)]
   rfl
 
+omit [Fintype D] in
 theorem retrP_continuous : Continuous (retrP : (D × G → ℝ) → D × G → ℝ) :=
   continuous_pi (fun s => (continuous_apply s.2).comp
     (retr_continuous.comp (continuous_block s.1)))
@@ -554,7 +556,7 @@ theorem sequential_bounded :
     rw [E.net_apply] at h3
     linarith
 
-omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] [Fintype D] in
 theorem date_budget_lin (p : D × G → ℝ) (d : D) (x x' : D × G → ℝ) (w t : ℝ)
     (hx : vd p d x ≤ w) (hx' : vd p d x' ≤ w) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     vd p d ((1 - t) • x + t • x') ≤ w := by
@@ -618,7 +620,7 @@ theorem sequential_equilibrium
   obtain ⟨M', hM'0, hM'⟩ := E.toEconomy.exists_bound
   exact SeqEconomy.sequential_unbounded { E with M := M', M_nonneg := hM'0 } hM' hss
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
 /-- At a sequential equilibrium an owner's date wealth stays positive even in a date when
 enterprises call capital. -/
 theorem owner_solvent_each_date (p : D × G → ℝ) (hp : p ∈ Pset D G) (y : J → D × G → ℝ)
