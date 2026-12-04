@@ -118,7 +118,7 @@ theorem shift_lt {γ : ℝ} (hγ : 0 ≤ γ) {π r r' : T → ℝ} (hπ : ∀ t,
     apply div_le_div_of_nonneg_left (hπ t) hp
     simp only [w]; linarith [hrr t]
   have hsum := sum_le_sum (fun t (_ : t ∈ Finset.univ) => hterm t)
-  have hyv : 0 < y - v := by linarith
+  have hyv : 0 < y - v := by linarith [hx'.1.2]
   have hlast : 1 / (y - w) < 1 / (y - v) := one_div_lt_one_div_of_lt hyv (by simp only [w]; linarith)
   have : φ γ π r' y v < φ γ π r y w := by
     unfold φ
