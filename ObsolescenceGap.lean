@@ -31,16 +31,19 @@ theorem gap_never {V0 D0 δ m : ℝ} (hD0 : 0 ≤ D0) (hDV : D0 ≤ V0) (hm : m 
   calc D0 * (1 - m) ^ t ≤ V0 * (1 - m) ^ t := mul_le_mul_of_nonneg_right hDV h2
     _ ≤ V0 * (1 - δ) ^ t := mul_le_mul_of_nonneg_left h1 (le_trans hD0 hDV)
 
-theorem gap_opens {V0 D0 δ m : ℝ} (hV0 : 0 < V0) (hD0 : 0 < D0) (hmδ : m < δ) (hδ : δ < 1) :
+theorem gap_opens {V0 D0 δ m : ℝ} (hD0 : 0 < D0) (hmδ : m < δ) (hδ : δ < 1) :
     ∃ t, V V0 δ t < D D0 m t := by
   have hd : 0 < 1 - δ := by linarith
   have hq : 1 < (1 - m) / (1 - δ) := by rw [one_lt_div hd]; linarith
   obtain ⟨t, ht⟩ := (tendsto_pow_atTop_atTop_of_one_lt hq).eventually_gt_atTop (V0 / D0) |>.exists
   refine ⟨t, ?_⟩
+  have ht' : V0 / D0 * (1 - δ) ^ t < (1 - m) ^ t := by
+    rwa [div_pow, lt_div_iff₀ (pow_pos hd t)] at ht
+  have e : D0 * (V0 / D0) = V0 := by field_simp
+  have h2 := mul_lt_mul_of_pos_left ht' hD0
+  rw [← mul_assoc, e] at h2
   unfold V D
-  rw [div_pow, lt_div_iff₀ (pow_pos hd t), div_lt_iff₀ hD0] at ht
-  have hpos : 0 < (1 - δ) ^ t := pow_pos hd t
-  nlinarith [ht]
+  exact h2
 
 theorem gap_persists {V0 D0 δ m : ℝ} (hD0 : 0 ≤ D0) (hm : m < 1) (hmδ : m ≤ δ) (hδ : δ < 1) {t : ℕ}
     (h : V V0 δ t < D D0 m t) : V V0 δ (t + 1) < D D0 m (t + 1) := by

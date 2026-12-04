@@ -49,15 +49,11 @@ theorem more_energy_useless {H Eg Eg' e C N Dm : ℝ} (he : 0 < e) (hb : Q H Eg 
     (h : Eg ≤ Eg') : Q H Eg' e C N Dm = Q H Eg e C N Dm := by
   unfold Q at *
   have hle : Eg / e ≤ Eg' / e := div_le_div_of_nonneg_right h he.le
-  rcases le_total H (min (Eg / e) (min C (min N Dm))) with h1 | h1
-  · rw [min_eq_left h1, min_eq_left (le_trans h1 (min_le_min hle le_rfl))]
-  · rw [min_eq_right h1] at hb ⊢
-    have hr : min C (min N Dm) < Eg / e := by
-      by_contra hc; rw [not_lt] at hc; rw [min_eq_left hc] at hb; exact lt_irrefl _ hb
-    rw [min_eq_right hr.le] at hb ⊢
-    rw [min_eq_right (le_of_lt (lt_of_lt_of_le hr hle)), min_eq_right hr.le]
-    rw [min_eq_right hr.le] at h1
-    exact (min_eq_right h1).symm ▸ rfl
+  rw [min_left_comm H] at hb ⊢
+  rw [min_left_comm H]
+  have hr : min H (min C (min N Dm)) < Eg / e := by
+    by_contra hc; rw [not_lt] at hc; rw [min_eq_left hc] at hb; exact lt_irrefl _ hb
+  rw [min_eq_right hr.le, min_eq_right (hr.le.trans hle)]
 
 variable {ι : Type*} [Fintype ι]
 
@@ -70,15 +66,15 @@ theorem opt_exists {cap v : ι → ℝ} {E : ℝ} (hcap : ∀ i, 0 ≤ cap i) (h
     ∃ x, feasible cap E x ∧ ∀ y, feasible cap E y → value v y ≤ value v x := by
   let F : Set (ι → ℝ) := Set.pi Set.univ (fun i => Set.Icc 0 (cap i)) ∩ {x | ∑ i, x i ≤ E}
   have hc : IsCompact F := (isCompact_univ_pi (fun i => isCompact_Icc)).inter_right
-    (isClosed_le (continuous_finset_sum _ (fun i _ => continuous_apply i)) continuous_const)
+    (isClosed_le (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const)
   have hne : F.Nonempty := ⟨0, fun i _ => ⟨le_rfl, hcap i⟩, by simp [hE]⟩
   have hcont : Continuous (fun x : ι → ℝ => value v x) :=
-    continuous_finset_sum _ (fun i _ => continuous_const.mul (continuous_apply i))
+    continuous_finsetSum _ (fun i _ => continuous_const.mul (continuous_apply i))
   obtain ⟨x, hx, hmax⟩ := hc.exists_isMaxOn hne hcont.continuousOn
   have hfe : ∀ y, feasible cap E y ↔ y ∈ F := by
     intro y
     simp only [feasible, F, Set.mem_inter_iff, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Icc,
-      Set.mem_setOf_eq]
+      Set.mem_ofPred_eq]
   exact ⟨x, (hfe x).2 hx, fun y hy => hmax ((hfe y).1 hy)⟩
 
 theorem shadow_optimal {cap v x : ι → ℝ} {E l : ℝ} (hx : feasible cap E x) (hl : 0 ≤ l)
@@ -104,8 +100,7 @@ theorem shadow_optimal {cap v x : ι → ℝ} {E l : ℝ} (hx : feasible cap E x
     · rw [h3 h]; exact mul_nonpos_of_nonneg_of_nonpos hl (by linarith [hy.2])
   have expand : value v y - value v x = ∑ i, (v i - l) * (y i - x i) + l * (∑ i, y i - ∑ i, x i) := by
     unfold value
-    rw [mul_sub, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib,
-      ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    rw [← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl (fun i _ => by ring)
   linarith
 
@@ -119,27 +114,24 @@ theorem exchange [DecidableEq ι] {cap v x : ι → ℝ} {E : ℝ} (hx : feasibl
   let y : ι → ℝ := fun k => x k + (if k = j then ε else 0) - (if k = i then ε else 0)
   have hy : feasible cap E y := by
     refine ⟨fun k => ?_, ?_⟩
-    · by_cases hkj : k = j
-      · subst hkj
-        have : ε ≤ cap k - x k := min_le_right _ _
-        simp only [y, if_pos rfl, if_neg (Ne.symm hij)]
-        exact ⟨by linarith [(hx.1 k).1], by linarith⟩
-      · by_cases hki : k = i
-        · subst hki
-          have : ε ≤ x k := min_le_left _ _
-          simp only [y, if_neg hkj, if_pos rfl]
-          exact ⟨by linarith, by linarith [(hx.1 k).2]⟩
-        · simp only [y, if_neg hkj, if_neg hki]
-          exact ⟨by linarith [(hx.1 k).1], by linarith [(hx.1 k).2]⟩
+    · have e1 : ε ≤ x i := min_le_left _ _
+      have e2 : ε ≤ cap j - x j := min_le_right _ _
+      have hk := hx.1 k
+      simp only [y]
+      split_ifs with h1 h2 h2
+      · exact absurd (h2.symm.trans h1) hij
+      · rw [h1] at hk ⊢; constructor <;> linarith [hk.1, hk.2]
+      · rw [h2] at hk ⊢; constructor <;> linarith [hk.1, hk.2]
+      · constructor <;> linarith [hk.1, hk.2]
     · have : ∑ k, y k = ∑ k, x k := by
         simp only [y, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_ite_eq',
-          Finset.mem_univ, if_true]
+          Finset.mem_univ, ite_true]
         ring
       rw [this]; exact hx.2
   have hval : value v y = value v x + ε * (v j - v i) := by
     unfold value
     simp only [y, mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     ring
   have := hopt y hy
   rw [hval] at this
