@@ -198,6 +198,7 @@ theorem Pset_closed : IsClosed (Pset D G) := by
   simp only [Set.ofPred_forall]
   exact isClosed_iInter (fun d => priceSimplex_compact.isClosed.preimage (continuous_block d))
 
+omit [Fintype D] in
 theorem Pset_compact : IsCompact (Pset D G) := by
   refine (isCompact_univ_pi (fun _ : D × G => isCompact_Icc (a := (0:ℝ)) (b := 1))).of_isClosed_subset
     Pset_closed (fun p hp s _ => ⟨(hp s.1).1 s.2, ?_⟩)
