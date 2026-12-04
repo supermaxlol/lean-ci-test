@@ -214,7 +214,7 @@ theorem least_seed_floor (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (
   · intro h
     have : ¬ T ≤ (seed Pl E a s L τ0 X0 m0).2 := fun hT =>
       absurd ((least_seed Pl E a s L τ0 T X0 m0 hR).1 hT) (not_le.2 h)
-    exact min_lt_iff.2 (Or.inl (lt_of_not_le this))
+    exact min_lt_iff.2 (Or.inl (not_le.1 this))
 
 #print axioms RecurrentFloor.seq_floor
 #print axioms RecurrentFloor.recurrent_floor
