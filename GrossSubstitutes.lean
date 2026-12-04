@@ -63,9 +63,9 @@ def d2 (p r : S → ℝ) : ℝ := ∑ s, (p s - r s) ^ 2
 /-- Size of excess demand. -/
 def N (v : S → ℝ) : ℝ := ∑ s, v s ^ 2
 
-theorem N_nonneg (v : S → ℝ) : 0 ≤ N v := Finset.sum_nonneg (fun s _ => sq_nonneg _)
+theorem N_nonneg (v : S → ℝ) : 0 ≤ N v := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
 
-theorem d2_nonneg (p r : S → ℝ) : 0 ≤ d2 p r := Finset.sum_nonneg (fun s _ => sq_nonneg _)
+theorem d2_nonneg (p r : S → ℝ) : 0 ≤ d2 p r := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
 
 /-- One adjustment step lowers the squared distance by at least `h m N`. -/
 theorem step {z : (S → ℝ) → S → ℝ} {pstar p : S → ℝ} {h m : ℝ} (hh : 0 < h) (hhm : h ≤ m)
@@ -122,7 +122,7 @@ theorem convergence (hh : 0 < h) (hm : 0 < m) (hhm : h ≤ m) (hp : IsPath z h p
   exact hs.tendsto_atTop_zero
 
 theorem coord_le (p r : S → ℝ) (s : S) : (p s - r s) ^ 2 ≤ d2 p r :=
-  Finset.single_le_sum (f := fun s => (p s - r s) ^ 2) (fun s _ => sq_nonneg _) (Finset.mem_univ s)
+  Finset.single_le_sum (f := fun s => (p s - r s) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ s)
 
 /-- The path stays in a ball around `p*`. -/
 theorem bounded (hh : 0 < h) (hm : 0 < m) (hhm : h ≤ m) (hp : IsPath z h p)
@@ -146,7 +146,7 @@ theorem limit_equilibrium (hz : Continuous z) (hh : 0 < h) (hm : 0 < m) (hhm : h
     (bounded hh hm hhm hp hw hr)
   refine ⟨a, φ, hφ, hlim, ?_⟩
   have hNc : Continuous (fun v : S → ℝ => N v) :=
-    continuous_finset_sum _ (fun s _ => (continuous_apply s).pow 2)
+    continuous_finsetSum _ (fun s _ => (continuous_apply s).pow 2)
   have h1 : Tendsto (fun n => N (z (p (φ n)))) atTop (𝓝 (N (z a))) :=
     ((hNc.comp hz).tendsto a).comp hlim
   have h2 : Tendsto (fun n => N (z (p (φ n)))) atTop (𝓝 0) :=

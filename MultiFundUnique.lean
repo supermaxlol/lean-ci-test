@@ -87,6 +87,7 @@ theorem Sf_ge {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < δ h 
     {R : F → ℝ} (hR : ∀ f, 1 ≤ R f) (f : F) : m δ y w f ≤ Sf δ y w R f :=
   sum_le_sum (fun h _ => tau_ge (hδ h) (hy h) hR f)
 
+omit [Nonempty H] in
 /-- **Uniqueness of the several-fund returns** when inflows are small relative to contributions. -/
 theorem returns_unique {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < δ h f) (hy : ∀ h f, 0 < y h f)
     {n : F → ℝ} (hn : ∀ f, 0 ≤ n f) (hm : ∀ f, 0 < m δ y w f)
