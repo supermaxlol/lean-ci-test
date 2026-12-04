@@ -30,7 +30,8 @@ Primitives may differ across dates, so a change of technology, depreciation, end
 unforeseen change: markets re-open at the change, households keep their shares, a new efficient equilibrium exists,
 and every ownership claim is again paid without default.
 
-Not claimed: uniqueness or stability of the equilibrium (in general false: stage `SMDRealization`); convergence of any
+Not claimed: uniqueness or stability of the equilibrium (stages 233 and 353: these assumptions restrict aggregate
+excess demand only through continuity and Walras' law); convergence of any
 adjustment process to the new equilibrium; an infinite horizon (finite `D` only here; stage 364 treats an infinite
 horizon for a narrower economy); money and nominal exchange rates (rates here are relative prices of goods). Trading
 is in dated goods with one budget per household, so forward sales of goods are allowed; a date-by-date budget with
@@ -47,16 +48,16 @@ section Prices
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
 theorem val_single (p : S → ℝ) (s : S) : val p (Pi.single s 1) = p s := by
-  simp [val, Pi.single_apply]
+  simp [MaximumTheorem.val, Pi.single_apply]
 
 theorem val_add (p x z : S → ℝ) : val p (x + z) = val p x + val p z := by
-  simp only [val, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+  simp only [MaximumTheorem.val, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
 theorem val_sub (p x z : S → ℝ) : val p (x - z) = val p x - val p z := by
-  simp only [val, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+  simp only [MaximumTheorem.val, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
 theorem val_smul (p d : S → ℝ) (t : ℝ) : val p (t • d) = t * val p d := by
-  simp only [val, Pi.smul_apply, smul_eq_mul]
+  simp only [MaximumTheorem.val, Pi.smul_apply, smul_eq_mul]
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl (fun s _ => by ring)
 
@@ -67,7 +68,7 @@ theorem price_pos {U : (S → ℝ) → ℝ} {p x : S → ℝ} {w : ℝ} (hp : �
   rcases (hp s).lt_or_eq with h | h
   · exact h
   · refine absurd (hopt _ ⟨fun t => ?_, ?_⟩) (not_le.2 hmore)
-    · show 0 ≤ x t + Pi.single s (1 : ℝ) t
+    · show 0 ≤ x t + (Pi.single s (1 : ℝ) : S → ℝ) t
       rw [Pi.single_apply]
       split_ifs <;> linarith [hx.1 t]
     · rw [val_add, val_single, ← h, add_zero]
@@ -76,9 +77,11 @@ theorem price_pos {U : (S → ℝ) → ℝ} {p x : S → ℝ} {w : ℝ} (hp : �
 /-- A technology that runs a fixed process `d` at any level in `[0, cap]`. -/
 def line (d : S → ℝ) (cap : ℝ) : Set (S → ℝ) := (fun t : ℝ => t • d) '' Set.Icc 0 cap
 
+omit [Fintype S] [DecidableEq S] in
 theorem line_compact (d : S → ℝ) (cap : ℝ) : IsCompact (line d cap) :=
   isCompact_Icc.image (continuous_id.smul continuous_const)
 
+omit [Fintype S] [DecidableEq S] in
 theorem line_convex (d : S → ℝ) (cap : ℝ) : Convex ℝ (line d cap) := by
   rintro _ ⟨t1, ht1, rfl⟩ _ ⟨t2, ht2, rfl⟩ a b ha hb hab
   refine ⟨a * t1 + b * t2, ⟨add_nonneg (mul_nonneg ha ht1.1) (mul_nonneg hb ht2.1), ?_⟩, ?_⟩
@@ -89,6 +92,7 @@ theorem line_convex (d : S → ℝ) (cap : ℝ) : Convex ℝ (line d cap) := by
   · show (a * t1 + b * t2) • d = a • (t1 • d) + b • (t2 • d)
     rw [add_smul, smul_smul, smul_smul]
 
+omit [Fintype S] [DecidableEq S] in
 theorem line_zero (d : S → ℝ) {cap : ℝ} (h : 0 ≤ cap) : (0 : S → ℝ) ∈ line d cap :=
   ⟨0, ⟨le_rfl, h⟩, zero_smul _ _⟩
 
@@ -108,7 +112,7 @@ theorem line_off {p d y : S → ℝ} {cap : ℝ} (hcap : 0 ≤ cap) (hy : y ∈ 
   obtain ⟨t, ht, rfl⟩ := hy
   have h := hopt 0 (line_zero d hcap)
   rw [val_smul] at h
-  have h0 : val p (0 : S → ℝ) = 0 := by simp [val]
+  have h0 : val p (0 : S → ℝ) = 0 := by simp [MaximumTheorem.val]
   rw [h0] at h
   have ht0 : t = 0 := by
     by_contra hne
@@ -142,7 +146,7 @@ theorem dividend_nonneg (E : Economy I J (D × G)) {p : D × G → ℝ}
     {y : J → D × G → ℝ} (hy : ∀ j, y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) (i : I) (j : J) :
     0 ≤ E.θ i j * val p (y j) := by
   have h := (hy j).2 0 (E.Y_zero j)
-  have h0 : val p (0 : D × G → ℝ) = 0 := by simp [val]
+  have h0 : val p (0 : D × G → ℝ) = 0 := by simp [MaximumTheorem.val]
   rw [h0] at h
   exact mul_nonneg (E.θ_nonneg i j) h
 
