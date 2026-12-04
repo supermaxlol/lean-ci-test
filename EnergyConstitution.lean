@@ -28,7 +28,7 @@ namespace EnergyConstitution
 open SustainablePayout ClaimsIncentive ConstitutionEquilibrium
 
 theorem energy_constitution {y δb K0 β S Lmax T : ℝ} {δ : ℕ → ℝ}
-    (hy : 0 < y) (hyδ : δb ≤ y) (hK0 : 0 ≤ K0) (hδ : ∀ t, δ t ≤ δb) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
+    (hy : 0 < y) (hyδ : δb ≤ y) (hK0 : 0 ≤ K0) (hδ : ∀ t, δ t ≤ δb) (_hβ0 : 0 ≤ β) (hβ1 : β ≤ 1)
     (hL : 0 < Lmax) (hT : 0 < T) :
     let r := δb / y
     let K := ObsolescenceReserve.Kown y r δ K0
