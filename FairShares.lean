@@ -47,13 +47,13 @@ theorem fair_recv {τ : H → ℝ} {D κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (hκ0 
     (h : H) :
     recv (fun k => τ k / ∑ j, τ j) (fun k => τ k / ∑ j, τ j) κ ρ (fund κ (∑ j, τ j + D) ρ) h
       = τ h + τ h * D / ∑ j, τ j := by
-  have hq := den_mul_fund (I := ∑ j, τ j + D) hκ0 hκ1 hρ
-  unfold recv
-  have e : τ h / ∑ j, τ j * (ρ * fund κ (∑ j, τ j + D) ρ)
-      + τ h / ∑ j, τ j * (κ * (1 - ρ) * fund κ (∑ j, τ j + D) ρ)
-      = τ h / ∑ j, τ j * ((κ + ρ * (1 - κ)) * fund κ (∑ j, τ j + D) ρ) := by ring
-  rw [e, hq]
-  field_simp
+  set S := ∑ j, τ j
+  set F := fund κ (S + D) ρ
+  have hq : (κ + ρ * (1 - κ)) * F = S + D := den_mul_fund hκ0 hκ1 hρ
+  show τ h / S * (ρ * F) + τ h / S * (κ * (1 - ρ) * F) = τ h + τ h * D / S
+  have e : τ h / S * (ρ * F) + τ h / S * (κ * (1 - ρ) * F) = τ h / S * ((κ + ρ * (1 - κ)) * F) := by ring
+  rw [e, hq, mul_add, div_mul_cancel₀ _ hS.ne']
+  ring
 
 /-- (iii) Joining is voluntary under fair shares; strictly so with a dividend. -/
 theorem fair_voluntary {τ : H → ℝ} {D κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (hκ0 : 0 < κ) (hκ1 : κ < 1)
@@ -68,21 +68,21 @@ theorem fair_voluntary {τ : H → ℝ} {D κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (
 
 /-- (iv) Without a dividend, unfair claim shares make some member lose. -/
 theorem unfair_loses {τ θ : H → ℝ} {κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (hθ : ∑ h, θ h = 1) (hκ0 : 0 < κ)
-    (hκ1 : κ < 1) (hρ : 0 ≤ ρ) (hpaid : 0 < κ * (1 - ρ) * fund κ (∑ j, τ j + 0) ρ)
+    (hκ1 : κ < 1) (hρ : 0 ≤ ρ) (hpaid : 0 < κ * (1 - ρ) * fund κ (∑ j, τ j) ρ)
     (hne : ∃ h, θ h ≠ τ h / ∑ j, τ j) :
-    ∃ h, recv (fun k => τ k / ∑ j, τ j) θ κ ρ (fund κ (∑ j, τ j + 0) ρ) h < τ h := by
-  set S := ∑ j, τ j with hSdef
-  set F := fund κ (S + 0) ρ
+    ∃ h, recv (fun k => τ k / ∑ j, τ j) θ κ ρ (fund κ (∑ j, τ j) ρ) h < τ h := by
+  set S := ∑ j, τ j
+  set F := fund κ S ρ
   set ω : H → ℝ := fun k => τ k / S
-  have hq : (κ + ρ * (1 - κ)) * F = S := by
-    have := den_mul_fund (I := S + 0) hκ0 hκ1 hρ; rw [add_zero] at this; exact this
+  have hq : (κ + ρ * (1 - κ)) * F = S := den_mul_fund hκ0 hκ1 hρ
   -- receipts minus contribution
   have hgap : ∀ h, recv ω θ κ ρ F h - τ h = (θ h - ω h) * (κ * (1 - ρ) * F) := by
     intro h
-    have hτ : τ h = ω h * S := by simp only [ω]; field_simp
+    have hτ : τ h = ω h * S := (div_mul_cancel₀ (τ h) hS.ne').symm
     unfold recv; rw [hτ, ← hq]; ring
   have hω1 : ∑ h, ω h = 1 := by
-    simp only [ω]; rw [← sum_div]; exact div_self hS.ne'
+    show ∑ h, τ h / S = 1
+    rw [← sum_div]; exact div_self hS.ne'
   have hsum : ∑ h, (θ h - ω h) = 0 := by rw [sum_sub_distrib, hθ, hω1, sub_self]
   by_contra hall
   push Not at hall
@@ -96,6 +96,6 @@ theorem unfair_loses {τ θ : H → ℝ} {κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (h
     linarith
   have hz := (sum_eq_zero_iff_of_nonneg hnn).1 hsum
   obtain ⟨h, hh⟩ := hne
-  exact hh (by have := hz h (mem_univ _); simp only [ω] at this; linarith)
+  exact hh (sub_eq_zero.1 (hz h (mem_univ _)))
 
 end FairShares
