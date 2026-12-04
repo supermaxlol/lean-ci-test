@@ -99,6 +99,7 @@ omit [Fintype S] [DecidableEq S] in
 theorem line_zero (d : S → ℝ) {cap : ℝ} (h : 0 ≤ cap) : (0 : S → ℝ) ∈ line d cap :=
   ⟨0, ⟨le_rfl, h⟩, zero_smul _ _⟩
 
+omit [DecidableEq S] in
 /-- A value-maximising line technology runs at capacity when the process has positive value. -/
 theorem line_full {p d y : S → ℝ} {cap : ℝ} (hcap : 0 ≤ cap) (hy : y ∈ line d cap)
     (hopt : ∀ y' ∈ line d cap, val p y' ≤ val p y) (hv : 0 < val p d) : y = cap • d := by
@@ -109,6 +110,7 @@ theorem line_full {p d y : S → ℝ} {cap : ℝ} (hcap : 0 ≤ cap) (hy : y ∈
   show t • d = cap • d
   rw [le_antisymm ht.2 this]
 
+omit [DecidableEq S] in
 /-- ... and shuts when the process has negative value. -/
 theorem line_off {p d y : S → ℝ} {cap : ℝ} (hcap : 0 ≤ cap) (hy : y ∈ line d cap)
     (hopt : ∀ y' ∈ line d cap, val p y' ≤ val p y) (hv : val p d < 0) : y = 0 := by
@@ -144,8 +146,8 @@ section Dynamic
 variable {I J D G : Type*} [Fintype I] [Fintype J] [Fintype D] [Fintype G] [Nonempty D] [Nonempty G]
   [DecidableEq D] [DecidableEq G]
 
-/-- Profit of a value-maximising plan is non-negative, since inaction is available. -/
 omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
+/-- Profit of a value-maximising plan is non-negative, since inaction is available. -/
 theorem dividend_nonneg (E : Economy I J (D × G)) {p : D × G → ℝ}
     {y : J → D × G → ℝ} (hy : ∀ j, y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) (i : I) (j : J) :
     0 ≤ E.θ i j * val p (y j) := by

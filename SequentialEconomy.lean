@@ -136,7 +136,7 @@ theorem joint_gnd (P : Set (S → ℝ)) (hPc : Convex ℝ P) (hPk : IsCompact P)
               w.2.2 ∈ Γ (w.1 : (S → ℝ) × A)} := by
       ext w
       exact Iff.rfl
-    show IsClosed {w | w.2 ∈ Φ w.1}
+    show IsClosed {w : (P ×ˢ K : Set ((S → ℝ) × A)) × ((S → ℝ) × A) | w.2 ∈ Φ w.1}
     rw [heq]
     exact (h1.inter h2).inter h3
   obtain ⟨z, hz⟩ := kakutani_fixed_point (P ×ˢ K) hDcvx hDcmp hDne Φ hcg hΦval
@@ -160,6 +160,7 @@ def vd (p : D × G → ℝ) (d : D) (x : D × G → ℝ) : ℝ := ∑ g, p (d, g
 def Pset (D G : Type*) [Fintype G] : Set (D × G → ℝ) :=
   {p | ∀ d, block p d ∈ priceSimplex G}
 
+omit [Fintype D] in
 theorem vd_eq_val (p x : D × G → ℝ) (d : D) : vd p d x = val (block p d) (block x d) := rfl
 
 theorem continuous_block (d : D) : Continuous (fun p : D × G → ℝ => block p d) :=
@@ -336,7 +337,7 @@ theorem date_wealth_pos (i : I) (r : D × G → ℝ) (hr : r ∈ Pset D G)
 def bud (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) : Set (D × G → ℝ) :=
   {x | (∀ s, 0 ≤ x s ∧ x s ≤ E.M) ∧ ∀ d, vd (retrP z.1) d x ≤ E.W i z d}
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [DecidableEq D] [DecidableEq G] in
 theorem bud_closed (i : I) :
     IsClosed {pr : ((D × G → ℝ) × (J → D × G → ℝ)) × (D × G → ℝ) | pr.2 ∈ E.bud i pr.1} := by
   have h1 := box_closed E.M
@@ -394,12 +395,12 @@ theorem bud_lhc (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) (x : D 
 def dem (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) : Set (D × G → ℝ) :=
   argmax (fun pr : ((D × G → ℝ) × (J → D × G → ℝ)) × (D × G → ℝ) => E.U i pr.2) (E.bud i) z
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [DecidableEq D] [DecidableEq G] in
 theorem dem_closed (i : I) :
     IsClosed {pr : ((D × G → ℝ) × (J → D × G → ℝ)) × (D × G → ℝ) | pr.2 ∈ E.dem i pr.1} :=
   argmax_closedGraph _ ((E.U_cont i).comp continuous_snd) _ (E.bud_closed i) (E.bud_lhc i)
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [DecidableEq D] [DecidableEq G] in
 theorem dem_nonempty (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) : (E.dem i z).Nonempty := by
   have hcl : IsClosed (E.bud i z) :=
     (E.bud_closed i).preimage (continuous_const.prodMk continuous_id)
@@ -413,7 +414,7 @@ theorem dem_nonempty (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) : 
     exact (E.date_wealth_pos i _ (retrP_mem _) _ d).le
   exact argmax_nonempty _ _ z hcmp hne (E.U_cont i)
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
 theorem dem_convex (i : I) (z : (D × G → ℝ) × (J → D × G → ℝ)) : Convex ℝ (E.dem i z) := by
   apply argmax_convex
   intro r a ha b hb α β hα hβ hαβ
@@ -445,16 +446,22 @@ theorem Γ_closed : IsClosed {w : ((D × G → ℝ) × ((I → D × G → ℝ) �
   have h1 : IsClosed {w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
       ((I → D × G → ℝ) × (J → D × G → ℝ)) | ∀ i, w.2.1 i ∈ E.dem i (w.1.1, w.1.2.2)} := by
     simp only [Set.ofPred_forall]
-    exact isClosed_iInter (fun i => (E.dem_closed i).preimage
-      (((continuous_fst.comp continuous_fst).prodMk
+    refine isClosed_iInter (fun i => ?_)
+    have hf : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
+        ((I → D × G → ℝ) × (J → D × G → ℝ)) => ((w.1.1, w.1.2.2), w.2.1 i)) :=
+      ((continuous_fst.comp continuous_fst).prodMk
         (continuous_snd.comp (continuous_snd.comp continuous_fst))).prodMk
-        ((continuous_apply i).comp (continuous_fst.comp continuous_snd))))
+        ((continuous_apply i).comp (continuous_fst.comp continuous_snd))
+    exact (E.dem_closed i).preimage hf
   have h2 : IsClosed {w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
       ((I → D × G → ℝ) × (J → D × G → ℝ)) | ∀ j, w.2.2 j ∈ supply (E.Y j) (retrP w.1.1)} := by
     simp only [Set.ofPred_forall]
-    exact isClosed_iInter (fun j => (supply_closedGraph (E.Y j) (E.Y_compact j).isClosed).preimage
-      ((retrP_continuous.comp (continuous_fst.comp continuous_fst)).prodMk
-        ((continuous_apply j).comp (continuous_snd.comp continuous_snd))))
+    refine isClosed_iInter (fun j => ?_)
+    have hf : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
+        ((I → D × G → ℝ) × (J → D × G → ℝ)) => (retrP w.1.1, w.2.2 j)) :=
+      (retrP_continuous.comp (continuous_fst.comp continuous_fst)).prodMk
+        ((continuous_apply j).comp (continuous_snd.comp continuous_snd))
+    exact (supply_closedGraph (E.Y j) (E.Y_compact j).isClosed).preimage hf
   exact h1.inter h2
 
 omit [DecidableEq D] [DecidableEq G] in
@@ -538,7 +545,7 @@ theorem sequential_bounded :
     rw [E.net_apply] at h3
     linarith
 
-omit [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
 theorem date_budget_lin (p : D × G → ℝ) (d : D) (x x' : D × G → ℝ) (w t : ℝ)
     (hx : vd p d x ≤ w) (hx' : vd p d x' ≤ w) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     vd p d ((1 - t) • x + t • x') ≤ w := by
@@ -602,7 +609,7 @@ theorem sequential_equilibrium
   obtain ⟨M', hM'0, hM'⟩ := E.toEconomy.exists_bound
   exact SeqEconomy.sequential_unbounded { E with M := M', M_nonneg := hM'0 } hM' hss
 
-omit [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
 /-- At a sequential equilibrium an owner's date wealth stays positive even in a date when
 enterprises call capital. -/
 theorem owner_solvent_each_date (p : D × G → ℝ) (hp : p ∈ Pset D G) (y : J → D × G → ℝ)
