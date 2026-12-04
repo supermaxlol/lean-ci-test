@@ -79,7 +79,7 @@ theorem trade_exists (hκ0 : 0 < κ) (hκ1 : κ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : �
   · rintro ⟨P, hvP, hall⟩
     by_contra hlt
     push Not at hlt
-    have := (reserve_sharp (I := I) (d := d) (B₀ := B₀) (P := P) hκ0 hκ1 hρ0 hρ1).1 (by linarith)
+    have := (reserve_sharp (I := I) (d := d) (B₀ := B₀) (P := P) (T := T) hκ0 hκ1 hρ0 hρ1).1 (by linarith)
     linarith [hall 0]
   · intro h
     exact ⟨v, le_rfl, reserve_safe hκ0 hκ1 hρ0 hρ1 h hF⟩
