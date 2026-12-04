@@ -28,6 +28,7 @@ theorem menu_const {J α : Type*} [Fintype J] (Av : (J → ℝ) → α)
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     exact add_nonneg (mul_nonneg ha (hx j)) (mul_nonneg hb (hy j))
   haveI : PreconnectedSpace {X : J → ℝ | ∀ j, 0 ≤ X j} := Subtype.preconnectedSpace hconv.isPreconnected
+  haveI : Nonempty α := ⟨Av 0⟩
   obtain ⟨A, hA⟩ := hloc.exists_eq_const
   exact ⟨A, fun X hX => congrFun hA ⟨X, hX⟩⟩
 
@@ -51,13 +52,13 @@ theorem cert_breaks :
   · have e : (fun p => GatedPath.gnext stepR p a b) = fun p => p + 1 := funext fun p => gn p a b
     rw [e]; fun_prop
   set f := fun p0 => GatedPath.gpath stepR (fun p _ _ => 0 ≤ p) p0 (fun _ => ()) (fun _ => ()) 1
-  have h0 : f 0 = 1 := by simp only [f, hf, le_refl, if_true, zero_add]
+  have h0 : f 0 = 1 := by simp only [f, hf, le_refl, ite_true, zero_add]
   have h1 : Tendsto f (𝓝[<] (0 : ℝ)) (𝓝 (f 0)) := hc.tendsto.mono_left nhdsWithin_le_nhds
   have h2 : Tendsto f (𝓝[<] (0 : ℝ)) (𝓝 0) := by
     refine (tendsto_nhdsWithin_of_tendsto_nhds (continuous_id.tendsto (0 : ℝ))).congr'
       (eventually_nhdsWithin_of_forall fun p hp => ?_)
     have hp' : ¬ (0 ≤ p) := not_le.2 hp
-    simp only [f, hf, hp', if_false, id]
+    simp only [f, hf, hp', ite_false, id]
   have := tendsto_nhds_unique h1 h2
   rw [h0] at this
   exact one_ne_zero this
