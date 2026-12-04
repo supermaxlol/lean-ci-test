@@ -44,20 +44,20 @@ def U (δ y : F → ℝ) (w : ℝ) (R τ : F → ℝ) : ℝ :=
 
 theorem w_sub_tot {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (w : ℝ) (R : F → ℝ) :
     w - tot δ y w R = (w + ∑ f, y f / R f) / (1 + ∑ f, δ f) := by
-  have : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ f).le); linarith
+  have : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
   unfold tot; field_simp; ring
 
 theorem w_sub_tot_ge {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f) {w : ℝ} {R : F → ℝ}
     (hR : ∀ f, 0 < R f) : w / (1 + ∑ f, δ f) ≤ w - tot δ y w R := by
-  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ f).le); linarith
+  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
   rw [w_sub_tot hδ]
   apply div_le_div_of_nonneg_right _ hD.le
-  have := sum_nonneg (fun f (_ : f ∈ univ) => (div_pos (hy f) (hR f)).le)
+  have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (div_pos (hy f) (hR f)).le)
   linarith
 
 theorem sum_tau {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (w : ℝ) (R : F → ℝ) :
     ∑ f, tau δ y w R f = tot δ y w R := by
-  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ f).le); linarith
+  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
   unfold tau
   rw [sum_sub_distrib, ← sum_mul]
   unfold tot; field_simp; ring
@@ -81,7 +81,7 @@ theorem tau_opt {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f)
     (hR : ∀ f, 1 ≤ R f) {τ : F → ℝ} (hτ0 : ∀ f, 0 ≤ τ f) (hτw : ∑ f, τ f < w) :
     U δ y w R τ ≤ U δ y w R (tau δ y w R) := by
   have hR0 : ∀ g, 0 < R g := fun g => lt_of_lt_of_le one_pos (hR g)
-  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ f).le); linarith
+  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
   set T := tot δ y w R
   have hA : 0 < w - T := lt_of_lt_of_le (div_pos hw hD) (w_sub_tot_ge hδ hy hR0)
   have hA' : 0 < w - ∑ f, τ f := by linarith
@@ -105,7 +105,7 @@ theorem tau_opt {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f)
       ring
     rw [← mul_sub, ← e]
     exact mul_le_mul_of_nonneg_left l (hδ f).le
-  have hs := sum_le_sum (fun f (_ : f ∈ univ) => l2 f)
+  have hs := sum_le_sum (fun f (_ : f ∈ Finset.univ) => l2 f)
   rw [sum_sub_distrib, ← sum_div, sum_sub_distrib, sum_tau hδ] at hs
   unfold U
   rw [sum_tau hδ]
@@ -118,7 +118,7 @@ theorem tau_opt {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f)
 theorem cross {δ y : F → ℝ} (hδ : ∀ f, 0 < δ f) (hy : ∀ f, 0 < y f) (w : ℝ) {R R' : F → ℝ}
     (hR : ∀ f, 0 < R f) (hle : R ≤ R') (f : F) (hf : R' f = R f) :
     tot δ y w R ≤ tot δ y w R' ∧ tau δ y w R' f ≤ tau δ y w R f := by
-  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ f).le); linarith
+  have hD : 0 < 1 + ∑ f, δ f := by have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ f).le); linarith
   have hs : ∑ g, y g / R' g ≤ ∑ g, y g / R g :=
     sum_le_sum (fun g _ => div_le_div_of_nonneg_left (hy g).le (hR g) (hle g))
   have ht : tot δ y w R ≤ tot δ y w R' := by
@@ -158,7 +158,7 @@ theorem multi_fund {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < 
       (∀ h τ, (∀ f, 0 ≤ τ f) → ∑ f, τ f < w h →
         U (δ h) (y h) (w h) R τ ≤ U (δ h) (y h) (w h) R (tau (δ h) (y h) (w h) R)) := by
   have hDh : ∀ h, 0 < 1 + ∑ g, δ h g := fun h => by
-    have := sum_nonneg (fun f (_ : f ∈ univ) => (hδ h f).le); linarith
+    have := sum_nonneg (fun f (_ : f ∈ Finset.univ) => (hδ h f).le); linarith
   have hpos : ∀ h f, 0 < δ h f * w h / (1 + ∑ g, δ h g) - y h f := fun h f => by
     rw [sub_pos, lt_div_iff₀ (hDh h)]; linarith [hint h f]
   have hm : ∀ f, 0 < m δ y w f := fun f =>
