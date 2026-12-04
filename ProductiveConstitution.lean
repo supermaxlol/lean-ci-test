@@ -48,7 +48,7 @@ theorem constitution_from_primitives
     {H : Type*} [Fintype H] [Nonempty H] {δ wv : H → ℝ} (hδ : ∀ h, 0 < δ h) (hw : ∀ h, 0 < wv h)
     {g A c δs δf : ℝ} (hg : 0 < g) (hAc : c < A) (hs0 : 0 ≤ δs) (hsf : δs < δf) (hf1 : δf < 1)
     (hcap : TrancheFromProduction.val δs (TrancheFromProduction.D g A c) ≤ ChosenContributions.S δ wv)
-    {πp wf a b B k : ℝ} (hπp0 : 0 ≤ πp) (hπp1 : πp ≤ 1) (hwf : 0 ≤ wf) (ha : 0 < a) (ha1 : a ≤ 1) (hb : 0 ≤ b)
+    {πp wf a b B k : ℝ} (_hπp0 : 0 ≤ πp) (_hπp1 : πp ≤ 1) (hwf : 0 ≤ wf) (ha : 0 < a) (_ha1 : a ≤ 1) (hb : 0 ≤ b)
     (hb1 : b ≤ 1) (hB : 0 ≤ B) (hk : 0 < k)
     (hR : ∀ σ, EvidenceMechanism.s0 a B k ≤ σ → σ ≤ 1 →
       0 < WelfareObjective.R (ChosenContributions.S δ wv)
