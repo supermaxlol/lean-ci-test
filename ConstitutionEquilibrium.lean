@@ -1,4 +1,4 @@
-import FairShares
+import TrancheContract
 import ClaimsIncentive
 
 /-! Stage 806 (draft): a fund constitution chosen by its members that meets every requirement at once.
@@ -17,6 +17,9 @@ and the reserve target `T > 0`.
       receives at least its contribution, strictly more when `D > 0` and it contributes.
 (iv)  `constitution_ic`: adding verification with `v ≥ b / (b + k)` makes false claims unprofitable (805), so the
       claims `E` are the honest ones the cap was set for.
+(v)   `enterprise_joins`: when the dividend `D` is the tranche's (803), the enterprise sells the tranche at a price
+      it accepts and that never takes the fund below `T` exactly when its value `v_s ≤ B₀ − T`: the constitution's
+      steady fund `I + T` meets 803's reserve condition automatically.
 
 Sharp: the constitution is NOT unique. Any steady fund `B̂ > I`, `B̂ ≥ T` gives one (`ρ = (I − E)/B̂`,
 `κ = E/(B̂ − I + E)`) with the same payout; `B̂ = I + T` is one closed-form choice. All statements are about the
@@ -100,5 +103,14 @@ theorem constitution_exists {H : Type*} [Fintype H] {τ : H → ℝ} {D E T : �
 /-- (iv) With verification at least `b / (b + k)`, false claims do not pay. -/
 theorem constitution_ic {v b k : ℝ} (hbk : 0 < b + k) (hv : b / (b + k) ≤ v) : gain v b k ≤ 0 :=
   (ic_iff hbk).2 hv
+
+/-- (v) The enterprise side: at the constitution, a tranche sale acceptable to the seller and safe for the reserve
+exists exactly when `v ≤ B₀ − T`. -/
+theorem enterprise_joins {S D E T B₀ v : ℝ} (hT : 0 < T) (hE : 0 < E) (hEI : E < S + D) :
+    (∃ P, v ≤ P ∧ ∀ n, T ≤ path (kh E T) (S + D) (rh (S + D) E T) (B₀ - P) n) ↔ v ≤ B₀ - T := by
+  have hk := kh_mem hT hE
+  have hr := rh_mem (I := S + D) hT hEI hE
+  have hf := fund_hat (I := S + D) hT hEI hE
+  exact TrancheContract.trade_exists (I := S) (d := D) hk.1 hk.2 hr.1.le hr.2.le (by rw [hf]; linarith)
 
 end ConstitutionEquilibrium
