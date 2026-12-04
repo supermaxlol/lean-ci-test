@@ -50,12 +50,15 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 theorem val_single (p : S → ℝ) (s : S) : val p (Pi.single s 1) = p s := by
   simp [MaximumTheorem.val, Pi.single_apply]
 
+omit [DecidableEq S] in
 theorem val_add (p x z : S → ℝ) : val p (x + z) = val p x + val p z := by
   simp only [MaximumTheorem.val, Pi.add_apply, mul_add, Finset.sum_add_distrib]
 
+omit [DecidableEq S] in
 theorem val_sub (p x z : S → ℝ) : val p (x - z) = val p x - val p z := by
   simp only [MaximumTheorem.val, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
+omit [DecidableEq S] in
 theorem val_smul (p d : S → ℝ) (t : ℝ) : val p (t • d) = t * val p d := by
   simp only [MaximumTheorem.val, Pi.smul_apply, smul_eq_mul]
   rw [Finset.mul_sum]
@@ -142,6 +145,7 @@ variable {I J D G : Type*} [Fintype I] [Fintype J] [Fintype D] [Fintype G] [None
   [DecidableEq D] [DecidableEq G]
 
 /-- Profit of a value-maximising plan is non-negative, since inaction is available. -/
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
 theorem dividend_nonneg (E : Economy I J (D × G)) {p : D × G → ℝ}
     {y : J → D × G → ℝ} (hy : ∀ j, y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) (i : I) (j : J) :
     0 ≤ E.θ i j * val p (y j) := by
