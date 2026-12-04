@@ -55,12 +55,19 @@ theorem gpath_cont {c : Ξ → Sx → Prop} {ξ : ℕ → Ξ} {σ : ℕ → Sx} 
     · have e : (fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ (n + 1)) =
           fun p0 => gnext Step (gpath Step (fun _ a b => c a b) p0 ξ σ n) (ξ n) (σ n) := by
         funext p0; rw [gpath_succ]; exact if_pos h
-      rw [e]
-      exact ⟨(hT (ξ n) (σ n)).comp hc (fun p0 hp => hm p0 hp), fun p0 hp => hU _ (hm p0 hp) _ _⟩
+      refine ⟨?_, fun p0 hp => ?_⟩
+      · rw [e]; exact (hT (ξ n) (σ n)).comp hc (fun p0 hp => hm p0 hp)
+      · have h' := congrFun e p0
+        simp only at h'
+        rw [h']; exact hU _ (hm p0 hp) _ _
     · have e : (fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ (n + 1)) =
           fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ n := by
         funext p0; rw [gpath_succ]; exact if_neg h
-      rw [e]; exact ⟨hc, hm⟩
+      refine ⟨?_, fun p0 hp => ?_⟩
+      · rw [e]; exact hc
+      · have h' := congrFun e p0
+        simp only at h'
+        rw [h']; exact hm p0 hp
 
 end Generic
 
@@ -94,6 +101,27 @@ theorem div_le {A : Finset J} {gv : J → ℝ} {R : Sx → A → ℝ} {u : Hh �
     _ ≤ Fintype.card J * (gb * Rb * Kb) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_univ A) hc
 
+/-- One executed date raises the fund by at most the explicit bound. -/
+theorem rstep_fund_le (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
+    {Ib gb Rb Kb : ℝ} (hgb : 0 ≤ gb) (hRb : 0 ≤ Rb) (hKb : 0 ≤ Kb)
+    (hg0 : ∀ p ξ j, 0 ≤ g p ξ j) (hgu : ∀ p ξ j, g p ξ j ≤ gb)
+    (hInc : ∀ p ξ s Wv V h, r.Inc p ξ s Wv V h ≤ Ib)
+    (hRu : ∀ X ξ mv s j, (P X ξ mv).R s j ≤ Rb) (hKu : ∀ X ξ mv j, (P X ξ mv).K j ≤ Kb)
+    {p p' : FSt Hh J} {ξ : Ξ} {s : Sx} (hp : FOk p) (hs : RStep Av P r g p ξ s p') :
+    p'.2 ≤ (1 - (1 - r.τ) * r.ρ) * p.2 + r.τ * (Fintype.card Hh * Ib)
+      + Fintype.card J * (gb * Rb * Kb) := by
+  obtain ⟨x, hx, rfl⟩ := hs
+  dsimp only
+  have h1 := fund_upper hr hp.2 ξ s (fun k => W (P p.1.2.1 ξ p.1.2.2).R (x.2.2 k) s) (vol x.2.2)
+  have h2 : ∑ h, r.Inc p ξ s (fun k => W (P p.1.2.1 ξ p.1.2.2).R (x.2.2 k) s) (vol x.2.2) h
+      ≤ Fintype.card Hh * Ib := by
+    calc _ ≤ ∑ _h : Hh, Ib := sum_le_sum fun h _ => hInc _ _ _ _ _ h
+      _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
+  have h3 := div_le hgb hRb hKb (hg0 p ξ) (hgu p ξ) (P p.1.2.1 ξ p.1.2.2).hR
+    (hRu p.1.2.1 ξ p.1.2.2) hx.2.1 (hKu p.1.2.1 ξ p.1.2.2) s
+  have h5 := mul_le_mul_of_nonneg_left h2 hr.hτ0
+  linarith
+
 /-- The uniform fund bound. -/
 def Bbar (r : Rules Sx J Hh Ξ) (Ib gb Rb Kb : ℝ) : ℝ :=
   (r.τ * (Fintype.card Hh * Ib) + Fintype.card J * (gb * Rb * Kb)) / ((1 - r.τ) * r.ρ)
@@ -111,30 +139,21 @@ theorem fund_path_upper [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (fun p hp a b => rstep_exists hAv P hr hp a b) (fun p a b p' hp hs => rstep_pos hr hg0 hp hs)
     (fun p a b p1 p2 hp h1 h2 => rstep_unique hr hp h1 h2) hp0
   have hq : 0 < (1 - r.τ) * r.ρ := mul_pos (by linarith [hr.hτ1]) hr.hρ0
-  set M := max p0.2 (Bbar r Ib gb Rb Kb)
-  have hT : r.τ * (Fintype.card Hh * Ib) + Fintype.card J * (gb * Rb * Kb) ≤ (1 - r.τ) * r.ρ * M := by
-    have := (div_le_iff₀ hq).1 (le_max_right p0.2 (Bbar r Ib gb Rb Kb))
-    unfold Bbar at this; linarith
+  have hBM : Bbar r Ib gb Rb Kb ≤ max p0.2 (Bbar r Ib gb Rb Kb) := le_max_right _ _
+  have hT : r.τ * (Fintype.card Hh * Ib) + Fintype.card J * (gb * Rb * Kb)
+      ≤ (1 - r.τ) * r.ρ * max p0.2 (Bbar r Ib gb Rb Kb) := by
+    unfold Bbar at hBM
+    rw [div_le_iff₀ hq] at hBM
+    linarith
+  have hc : 0 ≤ 1 - (1 - r.τ) * r.ρ := by
+    nlinarith [hr.hτ0, hr.hτ1, hr.hρ0, hr.hρ1]
   induction n with
   | zero => exact le_max_left _ _
   | succ n ih =>
     rcases hst n with ⟨-, hs⟩ | ⟨-, he⟩
-    · obtain ⟨x, hx, he⟩ := hs
-      set p := GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n
-      rw [he]
-      show nB r p (ξ n) (σ n) _ _ + FundedReturn.div (g p (ξ n)) (P p.1.2.1 (ξ n) p.1.2.2).R (σ n) x.2.2 ≤ M
-      have h1 := fund_upper hr (hok n).2 (ξ n) (σ n) (fun k => W (P p.1.2.1 (ξ n) p.1.2.2).R (x.2.2 k) (σ n))
-        (vol x.2.2)
-      have h2 : ∑ h, r.Inc p (ξ n) (σ n) (fun k => W (P p.1.2.1 (ξ n) p.1.2.2).R (x.2.2 k) (σ n))
-          (vol x.2.2) h ≤ Fintype.card Hh * Ib := by
-        calc _ ≤ ∑ _h : Hh, Ib := sum_le_sum fun h _ => hInc _ _ _ _ _ h
-          _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
-      have h3 := div_le hgb hRb hKb (hg0 p (ξ n)) (hgu p (ξ n)) (P p.1.2.1 (ξ n) p.1.2.2).hR
-        (hRu p.1.2.1 (ξ n) p.1.2.2) hx.2.1 (hKu p.1.2.1 (ξ n) p.1.2.2) (σ n)
-      have h4 : (1 - (1 - r.τ) * r.ρ) * p.2 ≤ (1 - (1 - r.τ) * r.ρ) * M :=
-        mul_le_mul_of_nonneg_left ih (by linarith)
-      have h5 := mul_le_mul_of_nonneg_left h2 hr.hτ0
-      linarith
+    · have h1 := rstep_fund_le P hr hgb hRb hKb hg0 hgu hInc hRu hKu (hok n) hs
+      have h4 := mul_le_mul_of_nonneg_left ih hc
+      nlinarith
     · rw [he]; exact ih
 
 open PrimaryCRRA VoluntaryPrimaryMarket PrimaryCRRAFormation in
