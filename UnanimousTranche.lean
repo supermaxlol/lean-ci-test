@@ -32,19 +32,19 @@ theorem dmin_mem (δ : H → ℝ) : ∃ h, dmin δ = δ h := by
   exact ⟨h, hh⟩
 
 /-- (i) A member gains exactly when the price is at most its own valuation. -/
-theorem member_gain {s δ D P : ℝ} (hs : 0 < s) (hδ : δ < 1) : 0 ≤ s * val δ D - s * P ↔ P ≤ val δ D := by
+theorem member_gain {s δ D P : ℝ} (hs : 0 < s) (hδ : δ < 1) : 0 ≤ s * TrancheFromProduction.val δ D - s * P ↔ P ≤ TrancheFromProduction.val δ D := by
   constructor
   · intro h; nlinarith
   · intro h; nlinarith
 
 /-- Valuations rise with patience. -/
-theorem val_mono {δ δ' D : ℝ} (hD : 0 ≤ D) (h : δ ≤ δ') (h1 : δ' < 1) : val δ D ≤ val δ' D := by
-  unfold val
+theorem val_mono {δ δ' D : ℝ} (hD : 0 ≤ D) (h : δ ≤ δ') (h1 : δ' < 1) : TrancheFromProduction.val δ D ≤ TrancheFromProduction.val δ' D := by
+  unfold TrancheFromProduction.val
   exact div_le_div_of_nonneg_left hD (by linarith) (by linarith)
 
 /-- (ii) Every member gains exactly when the price is at most the least patient member's valuation. -/
 theorem unanimous_iff {δ : H → ℝ} (h1 : ∀ h, δ h < 1) {D P : ℝ} (hD : 0 ≤ D) :
-    (∀ h, P ≤ val (δ h) D) ↔ P ≤ val (dmin δ) D := by
+    (∀ h, P ≤ TrancheFromProduction.val (δ h) D) ↔ P ≤ TrancheFromProduction.val (dmin δ) D := by
   constructor
   · intro hall
     obtain ⟨h, hh⟩ := dmin_mem δ
@@ -54,14 +54,14 @@ theorem unanimous_iff {δ : H → ℝ} (h1 : ∀ h, δ h < 1) {D P : ℝ} (hD : 
 
 /-- (iii) The Nash price at the derived fund valuation is accepted by the seller and every member. -/
 theorem unanimous_trade {δ : H → ℝ} (h1 : ∀ h, δ h < 1) {s : H → ℝ} (hs : ∀ h, 0 ≤ s h) {g A c δs cap : ℝ}
-    (hg : 0 < g) (hAc : c < A) (hs0 : 0 ≤ δs) (hsf : δs < dmin δ) (hcap : val δs (D g A c) ≤ cap) :
-    let P := pstar (val δs (D g A c)) (val (dmin δ) (D g A c)) cap
-    val δs (D g A c) ≤ P ∧ P ≤ cap ∧ ∀ h, 0 ≤ s h * val (δ h) (D g A c) - s h * P := by
+    (hg : 0 < g) (hAc : c < A) (hs0 : 0 ≤ δs) (hsf : δs < dmin δ) (hcap : TrancheFromProduction.val δs (D g A c) ≤ cap) :
+    let P := pstar (TrancheFromProduction.val δs (D g A c)) (TrancheFromProduction.val (dmin δ) (D g A c)) cap
+    TrancheFromProduction.val δs (D g A c) ≤ P ∧ P ≤ cap ∧ ∀ h, 0 ≤ s h * TrancheFromProduction.val (δ h) (D g A c) - s h * P := by
   intro P
   obtain ⟨h0, hh0⟩ := dmin_mem δ
   have hf1 : dmin δ < 1 := by rw [hh0]; exact h1 h0
   have tr := tranche_from_production hg hAc hs0 hsf hf1 hcap
-  have hPf : P ≤ val (dmin δ) (D g A c) := tr.2.2.2.2.2.1.trans (min_le_left _ _)
+  have hPf : P ≤ TrancheFromProduction.val (dmin δ) (D g A c) := tr.2.2.2.2.2.1.trans (min_le_left _ _)
   have hall := (unanimous_iff h1 tr.1.le).2 hPf
   refine ⟨tr.2.2.2.2.1, tr.2.2.2.2.2.1.trans (min_le_right _ _), fun h => ?_⟩
   have := mul_le_mul_of_nonneg_left (hall h) (hs h)

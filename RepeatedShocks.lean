@@ -42,7 +42,7 @@ theorem window_le (x : ℕ → ℝ) : ∀ t i, i ≤ t → ∑ s ∈ Ico i t, x 
   | succ t ih =>
     intro i hi
     rcases Nat.eq_or_lt_of_le hi with rfl | hlt
-    · simpa using d_nonneg x (i)
+    · simpa using d_nonneg x (t + 1)
     · rw [sum_Ico_succ_top (by omega)]
       have := ih i (by omega)
       show _ ≤ max 0 (d x t + x t)

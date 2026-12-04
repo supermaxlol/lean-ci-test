@@ -89,7 +89,7 @@ theorem tau_mono {δ w y R R' : ℝ} (hδ : 0 < δ) (hR : 0 < R) (hy : 0 < y) (h
   apply max_le_max le_rfl
   have hR' : 0 < R' := hR.trans_le hRR
   have e : ∀ r, 0 < r → (δ * w * r - y) / (r * (1 + δ)) = δ * w / (1 + δ) - y / (1 + δ) / r := by
-    intro r hr; field_simp; ring
+    intro r hr; field_simp <;> ring
   rw [e R hR, e R' hR']
   have : y / (1 + δ) / R' ≤ y / (1 + δ) / R :=
     div_le_div_of_nonneg_left (by positivity) hR hRR
@@ -109,13 +109,13 @@ theorem S_cont {δ w y : H → ℝ} (hδ : ∀ h, 0 < δ h) {a b : ℝ} (ha : 0 
   unfold S
   apply continuousOn_finset_sum
   intro h _
-  unfold ts
-  apply ContinuousOn.max continuousOn_const
-  apply ContinuousOn.div (by fun_prop) (by fun_prop)
-  intro R hR
-  have : 0 < R := ha.trans_le hR.1
-  have := hδ h
-  positivity
+  have hg : ContinuousOn (fun R => (δ h * w h * R - y h) / (R * (1 + δ h))) (Icc a b) := by
+    apply ContinuousOn.div (by fun_prop) (by fun_prop)
+    intro R hR
+    have : 0 < R := ha.trans_le hR.1
+    have := hδ h
+    positivity
+  exact (continuous_const.max continuous_id).comp_continuousOn hg
 
 /-- (iii) A return at which expectations are fulfilled exists. -/
 theorem fixed_point {δ w y : H → ℝ} (hδ : ∀ h, 0 < δ h) (hy : ∀ h, 0 < y h) {n : ℝ} (hn : 0 ≤ n)
@@ -128,10 +128,10 @@ theorem fixed_point {δ w y : H → ℝ} (hδ : ∀ h, 0 < δ h) (hy : ∀ h, 0 
   have hlo : (fun R => (R - 1) * S δ w y R) 1 ≤ n := by simp [hn]
   have hhi : n ≤ (fun R => (R - 1) * S δ w y R) Rb := by
     show n ≤ (Rb - 1) * S δ w y Rb
-    have hm := S_mono hδ hy one_pos hRb
+    have hm := S_mono (w := w) hδ hy one_pos hRb
     have e : (Rb - 1) * S δ w y 1 = n := by
       show (1 + n / S δ w y 1 - 1) * S δ w y 1 = n
-      field_simp; ring
+      field_simp <;> ring
     have := mul_le_mul_of_nonneg_left hm (by linarith : 0 ≤ Rb - 1)
     linarith
   obtain ⟨R, hR, hRe⟩ := intermediate_value_Icc hRb hc ⟨hlo, hhi⟩
