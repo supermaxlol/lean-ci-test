@@ -21,7 +21,7 @@ namespace AllocationVote
 open EnergyAllocation
 
 theorem same_ranking {w ρ V V' : ℝ} (hw : 0 < w) (hρ : 0 < ρ) : w * ρ * V ≤ w * ρ * V' ↔ V ≤ V' :=
-  mul_le_mul_left (mul_pos hw hρ)
+  mul_le_mul_iff_of_pos_left (mul_pos hw hρ)
 
 theorem unanimous_opt {ι H : Type*} [Fintype ι] {cap v x : ι → ℝ} {E ρ : ℝ} {w : H → ℝ}
     (hw : ∀ h, 0 < w h) (hρ : 0 < ρ) (hopt : ∀ y, feasible cap E y → value v y ≤ value v x) :
