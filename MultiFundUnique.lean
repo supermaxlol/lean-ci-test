@@ -123,10 +123,10 @@ theorem returns_unique {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 
           apply div_le_div_of_nonneg_right _ hm2p.le
           exact mul_le_mul_of_nonneg_left hlip (hn k)
       _ = n k * L δ y k * D / m δ y w k ^ 2 := by ring
-  have hbound : D ≤ n k * L δ y k * D / m δ y w k ^ 2 := by rw [hDdef]; exact hbound0
+  have hbound : D ≤ n k * L δ y k * D / m δ y w k ^ 2 := hDdef ▸ hbound0
   have hm2p : 0 < m δ y w k ^ 2 := pow_pos (hm k) 2
   have hD0 : D = 0 := by
-    have hDn : 0 ≤ D := abs_nonneg _
+    have hDn : 0 ≤ D := by rw [hDdef]; exact abs_nonneg _
     rw [le_div_iff₀ hm2p] at hbound
     have := hsmall k
     nlinarith

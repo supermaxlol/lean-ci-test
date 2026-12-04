@@ -137,9 +137,11 @@ theorem feas_convex (cap : ι → ℝ) (Eg : ℝ) : Convex ℝ {t | EnergyAlloca
     have : α * Eg + β * Eg = Eg := by rw [← add_mul, hαβ, one_mul]
     nlinarith
 
+omit [Fintype S] in
 theorem fundSet_compact (e o : ι → S) (a cap : ι → ℝ) (Eg : ℝ) : IsCompact (fundSet e o a cap Eg) :=
   (feas_compact cap Eg).image (L_cont e o a)
 
+omit [Fintype S] in
 theorem fundSet_convex (e o : ι → S) (a cap : ι → ℝ) (Eg : ℝ) : Convex ℝ (fundSet e o a cap Eg) := by
   rintro _ ⟨t, ht, rfl⟩ _ ⟨t', ht', rfl⟩ α β hα hβ hαβ
   exact ⟨α • t + β • t', feas_convex cap Eg ht ht' hα hβ hαβ, L_lin e o a t t' α β⟩
