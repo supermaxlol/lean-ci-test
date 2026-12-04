@@ -49,8 +49,8 @@ theorem more_energy_useless {H Eg Eg' e C N Dm : ℝ} (he : 0 < e) (hb : Q H Eg 
     (h : Eg ≤ Eg') : Q H Eg' e C N Dm = Q H Eg e C N Dm := by
   unfold Q at *
   have hle : Eg / e ≤ Eg' / e := div_le_div_of_nonneg_right h he.le
-  rw [min_left_comm H] at hb ⊢
-  rw [min_left_comm H]
+  rw [min_left_comm H (Eg / e) (min C (min N Dm))] at hb ⊢
+  rw [min_left_comm H (Eg' / e) (min C (min N Dm))]
   have hr : min H (min C (min N Dm)) < Eg / e := by
     by_contra hc; rw [not_lt] at hc; rw [min_eq_left hc] at hb; exact lt_irrefl _ hb
   rw [min_eq_right hr.le, min_eq_right (hr.le.trans hle)]
