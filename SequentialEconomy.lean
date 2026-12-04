@@ -163,15 +163,18 @@ def Pset (D G : Type*) [Fintype G] : Set (D × G → ℝ) :=
 omit [Fintype D] in
 theorem vd_eq_val (p x : D × G → ℝ) (d : D) : vd p d x = val (block p d) (block x d) := rfl
 
+omit [Fintype D] [Fintype G] in
 theorem continuous_block (d : D) : Continuous (fun p : D × G → ℝ => block p d) :=
   continuous_pi (fun g => continuous_apply (d, g))
 
+omit [Fintype D] in
 theorem vd_continuous (d : D) :
     Continuous (fun pr : (D × G → ℝ) × (D × G → ℝ) => vd pr.1 d pr.2) :=
   continuous_finsetSum _ (fun g _ =>
     ((continuous_apply (d, g)).comp continuous_fst).mul
       ((continuous_apply (d, g)).comp continuous_snd))
 
+omit [Fintype D] in
 theorem vd_lin (p a b : D × G → ℝ) (d : D) (α β : ℝ) :
     vd p d (α • a + β • b) = α * vd p d a + β * vd p d b := by
   simp only [vd, Finset.mul_sum, ← Finset.sum_add_distrib]
@@ -179,9 +182,11 @@ theorem vd_lin (p a b : D × G → ℝ) (d : D) (α β : ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
+omit [Fintype D] in
 theorem vd_sub (p a b : D × G → ℝ) (d : D) : vd p d (a - b) = vd p d a - vd p d b := by
   simp only [vd, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
 
+omit [Fintype D] in
 theorem vd_sum {K : Type*} [Fintype K] (p : D × G → ℝ) (d : D) (f : K → D × G → ℝ) :
     vd p d (∑ k, f k) = ∑ k, vd p d (f k) := by
   simp only [vd, Finset.sum_apply, Finset.mul_sum]
@@ -200,10 +205,12 @@ theorem Pset_compact : IsCompact (Pset D G) := by
   rw [(hp s.1).2] at h
   exact h
 
+omit [Fintype D] in
 theorem Pset_convex : Convex ℝ (Pset D G) := by
   intro p hp q hq a b ha hb hab d
   exact priceSimplex_convex (hp d) (hq d) ha hb hab
 
+omit [Fintype D] in
 theorem Pset_nonempty [Nonempty G] : (Pset D G).Nonempty := by
   obtain ⟨q, hq⟩ := priceSimplex_nonempty (S := G)
   exact ⟨fun s => q s.2, fun _ => hq⟩
@@ -213,8 +220,10 @@ variable [Nonempty G]
 /-- Retraction onto `Pset`, date by date. -/
 def retrP (p : D × G → ℝ) : D × G → ℝ := fun s => retr (block p s.1) s.2
 
+omit [Fintype D] in
 theorem retrP_mem (p : D × G → ℝ) : retrP p ∈ Pset D G := fun d => retr_mem (block p d)
 
+omit [Fintype D] in
 theorem retrP_fix (p : D × G → ℝ) (hp : p ∈ Pset D G) : retrP p = p := by
   funext s
   show retr (block p s.1) s.2 = p s
@@ -231,14 +240,14 @@ variable [DecidableEq D] [DecidableEq G]
 def bump (p : D × G → ℝ) (d : D) (t : G) : D × G → ℝ :=
   fun s => if s.1 = d then (if s.2 = t then 1 else 0) else p s
 
-omit [Nonempty G] in
+omit [Nonempty G] [Fintype D] in
 theorem bump_mem (p : D × G → ℝ) (hp : p ∈ Pset D G) (d : D) (t : G) :
     bump p d t ∈ Pset D G := by
   intro d'
   by_cases h : d' = d
   · subst h
     refine ⟨fun g => ?_, ?_⟩
-    · simp only [block, bump, if_true]
+    · simp only [block, bump, ite_true]
       split_ifs <;> norm_num
     · simp [block, bump]
   · have e : block (bump p d t) d' = block p d' := by
@@ -282,7 +291,7 @@ variable {I J D G : Type*} [Fintype I] [Fintype J] [Fintype D] [Fintype G] [None
 /-- A production plan with every capital call capped at the funded bound. -/
 def cl (c y : D × G → ℝ) : D × G → ℝ := fun s => max (y s) (-c s)
 
-omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [Nonempty G] [DecidableEq D] [DecidableEq G] [Fintype D] [Fintype G] in
 theorem cl_eq (c y : D × G → ℝ) (h : ∀ s, -c s ≤ y s) : cl c y = y :=
   funext (fun s => max_eq_left (h s))
 
@@ -303,7 +312,7 @@ theorem W_continuous (i : I) (d : D) :
     (continuous_finsetSum _ (fun j _ => continuous_const.mul
       ((vd_continuous d).comp (hr.prodMk (hcl j)))))
 
-omit [Nonempty D] [DecidableEq D] [DecidableEq G] in
+omit [Nonempty D] [DecidableEq D] [DecidableEq G] [Nonempty G] in
 /-- **Funded capital calls keep wealth positive at every date.** -/
 theorem date_wealth_pos (i : I) (r : D × G → ℝ) (hr : r ∈ Pset D G)
     (y : J → D × G → ℝ) (d : D) :
@@ -464,12 +473,12 @@ theorem Γ_closed : IsClosed {w : ((D × G → ℝ) × ((I → D × G → ℝ) �
     exact (supply_closedGraph (E.Y j) (E.Y_compact j).isClosed).preimage hf
   exact h1.inter h2
 
-omit [DecidableEq D] [DecidableEq G] in
+omit [DecidableEq D] [DecidableEq G] [Nonempty D] [Nonempty G] in
 theorem Γ_sub (z : (D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) :
     E.Γ z ⊆ E.boxP :=
   fun _ hu => ⟨fun i _ s _ => (hu.1 i).1.1 s, fun j _ => (hu.2 j).1⟩
 
-omit [DecidableEq D] [DecidableEq G] in
+omit [DecidableEq D] [DecidableEq G] [Nonempty D] [Nonempty G] in
 theorem Γ_convex (z : (D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) :
     Convex ℝ (E.Γ z) :=
   Convex.prod (fun _ hx _ hy _ _ ha hb hab i => E.dem_convex i _ (hx i) (hy i) ha hb hab)
