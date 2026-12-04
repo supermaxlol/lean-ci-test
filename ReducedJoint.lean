@@ -75,7 +75,7 @@ theorem ubox [Nonempty Sx] [Nonempty Hh] {θ K c : J → ℝ} {π : Hh → Sx �
     (hR : ∀ s j, 0 ≤ R s j ∧ R s j ≤ Rh) (hrl : 0 < rl) (hr : ∀ h j, rl ≤ ∑ s, π h s * R s j)
     (hyl : 0 < yl) (hy : ∀ h, yl ≤ y h ∧ y h ≤ yh) (hSl : 0 < Sl) (hS : ∀ h, Sl ≤ S h ∧ S h ≤ Sh)
     (hRh : 0 ≤ Rh) (hKh : 0 ≤ Kh) (hx : IsEq θ K c π R y S x) :
-    x ∈ Icc (XL Sl rl Rh Kh yh) (XH (Sx := Sx) θl Kl Kh ch Rh rl yh Sh) := by
+    x ∈ Set.Icc (XL Sl rl Rh Kh yh) (XH (Sx := Sx) θl Kl Kh ch Rh rl yh Sh) := by
   have hθp : ∀ j, 0 < θ j := fun j => hθl.trans_le (hθ j)
   have hKp : ∀ j, 0 < K j := fun j => hKl.trans_le (hK j).1
   have hR0 : ∀ s j, 0 ≤ R s j := fun s j => (hR s j).1
@@ -144,20 +144,18 @@ def CondJ (w : Zp Sx J Hh × Xo J Hh) : Prop :=
 
 theorem closedJ {N : Set (Zp Sx J Hh)} (hN : IsClosed N) (lo hi : Xo J Hh) (hlo : lo.2.2 = 0)
     (hpos : ∀ z ∈ N, (∀ h, 0 < z.2.1 h) ∧ ∀ s j, 0 ≤ z.1.2.2.2.2 s j) :
-    IsClosed {w : Zp Sx J Hh × Xo J Hh | w ∈ N ×ˢ Icc lo hi ∧ CondJ w} := by
-  have hs : IsClosed (N ×ˢ Icc lo hi) := hN.prod isClosed_Icc
-  have pos : ∀ w ∈ N ×ˢ Icc lo hi,
+    IsClosed {w : Zp Sx J Hh × Xo J Hh | w ∈ N ×ˢ Set.Icc lo hi ∧ CondJ w} := by
+  have hs : IsClosed (N ×ˢ Set.Icc lo hi) := hN.prod isClosed_Icc
+  have pos' : ∀ (h : Hh), ∀ w ∈ N ×ˢ Set.Icc lo hi,
       0 < w.1.2.1 h ∧ (∀ s j, 0 ≤ w.1.1.2.2.2.2 s j) ∧ ∀ j, 0 ≤ w.2.2.2 h j := by
-    intro w hw
+    intro h w hw
     have a := Prod.le_def.1 (Prod.le_def.1 hw.2.1).2
     refine ⟨(hpos w.1 hw.1).1 h, (hpos w.1 hw.1).2, fun j => ?_⟩
     have := a.2 h j
     rw [hlo] at this
     exact this
-  have pos' : ∀ (h : Hh), ∀ w ∈ N ×ˢ Icc lo hi,
-      0 < w.1.2.1 h ∧ (∀ s j, 0 ≤ w.1.1.2.2.2.2 s j) ∧ ∀ j, 0 ≤ w.2.2.2 h j := fun h => pos (h := h)
   have rc : ∀ i : Hh × J, ContinuousOn (fun w : Zp Sx J Hh × Xo J Hh =>
-      resvY (w.1.1.2.2.2.1 i.1) w.1.1.2.2.2.2 (w.2.1 i.1) (w.1.2.1 i.1) (w.2.2.2 i.1) i.2) (N ×ˢ Icc lo hi) :=
+      resvY (w.1.1.2.2.2.1 i.1) w.1.1.2.2.2.2 (w.2.1 i.1) (w.1.2.1 i.1) (w.2.2.2 i.1) i.2) (N ×ˢ Set.Icc lo hi) :=
     fun i => resvJ (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop) (pos' i.1) i.2
   have c3 := closed_on hs (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (i : Hh × J) (w : Zp Sx J Hh × Xo J Hh) =>
@@ -199,7 +197,7 @@ theorem contOn_compact [Nonempty Sx] [Nonempty J] [Nonempty Hh] {N : Set (Zp Sx 
     ContinuousOn (redJ (Sx := Sx) (J := J) (Hh := Hh)) N := by
   set lo : Xo J Hh := XL Sl rl Rh Kh yh
   set hi : Xo J Hh := XH (Sx := Sx) θl Kl Kh ch Rh rl yh Sh
-  set E := {w : Zp Sx J Hh × Xo J Hh | w ∈ N ×ˢ Icc lo hi ∧ CondJ w}
+  set E := {w : Zp Sx J Hh × Xo J Hh | w ∈ N ×ˢ Set.Icc lo hi ∧ CondJ w}
   have hql : 0 < Sl * (rl / (Fintype.card J * (Rh * Kh) + yh)) :=
     mul_pos hSl (div_pos hrl (by positivity))
   -- data at a point of `N`
@@ -212,11 +210,11 @@ theorem contOn_compact [Nonempty Sx] [Nonempty J] [Nonempty Hh] {N : Set (Zp Sx 
       fun j => pay_of_pos h4 (hrl.trans_le (h7 (Classical.arbitrary Hh) j)),
       fun h => hyl.trans_le (h8 h).1, fun h => hSl.trans_le (h9 h).1⟩
   have inbox : ∀ z ∈ N, ∀ x, IsEq z.1.1 z.1.2.1 z.1.2.2.1 z.1.2.2.2.1 z.1.2.2.2.2 z.2.1 z.2.2 x →
-      x ∈ Icc lo hi := by
+      x ∈ Set.Icc lo hi := by
     intro z hz x hx
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hN z hz
     exact ubox hθl h1 hKl h2 h3 h4 h5 h6 hrl h7 hyl h8 hSl h9 hRh hKh hx
-  have boxpos : ∀ x ∈ Icc lo hi, (∀ h, 0 < x.1 h) ∧ ∀ j, 0 < x.2.1 j := by
+  have boxpos : ∀ x ∈ Set.Icc lo hi, (∀ h, 0 < x.1 h) ∧ ∀ j, 0 < x.2.1 j := by
     intro x hx
     have a := Prod.le_def.1 hx.1
     have b := Prod.le_def.1 a.2
@@ -239,7 +237,7 @@ theorem contOn_compact [Nonempty Sx] [Nonempty J] [Nonempty Hh] {N : Set (Zp Sx 
       (Eq := fun (z : N) (v : (Hh → ℝ) × (Hh → Sx → ℝ) × (J → ℝ)) =>
         ∃ x, ((z : Zp Sx J Hh), x) ∈ E ∧ Red (z : Zp Sx J Hh).1.2.2.2.2 x = v)
       (f := fun z : N => redJ (z : Zp Sx J Hh))
-      (K := (fun q : (Sx → J → ℝ) × Xo J Hh => Red q.1 q.2) '' (Icc 0 (fun _ _ => Rh) ×ˢ Icc lo hi)) ?_ ?_
+      (K := (fun q : (Sx → J → ℝ) × Xo J Hh => Red q.1 q.2) '' (Set.Icc 0 (fun _ _ => Rh) ×ˢ Set.Icc lo hi)) ?_ ?_
       ((isCompact_Icc.prod isCompact_Icc).image red_jcont) ?_
     · have hI : IsClosed ((fun w : Zp Sx J Hh × Xo J Hh => (w.1, Red w.1.1.2.2.2.2 w.2)) '' E) :=
         (hEc.image (continuous_fst.prodMk
