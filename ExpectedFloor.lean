@@ -39,7 +39,8 @@ theorem exp_floor {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabi
     intro n
     have hi1 : Integrable (fun ω => c * B n ω) μ := (hint n).const_mul c
     have hi2 : Integrable (fun ω => (G n).indicator (fun _ => d) ω) μ := (integrable_const d).indicator (hG n)
-    have hm := integral_mono (hi1.add hi2) (hint (n + 1)) (fun ω => hstep n ω)
+    have hm : ∫ ω, (c * B n ω + (G n).indicator (fun _ => d) ω) ∂μ ≤ ∫ ω, B (n + 1) ω ∂μ :=
+      integral_mono (hi1.add hi2) (hint (n + 1)) (fun ω => hstep n ω)
     rw [integral_add hi1 hi2, integral_const_mul, integral_indicator_const d (hG n), smul_eq_mul] at hm
     have := mul_le_mul_of_nonneg_right (hp n) hd
     linarith
