@@ -21,7 +21,7 @@ outsiders) may choose differently. Not claimed: optimality over rules outside th
 fair shares of 802, steady state of 801). -/
 noncomputable section
 open scoped BigOperators
-open Finset Real
+open Finset
 
 namespace WelfareObjective
 open ChosenContributions EvidenceMechanism
@@ -34,7 +34,7 @@ theorem utility_mono {δ w R₁ R₂ : ℝ} (hδ : 0 < δ) (hw : 0 < w) (h1 : 0 
     U δ w R₁ (tstar δ w) ≤ U δ w R₂ (tstar δ w) := by
   obtain ⟨hs, _⟩ := tstar_mem hδ hw
   unfold U
-  have := log_le_log (mul_pos h1 hs) (mul_le_mul_of_nonneg_right h12 hs.le)
+  have := Real.log_le_log (mul_pos h1 hs) (mul_le_mul_of_nonneg_right h12 hs.le)
   nlinarith
 
 theorem R_mono {S n₁ n₂ : ℝ} (hS : 0 < S) (h : n₁ ≤ n₂) : R S n₁ ≤ R S n₂ := by
