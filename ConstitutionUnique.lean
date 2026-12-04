@@ -76,16 +76,27 @@ theorem numbers_unique {δ w yo : H → ℝ} (hδ : ∀ h, 0 < δ h) (hy : ∀ h
   subst hRR
   exact ⟨hv, hf, rfl, fun _ => rfl, rfl⟩
 
-/-- (iii) The allocation need not be unique: two uses of equal value, one unit of budget. -/
+/-- (iii) The allocation need not be unique: two uses of equal value, one unit of budget; both corners are optimal. -/
 theorem alloc_not_unique :
     let cp : Fin 2 → ℝ := fun _ => 1
     let v : Fin 2 → ℝ := fun _ => 1
     let x : Fin 2 → ℝ := fun i => if i = 0 then 1 else 0
     let x' : Fin 2 → ℝ := fun i => if i = 0 then 0 else 1
-    x ≠ x' ∧ EnergyAllocation.value v x = EnergyAllocation.value v x' := by
+    x ≠ x' ∧ EnergyAllocation.feasible cp 1 x ∧ EnergyAllocation.feasible cp 1 x' ∧
+      (∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ EnergyAllocation.value v x) ∧
+      (∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ EnergyAllocation.value v x') := by
   intro cp v x x'
-  refine ⟨fun h => by simpa [x, x'] using congrFun h 0, ?_⟩
-  simp [EnergyAllocation.value, x, x', v, Fin.sum_univ_two]
+  have hvx : EnergyAllocation.value v x = 1 := by simp [EnergyAllocation.value, x, v, Fin.sum_univ_two]
+  have hvx' : EnergyAllocation.value v x' = 1 := by simp [EnergyAllocation.value, x', v, Fin.sum_univ_two]
+  have hz : ∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ 1 := fun z hz => by
+    have := hz.2
+    simpa [EnergyAllocation.value, v] using this
+  refine ⟨fun h => by simpa [x, x'] using congrFun h 0, ⟨fun i => ?_, ?_⟩, ⟨fun i => ?_, ?_⟩,
+    fun z h => (hz z h).trans hvx.ge, fun z h => (hz z h).trans hvx'.ge⟩
+  · fin_cases i <;> simp [x, cp]
+  · simp [x, Fin.sum_univ_two]
+  · fin_cases i <;> simp [x', cp]
+  · simp [x', Fin.sum_univ_two]
 
 /-- (iii) The test need not be unique: with no errors every test gives the same inflow. -/
 theorem test_not_unique (πp D wf : ℝ) (σ σ' : ℝ) :

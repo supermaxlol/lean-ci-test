@@ -123,14 +123,14 @@ theorem phase_in {L0 L1 T : ℝ} (t0 k : ℕ) (hL0 : 0 ≤ L0) (hL : L0 < L1) :
         (fun s hs hs' => by
           have := gap s
           have hm : s ∈ Ico t0 (t0 + k) := by simp [mem_Ico]; omega
-          rw [if_pos hm] at this
+          simp only [hm, ↓reduceIte] at this
           unfold Lb Cp at this ⊢
           have hs1 : ¬ s < t0 := by omega
           have hs2 : s < t0 + k := by omega
           simp [hs1, hs2] at this ⊢)
       have hx := gap (t0 + (k - 1))
       have hm : t0 + (k - 1) ∈ Ico t0 (t0 + k) := by simp [mem_Ico]; omega
-      rw [if_pos hm] at hx
+      simp only [hm, ↓reduceIte] at hx
       rw [hx] at hcov
       have e : ((k - 1 : ℕ) : ℝ) = (k : ℝ) - 1 := by rw [Nat.cast_sub hk]; simp
       rw [e] at hd
