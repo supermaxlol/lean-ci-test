@@ -142,7 +142,7 @@ theorem fund_path_upper [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   have hBM : Bbar r Ib gb Rb Kb ≤ max p0.2 (Bbar r Ib gb Rb Kb) := le_max_right _ _
   have hT : r.τ * (Fintype.card Hh * Ib) + Fintype.card J * (gb * Rb * Kb)
       ≤ (1 - r.τ) * r.ρ * max p0.2 (Bbar r Ib gb Rb Kb) := by
-    unfold Bbar at hBM
+    unfold Bbar at hBM ⊢
     rw [div_le_iff₀ hq] at hBM
     linarith
   have hc : 0 ≤ 1 - (1 - r.τ) * r.ρ := by
