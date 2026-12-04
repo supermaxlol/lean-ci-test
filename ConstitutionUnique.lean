@@ -86,7 +86,7 @@ theorem alloc_not_unique :
       (∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ EnergyAllocation.value v x) ∧
       (∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ EnergyAllocation.value v x') := by
   intro cp v x x'
-  have hvx : EnergyAllocation.value v x = 1 := by simp [EnergyAllocation.value, x, v, Fin.sum_univ_two]
+  have hvx : EnergyAllocation.value v x = 1 := by simp [EnergyAllocation.value, x, v]
   have hvx' : EnergyAllocation.value v x' = 1 := by simp [EnergyAllocation.value, x', v, Fin.sum_univ_two]
   have hz : ∀ z, EnergyAllocation.feasible cp 1 z → EnergyAllocation.value v z ≤ 1 := fun z hz => by
     have := hz.2
@@ -94,7 +94,7 @@ theorem alloc_not_unique :
   refine ⟨fun h => by simpa [x, x'] using congrFun h 0, ⟨fun i => ?_, ?_⟩, ⟨fun i => ?_, ?_⟩,
     fun z h => (hz z h).trans hvx.ge, fun z h => (hz z h).trans hvx'.ge⟩
   · fin_cases i <;> simp [x, cp]
-  · simp [x, Fin.sum_univ_two]
+  · simp [x]
   · fin_cases i <;> simp [x', cp]
   · simp [x', Fin.sum_univ_two]
 
