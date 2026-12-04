@@ -14,7 +14,8 @@ least `d`, but leaves `d` as an input. Here `d` is derived.
 (iii) `savings_lower`: along the gated path every household's savings stay at least `m`, if they start there and
       `m ≤ λ₀ (1 − τ) ι` (income floor `ι`, saving-rule floor `λ₀`).
 (iv)  `primitive_floor`: hence the fund never falls below `min(B₀, d / (1 − (1 − ρ)(1 − κ)))` with the explicit
-      `d = g₀ r₀ min(k₀, m / Q̄) > 0`; `primitive_income_floor`: reserve income keeps the matching positive floor.
+      `d = g₀ r₀ min(k₀, m / Q̄) > 0` (`primitive_d_pos`); `m_exists`: such an `m > 0` exists when `ι, λ₀ > 0`.
+      A matching reserve-income floor is not stated separately here.
 
 Sharp in one direction (788 (iv), `dividend_zero_of_fail`): if every project fails in the realised state the
 dividend is zero, so `r₀ > 0` in every state cannot be dropped in general. The floor needs output from EVERY issue

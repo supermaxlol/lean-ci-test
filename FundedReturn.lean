@@ -16,8 +16,8 @@ so it is earned only from what the projects actually produce. Next fund: `(1 −
 (i)   `rstep_exists`, `rstep_pos`, `rstep_unique`: the period is well defined (fund > 0 whatever happens).
 (ii)  `return_accounts`: savings + consumption + next fund = net income + fund + dividend. The dividend is the only
       new resource, and it comes from output.
-(iii) `return_change`, `return_lower`: next fund − fund = τ·income + D − (1 − τ)(ρB + claims), and next fund
-      ≥ (1 − ρ)(1 − κ)B + D.
+(iii) `return_lower`: next fund ≥ (1 − ρ)(1 − κ)B + D, with dividend D ≥ 0. (The step sets next fund − fund =
+      τ·income + D − (1 − τ)(ρB + claims); this identity is not a separate theorem.)
 (iv)  `dividend_zero_of_fail` (proved limit): in a joint-failure state (every listed project pays zero) the dividend
       is zero. Production cannot finance the fund when nothing is produced.
 (v)   `long_floor`, `long_income_floor`: if in every equilibrium the tranche earns at least `d ≥ 0`, then along the
