@@ -62,8 +62,8 @@ theorem covers_any_T {Lmax C T : ℝ} (hT : 0 ≤ T) (hC : Lmax ≤ C) : covers 
 /-- (ii) Covering needs capacity at least the largest claim. -/
 theorem covers_iff {Lmax C T : ℝ} (hT : 0 ≤ T) (hL : 0 ≤ Lmax) : covers Lmax C T ↔ Lmax ≤ C := by
   refine ⟨fun h => ?_, covers_any_T hT⟩
-  by_contra hlt
-  push_neg at hlt
+  by_contra hlt0
+  have hlt := not_le.1 hlt0
   obtain ⟨N, hN⟩ := drains (sub_pos.2 hlt) T
   have hc := (least_dynamic_reserve (fun _ => Lmax - C) N hT).1
     (fun t _ => h (fun _ => Lmax) (fun _ => ⟨hL, le_rfl⟩) t) N le_rfl
