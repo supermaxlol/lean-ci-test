@@ -125,7 +125,7 @@ theorem tendsto_finset_inf' {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : 
     have heq : (fun n => (Finset.cons a t ha).inf' (Finset.cons_nonempty ha) (f n))
         = (fun n => min (f n a) (t.inf' ht (f n))) := by
       funext n
-      rw [Finset.cons_eq_insert, Finset.inf'_insert]
+      exact (Finset.inf'_cons ht (f n)).trans (inf_eq_min _ _)
     rw [heq]
     have h := hfa.min hft
     rwa [min_self] at h
@@ -143,7 +143,7 @@ theorem tendsto_finset_sup' {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : 
     have heq : (fun n => (Finset.cons a t ha).sup' (Finset.cons_nonempty ha) (f n))
         = (fun n => max (f n a) (t.sup' ht (f n))) := by
       funext n
-      rw [Finset.cons_eq_insert, Finset.sup'_insert]
+      exact (Finset.sup'_cons ht (f n)).trans (sup_eq_max _ _)
     rw [heq]
     have h := hfa.max hft
     rwa [max_self] at h
@@ -614,9 +614,8 @@ theorem clamp01_continuous : Continuous clamp01 :=
 
 /-- Unit acquisition + reserve cost (NAV) of fund `f` at date `d₀`. -/
 def qFund (pv : ((D × G) ⊕ J) → ℝ) (u : FundPlan J D G) : ℝ :=
-  let pvb := retrFin E.d₀ pv
-  (∑ j, ve pvb j * max (u.1 j) 0) +
-    ∑ d ∈ E.laterDates, val (blockD pvb E.d₀) (fun g => max (u.2.1 d g) 0)
+  (∑ j, ve (retrFin E.d₀ pv) j * max (u.1 j) 0) +
+    ∑ d ∈ E.laterDates, val (blockD (retrFin E.d₀ pv) E.d₀) (fun g => max (u.2.1 d g) 0)
 
 /-- Evidence-certified honest claim payout per unit of fund `f` at date `d`. -/
 def honPay (f : F) (pv : ((D × G) ⊕ J) → ℝ) (σ : ℝ) (d : D) : ℝ :=
@@ -664,9 +663,8 @@ theorem fundDiv_nonneg (f : F) (pv : ((D × G) ⊕ J) → ℝ) (y : J → D × G
 
 /-- Household `i` base wealth at date `d₀` (endowment plus founding enterprise equity and calls). -/
 def W0 (i : I) (pv : ((D × G) ⊕ J) → ℝ) (y : J → D × G → ℝ) : ℝ :=
-  let pvb := retrFin E.d₀ pv
-  val (blockD pvb E.d₀) (block (E.ω i) E.d₀) +
-    ∑ j, E.θ₀ i j * (ve pvb j + val (blockD pvb E.d₀) (E.cl₀ j (y j)))
+  val (blockD (retrFin E.d₀ pv) E.d₀) (block (E.ω i) E.d₀) +
+    ∑ j, E.θ₀ i j * (ve (retrFin E.d₀ pv) j + val (blockD (retrFin E.d₀ pv) E.d₀) (E.cl₀ j (y j)))
 
 /-- Household `i` base wealth at date `d ≠ d₀` (endowment plus evidence-certified claim payouts). -/
 def Wd (i : I) (pv : ((D × G) ⊕ J) → ℝ) (h : I → F → ℝ) (u : F → FundPlan J D G) (d : D) : ℝ :=
@@ -950,7 +948,8 @@ theorem fundBox_compact (f : F) : IsCompact (E.fundBox f) := by
           Set.pi Set.univ (fun _ : G => Set.Icc (0 : ℝ) (E.K f)))) ×ˢ
         Set.Icc (0 : ℝ) 1) := by
     ext u
-    simp [fundBox, Set.mem_pi, Set.mem_Icc]
+    simp only [fundBox, Set.mem_setOf_eq, Set.mem_prod, Set.mem_pi, Set.mem_univ, true_implies,
+      Set.mem_Icc]
   rw [heq]
   exact h1.prod (h2.prod h3)
 
@@ -1039,7 +1038,7 @@ def fundSlater (f : F) : FundPlan J D G :=
   let rem : ℝ := E.K f - ∑ d ∈ E.laterDates, ∑ g, r d g
   (fun _ => rem / (Fintype.card J : ℝ), r, 1)
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundSlater_rem_pos (f : F) :
     0 < E.K f - ∑ d ∈ E.laterDates, ∑ g, (E.fundSlater f).2.1 d g := by
   have hr : ∑ d ∈ E.laterDates, ∑ g, (E.fundSlater f).2.1 d g
@@ -1081,13 +1080,15 @@ theorem fundSlater_ic_neg (f : F) (pv : ((D × G) ⊕ J) → ℝ) {d : D} (hd : 
         - E.αe f 1 * (val (blockD (retrFin E.d₀ pv) d) (E.Lfal f d) +
             val (blockD (retrFin E.d₀ pv) d) (E.Kstk f d)) := by
     unfold val
-    simp only [mul_sub, Finset.sum_sub_distrib, Finset.mul_sum, mul_add, Finset.sum_add_distrib]
-    congr 1
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun g _ => by ring)
+    rw [mul_add, Finset.mul_sum, Finset.mul_sum]
+    have h1 : ∀ g : G, blockD (retrFin E.d₀ pv) d g * (E.Kstk f d g - E.αe f 1 * (E.Lfal f d g + E.Kstk f d g))
+        = blockD (retrFin E.d₀ pv) d g * E.Kstk f d g
+          - (E.αe f 1 * (blockD (retrFin E.d₀ pv) d g * E.Lfal f d g)
+            + E.αe f 1 * (blockD (retrFin E.d₀ pv) d g * E.Kstk f d g)) := fun g => by ring
+    rw [Finset.sum_congr rfl (fun g _ => h1 g), Finset.sum_sub_distrib, Finset.sum_add_distrib]
   linarith
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundSlater_res_neg (f : F) (pv : ((D × G) ⊕ J) → ℝ) {d : D} (hd : d ∈ E.laterDates) :
     E.resRes f pv d (E.fundSlater f) < 0 := by
   have hne : d ≠ E.d₀ := E.mem_laterDates.1 hd
@@ -1288,7 +1289,7 @@ theorem fundFeas_lhc (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G �
     let t : ℕ → ℝ := fun n => E.laterDates.sup' hne (tD n)
     have ht_bounds : ∀ n, 0 ≤ t n ∧ t n ≤ 1 := by
       intro n
-      obtain ⟨d0, hd0⟩ := hne
+      have ⟨d0, hd0⟩ := hne
       refine ⟨(slaterT_nonneg _ _ (E.fundSlater_ic_neg f (q n).1 hd0)).trans
         ((le_max_left _ _).trans (Finset.le_sup' (tD n) hd0)),
         Finset.sup'_le hne (tD n) (fun d hd => max_le
@@ -1335,8 +1336,9 @@ theorem fundFeas_lhc (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G �
       · simp only [Prod.snd_add, Prod.smul_snd, Prod.fst_add, Prod.smul_fst, Pi.add_apply,
           Pi.smul_apply, smul_eq_mul]
         exact add_nonneg (mul_nonneg h1t (hu.2.1 d g)) (mul_nonneg ht0 (huS.2.1 d g))
-      · simp only [Prod.snd_add, Prod.smul_snd, Prod.fst_add, Prod.smul_fst, Pi.add_apply,
-          Pi.smul_apply, smul_eq_mul, hu.2.2.1 g, huS.2.2.1 g, mul_zero, add_zero]
+      · have huS0 : uS.2.1 E.d₀ g = 0 := huS.2.2.1 g
+        simp only [Prod.snd_add, Prod.smul_snd, Prod.fst_add, Prod.smul_fst, Pi.add_apply,
+          Pi.smul_apply, smul_eq_mul, hu.2.2.1 g, huS0, mul_zero, add_zero]
       · have hlin : (∑ j, ((1 - t n) • u + t n • uS).1 j)
               + (∑ d ∈ E.laterDates, ∑ g, ((1 - t n) • u + t n • uS).2.1 d g)
             = (1 - t n) * ((∑ j, u.1 j) + ∑ d ∈ E.laterDates, ∑ g, u.2.1 d g)
@@ -1371,13 +1373,14 @@ theorem fundFeas_lhc (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G �
 reserve release minus date-`d₀` acquisition and reserve cost) plus evidence protection
 performance (honest claims certified minus false-claim leakage, valued at equilibrium prices). -/
 def fundObj (f : F) (pv : ((D × G) ⊕ J) → ℝ) (y : J → D × G → ℝ) (u : FundPlan J D G) : ℝ :=
-  let pvb := retrFin E.d₀ pv
   (∑ d ∈ E.laterDates,
-      ((∑ j, u.1 j * max (vd (pg pvb) d (y j)) 0) + val (blockD pvb d) (u.2.1 d)))
-  - ((∑ j, ve pvb j * u.1 j) + ∑ d ∈ E.laterDates, val (blockD pvb E.d₀) (u.2.1 d))
+      ((∑ j, u.1 j * max (vd (pg (retrFin E.d₀ pv)) d (y j)) 0)
+        + val (blockD (retrFin E.d₀ pv) d) (u.2.1 d)))
+  - ((∑ j, ve (retrFin E.d₀ pv) j * u.1 j)
+      + ∑ d ∈ E.laterDates, val (blockD (retrFin E.d₀ pv) E.d₀) (u.2.1 d))
   + ∑ d ∈ E.laterDates,
-      ((1 - E.βe f u.2.2) * val (blockD pvb d) (E.Lhon f d)
-        - E.αe f u.2.2 * val (blockD pvb d) (E.Lfal f d))
+      ((1 - E.βe f u.2.2) * val (blockD (retrFin E.d₀ pv) d) (E.Lhon f d)
+        - E.αe f u.2.2 * val (blockD (retrFin E.d₀ pv) d) (E.Lfal f d))
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundObj_continuous (f : F) :
@@ -1458,10 +1461,11 @@ theorem fundObj_concave (f : F) (pv : ((D × G) ⊕ J) → ℝ) (y : J → D × 
     rw [Finset.sum_congr rfl hv, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
     have hα : ∑ j, ve pvb j * (a • u₁ + b • u₂).1 j
         = a * (∑ j, ve pvb j * u₁.1 j) + b * (∑ j, ve pvb j * u₂.1 j) := by
-      simp only [Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      rw [← Finset.sum_congr rfl (fun j _ => by ring :
-        ∀ j, a * (ve pvb j * u₁.1 j) + b * (ve pvb j * u₂.1 j) = ve pvb j * (a * u₁.1 j + b * u₂.1 j))]
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+      have h1 : ∀ j : J, ve pvb j * (a • u₁ + b • u₂).1 j
+          = a * (ve pvb j * u₁.1 j) + b * (ve pvb j * u₂.1 j) := fun j => by
+        simp only [Prod.fst_add, Prod.smul_fst, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+      rw [Finset.sum_congr rfl (fun j _ => h1 j), Finset.sum_add_distrib, ← Finset.mul_sum,
+        ← Finset.mul_sum]
     rw [hα]
     ring
   have hev : a * (∑ d ∈ E.laterDates,
@@ -1518,7 +1522,10 @@ theorem fundDem_nonempty (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × 
   have hne : (E.fundFeas f z.1).Nonempty := ⟨E.fundSlater f, E.fundSlater_mem f z.1⟩
   have hc : Continuous (fun u => E.fundObj f z.1 z.2 u) :=
     (E.fundObj_continuous f).comp (continuous_const.prodMk continuous_id)
-  exact argmax_nonempty _ _ z hcmp hne hc
+  exact argmax_nonempty
+    (fun pr : ((((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) × FundPlan J D G =>
+      E.fundObj f pr.1.1 pr.1.2 pr.2)
+    (fun w => E.fundFeas f w.1) z hcmp hne hc
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundDem_convex (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) :
@@ -1669,10 +1676,12 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
     (Finset.inf'_le (sc n) (Finset.mem_univ E.d₀)).trans (scale_le_one _ _ (hpos (q n) E.d₀))
   refine ⟨fun n => lam n • xh, fun n => ⟨fun s => ⟨?_, ?_⟩, fun f => ⟨?_, ?_⟩, fun d => ?_⟩, ?_⟩
   · exact mul_nonneg (hlam0 n) (hxh.1 s).1
-  · have h := mul_le_mul_of_nonneg_right (hlam1 n) (hxh.1 s).1
+  · simp only [Prod.smul_fst, Pi.smul_apply, smul_eq_mul]
+    have h := mul_le_mul_of_nonneg_right (hlam1 n) (hxh.1 s).1
     linarith [(hxh.1 s).2]
   · exact mul_nonneg (hlam0 n) (hxh.2.1 f).1
-  · have h := mul_le_mul_of_nonneg_right (hlam1 n) (hxh.2.1 f).1
+  · simp only [Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
+    have h := mul_le_mul_of_nonneg_right (hlam1 n) (hxh.2.1 f).1
     linarith [(hxh.2.1 f).2]
   · rw [E.hhSpend_smul]
     by_cases hs : E.hhSpend (q n) xh d ≤ 0
@@ -1685,9 +1694,11 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
   · have hlam_tend : Tendsto lam atTop (𝓝 1) := by
       refine tendsto_finset_inf' Finset.univ Finset.univ_nonempty sc (fun d _ => ?_)
       have hWc : Continuous (fun e : Env I J F D G => E.Wbase i e.1 e.2.1 e.2.2.1 e.2.2.2 d) :=
-        E.continuous_Wbase i continuous_fst (continuous_fst.comp continuous_snd)
-          (continuous_fst.comp (continuous_snd.comp continuous_snd))
-          (continuous_snd.comp (continuous_snd.comp continuous_snd)) d
+        E.continuous_Wbase i
+          (fun e : Env I J F D G => e.1) continuous_fst
+          (fun e => e.2.1) (continuous_fst.comp continuous_snd)
+          (fun e => e.2.2.1) (continuous_fst.comp (continuous_snd.comp continuous_snd))
+          (fun e => e.2.2.2) (continuous_snd.comp (continuous_snd.comp continuous_snd)) d
       have hW' : Tendsto (fun n => E.Wbase i (q n).1 (q n).2.1 (q n).2.2.1 (q n).2.2.2 d)
           atTop (𝓝 (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)) :=
         (hWc.tendsto env).comp hq
@@ -1706,13 +1717,13 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
 def hhDem (i : I) (env : Env I J F D G) : Set ((D × G → ℝ) × (F → ℝ)) :=
   argmax (fun pr : Env I J F D G × ((D × G → ℝ) × (F → ℝ)) => E.U i pr.2.1) (E.bud i) env
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem hhDem_closed (i : I) :
     IsClosed {pr : Env I J F D G × ((D × G → ℝ) × (F → ℝ)) | pr.2 ∈ E.hhDem i pr.1} :=
   argmax_closedGraph _ ((E.U_cont i).comp (continuous_fst.comp continuous_snd)) _
     (E.bud_closed i) (E.bud_lhc i)
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem hhDem_nonempty (i : I) (env : Env I J F D G) : (E.hhDem i env).Nonempty := by
   have hcl : IsClosed (E.bud i env) :=
     (E.bud_closed i).preimage (continuous_const.prodMk continuous_id)
@@ -1861,6 +1872,7 @@ theorem Γ_closed :
     exact (E.fundDem_closed f).preimage hf
   exact h1.inter (h2.inter h3)
 
+omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 /-- **Bounded integrated equilibrium:** existence on `[0, M] × [0, Mh]` via `joint_gnd`. -/
 theorem integrated_bounded :
     ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
@@ -2011,7 +2023,8 @@ theorem integrated_bounded :
               - (1 - E.βe f (u f).2.2) * val (blockD pv d) (E.Lhon f d)
               - E.αe f (u f).2.2 * val (blockD pv d) (E.Lfal f d))) :=
       Finset.sum_congr rfl (fun f _ => by rw [hdiv_eq f d hd])
-    rw [hd', Finset.sum_add_distrib] at *
+    rw [hd'] at hb
+    rw [Finset.sum_add_distrib]
     linarith
   -- Step 1: Date-d₀ Walras's law (goods at d₀ + enterprise ownership)
   have hwal0 : vd0 E.d₀ pv (E.net a) ≤ 0 := by
@@ -2358,6 +2371,11 @@ theorem integrated_ownership_equilibrium
   let E' : OwnershipEconomy I J F D G :=
     { E with M := M', M_nonneg := hM'0, Mh := Mh', Mh_nonneg := hMh'0 }
   obtain ⟨pv, hpv, x, h, y, u, hy, hu, hx, hc0G, hc0J, hcD⟩ := E'.integrated_bounded
+  dsimp only [E'] at hpv hy hu hx hc0G hc0J hcD
+  change ∀ g, (∑ i, x i (E.d₀, g)) + (∑ f, (∑ i, h i f) * ∑ d ∈ E.laterDates, (u f).2.1 d g)
+    ≤ (∑ i, E.ω i (E.d₀, g)) + ∑ j, y j (E.d₀, g) at hc0G
+  change ∀ d, d ≠ E.d₀ → ∀ g, ∑ i, x i (d, g)
+    ≤ (∑ i, E.ω i (d, g)) + (∑ j, y j (d, g)) + ∑ f, (∑ i, h i f) * (u f).2.1 d g at hcD
   have hret : retrFin E.d₀ pv = pv := retrFin_fix E.d₀ pv hpv
   set p := pg pv
   set v := ve pv
@@ -2440,7 +2458,7 @@ theorem integrated_ownership_equilibrium
               Finset.sum_le_sum (fun f _ => hHK f)
           _ = (Fintype.card F : ℝ) *
                 ((Fintype.card J : ℝ) + ∑ g', ((∑ k, E.ω k (E.d₀, g')) + ∑ j, y j (E.d₀, g'))) := by
-              simp [Finset.sum_const, nsmul_eq_mul]
+              rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       linarith [hcD d hd g, hBnd_y.2 (d, g)]
   have hres_unit : ∀ f d, d ≠ E.d₀ → honP f d + falL f d ≤ val (blockD pv d) ((u f).2.1 d) := by
     intro f d hd
@@ -2517,6 +2535,7 @@ theorem integrated_ownership_equilibrium
       fun x' h' hx'0 hh'0 hb0 hbD => ?_, ?_, fun d hd => ?_⟩
     · by_contra hcon
       have hlt : E.U i (x i) < E.U i x' := lt_of_not_ge hcon
+      have : Nonempty (D × G) := ⟨(E.d₀, Classical.arbitrary G)⟩
       obtain ⟨t1, ht10, ht11, ht1M⟩ := small_step M' (x i) x' (hx_strict i)
       obtain ⟨t2, ht20, ht21, ht2Mh⟩ := small_step Mh' (h i) h' (hh_strict i)
       let t := min t1 t2
@@ -2601,7 +2620,9 @@ theorem integrated_ownership_equilibrium
     have h1 := hc0G g
     have heq : ∑ f, H f * ∑ d ∈ E.laterDates, (u f).2.1 d g
         = ∑ f, ∑ d ∈ E.laterDates, R f d g :=
-      Finset.sum_congr rfl (fun f _ => by rw [Finset.mul_sum]; rfl)
+      Finset.sum_congr rfl (fun f _ => Finset.mul_sum E.laterDates (fun d => (u f).2.1 d g) (H f))
+    change (∑ i, x i (E.d₀, g)) + (∑ f, ∑ d ∈ E.laterDates, R f d g)
+      ≤ (∑ i, E.ω i (E.d₀, g)) + ∑ j, y j (E.d₀, g)
     linarith
   · exact hc0J
   · exact hcD
@@ -2807,7 +2828,7 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
         by_cases hg : g' = g
         · subst hg; simp; ring
         · have hne : (d', g') ≠ (d', g) := fun e => hg (congrArg Prod.snd e)
-          simp [hne]
+          simp [hne, hg]
       · have hne : (d', g') ≠ (d, g) := fun e => hd (congrArg Prod.fst e)
         simp [hd, hne]
     rw [Finset.sum_congr rfl (fun g' _ => h1 g'), Finset.sum_add_distrib]
@@ -2944,7 +2965,7 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
           unfold val blockD p pg
           rw [Finset.sum_comm, Finset.sum_mul]
           refine Finset.sum_congr rfl (fun g _ => ?_)
-          rw [← Finset.mul_sum, Finset.mul_sum]
+          rw [Finset.sum_mul, Finset.mul_sum]
           exact Finset.sum_congr rfl (fun d _ => by ring)
         rw [Finset.sum_congr rfl (fun f _ => hr1 (H f) f), Finset.sum_comm]
         refine Finset.sum_congr rfl (fun g _ => ?_)
@@ -3203,9 +3224,18 @@ theorem active_economy_witness :
     (fun j d hd => (h1 j).2.2.2.1 d hd)
     (fun i => ⟨(h5 i).1, (h5 i).2.1, (h5 i).2.2.1, (h5 i).2.2.2.1, (h5 i).2.2.2.2.1⟩)
     hc0G hc0J hcD
-  have hp1 : pg pv (true, ()) = 1 := by
+  have hp1_raw : pv (Sum.inl (true, ())) = 1 := by
     have h := (hpv.2 true (by decide)).2
-    simpa [blockD, pg] using h
+    simpa [blockD] using h
+  have hp1 : pg pv (true, ()) = 1 := hp1_raw
+  have hval_true : ∀ f : Unit → ℝ, val (blockD pv true) f = f () := fun f => by
+    simp [val, blockD, hp1_raw]
+  have hval_false : ∀ f : Unit → ℝ, val (blockD pv false) f = pg pv (false, ()) * f () := fun f => by
+    simp [val, blockD, pg]
+  have hvd_true : ∀ z : Bool × Unit → ℝ, vd (pg pv) true z = z (true, ()) := fun z => by
+    simp [vd, hp1]
+  have hvd_false : ∀ z : Bool × Unit → ℝ, vd (pg pv) false z = pg pv (false, ()) * z (false, ()) := fun z => by
+    simp [vd]
   have hp0v : pg pv (false, ()) + ve pv () = 1 := by
     have h := hpv.1.2
     rw [Fintype.sum_sum_type] at h
@@ -3246,8 +3276,8 @@ theorem active_economy_witness :
     have hres : 1 / 2 + (1 - σ) * (1 / 2) ≤ r := by
       have hr := huf.2.2.2.2.2.2 true (by rw [hlater]; simp)
       unfold OwnershipEconomy.resRes at hr
-      rw [hret] at hr
-      simp [witnessEconomy, val, blockD, hp1, r, σ] at hr
+      rw [hret, hval_true, hval_true, hval_true] at hr
+      change (1 / 2 : ℝ) + (1 - σ) * (1 / 2) - r ≤ 0 at hr
       linarith
     -- Construct the feasible test plan u* = (3/2, r*, 1)
     let uStar : FundPlan Unit Bool Unit :=
@@ -3258,31 +3288,34 @@ theorem active_economy_witness :
       · rw [hlater]; simp [uStar, witnessEconomy]; norm_num
       · rw [hlater, Finset.mem_singleton] at hd; subst hd
         unfold OwnershipEconomy.icRes
-        rw [hret]
-        simp [uStar, witnessEconomy, val, blockD, hp1]
+        rw [hret, hval_true, hval_true]
+        change (1 - (1 : ℝ)) * (1 / 2 + 1 / 2) - 1 / 2 ≤ 0
+        norm_num
       · rw [hlater, Finset.mem_singleton] at hd; subst hd
         unfold OwnershipEconomy.resRes
-        rw [hret]
-        simp [uStar, witnessEconomy, val, blockD, hp1]
+        rw [hret, hval_true, hval_true, hval_true]
+        change (1 / 2 : ℝ) + (1 - 1) * (1 / 2) - 1 / 2 ≤ 0
+        norm_num
     have hopt := (h2 ()).2.1 uStar huStar_mem
     have hvd1 : vd (pg pv) true (y ()) = 4 := by
-      rw [hy_eq]; unfold vd; simp [witnessPlan, hp1]
+      rw [hy_eq, hvd_true]; rfl
     have hobj_u : witnessEconomy.fundObj () pv y (u ())
         = α * (4 - ve pv ()) + r * (1 - pg pv (false, ())) + σ / 4 := by
       unfold OwnershipEconomy.fundObj
       rw [hret, hlater]
       simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
-        max_eq_left (by norm_num : (0 : ℝ) ≤ 4), val, blockD, pg, ve, witnessEconomy, hp1]
-      change α * 4 + 1 * r - (ve pv () * α + pg pv (false, ()) * r)
-        + ((1 - σ / 2) * (1 * (1 / 2)) - (1 - σ) * (1 * (1 / 2))) = _
+        max_eq_left (by norm_num : (0 : ℝ) ≤ 4), hval_true, hval_false]
+      change (α * 4 + r) - (ve pv () * α + pg pv (false, ()) * r)
+        + ((1 - σ / 2) * (1 / 2) - (1 - σ) * (1 / 2)) = _
       ring
     have hobj_star : witnessEconomy.fundObj () pv y uStar
         = (3 / 2) * (4 - ve pv ()) + (1 / 2) * (1 - pg pv (false, ())) + 1 / 4 := by
       unfold OwnershipEconomy.fundObj
       rw [hret, hlater]
       simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
-        max_eq_left (by norm_num : (0 : ℝ) ≤ 4), val, blockD, pg, ve, witnessEconomy, hp1, uStar,
-        ite_true]
+        max_eq_left (by norm_num : (0 : ℝ) ≤ 4), hval_true, hval_false]
+      change ((3 / 2 : ℝ) * 4 + 1 / 2) - (ve pv () * (3 / 2) + pg pv (false, ()) * (1 / 2))
+        + ((1 - 1 / 2) * (1 / 2) - (1 - 1) * (1 / 2)) = _
       ring
     rw [hobj_u, hobj_star] at hopt
     -- Since α = 2 - r and r ≥ 1 - σ/2, α ≤ 1 + σ/2, while (4 - v) - (1 - p0) = 3 - v + p0 ≥ 2
@@ -3301,6 +3334,7 @@ theorem active_economy_witness :
     rcases hv_nn.lt_or_eq with hpos | hv0
     · exact hpos
     · exfalso
+      have hv0_eq : ve pv () = 0 := hv0.symm
       have hp0_eq : pg pv (false, ()) = 1 := by linarith
       have hH_le : (∑ i : Bool, h i ()) * (3 / 2) ≤ 1 := by
         have hc := hc0J ()
@@ -3312,26 +3346,40 @@ theorem active_economy_witness :
       have hbind_t := hsm.2.1 true
       have hq_val : ve pv () * (u ()).1 () + ∑ d ∈ witnessEconomy.laterDates,
           val (blockD pv false) ((u ()).2.1 d) = 1 / 2 := by
-        rw [hlater]
-        simp [val, blockD, pg, ← hv0, hp0_eq, hu_eq.2.1]
-      have hdiv_val : (∑ j : Unit, (u ()).1 j * vd (pg pv) true (y j))
+        rw [hlater, Finset.sum_singleton, hval_false, hv0_eq, hp0_eq, hu_eq.2.1]
+        ring
+      have hdiv_val : (u ()).1 () * vd (pg pv) true (y ())
           + (val (blockD pv true) ((u ()).2.1 true)
             - (1 - witnessEconomy.βe () (u ()).2.2) * val (blockD pv true) (witnessEconomy.Lhon () true)
             - witnessEconomy.αe () (u ()).2.2 * val (blockD pv true) (witnessEconomy.Lfal () true))
           = 25 / 4 := by
-        rw [hy_eq]
-        simp [vd, val, blockD, pg, witnessPlan, witnessEconomy, hp1, hu_eq.1, hu_eq.2.1, hu_eq.2.2]
+        rw [hvd_true, hval_true, hval_true, hval_true, hy_eq, hu_eq.1, hu_eq.2.1, hu_eq.2.2]
+        change (3 / 2 : ℝ) * 4 + (1 / 2 - (1 - 1 / 2) * (1 / 2) - (1 - 1) * (1 / 2)) = 25 / 4
         norm_num
       have hx0_eq : x true (false, ()) = 11 / 2 - (1 / 2) * h true () := by
         have hb0 := hbind_t.1
-        rw [hy_eq] at hb0
-        simp only [vd, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, hq_val,
-          witnessEconomy, witnessPlan, Bool.false_eq_true, ite_false, hp0_eq, ← hv0] at hb0
+        change vd (pg pv) false (x true) + ∑ f : Unit, ((∑ j : Unit, ve pv j * (u f).1 j)
+              + ∑ d ∈ witnessEconomy.laterDates, val (blockD pv false) ((u f).2.1 d)) * h true f
+            = vd (pg pv) false (witnessEconomy.ω true)
+              + ∑ j : Unit, witnessEconomy.θ₀ true j * (ve pv j + vd (pg pv) false (y j)) at hb0
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit] at hb0
+        rw [hq_val, hvd_false, hvd_false, hvd_false, hy_eq, hp0_eq, hv0_eq] at hb0
+        change 1 * x true (false, ()) + (1 / 2) * h true () = 1 * 6 + (1 / 2) * (0 + 1 * (-1)) at hb0
         linarith
       have hx1_eq : x true (true, ()) = 1 + (25 / 4) * h true () := by
         have hb1 := hbind_t.2 true (by decide)
-        simp only [vd, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, hdiv_val,
-          witnessEconomy, ite_true, mul_zero, zero_mul, zero_add, hp1] at hb1
+        change vd (pg pv) true (x true) = vd (pg pv) true (witnessEconomy.ω true)
+            + ∑ f : Unit, ((∑ k : Bool, h k f) * witnessEconomy.γ true f true *
+                ((1 - witnessEconomy.βe f (u f).2.2) * val (blockD pv true) (witnessEconomy.Lhon f true))
+              + h true f * ((∑ j : Unit, (u f).1 j * vd (pg pv) true (y j))
+                + (val (blockD pv true) ((u f).2.1 true)
+                  - (1 - witnessEconomy.βe f (u f).2.2) * val (blockD pv true) (witnessEconomy.Lhon f true)
+                  - witnessEconomy.αe f (u f).2.2 * val (blockD pv true) (witnessEconomy.Lfal f true)))) at hb1
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit] at hb1
+        rw [hdiv_val, hvd_true, hvd_true] at hb1
+        change x true (true, ()) = 1 + ((∑ k : Bool, h k ()) * 0 *
+            ((1 - witnessEconomy.βe () (u ()).2.2) * val (blockD pv true) (witnessEconomy.Lhon () true))
+          + h true () * (25 / 4)) at hb1
         linarith
       -- Deviate to h' = h true () + 1/10, x0' = x0 - 1/20, x1' = x1 + 5/8
       let x' : Bool × Unit → ℝ := fun s =>
@@ -3348,9 +3396,10 @@ theorem active_economy_witness :
             + ∑ d ∈ witnessEconomy.laterDates, val (blockD pv false) ((u f).2.1 d)) * h' f
           ≤ vd (pg pv) false (witnessEconomy.ω true)
             + ∑ j : Unit, witnessEconomy.θ₀ true j * (ve pv j + vd (pg pv) false (y j)) := by
-        rw [hy_eq]
-        simp only [vd, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, hq_val,
-          x', h', witnessEconomy, witnessPlan, Bool.false_eq_true, ite_false, hp0_eq, ← hv0]
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit]
+        rw [hq_val, hvd_false, hvd_false, hvd_false, hy_eq, hp0_eq, hv0_eq]
+        change 1 * (x true (false, ()) - 1 / 20) + (1 / 2) * (h true () + 1 / 10)
+          ≤ 1 * 6 + (1 / 2) * (0 + 1 * (-1))
         linarith
       have hb1' : ∀ d, d ≠ false → vd (pg pv) d x'
           ≤ vd (pg pv) d (witnessEconomy.ω true) +
@@ -3361,10 +3410,13 @@ theorem active_economy_witness :
                   - (1 - witnessEconomy.βe f (u f).2.2) * val (blockD pv d) (witnessEconomy.Lhon f d)
                   - witnessEconomy.αe f (u f).2.2 * val (blockD pv d) (witnessEconomy.Lfal f d)))) := by
         intro d hd
-        have hdt : d = true := by cases d <;> simp_all
+        have hdt : d = true := by cases d with | false => exact absurd rfl hd | true => rfl
         subst hdt
-        simp only [vd, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, hdiv_val,
-          x', h', witnessEconomy, ite_true, mul_zero, zero_mul, zero_add, hp1]
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit]
+        rw [hdiv_val, hvd_true, hvd_true]
+        change x true (true, ()) + 5 / 8 ≤ 1 + ((∑ k : Bool, h k ()) * 0 *
+            ((1 - witnessEconomy.βe () (u ()).2.2) * val (blockD pv true) (witnessEconomy.Lhon () true))
+          + (h true () + 1 / 10) * (25 / 4))
         linarith
       have hopt := (h5 true).2.2.2.2.1 x' h' hx'0 hh'0 hb0' hb1'
       -- Show witnessU (x true) < witnessU x' via 1 + t ≤ exp t
@@ -3412,7 +3464,9 @@ theorem active_economy_witness :
   have hfl0 : ∀ (f : Unit) (d : Bool), d ≠ false →
       witnessEconomy.αe f (u f).2.2 * val (blockD pv d) (witnessEconomy.Lfal f d) = 0 := by
     intro ⟨⟩ d _
-    simp [witnessEconomy, hu_eq.1]
+    rw [hu_eq.1]
+    change (1 - (1 : ℝ)) * val (blockD pv d) (witnessEconomy.Lfal () d) = 0
+    ring
   have hex0 := hsm.2.2.1 ()
   rw [hlater] at hex0
   simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton] at hex0
@@ -3423,10 +3477,11 @@ theorem active_economy_witness :
   refine ⟨pv, hpv, x, h, y, u, ⟨hp0_pos, by linarith, hv_pos⟩, hy_eq, hA1, hH_eq, hB_pos, hR_eq,
     ?_, ?_, hex0, hex1⟩
   · unfold ClaimsIncentive.gain
-    simp [witnessEconomy, hu_eq.1, hp1]
+    rw [hu_eq.1, hp1]
+    change (1 - (1 - (1 - (1 : ℝ)))) * (1 * (1 / 2)) - (1 - (1 - 1)) * (1 * (1 / 2)) < 0
     norm_num
-  · rw [hH_eq]
-    simp [witnessEconomy, hu_eq.1, hp1]
+  · rw [hH_eq, hu_eq.1, hp1]
+    change (2 / 3 : ℝ) * ((1 - 1 / 2) * (1 * (1 / 2))) = 1 / 6
     norm_num
 
 end ActiveWitness
