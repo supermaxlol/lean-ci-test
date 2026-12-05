@@ -2225,7 +2225,7 @@ theorem integrated_bounded :
               + val (blockD pv d) ((u f).2.1 d)
               - E.αe f (u f).2.2 * val (blockD pv d) (E.Lfal f d)) := by
         intro f
-        rw [Finset.sum_add_distrib, ← Finset.sum_mul]
+        rw [Finset.sum_add_distrib]
         have hγ : ∑ i, (∑ k, h k f) * E.γ i f d *
               ((1 - E.βe f (u f).2.2) * val (blockD pv d) (E.Lhon f d))
             = (∑ k, h k f) * ((1 - E.βe f (u f).2.2) * val (blockD pv d) (E.Lhon f d)) := by
@@ -2234,7 +2234,7 @@ theorem integrated_bounded :
               = E.γ i f d * ((∑ k, h k f) *
                 ((1 - E.βe f (u f).2.2) * val (blockD pv d) (E.Lhon f d))) := fun i => by ring
           rw [Finset.sum_congr rfl (fun i _ => hrw i), ← Finset.sum_mul, E.γ_sum f d, one_mul]
-        rw [hγ]
+        rw [hγ, ← Finset.sum_mul]
         ring
       rw [Finset.sum_congr rfl (fun f _ => hperF f)]
       have hdrop : ∑ f, (∑ k, h k f) * ((∑ j, (u f).1 j * vd (pg pv) d (y j))

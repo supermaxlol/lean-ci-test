@@ -147,27 +147,50 @@ theorem pArc_cap {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < Real.pi / 2) :
     · exact Real.cos_pos_of_mem_Ioo ⟨by linarith, hθ1⟩
     · exact Real.sin_pos_of_pos_of_lt_pi hθ0 (by linarith)
 
+lemma dot_pArc_trade_at {z : (Fin 2 → ℝ) → Fin 2 → ℝ} {θ φ : ℝ}
+    (hWφ : dot (pArc φ) (z (pArc φ)) = 0) :
+    dot (pArc θ) (z (pArc φ)) = scalarTrade z φ * Real.sin (φ - θ) := by
+  have hp0 : ∀ α, pArc α 0 = Real.cos α := fun α => by simp [pArc]
+  have hp1 : ∀ α, pArc α 1 = Real.sin α := fun α => by simp [pArc]
+  have hφ : Real.cos φ * z (pArc φ) 0 + Real.sin φ * z (pArc φ) 1 = 0 := by
+    have h := hWφ
+    unfold dot at h
+    rw [Fin.sum_univ_two, hp0, hp1] at h
+    exact h
+  have hcs := Real.cos_sq_add_sin_sq φ
+  have h1 : z (pArc φ) 0 = scalarTrade z φ * Real.sin φ := by
+    calc z (pArc φ) 0
+        = z (pArc φ) 0 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) := by rw [hcs, mul_one]
+      _ = Real.cos φ * (Real.cos φ * z (pArc φ) 0 + Real.sin φ * z (pArc φ) 1)
+          + (Real.sin φ * z (pArc φ) 0 - Real.cos φ * z (pArc φ) 1) * Real.sin φ := by ring
+      _ = scalarTrade z φ * Real.sin φ := by rw [hφ]; unfold scalarTrade; ring
+  have h2 : z (pArc φ) 1 = -scalarTrade z φ * Real.cos φ := by
+    calc z (pArc φ) 1
+        = z (pArc φ) 1 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) := by rw [hcs, mul_one]
+      _ = Real.sin φ * (Real.cos φ * z (pArc φ) 0 + Real.sin φ * z (pArc φ) 1)
+          - (Real.sin φ * z (pArc φ) 0 - Real.cos φ * z (pArc φ) 1) * Real.cos φ := by ring
+      _ = -scalarTrade z φ * Real.cos φ := by rw [hφ]; unfold scalarTrade; ring
+  unfold dot
+  rw [Fin.sum_univ_two, hp0, hp1, h1, h2, Real.sin_sub]
+  ring
+
 theorem dot_pArc_trade {z : (Fin 2 → ℝ) → Fin 2 → ℝ}
     (hW : ∀ θ, dot (pArc θ) (z (pArc θ)) = 0) (θ φ : ℝ) :
-    dot (pArc θ) (z (pArc φ)) = scalarTrade z φ * Real.sin (φ - θ) := by
-  have hφ : Real.cos φ * z (pArc φ) 0 + Real.sin φ * z (pArc φ) 1 = 0 := by
-    have h := hW φ
-    unfold dot pArc at h
-    rw [Fin.sum_univ_two] at h
-    simpa using h
-  have h1 : z (pArc φ) 0 = scalarTrade z φ * Real.sin φ := by
-    have hcs := Real.cos_sq_add_sin_sq φ
-    unfold scalarTrade
-    nlinarith
-  have h2 : z (pArc φ) 1 = -scalarTrade z φ * Real.cos φ := by
-    have hcs := Real.cos_sq_add_sin_sq φ
-    unfold scalarTrade
-    nlinarith
-  unfold dot pArc
-  rw [Fin.sum_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  rw [h1, h2, Real.sin_sub]
-  ring
+    dot (pArc θ) (z (pArc φ)) = scalarTrade z φ * Real.sin (φ - θ) :=
+  dot_pArc_trade_at (hW φ)
+
+lemma grid_cancel_gen (f : ℝ → ℝ) (t m : ℕ → ℝ) (n : ℕ) :
+    (∑ k ∈ Finset.range (n + 1), (f (m k) - (f (t k) + f (t (k + 1))) / 2))
+      + (∑ k ∈ Finset.range n, (f (t (k + 1)) - (f (m k) + f (m (k + 1))) / 2))
+      = (f (m 0) - f (t 0)) / 2 + (f (m n) - f (t (n + 1))) / 2 := by
+  induction n with
+  | zero =>
+    simp only [Nat.zero_add, Finset.range_one, Finset.sum_singleton, Finset.range_zero,
+      Finset.sum_empty, add_zero]
+    ring
+  | succ n ih =>
+    rw [Finset.sum_range_succ (n := n + 1), Finset.sum_range_succ (n := n)]
+    linarith
 
 /-- **Uniform-grid cancellation identity:** on any uniform `N`-grid `t_k = a + k * h` (`N ≥ 1`),
 the unshifted and shifted second-difference sums cancel in the interior to two boundary terms. -/
@@ -179,18 +202,8 @@ theorem grid_second_diff_cancel (f : ℝ → ℝ) (a b : ℝ) {N : ℕ} (hN : 1 
       + (∑ k ∈ Finset.range (N - 1), (f (t (k + 1)) - (f (m k) + f (m (k + 1))) / 2))
       = (f (m 0) - f (t 0)) / 2 + (f (m (N - 1)) - f (t N)) / 2 := by
   intro h t m
-  have hN1 : ∃ n : ℕ, N = n + 1 := ⟨N - 1, by omega⟩
-  obtain ⟨n, rfl⟩ := hN1
-  simp only [Nat.add_sub_cancel]
-  induction n with
-  | zero =>
-    simp only [Nat.zero_add, Finset.range_one, Finset.sum_singleton, Finset.range_zero,
-      Finset.sum_empty, add_zero]
-    ring
-  | succ n ih =>
-    rw [Finset.sum_range_succ (n := n + 1), Finset.sum_range_succ (n := n)]
-    have := ih (by omega)
-    linarith
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, N = n + 1 := ⟨N - 1, by omega⟩
+  simpa only [Nat.add_sub_cancel] using grid_cancel_gen f t m n
 
 /-- **Three-point midpoint bound for positive concave trades:** if `f > 0` and `lam > 0` satisfy
 the two-good Afriat inequality on `[a₀, b₀] ⊆ (0, π / 2)` and `f ≤ M`, then `g θ = lam θ / f θ`
@@ -223,11 +236,11 @@ theorem two_good_midpoint_pos {a₀ b₀ M : ℝ} (ha₀ : 0 < a₀) (hb₀ : b�
       rw [div_le_div_iff₀ (hf_pos φ hφ) (hf_pos θ hθ)]
       linarith
   refine ⟨hg_pos, hg_anti, fun a ha b hb hab => ?_⟩
-  set m := (a + b) / 2
-  set δ := (b - a) / 2
-  have hm : m ∈ Icc a₀ b₀ := ⟨by linarith [ha.1, hb.1], by linarith [ha.2, hb.2]⟩
-  have hδ0 : 0 < δ := by linarith
-  have hδpi : δ < Real.pi / 2 := by linarith [ha.1, hb.2]
+  set m := (a + b) / 2 with hmdef
+  set δ := (b - a) / 2 with hδdef
+  have hm : m ∈ Icc a₀ b₀ := ⟨by linarith [ha.1, hb.1, hmdef], by linarith [ha.2, hb.2, hmdef]⟩
+  have hδ0 : 0 < δ := by linarith [hδdef]
+  have hδpi : δ < Real.pi / 2 := by linarith [ha.1, hb.2, hδdef]
   have hsinδ : 0 < Real.sin δ := Real.sin_pos_of_pos_of_lt_pi hδ0 (by linarith)
   have h1 := haf a ha b hb
   have h2 := haf m hm a ha
@@ -268,8 +281,8 @@ theorem two_good_midpoint_pos {a₀ b₀ M : ℝ} (ha₀ : 0 < a₀) (hb₀ : b�
   have hMle : (f a + f b) / 2 ≤ M := by linarith [hf_le a ha, hf_le b hb]
   have hgab_nn : 0 ≤ g a - g b := sub_nonneg.2 (hg_anti a ha b hb hab.le)
   have hstep4 : g b * (f m - (f a + f b) / 2) ≤ (g a - g b) * M := by nlinarith
-  have hgb_ge : g b₀ ≤ g b := hg_anti b hb b₀ ⟨le_trans ha.1 hb.2, le_rfl⟩ hb.2
-  have hgb0_pos : 0 < g b₀ := hg_pos b₀ ⟨le_trans ha.1 hb.2, le_rfl⟩
+  have hgb_ge : g b₀ ≤ g b := hg_anti b hb b₀ ⟨ha.1.trans (hab.le.trans hb.2), le_rfl⟩ hb.2
+  have hgb0_pos : 0 < g b₀ := hg_pos b₀ ⟨ha.1.trans (hab.le.trans hb.2), le_rfl⟩
   have hdiv : f m - (f a + f b) / 2 ≤ (g a - g b) * M / g b := (le_div_iff₀ hgb0).2 (by linarith)
   have hdiv2 : (g a - g b) * M / g b ≤ (g a - g b) * M / g b₀ :=
     div_le_div_of_nonneg_left (mul_nonneg hgab_nn (by linarith [hf_pos a ha])) hgb0_pos hgb_ge
@@ -308,11 +321,11 @@ theorem two_good_midpoint_neg {a₀ b₀ M : ℝ} (ha₀ : 0 < a₀) (hb₀ : b�
   refine ⟨hq_pos, hq_mono, fun a ha b hb hab => ?_⟩
   set h : ℝ → ℝ := fun θ => -f θ
   have hh_pos : ∀ θ ∈ Icc a₀ b₀, 0 < h θ := fun θ hθ => by simp only [h]; linarith [hf_neg θ hθ]
-  set m := (a + b) / 2
-  set δ := (b - a) / 2
-  have hm : m ∈ Icc a₀ b₀ := ⟨by linarith [ha.1, hb.1], by linarith [ha.2, hb.2]⟩
-  have hδ0 : 0 < δ := by linarith
-  have hδpi : δ < Real.pi / 2 := by linarith [ha.1, hb.2]
+  set m := (a + b) / 2 with hmdef
+  set δ := (b - a) / 2 with hδdef
+  have hm : m ∈ Icc a₀ b₀ := ⟨by linarith [ha.1, hb.1, hmdef], by linarith [ha.2, hb.2, hmdef]⟩
+  have hδ0 : 0 < δ := by linarith [hδdef]
+  have hδpi : δ < Real.pi / 2 := by linarith [ha.1, hb.2, hδdef]
   have hsinδ : 0 < Real.sin δ := Real.sin_pos_of_pos_of_lt_pi hδ0 (by linarith)
   have h1 := haf b hb a ha
   have h2 := haf a ha m hm
@@ -356,8 +369,8 @@ theorem two_good_midpoint_neg {a₀ b₀ M : ℝ} (ha₀ : 0 < a₀) (hb₀ : b�
   have hMle : (h a + h b) / 2 ≤ M := by simp only [h]; linarith [hf_ge a ha, hf_ge b hb]
   have hqba_nn : 0 ≤ q b - q a := sub_nonneg.2 (hq_mono a ha b hb hab.le)
   have hstep4 : q a * (h m - (h a + h b) / 2) ≤ (q b - q a) * M := by nlinarith
-  have hqa_ge : q a₀ ≤ q a := hq_mono a₀ ⟨le_rfl, le_trans ha.1 hb.2⟩ a ha ha.1
-  have hqa0_pos : 0 < q a₀ := hq_pos a₀ ⟨le_rfl, le_trans ha.1 hb.2⟩
+  have hqa_ge : q a₀ ≤ q a := hq_mono a₀ ⟨le_rfl, ha.1.trans (hab.le.trans hb.2)⟩ a ha ha.1
+  have hqa0_pos : 0 < q a₀ := hq_pos a₀ ⟨le_rfl, ha.1.trans (hab.le.trans hb.2)⟩
   have hdiv : h m - (h a + h b) / 2 ≤ (q b - q a) * M / q a := (le_div_iff₀ hqa0).2 (by linarith)
   have hdiv2 : (q b - q a) * M / q a ≤ (q b - q a) * M / q a₀ :=
     div_le_div_of_nonneg_left (mul_nonneg hqba_nn (by linarith [hh_pos a ha])) hqa0_pos hqa_ge
@@ -436,6 +449,7 @@ theorem grid_second_diff_abs_bound {a₀ b₀ M : ℝ} (hab : a₀ < b₀) {f G 
       have := Finset.sum_le_sum hterm
       linarith
   have hcan := grid_second_diff_cancel f a₀ b₀ hN
+  dsimp only at hcan
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM a₀ ⟨le_rfl, hab.le⟩)
   have hm0_b := abs_le.1 (hM (m 0) (hm_mem 0 (by omega)))
   have ht0_b := abs_le.1 (hM (t 0) (ht_mem 0 (by omega)))
@@ -471,10 +485,10 @@ theorem exists_constant_sign_subinterval {K : Type*} [Fintype K] {c d : ℝ} (hc
         ih hcd (fun i hi => hs i (Finset.mem_insert_of_mem hi))
       have hk := hs k (Finset.mem_insert_self k s)
       -- Split [a₁, b₁] into thirds and test sign of f k at the two interior trisection points
-      set x₁ := a₁ + (b₁ - a₁) / 3
-      set x₂ := a₁ + 2 * (b₁ - a₁) / 3
-      have hx1_mem : x₁ ∈ Icc c d := ⟨by linarith, by linarith⟩
-      have hx2_mem : x₂ ∈ Icc c d := ⟨by linarith, by linarith⟩
+      set x₁ := a₁ + (b₁ - a₁) / 3 with hx1def
+      set x₂ := a₁ + 2 * (b₁ - a₁) / 3 with hx2def
+      have hx1_mem : x₁ ∈ Icc c d := ⟨by linarith [hx1def], by linarith [hx1def]⟩
+      have hx2_mem : x₂ ∈ Icc c d := ⟨by linarith [hx2def], by linarith [hx2def]⟩
       have hkeep : ∀ a₀ b₀, a₁ ≤ a₀ → b₀ ≤ b₁ →
           ∀ i ∈ s, (∀ θ ∈ Icc a₀ b₀, f i θ < 0) ∨ (∀ θ ∈ Icc a₀ b₀, f i θ = 0) ∨
             (∀ θ ∈ Icc a₀ b₀, 0 < f i θ) := fun a₀ b₀ ha hb i hi => by
@@ -483,36 +497,36 @@ theorem exists_constant_sign_subinterval {K : Type*} [Fintype K] {c d : ℝ} (hc
         · exact Or.inr (Or.inl fun θ hθ => h2 θ ⟨ha.trans hθ.1, hθ.2.trans hb⟩)
         · exact Or.inr (Or.inr fun θ hθ => h3 θ ⟨ha.trans hθ.1, hθ.2.trans hb⟩)
       by_cases hneg : f k x₁ < 0
-      · refine ⟨a₁, x₁, ha₁, by linarith, by linarith, fun i hi => ?_⟩
+      · refine ⟨a₁, x₁, ha₁, by linarith [hx1def], by linarith [hx1def], fun i hi => ?_⟩
         rw [Finset.mem_insert] at hi
         rcases hi with rfl | his
-        · exact Or.inl fun θ hθ => (hk θ ⟨by linarith [hθ.1], by linarith [hθ.2]⟩ x₁ hx1_mem hθ.2).1 hneg
-        · exact hkeep a₁ x₁ le_rfl (by linarith) i his
+        · exact Or.inl fun θ hθ => (hk θ ⟨by linarith [hθ.1], by linarith [hθ.2, hx1def]⟩ x₁ hx1_mem hθ.2).1 hneg
+        · exact hkeep a₁ x₁ le_rfl (by linarith [hx1def]) i his
       · push Not at hneg
         by_cases hpos : 0 < f k x₂
-        · refine ⟨x₂, b₁, by linarith, by linarith, hb₁, fun i hi => ?_⟩
+        · refine ⟨x₂, b₁, by linarith [hx2def], by linarith [hx2def], hb₁, fun i hi => ?_⟩
           rw [Finset.mem_insert] at hi
           rcases hi with rfl | his
-          · exact Or.inr (Or.inr fun θ hθ => (hk x₂ hx2_mem θ ⟨by linarith [hθ.1], by linarith [hθ.2]⟩ hθ.1).2 hpos)
-          · exact hkeep x₂ b₁ (by linarith) le_rfl i his
+          · exact Or.inr (Or.inr fun θ hθ => (hk x₂ hx2_mem θ ⟨by linarith [hθ.1, hx2def], by linarith [hθ.2]⟩ hθ.1).2 hpos)
+          · exact hkeep x₂ b₁ (by linarith [hx2def]) le_rfl i his
         · push Not at hpos
-          refine ⟨x₁, x₂, by linarith, by linarith, by linarith, fun i hi => ?_⟩
+          refine ⟨x₁, x₂, by linarith [hx1def], by linarith [hx1def, hx2def], by linarith [hx2def], fun i hi => ?_⟩
           rw [Finset.mem_insert] at hi
           rcases hi with rfl | his
           · refine Or.inr (Or.inl fun θ hθ => ?_)
-            have hθcd : θ ∈ Icc c d := ⟨by linarith [hθ.1], by linarith [hθ.2]⟩
-            have hge0 : 0 ≤ f k θ := by
+            have hθcd : θ ∈ Icc c d := ⟨by linarith [hθ.1, hx1def], by linarith [hθ.2, hx2def]⟩
+            have hge0 : 0 ≤ f i θ := by
               by_contra hlt
               push Not at hlt
               have := (hk x₁ hx1_mem θ hθcd hθ.1).1 hlt
               linarith
-            have hle0 : f k θ ≤ 0 := by
+            have hle0 : f i θ ≤ 0 := by
               by_contra hgt
               push Not at hgt
               have := (hk θ hθcd x₂ hx2_mem hθ.2).2 hgt
               linarith
             exact le_antisymm hle0 hge0
-          · exact hkeep x₁ x₂ (by linarith) (by linarith) i his
+          · exact hkeep x₁ x₂ (by linarith [hx1def]) (by linarith [hx2def]) i his
   obtain ⟨a₀, b₀, ha, hab, hb, hall⟩ := hrec Finset.univ hcd (fun i _ => hsign i)
   exact ⟨a₀, b₀, ha, hab, hb, fun i => hall i (Finset.mem_univ i)⟩
 
@@ -575,14 +589,14 @@ theorem saw_second_diff_zero_of_half {m : ℤ} {u v : ℝ}
   · have hm : (m : ℝ) = 2 * (k : ℝ) := by rw [hk]; push_cast; ring
     have h1 : (k : ℝ) ≤ u := by linarith
     have h2 : v ≤ (k : ℝ) + 1 / 2 := by linarith
-    rw [saw_on_first_half (by linarith) (by linarith),
-      saw_on_first_half h1 (by linarith), saw_on_first_half (by linarith) h2]
+    rw [saw_on_first_half (k := k) (by linarith) (by linarith),
+      saw_on_first_half (k := k) h1 (by linarith), saw_on_first_half (k := k) (by linarith) h2]
     ring
   · have hm : (m : ℝ) = 2 * (k : ℝ) + 1 := by rw [hk]; push_cast; ring
     have h1 : (k : ℝ) + 1 / 2 ≤ u := by linarith
     have h2 : v ≤ (k : ℝ) + 1 := by linarith
-    rw [saw_on_second_half (by linarith) (by linarith),
-      saw_on_second_half h1 (by linarith), saw_on_second_half (by linarith) h2]
+    rw [saw_on_second_half (k := k) (by linarith) (by linarith),
+      saw_on_second_half (k := k) h1 (by linarith), saw_on_second_half (k := k) (by linarith) h2]
     ring
 
 /-- Continuous non-Lipschitz Takagi-type wave `W(x) = ∑' j, (1/2)^j * saw (4^j * x)`. -/
@@ -594,8 +608,9 @@ theorem wave_summable (x : ℝ) : Summable (fun j : ℕ => (1 / 2 : ℝ) ^ j * s
     (summable_geometric_of_lt_one (by norm_num) (by norm_num))
 
 theorem wave_continuous : Continuous wave := by
+  unfold wave
   refine continuous_tsum (fun j => continuous_const.mul (saw_continuous.comp (continuous_const.mul continuous_id)))
-    (summable_geometric_of_lt_one (by norm_num) (by norm_num)) (fun j x => ?_)
+    (summable_geometric_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)) (fun j x => ?_)
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) (saw_nonneg _))]
   exact mul_le_of_le_one_right (by positivity) ((saw_le_half _).trans (by norm_num))
 
@@ -642,9 +657,9 @@ theorem wave_grid_sum (p : ℤ) (r n : ℕ) :
     · have h4t1 : (4 : ℝ) ^ (r + n) * t k = ((p * (4 : ℤ) ^ n + (k : ℤ) : ℤ) : ℝ) := by
         simp only [t, a₀, hh_eq]; rw [pow_add]; push_cast; field_simp
       have h4t2 : (4 : ℝ) ^ (r + n) * t (k + 1) = ((p * (4 : ℤ) ^ n + (k : ℤ) + 1 : ℤ) : ℝ) := by
-        simp only [t, a₀, hh_eq]; rw [pow_add]; push_cast; field_simp
+        simp only [t, a₀, hh_eq]; rw [pow_add]; push_cast; field_simp; ring
       have h4m : (4 : ℝ) ^ (r + n) * m k = ((p * (4 : ℤ) ^ n + (k : ℤ) : ℤ) : ℝ) + 1 / 2 := by
-        simp only [m, a₀, hh_eq]; rw [pow_add]; push_cast; field_simp
+        simp only [m, a₀, hh_eq]; rw [pow_add]; push_cast; field_simp; ring
       rw [h4t1, h4t2, h4m, saw_int, saw_int, saw_half_int]; ring
     · intro j hj
       rcases lt_or_gt_of_ne hj with hlt | hgt
@@ -655,8 +670,8 @@ theorem wave_grid_sum (p : ℤ) (r n : ℕ) :
         set D0 : ℤ := (4 : ℤ) ^ d
         have hD0_pos : (0 : ℤ) < D0 := pow_pos (by norm_num) d
         have hD0_even : 2 ∣ D0 := by
-          obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
-          exact ⟨2 * 4 ^ d', by simp only [D0, pow_succ]; ring⟩
+          obtain ⟨d', hd'⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+          exact ⟨2 * 4 ^ d', by simp only [D0, hd', pow_succ]; ring⟩
         set H : ℤ := D0 / 2
         have hH_pos : (0 : ℤ) < H := Int.ediv_pos_of_pos_of_dvd hD0_pos (by norm_num) hD0_even
         have h2H : 2 * H = D0 := Int.mul_ediv_cancel' hD0_even
@@ -706,7 +721,7 @@ theorem wave_grid_sum (p : ℤ) (r n : ℕ) :
         have h4t1 : (4 : ℝ) ^ j * t k = (M1 : ℝ) := by
           simp only [t, a₀, hh_eq, hd, M1]; rw [pow_add, pow_add]; push_cast; field_simp
         have h4t2 : (4 : ℝ) ^ j * t (k + 1) = (M2 : ℝ) := by
-          simp only [t, a₀, hh_eq, hd, M2]; rw [pow_add, pow_add]; push_cast; field_simp
+          simp only [t, a₀, hh_eq, hd, M2]; rw [pow_add, pow_add]; push_cast; field_simp; ring
         have h4m : (4 : ℝ) ^ j * m k = (Mm : ℝ) := by
           simp only [m, a₀, hh_eq, hd, Mm]; rw [pow_add, pow_add, pow_succ]; push_cast; field_simp; ring
         rw [h4t1, h4t2, h4m, saw_int, saw_int, saw_int]; ring
@@ -726,7 +741,7 @@ def zWave (p : Fin 2 → ℝ) : Fin 2 → ℝ :=
 theorem zWave_walras (p : Fin 2 → ℝ) : dot p (zWave p) = 0 := by
   unfold dot zWave
   rw [Fin.sum_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
 theorem zWave_continuousOn {ε : ℝ} (hε : 0 < ε) :
@@ -749,9 +764,11 @@ theorem zWave_scalar {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < Real.pi / 2) :
   have hat : Real.arctan (Real.sin θ / Real.cos θ) = θ := by
     rw [← Real.tan_eq_sin_div_cos, Real.arctan_tan (by linarith) hθ1]
   unfold scalarTrade zWave pArc
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, hat]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hat]
   have hcs := Real.cos_sq_add_sin_sq θ
-  nlinarith
+  calc Real.sin θ * (wave θ * Real.sin θ) - Real.cos θ * -(wave θ * Real.cos θ)
+      = wave θ * (Real.cos θ ^ 2 + Real.sin θ ^ 2) := by ring
+    _ = wave θ := by rw [hcs, mul_one]
 
 /-- **Negative resolution of Finding 89 (non-Lipschitz concave SMD is impossible):**
 for any `0 < ε < 1 / 2`, the continuous bounded Walrasian excess demand `zWave` on the `ε`-interior
@@ -781,23 +798,25 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
   · have hps : |p s| ≤ 1 := by
       rw [abs_of_pos (hp.1.2 s)]; exact RevealedUtility.coord_le_one hp.1 s
     fin_cases s
-    · simp only [zWave, Matrix.cons_val_zero, abs_mul]
+    · change |wave (Real.arctan (p 1 / p 0)) * p 1| ≤ 2
+      rw [abs_mul]
       have hp1 : |p 1| ≤ 1 := by rw [abs_of_pos (hp.1.2 1)]; exact RevealedUtility.coord_le_one hp.1 1
       have hw := wave_abs_le (Real.arctan (p 1 / p 0))
       nlinarith [abs_nonneg (wave (Real.arctan (p 1 / p 0))), abs_nonneg (p 1)]
-    · simp only [zWave, Matrix.cons_val_one, Matrix.head_cons, abs_neg, abs_mul]
+    · change |-(wave (Real.arctan (p 1 / p 0)) * p 0)| ≤ 2
+      rw [abs_neg, abs_mul]
       have hp0 : |p 0| ≤ 1 := by rw [abs_of_pos (hp.1.2 0)]; exact RevealedUtility.coord_le_one hp.1 0
       have hw := wave_abs_le (Real.arctan (p 1 / p 0))
       nlinarith [abs_nonneg (wave (Real.arctan (p 1 / p 0))), abs_nonneg (p 0)]
   · rintro ⟨K, hFK, X, U, x, M, hX, hU, hxX, hxbud, hxM, hxopt, hmono, hslater, hdecomp⟩
     -- Arc interval [c, d] = [π / 6, π / 3] lies strictly inside P for ε < 1/2
-    set c : ℝ := Real.pi / 6
-    set d : ℝ := Real.pi / 3
-    have hcd : c < d := by simp only [c, d]; linarith [Real.pi_pos]
+    set c : ℝ := Real.pi / 6 with hcdef
+    set d : ℝ := Real.pi / 3 with hddef
+    have hcd : c < d := by linarith [hcdef, hddef, Real.pi_pos]
     have harc_mem : ∀ θ ∈ Icc c d, pArc θ ∈ P := by
       intro θ hθ
-      have hθ0 : 0 < θ := by linarith [hθ.1, Real.pi_pos]
-      have hθ1 : θ < Real.pi / 2 := by linarith [hθ.2, Real.pi_pos]
+      have hθ0 : 0 < θ := by linarith [hθ.1, hcdef, Real.pi_pos]
+      have hθ1 : θ < Real.pi / 2 := by linarith [hθ.2, hddef, Real.pi_pos]
       refine ⟨pArc_cap hθ0 hθ1, fun s => ?_⟩
       fin_cases s
       · show ε ≤ Real.cos θ
@@ -810,21 +829,9 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
           Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith [Real.pi_pos]) hθ1.le hθ.1
         rw [Real.sin_pi_div_six] at hsin
         linarith
-    -- Clean local proof of dot_pArc_trade at φ ∈ Icc c d
     have hdot_cd : ∀ k, ∀ θ ∈ Icc c d, ∀ φ ∈ Icc c d,
-        dot (pArc θ) (x k (pArc φ)) = scalarTrade (x k) φ * Real.sin (φ - θ) := by
-      intro k θ _ φ hφ
-      have hWφ : Real.cos φ * x k (pArc φ) 0 + Real.sin φ * x k (pArc φ) 1 = 0 := by
-        have h := hxbud k (pArc φ) (harc_mem φ hφ)
-        unfold dot pArc at h; rw [Fin.sum_univ_two] at h; simpa using h
-      have hcs := Real.cos_sq_add_sin_sq φ
-      have h1 : x k (pArc φ) 0 = scalarTrade (x k) φ * Real.sin φ := by
-        unfold scalarTrade; nlinarith
-      have h2 : x k (pArc φ) 1 = -scalarTrade (x k) φ * Real.cos φ := by
-        unfold scalarTrade; nlinarith
-      unfold dot pArc; rw [Fin.sum_univ_two]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-      rw [h1, h2, Real.sin_sub]; ring
+        dot (pArc θ) (x k (pArc φ)) = scalarTrade (x k) φ * Real.sin (φ - θ) :=
+      fun k _ _ φ hφ => dot_pArc_trade_at (hxbud k (pArc φ) (harc_mem φ hφ))
     have hmul' : ∀ k, ∀ θ ∈ Icc c d, ∃ lam : ℝ, 0 < lam ∧
         ∀ φ ∈ Icc c d, U k (x k (pArc φ)) - U k (x k (pArc θ))
           ≤ lam * scalarTrade (x k) φ * Real.sin (φ - θ) := by
@@ -838,15 +845,20 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
       have h1 := hlaf (x k (pArc φ)) (hxX k _ (harc_mem φ hφ))
       rw [hdot_cd k θ hθ φ hφ] at h1
       linarith
-    choose lam hlam_spec using fun k θ =>
-      if h : θ ∈ Icc c d then hmul' k θ h
-      else ⟨1, zero_lt_one, fun _ _ => by simp⟩
-    have hlam_pos : ∀ k, ∀ θ ∈ Icc c d, 0 < lam k θ := fun k θ hθ => by
-      have := hlam_spec k θ; simp only [hθ, dite_true] at this; exact this.1
+    have hmul_all : ∀ k θ, ∃ lam : ℝ, 0 < lam ∧
+        (θ ∈ Icc c d → ∀ φ ∈ Icc c d,
+          U k (x k (pArc φ)) - U k (x k (pArc θ))
+            ≤ lam * scalarTrade (x k) φ * Real.sin (φ - θ)) := fun k θ => by
+      by_cases h : θ ∈ Icc c d
+      · obtain ⟨lam, hlam0, hlaf⟩ := hmul' k θ h
+        exact ⟨lam, hlam0, fun _ => hlaf⟩
+      · exact ⟨1, zero_lt_one, fun h' => absurd h' h⟩
+    choose lam hlam_pos' hlam_af' using hmul_all
+    have hlam_pos : ∀ k, ∀ θ ∈ Icc c d, 0 < lam k θ := fun k θ _ => hlam_pos' k θ
     have hlam_af : ∀ k, ∀ θ ∈ Icc c d, ∀ φ ∈ Icc c d,
         U k (x k (pArc φ)) - U k (x k (pArc θ))
-          ≤ lam k θ * scalarTrade (x k) φ * Real.sin (φ - θ) := fun k θ hθ φ hφ => by
-      have := hlam_spec k θ; simp only [hθ, dite_true] at this; exact this.2 φ hφ
+          ≤ lam k θ * scalarTrade (x k) φ * Real.sin (φ - θ) := fun k θ hθ φ hφ =>
+      hlam_af' k θ hθ φ hφ
     -- Each consumer's scalar trade has monotone sign on [c, d]
     have hsign : ∀ k, ∀ θ ∈ Icc c d, ∀ φ ∈ Icc c d, θ ≤ φ →
         (scalarTrade (x k) φ < 0 → scalarTrade (x k) θ < 0) ∧
@@ -860,7 +872,7 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
           rw [← Real.sin_neg]; congr 1; ring
         rw [hsn] at h2
         have hsp : 0 < Real.sin (φ - θ) :=
-          Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [hθ.1, hφ.2, Real.pi_pos])
+          Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [hθ.1, hφ.2, hcdef, hddef, Real.pi_pos])
         have hprod : lam k φ * scalarTrade (x k) θ ≤ lam k θ * scalarTrade (x k) φ := by nlinarith
         have hl1 := hlam_pos k θ hθ
         have hl2 := hlam_pos k φ hφ
@@ -891,8 +903,8 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
     have ha₀b₀ : a₀ < b₀ := by simp only [a₀, b₀]; exact div_lt_div_of_pos_right (by linarith) h4r
     have hsub_cd : Icc a₀ b₀ ⊆ Icc c d := fun θ hθ =>
       ⟨le_trans ha₁c (le_trans ha1_le hθ.1), le_trans hθ.2 (le_trans hb0_le hb₁d)⟩
-    have ha₀_pos : 0 < a₀ := by linarith [ha₁c, ha1_le, Real.pi_pos]
-    have hb₀_lt : b₀ < Real.pi / 2 := by linarith [hb₁d, hb0_le, Real.pi_pos]
+    have ha₀_pos : 0 < a₀ := by linarith [ha₁c, ha1_le, hcdef, Real.pi_pos]
+    have hb₀_lt : b₀ < Real.pi / 2 := by linarith [hb₁d, hb0_le, hddef, Real.pi_pos]
     -- Bound |∑_k A_k(f_i)| uniformly in N for every consumer i
     have hcons_bnd : ∀ i : K, ∃ B : ℝ, ∀ {N : ℕ}, 1 ≤ N →
         let h := (b₀ - a₀) / (N : ℝ)
@@ -916,7 +928,7 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
           _ ≤ 1 * M i + 1 * M i := by nlinarith [abs_nonneg (x i (pArc θ) 0), abs_nonneg (x i (pArc θ) 1)]
           _ = 2 * M i := by ring
       rcases hcsign i with hneg | hzero | hpos
-      · have hmp := two_good_midpoint_neg ha₀_pos hb₀_lt
+      · have hmp := two_good_midpoint_neg (M := 2 * |M i|) ha₀_pos hb₀_lt
           (fun θ hθ => hneg θ ⟨le_trans ha1_le hθ.1, le_trans hθ.2 hb0_le⟩)
           (fun θ hθ => by linarith [(abs_le.1 (hMi θ hθ)).1])
           (fun θ hθ => hlam_pos i θ (hsub_cd hθ))
@@ -953,10 +965,11 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
           rw [Finset.mem_range] at hk
           have hh0 : 0 < (b₀ - a₀) / (N : ℝ) := div_pos (by linarith) hNpos
           have hkN : ((k + 1 : ℕ) : ℝ) ≤ (N : ℝ) := Nat.cast_le.2 hk
+          have hkN0 : (k : ℝ) ≤ (N : ℝ) := Nat.cast_le.2 hk.le
           have h1 : a₀ + (k : ℝ) * ((b₀ - a₀) / (N : ℝ)) ∈ Icc a₁ b₁ :=
             ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) k], by
               have : (k : ℝ) * ((b₀ - a₀) / (N : ℝ)) ≤ (N : ℝ) * ((b₀ - a₀) / (N : ℝ)) :=
-                mul_le_mul_of_nonneg_right (by linarith) hh0.le
+                mul_le_mul_of_nonneg_right hkN0 hh0.le
               rw [mul_div_cancel₀ _ hNpos.ne'] at this; linarith⟩
           have h2 : a₀ + ((k + 1 : ℕ) : ℝ) * ((b₀ - a₀) / (N : ℝ)) ∈ Icc a₁ b₁ :=
             ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) (k + 1)], by
@@ -969,6 +982,7 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
                 mul_le_mul_of_nonneg_right (by push_cast; linarith) hh0.le
               linarith [h2.2]⟩
           rw [hzero _ h1, hzero _ h2, hzero _ h3]; ring
+        dsimp only
         rw [hsum0, abs_zero]
       · have hmp := two_good_midpoint_pos ha₀_pos hb₀_lt
           (fun θ hθ => hpos θ ⟨le_trans ha1_le hθ.1, le_trans hθ.2 hb0_le⟩)
@@ -990,8 +1004,8 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
     have hsum_wave : ∀ θ ∈ Icc a₀ b₀, wave θ = ∑ i : K, scalarTrade (x i) θ := by
       intro θ hθ
       have hθcd := hsub_cd hθ
-      have hθ0 : 0 < θ := by linarith [hθcd.1, Real.pi_pos]
-      have hθ1 : θ < Real.pi / 2 := by linarith [hθcd.2, Real.pi_pos]
+      have hθ0 : 0 < θ := by linarith [hθcd.1, hcdef, Real.pi_pos]
+      have hθ1 : θ < Real.pi / 2 := by linarith [hθcd.2, hddef, Real.pi_pos]
       rw [← zWave_scalar hθ0 hθ1]
       unfold scalarTrade
       rw [hdecomp (pArc θ) (harc_mem θ hθcd) 0, hdecomp (pArc θ) (harc_mem θ hθcd) 1,
@@ -1001,17 +1015,18 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
       intro n
       have h4n : 1 ≤ 4 ^ n := Nat.one_le_pow n 4 (by norm_num)
       have hgrid := wave_grid_sum p0 r n
+      dsimp only at hgrid
       have hNpos : (0 : ℝ) < ((4 ^ n : ℕ) : ℝ) := Nat.cast_pos.2 (by omega)
       have hh0 : 0 < (b₀ - a₀) / ((4 ^ n : ℕ) : ℝ) := div_pos (by linarith) hNpos
-      have hmem_t : ∀ k ≤ 4 ^ n, a₀ + (k : ℝ) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) ∈ Icc a₀ b₀ := fun k hk => by
+      have hmem_t : ∀ k : ℕ, k ≤ 4 ^ n → a₀ + (k : ℝ) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) ∈ Icc a₀ b₀ := fun k hk => by
         refine ⟨by nlinarith [Nat.cast_nonneg (α := ℝ) k], ?_⟩
         have hk' : (k : ℝ) ≤ ((4 ^ n : ℕ) : ℝ) := Nat.cast_le.2 hk
         have : (k : ℝ) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ))
             ≤ ((4 ^ n : ℕ) : ℝ) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) :=
           mul_le_mul_of_nonneg_right hk' hh0.le
         rw [mul_div_cancel₀ _ hNpos.ne'] at this; linarith
-      have hmem_m : ∀ k < 4 ^ n, a₀ + ((k : ℝ) + 1 / 2) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) ∈ Icc a₀ b₀ := fun k hk => by
-        have h1 := hmem_t k (by omega)
+      have hmem_m : ∀ k : ℕ, k < 4 ^ n → a₀ + ((k : ℝ) + 1 / 2) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) ∈ Icc a₀ b₀ := fun k hk => by
+        have h1 := hmem_t k hk.le
         have h2 := hmem_t (k + 1) hk
         have : ((k : ℝ) + 1 / 2) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ))
             ≤ ((k + 1 : ℕ) : ℝ) * ((b₀ - a₀) / ((4 ^ n : ℕ) : ℝ)) :=
@@ -1025,10 +1040,13 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
         rw [← hgrid, Finset.sum_comm]
         refine Finset.sum_congr rfl fun k hk => ?_
         rw [Finset.mem_range] at hk
-        rw [hsum_wave _ (hmem_m k hk), hsum_wave _ (hmem_t k (by omega)), hsum_wave _ (hmem_t (k + 1) hk)]
+        rw [hsum_wave _ (hmem_m k hk), hsum_wave _ (hmem_t k hk.le), hsum_wave _ (hmem_t (k + 1) hk)]
         simp only [Finset.sum_sub_distrib, ← Finset.sum_add_distrib, ← Finset.sum_div]
       rw [hrew]
-      refine Finset.sum_le_sum fun i _ => (le_abs_self _).trans (hB i h4n)
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hBi := hB i h4n
+      dsimp only at hBi
+      exact (le_abs_self _).trans hBi
     -- Pick n large enough that 2^n > 2^(r+1) * (∑ i, B i)
     obtain ⟨n, hn⟩ := exists_nat_gt ((2 : ℝ) ^ (r + 1) * (∑ i : K, B i))
     have h2n : (n : ℝ) < (2 : ℝ) ^ n := by
