@@ -2204,7 +2204,7 @@ theorem integrated_bounded :
   -- Step 3: Later-date Walras's law (using enterprise ownership clearing + op_val_nonneg)
   have hwalD : ∀ d, d ≠ E.d₀ → vdD pv (E.net a) d ≤ 0 := by
     intro d hd
-    have hsum := Finset.sum_le_sum (fun i _ => hbudD i d hd)
+    have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hbudD i d hd)
     rw [Finset.sum_add_distrib] at hsum
     have hfund_sum : ∑ i, ∑ f,
           ((∑ k, h k f) * E.γ i f d * ((1 - E.βe f (u f).2.2) * val (blockD pv d) (E.Lhon f d))

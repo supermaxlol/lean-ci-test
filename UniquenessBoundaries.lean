@@ -149,9 +149,9 @@ theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
       field_simp [hu1_pos.ne', hu2_pos.ne', hγ.ne']
       ring
     have hnum : (δ / u₂ + c) - (δ / u₁ + c) = δ * (k - 1) / (u₁ * u₂) := by
-      have : u₁ - u₂ = k - 1 := hu_diff
+      rw [← hu_diff]
       field_simp [hu1_pos.ne', hu2_pos.ne']
-      nlinarith
+      ring
     have hS1n : S₁ ≠ 0 := hS1_pos.ne'
     have hS2n : S₂ ≠ 0 := hS2_pos.ne'
     have hd1 : δ / u₁ + c ≠ 0 := by positivity
@@ -324,7 +324,7 @@ theorem anti_multi_not_unique :
     fun V hV μ hμ s => ?_, fun t ht => ?_, ?_⟩
   · simp only [Φ, Pi.smul_apply, smul_eq_mul]
     field_simp [hμ.ne', (hV (!s)).ne']
-  · refine ⟨fun s => by cases s <;> simp [ht, one_div_pos.2 ht], ?_⟩
+  · refine ⟨fun s => by cases s <;> simp [ht], ?_⟩
     funext s
     cases s <;> simp [Φ]
   · refine ⟨fun s => if s then 1 else 1, fun s => if s then 2 else 1 / 2,
@@ -338,7 +338,7 @@ end MultiStateAntitone
 
 section NonCRRAOverlapUniqueness
 
-open LogPlusOverlap OverlapUniqueness
+open LogPlusOverlap OverlapUniqueness OverlapHeteroExistence
 
 /-- Core 4-variable algebraic identity driving the law of demand under `RRA ≤ 1`:
 for all `P, Q, R₁, R₂, S₁ ≥ 0` with `P + Q > 0`, `P + R₂ > 0`, and `R₁ * S₁ ≥ P²`,
@@ -399,12 +399,12 @@ theorem law_of_demand_core {P Q R₁ R₂ S₁ : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤
         linarith
       have hdiff_eq : P * (R₂ - Q) = (u - v) * (u + v) := by nlinarith [hu2, hv2]
       have hsq_ge : (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 := by
-        have h1 : P ^ 2 * (u - v) ^ 2 ≤ (u - v) ^ 2 * (u + v) ^ 2 := by
+        have h1 : P ^ 2 * (u - v) ^ 2 ≤ (u + v) ^ 2 * (u - v) ^ 2 := by
           have : P ^ 2 ≤ (u + v) ^ 2 := by nlinarith
-          exact mul_le_mul_of_nonneg_left this (sq_nonneg _)
+          exact mul_le_mul_of_nonneg_right this (sq_nonneg (u - v))
         have h2 : P ^ 2 * (R₂ - Q) ^ 2 = (u - v) ^ 2 * (u + v) ^ 2 := by
           have := congrArg (· ^ 2) hdiff_eq; linarith
-        nlinarith [sq_pos_of_pos hPpos]
+        exact le_of_mul_le_mul_left (by linarith) (sq_pos_of_pos hPpos)
       have hsq_ab : 0 ≤ (a - b) ^ 2 := sq_nonneg _
       linarith
   refine ⟨by rw [← sub_nonneg, hfrac]; exact div_nonneg hN_nn hden.le, fun heq => ?_⟩
@@ -514,13 +514,13 @@ theorem rra_le_one_sum_bound {Sx : Type*} [Fintype Sx] [Nonempty Sx] {a b r : Sx
   have hb_eq : ∀ s, b s = (1 - lam s) * a s + lam s * (a s * r s) := by
     intro s
     by_cases h1 : r s = 1
-    · have hm := (hmid s).1 h1.le
+    · have hm := (hmid s).1 h1.ge
       simp only [h1, mul_one] at hm
       simp only [lam, h1, ite_true, sub_zero, one_mul, zero_mul, add_zero]
       exact le_antisymm hm.2 hm.1
     · simp only [lam, h1, ite_false]
-      have hden : a s * (r s - 1) ≠ 0 := mul_ne_zero (ha s).ne' (sub_ne_zero.2 h1)
-      field_simp [hden]
+      have hne : r s - 1 ≠ 0 := sub_ne_zero.2 h1
+      field_simp [(ha s).ne', hne]
       ring
   have hb_div : ∀ s, b s / r s = (1 - lam s) * (a s / r s) + lam s * a s := fun s => by
     rw [hb_eq s]
@@ -542,12 +542,12 @@ theorem rra_le_one_sum_bound {Sx : Type*} [Fintype Sx] [Nonempty Sx] {a b r : Sx
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun s _ => by ring
   have hB_eq : ∑ s, b s = P + R₂ := by
-    simp_rw [hb_eq, Finset.sum_add_distrib]
+    simp_rw [hb_eq, Finset.sum_add_distrib]; rfl
   have hAR_eq : ∑ s, a s * r s = R₁ + R₂ := by
     rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun s _ => by ring
   have hBR_eq : ∑ s, b s / r s = S₁ + Q := by
-    simp_rw [hb_div, Finset.sum_add_distrib]
+    simp_rw [hb_div, Finset.sum_add_distrib]; rfl
   have hA_pos : 0 < P + Q := by
     rw [← hA_eq]; exact Finset.sum_pos (fun s _ => ha s) Finset.univ_nonempty
   have hb_pos : ∀ s, 0 < b s := fun s => by
@@ -563,9 +563,9 @@ theorem rra_le_one_sum_bound {Sx : Type*} [Fintype Sx] [Nonempty Sx] {a b r : Sx
     have h1 : ∀ s, Real.sqrt ((1 - lam s) * (a s * r s)) * Real.sqrt ((1 - lam s) * (a s / r s))
         = (1 - lam s) * a s := fun s => by
       have h1l : 0 ≤ 1 - lam s := by linarith [(hlam s).2.1]
-      rw [← Real.sqrt_mul (by positivity)]
+      rw [← Real.sqrt_mul (mul_nonneg h1l (mul_pos (ha s) (hr s)).le)]
       have e : (1 - lam s) * (a s * r s) * ((1 - lam s) * (a s / r s)) = ((1 - lam s) * a s) ^ 2 := by
-        field_simp [(hr s).ne']; ring
+        field_simp [(hr s).ne']
       rw [e, Real.sqrt_sq (mul_nonneg h1l (ha s).le)]
     have h2 : ∀ s, Real.sqrt ((1 - lam s) * (a s * r s)) ^ 2 = (1 - lam s) * (a s * r s) := fun s =>
       Real.sq_sqrt (mul_nonneg (by linarith [(hlam s).2.1]) (mul_pos (ha s) (hr s)).le)
@@ -587,7 +587,7 @@ theorem rra_le_one_sum_bound {Sx : Type*} [Fintype Sx] [Nonempty Sx] {a b r : Sx
     have ht : ∀ t, (1 - lam t) * a t * (r t - 1) ^ 2 / r t
         = (1 - lam t) * (a t * r t) + (1 - lam t) * (a t / r t) - 2 * ((1 - lam t) * a t) := fun t => by
       field_simp [(hr t).ne']; ring
-    simp_rw [ht, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+    simp_rw [ht, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]; rfl
   have hsum_pos : 0 < R₁ + S₁ - 2 * P := by
     rw [← hsum_eq]
     exact Finset.sum_pos' (fun t _ => div_nonneg (mul_nonneg (mul_nonneg
@@ -639,7 +639,8 @@ theorem opt_spend_bound {Sx J : Type*} [Fintype Sx] [Fintype J] [Nonempty Sx]
         ← Finset.mul_sum, hbud]
       have hcqv : c * qv = S := div_mul_cancel₀ S hv_pos.ne'
       change (1 - t) * S + t * c * qv ≤ S
-      nlinarith
+      rw [mul_assoc, hcqv]
+      linarith
   have hderiv : HasDerivAt (fun t => V π R g (vt t))
       (∑ s, π s * mu g' (W R u s) * (c * W R v s - W R u s)) 0 := by
     have ht : ∀ s, HasDerivAt (fun t => π s * (Real.log (W R (vt t) s) + g (W R (vt t) s)))
@@ -653,21 +654,23 @@ theorem opt_spend_bound {Sx J : Type*} [Fintype Sx] [Fintype J] [Nonempty Sx]
       have hW0 : W R (vt 0) s = W R u s := by rw [hW_vt 0 s]; ring
       have hlog : HasDerivAt (fun t => Real.log (W R (vt t) s))
           ((c * W R v s - W R u s) / W R u s) 0 := by
-        have h1 := (Real.hasDerivAt_log (hWu s).ne').comp 0 (hW0 ▸ hlin)
+        have hlog0 : HasDerivAt Real.log (W R u s)⁻¹ (W R (vt 0) s) :=
+          hW0.symm ▸ Real.hasDerivAt_log (hWu s).ne'
+        have h1 := hlog0.comp 0 hlin
         convert h1 using 1
-        rw [hW0, div_eq_inv_mul]
+        rw [div_eq_inv_mul]
       have hg : HasDerivAt (fun t => g (W R (vt t) s))
           (g' (W R u s) * (c * W R v s - W R u s)) 0 := by
-        have h1 := (hb.deriv (W R u s) (hWu s)).comp 0 (hW0 ▸ hlin)
-        convert h1 using 1
-        rw [hW0]
+        have hg0 : HasDerivAt g (g' (W R u s)) (W R (vt 0) s) :=
+          hW0.symm ▸ hb.deriv (W R u s) (hWu s)
+        exact hg0.comp 0 hlin
       have hsum := (hlog.add hg).const_mul (π s)
       convert hsum using 1
       unfold mu; ring
     simpa [V] using HasDerivAt.fun_sum (u := (Finset.univ : Finset Sx)) (fun s _ => ht s)
   have hd_nonpos : ∑ s, π s * mu g' (W R u s) * (c * W R v s - W R u s) ≤ 0 := by
     have h0 : V π R g (vt 0) = V π R g u := by
-      unfold V; refine Finset.sum_congr rfl fun s _ => by rw [hW_vt 0 s]; ring
+      unfold V; refine Finset.sum_congr rfl fun s _ => by rw [hW_vt 0 s]; simp only [zero_mul, add_zero]
     have hslope := hderiv.tendsto_slope_zero_right
     have hnonpos : ∀ᶠ t in nhdsWithin (0 : ℝ) (Ioi 0),
         t⁻¹ * (V π R g (vt t) - V π R g (vt 0)) ≤ 0 := by
@@ -906,8 +909,9 @@ theorem logplus_overlap_unique {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Finty
     have hdot : ∑ k, (S h * (∑ s, π h s * mu (g' h) (W R (u h) s) * R s k) / A) * u h k = S h := by
       have h1 : ∀ k, (S h * (∑ s, π h s * mu (g' h) (W R (u h) s) * R s k) / A) * u h k
           = (S h / A) * ∑ s, π h s * mu (g' h) (W R (u h) s) * (R s k * u h k) := fun k => by
-        rw [Finset.mul_sum]; rw [div_mul_eq_mul_div, mul_assoc, Finset.mul_sum, Finset.sum_div]
-        refine Finset.sum_congr rfl fun s _ => by ring
+        rw [div_mul_eq_mul_div, mul_assoc, mul_div_right_comm, Finset.sum_mul]
+        congr 1
+        exact Finset.sum_congr rfl fun s _ => by ring
       simp_rw [h1, ← Finset.mul_sum]
       rw [Finset.sum_comm]
       have h2 : ∑ s, ∑ k, π h s * mu (g' h) (W R (u h) s) * (R s k * u h k) = A := by
@@ -930,8 +934,9 @@ theorem logplus_overlap_unique {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Finty
     have hdot : ∑ k, (S h * (∑ s, π h s * mu (g' h) (W R (u h) s) * R s k) / A) * u' h k = S h := by
       have h1 : ∀ k, (S h * (∑ s, π h s * mu (g' h) (W R (u h) s) * R s k) / A) * u' h k
           = (S h / A) * ∑ s, π h s * mu (g' h) (W R (u h) s) * (R s k * u' h k) := fun k => by
-        rw [Finset.mul_sum]; rw [div_mul_eq_mul_div, mul_assoc, Finset.mul_sum, Finset.sum_div]
-        refine Finset.sum_congr rfl fun s _ => by ring
+        rw [div_mul_eq_mul_div, mul_assoc, mul_div_right_comm, Finset.sum_mul]
+        congr 1
+        exact Finset.sum_congr rfl fun s _ => by ring
       simp_rw [h1, ← Finset.mul_sum]
       rw [Finset.sum_comm]
       have h2 : ∑ s, ∑ k, π h s * mu (g' h) (W R (u h) s) * (R s k * u' h k) = A := by
