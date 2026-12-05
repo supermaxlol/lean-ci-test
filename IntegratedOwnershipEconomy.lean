@@ -2150,7 +2150,7 @@ theorem integrated_bounded :
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun f _ => by rw [← Finset.mul_sum]; ring)
+        exact Finset.sum_congr rfl (fun f _ => by rw [← Finset.sum_mul]; ring)
       · have hr1 : ∀ f, (∑ d ∈ E.laterDates, val (blockD pv E.d₀) ((u f).2.1 d)) * ∑ i, h i f
             = ∑ g, pv (Sum.inl (E.d₀, g)) * ((∑ i, h i f) * ∑ d ∈ E.laterDates, (u f).2.1 d g) := by
           intro f
@@ -3056,7 +3056,7 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun f _ => by rw [← Finset.mul_sum]; ring)
+        exact Finset.sum_congr rfl (fun f _ => by ring)
       · have hr1 : ∀ (c : ℝ) (f : F), (∑ d ∈ E.laterDates, val (blockD pv E.d₀) ((u f).2.1 d)) * c
             = ∑ g, p (E.d₀, g) * ∑ d ∈ E.laterDates, c * (u f).2.1 d g := by
           intro c f
