@@ -212,7 +212,7 @@ exact debt shortfall, strict default under revenue dispersion, operator preferen
 and investor preference for debt — all at the derived equilibrium prices and production. -/
 theorem integrated_equilibrium_debt_comparison
     {I J F G : Type*} [Fintype I] [Fintype J] [Fintype F] [Fintype D] [Fintype G]
-    [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G]
+    [Nonempty J] [Nonempty F] [Nonempty G]
     [DecidableEq D] [DecidableEq G] [DecidableEq J]
     (E : OwnershipEconomy I J F D G)
     (hss : ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
@@ -316,6 +316,7 @@ def SQC (E : OwnershipEconomy I J F D G) : Prop :=
   ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
     E.U i x < E.U i ((1 - t) • x + t • x')
 
+omit [Nonempty I] in
 theorem exists_integrated_eq (E : OwnershipEconomy I J F D G) (hss : SQC E) :
     ∃ z : EqTuple I J F D G, IsIntegratedEq E z := by
   obtain ⟨pv, hpv, x, h, y, u, h1, h2, h3, h4, h5, hc0G, hc0J, hcD⟩ :=

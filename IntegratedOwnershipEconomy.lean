@@ -1515,13 +1515,76 @@ theorem fundDem_closed (f : F) :
 omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundDem_nonempty (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) :
     (E.fundDem f z).Nonempty := by
-  have hcl : IsClosed (E.fundFeas f z.1) :=
-    (E.fundFeas_closed f).preimage (Continuous.prodMk (continuous_const (y := z.1)) continuous_id)
+  have hcl : IsClosed (E.fundFeas f z.1) := by
+    have h1 : IsClosed {u : FundPlan J D G | ∀ j, 0 ≤ u.1 j} := by
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter (fun j => isClosed_le continuous_const
+        ((continuous_apply j).comp continuous_fst))
+    have h2 : IsClosed {u : FundPlan J D G | ∀ d g, 0 ≤ u.2.1 d g} := by
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter (fun d => isClosed_iInter (fun g => isClosed_le continuous_const
+        ((continuous_apply g).comp ((continuous_apply d).comp
+          (continuous_fst.comp continuous_snd)))))
+    have h3 : IsClosed {u : FundPlan J D G | ∀ g, u.2.1 E.d₀ g = 0} := by
+      simp only [Set.ofPred_forall]
+      exact isClosed_iInter (fun g => isClosed_eq
+        ((continuous_apply g).comp ((continuous_apply E.d₀).comp
+          (continuous_fst.comp continuous_snd))) continuous_const)
+    have h4 : IsClosed {u : FundPlan J D G | u.2.2 ∈ Set.Icc (0 : ℝ) 1} :=
+      isClosed_Icc.preimage (continuous_snd.comp continuous_snd)
+    have h5 : IsClosed {u : FundPlan J D G |
+        (∑ j, u.1 j) + (∑ d ∈ E.laterDates, ∑ g, u.2.1 d g) = E.K f} :=
+      isClosed_eq
+        ((continuous_finsetSum _ (fun j _ => (continuous_apply j).comp continuous_fst)).add
+          (continuous_finsetSum _ (fun d _ => continuous_finsetSum _ (fun g _ =>
+            (continuous_apply g).comp ((continuous_apply d).comp
+              (continuous_fst.comp continuous_snd))))))
+        continuous_const
+    have h6 : IsClosed {u : FundPlan J D G | ∀ d ∈ E.laterDates, E.icRes f z.1 d u.2.2 ≤ 0} := by
+      simp only [Set.ofPred_forall]
+      refine isClosed_iInter (fun d => isClosed_iInter (fun _ => isClosed_le ?_ continuous_const))
+      unfold icRes
+      exact (((E.αe_cont f).comp (continuous_snd.comp continuous_snd)).mul continuous_const).sub
+        continuous_const
+    have h7 : IsClosed {u : FundPlan J D G | ∀ d ∈ E.laterDates, E.resRes f z.1 d u ≤ 0} := by
+      simp only [Set.ofPred_forall]
+      refine isClosed_iInter (fun d => isClosed_iInter (fun _ => isClosed_le ?_ continuous_const))
+      unfold resRes
+      exact (continuous_const.add (((E.αe_cont f).comp (continuous_snd.comp continuous_snd)).mul
+        continuous_const)).sub ((val_continuous_right _).comp
+          ((continuous_apply d).comp (continuous_fst.comp continuous_snd)))
+    exact h1.inter (h2.inter (h3.inter (h4.inter (h5.inter (h6.inter h7)))))
   have hcmp : IsCompact (E.fundFeas f z.1) :=
     (E.fundBox_compact f).of_isClosed_subset hcl (E.fundFeas_sub_box f z.1)
   have hne : (E.fundFeas f z.1).Nonempty := ⟨E.fundSlater f, E.fundSlater_mem f z.1⟩
-  have hc : Continuous (fun u : FundPlan J D G => E.fundObj f z.1 z.2 u) :=
-    (E.fundObj_continuous f).comp (Continuous.prodMk (continuous_const (y := z)) continuous_id)
+  have hc : Continuous (fun u : FundPlan J D G => E.fundObj f z.1 z.2 u) := by
+    unfold fundObj
+    have h1 : Continuous (fun u : FundPlan J D G =>
+        ∑ d ∈ E.laterDates,
+          ((∑ j, u.1 j * max (vd (pg (retrFin E.d₀ z.1)) d (z.2 j)) 0)
+            + val (blockD (retrFin E.d₀ z.1) d) (u.2.1 d))) :=
+      continuous_finsetSum _ (fun d _ =>
+        (continuous_finsetSum _ (fun j _ =>
+          ((continuous_apply j).comp continuous_fst).mul continuous_const)).add
+        ((val_continuous_right _).comp ((continuous_apply d).comp
+          (continuous_fst.comp continuous_snd))))
+    have h2 : Continuous (fun u : FundPlan J D G =>
+        (∑ j, ve (retrFin E.d₀ z.1) j * u.1 j)
+          + ∑ d ∈ E.laterDates, val (blockD (retrFin E.d₀ z.1) E.d₀) (u.2.1 d)) :=
+      (continuous_finsetSum _ (fun j _ =>
+        continuous_const.mul ((continuous_apply j).comp continuous_fst))).add
+      (continuous_finsetSum _ (fun d _ =>
+        (val_continuous_right _).comp ((continuous_apply d).comp
+          (continuous_fst.comp continuous_snd))))
+    have h3 : Continuous (fun u : FundPlan J D G =>
+        ∑ d ∈ E.laterDates,
+          ((1 - E.βe f u.2.2) * val (blockD (retrFin E.d₀ z.1) d) (E.Lhon f d)
+            - E.αe f u.2.2 * val (blockD (retrFin E.d₀ z.1) d) (E.Lfal f d))) :=
+      continuous_finsetSum _ (fun d _ =>
+        ((continuous_const.sub ((E.βe_cont f).comp (continuous_snd.comp continuous_snd))).mul
+          continuous_const).sub
+        (((E.αe_cont f).comp (continuous_snd.comp continuous_snd)).mul continuous_const))
+    exact (h1.sub h2).add h3
   obtain ⟨u, hu, hmax⟩ := hcmp.exists_isMaxOn hne hc.continuousOn
   exact ⟨u, hu, fun u' hu' => hmax hu'⟩
 
@@ -1700,16 +1763,50 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
       have hW' : Tendsto (fun n => E.Wbase i (q n).1 (q n).2.1 (q n).2.2.1 (q n).2.2.2 d)
           atTop (𝓝 (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)) :=
         (hWc.tendsto env).comp hq
-      have hSc : Continuous (fun e : Env I J F D G => E.hhSpend e xh d) :=
-        (E.hhSpend_continuous d).comp (Continuous.prodMk continuous_id (continuous_const (y := xh)))
+      have hSc : Continuous (fun e : Env I J F D G => E.hhSpend e xh d) := by
+        unfold hhSpend
+        have hpg : Continuous (fun e : Env I J F D G => pg (retrFin E.d₀ e.1)) :=
+          continuous_pg.comp ((retrFin_continuous E.d₀).comp continuous_fst)
+        by_cases hd : d = E.d₀
+        · simp only [hd, ite_true]
+          have h1 : Continuous (fun e : Env I J F D G => vd (pg (retrFin E.d₀ e.1)) E.d₀ xh.1) :=
+            (vd_continuous E.d₀).comp (hpg.prodMk continuous_const)
+          have h2 : Continuous (fun e : Env I J F D G =>
+              ∑ f, E.qFund e.1 (e.2.2.2 f) * xh.2 f) :=
+            continuous_finsetSum _ (fun f _ =>
+              (E.continuous_qFund (fun e : Env I J F D G => e.1) continuous_fst
+                (fun e => e.2.2.2 f)
+                ((continuous_apply f).comp (continuous_snd.comp
+                  (continuous_snd.comp continuous_snd)))).mul continuous_const)
+          exact h1.add h2
+        · simp only [hd, ite_false]
+          have h1 : Continuous (fun e : Env I J F D G => vd (pg (retrFin E.d₀ e.1)) d xh.1) :=
+            (vd_continuous d).comp (hpg.prodMk continuous_const)
+          have h2 : Continuous (fun e : Env I J F D G =>
+              ∑ f, xh.2 f * E.fundDiv f e.1 e.2.2.1 (e.2.2.2 f) d) :=
+            continuous_finsetSum _ (fun f _ =>
+              continuous_const.mul (E.continuous_fundDiv f
+                (fun e : Env I J F D G => e.1) continuous_fst
+                (fun e => e.2.2.1) (continuous_fst.comp (continuous_snd.comp continuous_snd))
+                (fun e => e.2.2.2 f)
+                ((continuous_apply f).comp (continuous_snd.comp
+                  (continuous_snd.comp continuous_snd))) d))
+          exact h1.sub h2
       have hS' : Tendsto (fun n => E.hhSpend (q n) xh d) atTop (𝓝 (E.hhSpend env xh d)) :=
         (hSc.tendsto env).comp hq
       have hmax : max (E.hhSpend env xh d) (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)
           = E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d := max_eq_right (hxh.2.2 d)
       have h := hW'.div (hS'.max hW') (by rw [hmax]; exact (hpos env d).ne')
       rwa [hmax, div_self (hpos env d).ne'] at h
-    have h := hlam_tend.smul tendsto_const_nhds
-    rwa [one_smul] at h
+    have h1 : Tendsto (fun n => (lam n • xh).1) atTop (𝓝 xh.1) :=
+      tendsto_pi_nhds.2 (fun s => by
+        have h := hlam_tend.mul (tendsto_const_nhds (x := xh.1 s))
+        rwa [one_mul] at h)
+    have h2 : Tendsto (fun n => (lam n • xh).2) atTop (𝓝 xh.2) :=
+      tendsto_pi_nhds.2 (fun f => by
+        have h := hlam_tend.mul (tendsto_const_nhds (x := xh.2 f))
+        rwa [one_mul] at h)
+    exact h1.prodMk_nhds h2
 
 /-- Optimal consumption and fund holdings of household `i`. -/
 def hhDem (i : I) (env : Env I J F D G) : Set ((D × G → ℝ) × (F → ℝ)) :=
@@ -2053,7 +2150,7 @@ theorem integrated_bounded :
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun f _ => by ring)
+        exact Finset.sum_congr rfl (fun f _ => by rw [← Finset.mul_sum]; ring)
       · have hr1 : ∀ f, (∑ d ∈ E.laterDates, val (blockD pv E.d₀) ((u f).2.1 d)) * ∑ i, h i f
             = ∑ g, pv (Sum.inl (E.d₀, g)) * ((∑ i, h i f) * ∑ d ∈ E.laterDates, (u f).2.1 d g) := by
           intro f
@@ -2289,6 +2386,7 @@ theorem exists_bounds :
       mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
     linarith
 
+omit [Nonempty I] in
 /-- **Integrated ownership-based financial equilibrium.**
 In one simultaneous equilibrium under a single endogenous price vector `(p, v) ∈ PFin`:
 (1) enterprises produce optimally with non-negative operating-date value and Stage 832/841 returns;
@@ -2679,7 +2777,7 @@ theorem fundSet_Y_op (d₀ : D) (e o : ι → D × G) (a cap : ι → ℝ) (Eg :
 /-- **The energy-to-compute fund inside the integrated ownership-based financial equilibrium.** -/
 theorem integrated_energy_ownership_equilibrium
     {I J F : Type*} [Fintype I] [Fintype J] [Fintype F]
-    [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq J]
+    [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq J]
     (E : OwnershipEconomy I J F D G)
     (hss : ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
       E.U i x < E.U i ((1 - t) • x + t • x'))
@@ -2741,6 +2839,7 @@ variable {I J F D G : Type*} [Fintype I] [Fintype J] [Fintype F] [Fintype D] [Fi
   [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G]
   [DecidableEq D] [DecidableEq G] [DecidableEq J]
 
+omit [Nonempty J] [Nonempty F] [DecidableEq J] in
 /-- Under strictly monotone preferences, every equilibrium of `OwnershipEconomy` has strictly
 positive goods prices, binding budgets at every date, exact date-`d₀` goods clearing,
 complementary slackness in enterprise ownership, and exact later-date clearing whenever
@@ -2749,7 +2848,7 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
     (hmono : ∀ i (x x' : D × G → ℝ), (∀ s, x s ≤ x' s) → (∃ s, x s < x' s) → E.U i x < E.U i x')
     {pv : ((D × G) ⊕ J) → ℝ} (hpv : pv ∈ PFin D G J E.d₀)
     {x : I → D × G → ℝ} {h : I → F → ℝ} {y : J → D × G → ℝ} {u : F → FundPlan J D G}
-    (hy_op : ∀ j d, d ≠ E.d₀ → 0 ≤ vd (pg pv) d (y j))
+    (_hy_op : ∀ j d, d ≠ E.d₀ → 0 ≤ vd (pg pv) d (y j))
     (hx : ∀ i, (∀ s, 0 ≤ x i s) ∧ (∀ f, 0 ≤ h i f) ∧
       (vd (pg pv) E.d₀ (x i) + ∑ f, ((∑ j, ve pv j * (u f).1 j)
           + ∑ d ∈ E.laterDates, val (blockD pv E.d₀) ((u f).2.1 d)) * h i f
@@ -2957,7 +3056,7 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl (fun j _ => ?_)
         rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl (fun f _ => by ring)
+        exact Finset.sum_congr rfl (fun f _ => by rw [← Finset.mul_sum]; ring)
       · have hr1 : ∀ (c : ℝ) (f : F), (∑ d ∈ E.laterDates, val (blockD pv E.d₀) ((u f).2.1 d)) * c
             = ∑ g, p (E.d₀, g) * ∑ d ∈ E.laterDates, c * (u f).2.1 d g := by
           intro c f
