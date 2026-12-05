@@ -781,10 +781,11 @@ theorem integrated_date_budgets_inefficient
           norm_num
       have hopt := (hz.2.2.1 ()).2.1 uStar huStar
       have hvd1 : vd (pg pv) true (y ()) = 0 := by rw [hy0, hvd_true]; rfl
+      have hd0 : ineffEconomy.d₀ = false := rfl
       have hobj_u : ineffEconomy.fundObj () pv y (u ())
           = r * (1 - pg pv (false, ())) - α * ve pv () + σ / 8 := by
         unfold OwnershipEconomy.fundObj
-        rw [hret, hlater]
+        rw [hret, hlater, hd0]
         simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
           max_self, mul_zero, zero_add, hval_true, hval_false]
         change r - (ve pv () * α + pg pv (false, ()) * r)
@@ -793,7 +794,7 @@ theorem integrated_date_budgets_inefficient
       have hobj_star : ineffEconomy.fundObj () pv y uStar
           = 2 * (1 - pg pv (false, ())) + 1 / 8 := by
         unfold OwnershipEconomy.fundObj
-        rw [hret, hlater]
+        rw [hret, hlater, hd0]
         simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
           max_self, mul_zero, zero_add, hval_true, hval_false]
         change (2 : ℝ) - (ve pv () * 0 + pg pv (false, ()) * 2)

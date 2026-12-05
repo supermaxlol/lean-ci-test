@@ -125,7 +125,7 @@ theorem tendsto_finset_inf' {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : 
     have heq : (fun n => (Finset.cons a t ha).inf' (Finset.cons_nonempty ha) (f n))
         = (fun n => min (f n a) (t.inf' ht (f n))) := by
       funext n
-      exact (Finset.inf'_cons ht (f n)).trans (inf_eq_min _ _)
+      exact Finset.inf'_cons ht (f n)
     rw [heq]
     have h := hfa.min hft
     rwa [min_self] at h
@@ -143,7 +143,7 @@ theorem tendsto_finset_sup' {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (f : 
     have heq : (fun n => (Finset.cons a t ha).sup' (Finset.cons_nonempty ha) (f n))
         = (fun n => max (f n a) (t.sup' ht (f n))) := by
       funext n
-      exact (Finset.sup'_cons ht (f n)).trans (sup_eq_max _ _)
+      exact Finset.sup'_cons ht (f n)
     rw [heq]
     have h := hfa.max hft
     rwa [max_self] at h
@@ -948,7 +948,7 @@ theorem fundBox_compact (f : F) : IsCompact (E.fundBox f) := by
           Set.pi Set.univ (fun _ : G => Set.Icc (0 : ℝ) (E.K f)))) ×ˢ
         Set.Icc (0 : ℝ) 1) := by
     ext u
-    simp only [fundBox, Set.mem_setOf_eq, Set.mem_prod, Set.mem_pi, Set.mem_univ, true_implies,
+    simp only [fundBox, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_pi, Set.mem_univ, true_implies,
       Set.mem_Icc]
   rw [heq]
   exact h1.prod (h2.prod h3)
@@ -1064,7 +1064,7 @@ theorem fundSlater_rem_pos (f : F) :
     nlinarith
   linarith
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundSlater_ic_neg (f : F) (pv : ((D × G) ⊕ J) → ℝ) {d : D} (hd : d ∈ E.laterDates) :
     E.icRes f pv d (E.fundSlater f).2.2 < 0 := by
   have hne : d ≠ E.d₀ := E.mem_laterDates.1 hd
@@ -1516,16 +1516,14 @@ omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundDem_nonempty (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) :
     (E.fundDem f z).Nonempty := by
   have hcl : IsClosed (E.fundFeas f z.1) :=
-    (E.fundFeas_closed f).preimage (continuous_const.prodMk continuous_id)
+    (E.fundFeas_closed f).preimage (Continuous.prodMk (continuous_const (y := z.1)) continuous_id)
   have hcmp : IsCompact (E.fundFeas f z.1) :=
     (E.fundBox_compact f).of_isClosed_subset hcl (E.fundFeas_sub_box f z.1)
   have hne : (E.fundFeas f z.1).Nonempty := ⟨E.fundSlater f, E.fundSlater_mem f z.1⟩
-  have hc : Continuous (fun u => E.fundObj f z.1 z.2 u) :=
-    (E.fundObj_continuous f).comp (continuous_const.prodMk continuous_id)
-  exact argmax_nonempty
-    (fun pr : ((((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) × FundPlan J D G =>
-      E.fundObj f pr.1.1 pr.1.2 pr.2)
-    (fun w => E.fundFeas f w.1) z hcmp hne hc
+  have hc : Continuous (fun u : FundPlan J D G => E.fundObj f z.1 z.2 u) :=
+    (E.fundObj_continuous f).comp (Continuous.prodMk (continuous_const (y := z)) continuous_id)
+  obtain ⟨u, hu, hmax⟩ := hcmp.exists_isMaxOn hne hc.continuousOn
+  exact ⟨u, hu, fun u' hu' => hmax hu'⟩
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem fundDem_convex (f : F) (z : (((D × G) ⊕ J) → ℝ) × (J → D × G → ℝ)) :
@@ -1703,7 +1701,7 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
           atTop (𝓝 (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)) :=
         (hWc.tendsto env).comp hq
       have hSc : Continuous (fun e : Env I J F D G => E.hhSpend e xh d) :=
-        (E.hhSpend_continuous d).comp (continuous_id.prodMk continuous_const)
+        (E.hhSpend_continuous d).comp (Continuous.prodMk continuous_id (continuous_const (y := xh)))
       have hS' : Tendsto (fun n => E.hhSpend (q n) xh d) atTop (𝓝 (E.hhSpend env xh d)) :=
         (hSc.tendsto env).comp hq
       have hmax : max (E.hhSpend env xh d) (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)
@@ -1711,7 +1709,7 @@ theorem bud_lhc (i : I) (env : Env I J F D G) (xh : (D × G → ℝ) × (F → �
       have h := hW'.div (hS'.max hW') (by rw [hmax]; exact (hpos env d).ne')
       rwa [hmax, div_self (hpos env d).ne'] at h
     have h := hlam_tend.smul tendsto_const_nhds
-    simpa using h
+    rwa [one_smul] at h
 
 /-- Optimal consumption and fund holdings of household `i`. -/
 def hhDem (i : I) (env : Env I J F D G) : Set ((D × G → ℝ) × (F → ℝ)) :=
@@ -1726,7 +1724,7 @@ theorem hhDem_closed (i : I) :
 omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem hhDem_nonempty (i : I) (env : Env I J F D G) : (E.hhDem i env).Nonempty := by
   have hcl : IsClosed (E.bud i env) :=
-    (E.bud_closed i).preimage (continuous_const.prodMk continuous_id)
+    (E.bud_closed i).preimage (Continuous.prodMk (continuous_const (y := env)) continuous_id)
   have hbox : IsCompact ((Set.pi Set.univ (fun _ : D × G => Set.Icc (0 : ℝ) E.M)) ×ˢ
       (Set.pi Set.univ (fun _ : F => Set.Icc (0 : ℝ) E.Mh))) :=
     (isCompact_univ_pi (fun _ => isCompact_Icc)).prod (isCompact_univ_pi (fun _ => isCompact_Icc))
@@ -1817,7 +1815,7 @@ theorem Γ_convex (z : (((D × G) ⊕ J) → ℝ) × Alloc I J F D G) : Convex �
   · exact supply_convex (E.Y j) (E.Y_convex j) _ (ha.2.1 j) (hb.2.1 j) hα hβ hαβ
   · exact E.fundDem_convex f _ (ha.2.2 f) (hb.2.2 f) hα hβ hαβ
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem Γ_nonempty (z : (((D × G) ⊕ J) → ℝ) × Alloc I J F D G) : (E.Γ z).Nonempty := by
   let xh : I → (D × G → ℝ) × (F → ℝ) := fun i =>
     (E.hhDem_nonempty i (z.1, z.2.2.1, z.2.2.2.1, z.2.2.2.2)).some
@@ -1830,7 +1828,7 @@ theorem Γ_nonempty (z : (((D × G) ⊕ J) → ℝ) × Alloc I J F D G) : (E.Γ 
     fun j => (supply_nonempty (E.Y j) (E.Y_compact j) ⟨0, E.Y_zero j⟩ (pg (retrFin E.d₀ z.1))).some_mem,
     fun f => (E.fundDem_nonempty f (z.1, z.2.2.2.1)).some_mem⟩
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem Γ_closed :
     IsClosed {w : ((((D × G) ⊕ J) → ℝ) × Alloc I J F D G) × Alloc I J F D G | w.2 ∈ E.Γ w.1} := by
   have h1 : IsClosed {w : ((((D × G) ⊕ J) → ℝ) × Alloc I J F D G) × Alloc I J F D G |
@@ -1872,7 +1870,7 @@ theorem Γ_closed :
     exact (E.fundDem_closed f).preimage hf
   exact h1.inter (h2.inter h3)
 
-omit [Nonempty I] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] in
 /-- **Bounded integrated equilibrium:** existence on `[0, M] × [0, Mh]` via `joint_gnd`. -/
 theorem integrated_bounded :
     ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
@@ -2028,7 +2026,7 @@ theorem integrated_bounded :
     linarith
   -- Step 1: Date-d₀ Walras's law (goods at d₀ + enterprise ownership)
   have hwal0 : vd0 E.d₀ pv (E.net a) ≤ 0 := by
-    have hsum := Finset.sum_le_sum (fun i _ => hbud0 i)
+    have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hbud0 i)
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at hsum
     have hθ : ∑ i, ∑ j, E.θ₀ i j * (ve pv j + vd (pg pv) E.d₀ (y j))
         = (∑ j, ve pv j) + ∑ j, vd (pg pv) E.d₀ (y j) := by
@@ -2371,11 +2369,12 @@ theorem integrated_ownership_equilibrium
   let E' : OwnershipEconomy I J F D G :=
     { E with M := M', M_nonneg := hM'0, Mh := Mh', Mh_nonneg := hMh'0 }
   obtain ⟨pv, hpv, x, h, y, u, hy, hu, hx, hc0G, hc0J, hcD⟩ := E'.integrated_bounded
+  have hE_lat : E'.laterDates = E.laterDates := rfl
+  have hE_ff : ∀ f, E'.fundFeas f pv = E.fundFeas f pv := fun _ => rfl
+  have hE_fo : ∀ f u', E'.fundObj f pv y u' = E.fundObj f pv y u' := fun _ _ => rfl
+  rw [hE_lat] at hx hc0G
+  simp only [hE_ff, hE_fo] at hu
   dsimp only [E'] at hpv hy hu hx hc0G hc0J hcD
-  change ∀ g, (∑ i, x i (E.d₀, g)) + (∑ f, (∑ i, h i f) * ∑ d ∈ E.laterDates, (u f).2.1 d g)
-    ≤ (∑ i, E.ω i (E.d₀, g)) + ∑ j, y j (E.d₀, g) at hc0G
-  change ∀ d, d ≠ E.d₀ → ∀ g, ∑ i, x i (d, g)
-    ≤ (∑ i, E.ω i (d, g)) + (∑ j, y j (d, g)) + ∑ f, (∑ i, h i f) * (u f).2.1 d g at hcD
   have hret : retrFin E.d₀ pv = pv := retrFin_fix E.d₀ pv hpv
   set p := pg pv
   set v := ve pv
@@ -2985,12 +2984,12 @@ theorem strict_monotone_clearing (E : OwnershipEconomy I J F D G)
     mul_nonneg (hnn.2 j) (by linarith [hc0J j])
   have hg_zero : ∑ g, p (E.d₀, g) * (((∑ i, E.ω i (E.d₀, g)) + ∑ j, y j (E.d₀, g))
       - ((∑ i, x i (E.d₀, g)) + ∑ f, ∑ d ∈ E.laterDates, H f * (u f).2.1 d g)) = 0 := by
-    have h1 := Finset.sum_nonneg (fun g _ => hg_nn g)
-    have h2 := Finset.sum_nonneg (fun j _ => hj_nn j)
+    have h1 := Finset.sum_nonneg (s := Finset.univ) (fun g _ => hg_nn g)
+    have h2 := Finset.sum_nonneg (s := Finset.univ) (fun j _ => hj_nn j)
     linarith
   have hj_zero : ∑ j, v j * (1 - ∑ f, H f * (u f).1 j) = 0 := by
-    have h1 := Finset.sum_nonneg (fun g _ => hg_nn g)
-    have h2 := Finset.sum_nonneg (fun j _ => hj_nn j)
+    have h1 := Finset.sum_nonneg (s := Finset.univ) (fun g _ => hg_nn g)
+    have h2 := Finset.sum_nonneg (s := Finset.univ) (fun j _ => hj_nn j)
     linarith
   have hexact0G : ∀ g, (∑ i, x i (E.d₀, g)) + (∑ f, ∑ d ∈ E.laterDates, H f * (u f).2.1 d g)
       = (∑ i, E.ω i (E.d₀, g)) + ∑ j, y j (E.d₀, g) := by
@@ -3299,10 +3298,11 @@ theorem active_economy_witness :
     have hopt := (h2 ()).2.1 uStar huStar_mem
     have hvd1 : vd (pg pv) true (y ()) = 4 := by
       rw [hy_eq, hvd_true]; rfl
+    have hd0 : witnessEconomy.d₀ = false := rfl
     have hobj_u : witnessEconomy.fundObj () pv y (u ())
         = α * (4 - ve pv ()) + r * (1 - pg pv (false, ())) + σ / 4 := by
       unfold OwnershipEconomy.fundObj
-      rw [hret, hlater]
+      rw [hret, hlater, hd0]
       simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
         max_eq_left (by norm_num : (0 : ℝ) ≤ 4), hval_true, hval_false]
       change (α * 4 + r) - (ve pv () * α + pg pv (false, ()) * r)
@@ -3311,7 +3311,7 @@ theorem active_economy_witness :
     have hobj_star : witnessEconomy.fundObj () pv y uStar
         = (3 / 2) * (4 - ve pv ()) + (1 / 2) * (1 - pg pv (false, ())) + 1 / 4 := by
       unfold OwnershipEconomy.fundObj
-      rw [hret, hlater]
+      rw [hret, hlater, hd0]
       simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1,
         max_eq_left (by norm_num : (0 : ℝ) ≤ 4), hval_true, hval_false]
       change ((3 / 2 : ℝ) * 4 + 1 / 2) - (ve pv () * (3 / 2) + pg pv (false, ()) * (1 / 2))
@@ -3391,7 +3391,7 @@ theorem active_economy_witness :
         cases d
         · simp only [x', Bool.false_eq_true, ite_false]; linarith
         · simp only [x', ite_true]; linarith [(h5 true).1 (true, ())]
-      have hh'0 : ∀ f, 0 ≤ h' f := fun _ => by linarith [(h5 true).2.1 ()]
+      have hh'0 : ∀ f, 0 ≤ h' f := fun _ => by simp only [h']; linarith [(h5 true).2.1 ()]
       have hb0' : vd (pg pv) false x' + ∑ f : Unit, ((∑ j : Unit, ve pv j * (u f).1 j)
             + ∑ d ∈ witnessEconomy.laterDates, val (blockD pv false) ((u f).2.1 d)) * h' f
           ≤ vd (pg pv) false (witnessEconomy.ω true)
