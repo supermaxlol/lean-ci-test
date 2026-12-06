@@ -494,7 +494,9 @@ theorem radiiPolynomial_existsUnique_zero [CompleteSpace E] {F : E → E}
     exact hZ2 z hz
   have hFix := radiiPolynomial_existsUnique_fixedPoint hr hZ2_nonneg hY' hZ1 hDeriv' hZ2'
     hPoly hKappa
-  simpa only [newtonOp_eq_self_iff hA] using hFix
+  obtain ⟨x, ⟨hxM, hxF⟩, hxU⟩ := hFix
+  exact ⟨x, ⟨hxM, (newtonOp_eq_self_iff hA).mp hxF⟩,
+    fun y ⟨hyM, hyF⟩ => hxU y ⟨hyM, (newtonOp_eq_self_iff hA).mpr hyF⟩⟩
 
 /-- Radii-polynomial unique zero theorem discharging injectivity of $A$ automatically from
 Neumann-series surjectivity and finite-plus-tail block structure: since $Z_1 + Z_2 r < 1$ with
@@ -826,34 +828,33 @@ theorem certified_two_state_log_crra_equilibrium :
   let A : ℝ →L[ℝ] ℝ := (5 / 18 : ℝ) • ContinuousLinearMap.id ℝ ℝ
   let DF : ℝ → (ℝ →L[ℝ] ℝ) := fun x => (2 * x + 1) • ContinuousLinearMap.id ℝ ℝ
   have hY : ‖A ((13 / 10 : ℝ) ^ 2 + 13 / 10 - 3)‖ ≤ 1 / 360 := by
-    simp only [A, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul,
-      Real.norm_eq_abs]
+    simp only [A, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, Real.norm_eq_abs]
     norm_num
   have hZ1 : ‖ContinuousLinearMap.id ℝ ℝ - A.comp (DF (13 / 10 : ℝ))‖ ≤ 0 := by
     have hEq : ContinuousLinearMap.id ℝ ℝ - A.comp (DF (13 / 10 : ℝ)) = 0 := by
       ext
-      simp only [A, DF, ContinuousLinearMap.sub_apply, ContinuousLinearMap.id_apply,
-        ContinuousLinearMap.comp_apply, ContinuousLinearMap.smul_apply, smul_eq_mul,
-        ContinuousLinearMap.zero_apply]
+      simp only [A, DF, sub_apply, ContinuousLinearMap.id_apply, ContinuousLinearMap.comp_apply,
+        smul_apply, smul_eq_mul, zero_apply]
       ring
     rw [hEq, norm_zero]
   have hDeriv : ∀ z ∈ Metric.closedBall (13 / 10 : ℝ) (1 / 100),
       HasFDerivWithinAt (fun x : ℝ => x ^ 2 + x - 3) (DF z)
         (Metric.closedBall (13 / 10 : ℝ) (1 / 100)) z := fun z _ => by
     have hd : HasDerivAt (fun x : ℝ => x ^ 2 + x - 3) (2 * z + 1) z := by
-      simpa using ((hasDerivAt_pow 2 z).add (hasDerivAt_id z)).sub_const (3 : ℝ)
-    have hfd : HasFDerivAt (fun x : ℝ => x ^ 2 + x - 3) (DF z) z := by
-      convert hd.hasFDerivAt using 1
-      ext
-      simp [DF]
+      have h1 : HasDerivAt (fun x : ℝ => x ^ 2) (2 * z) z := by
+        simpa using hasDerivAt_pow 2 z
+      exact (h1.add (hasDerivAt_id z)).sub_const (3 : ℝ)
+    have hEq : ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (2 * z + 1) = DF z := by
+      ext; simp [DF]
+    have hfd : HasFDerivAt (fun x : ℝ => x ^ 2 + x - 3) (DF z) z := hEq ▸ hd.hasFDerivAt
     exact hfd.hasFDerivWithinAt
   have hZ2 : ∀ z ∈ Metric.closedBall (13 / 10 : ℝ) (1 / 100),
       ‖A.comp (DF z - DF (13 / 10 : ℝ))‖ ≤ (5 / 9) * ‖z - 13 / 10‖ := fun z _ => by
     have hEq : A.comp (DF z - DF (13 / 10 : ℝ)) =
         ((5 / 9 : ℝ) * (z - 13 / 10)) • ContinuousLinearMap.id ℝ ℝ := by
       ext
-      simp only [A, DF, ContinuousLinearMap.comp_apply, ContinuousLinearMap.sub_apply,
-        ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul]
+      simp only [A, DF, ContinuousLinearMap.comp_apply, sub_apply, smul_apply,
+        ContinuousLinearMap.id_apply, smul_eq_mul]
       ring
     rw [hEq, norm_smul, ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs, abs_mul,
       abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 5 / 9), Real.norm_eq_abs]
@@ -861,7 +862,7 @@ theorem certified_two_state_log_crra_equilibrium :
     rw [radiiPoly_def]; norm_num
   have hKappa : (0 : ℝ) + (5 / 9) * (1 / 100) < 1 := by norm_num
   have hInj : Function.Injective A := fun x y hxy => by
-    simp only [A, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul] at hxy
+    simp only [A, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul] at hxy
     linarith
   obtain ⟨qStar, ⟨hqMem, hqZero⟩, hqUniq⟩ :=
     radiiPolynomial_existsUnique_zero (by norm_num) (by norm_num) hY hZ1 hDeriv hZ2 hPoly hKappa hInj

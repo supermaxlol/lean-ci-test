@@ -877,7 +877,7 @@ theorem isBestResponse_prisonersDilemma (i : Fin 2) (x : Fin 2 → Fin 2) :
 against any strategy profile $x$. -/
 theorem not_isBestResponse_prisonersDilemma (i : Fin 2) (x : Fin 2 → Fin 2) :
     ¬ IsBestResponse prisonersDilemmaPayoff i x 0 :=
-  fun h ↦ not_isBestResponseOn_of_strictlyDominatesOn (fun _ _ ↦ trivial)
+  fun h ↦ not_isBestResponseOn_of_strictlyDominatesOn (S := fun _ ↦ Set.univ) (fun _ _ ↦ trivial)
     (strictlyDominatesOn_prisonersDilemma i) (isBestResponseOn_univ_iff.mpr h)
 
 /-- In the Prisoner's Dilemma, action $1$ (defect) is a constrained best response on `Set.univ`
@@ -1928,8 +1928,11 @@ theorem monotoneOn_leastBestResponse_Icc [Finite ι] [DecidableEq ι] {a b : ι 
   intro x hx x' hx' hxx'
   have hleast := isLeast_leastBestResponse_Icc hab hcont hx i
   have hleast' := isLeast_leastBestResponse_Icc hab hcont hx' i
-  exact (hleast.2 ((hleast.1 : IsBestResponseOn _ u i x _).inf_mem_and_sup_mem
-    hgame hx hx' hxx' hleast'.1).1).trans inf_le_right
+  have hl1 : IsBestResponseOn (fun j ↦ Set.Icc (a j) (b j)) u i x
+      (leastBestResponse (fun j ↦ Set.Icc (a j) (b j)) u x i) := hleast.1
+  have hl2 : IsBestResponseOn (fun j ↦ Set.Icc (a j) (b j)) u i x'
+      (leastBestResponse (fun j ↦ Set.Icc (a j) (b j)) u x' i) := hleast'.1
+  exact (hleast.2 (hl1.inf_mem_and_sup_mem hgame hx hx' hxx' hl2).1).trans inf_le_right
 
 /-- Monotonicity of the greatest best-response selection on $\prod_j [a_j, b_j]$ in a
 finite-player supermodular game. -/
@@ -1943,8 +1946,11 @@ theorem monotoneOn_greatestBestResponse_Icc [Finite ι] [DecidableEq ι] {a b : 
   intro x hx x' hx' hxx'
   have hgreat := isGreatest_greatestBestResponse_Icc hab hcont hx i
   have hgreat' := isGreatest_greatestBestResponse_Icc hab hcont hx' i
-  exact le_sup_left.trans (hgreat'.2 ((hgreat.1 : IsBestResponseOn _ u i x _).inf_mem_and_sup_mem
-    hgame hx hx' hxx' hgreat'.1).2)
+  have hg1 : IsBestResponseOn (fun j ↦ Set.Icc (a j) (b j)) u i x
+      (greatestBestResponse (fun j ↦ Set.Icc (a j) (b j)) u x i) := hgreat.1
+  have hg2 : IsBestResponseOn (fun j ↦ Set.Icc (a j) (b j)) u i x'
+      (greatestBestResponse (fun j ↦ Set.Icc (a j) (b j)) u x' i) := hgreat'.1
+  exact le_sup_left.trans (hgreat'.2 (hg1.inf_mem_and_sup_mem hgame hx hx' hxx' hg2).2)
 
 /-- **Topkis–Tarski Existence and Extremal Equilibria Theorem**: for a finite-player supermodular
 game on nonempty compact real boxes $S_i = [a_i, b_i]$ ($a_i \le b_i$) with jointly continuous
@@ -3426,7 +3432,7 @@ theorem exists_nontrivial_not_betterResponseStepOn :
     inferInstance, inferInstance, fun _ _ ↦ trivial, fun _ _ ↦ trivial, fun hstep ↦ ?_⟩
   have hne : IsNashEquilibriumOn (fun _ ↦ Set.univ) prisonersDilemmaPayoff (fun _ ↦ 1) :=
     isNashEquilibriumOn_univ_iff.mpr isNashEquilibrium_const_one_prisonersDilemma
-  exact (isNashEquilibriumOn_iff_not_exists_betterResponseStepOn (fun _ _ ↦ trivial)).mp hne
+  exact (isNashEquilibriumOn_iff_not_exists_betterResponseStepOn (S := fun _ ↦ Set.univ) (fun _ _ ↦ trivial)).mp hne
     ⟨fun _ ↦ 0, hstep⟩
 
 /-- Nontrivial positive witness for `IsImprovementPathOn` on binary two-player spaces. -/
@@ -3451,7 +3457,7 @@ theorem exists_nontrivial_not_isImprovementPathOn :
     inferInstance, fun _ _ _ ↦ trivial, fun hpath ↦ ?_⟩
   have hne : IsNashEquilibriumOn (fun _ ↦ Set.univ) prisonersDilemmaPayoff (fun _ ↦ 1) :=
     isNashEquilibriumOn_univ_iff.mpr isNashEquilibrium_const_one_prisonersDilemma
-  exact (isNashEquilibriumOn_iff_not_exists_betterResponseStepOn (fun _ _ ↦ trivial)).mp hne
+  exact (isNashEquilibriumOn_iff_not_exists_betterResponseStepOn (S := fun _ ↦ Set.univ) (fun _ _ ↦ trivial)).mp hne
     ⟨fun _ ↦ 1, hpath.2 0⟩
 
 end PotentialGameWitnesses
@@ -3537,16 +3543,17 @@ theorem co_investment_funds_supermodular_and_potential (g : Fin 2 → ℝ → �
     · simp only [Fin.mk_one, u, Φ, Function.update_self,
         Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]; ring
   have hSup : IsSupermodularGameOn S u := by
-    intro i x hx x' hx' hle y hy y' hy' hyy'
-    fin_cases i
-    · simp only [Fin.zero_eta, u, Function.update_self,
+    refine ⟨fun _ => isSublatticeOn_Icc, fun _ _ _ => isSupermodularOn_of_linearOrder _ _,
+      fun i j hij x _ y₁ _ y₂ _ hy12 z₁ _ z₂ _ hz12 => ?_⟩
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · simp only [Fin.zero_eta, Fin.mk_one, u, Function.update_self,
         Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0)]
-      have hx1 : x 1 ≤ x' 1 := hle 1
       nlinarith
-    · simp only [Fin.mk_one, u, Function.update_self,
+    · simp only [Fin.zero_eta, Fin.mk_one, u, Function.update_self,
         Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
-      have hx0 : x 0 ≤ x' 0 := hle 0
       nlinarith
+    · exact absurd rfl hij
   have hCont : ∀ i : Fin 2, ContinuousOn (u i) ((Set.univ : Set (Fin 2)).pi S) := fun i => by
     have hgi : ContinuousOn (fun x : Fin 2 → ℝ => g i (x i)) ((Set.univ : Set (Fin 2)).pi S) :=
       (hg i).comp (continuous_apply i).continuousOn (fun x hx => hx i trivial)

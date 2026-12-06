@@ -184,7 +184,7 @@ theorem not_isBoydWongGauge_ultrametricJump :
     let s : ℝ := 1 + min (δ / 2) ((1 - η) / 2)
     have hmin_pos : 0 < min (δ / 2) ((1 - η) / 2) :=
       lt_min (half_pos hδpos) (half_pos (sub_pos.mpr hη))
-    have hs_mem : s ∈ Ici (1 : ℝ) := le_of_lt (by linarith)
+    have hs_mem : s ∈ Ici (1 : ℝ) := le_of_lt (by dsimp [s]; linarith)
     have hs_dist : dist s 1 < δ := by
       rw [Real.dist_eq, abs_of_nonneg (by dsimp [s]; linarith)]
       have : s - 1 ≤ δ / 2 := by dsimp [s]; linarith [min_le_left (δ / 2) ((1 - η) / 2)]
@@ -2005,9 +2005,11 @@ theorem forward_ownership_boydWong_unique {X : Type*} [MetricSpace X] [CompleteS
     {c a₀ : ℝ} (hc1 : c ≤ 1) (ha₀ : 0 < a₀)
     (hBound : ∀ x ∈ S, ∀ y ∈ S, dist (T x) (T y) ≤ c * dist x y / (1 + a₀ * dist x y)) :
     ∃! xStar, xStar ∈ S ∧ Function.IsFixedPt T xStar ∧
-      ∀ x₀ ∈ S, Tendsto (fun k => T^[k] x₀) atTop (𝓝 xStar) :=
-  (BoydWongCore.isBoydWongGauge_mul_div_one_add hc1 ha₀).existsUnique_fixedPointOn
-    hS_closed hS_ne hMaps hBound
+      ∀ x₀ ∈ S, Tendsto (fun k => T^[k] x₀) atTop (𝓝 xStar) := by
+  obtain ⟨xStar, hxS, hxF, hxU, hxT⟩ :=
+    (BoydWongCore.isBoydWongGauge_mul_div_one_add hc1 ha₀).existsUnique_fixedPointOn
+      hS_closed hS_ne hMaps hBound
+  exact ⟨xStar, ⟨hxS, hxF, hxT⟩, fun y ⟨hyS, hyF, _⟩ => hxU y hyS hyF⟩
 
 /-- **Global convergence on a strictly positive multi-fund / multi-state ownership box:**
 If `0 < a i ≤ b i` for every fund/state `i : Fin n`, and a continuous coordinatewise-monotone

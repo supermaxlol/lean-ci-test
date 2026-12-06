@@ -464,7 +464,7 @@ lemma IsMinorizedTransition.smul_le {Z A : Type*} [MeasurableSpace Z] {U : Z →
     (z : Z) {a : A} (ha : a ∈ U z) :
     ENNReal.ofReal α • ν ≤ η z a := by
   refine Measure.le_iff.2 fun B hB ↦ ?_
-  simpa only [_root_.smul_apply, smul_eq_mul] using h.le_apply z ha hB
+  simpa only [Measure.smul_apply, smul_eq_mul] using h.le_apply z ha hB
 
 /-- Upper bound $\alpha \le 1$ whenever at least one state $z$ has a nonempty admissible action set
 with probability transitions. -/
@@ -552,7 +552,7 @@ theorem integral_sub_integral_le_one_sub_mul_spanSeminorm {Z : Type*} [Measurabl
     ∫ z, h z ∂μ₁ - ∫ z, h z ∂μ₂ ≤ (1 - α) * spanSeminorm h := by
   have hα_le : α ≤ 1 := by
     have h1 := hμ₁ Set.univ
-    simp only [_root_.smul_apply, smul_eq_mul, measure_univ, mul_one] at h1
+    simp only [Measure.smul_apply, smul_eq_mul, measure_univ, mul_one] at h1
     exact ENNReal.ofReal_le_one.mp h1
   let ν₀ : Measure Z := ENNReal.ofReal α • ν
   let ρ₁ : Measure Z := μ₁ - ν₀
@@ -569,12 +569,12 @@ theorem integral_sub_integral_le_one_sub_mul_spanSeminorm {Z : Type*} [Measurabl
     rw [← hadd₂, integral_add_measure hρ₂_int hν₀_int]
   have hρ₁_real : ρ₁.real Set.univ = 1 - α := by
     rw [measureReal_def, Measure.sub_apply MeasurableSet.univ hμ₁]
-    simp only [_root_.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    simp only [Measure.smul_apply, smul_eq_mul, measure_univ, mul_one]
     rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 hα,
       ENNReal.toReal_ofReal (sub_nonneg.mpr hα_le)]
   have hρ₂_real : ρ₂.real Set.univ = 1 - α := by
     rw [measureReal_def, Measure.sub_apply MeasurableSet.univ hμ₂]
-    simp only [_root_.smul_apply, smul_eq_mul, measure_univ, mul_one]
+    simp only [Measure.smul_apply, smul_eq_mul, measure_univ, mul_one]
     rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 hα,
       ENNReal.toReal_ofReal (sub_nonneg.mpr hα_le)]
   have hup : ∫ z, h z ∂ρ₁ ≤ (1 - α) * sSup (Set.range h) := by
@@ -930,7 +930,7 @@ def boolMinorizedCost (z a : Bool) : ℝ :=
 private lemma boolMinorizedKernel_isProbability (z a : Bool) :
     IsProbabilityMeasure (boolMinorizedKernel z a) := by
   refine ⟨?_⟩
-  rw [boolMinorizedKernel, _root_.add_apply, _root_.smul_apply, _root_.smul_apply, smul_eq_mul,
+  rw [boolMinorizedKernel, Measure.add_apply, Measure.smul_apply, Measure.smul_apply, smul_eq_mul,
     smul_eq_mul, measure_univ, mul_one]
   have h1 : (if a then (Measure.dirac true : Measure Bool) else Measure.dirac z) Set.univ = 1 := by
     cases a <;> simp
@@ -1034,7 +1034,7 @@ theorem exists_bool_minorized_span_contraction :
   have hmin : IsMinorizedTransition (fun _ : Bool ↦ (Set.univ : Set Bool)) boolMinorizedKernel
       (1 / 2) (Measure.dirac false) := by
     refine ⟨by norm_num, inferInstance, fun z a _ B _ ↦ ?_⟩
-    rw [boolMinorizedKernel, _root_.add_apply, _root_.smul_apply, smul_eq_mul]
+    rw [boolMinorizedKernel, Measure.add_apply, Measure.smul_apply, smul_eq_mul]
     exact le_self_add
   have hcontr : ∀ f g : Bool → ℝ,
       spanSeminorm (relBellmanOp (fun _ ↦ Set.univ) boolMinorizedCost boolMinorizedKernel false f -
@@ -1232,7 +1232,7 @@ theorem undiscounted_reserve_acoe_solution
       TendstoUniformly (fun n => (SpanCore.relBellmanOp U k η z₀)^[n] v₀) h atTop ∧
       ∀ z, SpanCore.stateActionBellmanOp U k η h z₀ + h z =
         SpanCore.stateActionBellmanOp U k η h z := by
-  haveI : Nonempty Z := ⟨z₀⟩
+  have : Nonempty Z := ⟨z₀⟩
   let B₀ : ℝ := Finset.univ.sup' Finset.univ_nonempty (fun z => |v₀ z|)
   have hv₀ : ∀ z, |v₀ z| ≤ B₀ := fun z =>
     Finset.le_sup' (fun z' => |v₀ z'|) (Finset.mem_univ z)
@@ -1273,7 +1273,7 @@ theorem two_regime_reserve_acoe_and_boundary :
     (∀ (α : ℝ) (ν : Measure Bool), 0 < α →
       ¬ SpanCore.IsMinorizedTransition (fun _ : Bool => (Set.univ : Set Unit))
         (fun z _ => Measure.dirac (!z)) α ν) := by
-  obtain ⟨hmin, hcontr, -, hacoe⟩ := SpanCore.exists_bool_minorized_contraction_acoe
+  obtain ⟨hmin, hcontr, -, hacoe⟩ := SpanCore.exists_bool_minorized_span_contraction
   obtain ⟨hnonmin, -, -⟩ := SpanCore.exists_bool_nonminorized_swap_noncontractive
   exact ⟨⟨hmin, hcontr, hacoe⟩, hnonmin⟩
 
