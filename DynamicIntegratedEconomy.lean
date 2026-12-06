@@ -218,7 +218,7 @@ theorem integrated_equilibrium_debt_comparison
     (hss : ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
       E.U i x < E.U i ((1 - t) • x + t • x'))
     (j : J) (π : D → ℝ) (hπ : ∀ d ∈ E.laterDates, 0 ≤ π d) :
-    ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
+    ∃ pv ∈ PFin D G J E.d₀, ∃ _x : I → D × G → ℝ, ∃ h : I → F → ℝ,
       ∃ y : J → D × G → ℝ, ∃ u : F → FundPlan J D G,
       let p := pg pv
       let X : D → ℝ := fun d => vd p d (y j)

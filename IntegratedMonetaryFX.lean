@@ -355,6 +355,7 @@ theorem eq_of_PFin_smul {d₀ : D} {pv₁ pv₂ : ((D × G) ⊕ J) → ℝ}
   rw [hs1, hs2, mul_one] at hscale
   rw [ht, ← hscale, one_smul]
 
+omit [DecidableEq D] in
 /-- **Uniqueness on `PFin` and Lyapunov stability on the integrated joint price space `(D × G) ⊕ J`:**
 if an aggregate excess demand `z` on the joint price space has strict gross substitutes and is
 homogeneous of degree zero, then any two strictly positive equilibria in `PFin D G J d₀` are

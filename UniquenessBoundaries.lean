@@ -62,17 +62,11 @@ theorem isOpt_of_phi_eq_zero {T : Type*} [Fintype T] {γ : ℝ} (hγ : 0 ≤ γ)
   rw [hφ, mul_zero] at h
   linarith
 
-/-- **Sharpness of Stage 836's multi-state bound `Σ k_h < 1`:**
-for every `γ > 0` and every `k > 1` (including `1 < k < 1 + γ`, where Stage 785 guarantees
-uniqueness for one state), there exists a two-state distribution `π`, income `y > 0`, and
-positive ratio profile `r : ℝ → Bool → ℝ` with slope bound `k` admitting two distinct strictly
-positive step equilibria `A₁ = 1 < 2 = A₂`. -/
-theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
-    ∃ (π : Bool → ℝ) (y : ℝ) (r : ℝ → Bool → ℝ),
-      (∀ t, 0 ≤ π t) ∧ (∑ t, π t = 1) ∧ 0 < y ∧
-      (∀ A t, 0 < r A t) ∧
-      (∀ A B, A ≤ B → ∀ t, r A t - r B t ≤ k * (B - A)) ∧
-      IsOpt γ π (r 1) y 1 ∧ IsOpt γ π (r 2) y 2 := by
+private lemma multi_state_sharp_params {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
+    ∃ δ s c L S₁ S₂ : ℝ,
+      0 < δ ∧ 1 / 2 ≤ 1 - δ ∧ 4 ≤ s ∧ 0 < c ∧ 2 < L ∧ (1 - δ) / L = c ∧
+      0 < S₁ ∧ 0 < S₂ ∧ S₁ = γ * (δ / (k + s) + c) ∧ S₂ = γ * (δ / (1 + s) + c) ∧
+      1 / S₁ - 1 / S₂ = 1 := by
   set δ : ℝ := min (1 / 2) ((k - 1) / (2 * γ)) with hδdef
   have hδ_pos : 0 < δ := lt_min (by norm_num) (div_pos (by linarith) (by linarith))
   have hδ_le_half : δ ≤ 1 / 2 := min_le_left _ _
@@ -134,7 +128,9 @@ theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
   have hL_gt2 : 2 < L := by
     rw [hLdef, lt_div_iff₀ hc_pos]
     linarith
-  set π : Bool → ℝ := fun t => if t then δ else 1 - δ
+  have hc_eq : (1 - δ) / L = c := by
+    have h1δ_ne : 1 - δ ≠ 0 := by linarith
+    rw [hLdef]; field_simp [hc_pos.ne', h1δ_ne]
   set S₁ : ℝ := γ * (δ / u₁ + c)
   set S₂ : ℝ := γ * (δ / u₂ + c)
   have hS1_pos : 0 < S₁ := by positivity
@@ -154,8 +150,6 @@ theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
       ring
     have hS1n : S₁ ≠ 0 := hS1_pos.ne'
     have hS2n : S₂ ≠ 0 := hS2_pos.ne'
-    have hd1 : δ / u₁ + c ≠ 0 := by positivity
-    have hd2 : δ / u₂ + c ≠ 0 := by positivity
     rw [div_sub_div _ _ hS1n hS2n, one_mul, mul_one, div_eq_one_iff_eq (mul_ne_zero hS1n hS2n)]
     change γ * (δ / u₂ + c) - γ * (δ / u₁ + c) = γ * (δ / u₁ + c) * (γ * (δ / u₂ + c))
     calc γ * (δ / u₂ + c) - γ * (δ / u₁ + c)
@@ -164,55 +158,68 @@ theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
       _ = γ * γ * (δ * (k - 1) / (γ * u₁ * u₂)) := by field_simp [hγ.ne']
       _ = γ * γ * ((δ / u₁ + c) * (δ / u₂ + c)) := by rw [hprod]
       _ = γ * (δ / u₁ + c) * (γ * (δ / u₂ + c)) := by ring
-  set y : ℝ := 1 + 1 / S₁ with hydef
-  have hy_eq2 : y = 2 + 1 / S₂ := by linarith only [hydef, hSdiff]
+  exact ⟨δ, s, c, L, S₁, S₂, hδ_pos, h1δ_ge, hs_ge4, hc_pos, hL_gt2, hc_eq,
+    hS1_pos, hS2_pos, rfl, rfl, hS_inv⟩
+
+/-- **Sharpness of Stage 836's multi-state bound `Σ k_h < 1`:**
+for every `γ > 0` and every `k > 1` (including `1 < k < 1 + γ`, where Stage 785 guarantees
+uniqueness for one state), there exists a two-state distribution `π`, income `y > 0`, and
+positive ratio profile `r : ℝ → Bool → ℝ` with slope bound `k` admitting two distinct strictly
+positive step equilibria `A₁ = 1 < 2 = A₂`. -/
+theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
+    ∃ (π : Bool → ℝ) (y : ℝ) (r : ℝ → Bool → ℝ),
+      (∀ t, 0 ≤ π t) ∧ (∑ t, π t = 1) ∧ 0 < y ∧
+      (∀ A t, 0 < r A t) ∧
+      (∀ A B, A ≤ B → ∀ t, r A t - r B t ≤ k * (B - A)) ∧
+      IsOpt γ π (r 1) y 1 ∧ IsOpt γ π (r 2) y 2 := by
+  obtain ⟨δ, s, c, L, S₁, S₂, hδ_pos, h1δ_ge, hs_ge4, _, hL_gt2, hc_eq,
+    hS1_pos, hS2_pos, hS1_eq, hS2_eq, hS_inv⟩ := multi_state_sharp_params hγ hk
+  let π : Bool → ℝ := fun t => if t then δ else 1 - δ
+  let y : ℝ := 1 + 1 / S₁
+  have hy_eq2 : y = 2 + 1 / S₂ := by dsimp only [y]; linarith
   have hy_gt2 : 2 < y := by
     have hinv2 : 0 < 1 / S₂ := one_div_pos.2 hS2_pos
-    linarith only [hy_eq2, hinv2]
-  set r : ℝ → Bool → ℝ := fun A t =>
+    linarith
+  let r : ℝ → Bool → ℝ := fun A t =>
     if t then max (s - 1) (s - 1 + k * (2 - A)) else max (L - 2) (L - 2 + (2 - A))
   have hr_pos : ∀ A t, 0 < r A t := fun A t => by
     cases t
     · simp only [r, Bool.false_eq_true, ite_false]
-      exact lt_of_lt_of_le (by linarith only [hL_gt2]) (le_max_left _ _)
+      exact lt_of_lt_of_le (by linarith) (le_max_left _ _)
     · simp only [r, ite_true]
-      exact lt_of_lt_of_le (by linarith only [hs_ge4]) (le_max_left _ _)
+      exact lt_of_lt_of_le (by linarith) (le_max_left _ _)
   have hr_slope : ∀ A B, A ≤ B → ∀ t, r A t - r B t ≤ k * (B - A) := fun A B hAB t => by
-    have hkBA : 0 ≤ k * (B - A) := mul_nonneg (by linarith only [hk]) (by linarith only [hAB])
+    have hkBA : 0 ≤ k * (B - A) := mul_nonneg (by linarith) (by linarith)
     have hBA_le : B - A ≤ k * (B - A) := by
-      have := mul_le_mul_of_nonneg_right hk.le (show 0 ≤ B - A by linarith only [hAB])
-      linarith only [this]
+      have := mul_le_mul_of_nonneg_right hk.le (show 0 ≤ B - A by linarith)
+      linarith
     cases t
     · simp only [r, Bool.false_eq_true, ite_false]
       have h1 : L - 2 ≤ max (L - 2) (L - 2 + (2 - B)) := le_max_left _ _
       have h2 : L - 2 + (2 - B) ≤ max (L - 2) (L - 2 + (2 - B)) := le_max_right _ _
       rcases le_total (L - 2) (L - 2 + (2 - A)) with hm | hm
-      · rw [max_eq_right hm]; linarith only [h2, hBA_le]
-      · rw [max_eq_left hm]; linarith only [h1, hkBA]
+      · rw [max_eq_right hm]; linarith
+      · rw [max_eq_left hm]; linarith
     · simp only [r, ite_true]
       have h1 : s - 1 ≤ max (s - 1) (s - 1 + k * (2 - B)) := le_max_left _ _
       have h2 : s - 1 + k * (2 - B) ≤ max (s - 1) (s - 1 + k * (2 - B)) := le_max_right _ _
       rcases le_total (s - 1) (s - 1 + k * (2 - A)) with hm | hm
-      · rw [max_eq_right hm]; linarith only [h2]
-      · rw [max_eq_left hm]; linarith only [h1, hkBA]
-  have hc_eq : (1 - δ) / L = c := by
-    have h1δ_ne : 1 - δ ≠ 0 := by linarith only [h1δ_ge]
-    rw [hLdef]; field_simp [hc_pos.ne', h1δ_ne]
+      · rw [max_eq_right hm]; linarith
+      · rw [max_eq_left hm]; linarith
   have hφ1 : φ γ π (r 1) y 1 = 0 := by
     unfold φ
     rw [Fintype.sum_bool]
     have ht : r 1 true = s - 1 + k := by
-      simp only [r, ite_true]; rw [max_eq_right (by linarith only [hk])]; ring
+      simp only [r, ite_true]; rw [max_eq_right (by linarith)]; ring
     have hf : r 1 false = L - 1 := by
       simp only [r, Bool.false_eq_true, ite_false]; rw [max_eq_right (by norm_num)]; ring
     have hπt : π true = δ := rfl
     have hπf : π false = 1 - δ := rfl
     rw [hπt, hπf, ht, hf]
-    have h1t : (1 : ℝ) + (s - 1 + k) = u₁ := by rw [hu1def]; ring
+    have h1t : (1 : ℝ) + (s - 1 + k) = k + s := by ring
     have h1f : (1 : ℝ) + (L - 1) = L := by ring
-    have hy1 : y - 1 = 1 / S₁ := by linarith only [hydef]
-    rw [h1t, h1f, hc_eq, hy1, one_div_one_div]
-    change γ * (δ / u₁ + c) - γ * (δ / u₁ + c) = 0
+    have hy1 : y - 1 = 1 / S₁ := by dsimp only [y]; ring
+    rw [h1t, h1f, hc_eq, hy1, one_div_one_div, hS1_eq]
     ring
   have hφ2 : φ γ π (r 2) y 2 = 0 := by
     unfold φ
@@ -222,19 +229,18 @@ theorem multi_state_bound_sharp {γ k : ℝ} (hγ : 0 < γ) (hk : 1 < k) :
     have hπt : π true = δ := rfl
     have hπf : π false = 1 - δ := rfl
     rw [hπt, hπf, ht, hf]
-    have h2t : (2 : ℝ) + (s - 1) = u₂ := by rw [hu2def]; ring
+    have h2t : (2 : ℝ) + (s - 1) = 1 + s := by ring
     have h2f : (2 : ℝ) + (L - 2) = L := by ring
-    have hy2 : y - 2 = 1 / S₂ := by linarith only [hy_eq2]
-    rw [h2t, h2f, hc_eq, hy2, one_div_one_div]
-    change γ * (δ / u₂ + c) - γ * (δ / u₂ + c) = 0
+    have hy2 : y - 2 = 1 / S₂ := by linarith
+    rw [h2t, h2f, hc_eq, hy2, one_div_one_div, hS2_eq]
     ring
   have hπ0 : ∀ t, 0 ≤ π t := fun t => by
     cases t
-    · show 0 ≤ 1 - δ; linarith only [h1δ_ge]
-    · show 0 ≤ δ; linarith only [hδ_pos]
+    · show 0 ≤ 1 - δ; linarith
+    · show 0 ≤ δ; linarith
   have hπ1 : ∑ t, π t = 1 := by rw [Fintype.sum_bool]; simp [π]
-  exact ⟨π, y, r, hπ0, hπ1, by linarith only [hy_gt2], hr_pos, hr_slope,
-    isOpt_of_phi_eq_zero hγ.le hπ0 (hr_pos 1) ⟨by norm_num, by linarith only [hy_gt2]⟩ hφ1,
+  exact ⟨π, y, r, hπ0, hπ1, by linarith, hr_pos, hr_slope,
+    isOpt_of_phi_eq_zero hγ.le hπ0 (hr_pos 1) ⟨by norm_num, by linarith⟩ hφ1,
     isOpt_of_phi_eq_zero hγ.le hπ0 (hr_pos 2) ⟨by norm_num, hy_gt2⟩ hφ2⟩
 
 end MultiStateStepSharp
@@ -353,6 +359,75 @@ section NonCRRAOverlapUniqueness
 
 open LogPlusOverlap OverlapUniqueness OverlapHeteroExistence
 
+private lemma law_of_demand_pos_split {P Q R₁ R₂ S₁ : ℝ}
+    (hPpos : 0 < P) (hQ : 0 ≤ Q) (hR1 : 0 ≤ R₁) (hR2 : 0 ≤ R₂)
+    (hPQ : 0 < P + Q) (hCS : P ^ 2 ≤ R₁ * S₁) :
+    0 < R₁ ∧
+    ∃ a b u v : ℝ,
+      a ^ 2 = R₁ * (P + R₂) ∧ b ^ 2 = (P ^ 2 / R₁) * (P + Q) ∧
+      u ^ 2 = P * (P + R₂) ∧ v ^ 2 = P * (P + Q) ∧
+      (R₁ + R₂) * (P + R₂) + (S₁ + Q) * (P + Q) - 2 * (P + Q) * (P + R₂) =
+        (S₁ - P ^ 2 / R₁) * (P + Q) + (a - b) ^ 2 + ((R₂ - Q) ^ 2 - (u - v) ^ 2) ∧
+      0 ≤ (S₁ - P ^ 2 / R₁) * (P + Q) ∧
+      P * (R₂ - Q) = (u - v) * (u + v) ∧
+      3 * (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 - (u - v) ^ 2 := by
+  have hR1pos : 0 < R₁ := by
+    by_contra h
+    push Not at h
+    have h0 : R₁ = 0 := le_antisymm h hR1
+    rw [h0, zero_mul] at hCS
+    have hP2 : 0 < P ^ 2 := sq_pos_of_pos hPpos
+    linarith
+  let a := Real.sqrt (R₁ * (P + R₂))
+  let b := Real.sqrt ((P ^ 2 / R₁) * (P + Q))
+  let u := Real.sqrt (P * (P + R₂))
+  let v := Real.sqrt (P * (P + Q))
+  have ha2 : a ^ 2 = R₁ * (P + R₂) := Real.sq_sqrt (by positivity)
+  have hb2 : b ^ 2 = (P ^ 2 / R₁) * (P + Q) := Real.sq_sqrt (by positivity)
+  have hu2 : u ^ 2 = P * (P + R₂) := Real.sq_sqrt (by positivity)
+  have hv2 : v ^ 2 = P * (P + Q) := Real.sq_sqrt (by positivity)
+  have hab : a * b = u * v := by
+    change Real.sqrt (R₁ * (P + R₂)) * Real.sqrt ((P ^ 2 / R₁) * (P + Q)) =
+      Real.sqrt (P * (P + R₂)) * Real.sqrt (P * (P + Q))
+    rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
+    congr 1; field_simp [hR1pos.ne']
+  have hS1_ge : P ^ 2 / R₁ ≤ S₁ := (div_le_iff₀ hR1pos).2 (by rw [mul_comm]; exact hCS)
+  have hgap_nn : 0 ≤ (S₁ - P ^ 2 / R₁) * (P + Q) := mul_nonneg (sub_nonneg.2 hS1_ge) hPQ.le
+  have hN_split : (R₁ + R₂) * (P + R₂) + (S₁ + Q) * (P + Q) - 2 * (P + Q) * (P + R₂) =
+      (S₁ - P ^ 2 / R₁) * (P + Q) + (a - b) ^ 2 + ((R₂ - Q) ^ 2 - (u - v) ^ 2) := by
+    have e1 : (a - b) ^ 2 = a ^ 2 - 2 * (a * b) + b ^ 2 := by ring
+    have e2 : (u - v) ^ 2 = u ^ 2 - 2 * (u * v) + v ^ 2 := by ring
+    rw [e1, e2, ha2, hb2, hu2, hv2, hab]
+    ring
+  have huv_ge : 2 * P ≤ u + v := by
+    have hu_ge : P ≤ u := by
+      rw [← Real.sqrt_sq hPpos.le]
+      exact Real.sqrt_le_sqrt (by rw [sq]; have := mul_nonneg hPpos.le hR2; linarith)
+    have hv_ge : P ≤ v := by
+      rw [← Real.sqrt_sq hPpos.le]
+      exact Real.sqrt_le_sqrt (by rw [sq]; have := mul_nonneg hPpos.le hQ; linarith)
+    linarith
+  have hdiff_eq : P * (R₂ - Q) = (u - v) * (u + v) := by
+    have : (u - v) * (u + v) = u ^ 2 - v ^ 2 := by ring
+    rw [this, hu2, hv2]; ring
+  have hsq_strict : 3 * (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 - (u - v) ^ 2 := by
+    have h1 : 4 * P ^ 2 ≤ (u + v) ^ 2 := by
+      rw [sq, show 4 * P ^ 2 = (2 * P) * (2 * P) by ring]
+      exact mul_le_mul huv_ge huv_ge (by linarith) (by linarith)
+    have h2 : 4 * P ^ 2 * (u - v) ^ 2 ≤ (u - v) ^ 2 * (u + v) ^ 2 := by
+      rw [mul_comm ((u - v) ^ 2)]
+      exact mul_le_mul_of_nonneg_right h1 (sq_nonneg (u - v))
+    have h3 : P ^ 2 * (R₂ - Q) ^ 2 = (u - v) ^ 2 * (u + v) ^ 2 := by
+      have h := congrArg (· ^ 2) hdiff_eq
+      rw [mul_pow, mul_pow] at h
+      exact h
+    have h4 : P ^ 2 * (3 * (u - v) ^ 2) ≤ P ^ 2 * ((R₂ - Q) ^ 2 - (u - v) ^ 2) := by
+      have e1 : P ^ 2 * (3 * (u - v) ^ 2) = 4 * P ^ 2 * (u - v) ^ 2 - P ^ 2 * (u - v) ^ 2 := by ring
+      have e2 : P ^ 2 * ((R₂ - Q) ^ 2 - (u - v) ^ 2) = P ^ 2 * (R₂ - Q) ^ 2 - P ^ 2 * (u - v) ^ 2 := by ring
+      linarith only [h2, h3, e1, e2]
+    exact le_of_mul_le_mul_left h4 (sq_pos_of_pos hPpos)
+  exact ⟨hR1pos, a, b, u, v, ha2, hb2, hu2, hv2, hN_split, hgap_nn, hdiff_eq, hsq_strict⟩
+
 /-- Core 4-variable algebraic identity driving the law of demand under `RRA ≤ 1`:
 for all `P, Q, R₁, R₂, S₁ ≥ 0` with `P + Q > 0`, `P + R₂ > 0`, and `R₁ * S₁ ≥ P²`,
 `(R₁ + R₂) / (P + Q) + (S₁ + Q) / (P + R₂) ≥ 2`, with equality forcing `R₁ = P`, `R₂ = Q`,
@@ -363,136 +438,36 @@ theorem law_of_demand_core {P Q R₁ R₂ S₁ : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤
     2 ≤ (R₁ + R₂) / (P + Q) + (S₁ + Q) / (P + R₂) ∧
     ((R₁ + R₂) / (P + Q) + (S₁ + Q) / (P + R₂) = 2 →
       R₂ = Q ∧ R₁ = P ∧ R₁ * S₁ = P ^ 2) := by
-  -- Work with the cleared numerator N = (R₁ + R₂)(P + R₂) + (S₁ + Q)(P + Q) - 2(P + Q)(P + R₂)
   have hden : 0 < (P + Q) * (P + R₂) := mul_pos hPQ hPR2
-  set N := (R₁ + R₂) * (P + R₂) + (S₁ + Q) * (P + Q) - 2 * (P + Q) * (P + R₂)
+  set N := (R₁ + R₂) * (P + R₂) + (S₁ + Q) * (P + Q) - 2 * (P + Q) * (P + R₂) with hNdef
   have hfrac : (R₁ + R₂) / (P + Q) + (S₁ + Q) / (P + R₂) - 2 = N / ((P + Q) * (P + R₂)) := by
-    field_simp [hPQ.ne', hPR2.ne']
-    ring
-  have hN_nn : 0 ≤ N := by
-    rcases hP.eq_or_lt with rfl | hPpos
-    · have h1 : N = (R₂ - Q) ^ 2 + R₁ * R₂ + S₁ * Q := by simp only [N]; ring
-      rw [h1]; positivity
-    · have hR1pos : 0 < R₁ := by
-        by_contra h
-        push Not at h
-        have h0 : R₁ = 0 := le_antisymm h hR1
-        rw [h0, zero_mul] at hCS
-        nlinarith
-      set a := Real.sqrt (R₁ * (P + R₂))
-      set b := Real.sqrt ((P ^ 2 / R₁) * (P + Q))
-      set u := Real.sqrt (P * (P + R₂))
-      set v := Real.sqrt (P * (P + Q))
-      have ha2 : a ^ 2 = R₁ * (P + R₂) := Real.sq_sqrt (by positivity)
-      have hb2 : b ^ 2 = (P ^ 2 / R₁) * (P + Q) := Real.sq_sqrt (by positivity)
-      have hu2 : u ^ 2 = P * (P + R₂) := Real.sq_sqrt (by positivity)
-      have hv2 : v ^ 2 = P * (P + Q) := Real.sq_sqrt (by positivity)
-      have hab : a * b = u * v := by
-        rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
-        congr 1
-        field_simp [hR1pos.ne']
-      have hS1_ge : P ^ 2 / R₁ ≤ S₁ := (div_le_iff₀ hR1pos).2 (by linarith)
-      have hN_ge : R₁ * (P + R₂) + (P ^ 2 / R₁) * (P + Q) + R₂ * (P + R₂) + Q * (P + Q)
-          - 2 * (P + Q) * (P + R₂) ≤ N := by
-        have hm := mul_le_mul_of_nonneg_right hS1_ge hPQ.le
-        simp only [N]; linarith
-      have hid : R₁ * (P + R₂) + (P ^ 2 / R₁) * (P + Q) + R₂ * (P + R₂) + Q * (P + Q)
-            - 2 * (P + Q) * (P + R₂)
-          = (a - b) ^ 2 + (R₂ - Q) ^ 2 - (u - v) ^ 2 := by
-        nlinarith [ha2, hb2, hu2, hv2, hab]
-      have huv_ge : 2 * P ≤ u + v := by
-        have hu_ge : P ≤ u := by
-          have : P ^ 2 ≤ P * (P + R₂) := by nlinarith
-          have hsq : P = Real.sqrt (P ^ 2) := (Real.sqrt_sq hPpos.le).symm
-          rw [hsq]; exact Real.sqrt_le_sqrt this
-        have hv_ge : P ≤ v := by
-          have : P ^ 2 ≤ P * (P + Q) := by nlinarith
-          have hsq : P = Real.sqrt (P ^ 2) := (Real.sqrt_sq hPpos.le).symm
-          rw [hsq]; exact Real.sqrt_le_sqrt this
-        linarith
-      have hdiff_eq : P * (R₂ - Q) = (u - v) * (u + v) := by nlinarith [hu2, hv2]
-      have hsq_ge : (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 := by
-        have h1 : P ^ 2 * (u - v) ^ 2 ≤ (u + v) ^ 2 * (u - v) ^ 2 := by
-          have : P ^ 2 ≤ (u + v) ^ 2 := by nlinarith
-          exact mul_le_mul_of_nonneg_right this (sq_nonneg (u - v))
-        have h2 : P ^ 2 * (R₂ - Q) ^ 2 = (u - v) ^ 2 * (u + v) ^ 2 := by
-          have := congrArg (· ^ 2) hdiff_eq; linarith
-        exact le_of_mul_le_mul_left (by linarith) (sq_pos_of_pos hPpos)
-      have hsq_ab : 0 ≤ (a - b) ^ 2 := sq_nonneg _
-      linarith
-  refine ⟨by rw [← sub_nonneg, hfrac]; exact div_nonneg hN_nn hden.le, fun heq => ?_⟩
-  have hN0 : N = 0 := by
-    have h0 : N / ((P + Q) * (P + R₂)) = 0 := by linarith [hfrac]
-    exact (div_eq_zero_iff.1 h0).resolve_right hden.ne'
+    rw [hNdef]; field_simp [hPQ.ne', hPR2.ne']; ring
   rcases hP.eq_or_lt with rfl | hPpos
-  · have h1 : (R₂ - Q) ^ 2 + R₁ * R₂ + S₁ * Q = 0 := by
-      have hN' : N = (R₂ - Q) ^ 2 + R₁ * R₂ + S₁ * Q := by dsimp only [N]; ring
-      linarith
+  · have hN1 : N = (R₂ - Q) ^ 2 + R₁ * R₂ + S₁ * Q := by rw [hNdef]; ring
     have hsq : 0 ≤ (R₂ - Q) ^ 2 := sq_nonneg (R₂ - Q)
     have h12 : 0 ≤ R₁ * R₂ := mul_nonneg hR1 hR2
     have hsqQ : 0 ≤ S₁ * Q := mul_nonneg hS1 hQ
-    have hsq0 : (R₂ - Q) ^ 2 = 0 := by linarith
+    have hN_nn : 0 ≤ N := by linarith only [hN1, hsq, h12, hsqQ]
+    refine ⟨by rw [← sub_nonneg, hfrac]; exact div_nonneg hN_nn hden.le, fun heq => ?_⟩
+    have hN0 : N = 0 := by
+      have h0 : N / ((0 + Q) * (0 + R₂)) = 0 := by linarith only [heq, hfrac]
+      exact (div_eq_zero_iff.1 h0).resolve_right hden.ne'
+    have hsq0 : (R₂ - Q) ^ 2 = 0 := by linarith only [hN0, hN1, hsq, h12, hsqQ]
     have hRQ : R₂ = Q := sub_eq_zero.1 (sq_eq_zero_iff.1 hsq0)
-    have hR1R2 : R₁ * R₂ = 0 := by linarith
-    have hQpos : 0 < Q := by linarith
-    have hR2pos : 0 < R₂ := by linarith
+    have hR1R2 : R₁ * R₂ = 0 := by linarith only [hN0, hN1, hsq, h12, hsqQ]
+    have hR2pos : 0 < R₂ := by linarith only [hPR2]
     have hR10 : R₁ = 0 := (mul_eq_zero.1 hR1R2).resolve_right hR2pos.ne'
     exact ⟨hRQ, hR10, by simp [hR10]⟩
-  · have hR1pos : 0 < R₁ := by
-      by_contra h
-      push Not at h
-      have h0 : R₁ = 0 := le_antisymm h hR1
-      rw [h0, zero_mul] at hCS
-      have hP2 : 0 < P ^ 2 := sq_pos_of_pos hPpos
-      linarith
-    set a := Real.sqrt (R₁ * (P + R₂))
-    set b := Real.sqrt ((P ^ 2 / R₁) * (P + Q))
-    set u := Real.sqrt (P * (P + R₂))
-    set v := Real.sqrt (P * (P + Q))
-    have ha2 : a ^ 2 = R₁ * (P + R₂) := Real.sq_sqrt (by positivity)
-    have hb2 : b ^ 2 = (P ^ 2 / R₁) * (P + Q) := Real.sq_sqrt (by positivity)
-    have hu2 : u ^ 2 = P * (P + R₂) := Real.sq_sqrt (by positivity)
-    have hv2 : v ^ 2 = P * (P + Q) := Real.sq_sqrt (by positivity)
-    have hab : a * b = u * v := by
-      rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
-      congr 1; field_simp [hR1pos.ne']
-    have hS1_ge : P ^ 2 / R₁ ≤ S₁ := (div_le_iff₀ hR1pos).2 (by rw [mul_comm]; exact hCS)
-    have hgap_nn : 0 ≤ (S₁ - P ^ 2 / R₁) * (P + Q) := mul_nonneg (sub_nonneg.2 hS1_ge) hPQ.le
-    have hN_split : N = (S₁ - P ^ 2 / R₁) * (P + Q) + (a - b) ^ 2 + ((R₂ - Q) ^ 2 - (u - v) ^ 2) := by
-      have e1 : (a - b) ^ 2 = a ^ 2 - 2 * (a * b) + b ^ 2 := by ring
-      have e2 : (u - v) ^ 2 = u ^ 2 - 2 * (u * v) + v ^ 2 := by ring
-      rw [e1, e2, ha2, hb2, hu2, hv2, hab]
-      dsimp only [N]
-      ring
-    have huv_ge : 2 * P ≤ u + v := by
-      have hu_ge : P ≤ u := by
-        rw [← Real.sqrt_sq hPpos.le]
-        exact Real.sqrt_le_sqrt (by rw [sq]; have := mul_nonneg hPpos.le hR2; linarith only [this])
-      have hv_ge : P ≤ v := by
-        rw [← Real.sqrt_sq hPpos.le]
-        exact Real.sqrt_le_sqrt (by rw [sq]; have := mul_nonneg hPpos.le hQ; linarith only [this])
-      linarith only [hu_ge, hv_ge]
-    have hdiff_eq : P * (R₂ - Q) = (u - v) * (u + v) := by
-      have : (u - v) * (u + v) = u ^ 2 - v ^ 2 := by ring
-      rw [this, hu2, hv2]; ring
-    have hsq_strict : 3 * (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 - (u - v) ^ 2 := by
-      have h1 : 4 * P ^ 2 ≤ (u + v) ^ 2 := by
-        rw [sq, show 4 * P ^ 2 = (2 * P) * (2 * P) by ring]
-        exact mul_le_mul huv_ge huv_ge (by linarith only [hPpos]) (by linarith only [hPpos, huv_ge])
-      have h2 : 4 * P ^ 2 * (u - v) ^ 2 ≤ (u - v) ^ 2 * (u + v) ^ 2 := by
-        rw [mul_comm ((u - v) ^ 2)]
-        exact mul_le_mul_of_nonneg_right h1 (sq_nonneg (u - v))
-      have h3 : P ^ 2 * (R₂ - Q) ^ 2 = (u - v) ^ 2 * (u + v) ^ 2 := by
-        have h := congrArg (· ^ 2) hdiff_eq
-        rw [mul_pow, mul_pow] at h
-        exact h
-      have h4 : P ^ 2 * (3 * (u - v) ^ 2) ≤ P ^ 2 * ((R₂ - Q) ^ 2 - (u - v) ^ 2) := by
-        have e1 : P ^ 2 * (3 * (u - v) ^ 2) = 4 * P ^ 2 * (u - v) ^ 2 - P ^ 2 * (u - v) ^ 2 := by ring
-        have e2 : P ^ 2 * ((R₂ - Q) ^ 2 - (u - v) ^ 2) = P ^ 2 * (R₂ - Q) ^ 2 - P ^ 2 * (u - v) ^ 2 := by ring
-        linarith only [h2, h3, e1, e2]
-      exact le_of_mul_le_mul_left h4 (sq_pos_of_pos hPpos)
+  · obtain ⟨hR1pos, a, b, u, v, ha2, hb2, _, _, hN_split, hgap_nn, hdiff_eq, hsq_strict⟩ :=
+      law_of_demand_pos_split hPpos hQ hR1 hR2 hPQ hCS
+    rw [← hNdef] at hN_split
     have hsq_ab : 0 ≤ (a - b) ^ 2 := sq_nonneg (a - b)
     have hsq_uv : 0 ≤ (u - v) ^ 2 := sq_nonneg (u - v)
+    have hN_nn : 0 ≤ N := by linarith only [hN_split, hgap_nn, hsq_ab, hsq_strict, hsq_uv]
+    refine ⟨by rw [← sub_nonneg, hfrac]; exact div_nonneg hN_nn hden.le, fun heq => ?_⟩
+    have hN0 : N = 0 := by
+      have h0 : N / ((P + Q) * (P + R₂)) = 0 := by linarith only [heq, hfrac]
+      exact (div_eq_zero_iff.1 h0).resolve_right hden.ne'
     have huv_sq0 : (u - v) ^ 2 = 0 := by linarith only [hN0, hN_split, hgap_nn, hsq_ab, hsq_strict, hsq_uv]
     have huv0 : u = v := sub_eq_zero.1 (sq_eq_zero_iff.1 huv_sq0)
     have hRQ : R₂ = Q := by

@@ -309,9 +309,11 @@ theorem ustar_le_R (x : XR R) :
     have hmul := mul_le_mul_of_nonneg_left hE hβ0
     have hu := κOf_undom S.hR hε0 hεR y.2 a
     have hr0 := r0_le_R hβ0 hβ1 y.2.1 hu.2.1 hu.2.2
-    unfold obj rsR
+    have e : rsR β ε (Lr p ρ) y a = r0 β y.1 (κOf ε y.1 a) + β / (1 - β) * Lr p ρ := rfl
     have hmuladd : β / (1 - β) * (Real.log 2 + Lr p ρ) =
         β / (1 - β) * Real.log 2 + β / (1 - β) * Lr p ρ := by ring
+    unfold obj
+    rw [e]
     linarith
   have : Nonempty (XR R) := ⟨⟨1, by norm_num, S.hR⟩⟩
   have hs : sp ≤ β / (1 - β) * (Real.log 2 + Lr p ρ) + β * sp := ciSup_le step
@@ -793,6 +795,9 @@ lemma bell_V_sub_eq (S : ShockR R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Sm
   have hls := log_step_all (β := β) x.2.1 hκ hz hβ1
   rw [hsum, hls]
   unfold VR
+  set Ssum := ∑ s, p s * vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound)
+    ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩
+  set vx := vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound) x
   field_simp [h1]
   ring
 
