@@ -72,7 +72,7 @@ variable {I J F D G : Type*} [Fintype I] [Fintype J] [Fintype F] [Fintype D] [Fi
   [DecidableEq D] [DecidableEq G] [DecidableEq J]
 
 /-- Net household spending at date `d` for choice `c = (x, h, s)` under environment `env`. -/
-def liqSpend (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
+def liqSpend (E : OwnershipEconomy I J F D G) (env : OwnershipEconomy.Env I J F D G)
     (c : HHChoice J F D G) (d : D) : ℝ :=
   if d = E.d₀ then
     vd (pg (retrFin E.d₀ env.1)) E.d₀ c.1
@@ -84,7 +84,7 @@ def liqSpend (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
       - ∑ j, c.2.2 j * max (vd (pg (retrFin E.d₀ env.1)) d (env.2.2.1 j)) 0
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqSpend_smul (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
+theorem liqSpend_smul (E : OwnershipEconomy I J F D G) (env : OwnershipEconomy.Env I J F D G)
     (c : HHChoice J F D G) (d : D) (t : ℝ) :
     liqSpend E env (t • c) d = t * liqSpend E env c d := by
   unfold liqSpend
@@ -117,7 +117,7 @@ theorem liqSpend_smul (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
     rw [h1, h2, h3]; ring
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqSpend_lin (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
+theorem liqSpend_lin (E : OwnershipEconomy I J F D G) (env : OwnershipEconomy.Env I J F D G)
     (c₁ c₂ : HHChoice J F D G) (d : D) (α β : ℝ) :
     liqSpend E env (α • c₁ + β • c₂) d = α * liqSpend E env c₁ d + β * liqSpend E env c₂ d := by
   unfold liqSpend
@@ -157,47 +157,47 @@ theorem liqSpend_lin (E : OwnershipEconomy I J F D G) (env : Env I J F D G)
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 theorem liqSpend_continuous (E : OwnershipEconomy I J F D G) (d : D) :
-    Continuous (fun pr : Env I J F D G × HHChoice J F D G => liqSpend E pr.1 pr.2 d) := by
+    Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => liqSpend E pr.1 pr.2 d) := by
   unfold liqSpend
-  have hr : Continuous (fun pr : Env I J F D G × HHChoice J F D G => retrFin E.d₀ pr.1.1) :=
+  have hr : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => retrFin E.d₀ pr.1.1) :=
     (retrFin_continuous E.d₀).comp (continuous_fst.comp continuous_fst)
-  have hpg : Continuous (fun pr : Env I J F D G × HHChoice J F D G => pg (retrFin E.d₀ pr.1.1)) :=
+  have hpg : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pg (retrFin E.d₀ pr.1.1)) :=
     continuous_pg.comp hr
   split_ifs with hd
-  · have h1 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+  · have h1 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         vd (pg (retrFin E.d₀ pr.1.1)) E.d₀ pr.2.1) :=
       (vd_continuous E.d₀).comp (hpg.prodMk (continuous_fst.comp continuous_snd))
-    have h2 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+    have h2 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         ∑ f, E.qFund pr.1.1 (pr.1.2.2.2 f) * pr.2.2.1 f) :=
       continuous_finsetSum _ (fun f _ =>
-        (E.continuous_qFund (fun pr : Env I J F D G × HHChoice J F D G => pr.1.1)
+        (E.continuous_qFund (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.1.1)
           (continuous_fst.comp continuous_fst)
           (fun pr => pr.1.2.2.2 f)
           ((continuous_apply f).comp (continuous_snd.comp
             (continuous_snd.comp (continuous_snd.comp continuous_fst))))).mul
         ((continuous_apply f).comp (continuous_fst.comp (continuous_snd.comp continuous_snd))))
-    have h3 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+    have h3 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         ∑ j, ve (retrFin E.d₀ pr.1.1) j * pr.2.2.2 j) :=
       continuous_finsetSum _ (fun j _ =>
         ((continuous_apply j).comp (continuous_ve.comp hr)).mul
         ((continuous_apply j).comp (continuous_snd.comp (continuous_snd.comp continuous_snd))))
     exact (h1.add h2).add h3
-  · have h1 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+  · have h1 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         vd (pg (retrFin E.d₀ pr.1.1)) d pr.2.1) :=
       (vd_continuous d).comp (hpg.prodMk (continuous_fst.comp continuous_snd))
-    have h2 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+    have h2 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         ∑ f, pr.2.2.1 f * E.fundDiv f pr.1.1 pr.1.2.2.1 (pr.1.2.2.2 f) d) :=
       continuous_finsetSum _ (fun f _ =>
         ((continuous_apply f).comp (continuous_fst.comp (continuous_snd.comp continuous_snd))).mul
         (E.continuous_fundDiv f
-          (fun pr : Env I J F D G × HHChoice J F D G => pr.1.1)
+          (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.1.1)
           (continuous_fst.comp continuous_fst)
           (fun pr => pr.1.2.2.1)
           (continuous_fst.comp (continuous_snd.comp (continuous_snd.comp continuous_fst)))
           (fun pr => pr.1.2.2.2 f)
           ((continuous_apply f).comp (continuous_snd.comp
             (continuous_snd.comp (continuous_snd.comp continuous_fst)))) d))
-    have h3 : Continuous (fun pr : Env I J F D G × HHChoice J F D G =>
+    have h3 : Continuous (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
         ∑ j, pr.2.2.2 j * max (vd (pg (retrFin E.d₀ pr.1.1)) d (pr.1.2.2.1 j)) 0) :=
       continuous_finsetSum _ (fun j _ =>
         ((continuous_apply j).comp (continuous_snd.comp (continuous_snd.comp continuous_snd))).mul
@@ -207,14 +207,14 @@ theorem liqSpend_continuous (E : OwnershipEconomy I J F D G) (d : D) :
     exact (h1.sub h2).sub h3
 
 /-- Bounded liquid household budget set (`x ∈ [0, M]`, `h ∈ [0, Mh]`, `s ∈ [0, 2]`). -/
-def liqBud (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G) :
+def liqBud (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G) :
     Set (HHChoice J F D G) :=
   {c | (∀ s, 0 ≤ c.1 s ∧ c.1 s ≤ E.M) ∧ (∀ f, 0 ≤ c.2.1 f ∧ c.2.1 f ≤ E.Mh) ∧
     (∀ j, 0 ≤ c.2.2 j ∧ c.2.2 j ≤ 2) ∧
     ∀ d, liqSpend E env c d ≤ E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d}
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqBud_convex (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G) :
+theorem liqBud_convex (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G) :
     Convex ℝ (liqBud E i env) := by
   intro a ha b hb α β hα hβ hαβ
   refine ⟨fun s => ⟨?_, ?_⟩, fun f => ⟨?_, ?_⟩, fun j => ⟨?_, ?_⟩, fun d => ?_⟩
@@ -244,24 +244,25 @@ theorem liqBud_convex (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F 
         = E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d := by rw [← add_mul, hαβ, one_mul]
     linarith
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem liqBud_closed (E : OwnershipEconomy I J F D G) (i : I) :
-    IsClosed {pr : Env I J F D G × HHChoice J F D G | pr.2 ∈ liqBud E i pr.1} := by
+    IsClosed {pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G | pr.2 ∈ liqBud E i pr.1} := by
+  have : Nonempty (D × G) := ⟨(E.d₀, Classical.arbitrary G)⟩
   have h1 := box_closed E.M
-    (fun pr : Env I J F D G × HHChoice J F D G => pr.2.1)
+    (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.2.1)
     (continuous_fst.comp continuous_snd)
   have h2 := box_closed E.Mh
-    (fun pr : Env I J F D G × HHChoice J F D G => pr.2.2.1)
+    (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.2.2.1)
     (continuous_fst.comp (continuous_snd.comp continuous_snd))
   have h3 := box_closed (2 : ℝ)
-    (fun pr : Env I J F D G × HHChoice J F D G => pr.2.2.2)
+    (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.2.2.2)
     (continuous_snd.comp (continuous_snd.comp continuous_snd))
-  have h4 : IsClosed {pr : Env I J F D G × HHChoice J F D G |
+  have h4 : IsClosed {pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G |
       ∀ d, liqSpend E pr.1 pr.2 d ≤ E.Wbase i pr.1.1 pr.1.2.1 pr.1.2.2.1 pr.1.2.2.2 d} := by
     simp only [Set.ofPred_forall]
     refine isClosed_iInter (fun d => isClosed_le (liqSpend_continuous E d) ?_)
     exact E.continuous_Wbase i
-      (fun pr : Env I J F D G × HHChoice J F D G => pr.1.1)
+      (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => pr.1.1)
       (continuous_fst.comp continuous_fst)
       (fun pr => pr.1.2.1) (continuous_fst.comp (continuous_snd.comp continuous_fst))
       (fun pr => pr.1.2.2.1)
@@ -271,12 +272,12 @@ theorem liqBud_closed (E : OwnershipEconomy I J F D G) (i : I) :
   exact h1.inter (h2.inter (h3.inter h4))
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqBud_lhc (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G)
+theorem liqBud_lhc (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G)
     (c : HHChoice J F D G) (hc : c ∈ liqBud E i env)
-    (q : ℕ → Env I J F D G) (hq : Tendsto q atTop (𝓝 env)) :
+    (q : ℕ → OwnershipEconomy.Env I J F D G) (hq : Tendsto q atTop (𝓝 env)) :
     ∃ w : ℕ → HHChoice J F D G, (∀ n, w n ∈ liqBud E i (q n)) ∧ Tendsto w atTop (𝓝 c) := by
   have : Nonempty D := ⟨E.d₀⟩
-  have hpos : ∀ (env' : Env I J F D G) (d : D), 0 < E.Wbase i env'.1 env'.2.1 env'.2.2.1 env'.2.2.2 d :=
+  have hpos : ∀ (env' : OwnershipEconomy.Env I J F D G) (d : D), 0 < E.Wbase i env'.1 env'.2.1 env'.2.2.1 env'.2.2.2 d :=
     fun env' d => E.Wbase_pos i env'.1 env'.2.1 env'.2.2.1 env'.2.2.2 d
   let sc : ℕ → D → ℝ := fun n d =>
     scale (E.Wbase i (q n).1 (q n).2.1 (q n).2.2.1 (q n).2.2.2 d) (liqSpend E (q n) c d)
@@ -309,16 +310,16 @@ theorem liqBud_lhc (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G
       exact h1.trans (scale_mul_le _ _ (hpos (q n) d))
   · have hlam_tend : Tendsto lam atTop (𝓝 1) := by
       refine tendsto_finset_inf' Finset.univ Finset.univ_nonempty sc (fun d _ => ?_)
-      have hWc : Continuous (fun e : Env I J F D G => E.Wbase i e.1 e.2.1 e.2.2.1 e.2.2.2 d) :=
+      have hWc : Continuous (fun e : OwnershipEconomy.Env I J F D G => E.Wbase i e.1 e.2.1 e.2.2.1 e.2.2.2 d) :=
         E.continuous_Wbase i
-          (fun e : Env I J F D G => e.1) continuous_fst
+          (fun e : OwnershipEconomy.Env I J F D G => e.1) continuous_fst
           (fun e => e.2.1) (continuous_fst.comp continuous_snd)
           (fun e => e.2.2.1) (continuous_fst.comp (continuous_snd.comp continuous_snd))
           (fun e => e.2.2.2) (continuous_snd.comp (continuous_snd.comp continuous_snd)) d
       have hW' : Tendsto (fun n => E.Wbase i (q n).1 (q n).2.1 (q n).2.2.1 (q n).2.2.2 d)
           atTop (𝓝 (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)) :=
         (hWc.tendsto env).comp hq
-      have hSc : Continuous (fun e : Env I J F D G => liqSpend E e c d) :=
+      have hSc : Continuous (fun e : OwnershipEconomy.Env I J F D G => liqSpend E e c d) :=
         (liqSpend_continuous E d).comp (continuous_id.prodMk continuous_const)
       have hS' : Tendsto (fun n => liqSpend E (q n) c d) atTop (𝓝 (liqSpend E env c d)) :=
         (hSc.tendsto env).comp hq
@@ -341,18 +342,18 @@ theorem liqBud_lhc (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G
     exact h1.prodMk_nhds (h2.prodMk_nhds h3)
 
 /-- Optimal liquid household choices `(x, h, s)`. -/
-def liqDem (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G) :
+def liqDem (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G) :
     Set (HHChoice J F D G) :=
-  argmax (fun pr : Env I J F D G × HHChoice J F D G => E.U i pr.2.1) (liqBud E i) env
+  argmax (fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G => E.U i pr.2.1) (liqBud E i) env
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem liqDem_closed (E : OwnershipEconomy I J F D G) (i : I) :
-    IsClosed {pr : Env I J F D G × HHChoice J F D G | pr.2 ∈ liqDem E i pr.1} :=
+    IsClosed {pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G | pr.2 ∈ liqDem E i pr.1} :=
   argmax_closedGraph _ ((E.U_cont i).comp (continuous_fst.comp continuous_snd)) _
     (liqBud_closed E i) (liqBud_lhc E i)
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqDem_nonempty (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G) :
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
+theorem liqDem_nonempty (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G) :
     (liqDem E i env).Nonempty := by
   have hcl : IsClosed (liqBud E i env) :=
     (liqBud_closed E i).preimage (Continuous.prodMk (continuous_const (y := env)) continuous_id)
@@ -372,13 +373,12 @@ theorem liqDem_nonempty (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J 
   exact argmax_nonempty _ _ env hcmp hne ((E.U_cont i).comp continuous_fst)
 
 omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
-theorem liqDem_convex (E : OwnershipEconomy I J F D G) (i : I) (env : Env I J F D G) :
+theorem liqDem_convex (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEconomy.Env I J F D G) :
     Convex ℝ (liqDem E i env) := by
   apply argmax_convex
   intro r a ha b hb α β hα hβ hαβ
   refine ⟨liqBud_convex E i env ha.1 hb.1 hα hβ hαβ, ?_⟩
-  have hqc := E.U_qc i (Set.mem_univ a.1) (Set.mem_univ b.1) hα hβ hαβ
-  exact (le_min ha.2 hb.2).trans hqc
+  exact (E.U_qc i r ⟨Set.mem_univ a.1, ha.2⟩ ⟨Set.mem_univ b.1, hb.2⟩ hα hβ hαβ).2
 
 /-- Compact convex product box for `LiqAlloc`. -/
 def liqBox (E : OwnershipEconomy I J F D G) : Set (LiqAlloc I J F D G) :=
@@ -512,7 +512,7 @@ theorem liqΓ_convex (E : OwnershipEconomy I J F D G)
   · exact supply_convex (E.Y j) (E.Y_convex j) _ (ha.2.1 j) (hb.2.1 j) hα hβ hαβ
   · exact E.fundDem_convex f (w.1, w.2.2.2.2.1) (ha.2.2 f) (hb.2.2 f) hα hβ hαβ
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem liqΓ_nonempty (E : OwnershipEconomy I J F D G)
     (w : (((D × G) ⊕ J) → ℝ) × LiqAlloc I J F D G) : (liqΓ E w).Nonempty := by
   have hx : ∀ i, ∃ c, c ∈ liqDem E i (w.1, w.2.2.1, w.2.2.2.2.1, w.2.2.2.2.2) :=
@@ -526,7 +526,7 @@ theorem liqΓ_nonempty (E : OwnershipEconomy I J F D G)
   choose u hu using hu
   exact ⟨(fun i => (c i).1, fun i => (c i).2.1, fun i => (c i).2.2, y, u), hc, hy, hu⟩
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 theorem liqΓ_closed (E : OwnershipEconomy I J F D G) :
     IsClosed {pr : ((((D × G) ⊕ J) → ℝ) × LiqAlloc I J F D G) × LiqAlloc I J F D G |
       pr.2 ∈ liqΓ E pr.1} := by
@@ -602,8 +602,8 @@ def IsLiquidEq (E : OwnershipEconomy I J F D G) (z : LiqEqTuple I J F D G) : Pro
   pv ∈ PFin D G J E.d₀ ∧
   (∀ j, y j ∈ E.Y j ∧ (∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) ∧ 0 ≤ val p (y j) ∧
     (∀ d, d ≠ E.d₀ → 0 ≤ vd p d (y j)) ∧
-    (0 < call (fun d => vd p d (y j)) →
-      (ret (fun d => vd p d (y j)) - 1) * call (fun d => vd p d (y j)) = val p (y j) ∧
+    (0 < callV (fun d => vd p d (y j)) →
+      (ret (fun d => vd p d (y j)) - 1) * callV (fun d => vd p d (y j)) = val p (y j) ∧
       1 ≤ ret (fun d => vd p d (y j)))) ∧
   (∀ f, (u f ∈ E.fundFeas f pv ∧ ∀ u' ∈ E.fundFeas f pv, E.fundObj f pv y u' ≤ E.fundObj f pv y (u f)) ∧
     B f = (∑ j, v j * A f j) + ∑ d ∈ E.laterDates, val (blockD pv E.d₀) (R f d)) ∧
@@ -954,7 +954,7 @@ theorem liquid_bounded (E : OwnershipEconomy I J F D G) :
       ≤ (∑ i, E.ω i (d, g)) + (∑ j, y j (d, g)) + ∑ f, (∑ i, h i f) * (u f).2.1 d g := by
     intro d hd g
     have hb := hmax (bumpD pv d g) (bumpD_mem E.d₀ pv hpv hd g)
-    rw [bumpD_sum E.d₀ pv (liqNet E a) hd g] at hb
+    rw [bumpD_sum pv (liqNet E a) d g] at hb
     have hnet : liqNet E a (Sum.inl (d, g)) ≤ 0 := by linarith [hwalD d hd]
     unfold liqNet at hnet; simp only [hd, ite_false] at hnet; linarith
   refine ⟨pv, hpv, x, h, s, y, u, hy_opt, hu, fun i => ⟨(hx i).1.1, (hx i).1.2.1, (hx i).1.2.2.1,
@@ -998,6 +998,8 @@ theorem liquid_ownership_equilibrium (E : OwnershipEconomy I J F D G)
   obtain ⟨M', Mh', hM'0, hMh'0, hBnd⟩ := E.exists_bounds
   let E' : OwnershipEconomy I J F D G := { E with M := M', M_nonneg := hM'0, Mh := Mh', Mh_nonneg := hMh'0 }
   obtain ⟨pv, hpv, x, h, s, y, u, hy, hu, hx, hc0G, hc0J, hcD⟩ := liquid_bounded E'
+  have hlaterE : E'.laterDates = E.laterDates := rfl
+  simp only [hlaterE] at hx hc0G
   have hret : retrFin E.d₀ pv = pv := retrFin_fix E.d₀ pv hpv
   set p := pg pv
   set v := ve pv
@@ -1256,7 +1258,7 @@ theorem liquid_ownership_equilibrium (E : OwnershipEconomy I J F D G)
 
 /-! ### Part 2: Individual rationality and exact clearing under strict monotonicity -/
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 /-- **Individual rationality:** every household weakly prefers its liquid ownership equilibrium
 consumption to any non-negative autarkic consumption plan financed by retaining its initial
 endowment `ω i` and founding shares `θ₀ i` (`h' = 0`, `s' = θ₀ i`). -/
@@ -1297,7 +1299,7 @@ theorem liquid_individually_rational (E : OwnershipEconomy I J F D G)
       exact mul_nonneg (mul_nonneg (hH0 f) (E.γ_nonneg i f d)) (hhon0 f)
     linarith
 
-omit [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq J] in
+omit [Nonempty J] [Nonempty F] [DecidableEq J] in
 /-- **Exact clearing under strictly monotone preferences** in a liquid integrated ownership
 equilibrium: every goods price is strictly positive, every household exhausts every date budget,
 date-`d₀` goods clear with exact equality, enterprise ownership obeys complementary slackness
@@ -1600,11 +1602,11 @@ private lemma exists_small_pos_step {J : Type*} (spanJ : Finset J) (s Δ : J →
     have hj : j ∉ spanJ := fun h => hne ⟨j, h⟩
     rw [hsupp j hj, mul_zero, add_zero]; exact hs0 j
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty F] [DecidableEq G] [DecidableEq J] in
 /-- **First Welfare Theorem from pure ownership liquidity:** if a liquid integrated ownership
-equilibrium admits positive date weights `λ` (`λ d₀ = 1`) pricing a spanning set `spanJ` of
-enterprises (`v j = ∑_{d ≠ d₀} λ d * vd p d (y j)`) on which every household holds strictly
-interior ownership (`0 < s i j`), and enterprises maximise `λ`-weighted value while physical
+equilibrium admits positive date weights `lw` (`lw d₀ = 1`) pricing a spanning set `spanJ` of
+enterprises (`v j = ∑_{d ≠ d₀} lw d * vd p d (y j)`) on which every household holds strictly
+interior ownership (`0 < s i j`), and enterprises maximise `lw`-weighted value while physical
 markets clear with equality (holding equilibrium reserve storage fixed), then the allocation is
 **globally Pareto efficient** — without introducing debt, borrowing, or short selling. -/
 theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
@@ -1615,14 +1617,14 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
       ∀ (p' : D × G → ℝ) (ε : ℝ), 0 < ε →
         ∃ x' : D × G → ℝ, (∀ dg, 0 ≤ x' dg) ∧
           val p' x' < val p' x + ε ∧ E.U i x < E.U i x')
-    (λw : D → ℝ) (hλ0 : λw E.d₀ = 1) (hλpos : ∀ d, 0 < λw d)
+    (lw : D → ℝ) (hλ0 : lw E.d₀ = 1) (hλpos : ∀ d, 0 < lw d)
     (spanJ : Finset J)
-    (hval_span : ∀ j ∈ spanJ, ve z.1 j = ∑ d ∈ E.laterDates, λw d * vd (pg z.1) d (z.2.2.2.2.1 j))
+    (hval_span : ∀ j ∈ spanJ, ve z.1 j = ∑ d ∈ E.laterDates, lw d * vd (pg z.1) d (z.2.2.2.2.1 j))
     (hspan : ∀ d ∈ E.laterDates, ∃ w : J → ℝ, (∀ j, j ∉ spanJ → w j = 0) ∧
       ∀ d' ∈ E.laterDates, ∑ j ∈ spanJ, w j * vd (pg z.1) d' (z.2.2.2.2.1 j) = if d' = d then 1 else 0)
     (hint : ∀ i, ∀ j ∈ spanJ, 0 < z.2.2.2.1 i j)
     (hy_λopt : ∀ j, ∀ y' ∈ E.Y j,
-      ∑ d, λw d * vd (pg z.1) d y' ≤ ∑ d, λw d * vd (pg z.1) d (z.2.2.2.2.1 j))
+      ∑ d, lw d * vd (pg z.1) d y' ≤ ∑ d, lw d * vd (pg z.1) d (z.2.2.2.2.1 j))
     (hclr0 : ∀ g, (∑ i, z.2.1 i (E.d₀, g))
         + (∑ f, ∑ d ∈ E.laterDates, (∑ i, z.2.2.1 i f) * (z.2.2.2.2.2 f).2.1 d g)
       = (∑ i, E.ω i (E.d₀, g)) + ∑ j, z.2.2.2.2.1 j (E.d₀, g))
@@ -1642,8 +1644,8 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
   set pv := z.1; set x := z.2.1; set h := z.2.2.1; set s := z.2.2.2.1
   set y := z.2.2.2.2.1; set u := z.2.2.2.2.2
   set p := pg pv; set v := ve pv
-  let pHat : D × G → ℝ := fun dg => λw dg.1 * p dg
-  have hval_pHat : ∀ a : D × G → ℝ, val pHat a = ∑ d, λw d * vd p d a := fun a => by
+  let pHat : D × G → ℝ := fun dg => lw dg.1 * p dg
+  have hval_pHat : ∀ a : D × G → ℝ, val pHat a = ∑ d, lw d * vd p d a := fun a => by
     unfold val vd pHat
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl (fun d _ => ?_)
@@ -1659,7 +1661,7 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
       E.U i (x i) < E.U i xb → val pHat (x i) < val pHat xb := by
     intro i xb hxb0 hlt
     by_contra hle
-    have hcost : ∑ d, λw d * vd p d xb ≤ ∑ d, λw d * vd p d (x i) := by
+    have hcost : ∑ d, lw d * vd p d xb ≤ ∑ d, lw d * vd p d (x i) := by
       rw [← hval_pHat, ← hval_pHat]; exact not_lt.1 hle
     let Δs : J → ℝ := fun j =>
       ∑ d ∈ E.laterDates.attach, (vd p d.1 xb - vd p d.1 (x i)) * w d.1 d.2 j
@@ -1692,13 +1694,13 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
           simp [hdd, hne]
       rw [h3, Finset.sum_ite_eq']
       simp
-    have hΔ_val : ∑ j, v j * Δs j = ∑ d ∈ E.laterDates, λw d * (vd p d xb - vd p d (x i)) := by
+    have hΔ_val : ∑ j, v j * Δs j = ∑ d ∈ E.laterDates, lw d * (vd p d xb - vd p d (x i)) := by
       have h1 : ∑ j, v j * Δs j = ∑ j ∈ spanJ, v j * Δs j := by
         symm; refine Finset.sum_subset (Finset.subset_univ spanJ) (fun j _ hj => ?_)
         rw [hΔ_supp j hj, mul_zero]
       rw [h1]
       have h2 : ∑ j ∈ spanJ, v j * Δs j
-          = ∑ j ∈ spanJ, ∑ d ∈ E.laterDates, λw d * (Δs j * vd p d (y j)) := by
+          = ∑ j ∈ spanJ, ∑ d ∈ E.laterDates, lw d * (Δs j * vd p d (y j)) := by
         refine Finset.sum_congr rfl (fun j hj => ?_)
         rw [hval_span j hj, Finset.sum_mul]
         exact Finset.sum_congr rfl (fun d _ => by ring)
@@ -1726,12 +1728,12 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
         simp only [st, mul_add, Finset.sum_add_distrib]
         congr 1; rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun j _ => by ring)
       have hdiff_le : (vd p E.d₀ xb - vd p E.d₀ (x i))
-          + ∑ d ∈ E.laterDates, λw d * (vd p d xb - vd p d (x i)) ≤ 0 := by
-        have h1 := hsum_split (fun d => λw d * vd p d xb)
-        have h2 := hsum_split (fun d => λw d * vd p d (x i))
+          + ∑ d ∈ E.laterDates, lw d * (vd p d xb - vd p d (x i)) ≤ 0 := by
+        have h1 := hsum_split (fun d => lw d * vd p d xb)
+        have h2 := hsum_split (fun d => lw d * vd p d (x i))
         rw [hλ0, one_mul] at h1 h2
-        have h3 : ∑ d ∈ E.laterDates, λw d * (vd p d xb - vd p d (x i))
-            = (∑ d ∈ E.laterDates, λw d * vd p d xb) - ∑ d ∈ E.laterDates, λw d * vd p d (x i) := by
+        have h3 : ∑ d ∈ E.laterDates, lw d * (vd p d xb - vd p d (x i))
+            = (∑ d ∈ E.laterDates, lw d * vd p d xb) - ∑ d ∈ E.laterDates, lw d * vd p d (x i) := by
           simp only [mul_sub, Finset.sum_sub_distrib]
         linarith
       have horig := (hz.2.2.2.2.2.1 i).2.2.2.1
@@ -1789,17 +1791,17 @@ theorem liquid_ownership_pareto_efficient (E : OwnershipEconomy I J F D G)
     · subst hd; linarith [hclr0 g, hfeas0 g]
     · linarith [hclrD d hd g, hfeasD d hd g]
   have htotal_le : ∑ i, val pHat (x' i) - ∑ i, val pHat (x i)
-      ≤ ∑ j, (∑ d, λw d * vd p d (y' j)) - ∑ j, (∑ d, λw d * vd p d (y j)) := by
+      ≤ ∑ j, (∑ d, lw d * vd p d (y' j)) - ∑ j, (∑ d, lw d * vd p d (y j)) := by
     simp only [hval_pHat]
-    rw [Finset.sum_comm (s := Finset.univ) (f := fun i d => λw d * vd p d (x' i)),
-        Finset.sum_comm (s := Finset.univ) (f := fun i d => λw d * vd p d (x i)),
-        Finset.sum_comm (s := Finset.univ) (f := fun j d => λw d * vd p d (y' j)),
-        Finset.sum_comm (s := Finset.univ) (f := fun j d => λw d * vd p d (y j)),
+    rw [Finset.sum_comm (s := Finset.univ) (f := fun i d => lw d * vd p d (x' i)),
+        Finset.sum_comm (s := Finset.univ) (f := fun i d => lw d * vd p d (x i)),
+        Finset.sum_comm (s := Finset.univ) (f := fun j d => lw d * vd p d (y' j)),
+        Finset.sum_comm (s := Finset.univ) (f := fun j d => lw d * vd p d (y j)),
         ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
     refine Finset.sum_le_sum (fun d _ => ?_)
     rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← mul_sub, ← mul_sub]
     exact mul_le_mul_of_nonneg_left (hres_le d) (hλpos d).le
-  have hy_opt_sum : ∑ j, (∑ d, λw d * vd p d (y' j)) ≤ ∑ j, (∑ d, λw d * vd p d (y j)) :=
+  have hy_opt_sum : ∑ j, (∑ d, lw d * vd p d (y' j)) ≤ ∑ j, (∑ d, lw d * vd p d (y j)) :=
     Finset.sum_le_sum (fun j _ => hy_λopt j (y' j) (hy' j))
   linarith
 
@@ -1810,34 +1812,25 @@ end LiquidGE
 section ConcreteWitnessAndLimits
 
 /-- Smooth, globally concave, strictly increasing log utility on `ℝ`: `log (t + 1)` on `[0, ∞)` and `t` below `0`. -/
-def uLog1 (t : ℝ) : ℝ := if 0 ≤ t then Real.log (t + 1) else t
+def uLog1 (t : ℝ) : ℝ := Real.log (max t 0 + 1) + min t 0
+
+private lemma uLog1_eq_ite (t : ℝ) : uLog1 t = if 0 ≤ t then Real.log (t + 1) else t := by
+  unfold uLog1
+  by_cases ht : 0 ≤ t
+  · rw [ite_eq_left ht, max_eq_left ht, min_eq_right ht, add_zero]
+  · have hlt : t ≤ 0 := (not_le.1 ht).le
+    rw [ite_eq_right ht, max_eq_right hlt, min_eq_left hlt]; norm_num
 
 theorem uLog1_continuous : Continuous uLog1 := by
   unfold uLog1
-  refine Continuous.if_le continuous_const continuous_id
-    (Continuous.comp Real.continuous_log (continuous_id.add continuous_const) |>.continuousOn.mono
-      (fun t ht => by simp at ht; linarith) |> fun _ => ?_)
-    continuous_id.continuousOn ?_
-  · have hcont : ContinuousOn (fun t : ℝ => Real.log (t + 1)) (Set.Ici 0) :=
-      fun t ht => ((continuousAt_id.add continuousAt_const).log (by
-        have : 0 ≤ t := ht; linarith)).continuousWithinAt
-    exact hcont.mono (fun t ht => by simpa [frontier] using ht)
-  · intro t ht
-    have ht0 : t = 0 := by
-      have h1 : t ∈ frontier {x : ℝ | (0 : ℝ) ≤ x} := ht
-      rw [frontier_Ici] at h1
-      exact Set.mem_singleton_iff.1 h1
-    subst ht0; norm_num
-
-private lemma uLog1_deriv_nonneg {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (fun x => Real.log (x + 1)) (1 / (t + 1)) t := by
-  have h1 : HasDerivAt (fun x : ℝ => x + 1) 1 t := (hasDerivAt_id t).add_const 1
-  simpa using h1.log (by linarith)
+  refine (Continuous.log ((continuous_id.max continuous_const).add continuous_const) (fun t => ?_)).add
+    (continuous_id.min continuous_const)
+  have h : (0 : ℝ) ≤ max t 0 := le_max_right t 0
+  linarith
 
 theorem uLog1_tangent {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     uLog1 b ≤ uLog1 a + (1 / (a + 1)) * (b - a) := by
-  unfold uLog1
-  rw [ite_eq_left ha, ite_eq_left hb]
+  rw [uLog1_eq_ite, uLog1_eq_ite, ite_eq_left ha, ite_eq_left hb]
   have ha1 : 0 < a + 1 := by linarith
   have hb1 : 0 < b + 1 := by linarith
   have hlog : Real.log ((b + 1) / (a + 1)) ≤ (b + 1) / (a + 1) - 1 :=
@@ -1848,7 +1841,7 @@ theorem uLog1_tangent {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
 
 theorem uLog1_strictMono : StrictMono uLog1 := by
   intro a b hab
-  unfold uLog1
+  rw [uLog1_eq_ite, uLog1_eq_ite]
   split_ifs with ha hb
   · exact Real.log_lt_log (by linarith) (by linarith)
   · linarith
@@ -1864,7 +1857,7 @@ theorem uLog1_concave : ConcaveOn ℝ Set.univ uLog1 := by
     · rw [ite_eq_left hw]
       by_cases hz : 0 ≤ z
       · exact uLog1_tangent hw hz
-      · unfold uLog1; rw [ite_eq_left hw, ite_eq_right hz]
+      · rw [uLog1_eq_ite, uLog1_eq_ite, ite_eq_left hw, ite_eq_right hz]
         have h5 : Real.log (1 / (w + 1)) ≤ 1 / (w + 1) - 1 :=
           Real.log_le_sub_one_of_pos (div_pos one_pos (by linarith))
         rw [Real.log_div one_ne_zero (by linarith), Real.log_one, zero_sub] at h5
@@ -1878,10 +1871,10 @@ theorem uLog1_concave : ConcaveOn ℝ Set.univ uLog1 := by
         linarith
     · rw [ite_eq_right hw]
       by_cases hz : 0 ≤ z
-      · unfold uLog1; rw [ite_eq_right hw, ite_eq_left hz]
+      · rw [uLog1_eq_ite, uLog1_eq_ite, ite_eq_right hw, ite_eq_left hz]
         have h4 := Real.log_le_sub_one_of_pos (show 0 < z + 1 by linarith)
         linarith
-      · unfold uLog1; rw [ite_eq_right hw, ite_eq_right hz]; linarith
+      · rw [uLog1_eq_ite, uLog1_eq_ite, ite_eq_right hw, ite_eq_right hz]; linarith
   refine ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
   set w := a * x + b * y
@@ -1901,10 +1894,12 @@ def logU (i : Bool) (x : Bool × Unit → ℝ) : ℝ :=
   else uLog1 (x (false, ())) + 3 * uLog1 (x (true, ()))
 
 theorem logU_cont (i : Bool) : Continuous (logU i) := by
-  cases i <;> unfold logU <;> simp only [ite_true, ite_false]
-  · exact (uLog1_continuous.comp (continuous_apply (false, ()))).add
+  cases i
+  · change Continuous (fun x : Bool × Unit → ℝ => uLog1 (x (false, ())) + 3 * uLog1 (x (true, ())))
+    exact (uLog1_continuous.comp (continuous_apply (false, ()))).add
       (continuous_const.mul (uLog1_continuous.comp (continuous_apply (true, ()))))
-  · exact (continuous_const.mul (uLog1_continuous.comp (continuous_apply (false, ())))).add
+  · change Continuous (fun x : Bool × Unit → ℝ => 3 * uLog1 (x (false, ())) + uLog1 (x (true, ())))
+    exact (continuous_const.mul (uLog1_continuous.comp (continuous_apply (false, ())))).add
       (uLog1_continuous.comp (continuous_apply (true, ())))
 
 theorem logU_concave (i : Bool) : ConcaveOn ℝ Set.univ (logU i) := by
@@ -1912,20 +1907,26 @@ theorem logU_concave (i : Bool) : ConcaveOn ℝ Set.univ (logU i) := by
   have h0 := uLog1_concave.2 (Set.mem_univ (x (false, ()))) (Set.mem_univ (y (false, ()))) ha hb hab
   have h1 := uLog1_concave.2 (Set.mem_univ (x (true, ()))) (Set.mem_univ (y (true, ()))) ha hb hab
   simp only [smul_eq_mul] at h0 h1 ⊢
-  cases i <;> unfold logU <;> simp only [ite_true, ite_false, Pi.add_apply, Pi.smul_apply, smul_eq_mul] <;>
-    linarith
+  cases i
+  · simp only [logU, Bool.false_eq_true, ite_false, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
+  · simp only [logU, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
 
 theorem logU_mono (i : Bool) (x : Bool × Unit → ℝ) (s : Bool × Unit) (ε : ℝ) (hε : 0 < ε) :
     logU i x < logU i (x + Pi.single s ε) := by
   obtain ⟨d, ⟨⟩⟩ := s
-  cases i <;> cases d <;> unfold logU <;>
-    simp only [ite_true, ite_false, Pi.add_apply, Pi.single_eq_same,
-      Pi.single_eq_of_ne (show ((false, ()) : Bool × Unit) ≠ (true, ()) by decide),
-      Pi.single_eq_of_ne (show ((true, ()) : Bool × Unit) ≠ (false, ()) by decide), add_zero]
-  · linarith [uLog1_strictMono (show x (false, ()) < x (false, ()) + ε by linarith)]
-  · linarith [uLog1_strictMono (show x (true, ()) < x (true, ()) + ε by linarith)]
-  · linarith [uLog1_strictMono (show x (false, ()) < x (false, ()) + ε by linarith)]
-  · linarith [uLog1_strictMono (show x (true, ()) < x (true, ()) + ε by linarith)]
+  have hne1 : ((false, ()) : Bool × Unit) ≠ (true, ()) := by decide
+  have hne2 : ((true, ()) : Bool × Unit) ≠ (false, ()) := by decide
+  cases i <;> cases d
+  · simp only [logU, Bool.false_eq_true, ite_false, Pi.add_apply, Pi.single_eq_same,
+      Pi.single_eq_of_ne hne2, add_zero]
+    linarith [uLog1_strictMono (show x (false, ()) < x (false, ()) + ε by linarith)]
+  · simp only [logU, Bool.false_eq_true, ite_false, Pi.add_apply, Pi.single_eq_same,
+      Pi.single_eq_of_ne hne1, add_zero]
+    linarith [uLog1_strictMono (show x (true, ()) < x (true, ()) + ε by linarith)]
+  · simp only [logU, ite_true, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hne2, add_zero]
+    linarith [uLog1_strictMono (show x (false, ()) < x (false, ()) + ε by linarith)]
+  · simp only [logU, ite_true, Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hne1, add_zero]
+    linarith [uLog1_strictMono (show x (true, ()) < x (true, ()) + ε by linarith)]
 
 /-- Production set producing up to `8` units of date-1 output with zero date-0 input. -/
 def capY : Set (Bool × Unit → ℝ) :=
@@ -1949,7 +1950,7 @@ theorem capY_compact : IsCompact capY := by
 
 theorem capY_convex : Convex ℝ capY := by
   intro y₁ hy₁ y₂ hy₂ a b ha hb hab
-  simp only [capY, Set.mem_setOf_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [capY, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   refine ⟨by rw [hy₁.1, hy₂.1]; ring, add_nonneg (mul_nonneg ha hy₁.2.1) (mul_nonneg hb hy₂.2.1),
     by nlinarith [hy₁.2.2, hy₂.2.2]⟩
 
@@ -1982,9 +1983,8 @@ def liquidEffEconomy : OwnershipEconomy Bool Unit Unit Bool Unit where
   βe := fun _ σ => σ / 2
   αe_cont := fun _ => continuous_const.sub continuous_id
   βe_cont := fun _ => continuous_id.div_const 2
-  αe_cvx := fun _ => (convexOn_const 1 (convex_Icc 0 1)).sub (convexOn_id (convex_Icc 0 1))
-  βe_cvx := fun _ => (convexOn_id (convex_Icc 0 1)).smul_const (by norm_num : (0 : ℝ) ≤ 1 / 2) |> fun h => by
-    simpa [div_eq_inv_mul] using h
+  αe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ h => by simp only [smul_eq_mul]; linarith⟩
+  βe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ _ => by simp only [smul_eq_mul]; linarith⟩
   αe_bounds := fun _ σ hσ => ⟨by linarith [hσ.2], by linarith [hσ.1]⟩
   βe_bounds := fun _ σ hσ => ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
   Lhon := fun _ _ _ => 1 / 4
@@ -2042,6 +2042,7 @@ theorem capitalized_liquid_efficient_witness :
       ∀ i, ¬ liquidEffEconomy.U i (xEff i) < liquidEffEconomy.U i (x' i)) := by
   intro z
   have hlater : liquidEffEconomy.laterDates = {true} := by decide
+  have hd0 : liquidEffEconomy.d₀ = false := rfl
   have hpv : pvEff ∈ PFin Bool Unit Unit false := by
     refine ⟨⟨fun k => ?_, ?_⟩, fun d hd => ⟨fun ⟨⟩ => ?_, ?_⟩⟩
     · rcases k with ⟨⟨⟩⟩ | ⟨⟩ <;> simp [block0, pvEff] <;> norm_num
@@ -2052,7 +2053,7 @@ theorem capitalized_liquid_efficient_witness :
     · cases d
       · exact absurd rfl hd
       · simp [blockD, pvEff]
-  have hret : retrFin false pvEff = pvEff := retrFin_fix false pvEff hpv
+  have hret : retrFin liquidEffEconomy.d₀ pvEff = pvEff := retrFin_fix false pvEff hpv
   have hvd0 : ∀ a : Bool × Unit → ℝ, vd (pg pvEff) false a = (1 / 9) * a (false, ()) := fun a => by
     simp [vd, pg, pvEff]
   have hvd1 : ∀ a : Bool × Unit → ℝ, vd (pg pvEff) true a = a (true, ()) := fun a => by
@@ -2079,7 +2080,7 @@ theorem capitalized_liquid_efficient_witness :
       liquidEffEconomy.fundObj () pvEff yEff u' ≤ liquidEffEconomy.fundObj () pvEff yEff (uEff ()) := by
     intro u' hu'
     unfold OwnershipEconomy.fundObj
-    rw [hret, hlater]
+    rw [hret, hlater, hd0]
     simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1, hval1, hval0, hve]
     have hy1 : yEff () (true, ()) = 8 := rfl
     rw [hy1, max_eq_left (by norm_num : (0 : ℝ) ≤ 8)]
@@ -2095,8 +2096,8 @@ theorem capitalized_liquid_efficient_witness :
       ≤ ((7 / 4 : ℝ) * 8 + 1 / 4) - (8 / 9 * (7 / 4) + 1 / 9 * (1 / 4))
         + ((1 - 1 / 2) * (1 / 4) - (1 - 1) * (1 / 4))
     linarith
-  -- Verify full IsLiquidEq liquidEffEconomy z
-  have hz_eq : IsLiquidEq liquidEffEconomy z := by
+  -- Verify full IsLiquidEq liquidEffEconomy (pvEff, xEff, 0, sEff, yEff, uEff)
+  have hz_eq : IsLiquidEq liquidEffEconomy (pvEff, xEff, 0, sEff, yEff, uEff) := by
     refine ⟨hpv, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro ⟨⟩
       refine ⟨hyEff_mem, fun y' hy' => ?_, ?_, fun d hd => ?_, fun hcall => ?_⟩
@@ -2110,18 +2111,17 @@ theorem capitalized_liquid_efficient_witness :
         · exact absurd rfl hd
         · rw [hvd1]; simp [yEff]
       · exfalso
-        have hcall0 : call (fun d => vd (pg pvEff) d (yEff ())) = 0 := by
-          unfold call; rw [Fintype.sum_bool]; simp [hvd0, hvd1, yEff]
+        have hcall0 : callV (fun d => vd (pg pvEff) d (yEff ())) = 0 := by
+          unfold callV; rw [Fintype.sum_bool]; simp [hvd0, hvd1, yEff]
         linarith
     · intro ⟨⟩
       refine ⟨⟨hu_feas, hu_opt⟩, ?_⟩
-      simp [Fintype.sum_bool, hlater]
+      simp [hlater]
     · intro ⟨⟩ d hd
       cases d
       · exact absurd rfl hd
-      · simp only [Fintype.sum_bool, Pi.zero_apply, add_zero, zero_mul, val, Finset.univ_unique,
-          Finset.sum_singleton, PUnit.default_eq_unit, mul_zero, le_rfl, true_and]
-        rw [hvd1, hval1, hval1, hval1]
+      · refine ⟨by simp [val], ?_⟩
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hvd1, hval1]
         change 0 ≤ (7 / 4 : ℝ) * 8 + (1 / 4 - (1 - 1 / 2) * (1 / 4) - (1 - 1) * (1 / 4))
         norm_num
     · intro ⟨⟩
@@ -2131,8 +2131,8 @@ theorem capitalized_liquid_efficient_witness :
         · refine ⟨?_, ?_⟩
           · unfold ClaimsIncentive.gain; rw [hval1, hval1]
             change (1 - (1 - (1 - (1 : ℝ)))) * (1 / 4) - (1 - (1 - 1)) * (1 / 2) ≤ 0; norm_num
-          · simp [Fintype.sum_bool, val]
-      · exfalso; simp [Fintype.sum_bool] at hB
+          · simp [val]
+      · exfalso; simp at hB
     · intro i
       have hq : ve pvEff () * (uEff ()).1 () + val (blockD pvEff false) ((uEff ()).2.1 true) = 19 / 12 := by
         rw [hve, hval0]; change 8 / 9 * (7 / 4) + 1 / 9 * (1 / 4) = 19 / 12; norm_num
@@ -2144,29 +2144,40 @@ theorem capitalized_liquid_efficient_witness :
         change (7 / 4 : ℝ) * 8 + (1 / 4 - (1 - 1 / 2) * (1 / 4) - (1 - 1) * (1 / 4)) = 113 / 8; norm_num
       refine ⟨fun ⟨d, _⟩ => by cases i <;> cases d <;> simp [xEff],
         fun _ => le_rfl, fun _ => by cases i <;> simp [sEff] <;> norm_num, ?_, ?_, ?_, ?_, ?_⟩
-      · simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Pi.zero_apply,
+      · rw [hd0]
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Pi.zero_apply,
           mul_zero, add_zero, hvd0, hve]
-        cases i <;> simp [xEff, sEff, yEff, liquidEffEconomy] <;> norm_num
+        cases i
+        · change 1 / 9 * (2 : ℝ) + 8 / 9 * (7 / 8) ≤ 1 / 9 * 8 + 1 / 8 * (8 / 9 + 1 / 9 * 0); norm_num
+        · change 1 / 9 * (8 : ℝ) + 8 / 9 * (1 / 8) ≤ 1 / 9 * 2 + 7 / 8 * (8 / 9 + 1 / 9 * 0); norm_num
       · intro d hd
         cases d
         · exact absurd rfl hd
         · simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Fintype.sum_bool,
             Pi.zero_apply, add_zero, zero_mul, mul_zero, hvd1]
-          cases i <;> simp [xEff, sEff, yEff, liquidEffEconomy] <;> norm_num
+          cases i
+          · change (8 : ℝ) ≤ 1 + 7 / 8 * 8; norm_num
+          · change (2 : ℝ) ≤ 1 + 1 / 8 * 8; norm_num
       · intro x' h' s' hx'0 hh'0 _ hb0 hbD
         have hb0' : (1 / 9) * x' (false, ()) + (19 / 12) * h' () + (8 / 9) * s' () ≤ 1 := by
+          rw [hd0] at hb0
           simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hlater,
             hvd0, hve] at hb0
-          have hq' : ve pvEff () * (uEff ()).1 () + val (blockD pvEff false) ((uEff ()).2.1 true) = 19 / 12 := hq
-          rw [hve] at hq'
-          cases i <;> simp [yEff, liquidEffEconomy] at hb0 <;> nlinarith
+          rw [hve] at hq
+          rw [hq] at hb0
+          cases i
+          · change 1 / 9 * x' (false, ()) + 19 / 12 * h' () + 8 / 9 * s' ()
+              ≤ 1 / 9 * 8 + 1 / 8 * (8 / 9 + 1 / 9 * 0) at hb0; linarith
+          · change 1 / 9 * x' (false, ()) + 19 / 12 * h' () + 8 / 9 * s' ()
+              ≤ 1 / 9 * 2 + 7 / 8 * (8 / 9 + 1 / 9 * 0) at hb0; linarith
         have hb1' : x' (true, ()) ≤ 1 + 8 * s' () + (113 / 8) * h' () := by
           have hb1 := hbD true (by decide)
           simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Fintype.sum_bool,
-            Pi.zero_apply, add_zero, zero_mul, hvd1] at hb1
-          have hy1 : yEff () (true, ()) = 8 := rfl
-          rw [hvd1, hy1] at hdiv
-          cases i <;> simp [yEff, liquidEffEconomy] at hb1 <;> nlinarith
+            Pi.zero_apply, add_zero, zero_mul, zero_add] at hb1
+          rw [hdiv, hvd1, hvd1, hvd1] at hb1
+          cases i
+          · change x' (true, ()) ≤ 1 + s' () * 8 + h' () * (113 / 8) at hb1; linarith
+          · change x' (true, ()) ≤ 1 + s' () * 8 + h' () * (113 / 8) at hb1; linarith
         have hsum10 : x' (false, ()) + x' (true, ()) ≤ 10 := by
           have hh0 := hh'0 ()
           linarith
@@ -2174,38 +2185,45 @@ theorem capitalized_liquid_efficient_witness :
         have ht1 := uLog1_tangent (show (0 : ℝ) ≤ 8 by norm_num) (hx'0 (true, ()))
         have ht2 := uLog1_tangent (show (0 : ℝ) ≤ 8 by norm_num) (hx'0 (false, ()))
         have ht3 := uLog1_tangent (show (0 : ℝ) ≤ 2 by norm_num) (hx'0 (true, ()))
-        cases i <;> change logU _ x' ≤ logU _ (xEff _) <;> unfold logU <;>
-          simp only [ite_true, ite_false, xEff] <;> linarith
-      · simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hvd0, hve]
-        cases i <;> simp [yEff, liquidEffEconomy] <;> norm_num
+        cases i
+        · change uLog1 (x' (false, ())) + 3 * uLog1 (x' (true, ())) ≤ uLog1 2 + 3 * uLog1 8; linarith
+        · change 3 * uLog1 (x' (false, ())) + uLog1 (x' (true, ())) ≤ 3 * uLog1 8 + uLog1 2; linarith
+      · rw [hd0]
+        simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hvd0, hve]
+        cases i
+        · change (0 : ℝ) < 1 / 9 * 8 + 1 / 8 * (8 / 9 + 1 / 9 * 0); norm_num
+        · change (0 : ℝ) < 1 / 9 * 2 + 7 / 8 * (8 / 9 + 1 / 9 * 0); norm_num
       · intro d hd
         cases d
         · exact absurd rfl hd
         · simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Fintype.sum_bool,
             Pi.zero_apply, add_zero, zero_mul, mul_zero, hvd1]
-          cases i <;> simp [sEff, yEff, liquidEffEconomy] <;> norm_num
-    · intro ⟨⟩; simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
-        PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul, hlater]
-      simp [xEff, yEff, liquidEffEconomy]; norm_num
-    · intro ⟨⟩; simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
-        PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul]
-      simp [sEff]; norm_num
+          cases i
+          · change (0 : ℝ) < 1 + 7 / 8 * 8; norm_num
+          · change (0 : ℝ) < 1 + 1 / 8 * 8; norm_num
+    · intro ⟨⟩; rw [hd0]
+      simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
+        Pi.zero_apply, add_zero, zero_mul, hlater]
+      change (8 + 2 : ℝ) ≤ (2 + 8) + 0; norm_num
+    · intro ⟨⟩
+      simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
+        Pi.zero_apply, add_zero, zero_mul]
+      change (1 / 8 + 7 / 8 : ℝ) ≤ 1; norm_num
     · intro d hd ⟨⟩
       cases d
       · exact absurd rfl hd
-      · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
-          PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul]
-        simp [xEff, yEff, liquidEffEconomy]; norm_num
+      · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
+          Pi.zero_apply, add_zero, zero_mul]
+        change (2 + 8 : ℝ) ≤ (1 + 1) + 8; norm_num
   refine ⟨hz_eq, fun i => by cases i <;> simp [sEff] <;> norm_num, ?_, ?_⟩
   · -- Strict utility gain over autarky for both households
-    have hlog_ineq : Real.log 9 + 3 * Real.log 3 < Real.log 3 + 3 * Real.log 9 := by
-      have h39 : Real.log 3 < Real.log 9 := Real.log_lt_log (by norm_num) (by norm_num)
-      linarith
+    have h28 : uLog1 2 < uLog1 8 := uLog1_strictMono (by norm_num)
     intro i
-    cases i <;> change logU _ (autarkyEff _) < logU _ (xEff _) <;>
-      unfold logU autarkyEff uLog1 <;>
-      simp only [xEff, yEff, liquidEffEconomy, ite_true, ite_false] <;>
-      norm_num <;> linarith
+    cases i
+    · change uLog1 (8 + 1 / 8 * 0) + 3 * uLog1 (1 + 1 / 8 * 8) < uLog1 2 + 3 * uLog1 8
+      norm_num; linarith
+    · change 3 * uLog1 (2 + 7 / 8 * 0) + uLog1 (1 + 7 / 8 * 8) < 3 * uLog1 8 + uLog1 2
+      norm_num; linarith
   · -- Global Pareto efficiency directly from `liquid_ownership_pareto_efficient`
     intro x' y' hy' hx'0 hfeas0 hfeasD hweak
     refine liquid_ownership_pareto_efficient liquidEffEconomy hz_eq
@@ -2227,15 +2245,16 @@ theorem capitalized_liquid_efficient_witness :
         change (1 : ℝ) * (1 / 9 * 0) + 1 / 9 * y0 (true, ()) ≤ 1 * (1 / 9 * 0) + 1 / 9 * 8
         linarith [hy0.2.2])
       (fun ⟨⟩ => by
+        rw [hd0]
         simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
           PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul, hlater]
-        simp [xEff, yEff, liquidEffEconomy]; norm_num)
+        change (8 + 2 : ℝ) = (2 + 8) + 0; norm_num)
       (fun d hd ⟨⟩ => by
         cases d
         · exact absurd rfl hd
         · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
             PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul]
-          simp [xEff, yEff, liquidEffEconomy]; norm_num)
+          change (2 + 8 : ℝ) = (1 + 1) + 8; norm_num)
       x' y' hy' hx'0
       (fun g => by simpa [Fintype.sum_bool] using hfeas0 g)
       (fun d hd g => by simpa [Fintype.sum_bool] using hfeasD d hd g)
@@ -2292,9 +2311,8 @@ def inalienableEconomy : OwnershipEconomy Bool Unit Unit Bool Unit where
   βe := fun _ σ => σ / 2
   αe_cont := fun _ => continuous_const.sub continuous_id
   βe_cont := fun _ => continuous_id.div_const 2
-  αe_cvx := fun _ => (convexOn_const 1 (convex_Icc 0 1)).sub (convexOn_id (convex_Icc 0 1))
-  βe_cvx := fun _ => (convexOn_id (convex_Icc 0 1)).smul_const (by norm_num : (0 : ℝ) ≤ 1 / 2) |> fun h => by
-    simpa [div_eq_inv_mul] using h
+  αe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ h => by simp only [smul_eq_mul]; linarith⟩
+  βe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ _ => by simp only [smul_eq_mul]; linarith⟩
   αe_bounds := fun _ σ hσ => ⟨by linarith [hσ.2], by linarith [hσ.1]⟩
   βe_bounds := fun _ σ hσ => ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
   Lhon := fun _ _ _ => 1 / 4
@@ -2333,8 +2351,9 @@ theorem inalienable_income_inefficient
   set pv := z.1; set x := z.2.1; set h := z.2.2.1; set s := z.2.2.2.1
   set y := z.2.2.2.2.1; set u := z.2.2.2.2.2
   have hpv : pv ∈ PFin Bool Unit Unit false := hz.1
+  have hd0 : inalienableEconomy.d₀ = false := rfl
   have hlater : inalienableEconomy.laterDates = {true} := by decide
-  have hret : retrFin false pv = pv := retrFin_fix false pv hpv
+  have hret : retrFin inalienableEconomy.d₀ pv = pv := retrFin_fix false pv hpv
   have hy0 : y () = 0 := Set.mem_singleton_iff.1 (hz.2.1 ()).1
   have hp1_raw : pv (Sum.inl (true, ())) = 1 := by
     have h1 := (hpv.2 true (by decide)).2; simpa [blockD] using h1
@@ -2374,6 +2393,7 @@ theorem inalienable_income_inefficient
               + (∑ j : Unit, ve pv j * (0 : Unit → ℝ) j)
             ≤ vd (pg pv) false (inalienableEconomy.ω i) + ∑ j : Unit, inalienableEconomy.θ₀ i j * (ve pv j + vd (pg pv) false (y j)) := by
           have horig := (hz.2.2.2.2.2.1 i).2.2.2.1
+          rw [hd0] at horig
           simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Pi.zero_apply,
             mul_zero, add_zero, hvd0] at horig ⊢
           have hx'f : x' (false, ()) = x i (false, ()) + δ := by simp [x']
@@ -2419,7 +2439,7 @@ theorem inalienable_income_inefficient
           change (1 / 4 : ℝ) + (1 - 1) * (1 / 4) - 2 ≤ 0; norm_num
       have hopt := (hz.2.2.1 ()).1.2 uStar huStar
       unfold OwnershipEconomy.fundObj at hopt
-      rw [hret, hlater] at hopt
+      rw [hret, hlater, hd0] at hopt
       simp only [Finset.sum_singleton, Finset.univ_unique, PUnit.default_eq_unit, hvd1, hy0,
         Pi.zero_apply, max_self, mul_zero, zero_add, hval1, hval0] at hopt
       change r - (ve pv () * α + pg pv (false, ()) * r) + ((1 - σ / 2) * (1 / 4) - (1 - σ) * (1 / 4))
@@ -2444,6 +2464,7 @@ theorem inalienable_income_inefficient
   have hht0 : 0 ≤ h true () := (hz.2.2.2.2.2.1 true).2.1 ()
   have hbf0 : x false (false, ()) + r * h false () ≤ 8 := by
     have hb := (hz.2.2.2.2.2.1 false).2.2.2.1
+    rw [hd0] at hb
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hlater, hvd0, hval0,
       hp0, hv0, hy0, Pi.zero_apply, one_mul, zero_mul, add_zero, zero_add] at hb
     change x false (false, ()) + r * h false () ≤ 8 at hb; exact hb
@@ -2456,12 +2477,14 @@ theorem inalienable_income_inefficient
     nlinarith
   have hbt0 : x true (false, ()) ≤ 2 := by
     have hb := (hz.2.2.2.2.2.1 true).2.2.2.1
+    rw [hd0] at hb
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hlater, hvd0, hval0,
       hp0, hv0, hy0, Pi.zero_apply, one_mul, zero_mul, add_zero, zero_add] at hb
     change x true (false, ()) + r * h true () ≤ 2 at hb
     nlinarith
   have hR_le : (∑ i : Bool, h i ()) * r ≤ 10 := by
     have hc := hz.2.2.2.2.2.2.1 ()
+    rw [hd0] at hc
     simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
       hlater, hy0, Pi.zero_apply, add_zero] at hc
     have hx0f : 0 ≤ x false (false, ()) := (hz.2.2.2.2.2.1 false).1 (false, ())
@@ -2484,8 +2507,7 @@ theorem inalienable_income_inefficient
     have ht0 := uLog1_tangent (show (0 : ℝ) ≤ 2 by norm_num) ((hz.2.2.2.2.2.1 false).1 (false, ()))
     have ht1 := uLog1_tangent (show (0 : ℝ) ≤ 8 by norm_num) ((hz.2.2.2.2.2.1 false).1 (true, ()))
     have hlt9 : uLog1 8 < uLog1 9 := uLog1_strictMono (by norm_num)
-    change logU false (x false) < logU false (inalienSwap false)
-    unfold logU; simp only [ite_false, inalienSwap]
+    change uLog1 (x false (false, ())) + 3 * uLog1 (x false (true, ())) < uLog1 2 + 3 * uLog1 9
     linarith
   · -- Household true: x₀ ≤ 2, x₁ ≤ 20 ⇒ U ≤ 3 log 3 + log 21 < 3 log 9 + log 2 = U (8, 1)
     have hm0 : uLog1 (x true (false, ())) ≤ uLog1 2 := uLog1_strictMono.monotone hbt0
@@ -2497,12 +2519,11 @@ theorem inalienable_income_inefficient
         rw [Real.log_mul (by positivity) (by positivity), Real.log_pow]; ring
       rw [h1, h2]
       exact Real.log_lt_log (by norm_num) (by norm_num)
-    change logU true (x true) < logU true (inalienSwap true)
-    unfold logU; simp only [ite_true, inalienSwap]
-    have hu2 : uLog1 2 = Real.log 3 := by unfold uLog1; norm_num
-    have hu20 : uLog1 20 = Real.log 21 := by unfold uLog1; norm_num
-    have hu8 : uLog1 8 = Real.log 9 := by unfold uLog1; norm_num
-    have hu1 : uLog1 1 = Real.log 2 := by unfold uLog1; norm_num
+    change 3 * uLog1 (x true (false, ())) + uLog1 (x true (true, ())) < 3 * uLog1 8 + uLog1 1
+    have hu2 : uLog1 2 = Real.log 3 := by rw [uLog1_eq_ite]; norm_num
+    have hu20 : uLog1 20 = Real.log 21 := by rw [uLog1_eq_ite]; norm_num
+    have hu8 : uLog1 8 = Real.log 9 := by rw [uLog1_eq_ite]; norm_num
+    have hu1 : uLog1 1 = Real.log 2 := by rw [uLog1_eq_ite]; norm_num
     linarith
 
 /-! ### Part 6: Failure counterexample 2 — incomplete state span -/
@@ -2513,12 +2534,17 @@ def spanU (i : Bool) (x : Fin 3 × Unit → ℝ) : ℝ :=
   else x (0, ()) + 4 * x (1, ()) + x (2, ())
 
 theorem spanU_cont (i : Bool) : Continuous (spanU i) := by
-  cases i <;> unfold spanU <;> simp only [ite_true, ite_false] <;> fun_prop
+  cases i
+  · change Continuous (fun x : Fin 3 × Unit → ℝ => x (0, ()) + 4 * x (1, ()) + x (2, ()))
+    fun_prop
+  · change Continuous (fun x : Fin 3 × Unit → ℝ => x (0, ()) + x (1, ()) + 4 * x (2, ()))
+    fun_prop
 
 theorem spanU_qc (i : Bool) : QuasiconcaveOn ℝ Set.univ (spanU i) := by
   refine ConcaveOn.quasiconcaveOn ⟨convex_univ, fun x _ y _ a b ha hb hab => ?_⟩
-  cases i <;> unfold spanU <;> simp only [ite_true, ite_false, Pi.add_apply, Pi.smul_apply, smul_eq_mul] <;>
-    linarith
+  cases i
+  · simp only [spanU, Bool.false_eq_true, ite_false, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
+  · simp only [spanU, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
 
 /-- Symmetric single-enterprise technology paying identical output `(0, t, t)` (`t ∈ [0, 2]`)
 across the two operating states `1` and `2`. -/
@@ -2528,7 +2554,7 @@ def symY : Set (Fin 3 × Unit → ℝ) :=
 theorem symY_compact : IsCompact symY := by
   have hsub : symY ⊆ Set.pi Set.univ (fun _ : Fin 3 × Unit => Set.Icc (0 : ℝ) 2) := by
     intro y hy ⟨d, ⟨⟩⟩ _
-    fin_cases d
+    fin_cases d <;> dsimp only
     · rw [hy.1]; exact ⟨le_rfl, by norm_num⟩
     · exact ⟨hy.2.1, hy.2.2.1⟩
     · rw [hy.2.2.2]; exact ⟨hy.2.1, hy.2.2.1⟩
@@ -2541,7 +2567,7 @@ theorem symY_compact : IsCompact symY := by
 
 theorem symY_convex : Convex ℝ symY := by
   intro y₁ hy₁ y₂ hy₂ a b ha hb hab
-  simp only [symY, Set.mem_setOf_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+  simp only [symY, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   refine ⟨by rw [hy₁.1, hy₂.1]; ring, add_nonneg (mul_nonneg ha hy₁.2.1) (mul_nonneg hb hy₂.2.1),
     by nlinarith [hy₁.2.2.1, hy₂.2.2.1], by rw [hy₁.2.2.2, hy₂.2.2.2]⟩
 
@@ -2566,7 +2592,7 @@ def incompleteSpanEconomy : OwnershipEconomy Bool Unit Unit (Fin 3) Unit where
   Y_call₀ := fun _ y hy _ => by rw [hy.1]; norm_num
   funded₀ := fun i _ => by cases i <;> norm_num
   Y_op := fun _ y hy d hd => ⟨y, hy, fun _ _ => rfl, fun ⟨⟩ => by
-    fin_cases d
+    fin_cases d <;> dsimp only
     · exact absurd rfl hd
     · exact hy.2.1
     · rw [hy.2.2.2]; exact hy.2.1⟩
@@ -2576,9 +2602,8 @@ def incompleteSpanEconomy : OwnershipEconomy Bool Unit Unit (Fin 3) Unit where
   βe := fun _ σ => σ / 2
   αe_cont := fun _ => continuous_const.sub continuous_id
   βe_cont := fun _ => continuous_id.div_const 2
-  αe_cvx := fun _ => (convexOn_const 1 (convex_Icc 0 1)).sub (convexOn_id (convex_Icc 0 1))
-  βe_cvx := fun _ => (convexOn_id (convex_Icc 0 1)).smul_const (by norm_num : (0 : ℝ) ≤ 1 / 2) |> fun h => by
-    simpa [div_eq_inv_mul] using h
+  αe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ h => by simp only [smul_eq_mul]; linarith⟩
+  βe_cvx := fun _ => ⟨convex_Icc 0 1, fun _ _ _ _ _ _ _ _ _ => by simp only [smul_eq_mul]; linarith⟩
   αe_bounds := fun _ σ hσ => ⟨by linarith [hσ.2], by linarith [hσ.1]⟩
   βe_bounds := fun _ σ hσ => ⟨by linarith [hσ.1], by linarith [hσ.2]⟩
   Lhon := fun _ _ _ => 1 / 4
@@ -2621,6 +2646,8 @@ theorem incomplete_span_inefficient
   set pv := z.1; set x := z.2.1; set h := z.2.2.1; set s := z.2.2.2.1
   set y := z.2.2.2.2.1; set u := z.2.2.2.2.2
   have hpv : pv ∈ PFin (Fin 3) Unit Unit 0 := hz.1
+  have hd0 : incompleteSpanEconomy.d₀ = 0 := rfl
+  have hret : retrFin incompleteSpanEconomy.d₀ pv = pv := retrFin_fix 0 pv hpv
   have hlater : incompleteSpanEconomy.laterDates = {1, 2} := by decide
   have hy_mem : y () ∈ symY := (hz.2.1 ()).1
   have hp1_raw : pv (Sum.inl (1, ())) = 1 := by
@@ -2651,6 +2678,7 @@ theorem incomplete_span_inefficient
     simpa [Fintype.sum_bool, H] using hc
   have hc0 : x true (0, ()) + x false (0, ()) + R₁ + R₂ ≤ 2 := by
     have hc := hz.2.2.2.2.2.2.1 ()
+    rw [hd0] at hc
     simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
       hlater, Finset.sum_pair (show (1 : Fin 3) ≠ 2 by decide), hy_mem.1, add_zero] at hc
     change x true (0, ()) + x false (0, ()) + (H * r₁ + H * r₂) ≤ 1 + 1 at hc
@@ -2668,13 +2696,13 @@ theorem incomplete_span_inefficient
   have hres1 : (1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4) ≤ r₁ := by
     have hrr := (hz.2.2.1 ()).1.1.2.2.2.2.2.2 1 (by rw [hlater]; simp)
     unfold OwnershipEconomy.resRes at hrr
-    rw [retrFin_fix 0 pv hpv, hval1, hval1, hval1] at hrr
+    rw [hret, hval1, hval1, hval1] at hrr
     change (1 / 4 : ℝ) + (1 - (u ()).2.2) * (1 / 4) - r₁ ≤ 0 at hrr
     nlinarith
   have hres2 : (1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4) ≤ r₂ := by
     have hrr := (hz.2.2.1 ()).1.1.2.2.2.2.2.2 2 (by rw [hlater]; simp)
     unfold OwnershipEconomy.resRes at hrr
-    rw [retrFin_fix 0 pv hpv, hval2, hval2, hval2] at hrr
+    rw [hret, hval2, hval2, hval2] at hrr
     change (1 / 4 : ℝ) + (1 - (u ()).2.2) * (1 / 4) - r₂ ≤ 0 at hrr
     nlinarith
   have hxf1 : x false (1, ()) ≤ 3 + R₁ := by
