@@ -412,7 +412,7 @@ private lemma law_of_demand_pos_split {P Q R₁ R₂ S₁ : ℝ}
     rw [this, hu2, hv2]; ring
   have hsq_strict : 3 * (u - v) ^ 2 ≤ (R₂ - Q) ^ 2 - (u - v) ^ 2 := by
     have h1 : 4 * P ^ 2 ≤ (u + v) ^ 2 := by
-      rw [sq, show 4 * P ^ 2 = (2 * P) * (2 * P) by ring]
+      rw [show 4 * P ^ 2 = (2 * P) * (2 * P) by ring, sq]
       exact mul_le_mul huv_ge huv_ge (by linarith) (by linarith)
     have h2 : 4 * P ^ 2 * (u - v) ^ 2 ≤ (u - v) ^ 2 * (u + v) ^ 2 := by
       rw [mul_comm ((u - v) ^ 2)]
@@ -441,7 +441,7 @@ theorem law_of_demand_core {P Q R₁ R₂ S₁ : ℝ} (hP : 0 ≤ P) (hQ : 0 ≤
   have hden : 0 < (P + Q) * (P + R₂) := mul_pos hPQ hPR2
   set N := (R₁ + R₂) * (P + R₂) + (S₁ + Q) * (P + Q) - 2 * (P + Q) * (P + R₂) with hNdef
   have hfrac : (R₁ + R₂) / (P + Q) + (S₁ + Q) / (P + R₂) - 2 = N / ((P + Q) * (P + R₂)) := by
-    rw [hNdef]; field_simp [hPQ.ne', hPR2.ne']; ring
+    rw [hNdef]; field_simp [hPQ.ne', hPR2.ne']
   rcases hP.eq_or_lt with rfl | hPpos
   · have hN1 : N = (R₂ - Q) ^ 2 + R₁ * R₂ + S₁ * Q := by rw [hNdef]; ring
     have hsq : 0 ≤ (R₂ - Q) ^ 2 := sq_nonneg (R₂ - Q)
