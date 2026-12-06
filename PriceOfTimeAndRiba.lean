@@ -463,7 +463,8 @@ theorem household_shadow_rates_strictly_differ :
         linarith
       · change Real.log c' + ((1 : ℝ) * Real.log (1 + 2 * a' ()) + (2 / 3) * Real.log (1 + 1 * a' ()))
           ≤ Real.log 1 + ((1 : ℝ) * Real.log (1 + 2 * 1) + (2 / 3) * Real.log (1 + 1 * 1))
-        rw [show (1 : ℝ) + 2 * 1 = 3 by norm_num, show (1 : ℝ) + 1 * 1 = 2 by norm_num, one_mul]
+        rw [show (1 : ℝ) + 2 * 1 = 3 by norm_num, show (1 : ℝ) + 1 * 1 = 2 by norm_num]
+        simp only [one_mul]
         have hlin : (1 : ℝ) * (1 + 2 * a' () - 3) / 3 + (2 / 3) * (1 + a' () - 2) / 2
             = a' () - 1 := by ring
         linarith
