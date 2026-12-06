@@ -1571,8 +1571,10 @@ theorem attester_common_knowledge_consensus_and_limit :
       AumannCore.condInfoProb μ r₁ E ω₀ = 1 / 2 ∧
       AumannCore.condInfoProb μ r₂ E ω₀ = 1 ∧
       AumannCore.condInfoProb μ r₁ E ω₀ ≠ AumannCore.condInfoProb μ r₂ E ω₀) :=
-  ⟨fun μ E hCK hK hq₁ hq₂ => AumannCore.aumann_agreement μ E hCK hK hq₁ hq₂,
-   AumannCore.exists_counterexample_without_common_knowledge⟩
+  by
+  refine ⟨?_, AumannCore.exists_counterexample_without_common_knowledge⟩
+  intro Ω _ _ μ r₁ r₂ K E q₁ q₂ hCK hK hq₁ hq₂
+  exact AumannCore.aumann_agreement μ E hCK hK hq₁ hq₂
 
 end LiquidityConsensusBridge
 

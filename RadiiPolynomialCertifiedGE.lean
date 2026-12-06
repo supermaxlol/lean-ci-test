@@ -478,7 +478,8 @@ theorem radiiPolynomial_existsUnique_zero [CompleteSpace E] {F : E → E}
     (hA : Function.Injective A) :
     ∃! x ∈ Metric.closedBall xBar r, F x = 0 := by
   have hY' : ‖newtonOp A F xBar - xBar‖ ≤ Y := by
-    simpa [newtonOp_apply] using hY
+    rw [newtonOp_apply, sub_sub_cancel_left, norm_neg]
+    exact hY
   have hDeriv' : ∀ z ∈ Metric.closedBall xBar r,
       HasFDerivWithinAt (newtonOp A F) (ContinuousLinearMap.id ℝ E - A.comp (DF z))
         (Metric.closedBall xBar r) z :=
@@ -489,11 +490,14 @@ theorem radiiPolynomial_existsUnique_zero [CompleteSpace E] {F : E → E}
     have hSub : (ContinuousLinearMap.id ℝ E - A.comp (DF z)) -
         (ContinuousLinearMap.id ℝ E - A.comp (DF xBar)) = -(A.comp (DF z - DF xBar)) := by
       ext v
-      simp
+      simp only [sub_apply, neg_apply, ContinuousLinearMap.id_apply,
+        ContinuousLinearMap.comp_apply, map_sub]
+      abel
     rw [hSub, norm_neg]
     exact hZ2 z hz
-  have hFix := radiiPolynomial_existsUnique_fixedPoint hr hZ2_nonneg hY' hZ1 hDeriv' hZ2'
-    hPoly hKappa
+  have hFix := radiiPolynomial_existsUnique_fixedPoint
+    (T := newtonOp A F) (DT := fun z ↦ ContinuousLinearMap.id ℝ E - A.comp (DF z))
+    hr hZ2_nonneg hY' hZ1 hDeriv' hZ2' hPoly hKappa
   obtain ⟨x, ⟨hxM, hxF⟩, hxU⟩ := hFix
   exact ⟨x, ⟨hxM, (newtonOp_eq_self_iff hA F x).mp hxF⟩,
     fun y ⟨hyM, hyF⟩ => hxU y ⟨hyM, (newtonOp_eq_self_iff hA F y).mpr hyF⟩⟩
