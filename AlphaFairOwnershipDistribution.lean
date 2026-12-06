@@ -2364,42 +2364,50 @@ section OwnershipFairnessBridge
 
 /-- **Equal ownership uniquely maximises `α`-fair social welfare for every `α > 0`, with sharp
 `α = 0` utilitarian boundary:**
-1. For every `α > 0`, the equal-ownership profile `oneVec = (1, 1)` is the **unique** maximiser of
+1. For every `α > 0`, the equal-ownership profile `![(1 : ℝ), 1]` is the **unique** maximiser of
    `alphaFairnessObj α` on `budgetSimplexTwo`.
-2. At `α = 0` (pure utilitarian welfare), a strictly unequal allocation `x ≠ oneVec` also maximises
-   `alphaFairnessObj 0` on `budgetSimplexTwo`. -/
+2. At `α = 0` (pure utilitarian welfare), two distinct allocations `x ≠ y` in `budgetSimplexTwo`
+   both maximise `alphaFairnessObj 0`. -/
 theorem equal_ownership_unique_alpha_fair_opt :
     (∀ α : ℝ, 0 < α →
-      IsMaxOn (AlphaFairCore.alphaFairnessObj α) AlphaFairCore.budgetSimplexTwo AlphaFairCore.oneVec ∧
+      (∀ z ∈ AlphaFairCore.budgetSimplexTwo,
+        AlphaFairCore.alphaFairnessObj α z ≤
+          AlphaFairCore.alphaFairnessObj α ![(1 : ℝ), 1]) ∧
       ∀ x ∈ AlphaFairCore.budgetSimplexTwo,
-        IsMaxOn (AlphaFairCore.alphaFairnessObj α) AlphaFairCore.budgetSimplexTwo x →
-        x = AlphaFairCore.oneVec) ∧
-    (∃ x ∈ AlphaFairCore.budgetSimplexTwo, x ≠ AlphaFairCore.oneVec ∧
-      IsMaxOn (AlphaFairCore.alphaFairnessObj 0) AlphaFairCore.budgetSimplexTwo x) :=
-  ⟨fun α hα => ⟨AlphaFairCore.isMaxOn_alphaFairnessObj_budgetSimplexTwo_oneVec hα,
+        (∀ z ∈ AlphaFairCore.budgetSimplexTwo,
+          AlphaFairCore.alphaFairnessObj α z ≤ AlphaFairCore.alphaFairnessObj α x) →
+        x = ![(1 : ℝ), 1]) ∧
+    (∃ x y : Fin 2 → ℝ,
+      x ∈ AlphaFairCore.budgetSimplexTwo ∧ y ∈ AlphaFairCore.budgetSimplexTwo ∧ x ≠ y ∧
+      (∀ z ∈ AlphaFairCore.budgetSimplexTwo,
+        AlphaFairCore.alphaFairnessObj 0 z ≤ AlphaFairCore.alphaFairnessObj 0 x) ∧
+      (∀ z ∈ AlphaFairCore.budgetSimplexTwo,
+        AlphaFairCore.alphaFairnessObj 0 z ≤ AlphaFairCore.alphaFairnessObj 0 y)) :=
+  ⟨fun _ hα => ⟨(AlphaFairCore.isMaxOn_alphaFairnessObj_budgetSimplexTwo_oneVec hα.le).2,
       fun _ hx hmax => AlphaFairCore.eq_oneVec_of_isMaxOn_budgetSimplexTwo hα hx hmax⟩,
    AlphaFairCore.exists_ne_isMaxOn_alphaFairnessObj_zero_budgetSimplexTwo⟩
 
 /-- **Indivisible ownership lot fairness separation:** EF1 and MMS are strictly incomparable in
-general (there exist allocations satisfying EF1 without MMS, MMS without EF1, and both). -/
+general (there exists an EF1 allocation failing MMS on `Fin 2 × Fin 3`, and an MMS allocation
+failing EF1 on `Fin 3 × Fin 5`). -/
 theorem indivisible_share_ef1_mms_separation :
-    (∃ (A : Fin 2 → Finset (Fin 3)),
-      FairDivisionCore.IsAllocationOn (Finset.univ : Finset (Fin 3)) A ∧
-      ∃ v : Fin 2 → Finset (Fin 3) → ℝ,
-        FairDivisionCore.IsEF1On (Finset.univ : Finset (Fin 3)) v A ∧
-        ¬ FairDivisionCore.IsMMS (Finset.univ : Finset (Fin 3)) v A) ∧
-    (∃ (A : Fin 2 → Finset (Fin 4)),
-      FairDivisionCore.IsAllocationOn (Finset.univ : Finset (Fin 4)) A ∧
-      ∃ v : Fin 2 → Finset (Fin 4) → ℝ,
-        FairDivisionCore.IsMMS (Finset.univ : Finset (Fin 4)) v A ∧
-        ¬ FairDivisionCore.IsEF1On (Finset.univ : Finset (Fin 4)) v A) := by
+    (∃ (v : Fin 2 → Set (Fin 3) → ℝ) (A : Fin 2 → Set (Fin 3)),
+      FairDivisionCore.IsAllocationOn (Set.univ : Set (Fin 3)) A ∧
+      FairDivisionCore.IsEF1On v A ∧
+      ¬ FairDivisionCore.IsMMS
+          {B : Fin 2 → Set (Fin 3) | FairDivisionCore.IsAllocationOn Set.univ B} v A) ∧
+    (∃ (v : Fin 3 → Set (Fin 5) → ℝ) (A : Fin 3 → Set (Fin 5)),
+      FairDivisionCore.IsAllocationOn (Set.univ : Set (Fin 5)) A ∧
+      FairDivisionCore.IsMMS
+        {B : Fin 3 → Set (Fin 5) | FairDivisionCore.IsAllocationOn Set.univ B} v A ∧
+      ¬ FairDivisionCore.IsEF1On v A) := by
   refine ⟨?_, ?_⟩
-  · obtain ⟨v, A, _, _, halloc, hef1, hnotmms⟩ :=
+  · obtain ⟨v, A, _, halloc, hef1, _, hnotmms⟩ :=
       FairDivisionCore.exists_isAllocationOn_isEF1On_not_isMMS
-    exact ⟨A, halloc, v, hef1, hnotmms⟩
-  · obtain ⟨v, A, _, _, halloc, hmms, hnotef1⟩ :=
+    exact ⟨v, A, halloc, hef1, hnotmms⟩
+  · obtain ⟨v, A, _, halloc, hmms, hnotef1⟩ :=
       FairDivisionCore.exists_isAllocationOn_isMMS_not_isEF1On
-    exact ⟨A, halloc, v, hmms, hnotef1⟩
+    exact ⟨v, A, halloc, hmms, hnotef1⟩
 
 end OwnershipFairnessBridge
 

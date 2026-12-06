@@ -495,8 +495,8 @@ theorem radiiPolynomial_existsUnique_zero [CompleteSpace E] {F : E → E}
   have hFix := radiiPolynomial_existsUnique_fixedPoint hr hZ2_nonneg hY' hZ1 hDeriv' hZ2'
     hPoly hKappa
   obtain ⟨x, ⟨hxM, hxF⟩, hxU⟩ := hFix
-  exact ⟨x, ⟨hxM, (newtonOp_eq_self_iff hA).mp hxF⟩,
-    fun y ⟨hyM, hyF⟩ => hxU y ⟨hyM, (newtonOp_eq_self_iff hA).mpr hyF⟩⟩
+  exact ⟨x, ⟨hxM, (newtonOp_eq_self_iff hA F x).mp hxF⟩,
+    fun y ⟨hyM, hyF⟩ => hxU y ⟨hyM, (newtonOp_eq_self_iff hA F y).mpr hyF⟩⟩
 
 /-- Radii-polynomial unique zero theorem discharging injectivity of $A$ automatically from
 Neumann-series surjectivity and finite-plus-tail block structure: since $Z_1 + Z_2 r < 1$ with
@@ -844,9 +844,10 @@ theorem certified_two_state_log_crra_equilibrium :
       have h1 : HasDerivAt (fun x : ℝ => x ^ 2) (2 * z) z := by
         simpa using hasDerivAt_pow 2 z
       exact (h1.add (hasDerivAt_id z)).sub_const (3 : ℝ)
-    have hEq : ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) (2 * z + 1) = DF z := by
-      ext; simp [DF]
-    have hfd : HasFDerivAt (fun x : ℝ => x ^ 2 + x - 3) (DF z) z := hEq ▸ hd.hasFDerivAt
+    have hfd : HasFDerivAt (fun x : ℝ => x ^ 2 + x - 3) (DF z) z := by
+      convert hd.hasFDerivAt using 1
+      ext
+      simp [DF]
     exact hfd.hasFDerivWithinAt
   have hZ2 : ∀ z ∈ Metric.closedBall (13 / 10 : ℝ) (1 / 100),
       ‖A.comp (DF z - DF (13 / 10 : ℝ))‖ ≤ (5 / 9) * ‖z - 13 / 10‖ := fun z _ => by
@@ -864,8 +865,9 @@ theorem certified_two_state_log_crra_equilibrium :
   have hInj : Function.Injective A := fun x y hxy => by
     simp only [A, smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul] at hxy
     linarith
-  obtain ⟨qStar, ⟨hqMem, hqZero⟩, hqUniq⟩ :=
+  have hEx : ∃! q ∈ Metric.closedBall (13 / 10 : ℝ) (1 / 100), q ^ 2 + q - 3 = 0 :=
     radiiPolynomial_existsUnique_zero (by norm_num) (by norm_num) hY hZ1 hDeriv hZ2 hPoly hKappa hInj
+  obtain ⟨qStar, ⟨hqMem, hqZero⟩, hqUniq⟩ := hEx
   have habs : |qStar - 13 / 10| ≤ 1 / 100 := by
     simpa [Metric.mem_closedBall, Real.dist_eq] using hqMem
   have hqpos : 0 < qStar := by linarith [(abs_le.mp habs).1]

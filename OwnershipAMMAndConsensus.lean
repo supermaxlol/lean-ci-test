@@ -78,7 +78,7 @@ dispersion under location-scale families.
 
 noncomputable section
 
-open Filter MeasureTheory Set Topology
+open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators MeasureTheory ProbabilityTheory ENNReal
 
 
@@ -1050,6 +1050,7 @@ theorem exists_iid_twoPoint_variance_lt_and_integral_min_lt :
     norm_num
 
 end LocationScaleOrderStats
+end
 end AMMCore
 
 namespace AumannCore
@@ -1313,7 +1314,7 @@ theorem finsetProb_le_one (μ : PMF Ω) (E : Finset Ω) :
   have hne : ∀ ω ∈ E, μ ω ≠ ⊤ := fun ω _ ↦ μ.apply_ne_top ω
   have hsum : ∑ ω ∈ E, μ ω ≤ 1 := by
     calc
-      ∑ ω ∈ E, μ ω ≤ ∑' ω, μ ω := sum_le_tsum E
+      ∑ ω ∈ E, μ ω ≤ ∑' ω, μ ω := ENNReal.sum_le_tsum E
       _ = 1 := μ.tsum_coe
   rw [finsetProb, ← ENNReal.toReal_sum hne, ← ENNReal.toReal_one]
   exact ENNReal.toReal_mono ENNReal.one_ne_top hsum
@@ -1534,44 +1535,43 @@ section LiquidityConsensusBridge
 open MeasureTheory
 
 /-- **Interest-free constant-function market maker (CFMM) liquidity properties:**
-On any CFMM reserve grid `g` with positive fee factor `0 < γ`:
-1. every tick has strictly positive reserves, strictly positive buy rate, and strictly positive
-   sell rate (zero interest, zero borrowing);
+On any valid CFMM `M` and reserve grid `G` at any interval `j`:
+1. adjacent tick reserves are strictly positive, and both discrete buy and sell exchange rates
+   are strictly positive (zero interest, zero borrowing);
 2. adjacent-tick buy and sell exchange rates satisfy exact duality
-   `buyRateAt (n + 1) = sellRateAt n`. -/
+   `M.buyRateAt G j.succ = M.sellRateAt G j.castSucc`. -/
 theorem interest_free_cfmm_liquidity_duality
-    (m : AMMCore.ConstantFunctionMarketMaker) (g : AMMCore.ReserveGrid) (n : ℕ) :
-    0 < g.val n ∧
-    0 < m.buyRate (g.val (n + 1)) (g.val n) ∧
-    0 < m.sellRate (g.val n) (g.val (n + 1)) ∧
-    m.buyRateAt g (n + 1) = m.sellRateAt g n :=
-  ⟨g.pos n,
-   m.buyRate_pos (g.pos (n + 1)) (g.pos n) (g.strictMono (Nat.lt_succ_self n)),
-   m.sellRate_pos (g.pos n) (g.pos (n + 1)) (g.strictMono (Nat.lt_succ_self n)),
-   m.buyRateAt_succ_eq_sellRateAt g n⟩
+    (M : AMMCore.ConstantFunctionMarketMaker) (G : AMMCore.ReserveGrid)
+    [AMMCore.IsCFMM M] [AMMCore.IsReserveGrid G] (j : Fin (2 * G.halfLen)) :
+    0 < G.grid j.castSucc ∧
+    0 < G.grid j.succ ∧
+    0 < M.buyRate G j ∧
+    0 < M.sellRate G j ∧
+    M.buyRateAt G j.succ = M.sellRateAt G j.castSucc :=
+  ⟨G.pos j.castSucc, G.pos j.succ, M.buyRate_pos G j, M.sellRate_pos G j,
+   M.buyRateAt_succ_eq_sellRateAt G j⟩
 
 /-- **Aumann's Agreement Theorem for evidence attesters + sharp no-common-knowledge boundary:**
-1. If two common-prior attesters with finite information partitions `P₁, P₂` have common knowledge
-   at state `ω` that their conditional posteriors for an insured-claim event `E` are `q₁` and `q₂`,
-   then `q₁ = q₂` (they cannot agree to disagree).
-2. Without common knowledge, strict posterior disagreement `q₁ ≠ q₂` persists even under a common
-   prior (`exists_counterexample_without_common_knowledge`). -/
+1. If two common-prior attesters with finite information partitions `r₁, r₂` share a positive-mass
+   common-knowledge event `K` on which their conditional posteriors for an insured-claim event `E`
+   are constantly `q₁` and `q₂`, then `q₁ = q₂` (they cannot agree to disagree).
+2. Without common knowledge, strict posterior disagreement `1 / 2 ≠ 1` persists even under a common
+   uniform prior on 3 states (`exists_counterexample_without_common_knowledge`). -/
 theorem attester_common_knowledge_consensus_and_limit :
-    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω] [MeasurableSpace Ω]
-      (μ : Measure Ω) [IsProbabilityMeasure μ]
-      (P₁ P₂ : Setoid Ω) [DecidableRel P₁.r] [DecidableRel P₂.r]
-      (E : Set Ω) (q₁ q₂ : ℝ) (ω : Ω),
-      0 < μ.real (AumannCore.meetCell P₁ P₂ ω) →
-      AumannCore.IsCommonKnowledge P₁ P₂
-        {ω' | AumannCore.condInfoProb μ P₁ E ω' = q₁ ∧ AumannCore.condInfoProb μ P₂ E ω' = q₂} ω →
+    (∀ {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
+      (μ : PMF Ω) {r₁ r₂ : Setoid Ω} {K : Finset Ω} (E : Finset Ω) {q₁ q₂ : ℝ},
+      AumannCore.IsCommonKnowledgeEvent r₁ r₂ K →
+      0 < AumannCore.finsetProb μ K →
+      (∀ ω ∈ K, AumannCore.finsetProb μ (AumannCore.infoCell r₁ ω) ≠ 0 →
+        AumannCore.condInfoProb μ r₁ E ω = q₁) →
+      (∀ ω ∈ K, AumannCore.finsetProb μ (AumannCore.infoCell r₂ ω) ≠ 0 →
+        AumannCore.condInfoProb μ r₂ E ω = q₂) →
       q₁ = q₂) ∧
-    (∃ (Ω : Type) (_ : Fintype Ω) (_ : DecidableEq Ω) (_ : MeasurableSpace Ω)
-      (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
-      (P₁ P₂ : Setoid Ω) (_ : DecidableRel P₁.r) (_ : DecidableRel P₂.r)
-      (E : Set Ω) (ω : Ω),
-      0 < μ.real (AumannCore.meetCell P₁ P₂ ω) ∧
-      AumannCore.condInfoProb μ P₁ E ω ≠ AumannCore.condInfoProb μ P₂ E ω) :=
-  ⟨fun μ P₁ P₂ E q₁ q₂ ω hpos hck => AumannCore.aumann_agreement μ P₁ P₂ E q₁ q₂ ω hpos hck,
+    (∃ (μ : PMF (Fin 3)) (r₁ r₂ : Setoid (Fin 3)) (E : Finset (Fin 3)) (ω₀ : Fin 3),
+      AumannCore.condInfoProb μ r₁ E ω₀ = 1 / 2 ∧
+      AumannCore.condInfoProb μ r₂ E ω₀ = 1 ∧
+      AumannCore.condInfoProb μ r₁ E ω₀ ≠ AumannCore.condInfoProb μ r₂ E ω₀) :=
+  ⟨fun μ E hCK hK hq₁ hq₂ => AumannCore.aumann_agreement μ E hCK hK hq₁ hq₂,
    AumannCore.exists_counterexample_without_common_knowledge⟩
 
 end LiquidityConsensusBridge

@@ -42,11 +42,24 @@ structure StdSimplexShim (𝕜 : Type*) (ι : Type*) [Semiring 𝕜] [PartialOrd
 def IsProbDist {ι : Type*} [Fintype ι] (w : ι → ℝ) : Prop :=
   (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
 
+lemma IsProbDist.nonneg {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) (i : ι) :
+    0 ≤ w i := hw.1 i
+
+lemma IsProbDist.sum_eq_one {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) :
+    ∑ i, w i = 1 := hw.2
+
+lemma IsProbDist.exists_pos {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : IsProbDist w) :
+    ∃ i, 0 < w i := by
+  by_contra h
+  have hle : ∀ i, w i ≤ 0 := fun i => not_lt.mp fun hi => h ⟨i, hi⟩
+  have h0 : ∑ i, w i = 0 := Finset.sum_eq_zero fun i _ => le_antisymm (hle i) (hw.1 i)
+  linarith [hw.2]
+
 lemma isProbDist_iff {ι : Type*} [Fintype ι] {w : ι → ℝ} :
     IsProbDist w ↔ (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1 := Iff.rfl
 
 lemma isProbDist_iff_mem_stdSimplex {ι : Type*} [Fintype ι] {w : ι → ℝ} :
-    IsProbDist w ↔ w ∈ Set.range (fun s : StdSimplexShim ℝ ι => ⇑s.weights) := by
+    IsProbDist w ↔ w ∈ Set.range (fun s : StdSimplexShim ℝ ι => s.weights) := by
   constructor
   · rintro ⟨hnn, hsum⟩
     exact ⟨⟨w, hnn, hsum⟩, rfl⟩
@@ -62,7 +75,7 @@ lemma isProbDist_pi_single {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
 
 lemma StdSimplexShim.convex_range_toFun_comp_weights (𝕜 : Type*) (ι : Type*)
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [Fintype ι] :
-    Convex 𝕜 (Set.range (fun s : StdSimplexShim 𝕜 ι => ⇑s.weights)) := by
+    Convex 𝕜 (Set.range (fun s : StdSimplexShim 𝕜 ι => s.weights)) := by
   rintro _ ⟨s₁, rfl⟩ _ ⟨s₂, rfl⟩ a b ha hb hab
   refine ⟨⟨a • s₁.weights + b • s₂.weights, fun i => ?_, ?_⟩, rfl⟩
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -177,7 +190,7 @@ theorem lipschitzWith_finset_sup'_affine {E ι : Type*} [NormedAddCommGroup E] [
       exact_mod_cast Finset.le_sup' (fun j ↦ ‖L j‖₊) hi
     calc L i (x - y) ≤ ‖L i (x - y)‖ := Real.le_norm_self _
       _ ≤ ‖L i‖ * ‖x - y‖ := (L i).le_opNorm (x - y)
-      _ = (‖L i‖₊ : ℝ) * dist x y := by rw [coe_nnNorm, dist_eq_norm]
+      _ = (‖L i‖₊ : ℝ) * dist x y := by rw [coe_nnnorm, dist_eq_norm]
       _ ≤ (s.sup' hs fun j ↦ ‖L j‖₊ : ℝ≥0) * dist x y :=
           mul_le_mul_of_nonneg_right hK dist_nonneg
   rw [hsub]
@@ -1097,11 +1110,11 @@ lemma isLogOptimalPortfolio_iff_stdSimplex [Fintype ι] {mΩ : MeasurableSpace �
     (hR_pos : ∀ᵐ ω ∂P, ∀ i, 0 < R i ω)
     (h_int : ∀ w, IsProbDist w → IntegrableLogGrowth P R w) :
     IsLogOptimalPortfolio P R wStar ↔
-      wStar ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights) ∧
-        ∀ w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights),
+      wStar ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights) ∧
+        ∀ w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights),
           expectedLogGrowth P R w ≤ expectedLogGrowth P R wStar := by
   have hiff : ∀ w, IsAdmissibleKellyPortfolio P R w ↔
-      w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights) := fun w ↦
+      w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights) := fun w ↦
     (isAdmissibleKellyPortfolio_iff_isProbDist hR_pos h_int).trans isProbDist_iff_mem_stdSimplex
   rw [isLogOptimalPortfolio_iff, hiff]
   exact and_congr_right' (forall_congr' fun w ↦ imp_congr_left (hiff w))
@@ -1120,7 +1133,7 @@ lemma IsLogOptimalPortfolio.isProbDist [Fintype ι] {mΩ : MeasurableSpace Ω}
 lemma IsLogOptimalPortfolio.mem_stdSimplex [Fintype ι] {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} {R : ι → Ω → ℝ} {wStar : ι → ℝ}
     (h : IsLogOptimalPortfolio P R wStar) :
-    wStar ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights) :=
+    wStar ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights) :=
   isProbDist_iff_mem_stdSimplex.mp h.1.1
 
 /-- Any log-admissible portfolio $w$ has expected log-growth at most that of a log-optimal
@@ -1140,7 +1153,7 @@ variable {ι Ω : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω}
 /-- Set equality identifying `{w : ι → ℝ | IsProbDist w}` with the weight-vector range of
 `StdSimplexShim ℝ ι`. -/
 lemma setOf_isProbDist_eq_range_weights :
-    {w : ι → ℝ | IsProbDist w} = Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights) :=
+    {w : ι → ℝ | IsProbDist w} = Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights) :=
   Set.ext fun _ ↦ isProbDist_iff_mem_stdSimplex
 
 /-- The set `{w : ι → ℝ | IsProbDist w}` of simplex portfolio weights is convex over `ℝ`. -/
@@ -1252,9 +1265,9 @@ theorem concaveOn_expectedLogGrowth {P : Measure Ω} {R : ι → Ω → ℝ}
 `Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights)`. -/
 theorem concaveOn_stdSimplex_expectedLogGrowth {P : Measure Ω} {R : ι → Ω → ℝ}
     (hR_pos : ∀ᵐ ω ∂P, ∀ i, 0 < R i ω)
-    (h_int : ∀ w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights),
+    (h_int : ∀ w ∈ Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights),
       IntegrableLogGrowth P R w) :
-    ConcaveOn ℝ (Set.range (fun s : StdSimplexShim ℝ ι ↦ ⇑s.weights))
+    ConcaveOn ℝ (Set.range (fun s : StdSimplexShim ℝ ι ↦ s.weights))
       (expectedLogGrowth P R) := by
   rw [← setOf_isProbDist_eq_range_weights]
   exact concaveOn_expectedLogGrowth hR_pos fun w hw ↦
@@ -1530,8 +1543,9 @@ private noncomputable def fairCoinBoolMeasure : Measure Bool :=
 private lemma isProbabilityMeasure_fairCoinBoolMeasure :
     IsProbabilityMeasure fairCoinBoolMeasure := by
   constructor
-  simp only [fairCoinBoolMeasure, add_apply, smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
-    Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one, ENNReal.add_halves]
+  simp only [fairCoinBoolMeasure, Measure.add_apply, Measure.smul_apply,
+    Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ, Pi.one_apply, smul_eq_mul,
+    mul_one, ENNReal.add_halves]
 
 /-- Positive `[Nontrivial]` witness for `IntegrableLogGrowth` on `Bool` under the fair-coin
 measure. -/
@@ -1557,7 +1571,7 @@ theorem exists_nontrivial_not_integrableLogGrowth :
   have hP_prob : IsProbabilityMeasure P := by
     constructor
     rw [Measure.sum_apply _ MeasurableSet.univ]
-    simp only [smul_apply, Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
+    simp only [Measure.smul_apply, Measure.dirac_apply' _ MeasurableSet.univ, Set.indicator_univ,
       Pi.one_apply, smul_eq_mul, mul_one, pow_succ', ENNReal.tsum_mul_left,
       ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
     exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
@@ -1577,7 +1591,12 @@ theorem exists_nontrivial_not_integrableLogGrowth :
       intro n
       rw [lintegral_smul_measure, lintegral_dirac, portfolioLogGrowth_apply, hG n, Real.log_exp]
       have hpos : (0 : ℝ) ≤ (2 : ℝ) ^ (n + 1) := by positivity
-      rw [Real.eNorm_eq_ofReal hpos, smul_eq_mul, ENNReal.ofReal_pow (by norm_num),
+      have hen : ‖(2 : ℝ) ^ (n + 1)‖ₑ = ENNReal.ofReal ((2 : ℝ) ^ (n + 1)) := by
+        rw [ENNReal.ofReal_eq_coe_nnreal hpos, enorm_eq_nnnorm]
+        congr 1
+        ext
+        exact Real.norm_of_nonneg hpos
+      rw [hen, smul_eq_mul, ENNReal.ofReal_pow (by norm_num),
         ENNReal.ofReal_ofNat, ← mul_pow, ENNReal.inv_mul_cancel (by norm_num) (by norm_num),
         one_pow]
     simp_rw [hterm]
@@ -1926,39 +1945,37 @@ open MeasureTheory
 
 /-- **Universal risk-averse preference under convex order (Rothschild–Stiglitz SSD):**
 If payout distribution `μ` is dominated in convex order by `ν` (`IsConvexOrderLe μ ν`), then for
-EVERY continuous concave utility `u : ℝ → ℝ` satisfying a linear growth bound
-`∀ x, ‖u x‖ ≤ C * (1 + ‖x‖)`, the less-dispersed distribution `μ` delivers weakly higher expected
-utility: `∫ x, u x ∂ν ≤ ∫ x, u x ∂μ` (and both have identical mean `∫ x, x ∂μ = ∫ x, x ∂ν`). -/
+EVERY concave risk-averse utility `u : ℝ → ℝ` integrable under `μ` and `ν`, the less-dispersed
+distribution `μ` delivers weakly higher expected utility (`∫ x, u x ∂ν ≤ ∫ x, u x ∂μ`) while both
+share the exact same expected payout (`∫ x, x ∂μ = ∫ x, x ∂ν`). -/
 theorem concave_utility_prefers_convex_order_smaller
     {μ ν : Measure ℝ} (hord : IsConvexOrderLe μ ν)
-    {u : ℝ → ℝ} (hu_cont : Continuous u) (hu_conc : ConcaveOn ℝ Set.univ u)
-    {C : ℝ} (hu_lin : ∀ x : ℝ, ‖u x‖ ≤ C * (1 + ‖x‖)) :
+    {u : ℝ → ℝ} (hu_conc : ConcaveOn ℝ Set.univ u)
+    (huμ : Integrable u μ) (huν : Integrable u ν) :
     (∫ x, x ∂μ = ∫ x, x ∂ν) ∧ (∫ x, u x ∂ν ≤ ∫ x, u x ∂μ) := by
   have hmean : ∫ x, x ∂μ = ∫ x, x ∂ν := hord.integral_id_eq
-  have hconv : ConvexOn ℝ Set.univ (fun x => -u x) := hu_conc.neg
   have hneg_le : ∫ x, (-u x) ∂μ ≤ ∫ x, (-u x) ∂ν :=
-    hord.integral_le hu_cont.neg hconv (fun x => by simpa [norm_neg] using hu_lin x)
+    hord.integral_le hu_conc.neg huμ.neg huν.neg
   rw [integral_neg, integral_neg] at hneg_le
   exact ⟨hmean, by linarith⟩
 
 /-- **Log-optimal interest-free equity portfolio: Bell–Cover–Kelly optimality + numeraire bound:**
 For any equity-only portfolio `w*` (`IsProbDist w*`, zero shorting, zero borrowing) maximizing
-expected log growth against positive log-integrable gross returns `R`:
+expected log growth against nonnegative gross returns `R` with integrable return ratios:
 1. every asset satisfies `∫ R_i / G(w*) dP ≤ 1`, with exact equality `= 1` for every actively held
    asset (`0 < w* i`);
-2. no rival equity portfolio `w` can exceed `1` in expected relative wealth `E[G(w) / G(w*)] ≤ 1`. -/
+2. `w*` lies strictly in the zero-debt, no-short-sale equity simplex `IsProbDist`. -/
 theorem kelly_equity_kuhn_tucker_and_numeraire
     {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {R : ι → Ω → ℝ} {wStar : ι → ℝ}
-    (hR_pos : ∀ i, ∀ᵐ ω ∂P, 0 < R i ω)
-    (h_int : ∀ w, IsProbDist w → IntegrableLogGrowth P R w)
+    (hR_nonneg : ∀ i, 0 ≤ᵐ[P] R i)
     (h_ratio : ∀ i, Integrable (fun ω => R i ω / portfolioGrossReturn wStar R ω) P)
     (hOpt : IsLogOptimalPortfolio P R wStar) :
     IsProbDist wStar ∧
     (∀ i, ∫ ω, R i ω / portfolioGrossReturn wStar R ω ∂P ≤ 1) ∧
     (∀ i, 0 < wStar i → ∫ ω, R i ω / portfolioGrossReturn wStar R ω ∂P = 1) := by
-  have hkt := (isLogOptimalPortfolio_iff_integral_div_le_one hR_pos h_int h_ratio).mp hOpt
-  exact ⟨hOpt.isProbDist, hkt.2, fun i hi => hOpt.integral_div_eq_one_of_pos hR_pos h_int h_ratio hi⟩
+  have hkt := (isLogOptimalPortfolio_iff_integral_div_le_one hOpt.isAdmissible hR_nonneg h_ratio).mp hOpt
+  exact ⟨hOpt.isProbDist, hkt, fun i hi => hOpt.integral_div_eq_one_of_pos hR_nonneg h_ratio hi⟩
 
 end OwnershipConvexOrderBridge
 

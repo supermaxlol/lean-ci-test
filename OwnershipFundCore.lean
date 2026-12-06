@@ -1803,17 +1803,17 @@ to reserve diversification), simultaneously:
 2. the Shapley value `shapleyValue v` is efficient (`∑ i, shapleyValue v i = v univ`);
 3. an optimal Contribution-Based Allocation (`IsCBAOptimal v`) exists whenever `v` has nonnegative
    standalone values (`∀ i, 0 ≤ v {i}`). -/
-theorem supermodular_fund_core_shapley_cba {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {v : Finset ι → ℝ} (hg : IsGrounded v) (hsm : IsSupermodularGame v)
-    (hsingle : ∀ i : ι, 0 ≤ v {i}) :
+theorem supermodular_fund_core_shapley_cba {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {v : Finset ι → ℝ} {w : ι → ℝ} (hg : IsGrounded v) (hsm : IsSupermodularGame v)
+    (hw : ∀ i : ι, 0 < w i) (hsingle : ∀ i : ι, 0 ≤ v {i}) :
     Convex ℝ (coreSet v) ∧
     IsCompact (coreSet v) ∧
     (coreSet v).Nonempty ∧
     IsEfficient v (shapleyValue v) ∧
-    (∃ x : ι → ℝ, IsCBAOptimal v x) := by
+    (∃ β : ℝ, ∃ x : ι → ℝ, IsCBAOptimal v w β x) := by
   have hne : (coreSet v).Nonempty := nonempty_coreSet_of_isSupermodularGame hg hsm
-  have hcba : ∃ x : ι → ℝ, IsCBAOptimal v x :=
-    exists_isCBAOptimal_of_singleton_nonneg hne hsingle
+  have hcba : ∃ β : ℝ, ∃ x : ι → ℝ, IsCBAOptimal v w β x :=
+    exists_isCBAOptimal_of_singleton_nonneg hw hsingle hne
   exact ⟨convex_coreSet v, isCompact_coreSet v, hne, isEfficient_shapleyValue hg, hcba⟩
 
 /-- **Sharp governance boundary (empty Core under 3-member majority blocking):**

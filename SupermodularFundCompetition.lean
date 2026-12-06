@@ -3543,16 +3543,20 @@ theorem co_investment_funds_supermodular_and_potential (g : Fin 2 → ℝ → �
     · simp only [Fin.mk_one, u, Φ, Function.update_self,
         Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]; ring
   have hSup : IsSupermodularGameOn S u := by
-    refine ⟨fun _ => isSublatticeOn_Icc, fun _ _ _ => isSupermodularOn_of_linearOrder _ _,
+    refine ⟨fun _ => isSublatticeOn_Icc (0 : ℝ) 1, fun _ _ _ => isSupermodularOn_of_linearOrder _ _,
       fun i j hij x _ y₁ _ y₂ _ hy12 z₁ _ z₂ _ hz12 => ?_⟩
     fin_cases i <;> fin_cases j
     · exact absurd rfl hij
     · simp only [Fin.zero_eta, Fin.mk_one, u, Function.update_self,
         Function.update_of_ne (by decide : (1 : Fin 2) ≠ 0)]
-      nlinarith
+      have hprod : 0 ≤ c * ((y₂ - y₁) * (z₂ - z₁)) :=
+        mul_nonneg hc (mul_nonneg (sub_nonneg.mpr hy12) (sub_nonneg.mpr hz12))
+      linarith
     · simp only [Fin.zero_eta, Fin.mk_one, u, Function.update_self,
         Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
-      nlinarith
+      have hprod : 0 ≤ c * ((y₂ - y₁) * (z₂ - z₁)) :=
+        mul_nonneg hc (mul_nonneg (sub_nonneg.mpr hy12) (sub_nonneg.mpr hz12))
+      linarith
     · exact absurd rfl hij
   have hCont : ∀ i : Fin 2, ContinuousOn (u i) ((Set.univ : Set (Fin 2)).pi S) := fun i => by
     have hgi : ContinuousOn (fun x : Fin 2 → ℝ => g i (x i)) ((Set.univ : Set (Fin 2)).pi S) :=

@@ -184,7 +184,7 @@ theorem not_isBoydWongGauge_ultrametricJump :
     let s : ℝ := 1 + min (δ / 2) ((1 - η) / 2)
     have hmin_pos : 0 < min (δ / 2) ((1 - η) / 2) :=
       lt_min (half_pos hδpos) (half_pos (sub_pos.mpr hη))
-    have hs_mem : s ∈ Ici (1 : ℝ) := le_of_lt (by dsimp [s]; linarith)
+    have hs_mem : s ∈ Ici (1 : ℝ) := by change (1 : ℝ) ≤ s; dsimp [s]; linarith
     have hs_dist : dist s 1 < δ := by
       rw [Real.dist_eq, abs_of_nonneg (by dsimp [s]; linarith)]
       have : s - 1 ≤ δ / 2 := by dsimp [s]; linarith [min_le_left (δ / 2) ((1 - η) / 2)]

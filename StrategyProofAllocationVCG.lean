@@ -605,7 +605,7 @@ variable {I Ω : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [DecidableEq Ω
 
 /-- Items owned by seller `i` in reverse procurement auction `P`. -/
 abbrev sellerItems (P : ReverseProcurementVCG I Ω) (i : I) : Finset Ω :=
-  Optimization.sellerItems P.owner i
+  VCGCore.sellerItems P.owner i
 
 /-- Embedding of a reverse procurement auction `P` into `Optimization.VCGMechanism I (Finset Ω)`,
 taking `principalVal := P.buyerVal`, `agentVal i θ S := - P.cost i θ (S ∩ P.sellerItems i)`, and
@@ -2450,30 +2450,29 @@ Given finite participants `I`, finite nonempty outcomes `Ω`, and welfare-maximi
 3. satisfies ex-post individual rationality (`IsExPostIROn`) on all nonnegative valuations `v ≥ 0`. -/
 theorem clarke_project_allocation_dsic_and_ir
     {I Ω : Type*} [Fintype I] [DecidableEq I] [Fintype Ω] [Nonempty Ω] :
-    QuasilinearCore.MaximizesWelfare (QuasilinearCore.welfareMaximizer (I := I) (Ω := Ω)) ∧
-    QuasilinearCore.IsDSIC (QuasilinearCore.welfareMaximizer (I := I) (Ω := Ω))
-      QuasilinearCore.clarkePayment ∧
-    QuasilinearCore.IsExPostIROn {v : I → Ω → ℝ | ∀ i ω, 0 ≤ v i ω}
-      (QuasilinearCore.welfareMaximizer (I := I) (Ω := Ω))
-      QuasilinearCore.clarkePayment := by
-  have hmax : QuasilinearCore.MaximizesWelfare (QuasilinearCore.welfareMaximizer (I := I) (Ω := Ω)) :=
+    let f := QuasilinearCore.welfareMaximizer (ι := I) (α := Ω)
+    let V : I → Set (Ω → ℝ) := fun _ => {v : Ω → ℝ | ∀ a, 0 ≤ v a}
+    QuasilinearCore.MaximizesWelfare f ∧
+    QuasilinearCore.IsDSIC f (QuasilinearCore.clarkePayment f) ∧
+    QuasilinearCore.IsExPostIROn f (QuasilinearCore.clarkePayment f) V := by
+  intro f V
+  have hmax : QuasilinearCore.MaximizesWelfare f :=
     QuasilinearCore.maximizesWelfare_welfareMaximizer
-  have hdsic := QuasilinearCore.isDSIC_clarkePayment hmax
-  have hir := QuasilinearCore.isExPostIROn_clarkePayment (I := I) (Ω := Ω) hmax
-    (V := {v : I → Ω → ℝ | ∀ i ω, 0 ≤ v i ω}) (fun _ hv i ω => hv i ω)
-  exact ⟨hmax, hdsic, hir⟩
+  have hmaxOn : QuasilinearCore.MaximizesWelfareOn f V := fun v _ a => hmax v a
+  exact ⟨hmax, QuasilinearCore.isDSIC_clarkePayment hmax,
+    QuasilinearCore.isExPostIROn_clarkePayment hmaxOn (fun _ _ hv a => hv a)⟩
 
 /-- **Stable matching existence and Rural Hospitals invariance for investors and enterprises:**
-For any strict preference profile `(uPref, aPref)` between `m` investors and `n` enterprises:
+For any strict preference profile `(Fu, Fa)` between finite investors `U` and enterprises `A`:
 1. the set of stable matchings is **nonempty**;
 2. every two stable matchings match the **exact same** set of investors (and enterprises). -/
-theorem investor_enterprise_stable_matching_invariance {m n : ℕ}
-    (uPref : Fin m → Equiv.Perm (Fin n)) (aPref : Fin n → Equiv.Perm (Fin m)) :
-    (MatchingCore.stableMatchings uPref aPref).Nonempty ∧
-    ∀ μ₁ μ₂, MatchingCore.IsStableMatching uPref aPref μ₁ →
-      MatchingCore.IsStableMatching uPref aPref μ₂ →
-      ∀ u : Fin m, (μ₁ u).isSome = (μ₂ u).isSome :=
-  ⟨MatchingCore.nonempty_stableMatchings uPref aPref,
+theorem investor_enterprise_stable_matching_invariance {U A : Type*} [Finite U] [Finite A]
+    (Fu : U → LinearOrder A) (Fa : A → LinearOrder U) :
+    (MatchingCore.stableMatchings Fu Fa).Nonempty ∧
+    ∀ M₁ M₂, MatchingCore.IsStableMatching Fu Fa M₁ →
+      MatchingCore.IsStableMatching Fu Fa M₂ →
+      ∀ u : U, (M₁ u).isSome = (M₂ u).isSome :=
+  ⟨MatchingCore.nonempty_stableMatchings Fu Fa,
    fun _ _ h1 h2 u => MatchingCore.isSome_eq_of_isStableMatching h1 h2 u⟩
 
 end OwnershipMechanismBridge
