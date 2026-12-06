@@ -542,12 +542,25 @@ theorem salam_restores_efficiency :
     (∀ z : EqTuple Bool Unit Unit Bool Unit, IsIntegratedEq ineffEconomy z →
       ∑ i : Bool, ineffEconomy.U i (z.2.1 i) < ∑ i : Bool, ineffEconomy.U i (xSal i)) := by
   refine ⟨fun i ⟨d, _⟩ => by cases i <;> cases d <;> simp [xSal],
-    fun i => by cases i <;> (simp only [ineffEconomy, qSal, ite_true, Bool.false_eq_true, ite_false]; norm_num),
-    by simp [Fintype.sum_bool, qSal],
-    fun d => by cases d <;> (simp only [Fintype.sum_bool, xSal, ineffEconomy, ite_true, Bool.false_eq_true, ite_false]; norm_num),
+    fun i => by
+      cases i
+      · change (0 : ℝ) ≤ 2 + 10; norm_num
+      · change (0 : ℝ) ≤ 10 + -10; norm_num,
+    by simp only [Fintype.sum_bool]; change (-10 : ℝ) + 10 = 0; norm_num,
+    fun d => by
+      simp only [Fintype.sum_bool]
+      cases d
+      · change (12 + 0 : ℝ) = 2 + 10; norm_num
+      · change (0 + 12 : ℝ) = 10 + 2; norm_num,
     fun i => ?_, ?_, ?_⟩
-  · refine ⟨by cases i <;> (simp only [xSal, qSal, ineffEconomy, ite_true, Bool.false_eq_true, ite_false]; norm_num),
-      by cases i <;> (simp only [xSal, qSal, ineffEconomy, ite_true, Bool.false_eq_true, ite_false]; norm_num),
+  · refine ⟨by
+        cases i
+        · change (0 : ℝ) + 1 * 10 ≤ 10; norm_num
+        · change (12 : ℝ) + 1 * -10 ≤ 2; norm_num,
+      by
+        cases i
+        · change (12 : ℝ) ≤ 2 + 10; norm_num
+        · change (0 : ℝ) ≤ 10 + -10; norm_num,
       fun x' q' hx'0 _ hb0 hb1 => ?_⟩
     cases i
     · change x' (false, ()) + 3 * x' (true, ()) ≤ 0 + 3 * 12

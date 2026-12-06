@@ -2053,7 +2053,7 @@ theorem capitalized_liquid_efficient_witness :
   have hd0 : liquidEffEconomy.d₀ = false := rfl
   have hpv : pvEff ∈ PFin Bool Unit Unit false := by
     refine ⟨⟨fun k => ?_, ?_⟩, fun d hd => ⟨fun ⟨⟩ => ?_, ?_⟩⟩
-    · rcases k with ⟨⟨⟩⟩ | ⟨⟩ <;> simp [block0, pvEff] <;> norm_num
+    · rcases k with ⟨⟨⟩⟩ | ⟨⟩ <;> (simp only [block0, pvEff]; norm_num)
     · rw [Fintype.sum_sum_type]; simp [block0, pvEff]; norm_num
     · cases d
       · exact absurd rfl hd
@@ -2075,7 +2075,10 @@ theorem capitalized_liquid_efficient_witness :
   have hve : ve pvEff () = 8 / 9 := rfl
   -- Verify fund optimality at uEff
   have hu_feas : uEff () ∈ liquidEffEconomy.fundFeas () pvEff := by
-    refine ⟨fun _ => by simp [uEff]; norm_num, fun d _ => by cases d <;> simp [uEff] <;> norm_num,
+    refine ⟨fun _ => by simp [uEff]; norm_num, fun d _ => by
+        cases d
+        · simp [uEff]
+        · simp only [uEff, ite_true]; norm_num,
       fun _ => by rw [hd0]; simp [uEff], ⟨zero_le_one, le_rfl⟩, ?_, fun d hd => ?_, fun d hd => ?_⟩
     · rw [hlater]; simp [uEff, liquidEffEconomy]; norm_num
     · rw [hlater, Finset.mem_singleton] at hd; subst hd
@@ -2151,7 +2154,10 @@ theorem capitalized_liquid_efficient_witness :
         rw [hvd1, hval1, hval1, hval1]
         change (7 / 4 : ℝ) * 8 + (1 / 4 - (1 - 1 / 2) * (1 / 4) - (1 - 1) * (1 / 4)) = 113 / 8; norm_num
       refine ⟨fun ⟨d, _⟩ => by cases i <;> cases d <;> simp [xEff],
-        fun _ => le_rfl, fun _ => by cases i <;> simp [sEff] <;> norm_num, ?_, ?_, ?_, ?_, ?_⟩
+        fun _ => le_rfl, fun _ => by
+          cases i
+          · change (0 : ℝ) ≤ 7 / 8; norm_num
+          · change (0 : ℝ) ≤ 1 / 8; norm_num, ?_, ?_, ?_, ?_, ?_⟩
       · rw [hd0]
         simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Pi.zero_apply,
           mul_zero, add_zero, hvd0, hve]
@@ -2223,7 +2229,10 @@ theorem capitalized_liquid_efficient_witness :
       · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
           Pi.zero_apply, add_zero, zero_mul]
         change (2 + 8 : ℝ) ≤ (1 + 1) + 8; norm_num
-  refine ⟨hz_eq, fun i => by cases i <;> simp [sEff] <;> norm_num, ?_, ?_⟩
+  refine ⟨hz_eq, fun i => by
+      cases i
+      · change (0 : ℝ) < 7 / 8; norm_num
+      · change (0 : ℝ) < 1 / 8; norm_num, ?_, ?_⟩
   · -- Strict utility gain over autarky for both households
     have h28 : uLog1 2 < uLog1 8 := uLog1_strictMono (by norm_num)
     intro i
@@ -2247,7 +2256,10 @@ theorem capitalized_liquid_efficient_witness :
           rw [hlater, Finset.mem_singleton] at hd hd'; subst hd; subst hd'
           simp only [Finset.sum_singleton, ite_true, hvd1]
           change (1 / 8 : ℝ) * 8 = 1; norm_num⟩)
-      (fun i _ _ => by cases i <;> simp [sEff] <;> norm_num)
+      (fun i _ _ => by
+        cases i
+        · change (0 : ℝ) < 7 / 8; norm_num
+        · change (0 : ℝ) < 1 / 8; norm_num)
       (fun ⟨⟩ y0 hy0 => by
         simp only [Fintype.sum_bool, hvd0, hvd1, hy0.1, ite_true, Bool.false_eq_true, ite_false]
         change (1 / 9 : ℝ) * y0 (true, ()) + 1 * (1 / 9 * 0) ≤ 1 / 9 * 8 + 1 * (1 / 9 * 0)
@@ -2801,9 +2813,11 @@ theorem incomplete_span_inefficient
   refine ⟨fun ⟨⟩ => by simp [incompleteSpanEconomy, symY, spanYFull],
     fun i ⟨d, _⟩ => by cases i <;> fin_cases d <;> simp [spanSwap],
     fun d => by
-      fin_cases d <;> (simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
-        PUnit.default_eq_unit, spanSwap, incompleteSpanEconomy, spanYFull, Fin.isValue,
-        Fin.reduceEq, ite_true, ite_false]; norm_num),
+      simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit]
+      fin_cases d
+      · change (1 + 1 : ℝ) = (1 + 1) + 0; norm_num
+      · change (0 + 12 : ℝ) = (9 + 1) + 2; norm_num
+      · change (12 + 0 : ℝ) = (1 + 9) + 2; norm_num,
     fun i => ?_⟩
   have hx0f : 0 ≤ x false (0, ()) := (hz.2.2.2.2.2.1 false).1 (0, ())
   have hx0t : 0 ≤ x true (0, ()) := (hz.2.2.2.2.2.1 true).1 (0, ())
@@ -2813,9 +2827,9 @@ theorem incomplete_span_inefficient
   have hx2t : 0 ≤ x true (2, ()) := (hz.2.2.2.2.2.1 true).1 (2, ())
   cases i
   · change x false (0, ()) + 4 * x false (1, ()) + x false (2, ()) < 1 + 4 * 12 + 0
-    linarith only [hc0, hc2, hxf1, hx0t, hx2t, hR20]
+    linarith only [hc0, hc2, hxf1, hx0f, hx0t, hx2t, hR20]
   · change x true (0, ()) + x true (1, ()) + 4 * x true (2, ()) < 1 + 0 + 4 * 12
-    linarith only [hc0, hc1, hxt2, hx0f, hx1f, hR10]
+    linarith only [hc0, hc1, hxt2, hx0f, hx0t, hx1f, hR10]
 
 end ConcreteWitnessAndLimits
 
