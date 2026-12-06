@@ -103,7 +103,7 @@ theorem borch_wilson_default_free_foc [DecidableEq D] (s : Finset D) (π X φ : 
           = if r = d then π d * (uI (wI + φ d + ε) - uI (wI + φ d)) else 0 := by
         intro r _
         by_cases hr : r = d
-        · subst hr; simp only [ite_true, Function.update_self]; ring
+        · subst hr; simp only [ite_true, Function.update_self, add_assoc]; ring
         · simp only [hr, ite_false, Function.update_of_ne hr, sub_self]
       rw [Finset.sum_congr rfl ht, Finset.sum_ite_eq', ite_eq_left hd]
     have hO : EU s π uO (fun r => wO + X r - Function.update φ d (φ d + ε) r)
@@ -131,15 +131,12 @@ theorem borch_wilson_default_free_foc [DecidableEq D] (s : Finset D) (π X φ : 
       simpa using ((hout.comp 0 hin).sub_const (uI (wI + φ d))).const_mul (π d)
     have h2 : HasDerivAt (fun ε : ℝ => lw * (π d * (uO (wO + X d - φ d - ε) - uO (wO + X d - φ d))))
         (lw * (π d * (-mO (wO + X d - φ d)))) 0 := by
-      have hin : HasDerivAt (fun ε : ℝ => wO + X d - φ d - ε) (-1) 0 := by
-        simpa using (hasDerivAt_const (0 : ℝ) (wO + X d - φ d)).sub (hasDerivAt_id (0 : ℝ))
+      have hin : HasDerivAt (fun ε : ℝ => wO + X d - φ d - ε) (-1) 0 :=
+        (hasDerivAt_id (0 : ℝ)).const_sub (wO + X d - φ d)
       have hout : HasDerivAt uO (mO (wO + X d - φ d)) (wO + X d - φ d - 0) := by simpa using huO
       simpa using (((hout.comp 0 hin).sub_const (uO (wO + X d - φ d))).const_mul (π d)).const_mul lw
-    have hsum := (h1.add h2).add_const (f 0)
-    have hfeq : (fun ε => (π d * (uI (wI + φ d + ε) - uI (wI + φ d))
-        + lw * (π d * (uO (wO + X d - φ d - ε) - uO (wO + X d - φ d)))) + f 0) = f := by
-      funext ε; linarith [hdiff_eq ε]
-    rw [hfeq] at hsum
+    have hsum := ((h1.add h2).add_const (f 0)).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff_eq ε]))
     have hval : π d * mI (wI + φ d) + lw * (π d * -mO (wO + X d - φ d))
         = π d * (mI (wI + φ d) - lw * mO (wO + X d - φ d)) := by ring
     rwa [hval] at hsum
@@ -169,14 +166,11 @@ theorem borch_wilson_default_free_foc [DecidableEq D] (s : Finset D) (π X φ : 
 private lemma positive_deriv_eventually_gt {g : ℝ → ℝ} {d : ℝ} (hd : 0 < d) (hg : HasDerivAt g d 0) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ ε : ℝ, 0 < ε → ε < δ → g 0 < g ε := by
   have ht := (hasDerivAt_iff_tendsto_slope.1 hg)
-  have hev := (Metric.tendsto_nhds.1 ht) (d / 2) (half_pos hd)
-  rw [Metric.eventually_nhdsWithin_iff] at hev
-  obtain ⟨δ, hδ, hball⟩ := hev
+  obtain ⟨δ, hδ, hball⟩ := (Metric.tendsto_nhdsWithin_nhds.1 ht) (d / 2) (half_pos hd)
   refine ⟨δ, hδ, fun ε hε0 hεδ => ?_⟩
-  have hmem : ε ∈ Metric.ball (0 : ℝ) δ := by
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos hε0]; exact hεδ
   have hne : ε ∈ ({(0 : ℝ)}ᶜ : Set ℝ) := Set.mem_compl_singleton_iff.2 hε0.ne'
-  have hdist := hball hmem hne
+  have hdist0 : dist ε 0 < δ := by rw [Real.dist_eq, sub_zero, abs_of_pos hε0]; exact hεδ
+  have hdist := hball hne hdist0
   rw [Real.dist_eq, slope_def_field, sub_zero] at hdist
   have hlb : d / 2 < (g ε - g 0) / ε := by linarith [(abs_lt.1 hdist).1]
   have hmul : (d / 2) * ε < g ε - g 0 := (lt_div_iff₀ hε0).1 hlb
@@ -205,10 +199,10 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
   set k : ℝ := (mI₁ / mI₂ + mO₁ / mO₂) / 2
   have hk_gt : mO₁ / mO₂ < k := by
     have hlt : mO₁ / mO₂ < mI₁ / mI₂ := (div_lt_div_iff₀ hmO₂ hmI₂).2 (by linarith)
-    linarith
+    dsimp only [k]; linarith
   have hk_lt : k < mI₁ / mI₂ := by
     have hlt : mO₁ / mO₂ < mI₁ / mI₂ := (div_lt_div_iff₀ hmO₂ hmI₂).2 (by linarith)
-    linarith
+    dsimp only [k]; linarith
   have hdI_pos : 0 < mI₁ - k * mI₂ := by
     have h1 : k * mI₂ < mI₁ := (lt_div_iff₀ hmI₂).1 hk_lt
     linarith
@@ -225,7 +219,7 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
     unfold gO EU
     refine Finset.sum_congr rfl (fun d _ => ?_)
     have e : wO + X d - φε 0 d = wO + (1 - β) * X d := by simp [φε]; ring
-    rw [e]
+    dsimp only; rw [e]
   have hderivI : HasDerivAt gI (mI₁ - k * mI₂) 0 := by
     have hdiff : ∀ ε : ℝ, gI ε - gI 0
         = π d₁ * (uI (wI + β * X d₁ + ε / π d₁) - uI (wI + β * X d₁))
@@ -236,9 +230,9 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
             + (if d = d₂ then π d₂ * (uI (wI + β * X d₂ + -(k * ε) / π d₂) - uI (wI + β * X d₂)) else 0) := by
         intro d _
         by_cases h1 : d = d₁
-        · subst h1; simp only [ite_true, hne, ite_false, add_zero, φε]; ring
+        · subst h1; simp only [ite_true, hne, ite_false, add_zero, φε, add_assoc]; ring
         · by_cases h2 : d = d₂
-          · subst h2; simp only [h1, ite_false, ite_true, zero_add, φε]; ring
+          · subst h2; simp only [h1, ite_false, ite_true, zero_add, φε, add_assoc]; ring
           · simp only [h1, h2, ite_false, add_zero, φε, sub_self]
       rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib,
         Finset.sum_ite_eq', ite_eq_left hd₁, Finset.sum_ite_eq', ite_eq_left hd₂]
@@ -253,17 +247,16 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
         (-(k * mI₂)) 0 := by
       have hin : HasDerivAt (fun ε : ℝ => wI + β * X d₂ + -(k * ε) / π d₂) (-k / π d₂) 0 := by
         have ha : HasDerivAt (fun ε : ℝ => -(k * ε)) (-k) 0 := by
-          simpa using ((hasDerivAt_id (0 : ℝ)).const_mul k).neg
+          have h0 : HasDerivAt (fun ε : ℝ => (-k) * ε) (-k) 0 := by
+            simpa using (hasDerivAt_id (0 : ℝ)).const_mul (-k)
+          exact h0.congr_of_eventuallyEq (Filter.Eventually.of_forall (fun ε => by ring))
         simpa using (ha.div_const (π d₂)).const_add (wI + β * X d₂)
       have hout : HasDerivAt uI mI₂ (wI + β * X d₂ + -(k * 0) / π d₂) := by simpa using huI₂
       have hc := ((hout.comp 0 hin).sub_const (uI (wI + β * X d₂))).const_mul (π d₂)
       have hv : π d₂ * (mI₂ * (-k / π d₂)) = -(k * mI₂) := by field_simp [hπ₂.ne']
       rwa [hv] at hc
-    have hsum := (h1.add h2).add_const (gI 0)
-    have hfun : (fun ε => (π d₁ * (uI (wI + β * X d₁ + ε / π d₁) - uI (wI + β * X d₁))
-        + π d₂ * (uI (wI + β * X d₂ + -(k * ε) / π d₂) - uI (wI + β * X d₂))) + gI 0) = gI := by
-      funext ε; linarith [hdiff ε]
-    rw [hfun] at hsum
+    have hsum := ((h1.add h2).add_const (gI 0)).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
     have hv : mI₁ + -(k * mI₂) = mI₁ - k * mI₂ := by ring
     rwa [hv] at hsum
   have hderivO : HasDerivAt gO (k * mO₂ - mO₁) 0 := by
@@ -291,8 +284,7 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
     have h1 : HasDerivAt (fun ε : ℝ => π d₁ * (uO (wO + (1 - β) * X d₁ - ε / π d₁) - uO (wO + (1 - β) * X d₁)))
         (-mO₁) 0 := by
       have hin : HasDerivAt (fun ε : ℝ => wO + (1 - β) * X d₁ - ε / π d₁) (-(1 / π d₁)) 0 := by
-        simpa using (hasDerivAt_const (0 : ℝ) (wO + (1 - β) * X d₁)).sub
-          ((hasDerivAt_id (0 : ℝ)).div_const (π d₁))
+        simpa using ((hasDerivAt_id (0 : ℝ)).div_const (π d₁)).const_sub (wO + (1 - β) * X d₁)
       have hout : HasDerivAt uO mO₁ (wO + (1 - β) * X d₁ - 0 / π d₁) := by simpa using huO₁
       have hc := ((hout.comp 0 hin).sub_const (uO (wO + (1 - β) * X d₁))).const_mul (π d₁)
       have hv : π d₁ * (mO₁ * -(1 / π d₁)) = -mO₁ := by field_simp [hπ₁.ne']
@@ -307,11 +299,8 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
       have hc := ((hout.comp 0 hin).sub_const (uO (wO + (1 - β) * X d₂))).const_mul (π d₂)
       have hv : π d₂ * (mO₂ * (k / π d₂)) = k * mO₂ := by field_simp [hπ₂.ne']
       rwa [hv] at hc
-    have hsum := (h1.add h2).add_const (gO 0)
-    have hfun : (fun ε => (π d₁ * (uO (wO + (1 - β) * X d₁ - ε / π d₁) - uO (wO + (1 - β) * X d₁))
-        + π d₂ * (uO (wO + (1 - β) * X d₂ + (k * ε) / π d₂) - uO (wO + (1 - β) * X d₂))) + gO 0) = gO := by
-      funext ε; linarith [hdiff ε]
-    rw [hfun] at hsum
+    have hsum := ((h1.add h2).add_const (gO 0)).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
     have hv : -mO₁ + k * mO₂ = k * mO₂ - mO₁ := by ring
     rwa [hv] at hsum
   obtain ⟨δI, hδI, hgtI⟩ := positive_deriv_eventually_gt hdI_pos hderivI
@@ -324,16 +313,16 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
   have hε0 : 0 < ε := half_pos (lt_min (lt_min hδI hδO) (lt_min hm₁ hm₂))
   have hεδI : ε < δI := by
     have h1 : min (min δI δO) (min m₁ m₂) ≤ δI := (min_le_left _ _).trans (min_le_left _ _)
-    linarith
+    dsimp only [ε]; linarith
   have hεδO : ε < δO := by
     have h1 : min (min δI δO) (min m₁ m₂) ≤ δO := (min_le_left _ _).trans (min_le_right _ _)
-    linarith
+    dsimp only [ε]; linarith
   have hεm₁ : ε ≤ m₁ := by
     have h1 : min (min δI δO) (min m₁ m₂) ≤ m₁ := (min_le_right _ _).trans (min_le_left _ _)
-    linarith
+    dsimp only [ε]; linarith
   have hεm₂ : ε ≤ m₂ := by
     have h1 : min (min δI δO) (min m₁ m₂) ≤ m₂ := (min_le_right _ _).trans (min_le_right _ _)
-    linarith
+    dsimp only [ε]; linarith
   refine ⟨φε ε, fun d hd => ?_, ?_, ?_⟩
   · by_cases h1 : d = d₁
     · subst h1; simp only [φε, ite_true]
@@ -343,7 +332,7 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
     · by_cases h2 : d = d₂
       · subst h2; simp only [φε, h1, ite_false, ite_true]
         have hka : |k| * ε ≤ min (β * X d) ((1 - β) * X d) * π d := by
-          have h1' : (|k| + 1) * ε ≤ min (β * X d) ((1 - β) * X d) * π d :=
+          have h1' : ε * (|k| + 1) ≤ min (β * X d) ((1 - β) * X d) * π d :=
             (le_div_iff₀ (by positivity : (0 : ℝ) < |k| + 1)).1 hεm₂
           nlinarith
         have habs : |-(k * ε) / π d| ≤ min (β * X d) ((1 - β) * X d) := by

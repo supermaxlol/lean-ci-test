@@ -80,8 +80,8 @@ theorem derived_audit_curves_valid {α₀ β₀ : ℝ} (hα : α₀ ∈ Set.Icc 
       c * (a * x + b * y) ^ 2 ≤ a * (c * x ^ 2) + b * (c * y ^ 2) := by
     intro c hc x y a b ha hb hab
     have h0 : 0 ≤ c * (a * b * (x - y) ^ 2) := mul_nonneg hc (mul_nonneg (mul_nonneg ha hb) (sq_nonneg _))
-    have ha1 : a * (1 - a) = a * b := by linear_combination a * hab
-    have hb1 : b * (1 - b) = a * b := by linear_combination b * hab
+    have ha1 : a * (1 - a) = a * b := by linear_combination -a * hab
+    have hb1 : b * (1 - b) = a * b := by linear_combination -b * hab
     have hid : (a * (c * x ^ 2) + b * (c * y ^ 2)) - c * (a * x + b * y) ^ 2
         = c * (a * b * (x - y) ^ 2) := by
       linear_combination (c * x ^ 2) * ha1 + (c * y ^ 2) * hb1
@@ -127,13 +127,13 @@ theorem bribe_proof_iff {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool)
     (r : A → Bool) :
     let L := liars r θ
     (∀ b : A → ℝ,
-      (∀ a ∈ L, pay' R S g (fin k (fun _ => θ) θ) (fun _ => θ) a ≤ pay' R S g (fin k r θ) r a + b a) →
+      (∀ a ∈ L, pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a ≤ pay' R S g (fin k r θ) r a + b a) →
       (L.card : ℝ) * (R + S) ≤ ∑ a ∈ L, b a) ∧
     (∀ B : ℝ, L.Nonempty → (L.card : ℝ) * (R + S) < B →
       ∃ b : A → ℝ, (∀ a, 0 ≤ b a) ∧ (∑ a ∈ L, b a < B) ∧
-        ∀ a ∈ L, pay' R S g (fin k (fun _ => θ) θ) (fun _ => θ) a < pay' R S g (fin k r θ) r a + b a) := by
+        ∀ a ∈ L, pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a < pay' R S g (fin k r θ) r a + b a) := by
   intro L
-  have hloss : ∀ a ∈ L, pay' R S g (fin k (fun _ => θ) θ) (fun _ => θ) a
+  have hloss : ∀ a ∈ L, pay' R S g (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a
       - pay' R S g (fin k r θ) r a = R + S := by
     intro a ha
     have hne : r a ≠ θ := (Finset.mem_filter.1 ha).2
@@ -209,7 +209,7 @@ theorem equilibrium_bribe_bound {pv : ((D × G) ⊕ J) → ℝ} {d : D}
     (θ : Bool) (r : A → Bool) (hquorum : k ≤ (liars r θ).card)
     (b : A → ℝ) (hbudget : ∑ a ∈ liars r θ, b a ≤ val (blockD pv d) Lfal) :
     ¬ (∀ a ∈ liars r θ,
-      pay' R_val S_val g_priv (fin k (fun _ => θ) θ) (fun _ => θ) a
+      pay' R_val S_val g_priv (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a
         < pay' R_val S_val g_priv (fin k r θ) r a + b a) := by
   intro hall
   have hloss : ∀ a ∈ liars r θ, R_val + S_val < b a := by
@@ -241,7 +241,7 @@ theorem bribery_breaks_under_low_stake {pv : ((D × G) ⊕ J) → ℝ} {d : D}
     (θ : Bool) (r : A → Bool) (hcard : (liars r θ).card = k) (hk1 : 1 ≤ k) :
     ∃ b : A → ℝ, (∀ a, 0 ≤ b a) ∧ (∑ a ∈ liars r θ, b a < val (blockD pv d) Lfal) ∧
       ∀ a ∈ liars r θ,
-        pay' R_val S_val g_priv (fin k (fun _ => θ) θ) (fun _ => θ) a
+        pay' R_val S_val g_priv (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a
           < pay' R_val S_val g_priv (fin k r θ) r a + b a := by
   have hne : (liars r θ).Nonempty := Finset.card_pos.1 (by omega)
   have hlt : ((liars r θ).card : ℝ) * (R_val + S_val) < val (blockD pv d) Lfal := by
@@ -300,7 +300,7 @@ theorem integrated_collusion_proof_equilibrium (E : OwnershipEconomy I J F D G)
         (∀ (g_priv : ℝ) (θ : Bool) (r : A → Bool), k ≤ (liars r θ).card →
           ∀ b : A → ℝ, ∑ a ∈ liars r θ, b a ≤ val (blockD z.1 d) (E.Lfal f d) →
             ¬ ∀ a ∈ liars r θ,
-              pay' R_v S_v g_priv (fin k (fun _ => θ) θ) (fun _ => θ) a
+              pay' R_v S_v g_priv (fin k (fun _ : A => θ) θ) (fun _ : A => θ) a
                 < pay' R_v S_v g_priv (fin k r θ) r a + b a) := by
   obtain ⟨z, hz⟩ := exists_integrated_eq E hss
   refine ⟨z, hz, fun f d hd => ?_⟩

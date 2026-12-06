@@ -92,7 +92,8 @@ theorem scaleParams_compact (a b T : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hT : 0 
   have hsub : scaleParams a b T ⊆ Set.Icc 0 T ×ˢ Set.Icc 0 (a * T + (b / 2) * T ^ 2) := by
     intro tc htc
     refine ⟨⟨htc.1, htc.2.1⟩, ⟨?_, htc.2.2.2⟩⟩
-    have h1 : 0 ≤ a * tc.1 + (b / 2) * tc.1 ^ 2 := by positivity
+    have h1 : 0 ≤ a * tc.1 + (b / 2) * tc.1 ^ 2 :=
+      add_nonneg (mul_nonneg ha htc.1) (mul_nonneg (by linarith) (sq_nonneg _))
     linarith [htc.2.2.1]
   have hcl : IsClosed (scaleParams a b T) :=
     (isClosed_le continuous_const continuous_fst).inter
@@ -107,13 +108,16 @@ theorem scaleParams_convex (a b T : ℝ) (hb : 0 ≤ b) : Convex ℝ (scaleParam
   simp only [scaleParams, Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
     Prod.smul_snd, smul_eq_mul]
   refine ⟨add_nonneg (mul_nonneg hα h₁.1) (mul_nonneg hβ h₂.1),
-    by nlinarith [h₁.2.1, h₂.2.1], ?_, by nlinarith [h₁.2.2.2, h₂.2.2.2]⟩
+    by have hle : α * tc₁.1 + β * tc₂.1 ≤ (α + β) * T := by nlinarith [h₁.2.1, h₂.2.1]
+       rw [hαβ, one_mul] at hle; exact hle, ?_,
+    by have hle : α * tc₁.2 + β * tc₂.2 ≤ (α + β) * (a * T + (b / 2) * T ^ 2) := by nlinarith [h₁.2.2.2, h₂.2.2.2]
+       rw [hαβ, one_mul] at hle; exact hle⟩
   have hsq : (α * tc₁.1 + β * tc₂.1) ^ 2 ≤ α * tc₁.1 ^ 2 + β * tc₂.1 ^ 2 := by
     have h0 : 0 ≤ α * β * (tc₁.1 - tc₂.1) ^ 2 := mul_nonneg (mul_nonneg hα hβ) (sq_nonneg _)
     have hid : α * tc₁.1 ^ 2 + β * tc₂.1 ^ 2 - (α * tc₁.1 + β * tc₂.1) ^ 2
         = α * β * (tc₁.1 - tc₂.1) ^ 2 := by
-      have hα1 : α * (1 - α) = α * β := by linear_combination α * hαβ
-      have hβ1 : β * (1 - β) = α * β := by linear_combination β * hαβ
+      have hα1 : α * (1 - α) = α * β := by linear_combination -α * hαβ
+      have hβ1 : β * (1 - β) = α * β := by linear_combination -β * hαβ
       linear_combination (tc₁.1 ^ 2) * hα1 + (tc₂.1 ^ 2) * hβ1
     linarith
   have hlin : α * (a * tc₁.1 + b / 2 * tc₁.1 ^ 2) + β * (a * tc₂.1 + b / 2 * tc₂.1 ^ 2)
@@ -213,7 +217,7 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
   have hmem : ystar ∈ scaleTech d₀ kIn qOut a b T := by
     refine ⟨(tstar, cstar), ⟨ht0, htT, le_rfl, ?_⟩, rfl⟩
     have hsq : tstar ^ 2 ≤ T ^ 2 := by nlinarith
-    nlinarith
+    dsimp only [cstar]; nlinarith
   have hval_star : val p ystar = tstar * R - cstar * C := val_scalePlan d₀ kIn qOut p (tstar, cstar)
   have hopt : ∀ y' ∈ scaleTech d₀ kIn qOut a b T, val p y' ≤ val p ystar := by
     rintro _ ⟨⟨t, c⟩, htc, rfl⟩
@@ -229,7 +233,11 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
         · have hts0 : tstar = 0 := by
             have hneg : (R - a * C) / (b * C) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) (by positivity)
             simp only [tstar, max_eq_left hneg, min_eq_right hT.le]
-          rw [hts0]; nlinarith [htc.1, hb, hC]
+          rw [hts0]
+          have hnn : 0 ≤ (-t) * ((R - a * C) - (b / 2) * C * t) :=
+            mul_nonneg_of_nonpos_of_nonpos (by linarith [htc.1])
+              (by have : 0 ≤ (b / 2) * C * t := mul_nonneg (by positivity) htc.1; linarith)
+          linarith
         · push Not at hlow
           have hpos_r : 0 < (R - a * C) / (b * C) := div_pos (by linarith) (by positivity)
           have hmax : max 0 ((R - a * C) / (b * C)) = (R - a * C) / (b * C) := max_eq_right hpos_r.le
@@ -244,11 +252,12 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
             rw [hsq]; positivity
           · push Not at hcap
             have hts : tstar = T := by simp only [tstar, hmax, min_eq_left hcap.le]
-            have hgt : b * C * T < R - a * C := (lt_div_iff₀ (by positivity : 0 < b * C)).1 hcap
+            have hgt : T * (b * C) < R - a * C := (lt_div_iff₀ (by positivity : 0 < b * C)).1 hcap
             rw [hts]
             have h1 : 0 ≤ T - t := by linarith [htc.2.1]
             have h2 : 0 ≤ (R - a * C) - (b / 2) * C * (T + t) := by
-              have : (b / 2) * C * (T + t) ≤ b * C * T := by nlinarith [htc.2.1, hb, hC]
+              have hdiffT : T * (b * C) - (b / 2) * C * (T + t) = (b / 2) * C * (T - t) := by ring
+              have hnnT : 0 ≤ (b / 2) * C * (T - t) := mul_nonneg (by positivity) h1
               linarith
             exact mul_nonneg h1 h2
       dsimp only [cstar]; linarith
@@ -277,9 +286,9 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
     have ht10 : 0 < t1 := lt_min hT (div_pos (by linarith) (by positivity))
     have ht1T : t1 ≤ T := min_le_left _ _
     have ht1_bd : t1 ≤ (R - a * C) / (2 * b * C) := min_le_right _ _
-    have h1 : 2 * b * C * t1 ≤ R - a * C := (le_div_iff₀ (by positivity : 0 < 2 * b * C)).1 ht1_bd
+    have h1 : t1 * (2 * b * C) ≤ R - a * C := (le_div_iff₀ (by positivity : 0 < 2 * b * C)).1 ht1_bd
     have hy1 : scalePlan d₀ kIn qOut (t1, a * t1 + (b / 2) * t1 ^ 2) ∈ scaleTech d₀ kIn qOut a b T :=
-      ⟨(t1, a * t1 + (b / 2) * t1 ^ 2), ⟨ht10.le, ht1T, le_rfl, by nlinarith [ht10, ht1T, ha, hb]⟩, rfl⟩
+      ⟨(t1, a * t1 + (b / 2) * t1 ^ 2), ⟨ht10.le, ht1T, le_rfl, by dsimp only; nlinarith [ht10, ht1T, ha, hb]⟩, rfl⟩
     have hv1 : 0 < val p (scalePlan d₀ kIn qOut (t1, a * t1 + (b / 2) * t1 ^ 2)) := by
       rw [val_scalePlan]
       have hfac : t1 * R - (a * t1 + (b / 2) * t1 ^ 2) * C
@@ -288,7 +297,9 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
       exact mul_pos ht10 (by nlinarith [ht10, hb, hC])
     exact lt_of_lt_of_le hv1 (hopt _ hy1)
   have hvd0 : vd p d₀ ystar = -(cstar * C) := by
-    unfold vd ystar scalePlan; simp only [ite_true, Finset.mul_sum, ← Finset.sum_neg_distrib]
+    unfold vd ystar scalePlan C
+    simp only [ite_true]
+    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl (fun g _ => by ring)
   have hvdD : ∀ d, d ≠ d₀ → 0 ≤ vd p d ystar := fun d hd => by
     unfold vd ystar scalePlan; simp only [hd, ite_false]
@@ -326,7 +337,8 @@ private lemma uLogE_eq_ite (t : ℝ) : uLogE t = if 0 ≤ t then Real.log (t + 1
 
 private lemma uLogE_continuous : Continuous uLogE :=
   (((continuous_id.max continuous_const).add continuous_const).log
-    (fun t => by linarith [le_max_right t (0 : ℝ)])).add (continuous_id.min continuous_const)
+    (fun t => by dsimp only [Pi.add_apply, id_eq]; linarith [le_max_right t (0 : ℝ)])).add
+    (continuous_id.min continuous_const)
 
 private lemma uLogE_tangent {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     uLogE b ≤ uLogE a + (1 / (a + 1)) * (b - a) := by
@@ -495,7 +507,9 @@ theorem selective_entry_witness :
   have hd0 : selectiveEntryEconomy.d₀ = false := rfl
   have hpv : pvSel ∈ PFin Bool Unit Bool false := by
     refine ⟨⟨fun k => ?_, ?_⟩, fun d hd => ⟨fun ⟨⟩ => ?_, ?_⟩⟩
-    · rcases k with ⟨⟨⟩⟩ | ⟨⟩ <;> simp [block0, pvSel] <;> norm_num
+    · rcases k with ⟨⟨⟩⟩ | j
+      · simp [block0, pvSel]
+      · cases j <;> simp [block0, pvSel] <;> norm_num
     · rw [Fintype.sum_sum_type]; simp only [Fintype.sum_bool, Finset.univ_unique,
         Finset.sum_singleton, PUnit.default_eq_unit]; simp [block0, pvSel]; norm_num
     · cases d
@@ -560,7 +574,7 @@ theorem selective_entry_witness :
   have hu_feas : uSel () ∈ selectiveEntryEconomy.fundFeas () pvSel := by
     refine ⟨fun j => by cases j <;> simp [uSel] <;> norm_num,
       fun d _ => by cases d <;> simp [uSel] <;> norm_num,
-      fun _ => by simp [uSel], ⟨zero_le_one, le_rfl⟩, ?_, fun d hd => ?_, fun d hd => ?_⟩
+      fun _ => by rw [hd0]; simp [uSel], ⟨zero_le_one, le_rfl⟩, ?_, fun d hd => ?_, fun d hd => ?_⟩
     · rw [hlater]; simp only [Fintype.sum_bool, Finset.sum_singleton, Finset.univ_unique,
         PUnit.default_eq_unit]; simp [uSel, selectiveEntryEconomy]; norm_num
     · rw [hlater, Finset.mem_singleton] at hd; subst hd
@@ -602,15 +616,14 @@ theorem selective_entry_witness :
       cases j
       · refine ⟨hy_false_mem, hy_false_opt, by simp [val, ySel], fun d _ => by simp [vd, ySel]⟩
       · refine ⟨hy_true_mem, hy_true_opt, ?_, fun d hd => ?_⟩
-        · unfold val; rw [Fintype.sum_prod_type]; simp [Fintype.sum_bool, pg, pvSel, ySel]; norm_num
+        · unfold val; rw [Fintype.sum_prod_type]; simp [pg, pvSel, ySel]; norm_num
         · cases d
           · exact absurd rfl hd
           · rw [hvd1]; simp [ySel]
     · intro ⟨⟩
       refine ⟨hu_feas, hu_opt, ?_⟩
       rw [hd0]
-      simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-        hlater, hval0]
+      simp only [Fintype.sum_bool, Finset.sum_singleton, hlater, hval0]
       change (1 / 2 * (7 / 4 : ℝ) + 0 * 0 + 1 / 2 * (1 / 4)) * (2 / 7)
           + (1 / 2 * (7 / 4) + 0 * 0 + 1 / 2 * (1 / 4)) * (2 / 7)
         = (1 / 2 * ((2 / 7 + 2 / 7) * (7 / 4)) + 0 * ((2 / 7 + 2 / 7) * 0))
@@ -620,12 +633,11 @@ theorem selective_entry_witness :
       cases d
       · exact absurd rfl hd
       · refine ⟨?_, ?_, ?_⟩
-        · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hval1]
+        · simp only [Fintype.sum_bool, hval1]
           change (2 / 7 + 2 / 7 : ℝ) * ((1 - 1 / 2) * (1 / 4) + (1 - 1) * (1 / 4))
               ≤ (2 / 7 + 2 / 7) * (1 / 4)
           norm_num
-        · simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-            hvd1, hval1]
+        · simp only [Fintype.sum_bool, hvd1, hval1]
           change 0 ≤ ((7 / 4 : ℝ) * 4 + 0 * 0) + (1 / 4 - (1 - 1 / 2) * (1 / 4) - (1 - 1) * (1 / 4))
           norm_num
         · unfold ClaimsIncentive.gain; rw [hval1, hval1]
