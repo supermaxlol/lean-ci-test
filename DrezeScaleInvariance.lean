@@ -119,17 +119,17 @@ theorem stage846_not_rescale_invariant :
     rintro y ⟨t, ht, h0, h1⟩
     refine ⟨t, ht, ?_, h0, h1⟩
     unfold val; rw [Fintype.sum_prod_type]
-    simp [Fintype.sum_bool, p, h0, h1]; ring
+    simp [p, h0, h1]; ring
   have hval_p' : ∀ y ∈ diagY, ∃ t ∈ Set.Icc (0 : ℝ) 1, val p' y = -(1 / 2) * t ∧
       y (false, ()) = -t ∧ y (true, ()) = 2 * t := by
     rintro y ⟨t, ht, h0, h1⟩
     refine ⟨t, ht, ?_, h0, h1⟩
     unfold val; rw [Fintype.sum_prod_type]
-    simp [Fintype.sum_bool, p', rescaleP, c, p, h0, h1]; ring
+    simp [p', rescaleP, c, p, h0, h1]; ring
   have hyFull_mem : yFull ∈ diagY := ⟨1, ⟨zero_le_one, le_rfl⟩, by simp [yFull], by simp [yFull]⟩
   have hzero_mem : (0 : Bool × Unit → ℝ) ∈ diagY := ⟨0, ⟨le_rfl, zero_le_one⟩, by simp, by simp⟩
   have hvf : val p yFull = 1 := by
-    unfold val; rw [Fintype.sum_prod_type]; simp [Fintype.sum_bool, p, yFull]; norm_num
+    unfold val; rw [Fintype.sum_prod_type]; simp [p, yFull]; norm_num
   have hv0 : val p' 0 = 0 := by simp [val]
   refine ⟨hc, fun d x w => date_budget_rescale_invariant c hc p d x w, ⟨hyFull_mem, hzero_mem⟩, ?_, ?_⟩
   · intro y hy hne
@@ -240,6 +240,7 @@ theorem dreze_fund_rescale_invariant [DecidableEq D] (E : OwnershipEconomy I J F
       = c E.d₀ * drezeFundObj E f w Λ p v y u := by
     intro u
     unfold drezeFundObj
+    dsimp only
     have hterm1 : ∀ d ∈ E.laterDates,
         (∑ i, w i * Λ i (rescaleP c p) d) * ((∑ j, u.1 j * max (vd (rescaleP c p) d (y j)) 0)
           + ∑ g, rescaleP c p (d, g) * u.2.1 d g)
@@ -251,7 +252,9 @@ theorem dreze_fund_rescale_invariant [DecidableEq D] (E : OwnershipEconomy I J F
           = c d * ∑ j, u.1 j * max (vd p d (y j)) 0 := by
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl (fun j _ => ?_)
-        rw [vd_rescaleP, ← mul_zero (c d), ← mul_max_of_nonneg _ _ (hc d).le]; ring
+        have hm : max (vd (rescaleP c p) d (y j)) 0 = c d * max (vd p d (y j)) 0 := by
+          rw [vd_rescaleP, mul_max_of_nonneg _ _ (hc d).le, mul_zero]
+        rw [hm]; ring
       rw [hmax]
       have hcd : c d ≠ 0 := (hc d).ne'
       field_simp [hcd]
@@ -471,10 +474,15 @@ private theorem dreze_bounded (E : SeqEconomy I J D G)
         have hsum : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
             ((I → D × G → ℝ) × (J → D × G → ℝ)) =>
             ∑ i, E.θ i j * Λ i (w.1.2.1 i) (retrP w.1.1) dg.1) :=
-          continuous_finsetSum Finset.univ (fun i _ => continuous_const.mul
-            ((hΛ_cont i dg.1).comp
-              (((continuous_apply i).comp (continuous_fst.comp (continuous_snd.comp continuous_fst))).prodMk
-                (retrP_continuous.comp (continuous_fst.comp continuous_fst)))))
+          continuous_finsetSum Finset.univ (fun i _ => by
+            have hpair : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
+                ((I → D × G → ℝ) × (J → D × G → ℝ)) => (w.1.2.1 i, retrP w.1.1)) :=
+              ((continuous_apply i).comp (continuous_fst.comp (continuous_snd.comp continuous_fst))).prodMk
+                (retrP_continuous.comp (continuous_fst.comp continuous_fst))
+            have hΛi : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
+                ((I → D × G → ℝ) × (J → D × G → ℝ)) => Λ i (w.1.2.1 i) (retrP w.1.1) dg.1) :=
+              (hΛ_cont i dg.1).comp hpair
+            exact continuous_const.mul hΛi)
         have hp : Continuous (fun w : ((D × G → ℝ) × ((I → D × G → ℝ) × (J → D × G → ℝ))) ×
             ((I → D × G → ℝ) × (J → D × G → ℝ)) => retrP w.1.1 dg) :=
           (continuous_apply dg).comp (retrP_continuous.comp (continuous_fst.comp continuous_fst))
@@ -491,10 +499,11 @@ private theorem dreze_bounded (E : SeqEconomy I J D G)
   have hr := retrP_fix p hp
   obtain ⟨hx, hy⟩ := ha
   have hyY : ∀ j, a.2 j ∈ E.Y j := fun j => (hy j).1
-  have hcl : ∀ j, cl (E.c j) (a.2 j) = a.2 j := fun j => cl_eq _ _ (E.Y_call j _ (hyY j))
+  have hcl : ∀ j, SeqEconomy.cl (E.c j) (a.2 j) = a.2 j :=
+    fun j => SeqEconomy.cl_eq _ _ (E.Y_call j _ (hyY j))
   have hWp : ∀ i d, E.W i (p, a.2) d = vd p d (E.ω i) + ∑ j, E.θ i j * vd p d (a.2 j) := by
     intro i d
-    show vd (retrP p) d (E.ω i) + ∑ j, E.θ i j * vd (retrP p) d (cl (E.c j) (a.2 j)) = _
+    show vd (retrP p) d (E.ω i) + ∑ j, E.θ i j * vd (retrP p) d (SeqEconomy.cl (E.c j) (a.2 j)) = _
     rw [hr]
     exact congrArg _ (Finset.sum_congr rfl (fun j _ => by rw [hcl j]))
   have hbud : ∀ i d, vd p d (a.1 i) ≤ vd p d (E.ω i) + ∑ j, E.θ i j * vd p d (a.2 j) := by
@@ -516,7 +525,8 @@ private theorem dreze_bounded (E : SeqEconomy I J D G)
     rw [e]; linarith
   refine ⟨p, hp, a.1, a.2, fun j => ⟨hyY j, fun y' hy' => ?_⟩,
     fun i => ⟨(hx i).1.1, hbud i, fun x' hx'1 hx'2 => ?_⟩, fun s => ?_⟩
-  · have h := (hy j).2 y' hy'
+  · have h : val (drezePrice E Λ j (retrP p) a.1) y'
+        ≤ val (drezePrice E Λ j (retrP p) a.1) (a.2 j) := (hy j).2 y' hy'
     rw [hr, val_drezePrice, val_drezePrice] at h
     exact h
   · refine (hx i).2 x' ⟨hx'1, fun d => ?_⟩
@@ -570,7 +580,7 @@ theorem dreze_sequential_equilibrium_exists (E : SeqEconomy I J D G) (d₀ : D)
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         exact add_nonneg (mul_nonneg (by linarith) ((hx i).1 s).1) (mul_nonneg ht0.le (hx'0 s)),
         by simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]; exact htM s⟩)
-      (fun d => date_budget_lin p d (x i) x' _ t ((hx i).2.1 d) (hx'b d) ht0.le ht1.le)
+      (fun d => SeqEconomy.date_budget_lin p d (x i) x' _ t ((hx i).2.1 d) (hx'b d) ht0.le ht1.le)
     exact absurd hz (not_le.2 (hss i (x i) x' hlt t ht0 ht1))
   exact ⟨p, hp, x, y, hEq,
     fun i d => E.owner_solvent_each_date p hp y (fun j => (hy j).1) i d,
@@ -608,18 +618,19 @@ In a 2-household (`logU`), 2-date, 1-enterprise (`drezeY`, 50–50 ownership `θ
 theorem dreze_heterogeneous_mrs_witness :
     let xStar : Bool → Bool × Unit → ℝ := fun _ s => if s.1 then 11 / 4 else 3 / 2
     let yStar : Bool × Unit → ℝ := fun s => if s.1 then 3 / 2 else -1
+    let pOne : Bool × Unit → ℝ := fun _ => 1
     let θ : Bool → ℝ := fun _ => 1 / 2
     yStar ∈ drezeY ∧
     -- Exact physical clearing
     (∀ d : Bool, ∑ i : Bool, xStar i (d, ()) = (∑ _i : Bool, (2 : ℝ)) + yStar (d, ())) ∧
     -- Strict shareholder MRS disagreement at (1, 1): 2 vs 2/9
-    (mrsLog false (xStar false) (fun _ => 1) true = 2 ∧
-      mrsLog true (xStar true) (fun _ => 1) true = 2 / 9) ∧
+    (mrsLog false (xStar false) pOne true = 2 ∧
+      mrsLog true (xStar true) pOne true = 2 / 9) ∧
     -- Household false prefers operation while household true prefers shutdown
-    ((∑ d : Bool, mrsLog false (xStar false) (fun _ => 1) d * vd (fun _ => 1) d 0
-        < ∑ d : Bool, mrsLog false (xStar false) (fun _ => 1) d * vd (fun _ => 1) d yStar) ∧
-      (∑ d : Bool, mrsLog true (xStar true) (fun _ => 1) d * vd (fun _ => 1) d yStar
-        < ∑ d : Bool, mrsLog true (xStar true) (fun _ => 1) d * vd (fun _ => 1) d 0)) ∧
+    ((∑ d : Bool, mrsLog false (xStar false) pOne d * vd pOne d (0 : Bool × Unit → ℝ)
+        < ∑ d : Bool, mrsLog false (xStar false) pOne d * vd pOne d yStar) ∧
+      (∑ d : Bool, mrsLog true (xStar true) pOne d * vd pOne d yStar
+        < ∑ d : Bool, mrsLog true (xStar true) pOne d * vd pOne d (0 : Bool × Unit → ℝ))) ∧
     -- For EVERY strictly positive price vector p, yStar uniquely maximises the 50–50 Drèze objective
     (∀ p : Bool × Unit → ℝ, (∀ dg, 0 < p dg) →
       (∀ y ∈ drezeY, y ≠ yStar →
@@ -628,7 +639,7 @@ theorem dreze_heterogeneous_mrs_witness :
       (∀ c : Bool → ℝ, (∀ d, 0 < c d) → ∀ y,
         drezeVal θ (fun i => mrsLog i (xStar i)) (rescaleP c p) y
           = c false * drezeVal θ (fun i => mrsLog i (xStar i)) p y)) := by
-  intro xStar yStar θ
+  intro xStar yStar pOne θ
   have hy_mem : yStar ∈ drezeY := ⟨1, ⟨zero_le_one, le_rfl⟩, by simp [yStar], by simp [yStar]⟩
   have hclr : ∀ d : Bool, ∑ i : Bool, xStar i (d, ()) = (∑ _i : Bool, (2 : ℝ)) + yStar (d, ()) := by
     intro d; cases d
@@ -653,12 +664,14 @@ theorem dreze_heterogeneous_mrs_witness :
     have hp1 : p (true, ()) ≠ 0 := (hp (true, ())).ne'
     field_simp [hp1]
     ring
-  refine ⟨hy_mem, hclr, ⟨by rw [hmrs_f]; norm_num, by rw [hmrs_t]; norm_num⟩, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨hy_mem, hclr,
+    ⟨by rw [hmrs_f]; dsimp only [pOne]; norm_num, by rw [hmrs_t]; dsimp only [pOne]; norm_num⟩,
+    ⟨?_, ?_⟩, ?_⟩
   · simp only [Fintype.sum_bool, hmrs_f, hmrs0, vd, Finset.univ_unique, Finset.sum_singleton,
-      PUnit.default_eq_unit, yStar, Pi.zero_apply]
+      PUnit.default_eq_unit, pOne, yStar, Pi.zero_apply]
     norm_num
   · simp only [Fintype.sum_bool, hmrs_t, hmrs0, vd, Finset.univ_unique, Finset.sum_singleton,
-      PUnit.default_eq_unit, yStar, Pi.zero_apply]
+      PUnit.default_eq_unit, pOne, yStar, Pi.zero_apply]
     norm_num
   · intro p hp
     refine ⟨fun y hy hne => ?_, fun c hc y => ?_⟩
