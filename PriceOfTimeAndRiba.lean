@@ -130,7 +130,7 @@ theorem no_riba_contract_in_equilibrium
           = if j = j₀ then α j₀ else 0 := fun j => by
         by_cases hj : j = j₀
         · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj, hj]
+        · simp [hj]
       rw [Finset.sum_congr rfl (fun j _ => hterm j), Finset.sum_ite_eq']
       simp
     simp only [Pi.zero_apply, mul_zero, Finset.sum_const_zero, zero_add] at h0
@@ -271,7 +271,7 @@ theorem no_unique_implied_riskfree_rate {S J : Type*} [Fintype S] [Fintype J] [N
           = if j' = j then R s j else 0 := fun j' => by
         by_cases hj : j' = j
         · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj, hj]
+        · simp [hj]
       rw [Finset.sum_congr rfl (fun j' _ => ht j'), Finset.sum_ite_eq']
       simp
     have hsum0 : ∑ s, η0 s * R s j = 0 := by
@@ -308,7 +308,7 @@ theorem no_unique_implied_riskfree_rate {S J : Type*} [Fintype S] [Fintype J] [N
       have h2 : ∑ s, t * η s * R s j = t * ∑ s, η s * R s j := by
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun s _ => by ring)
       rw [hprice j, h2, hη_orth j, mul_zero, add_zero]
-    · simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hη_sum, mul_one]
+    · simp only [Finset.sum_add_distrib, ← Finset.mul_sum, hη_sum, mul_one]; rfl
   refine ⟨δ, hδ_pos, hδ_lt, hpert, ?_, ?_⟩
   · have hpos1 : 0 < D₀ - δ := by linarith
     have hpos2 : 0 < D₀ + δ := by linarith
@@ -441,8 +441,8 @@ theorem household_shadow_rates_strictly_differ :
   have hEq : IsEquilibrium noBondData (fun _ => 1) (fun _ _ => 1) (fun _ => 2)
       (fun _ => 1) (fun _ => 1) (fun _ _ => 1) := by
     refine ⟨fun _ => one_pos, fun _ => one_pos, fun _ _ => zero_le_one,
-      fun _ => by simp, ?_, by simp [Fintype.sum_bool]; norm_num,
-      fun _ => by simp [Fintype.sum_bool]; norm_num, ?_⟩
+      fun _ => by simp, ?_, rfl,
+      fun _ => by simp only [Fintype.sum_bool]; norm_num, ?_⟩
     · intro i c' hc' a' ha' hbud
       simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, one_mul] at hbud
       have h1a : 0 < 1 + a' () := by linarith [ha' ()]
@@ -450,18 +450,20 @@ theorem household_shadow_rates_strictly_differ :
       have ht0 := hlog_tan one_pos hc'
       have ht1 := hlog_tan (by norm_num : (0 : ℝ) < 2) h1a
       have ht2 := hlog_tan (by norm_num : (0 : ℝ) < 3) h2a
+      have hutil1 : utility 1 = Real.log := by unfold utility; simp
       unfold economicValue
       simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-        noBondData, noBondR, utility, ite_true, one_mul]
-      have h12 : (1 : ℝ) + 2 * 1 = 3 := by norm_num
-      have h11 : (1 : ℝ) + 1 = 2 := by norm_num
-      rw [h12, h11]
+        noBondData, noBondR, hutil1]
       cases i
-      · simp only [Bool.false_eq_true, ite_true, ite_false]
+      · change Real.log c' + ((1 / 2 : ℝ) * Real.log (1 + 2 * a' ()) + (4 / 3) * Real.log (1 + 1 * a' ()))
+          ≤ Real.log 1 + ((1 / 2 : ℝ) * Real.log (1 + 2 * 1) + (4 / 3) * Real.log (1 + 1 * 1))
+        rw [show (1 : ℝ) + 2 * 1 = 3 by norm_num, show (1 : ℝ) + 1 * 1 = 2 by norm_num, one_mul]
         have hlin : (1 / 2 : ℝ) * (1 + 2 * a' () - 3) / 3 + (4 / 3) * (1 + a' () - 2) / 2
             = a' () - 1 := by ring
         linarith
-      · simp only [ite_true, Bool.false_eq_true, ite_false]
+      · change Real.log c' + ((1 : ℝ) * Real.log (1 + 2 * a' ()) + (2 / 3) * Real.log (1 + 1 * a' ()))
+          ≤ Real.log 1 + ((1 : ℝ) * Real.log (1 + 2 * 1) + (2 / 3) * Real.log (1 + 1 * 1))
+        rw [show (1 : ℝ) + 2 * 1 = 3 by norm_num, show (1 : ℝ) + 1 * 1 = 2 by norm_num, one_mul]
         have hlin : (1 : ℝ) * (1 + 2 * a' () - 3) / 3 + (2 / 3) * (1 + a' () - 2) / 2
             = a' () - 1 := by ring
         linarith
@@ -475,20 +477,21 @@ theorem household_shadow_rates_strictly_differ :
   have hsdf_f : ∑ s : Bool, crraSDF (noBondData false) 1 (fun _ => 1) s = 5 / 6 := by
     unfold crraSDF consumption
     simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-      noBondData, noBondR, Real.rpow_neg_one, Real.one_rpow]
+      noBondData, noBondR, Real.rpow_neg_one]
     norm_num
   have hsdf_t : ∑ s : Bool, crraSDF (noBondData true) 1 (fun _ => 1) s = 2 / 3 := by
     unfold crraSDF consumption
     simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-      noBondData, noBondR, Real.rpow_neg_one, Real.one_rpow]
+      noBondData, noBondR, Real.rpow_neg_one]
     norm_num
   have hpr : ∀ i : Bool, ∑ s : Bool, crraSDF (noBondData i) 1 (fun _ => 1) s * noBondR s () = 1 := by
     intro i
     unfold crraSDF consumption
     simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit,
-      noBondData, noBondR, Real.rpow_neg_one, Real.one_rpow]
+      noBondData, noBondR, Real.rpow_neg_one]
     cases i <;> norm_num
-  refine ⟨hno_bond, hEq, hpr, ?_, ?_, ?_⟩ <;> rw [hsdf_f, hsdf_t] <;> norm_num
+  exact ⟨hno_bond, hEq, hpr, by rw [hsdf_f]; norm_num, by rw [hsdf_t]; norm_num,
+    by rw [hsdf_f, hsdf_t]; norm_num⟩
 
 end TheoremC
 
@@ -572,7 +575,9 @@ theorem salam_restores_efficiency :
       change x' (true, ()) ≤ 10 + q' at hb1
       linarith [hx'0 (false, ()), hx'0 (true, ())]
   · intro x' R_st _ hx'0 hc0 hc1 hweak k hlt
-    simp only [Fintype.sum_bool, ineffEconomy] at hc0 hc1
+    simp only [Fintype.sum_bool] at hc0 hc1
+    change x' true (false, ()) + x' false (false, ()) + R_st ≤ 2 + 10 at hc0
+    change x' true (true, ()) + x' false (true, ()) ≤ (10 + 2) + R_st at hc1
     have hsum_sal : ineffEconomy.U true (xSal true) + ineffEconomy.U false (xSal false) = 72 := by
       change (3 * 12 + 0 : ℝ) + (0 + 3 * 12) = 72; norm_num
     have hsum_x' : ineffEconomy.U true (x' true) + ineffEconomy.U false (x' false) ≤ 72 := by
@@ -641,7 +646,7 @@ theorem salam_arrow_debreu_equivalence
       have ht : ∀ g : G, p (d, g) * q_sal d g
           = if g = gstar d hd then vd p d x - vd p d ω else 0 := fun g => by
         dsimp only [q_sal]
-        rw [dif_pos hd]
+        rw [dite_eq_left hd]
         by_cases hg : g = gstar d hd
         · subst hg; simp only [ite_true]; exact mul_div_cancel₀ _ (hgstar d hd).ne'
         · simp [hg]
