@@ -119,7 +119,7 @@ theorem integrated_foreign_receipt
     (hss : ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
       E.U i x < E.U i ((1 - t) • x + t • x'))
     (j : J) (π : D → ℝ) (hπ1 : ∑ d ∈ E.laterDates, π d = 1) :
-    ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
+    ∃ pv ∈ PFin D G J E.d₀, ∃ _x : I → D × G → ℝ, ∃ h : I → F → ℝ,
       ∃ y : J → D × G → ℝ, ∃ u : F → FundPlan J D G,
       let p := pg pv
       let X : D → ℝ := fun d => vd p d (y j)
@@ -168,8 +168,8 @@ theorem integrated_foreign_receipt_in_fx
     (hmono : ∀ i (x x' : D × G → ℝ), (∀ s, x s ≤ x' s) → (∃ s, x s < x' s) → E.U i x < E.U i x')
     (j : J) (gF : G) (π : D → ℝ)
     (hπ1 : ∑ d ∈ E.laterDates, π d = 1) :
-    ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
-      ∃ y : J → D × G → ℝ, ∃ u : F → FundPlan J D G,
+    ∃ pv ∈ PFin D G J E.d₀, ∃ _x : I → D × G → ℝ, ∃ _h : I → F → ℝ,
+      ∃ y : J → D × G → ℝ, ∃ _u : F → FundPlan J D G,
       let p := pg pv
       let Xfx : D → ℝ := fun d => vd p d (y j) / p (d, gF)
       let Mfx := ∑ d ∈ E.laterDates, π d * Xfx d
@@ -281,8 +281,8 @@ theorem integrated_cash_in_advance_fx (E : OwnershipEconomy I J F D G)
     (hss : ∀ (i : I) (x x' : D × G → ℝ), E.U i x < E.U i x' → ∀ t : ℝ, 0 < t → t < 1 →
       E.U i x < E.U i ((1 - t) • x + t • x'))
     (hmono : ∀ i (x x' : D × G → ℝ), (∀ s, x s ≤ x' s) → (∃ s, x s < x' s) → E.U i x < E.U i x') :
-    ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ h : I → F → ℝ,
-      ∃ y : J → D × G → ℝ, ∃ u : F → FundPlan J D G,
+    ∃ pv ∈ PFin D G J E.d₀, ∃ x : I → D × G → ℝ, ∃ _h : I → F → ℝ,
+      ∃ _y : J → D × G → ℝ, ∃ _u : F → FundPlan J D G,
       (∀ s, 0 < pg pv s) ∧
       (∀ d, d ≠ E.d₀ → 0 < ∑ i, vd (pg pv) d (x i)) ∧
       (∀ (d : D) (gT : G) (MH MF VH VF PH PF e : ℝ),
@@ -338,6 +338,7 @@ section UniquenessAndStability
 
 variable {D G J : Type*} [Fintype D] [Fintype G] [Fintype J] [DecidableEq D]
 
+omit [Fintype D] [DecidableEq D] in
 /-- Two proportional vectors in `PFin D G J d₀` (with positive scale factor `t > 0`) are
 identically equal, since the date-`d₀` simplex sums to `1`. -/
 theorem eq_of_PFin_smul {d₀ : D} {pv₁ pv₂ : ((D × G) ⊕ J) → ℝ}

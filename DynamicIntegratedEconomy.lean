@@ -245,11 +245,14 @@ theorem integrated_equilibrium_debt_comparison
     (h1 j).2.2.2.1 d (E.mem_laterDates.1 hd)
   refine ⟨pv, hpv, x, h, y, u, hX, fun j' => ⟨(h1 j').1, (h1 j').2.1⟩,
     fun f d hd => ((h4 f).1 d hd).1, hc0J, fun β F₀ hβ0 hβ1 hF heq =>
-      ⟨fun d _ => ⟨integrated_ownership_never_short β _ d, integrated_debt_short F₀ _ d⟩,
+      ⟨fun d _ => ⟨integrated_ownership_never_short β (fun d => vd (pg pv) d (y j)) d,
+          integrated_debt_short F₀ (fun d => vd (pg pv) d (y j)) d⟩,
        fun uo mo hm hsg =>
-         integrated_operator_prefers_ownership E.laterDates π hπ _ hX hβ0 hβ1 hF heq uo mo hm hsg,
+         integrated_operator_prefers_ownership E.laterDates π hπ (fun d => vd (pg pv) d (y j))
+           hX hβ0 hβ1 hF heq uo mo hm hsg,
        fun ui mi hm hsg =>
-         integrated_investor_prefers_debt E.laterDates π hπ _ hX hβ0 hβ1 hF heq ui mi hm hsg⟩⟩
+         integrated_investor_prefers_debt E.laterDates π hπ (fun d => vd (pg pv) d (y j))
+           hX hβ0 hβ1 hF heq ui mi hm hsg⟩⟩
 
 end DebtComparison
 
@@ -430,6 +433,7 @@ def eqAt (E : ℕ → OwnershipEconomy I J F D G) (hss : ∀ t, SQC (E t))
   Classical.choose (exists_integrated_eq (withState (E t) (hStrong t) st)
     (withState_SQC (E t) (hStrong t) st (hss t)))
 
+omit [Nonempty I] in
 theorem eqAt_spec (E : ℕ → OwnershipEconomy I J F D G) (hss : ∀ t, SQC (E t))
     (hStrong : ∀ t i g, ∑ j, (E t).c₀ j g < (E t).ω i ((E t).d₀, g))
     (t : ℕ) (st : DynState I J D G) :
@@ -601,7 +605,7 @@ theorem integrated_first_welfare (E : OwnershipEconomy I J F D G)
         + ∑ g, p (E.d₀, g) * ∑ f, ∑ d ∈ E.laterDates, R f d g
       ≤ (∑ g, p (E.d₀, g) * ∑ i, E.ω i (E.d₀, g))
         + ∑ g, p (E.d₀, g) * ∑ j, y' j (E.d₀, g) := by
-    have h := Finset.sum_le_sum (fun g _ =>
+    have h := Finset.sum_le_sum (s := Finset.univ) (fun g _ =>
       mul_le_mul_of_nonneg_left (hfeas0 g) (hp_pos (E.d₀, g)).le)
     simp only [mul_add, Finset.sum_add_distrib] at h
     exact h
@@ -609,23 +613,25 @@ theorem integrated_first_welfare (E : OwnershipEconomy I J F D G)
       ≤ (∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ i, E.ω i (d, g))
         + (∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ j, y' j (d, g))
         + ∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ f, R f d g := by
-    have h := Finset.sum_le_sum (fun d hd => Finset.sum_le_sum (fun g _ =>
-      mul_le_mul_of_nonneg_left (hfeasD d (E.mem_laterDates.1 hd) g) (hp_pos (d, g)).le))
+    have h := Finset.sum_le_sum (s := E.laterDates) (fun d hd =>
+      Finset.sum_le_sum (s := Finset.univ) (fun g _ =>
+        mul_le_mul_of_nonneg_left (hfeasD d (E.mem_laterDates.1 hd) g) (hp_pos (d, g)).le))
     simp only [mul_add, Finset.sum_add_distrib] at h
     exact h
   have heq0 : ∑ g, p (E.d₀, g) * ∑ i, x i (E.d₀, g)
         + ∑ g, p (E.d₀, g) * ∑ f, ∑ d ∈ E.laterDates, R f d g
       = (∑ g, p (E.d₀, g) * ∑ i, E.ω i (E.d₀, g))
         + ∑ g, p (E.d₀, g) * ∑ j, y j (E.d₀, g) := by
-    have h := Finset.sum_congr rfl (fun g _ => congrArg (p (E.d₀, g) * ·) (hex0 g))
+    have h := Finset.sum_congr (s₁ := Finset.univ) rfl (fun g _ => congrArg (p (E.d₀, g) * ·) (hex0 g))
     simp only [mul_add, Finset.sum_add_distrib] at h
     exact h
   have heqD : ∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ i, x i (d, g)
       = (∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ i, E.ω i (d, g))
         + (∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ j, y j (d, g))
         + ∑ d ∈ E.laterDates, ∑ g, p (d, g) * ∑ f, R f d g := by
-    have h := Finset.sum_congr rfl (fun d hd => Finset.sum_congr rfl (fun g _ =>
-      congrArg (p (d, g) * ·) (hexD d (E.mem_laterDates.1 hd) g)))
+    have h := Finset.sum_congr (s₁ := E.laterDates) rfl (fun d hd =>
+      Finset.sum_congr (s₁ := Finset.univ) rfl (fun g _ =>
+        congrArg (p (d, g) * ·) (hexD d (E.mem_laterDates.1 hd) g)))
     simp only [mul_add, Finset.sum_add_distrib] at h
     exact h
   have hy_sum : ∑ j, val p (y' j) ≤ ∑ j, val p (y j) :=
@@ -645,7 +651,8 @@ theorem ineffU_mono (i : Bool) (x x' : Bool × Unit → ℝ)
     (hle : ∀ s, x s ≤ x' s) (hlt : ∃ s, x s < x' s) : ineffU i x < ineffU i x' := by
   obtain ⟨⟨d, ⟨⟩⟩, hs⟩ := hlt
   unfold ineffU
-  cases i <;> cases d <;> linarith [hle (false, ()), hle (true, ())]
+  cases i <;> cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false] <;>
+    linarith [hle (false, ()), hle (true, ())]
 
 def ineffEconomy : OwnershipEconomy Bool Unit Unit Bool Unit where
   d₀ := false

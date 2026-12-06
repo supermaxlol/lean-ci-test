@@ -189,7 +189,14 @@ lemma grid_cancel_gen (f : ℝ → ℝ) (t m : ℕ → ℝ) (n : ℕ) :
       Finset.sum_empty, add_zero]
     ring
   | succ n ih =>
-    rw [Finset.sum_range_succ (n := n + 1), Finset.sum_range_succ (n := n)]
+    have h1 : ∑ k ∈ Finset.range (n + 2), (f (m k) - (f (t k) + f (t (k + 1))) / 2) =
+        (∑ k ∈ Finset.range (n + 1), (f (m k) - (f (t k) + f (t (k + 1))) / 2))
+          + (f (m (n + 1)) - (f (t (n + 1)) + f (t (n + 2))) / 2) :=
+      Finset.sum_range_succ _ (n + 1)
+    have h2 : ∑ k ∈ Finset.range (n + 1), (f (t (k + 1)) - (f (m k) + f (m (k + 1))) / 2) =
+        (∑ k ∈ Finset.range n, (f (t (k + 1)) - (f (m k) + f (m (k + 1))) / 2))
+          + (f (t (n + 1)) - (f (m n) + f (m (n + 1))) / 2) :=
+      Finset.sum_range_succ _ n
     linarith
 
 /-- **Uniform-grid cancellation identity:** on any uniform `N`-grid `t_k = a + k * h` (`N ≥ 1`),
@@ -448,8 +455,10 @@ theorem grid_second_diff_abs_bound {a₀ b₀ M : ℝ} (hab : a₀ < b₀) {f G 
       have hg2 : G b₀ ≤ G (m (N - 1)) := hG_anti (m (N - 1)) hmN b₀ ⟨hab.le, le_rfl⟩ hmN.2
       have := Finset.sum_le_sum hterm
       linarith
-  have hcan := grid_second_diff_cancel f a₀ b₀ hN
-  dsimp only at hcan
+  have hcan : (∑ k ∈ Finset.range N, (f (m k) - (f (t k) + f (t (k + 1))) / 2))
+      + (∑ k ∈ Finset.range (N - 1), (f (t (k + 1)) - (f (m k) + f (m (k + 1))) / 2))
+      = (f (m 0) - f (t 0)) / 2 + (f (m (N - 1)) - f (t N)) / 2 :=
+    grid_second_diff_cancel f a₀ b₀ hN
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM a₀ ⟨le_rfl, hab.le⟩)
   have hm0_b := abs_le.1 (hM (m 0) (hm_mem 0 (by omega)))
   have ht0_b := abs_le.1 (hM (t 0) (ht_mem 0 (by omega)))
@@ -954,6 +963,8 @@ theorem non_lipschitz_no_concave_decomp {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 
                 + scalarTrade (x i) (a₀ + ((k + 1 : ℕ) : ℝ) * ((b₀ - a₀) / (N : ℝ)))) / 2)) := by
           rw [← Finset.sum_neg_distrib]
           exact Finset.sum_congr rfl fun k _ => by ring
+        dsimp only at hb
+        dsimp only
         rw [hneg_sum, abs_neg] at hb
         exact hb
       · refine ⟨0, fun {N} hN => ?_⟩

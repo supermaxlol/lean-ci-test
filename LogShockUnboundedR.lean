@@ -310,7 +310,10 @@ theorem ustar_le_R (x : XR R) :
     have hu := κOf_undom S.hR hε0 hεR y.2 a
     have hr0 := r0_le_R hβ0 hβ1 y.2.1 hu.2.1 hu.2.2
     unfold obj rsR
+    have hmuladd : β / (1 - β) * (Real.log 2 + Lr p ρ) =
+        β / (1 - β) * Real.log 2 + β / (1 - β) * Lr p ρ := by ring
     linarith
+  have : Nonempty (XR R) := ⟨⟨1, by norm_num, S.hR⟩⟩
   have hs : sp ≤ β / (1 - β) * (Real.log 2 + Lr p ρ) + β * sp := ciSup_le step
   have h1 : 0 < 1 - β := by linarith
   have hs' : sp ≤ (β / (1 - β) * (Real.log 2 + Lr p ρ)) / (1 - β) := by
@@ -351,7 +354,8 @@ theorem ustar_ge_R (x : XR R) :
       have hlog2 : 0 ≤ Real.log (2 - (1 / (2 * R)) * y.1) := Real.log_nonneg (by linarith)
       rw [h1sub]
       nlinarith [mul_nonneg hc hlog2]
-    unfold rsR at h1
+    have e : rsR β ε (Lr p ρ) y u = r0 β y.1 (κOf ε y.1 u) + β / (1 - β) * Lr p ρ := rfl
+    rw [e] at h1
     linarith
   have : Nonempty (XR R) := ⟨⟨1, by norm_num, S.hR⟩⟩
   have hi : RhR β R + β / (1 - β) * Lr p ρ + β * i ≤ i := le_ciInf step
@@ -458,6 +462,7 @@ def AdmUndom (R : ℝ) (τ : List Sx → ℝ → ℝ) : Prop :=
 def AdmAll (R : ℝ) (τ : List Sx → ℝ → ℝ) : Prop :=
   ∀ h W, W ∈ Ioc (0 : ℝ) R → τ h W ∈ Ioo (0 : ℝ) 1 ∧ (1 - τ h W) * W < 2
 
+omit [Fintype Sx] in
 lemma AdmUndom.toAll {τ : List Sx → ℝ → ℝ} (hτ : AdmUndom R τ) : AdmAll R τ :=
   fun h W hW => ⟨(hτ h W hW).1, by linarith [(hτ h W hW).2]⟩
 
@@ -595,8 +600,8 @@ lemma JU_eq_J_R (S : ShockR R p ρ) (_hβ0 : 0 ≤ β) (_hβ1 : β < 1) (hε0 : 
       rsR β ε (Lr p ρ) x (σ x) +
         β * ∑ s, p s * J (rsR β ε (Lr p ρ)) (fsR S hε0 hεR) p β n (fun _ => σ)
           (fsR S hε0 hεR x (σ x) s)
-    rw [e0]
-    unfold rsR
+    have e1 : rsR β ε (Lr p ρ) x (σ x) = r0 β x.1 (κOf ε x.1 (σ x)) + β / (1 - β) * Lr p ρ := rfl
+    rw [e0, e1]
     congr 2
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [← ih (fun h => τ (h ++ [s])) (fun h y => hτ _ y)]
@@ -723,7 +728,7 @@ theorem V_strictMono (S : ShockR R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : S
   have hcont : ∀ s : Sx, (fun h => τ₂ (h ++ [s])) = (fun h => τ₁ (h ++ [s])) := fun s => by
     funext h W
     cases h <;> rfl
-  have hτ₂_0 : τ₂ [] W₂.1 = 1 - z₁ / W₂.1 := by simp only [τ₂, if_pos hlt.le]
+  have hτ₂_0 : τ₂ [] W₂.1 = 1 - z₁ / W₂.1 := by simp only [τ₂, hlt.le, ↓reduceIte]
   have hg_eq : g W₂.1 (τ₂ [] W₂.1) = g W₁.1 κ₁ := by
     rw [hτ₂_0]
     have hz_eq : (1 - (1 - z₁ / W₂.1)) * W₂.1 = z₁ := by
@@ -731,7 +736,7 @@ theorem V_strictMono (S : ShockR R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : S
     unfold g
     rw [hz_eq]
   have hc₂_eq : τ₂ [] W₂.1 * W₂.1 = W₂.1 - z₁ := by
-    rw [hτ₂_0]; field_simp [W₂.2.1.ne']; ring
+    rw [hτ₂_0]; field_simp [W₂.2.1.ne']
   have hc₁_eq : κ₁ * W₁.1 = W₁.1 - z₁ := by ring
   set Δ := Real.log (W₂.1 - z₁) - Real.log (W₁.1 - z₁)
   have hΔ_pos : 0 < Δ := by
@@ -771,14 +776,13 @@ lemma bell_V_sub_eq (S : ShockR R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Sm
       β * ∑ s, p s * vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound)
         ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩) -
       vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound) x := by
-  set Hy := HS_R S hβ0.le hβ1 hS.pos hS.bound
   have hg := g_mem_all x.2.1 hκ hz
   have h1 : (1 - β) ≠ 0 := by linarith
   have hsum : ∑ s, p s * VR S hβ0 hβ1 hS ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ =
-      ∑ s, p s * vstar Hy ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ +
+      ∑ s, p s * vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound) ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ +
         (Lr p ρ + Real.log (g x.1 κ)) / (1 - β) := by
     have e : ∀ s, p s * VR S hβ0 hβ1 hS ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ =
-        p s * vstar Hy ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ +
+        p s * vstar (HS_R S hβ0.le hβ1 hS.pos hS.bound) ⟨ρ s * g x.1 κ, next_mem_all S x.2 hκ hz s⟩ +
           (p s * Real.log (ρ s) + p s * Real.log (g x.1 κ)) / (1 - β) := fun s => by
       unfold VR
       rw [Real.log_mul (S.hρ0 s).ne' hg.1.ne']
@@ -789,7 +793,6 @@ lemma bell_V_sub_eq (S : ShockR R p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Sm
   have hls := log_step_all (β := β) x.2.1 hκ hz hβ1
   rw [hsum, hls]
   unfold VR
-  dsimp only [Hy]
   field_simp [h1]
   ring
 
