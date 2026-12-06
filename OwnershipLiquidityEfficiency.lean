@@ -1349,8 +1349,7 @@ theorem liquid_strict_monotone_clearing (E : OwnershipEconomy I J F D G)
           = if g' = g then p (d', g) * ε else 0 := by
         intro g'; by_cases hg : g' = g
         · subst hg; simp
-        · have hne : (d', g') ≠ (d', g) := fun h0 => hg (Prod.mk.inj h0).2
-          simp [Pi.single_eq_of_ne hne, hg]
+        · simp [hg]
       rw [Finset.sum_congr rfl (fun g' _ => hs1 g')]; simp
     · simp only [hdd, ite_false]
       refine Finset.sum_eq_zero (fun g' _ => ?_)
@@ -2265,8 +2264,14 @@ theorem capitalized_liquid_efficient_witness :
             PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul]
           change (2 + 8 : ℝ) = (1 + 1) + 8; norm_num)
       x' y' hy' hx'0
-      (fun g => by rw [hd0]; exact hfeas0 g)
-      (fun d hd g => hfeasD d hd g)
+      (fun g => by
+        rw [hd0]
+        have h0 : ∑ f : Unit, ∑ d ∈ liquidEffEconomy.laterDates,
+            (∑ i : Bool, (0 : Bool → Unit → ℝ) i f) * (uEff f).2.1 d g = 0 := by simp
+        dsimp only; rw [h0, add_zero]; exact hfeas0 g)
+      (fun d hd g => by
+        have h0 : ∑ f : Unit, (∑ i : Bool, (0 : Bool → Unit → ℝ) i f) * (uEff f).2.1 d g = 0 := by simp
+        dsimp only; rw [h0, add_zero]; exact hfeasD d hd g)
       hweak
     -- Local non-satiation of logU
     let δ : ℝ := ε / (2 * (|p' (false, ())| + 1))
@@ -2274,11 +2279,10 @@ theorem capitalized_liquid_efficient_witness :
     refine ⟨x0 + Pi.single (false, ()) δ, fun ⟨d, ⟨⟩⟩ => ?_, ?_, logU_mono i x0 (false, ()) δ hδ⟩
     · cases d
       · simp [Pi.add_apply]; linarith [hx0 (false, ())]
-      · simp [Pi.add_apply, Pi.single_eq_of_ne (show ((true, ()) : Bool × Unit) ≠ (false, ()) by decide),
-          hx0 (true, ())]
+      · simp [Pi.add_apply, hx0 (true, ())]
     · have hv : val p' (x0 + Pi.single (false, ()) δ) = val p' x0 + p' (false, ()) * δ := by
         unfold val; rw [Fintype.sum_prod_type, Fintype.sum_prod_type]
-        simp [Fintype.sum_bool, Pi.single_eq_of_ne (show ((true, ()) : Bool × Unit) ≠ (false, ()) by decide)]
+        simp
         ring
       have hbd : p' (false, ()) * δ ≤ |p' (false, ())| * δ :=
         mul_le_mul_of_nonneg_right (le_abs_self _) hδ.le
@@ -2708,13 +2712,15 @@ theorem incomplete_span_inefficient
     unfold OwnershipEconomy.resRes at hrr
     rw [hret, hval1, hval1, hval1] at hrr
     change (1 / 4 : ℝ) + (1 - (u ()).2.2) * (1 / 4) - r₁ ≤ 0 at hrr
-    nlinarith
+    linarith only [hrr, hσ0]
   have hres2 : (1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4) ≤ r₂ := by
     have hrr := (hz.2.2.1 ()).1.1.2.2.2.2.2.2 2 (by rw [hlater]; simp)
     unfold OwnershipEconomy.resRes at hrr
     rw [hret, hval2, hval2, hval2] at hrr
     change (1 / 4 : ℝ) + (1 - (u ()).2.2) * (1 / 4) - r₂ ≤ 0 at hrr
-    nlinarith
+    linarith only [hrr, hσ0]
+  have hhon_nn : 0 ≤ (1 - (u ()).2.2 / 2) * (1 / 4) := by linarith only [hσ1]
+  have hfal_nn : 0 ≤ (1 - (u ()).2.2) * (1 / 4) := by linarith only [hσ1]
   have hxf1 : x false (1, ()) ≤ 3 + R₁ := by
     have hb := (hz.2.2.2.2.2.1 false).2.2.2.2.1 1 (by decide)
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Fintype.sum_bool,
@@ -2726,16 +2732,33 @@ theorem incomplete_span_inefficient
     have hsf_own : (s false () + h false () * (u ()).1 ()) * y () (1, ()) ≤ 2 := by
       have h1 : s false () + h false () * (u ()).1 () ≤ 1 := by
         have hst0 : 0 ≤ s true () := (hz.2.2.2.2.2.1 true).2.2.1 ()
-        nlinarith
-      nlinarith [hy_mem.2.1, hy_mem.2.2.1]
-    have hrem_nn : 0 ≤ r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4) := by linarith
-    have hhon_nn : 0 ≤ (1 - (u ()).2.2 / 2) * (1 / 4) := by nlinarith
-    have hfal_nn : 0 ≤ (1 - (u ()).2.2) * (1 / 4) := by nlinarith
-    have hhf_le : h false () ≤ H := by linarith
+        have hmul : h false () * (u ()).1 () ≤ H * (u ()).1 () :=
+          mul_le_mul_of_nonneg_right (by linarith only [hht0] : h false () ≤ H) hα0
+        linarith only [hown, hst0, hmul]
+      nlinarith only [h1, hy_mem.2.1, hy_mem.2.2.1]
+    have hrem_nn : 0 ≤ r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4) := by
+      linarith only [hres1]
+    have hhf_le : h false () ≤ H := by linarith only [hht0]
     have hres_bnd : H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
         + h false () * (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) ≤ R₁ := by
-      nlinarith
-    nlinarith
+      have h1 : h false () * (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))
+          ≤ H * (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) :=
+        mul_le_mul_of_nonneg_right hhf_le hrem_nn
+      have h2 : H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+          ≤ H * ((1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4)) := by
+        nlinarith only [hH0, hhon_nn, hfal_nn]
+      have hsum : H * ((1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4))
+          + H * (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) = R₁ := by
+        dsimp only [R₁]; ring
+      linarith only [h1, h2, hsum]
+    have hring : 1 + s false () * y () (1, ())
+          + (H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+            + h false () * ((u ()).1 () * y () (1, ())
+              + (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))))
+        = 1 + (s false () + h false () * (u ()).1 ()) * y () (1, ())
+          + (H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+            + h false () * (r₁ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))) := by ring
+    linarith only [hb, hring, hsf_own, hres_bnd]
   have hxt2 : x true (2, ()) ≤ 3 + R₂ := by
     have hb := (hz.2.2.2.2.2.1 true).2.2.2.2.1 2 (by decide)
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, Fintype.sum_bool,
@@ -2747,21 +2770,40 @@ theorem incomplete_span_inefficient
     have hst_own : (s true () + h true () * (u ()).1 ()) * y () (2, ()) ≤ 2 := by
       have h1 : s true () + h true () * (u ()).1 () ≤ 1 := by
         have hsf0 : 0 ≤ s false () := (hz.2.2.2.2.2.1 false).2.2.1 ()
-        nlinarith
-      rw [hy_mem.2.2.2]; nlinarith [hy_mem.2.1, hy_mem.2.2.1]
-    have hrem_nn : 0 ≤ r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4) := by linarith
-    have hhon_nn : 0 ≤ (1 - (u ()).2.2 / 2) * (1 / 4) := by nlinarith
-    have hfal_nn : 0 ≤ (1 - (u ()).2.2) * (1 / 4) := by nlinarith
-    have hht_le : h true () ≤ H := by linarith
+        have hmul : h true () * (u ()).1 () ≤ H * (u ()).1 () :=
+          mul_le_mul_of_nonneg_right (by linarith only [hhf0] : h true () ≤ H) hα0
+        linarith only [hown, hsf0, hmul]
+      rw [hy_mem.2.2.2]
+      nlinarith only [h1, hy_mem.2.1, hy_mem.2.2.1]
+    have hrem_nn : 0 ≤ r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4) := by
+      linarith only [hres2]
+    have hht_le : h true () ≤ H := by linarith only [hhf0]
     have hres_bnd : H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
         + h true () * (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) ≤ R₂ := by
-      nlinarith
-    nlinarith
+      have h1 : h true () * (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))
+          ≤ H * (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) :=
+        mul_le_mul_of_nonneg_right hht_le hrem_nn
+      have h2 : H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+          ≤ H * ((1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4)) := by
+        nlinarith only [hH0, hhon_nn, hfal_nn]
+      have hsum : H * ((1 - (u ()).2.2 / 2) * (1 / 4) + (1 - (u ()).2.2) * (1 / 4))
+          + H * (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4)) = R₂ := by
+        dsimp only [R₂]; ring
+      linarith only [h1, h2, hsum]
+    have hring : 1 + s true () * y () (2, ())
+          + (H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+            + h true () * ((u ()).1 () * y () (2, ())
+              + (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))))
+        = 1 + (s true () + h true () * (u ()).1 ()) * y () (2, ())
+          + (H * (1 / 2) * ((1 - (u ()).2.2 / 2) * (1 / 4))
+            + h true () * (r₂ - (1 - (u ()).2.2 / 2) * (1 / 4) - (1 - (u ()).2.2) * (1 / 4))) := by ring
+    linarith only [hb, hring, hst_own, hres_bnd]
   refine ⟨fun ⟨⟩ => by simp [incompleteSpanEconomy, symY, spanYFull],
     fun i ⟨d, _⟩ => by cases i <;> fin_cases d <;> simp [spanSwap],
     fun d => by
-      fin_cases d <;> simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
-        PUnit.default_eq_unit] <;> simp [spanSwap, incompleteSpanEconomy, spanYFull] <;> norm_num,
+      fin_cases d <;> (simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton,
+        PUnit.default_eq_unit, spanSwap, incompleteSpanEconomy, spanYFull, Fin.isValue,
+        Fin.reduceEq, ite_true, ite_false]; norm_num),
     fun i => ?_⟩
   have hx0f : 0 ≤ x false (0, ()) := (hz.2.2.2.2.2.1 false).1 (0, ())
   have hx0t : 0 ≤ x true (0, ()) := (hz.2.2.2.2.2.1 true).1 (0, ())
@@ -2771,9 +2813,9 @@ theorem incomplete_span_inefficient
   have hx2t : 0 ≤ x true (2, ()) := (hz.2.2.2.2.2.1 true).1 (2, ())
   cases i
   · change x false (0, ()) + 4 * x false (1, ()) + x false (2, ()) < 1 + 4 * 12 + 0
-    linarith [hc0, hc2, hxf1, hx0t, hx2t, hR20]
+    linarith only [hc0, hc2, hxf1, hx0t, hx2t, hR20]
   · change x true (0, ()) + x true (1, ()) + 4 * x true (2, ()) < 1 + 0 + 4 * 12
-    linarith [hc0, hc1, hxt2, hx0f, hx1f, hR10]
+    linarith only [hc0, hc1, hxt2, hx0f, hx1f, hR10]
 
 end ConcreteWitnessAndLimits
 

@@ -196,7 +196,7 @@ for `scaleTech` with `a, b, T > 0` at any non-negative prices `p` with positive 
 - when `R ≤ a * C`, the unique optimal plan is clean exit (`y* = 0`);
 - when `a * C < R`, net value is strictly positive and gross return strictly exceeds `1`. -/
 theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G → ℝ)
-    (hk : ∀ g, 0 ≤ kIn g) (hq : ∀ d g, 0 ≤ qOut d g)
+    (_hk : ∀ g, 0 ≤ kIn g) (hq : ∀ d g, 0 ≤ qOut d g)
     {a b T : ℝ} (ha : 0 < a) (hb : 0 < b) (hT : 0 < T)
     (p : D × G → ℝ) (hp : ∀ dg, 0 ≤ p dg)
     (hC : 0 < ∑ g, p (d₀, g) * kIn g) :
@@ -578,8 +578,14 @@ theorem selective_entry_witness :
     rw [hy_false_zero] at h1; exact h1
   -- Fund feasibility and optimality
   have hu_feas : uSel () ∈ selectiveEntryEconomy.fundFeas () pvSel := by
-    refine ⟨fun j => by cases j; · simp [uSel]; · simp only [uSel, ite_true]; norm_num,
-      fun d _ => by cases d; · simp [uSel]; · simp only [uSel, ite_true]; norm_num,
+    refine ⟨fun j => by
+        cases j
+        · simp [uSel]
+        · simp only [uSel, ite_true]; norm_num,
+      fun d _ => by
+        cases d
+        · simp [uSel]
+        · simp only [uSel, ite_true]; norm_num,
       fun _ => by rw [hd0]; simp [uSel], ⟨zero_le_one, le_rfl⟩, ?_, fun d hd => ?_, fun d hd => ?_⟩
     · rw [hlater]; simp only [Fintype.sum_bool, Finset.sum_singleton, Finset.univ_unique,
         PUnit.default_eq_unit]; simp [uSel, selectiveEntryEconomy]; norm_num
