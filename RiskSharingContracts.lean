@@ -135,8 +135,9 @@ theorem borch_wilson_default_free_foc [DecidableEq D] (s : Finset D) (π X φ : 
         (hasDerivAt_id (0 : ℝ)).const_sub (wO + X d - φ d)
       have hout : HasDerivAt uO (mO (wO + X d - φ d)) (wO + X d - φ d - 0) := by simpa using huO
       simpa using (((hout.comp 0 hin).sub_const (uO (wO + X d - φ d))).const_mul (π d)).const_mul lw
-    have hsum := ((h1.add h2).add_const (f 0)).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff_eq ε]))
+    have hsum : HasDerivAt f (π d * mI (wI + φ d) + lw * (π d * -mO (wO + X d - φ d))) 0 :=
+      ((h1.add h2).add_const (f 0)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff_eq ε]))
     have hval : π d * mI (wI + φ d) + lw * (π d * -mO (wO + X d - φ d))
         = π d * (mI (wI + φ d) - lw * mO (wO + X d - φ d)) := by ring
     rwa [hval] at hsum
@@ -172,7 +173,8 @@ private lemma positive_deriv_eventually_gt {g : ℝ → ℝ} {d : ℝ} (hd : 0 <
   have hdist0 : dist ε 0 < δ := by rw [Real.dist_eq, sub_zero, abs_of_pos hε0]; exact hεδ
   have hdist := hball hne hdist0
   rw [Real.dist_eq, slope_def_field, sub_zero] at hdist
-  have hlb : d / 2 < (g ε - g 0) / ε := by linarith [(abs_lt.1 hdist).1]
+  have hdist1 := (abs_lt.1 hdist).1
+  have hlb : d / 2 < (g ε - g 0) / ε := by linarith
   have hmul : (d / 2) * ε < g ε - g 0 := (lt_div_iff₀ hε0).1 hlb
   have hpos : 0 < (d / 2) * ε := mul_pos (half_pos hd) hε0
   linarith
@@ -255,8 +257,9 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
       have hc := ((hout.comp 0 hin).sub_const (uI (wI + β * X d₂))).const_mul (π d₂)
       have hv : π d₂ * (mI₂ * (-k / π d₂)) = -(k * mI₂) := by field_simp [hπ₂.ne']
       rwa [hv] at hc
-    have hsum := ((h1.add h2).add_const (gI 0)).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
+    have hsum : HasDerivAt gI (mI₁ + -(k * mI₂)) 0 :=
+      ((h1.add h2).add_const (gI 0)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
     have hv : mI₁ + -(k * mI₂) = mI₁ - k * mI₂ := by ring
     rwa [hv] at hsum
   have hderivO : HasDerivAt gO (k * mO₂ - mO₁) 0 := by
@@ -299,8 +302,9 @@ private lemma nonlinear_dominates_oriented [DecidableEq D] (s : Finset D) (π X 
       have hc := ((hout.comp 0 hin).sub_const (uO (wO + (1 - β) * X d₂))).const_mul (π d₂)
       have hv : π d₂ * (mO₂ * (k / π d₂)) = k * mO₂ := by field_simp [hπ₂.ne']
       rwa [hv] at hc
-    have hsum := ((h1.add h2).add_const (gO 0)).congr_of_eventuallyEq
-      (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
+    have hsum : HasDerivAt gO (-mO₁ + k * mO₂) 0 :=
+      ((h1.add h2).add_const (gO 0)).congr_of_eventuallyEq
+        (Filter.Eventually.of_forall (fun ε => by simp only [Pi.add_apply]; linarith [hdiff ε]))
     have hv : -mO₁ + k * mO₂ = k * mO₂ - mO₁ := by ring
     rwa [hv] at hsum
   obtain ⟨δI, hδI, hgtI⟩ := positive_deriv_eventually_gt hdI_pos hderivI

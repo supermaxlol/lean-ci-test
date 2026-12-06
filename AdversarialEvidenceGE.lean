@@ -153,7 +153,9 @@ theorem bribe_proof_iff {R S g : ℝ} (hRS : -S < R) (k : ℕ) (θ : Bool)
       · linarith
       · exact le_rfl, ?_, fun a ha => ?_⟩
     · have hsum : ∑ a ∈ L, b a = (L.card : ℝ) * (R + S + δ) := by
-        rw [Finset.sum_congr rfl (fun a ha => by simp [b, ha]), Finset.sum_const, nsmul_eq_mul]
+        have h1 : ∑ a ∈ L, b a = ∑ _a ∈ L, (R + S + δ) :=
+          Finset.sum_congr rfl (fun a ha => by simp [b, ha])
+        rw [h1, Finset.sum_const, nsmul_eq_mul]
       rw [hsum]
       have hmul : (L.card : ℝ) * δ = (B - (L.card : ℝ) * (R + S)) / 2 := by
         dsimp only [δ]; field_simp [hcard.ne']
@@ -197,7 +199,7 @@ variable {I J F D G A : Type*} [Fintype I] [Fintype J] [Fintype F] [Fintype D] [
   [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G]
   [DecidableEq D] [DecidableEq G] [DecidableEq J]
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq D] [DecidableEq G] [DecidableEq J] in
+omit [Fintype J] [Fintype D] [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq D] [DecidableEq G] [DecidableEq J] in
 /-- **Price-dependent bribe deterrence:** at equilibrium prices `blockD pv d`, if total reward plus
 slashed stake per quorum member satisfies `val (blockD pv d) Lfal ≤ k * (R_val + S_val)`
 (`-S_val < R_val`, `1 ≤ k`), then no external bribe funded within the equilibrium value of the
@@ -228,7 +230,7 @@ theorem equilibrium_bribe_bound {pv : ((D × G) ⊕ J) → ℝ} {d : D}
     mul_le_mul_of_nonneg_right hk_le hRSpos.le
   linarith
 
-omit [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq D] [DecidableEq G] [DecidableEq J] in
+omit [Fintype J] [Fintype D] [Nonempty I] [Nonempty J] [Nonempty F] [Nonempty G] [DecidableEq D] [DecidableEq G] [DecidableEq J] in
 /-- **Adversarial limit 2 (bribery breaks attestation when equilibrium false-claim value exceeds
 quorum stake + reward):** at any equilibrium price `pv` where
 `k * (R_val + S_val) < val (blockD pv d) Lfal` (`-S_val < R_val`), for any dishonest quorum
@@ -324,7 +326,7 @@ theorem integrated_collusion_proof_equilibrium (E : OwnershipEconomy I J F D G)
       val_pos_of_simplex (blockD pv d) _ hpd.1 hpd.2 (fun g => sub_pos.2 (hchal_cov f d hd g))
     have heq : val (blockD pv d) (fun g => ρ * (k : ℝ) * S_bask f d g - (D_bask f d g + c_bask f d g))
         = ρ * S_v * (k : ℝ) - (D_v + c_v) := by
-      unfold R_v S_v D_v c_v val
+      unfold S_v D_v c_v val
       simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul]
       congr 1
       exact Finset.sum_congr rfl (fun g _ => by ring)

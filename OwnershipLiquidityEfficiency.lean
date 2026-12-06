@@ -319,10 +319,10 @@ theorem liqBud_lhc (E : OwnershipEconomy I J F D G) (i : I) (env : OwnershipEcon
       have hW' : Tendsto (fun n => E.Wbase i (q n).1 (q n).2.1 (q n).2.2.1 (q n).2.2.2 d)
           atTop (𝓝 (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)) :=
         (hWc.tendsto env).comp hq
-      have hprod : Continuous (fun e : OwnershipEconomy.Env I J F D G => (e, c)) :=
-        continuous_id.prodMk continuous_const
-      have hSc : Continuous (fun e : OwnershipEconomy.Env I J F D G => liqSpend E e c d) :=
-        (liqSpend_continuous E d).comp hprod
+      have hSc : Continuous (fun e : OwnershipEconomy.Env I J F D G => liqSpend E e c d) := by
+        change Continuous ((fun pr : OwnershipEconomy.Env I J F D G × HHChoice J F D G =>
+          liqSpend E pr.1 pr.2 d) ∘ (fun e : OwnershipEconomy.Env I J F D G => (e, c)))
+        exact (liqSpend_continuous E d).comp (continuous_id.prodMk continuous_const)
       have hS' : Tendsto (fun n => liqSpend E (q n) c d) atTop (𝓝 (liqSpend E env c d)) :=
         (hSc.tendsto env).comp hq
       have hmax : max (liqSpend E env c d) (E.Wbase i env.1 env.2.1 env.2.2.1 env.2.2.2 d)
@@ -1345,7 +1345,7 @@ theorem liquid_strict_monotone_clearing (E : OwnershipEconomy I J F D G)
     unfold vd; simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]; congr 1
     by_cases hdd : d' = d
     · subst hdd; simp only [ite_true]
-      have hs1 : ∀ g' : G, p (d', g') * (Pi.single (f := fun _ : D × G => ℝ) (d', g) ε (d', g'))
+      have hs1 : ∀ g' : G, p (d', g') * (Pi.single (M := fun _ : D × G => ℝ) (d', g) ε (d', g'))
           = if g' = g then p (d', g) * ε else 0 := by
         intro g'; by_cases hg : g' = g
         · subst hg; simp
@@ -2236,7 +2236,7 @@ theorem capitalized_liquid_efficient_witness :
   · -- Global Pareto efficiency directly from `liquid_ownership_pareto_efficient`
     intro x' y' hy' hx'0 hfeas0 hfeasD hweak
     refine liquid_ownership_pareto_efficient liquidEffEconomy hz_eq
-      (fun i => semistrict_of_concave (logU_concave i))
+      (fun i => semistrict_of_concave (logU i) (logU_concave i))
       (fun i x0 hx0 p' ε hε => ?_)
       (fun d => if d then 1 / 9 else 1) rfl (fun d => by cases d <;> norm_num)
       {()}
@@ -2250,8 +2250,8 @@ theorem capitalized_liquid_efficient_witness :
           change (1 / 8 : ℝ) * 8 = 1; norm_num⟩)
       (fun i _ _ => by cases i <;> simp [sEff] <;> norm_num)
       (fun ⟨⟩ y0 hy0 => by
-        rw [Fintype.sum_bool, hvd0, hvd1, hy0.1]
-        change (1 : ℝ) * (1 / 9 * 0) + 1 / 9 * y0 (true, ()) ≤ 1 * (1 / 9 * 0) + 1 / 9 * 8
+        simp only [Fintype.sum_bool, hvd0, hvd1, hy0.1, ite_true, Bool.false_eq_true, ite_false]
+        change (1 / 9 : ℝ) * y0 (true, ()) + 1 * (1 / 9 * 0) ≤ 1 / 9 * 8 + 1 * (1 / 9 * 0)
         linarith [hy0.2.2])
       (fun ⟨⟩ => by
         rw [hd0]
@@ -2265,8 +2265,8 @@ theorem capitalized_liquid_efficient_witness :
             PUnit.default_eq_unit, Pi.zero_apply, add_zero, zero_mul]
           change (2 + 8 : ℝ) = (1 + 1) + 8; norm_num)
       x' y' hy' hx'0
-      (fun g => by simpa [Fintype.sum_bool] using hfeas0 g)
-      (fun d hd g => by simpa [Fintype.sum_bool] using hfeasD d hd g)
+      (fun g => by rw [hd0]; exact hfeas0 g)
+      (fun d hd g => hfeasD d hd g)
       hweak
     -- Local non-satiation of logU
     let δ : ℝ := ε / (2 * (|p' (false, ())| + 1))
@@ -2458,7 +2458,8 @@ theorem inalienable_income_inefficient
       have hαeq : α = 0 := by nlinarith
       have hcomp := hsm.2.2.2.1 ()
       simp only [Fintype.sum_bool, Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit] at hcomp
-      rw [hs0 false, hs0 true, hαeq] at hcomp
+      have hαeq' : (u ()).1 () = 0 := hαeq
+      rw [hs0 false, hs0 true, hαeq'] at hcomp
       linarith
     · exact hveq.symm
   have hp0 : pg pv (false, ()) = 1 := by linarith
@@ -2476,7 +2477,7 @@ theorem inalienable_income_inefficient
     rw [hd0] at hb
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hlater, hvd0, hval0,
       hp0, hv0, hy0, Pi.zero_apply, one_mul, zero_mul, add_zero, zero_add] at hb
-    change x false (false, ()) + r * h false () ≤ 8 at hb; exact hb
+    change x false (false, ()) + r * h false () ≤ 8 + (1 / 2) * 0 at hb; linarith
   have hbf1 : x false (true, ()) ≤ 2 + r * h false () := by
     have hb := (hz.2.2.2.2.2.1 false).2.2.2.2.1 true (by decide)
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hvd1, hval1,
@@ -2489,7 +2490,7 @@ theorem inalienable_income_inefficient
     rw [hd0] at hb
     simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit, hlater, hvd0, hval0,
       hp0, hv0, hy0, Pi.zero_apply, one_mul, zero_mul, add_zero, zero_add] at hb
-    change x true (false, ()) + r * h true () ≤ 2 at hb
+    change x true (false, ()) + r * h true () ≤ 2 + (1 / 2) * 0 at hb
     nlinarith
   have hR_le : (∑ i : Bool, h i ()) * r ≤ 10 := by
     have hc := hz.2.2.2.2.2.2.1 ()
@@ -2770,9 +2771,9 @@ theorem incomplete_span_inefficient
   have hx2t : 0 ≤ x true (2, ()) := (hz.2.2.2.2.2.1 true).1 (2, ())
   cases i
   · change x false (0, ()) + 4 * x false (1, ()) + x false (2, ()) < 1 + 4 * 12 + 0
-    linarith
+    linarith [hc0, hc2, hxf1, hx0t, hx2t, hR20]
   · change x true (0, ()) + x true (1, ()) + 4 * x true (2, ()) < 1 + 0 + 4 * 12
-    linarith
+    linarith [hc0, hc1, hxt2, hx0f, hx1f, hR10]
 
 end ConcreteWitnessAndLimits
 

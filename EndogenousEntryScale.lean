@@ -87,7 +87,7 @@ theorem scalePlan_lin (d₀ : D) (kIn : G → ℝ) (qOut : D → G → ℝ)
     Pi.smul_apply, smul_eq_mul]
   split_ifs <;> ring
 
-theorem scaleParams_compact (a b T : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hT : 0 ≤ T) :
+theorem scaleParams_compact (a b T : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (_hT : 0 ≤ T) :
     IsCompact (scaleParams a b T) := by
   have hsub : scaleParams a b T ⊆ Set.Icc 0 T ×ˢ Set.Icc 0 (a * T + (b / 2) * T ^ 2) := by
     intro tc htc
@@ -287,8 +287,9 @@ theorem scaleTech_entry_exit_opt (d₀ : D) (kIn : G → ℝ) (qOut : D → G �
     have ht1T : t1 ≤ T := min_le_left _ _
     have ht1_bd : t1 ≤ (R - a * C) / (2 * b * C) := min_le_right _ _
     have h1 : t1 * (2 * b * C) ≤ R - a * C := (le_div_iff₀ (by positivity : 0 < 2 * b * C)).1 ht1_bd
+    have hsq1 : t1 ^ 2 ≤ T ^ 2 := by nlinarith
     have hy1 : scalePlan d₀ kIn qOut (t1, a * t1 + (b / 2) * t1 ^ 2) ∈ scaleTech d₀ kIn qOut a b T :=
-      ⟨(t1, a * t1 + (b / 2) * t1 ^ 2), ⟨ht10.le, ht1T, le_rfl, by dsimp only; nlinarith [ht10, ht1T, ha, hb]⟩, rfl⟩
+      ⟨(t1, a * t1 + (b / 2) * t1 ^ 2), ⟨ht10.le, ht1T, le_rfl, by dsimp only; nlinarith [ht10, ht1T, ha, hb, hsq1]⟩, rfl⟩
     have hv1 : 0 < val p (scalePlan d₀ kIn qOut (t1, a * t1 + (b / 2) * t1 ^ 2)) := by
       rw [val_scalePlan]
       have hfac : t1 * R - (a * t1 + (b / 2) * t1 ^ 2) * C
@@ -509,7 +510,9 @@ theorem selective_entry_witness :
     refine ⟨⟨fun k => ?_, ?_⟩, fun d hd => ⟨fun ⟨⟩ => ?_, ?_⟩⟩
     · rcases k with ⟨⟨⟩⟩ | j
       · simp [block0, pvSel]
-      · cases j <;> simp [block0, pvSel] <;> norm_num
+      · cases j
+        · simp [block0, pvSel]
+        · simp only [block0, pvSel]; norm_num
     · rw [Fintype.sum_sum_type]; simp only [Fintype.sum_bool, Finset.univ_unique,
         Finset.sum_singleton, PUnit.default_eq_unit]; simp [block0, pvSel]; norm_num
     · cases d
@@ -543,7 +546,10 @@ theorem selective_entry_witness :
         1 / 2 * min 1 (max 0 ((4 - 1 / 2 * (1 / 2)) / (1 * (1 / 2)))) ^ 2) := by
     have hmin : min (1 : ℝ) (max 0 ((4 - 1 / 2 * (1 / 2)) / (1 * (1 / 2)))) = 1 := by norm_num
     rw [hmin]
-    funext ⟨d, ⟨⟩⟩; cases d <;> simp [ySel, scalePlan] <;> norm_num
+    funext ⟨d, ⟨⟩⟩
+    cases d
+    · simp only [ySel, scalePlan, ite_true]; norm_num
+    · simp only [ySel, scalePlan, Bool.true_eq_false, ite_false, ite_true]; norm_num
   have hR_true : ∑ d ∈ Finset.univ.filter (fun d : Bool => d ≠ false),
       ∑ g : Unit, pg pvSel (d, g) * (if d then (4 : ℝ) else 0) = 4 := by
     have hf : Finset.univ.filter (fun d : Bool => d ≠ false) = {true} := by decide
@@ -572,8 +578,8 @@ theorem selective_entry_witness :
     rw [hy_false_zero] at h1; exact h1
   -- Fund feasibility and optimality
   have hu_feas : uSel () ∈ selectiveEntryEconomy.fundFeas () pvSel := by
-    refine ⟨fun j => by cases j <;> simp [uSel] <;> norm_num,
-      fun d _ => by cases d <;> simp [uSel] <;> norm_num,
+    refine ⟨fun j => by cases j; · simp [uSel]; · simp only [uSel, ite_true]; norm_num,
+      fun d _ => by cases d; · simp [uSel]; · simp only [uSel, ite_true]; norm_num,
       fun _ => by rw [hd0]; simp [uSel], ⟨zero_le_one, le_rfl⟩, ?_, fun d hd => ?_, fun d hd => ?_⟩
     · rw [hlater]; simp only [Fintype.sum_bool, Finset.sum_singleton, Finset.univ_unique,
         PUnit.default_eq_unit]; simp [uSel, selectiveEntryEconomy]; norm_num
