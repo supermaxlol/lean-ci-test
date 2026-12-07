@@ -86,7 +86,7 @@ theorem rpow_tangent_le {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 1) {x y : ℝ}
     have hf1 : f 1 = 0 := by simp [f]
     rcases le_total t 1 with ht1 | ht1
     · have hmono : MonotoneOn f (Icc t 1) := by
-        refine Convex.monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc t 1) ?_ ?_ ?_
+        refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc t 1) ?_ ?_ ?_
         · intro z hz
           exact (hf_deriv z (lt_of_lt_of_le ht hz.1)).continuousAt.continuousWithinAt
         · intro z hz
@@ -103,7 +103,7 @@ theorem rpow_tangent_le {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 1) {x y : ℝ}
       rw [← hf1]
       exact hmono ⟨le_rfl, ht1⟩ ⟨ht1, le_rfl⟩ ht1
     · have hanti : AntitoneOn f (Icc 1 t) := by
-        refine Convex.antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 1 t) ?_ ?_ ?_
+        refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 1 t) ?_ ?_ ?_
         · intro z hz
           exact (hf_deriv z (lt_of_lt_of_le one_pos hz.1)).continuousAt.continuousWithinAt
         · intro z hz
@@ -128,10 +128,9 @@ theorem rpow_tangent_le {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 1) {x y : ℝ}
     field_simp [hx.ne']
   have hxr_eq : x ^ (-1 / σ) * (y - x) = x ^ ρ * (t - 1) := by
     have hx_add : x ^ (-1 / σ) * x = x ^ ρ := by
-      conv_lhs => rw [← Real.rpow_one x]
-      rw [← Real.rpow_add hx]
-      congr 1
-      simp only [ρ]; field_simp [hσ.ne']; ring
+      calc x ^ (-1 / σ) * x = x ^ (-1 / σ) * x ^ (1 : ℝ) := by rw [Real.rpow_one]
+        _ = x ^ (-1 / σ + 1) := (Real.rpow_add hx _ _).symm
+        _ = x ^ ρ := by congr 1; simp only [ρ]; field_simp [hσ.ne']; ring
     have hyt : y - x = x * (t - 1) := by simp only [t]; field_simp [hx.ne']
     rw [hyt, ← mul_assoc, hx_add]
   have hdiff : (σ / (σ - 1)) * (y ^ ρ - x ^ ρ) - x ^ (-1 / σ) * (y - x) = x ^ ρ * f t := by
@@ -161,8 +160,9 @@ theorem cesDemand_budget [Nonempty S] {α p : S → ℝ} (hα : ∀ s, 0 < α s)
       (m / D) * (α k ^ σ * p k ^ (1 - σ)) := fun k => by
     unfold cesDemand
     have hpow : p k * p k ^ (-σ) = p k ^ (1 - σ) := by
-      conv_lhs => rw [← Real.rpow_one (p k)]
-      rw [← Real.rpow_add (hp k), sub_eq_add_neg]
+      calc p k * p k ^ (-σ) = p k ^ (1 : ℝ) * p k ^ (-σ) := by rw [Real.rpow_one]
+        _ = p k ^ (1 + -σ) := (Real.rpow_add (hp k) _ _).symm
+        _ = p k ^ (1 - σ) := by rw [sub_eq_add_neg]
     calc p k * (m * (α k ^ σ * p k ^ (-σ)) / D)
         = (m / D) * (α k ^ σ * (p k * p k ^ (-σ))) := by ring
       _ = (m / D) * (α k ^ σ * p k ^ (1 - σ)) := by rw [hpow]
@@ -270,8 +270,9 @@ theorem cesExcess_homog [Nonempty S] (ω α : I → S → ℝ) (σ : I → ℝ) 
       rw [Real.mul_rpow ht.le (hp s).le]
       ring
   have htpow : t * t ^ (-σ i) = t ^ (1 - σ i) := by
-    conv_lhs => rw [← Real.rpow_one t]
-    rw [← Real.rpow_add ht, sub_eq_add_neg]
+    calc t * t ^ (-σ i) = t ^ (1 : ℝ) * t ^ (-σ i) := by rw [Real.rpow_one]
+      _ = t ^ (1 + -σ i) := (Real.rpow_add ht _ _).symm
+      _ = t ^ (1 - σ i) := by rw [sub_eq_add_neg]
   have htne : t ^ (1 - σ i) ≠ 0 := (Real.rpow_pos_of_pos ht (1 - σ i)).ne'
   rw [hm, hpk, hden]
   calc (t * ∑ s, p s * ω i s) * (α i k ^ σ i * (t ^ (-σ i) * p k ^ (-σ i))) /
@@ -354,7 +355,7 @@ theorem ces_unique_equilibrium_on_PFin {D G J : Type*} [Fintype D] [Fintype G] [
     (hp1 : ∀ s, 0 < pv₁ s) (hp2 : ∀ s, 0 < pv₂ s)
     (hz1 : cesExcess ω α σ pv₁ = 0) (hz2 : cesExcess ω α σ pv₂ = 0) :
     pv₁ = pv₂ := by
-  haveI : Nonempty ((D × G) ⊕ J) := ⟨Sum.inr (Classical.arbitrary J)⟩
+  have : Nonempty ((D × G) ⊕ J) := ⟨Sum.inr (Classical.arbitrary J)⟩
   exact (integrated_gross_substitutes d₀ (cesExcess ω α σ)).1
     (cesExcess_grossSub_of_ge_one hω hα hσ)
     (cesExcess_homog ω α σ) pv₁ pv₂ h1 h2 hp1 hp2 hz1 hz2
@@ -464,7 +465,7 @@ theorem ces_below_one_three_equilibria :
   have hp3_eq : p₃ = (1 / 9 : ℝ) • (fun b : Bool => if b then (1 : ℝ) else 8) := by
     funext b; cases b <;> norm_num [p₃]
   refine ⟨hω, hα,
-    fun _ => by norm_num [p₁], by simp [p₁]; norm_num,
+    fun _ => by norm_num [p₁], by simp [p₁],
     by rw [hp1_eq, hhom _ (fun _ => one_pos) _ (by norm_num), hq1],
     fun b => by cases b <;> norm_num [p₂], by simp [p₂]; norm_num,
     by rw [hp2_eq, hhom _ (fun b => by cases b <;> norm_num) _ (by norm_num), hq2],
