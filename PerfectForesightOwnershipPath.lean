@@ -44,8 +44,9 @@ via physical storage `k` (carry-over rate `γ ≥ 0`) and endogenous tradable en
    (`infinite_horizon_stationary_perfect_foresight`):** on `ℕ` with discount `β ∈ (0, 1)`, log utility,
    storage carry-over `β * γ ≤ 1`, tradable float `μ ∈ (0, 1]`, and enterprise dividend `D > 0`, the
    stationary share price `v* = (β * μ / (1 - β * μ)) * D` clears every period simultaneously and
-   every household's stationary plan `(c*, 0, θ₀)` globally dominates EVERY feasible infinite-horizon
-   consumption–storage–equity path satisfying the transversality condition `β^t * θ_t → 0`.
+   every household's stationary plan `(c*, 0, θ₀)` globally dominates EVERY feasible debt-free
+   infinite-horizon consumption–storage–equity path (`c_t > 0, k_t ≥ 0, θ_t ≥ 0`) — non-negativity
+   of storage and equity alone suffices with no extra transversality condition.
 
 Not claimed: uniqueness of the general finite-horizon perfect-foresight equilibrium (multiple
 equilibria already occur in static economies, Stage 870) or non-stationary infinite-horizon
@@ -162,6 +163,7 @@ lemma retrPPF_fix (T : ℕ) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (hpv : pv �
         rw [Fintype.sum_sum_type] at hsum
         have h0 : ∑ j : J, block pv (Fin.last T) (Sum.inr j) = 0 :=
           Finset.sum_eq_zero fun j _ => hpv.2 j
+        change ∑ g', block pv (Fin.last T) (Sum.inl g') = 1
         linarith
       exact congrFun (retr_fix _ hpT) g
     | inr j =>
@@ -314,9 +316,10 @@ lemma budRHS_pos (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T
     else E.θ₀ i j
   have hcoef_pos : ∀ j, 0 < coef j := fun j => by
     simp only [coef]
-    split_ifs
+    split_ifs with h
     · have h1 : 0 < (1 - E.μ) * E.θ₀ i j := mul_pos (sub_pos.mpr E.μ_lt_one) (E.θ₀_pos i j)
-      have h2 : 0 ≤ E.μ * E.θ₀ i j * max 0 (1 - ∑ i', (a.1 i').2.2 _ j) :=
+      have h2 : 0 ≤ E.μ * E.θ₀ i j *
+          max (0 : ℝ) (1 - ∑ i', (a.1 i').2.2 (⟨t.val - 1, by omega⟩ : Fin T) j) :=
         mul_nonneg (mul_pos E.μ_pos (E.θ₀_pos i j)).le (le_max_left _ _)
       linarith
     · exact E.θ₀_pos i j
@@ -324,7 +327,12 @@ lemma budRHS_pos (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T
     have h1 := (hr.1 t).2
     rw [Fintype.sum_sum_type] at h1
     by_cases hgp : 0 < ∑ g, pBlk r t g
-    · obtain ⟨g₀, -, hg₀⟩ := Finset.exists_pos_of_sum_pos hgp
+    · have hex : ∃ g₀ : G, 0 < pBlk r t g₀ := by
+        by_contra h
+        push Not at h
+        have hle : ∑ g, pBlk r t g ≤ 0 := Finset.sum_nonpos fun g _ => h g
+        linarith
+      obtain ⟨g₀, hg₀⟩ := hex
       have hg_pos : 0 < ∑ g, pBlk r t g * E.ω i t g :=
         Finset.sum_pos' (fun g _ => mul_nonneg (hp_nn g) (E.ω_pos i t g).le)
           ⟨g₀, Finset.mem_univ g₀, mul_pos hg₀ (E.ω_pos i t g₀)⟩
@@ -336,7 +344,12 @@ lemma budRHS_pos (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T
         have hgp0 : ∑ g, pBlk r t g = 0 := le_antisymm hgp (Finset.sum_nonneg fun g _ => hp_nn g)
         change ∑ g, pBlk r t g + ∑ j, vBlk r t j = 1 at h1
         linarith
-      obtain ⟨j₀, -, hj₀⟩ := Finset.exists_pos_of_sum_pos hvp
+      have hex : ∃ j₀ : J, 0 < vBlk r t j₀ := by
+        by_contra h
+        push Not at h
+        have hle : ∑ j, vBlk r t j ≤ 0 := Finset.sum_nonpos fun j _ => h j
+        linarith
+      obtain ⟨j₀, hj₀⟩ := hex
       have hv_pos : 0 < ∑ j, coef j * vBlk r t j :=
         Finset.sum_pos' (fun j _ => mul_nonneg (hcoef_pos j).le (hv_nn j))
           ⟨j₀, Finset.mem_univ j₀, mul_pos (hcoef_pos j₀) hj₀⟩
@@ -353,7 +366,7 @@ lemma budRHS_pos (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T
     ring
   linarith
 
-omit [Fintype I] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 lemma budLHS_lin (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (y : Fin (T + 1) → J → G → ℝ)
     (t : Fin (T + 1)) (a b : HHPlan T G J) (α β : ℝ) :
     E.budLHS pv y t (α • a + β • b) = α * E.budLHS pv y t a + β * E.budLHS pv y t b := by
@@ -392,13 +405,13 @@ lemma budLHS_lin (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (y : Fin (T + 1) → J 
   simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
   ring
 
-omit [Fintype I] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 lemma budLHS_zero (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (y : Fin (T + 1) → J → G → ℝ)
     (t : Fin (T + 1)) : E.budLHS pv y t 0 = 0 := by
   have h := E.budLHS_lin pv y t 0 0 0 0
   simpa using h
 
-omit [Fintype I] [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 lemma budLHS_cont (t : Fin (T + 1)) :
     Continuous (fun pr : ((Fin (T + 1) × (G ⊕ J) → ℝ) × (Fin (T + 1) → J → G → ℝ)) × HHPlan T G J =>
       E.budLHS pr.1.1 pr.1.2 t pr.2) := by
@@ -417,25 +430,26 @@ lemma budLHS_cont (t : Fin (T + 1)) :
     (continuous_finsetSum _ fun g _ => (hp g).mul (by
       by_cases h : t.val < T
       · simp only [h, ↓reduceDIte]
-        exact (continuous_apply g).comp ((continuous_apply ⟨t.val, h⟩).comp
+        exact (continuous_apply g).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
           (continuous_fst.comp (continuous_snd.comp continuous_snd)))
       · simp only [h, ↓reduceDIte]; exact continuous_const))).add
     (continuous_finsetSum _ fun j _ => (hv j).mul (by
       by_cases h : t.val < T
       · simp only [h, ↓reduceDIte]
-        exact (continuous_apply j).comp ((continuous_apply ⟨t.val, h⟩).comp
+        exact (continuous_apply j).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
           (continuous_snd.comp (continuous_snd.comp continuous_snd)))
       · simp only [h, ↓reduceDIte]; exact continuous_const))).sub
     (continuous_finsetSum _ fun g _ => (hp g).mul (by
       by_cases h : 0 < t.val
       · simp only [h, ↓reduceDIte]
-        exact continuous_const.mul ((continuous_apply g).comp ((continuous_apply ⟨t.val - 1, by omega⟩).comp
-          (continuous_fst.comp (continuous_snd.comp continuous_snd))))
+        exact continuous_const.mul ((continuous_apply g).comp
+          ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
+            (continuous_fst.comp (continuous_snd.comp continuous_snd))))
       · simp only [h, ↓reduceDIte]; exact continuous_const))).sub
     (continuous_finsetSum _ fun j _ => (continuous_const.mul (by
       by_cases h : 0 < t.val
       · simp only [h, ↓reduceDIte]
-        exact (continuous_apply j).comp ((continuous_apply ⟨t.val - 1, by omega⟩).comp
+        exact (continuous_apply j).comp ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
           (continuous_snd.comp (continuous_snd.comp continuous_snd)))
       · simp only [h, ↓reduceDIte]; exact continuous_const)).mul
       ((continuous_finsetSum _ fun g _ => (hp g).mul
@@ -464,7 +478,7 @@ lemma budRHS_cont (i : I) (t : Fin (T + 1)) :
   · simp only [h, ↓reduceDIte]
     refine continuous_const.add (continuous_const.mul (continuous_const.max
       (continuous_const.sub (continuous_finsetSum _ fun i' _ =>
-        (continuous_apply j).comp ((continuous_apply ⟨t.val - 1, by omega⟩).comp
+        (continuous_apply j).comp ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
           (continuous_snd.comp (continuous_snd.comp
             ((continuous_apply i').comp (continuous_fst.comp continuous_snd)))))))))
   · simp only [h, ↓reduceDIte]; exact continuous_const
@@ -480,19 +494,19 @@ lemma hhBox_compact (M : ℝ) : IsCompact (hhBox (T := T) (G := G) (J := J) M) :
   have h1 : IsCompact ({c : Fin (T + 1) → G → ℝ | ∀ t g, 0 ≤ c t g ∧ c t g ≤ M}) := by
     have e : {c : Fin (T + 1) → G → ℝ | ∀ t g, 0 ≤ c t g ∧ c t g ≤ M} =
         Set.univ.pi (fun _ => Set.univ.pi (fun _ => Icc (0 : ℝ) M)) := by
-      ext c; simp [Set.mem_pi]
+      ext c; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi, Set.mem_Icc]
     rw [e]
     exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
   have h2 : IsCompact ({k : Fin T → G → ℝ | ∀ t g, 0 ≤ k t g ∧ k t g ≤ M}) := by
     have e : {k : Fin T → G → ℝ | ∀ t g, 0 ≤ k t g ∧ k t g ≤ M} =
         Set.univ.pi (fun _ => Set.univ.pi (fun _ => Icc (0 : ℝ) M)) := by
-      ext k; simp [Set.mem_pi]
+      ext k; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi, Set.mem_Icc]
     rw [e]
     exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
   have h3 : IsCompact ({θ : Fin T → J → ℝ | ∀ t j, 0 ≤ θ t j ∧ θ t j ≤ 2}) := by
     have e : {θ : Fin T → J → ℝ | ∀ t j, 0 ≤ θ t j ∧ θ t j ≤ 2} =
         Set.univ.pi (fun _ => Set.univ.pi (fun _ => Icc (0 : ℝ) 2)) := by
-      ext θ; simp [Set.mem_pi]
+      ext θ; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi, Set.mem_Icc]
     rw [e]
     exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
   exact h1.prod (h2.prod h3)
@@ -572,7 +586,7 @@ lemma hhBud_lhc {M : ℝ} (hM : 0 ≤ M) (i : I)
       have hden_lim : max (max 0 (E.budLHS z.1 z.2.2 t x)) (E.budRHS i z.1 z.2 t) =
           E.budRHS i z.1 z.2 t :=
         max_eq_right (max_le (E.budRHS_pos i z.1 z.2 t).le (hx.2 t))
-      have hdiv := hR.div ((continuous_const.max continuous_id).continuousAt.tendsto.comp hL |>.max hR)
+      have hdiv := hR.div (((tendsto_const_nhds (x := (0 : ℝ))).max hL).max hR)
         (by rw [hden_lim]; exact (E.budRHS_pos i z.1 z.2 t).ne')
       rw [hden_lim, div_self (E.budRHS_pos i z.1 z.2 t).ne'] at hdiv
       exact hdiv
@@ -591,7 +605,8 @@ lemma hhBud_lhc {M : ℝ} (hM : 0 ≤ M) (i : I)
       linarith [(abs_lt.mp hnt).1]
     linarith
   refine ⟨fun n => lam n • x, fun n => ⟨?_, fun t => ?_⟩, ?_⟩
-  · have h0 : (0 : HHPlan T G J) ∈ hhBox (T := T) (G := G) (J := J) M :=
+  · dsimp only
+    have h0 : (0 : HHPlan T G J) ∈ hhBox (T := T) (G := G) (J := J) M :=
       ⟨fun _ _ => ⟨le_rfl, hM⟩, fun _ _ => ⟨le_rfl, hM⟩, fun _ _ => ⟨le_rfl, by norm_num⟩⟩
     have e : lam n • x = (1 - lam n) • (0 : HHPlan T G J) + lam n • x := by simp
     rw [e]
@@ -670,14 +685,14 @@ lemma pfNet_cont : Continuous (E.pfNet) := by
   refine continuous_pi fun ⟨t, x⟩ => ?_
   cases x with
   | inl g =>
-    unfold pfNet kOut kIn
+    dsimp only [pfNet, kOut, kIn]
     refine ((((continuous_finsetSum _ fun i _ =>
         (continuous_apply g).comp ((continuous_apply t).comp
           (continuous_fst.comp ((continuous_apply i).comp continuous_fst)))).add
       (continuous_finsetSum _ fun i _ => by
         by_cases h : t.val < T
         · simp only [h, ↓reduceDIte]
-          exact (continuous_apply g).comp ((continuous_apply ⟨t.val, h⟩).comp
+          exact (continuous_apply g).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
             (continuous_fst.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst))))
         · simp only [h, ↓reduceDIte]; exact continuous_const)).sub
       continuous_const).sub
@@ -685,18 +700,18 @@ lemma pfNet_cont : Continuous (E.pfNet) := by
         by_cases h : 0 < t.val
         · simp only [h, ↓reduceDIte]
           exact continuous_const.mul ((continuous_apply g).comp
-            ((continuous_apply ⟨t.val - 1, by omega⟩).comp
+            ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
               (continuous_fst.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst)))))
         · simp only [h, ↓reduceDIte]; exact continuous_const)).sub
       (continuous_finsetSum _ fun j _ =>
         (continuous_apply g).comp ((continuous_apply j).comp
           ((continuous_apply t).comp continuous_snd)))
   | inr j =>
-    unfold pfNet
+    dsimp only [pfNet]
     by_cases h : t.val < T
     · simp only [h, ↓reduceDIte]
       exact (continuous_finsetSum _ fun i _ =>
-        (continuous_apply j).comp ((continuous_apply ⟨t.val, h⟩).comp
+        (continuous_apply j).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
           (continuous_snd.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst))))).sub
         continuous_const
     · simp only [h, ↓reduceDIte]; exact continuous_const
@@ -709,6 +724,241 @@ def aggBox (M : ℝ) : Set (AggState T I J G) :=
 def pfΓ (M : ℝ) (z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) : Set (AggState T I J G) :=
   {h | ∀ i, h i ∈ E.hhDem M i z} ×ˢ
     {y | ∀ t j, y t j ∈ supply (E.Y t j) (pBlk (retrPPF T z.1) t)}
+
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+private lemma pfΓ_closed {M : ℝ} (hM : 0 ≤ M) :
+    IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
+      w.2 ∈ E.pfΓ M w.1} := by
+  have h1 : IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
+      ∀ i, w.2.1 i ∈ E.hhDem M i w.1} := by
+    simp only [Set.ofPred_forall]
+    refine isClosed_iInter fun i =>
+      (E.hhDem_closed hM i).preimage
+        (f := fun w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G =>
+          (w.1, w.2.1 i))
+        (continuous_fst.prodMk ((continuous_apply i).comp (continuous_fst.comp continuous_snd)))
+  have h2 : IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
+      ∀ t j, w.2.2 t j ∈ supply (E.Y t j) (pBlk (retrPPF T w.1.1) t)} := by
+    simp only [Set.ofPred_forall]
+    refine isClosed_iInter fun t => isClosed_iInter fun j =>
+      (supply_closedGraph (E.Y t j) (E.Y_compact t j).isClosed).preimage
+        (f := fun w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G =>
+          (pBlk (retrPPF T w.1.1) t, w.2.2 t j))
+        (((pBlk_cont t).comp ((retrPPF_cont T).comp (continuous_fst.comp continuous_fst))).prodMk
+          ((continuous_apply j).comp ((continuous_apply t).comp (continuous_snd.comp continuous_snd))))
+  exact h1.inter h2
+
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+private lemma pf_walras_zero {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J)
+    (hret : retrPPF T pv = pv) {a : AggState T I J G}
+    (hposY : ∀ t j, posY (a.2 t j) = a.2 t j)
+    (hbud : ∀ i, E.budLHS pv a.2 ⟨0, Nat.zero_lt_succ T⟩ (a.1 i) ≤
+      E.budRHS i pv a ⟨0, Nat.zero_lt_succ T⟩) :
+    vd pv ⟨0, Nat.zero_lt_succ T⟩ (E.pfNet a) ≤ 0 := by
+  let t0 : Fin (T + 1) := ⟨0, Nat.zero_lt_succ T⟩
+  let hh := a.1
+  let y := a.2
+  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hbud i
+  unfold budLHS budRHS at hsum
+  simp only [hret, hposY] at hsum
+  have hkIn0 : ∀ i g, E.kIn (hh i).2.1 t0 g = 0 := fun _ _ => by simp [kIn, t0]
+  have hθIn0 : ∀ i j, θIn (hh i).2.2 t0 j = 0 := fun _ _ => by simp [θIn, t0]
+  have hval0 : vd pv t0 (E.pfNet a) =
+      (∑ g, pBlk pv t0 g * ((∑ i, (hh i).1 t0 g) + (∑ i, kOut (hh i).2.1 t0 g) -
+        (∑ i, E.ω i t0 g) - ∑ j, y t0 j g)) +
+      ∑ j, vBlk pv t0 j * ((∑ i, θOut (hh i).2.2 t0 j) - (if t0.val < T then 1 else 0)) := by
+    unfold vd
+    rw [Fintype.sum_sum_type]
+    congr 1
+    · refine Finset.sum_congr rfl fun g _ => ?_
+      simp only [pfNet, pBlk, hkIn0, Finset.sum_const_zero, sub_zero, hh, y]
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      simp only [pfNet, vBlk, θOut, hh]
+      by_cases hlt : t0.val < T <;> simp [hlt]
+  have hLHS_sum : ∑ i, ((∑ g, pBlk pv t0 g * (hh i).1 t0 g) +
+      (∑ g, pBlk pv t0 g * kOut (hh i).2.1 t0 g) +
+      (∑ j, vBlk pv t0 j * θOut (hh i).2.2 t0 j)) =
+      (∑ g, pBlk pv t0 g * ∑ i, (hh i).1 t0 g) +
+      (∑ g, pBlk pv t0 g * ∑ i, kOut (hh i).2.1 t0 g) +
+      (∑ j, vBlk pv t0 j * ∑ i, θOut (hh i).2.2 t0 j) := by
+    simp only [Finset.sum_add_distrib, Finset.mul_sum]
+    rw [Finset.sum_comm (f := fun i g => pBlk pv t0 g * (hh i).1 t0 g),
+      Finset.sum_comm (f := fun i g => pBlk pv t0 g * kOut (hh i).2.1 t0 g),
+      Finset.sum_comm (f := fun i j => vBlk pv t0 j * θOut (hh i).2.2 t0 j)]
+  have hRHS_sum : ∑ i, ((∑ g, pBlk pv t0 g * E.ω i t0 g) +
+      ∑ j, E.θ₀ i j * (val (pBlk pv t0) (y t0 j) + vBlk pv t0 j)) =
+      (∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g) +
+      (∑ g, pBlk pv t0 g * ∑ j, y t0 j g) +
+      ∑ j, vBlk pv t0 j := by
+    rw [Finset.sum_add_distrib]
+    have h1 : ∑ i, ∑ g, pBlk pv t0 g * E.ω i t0 g = ∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g := by
+      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
+    have h2 : ∑ i, ∑ j, E.θ₀ i j * (val (pBlk pv t0) (y t0 j) + vBlk pv t0 j) =
+        (∑ j, val (pBlk pv t0) (y t0 j)) + ∑ j, vBlk pv t0 j := by
+      rw [Finset.sum_comm, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [← Finset.sum_mul, E.θ₀_sum j, one_mul]
+    have h3 : ∑ j, val (pBlk pv t0) (y t0 j) = ∑ g, pBlk pv t0 g * ∑ j, y t0 j g := by
+      unfold val; rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
+    rw [h1, h2, h3]; ring
+  have hvT0 : ∑ j, vBlk pv t0 j * (if t0.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv t0 j := by
+    by_cases hlt : t0.val < T
+    · simp [hlt]
+    · have hlast : t0 = Fin.last T := Fin.ext (by simp [t0]; omega)
+      rw [hlast]
+      simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
+      exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
+  simp only [hkIn0, hθIn0, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, t0,
+    lt_irrefl, ↓reduceDIte, hh, y] at hsum
+  change ∑ i, ((∑ g, pBlk pv t0 g * (hh i).1 t0 g) +
+      (∑ g, pBlk pv t0 g * kOut (hh i).2.1 t0 g) +
+      (∑ j, vBlk pv t0 j * θOut (hh i).2.2 t0 j)) ≤
+    ∑ i, ((∑ g, pBlk pv t0 g * E.ω i t0 g) +
+      ∑ j, E.θ₀ i j * (val (pBlk pv t0) (y t0 j) + vBlk pv t0 j)) at hsum
+  rw [hLHS_sum, hRHS_sum] at hsum
+  change vd pv t0 (E.pfNet a) ≤ 0
+  rw [hval0]
+  have heq1 : ∑ g, pBlk pv t0 g * ((∑ i, (hh i).1 t0 g) + (∑ i, kOut (hh i).2.1 t0 g) -
+        (∑ i, E.ω i t0 g) - ∑ j, y t0 j g) =
+      (∑ g, pBlk pv t0 g * ∑ i, (hh i).1 t0 g) +
+      (∑ g, pBlk pv t0 g * ∑ i, kOut (hh i).2.1 t0 g) -
+      (∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g) -
+      (∑ g, pBlk pv t0 g * ∑ j, y t0 j g) := by
+    simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  have heq2 : ∑ j, vBlk pv t0 j * ((∑ i, θOut (hh i).2.2 t0 j) - (if t0.val < T then 1 else 0)) =
+      (∑ j, vBlk pv t0 j * ∑ i, θOut (hh i).2.2 t0 j) - ∑ j, vBlk pv t0 j := by
+    simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
+  linarith
+
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J)
+    (hret : retrPPF T pv = pv) {a : AggState T I J G}
+    (hposY : ∀ t j, posY (a.2 t j) = a.2 t j)
+    {m : ℕ} (hm1 : m + 1 ≤ T)
+    (hprev_θ : ∀ j : J, ∑ i, (a.1 i).2.2 ⟨m, Nat.lt_of_succ_le hm1⟩ j ≤ 1)
+    (hbud : ∀ i, E.budLHS pv a.2 ⟨m + 1, Nat.lt_succ_of_le hm1⟩ (a.1 i) ≤
+      E.budRHS i pv a ⟨m + 1, Nat.lt_succ_of_le hm1⟩) :
+    vd pv ⟨m + 1, Nat.lt_succ_of_le hm1⟩ (E.pfNet a) ≤ 0 := by
+  have hm_lt : m < T := Nat.lt_of_succ_le hm1
+  let tm : Fin (T + 1) := ⟨m + 1, Nat.lt_succ_of_le hm1⟩
+  let hh := a.1
+  let y := a.2
+  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hbud i
+  unfold budLHS budRHS at hsum
+  simp only [hret, hposY] at hsum
+  have htm_pos : 0 < tm.val := Nat.succ_pos m
+  have hidx : (⟨tm.val - 1, by omega⟩ : Fin T) = ⟨m, hm_lt⟩ := Fin.ext (Nat.succ_sub_one m)
+  have hmax0 : ∀ j : J, max (0 : ℝ) (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) =
+      1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j := fun j =>
+    max_eq_right (sub_nonneg.mpr (hprev_θ j))
+  have hθsum_eq : ∀ j : J,
+      (∑ i, E.μ * θIn (hh i).2.2 tm j) +
+        (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+          max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) = 1 := fun j => by
+    have h1 : ∑ i, E.μ * θIn (hh i).2.2 tm j = E.μ * ∑ i, (hh i).2.2 ⟨m, hm_lt⟩ j := by
+      rw [← Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => by simp [θIn, htm_pos, hidx]
+    have h2 : ∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+          max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) =
+        (1 - E.μ) + E.μ * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, E.θ₀_sum j, mul_one, hmax0 j]
+      have h3 : ∑ i, E.μ * E.θ₀ i j * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) =
+          E.μ * (∑ i, E.θ₀ i j) * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
+        rw [Finset.mul_sum, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [h3, E.θ₀_sum j, mul_one]
+    rw [h1, h2]; ring
+  have hvalm : vd pv tm (E.pfNet a) =
+      (∑ g, pBlk pv tm g * ((∑ i, (hh i).1 tm g) + (∑ i, kOut (hh i).2.1 tm g) -
+        (∑ i, E.ω i tm g) - (∑ i, E.kIn (hh i).2.1 tm g) - ∑ j, y tm j g)) +
+      ∑ j, vBlk pv tm j * ((∑ i, θOut (hh i).2.2 tm j) - (if tm.val < T then 1 else 0)) := by
+    unfold vd
+    rw [Fintype.sum_sum_type]
+    congr 1
+    · refine Finset.sum_congr rfl fun g _ => by simp [pfNet, pBlk, hh, y]
+    · refine Finset.sum_congr rfl fun j _ => by
+        simp only [pfNet, vBlk, θOut, hh]
+        by_cases hlt : tm.val < T <;> simp [hlt]
+  have hvT0 : ∑ j, vBlk pv tm j * (if tm.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv tm j := by
+    by_cases hlt : tm.val < T
+    · simp [hlt]
+    · have hlast : tm = Fin.last T := Fin.ext (by simp [tm]; omega)
+      rw [hlast]
+      simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
+      exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
+  have hmove : (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
+      (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) +
+      (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) -
+      (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) ≤
+      (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) +
+      (∑ g, pBlk pv tm g * ∑ j, y tm j g) + ∑ j, vBlk pv tm j := by
+    have hL : ∑ i, ((∑ g, pBlk pv tm g * (hh i).1 tm g) +
+        (∑ g, pBlk pv tm g * kOut (hh i).2.1 tm g) +
+        (∑ j, vBlk pv tm j * θOut (hh i).2.2 tm j) -
+        (∑ g, pBlk pv tm g * E.kIn (hh i).2.1 tm g) -
+        ∑ j, E.μ * θIn (hh i).2.2 tm j * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
+      (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
+      (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) +
+      (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) -
+      (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) -
+      ∑ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) := by
+      simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul]
+      rw [Finset.sum_comm (f := fun i g => pBlk pv tm g * (hh i).1 tm g),
+        Finset.sum_comm (f := fun i g => pBlk pv tm g * kOut (hh i).2.1 tm g),
+        Finset.sum_comm (f := fun i j => vBlk pv tm j * θOut (hh i).2.2 tm j),
+        Finset.sum_comm (f := fun i g => pBlk pv tm g * E.kIn (hh i).2.1 tm g),
+        Finset.sum_comm (f := fun i j => E.μ * θIn (hh i).2.2 tm j * (val (pBlk pv tm) (y tm j) + vBlk pv tm j))]
+    have hR : ∑ i, ((∑ g, pBlk pv tm g * E.ω i tm g) +
+        ∑ j, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+          max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
+      (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) +
+      ∑ j, (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+        max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) := by
+      rw [Finset.sum_add_distrib]
+      congr 1
+      · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
+      · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j _ => (Finset.sum_mul _ _ _).symm
+    have hY_comb : (∑ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) +
+        (∑ j, (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+          max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
+        (∑ g, pBlk pv tm g * ∑ j, y tm j g) + ∑ j, vBlk pv tm j := by
+      rw [← Finset.sum_add_distrib]
+      have h1 : ∀ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) +
+          (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
+            max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) =
+          val (pBlk pv tm) (y tm j) + vBlk pv tm j := fun j => by
+        rw [← add_mul, hθsum_eq j, one_mul]
+      rw [Finset.sum_congr rfl (fun j _ => h1 j), Finset.sum_add_distrib]
+      congr 1
+      unfold val; rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
+    change ∑ i, ((∑ g, pBlk pv tm g * (hh i).1 tm g) +
+        (∑ g, pBlk pv tm g * kOut (hh i).2.1 tm g) +
+        (∑ j, vBlk pv tm j * θOut (hh i).2.2 tm j) -
+        (∑ g, pBlk pv tm g * E.kIn (hh i).2.1 tm g) -
+        ∑ j, E.μ * θIn (hh i).2.2 tm j * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) ≤
+      ∑ i, ((∑ g, pBlk pv tm g * E.ω i tm g) +
+        ∑ j, (if h : 0 < tm.val then
+          (1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j * max 0 (1 - ∑ i', (hh i').2.2 ⟨tm.val - 1, by omega⟩ j)
+        else E.θ₀ i j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) at hsum
+    simp only [htm_pos, ↓reduceDIte, hidx] at hsum
+    rw [hL, hR] at hsum
+    linarith
+  change vd pv tm (E.pfNet a) ≤ 0
+  rw [hvalm]
+  have heq1 : ∑ g, pBlk pv tm g * ((∑ i, (hh i).1 tm g) + (∑ i, kOut (hh i).2.1 tm g) -
+        (∑ i, E.ω i tm g) - (∑ i, E.kIn (hh i).2.1 tm g) - ∑ j, y tm j g) =
+      (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
+      (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) -
+      (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) -
+      (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) -
+      (∑ g, pBlk pv tm g * ∑ j, y tm j g) := by
+    simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  have heq2 : ∑ j, vBlk pv tm j * ((∑ i, θOut (hh i).2.2 tm j) - (if tm.val < T then 1 else 0)) =
+      (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) - ∑ j, vBlk pv tm j := by
+    simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
+  linarith
 
 /-- **Bounded multi-period perfect-foresight equilibrium existence** (via `SequentialEconomy.joint_gnd`). -/
 theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
@@ -729,10 +979,11 @@ theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
   have hKk : IsCompact (E.aggBox M) := by
     refine IsCompact.prod ?_ ?_
     · have e : {h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} =
-          Set.univ.pi (fun _ => hhBox M) := by ext h; simp [Set.mem_pi]
+          Set.univ.pi (fun _ => hhBox M) := by ext h; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun _ => hhBox_compact M
     · have e : {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j} =
-          Set.univ.pi (fun t => Set.univ.pi (fun j => E.Y t j)) := by ext y; simp [Set.mem_pi]
+          Set.univ.pi (fun t => Set.univ.pi (fun j => E.Y t j)) := by
+        ext y; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun t => isCompact_univ_pi fun j => E.Y_compact t j
   have hKn : (E.aggBox M).Nonempty :=
     ⟨(fun _ => 0, fun _ _ => 0),
@@ -749,23 +1000,9 @@ theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
       ⟨fun i => (E.hhDem_nonempty hM i z).some, fun i => (E.hhDem_nonempty hM i z).some_mem⟩
       ⟨fun t j => (supply_nonempty (E.Y t j) (E.Y_compact t j) ⟨0, E.Y_zero t j⟩ _).some,
         fun t j => (supply_nonempty (E.Y t j) (E.Y_compact t j) ⟨0, E.Y_zero t j⟩ _).some_mem⟩
-  have hΓcg : IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
-      w.2 ∈ E.pfΓ M w.1} := by
-    have h1 : IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
-        ∀ i, w.2.1 i ∈ E.hhDem M i w.1} := by
-      simp only [Set.ofPred_forall]
-      refine isClosed_iInter fun i => (E.hhDem_closed hM i).preimage ?_
-      exact continuous_fst.prodMk ((continuous_apply i).comp (continuous_fst.comp continuous_snd))
-    have h2 : IsClosed {w : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × AggState T I J G |
-        ∀ t j, w.2.2 t j ∈ supply (E.Y t j) (pBlk (retrPPF T w.1.1) t)} := by
-      simp only [Set.ofPred_forall]
-      refine isClosed_iInter fun t => isClosed_iInter fun j =>
-        (supply_closedGraph (E.Y t j) (E.Y_compact t j).isClosed).preimage ?_
-      exact ((pBlk_cont t).comp ((retrPPF_cont T).comp (continuous_fst.comp continuous_fst))).prodMk
-        ((continuous_apply j).comp ((continuous_apply t).comp (continuous_snd.comp continuous_snd)))
-    exact h1.inter h2
   obtain ⟨pv, hpv, a, ha, hmax⟩ := joint_gnd (PPF T G J) (PPF_convex T) (PPF_compact T)
-    (PPF_nonempty T) (E.aggBox M) hKc hKk hKn E.pfNet E.pfNet_cont (E.pfΓ M) hΓsub hΓc hΓn hΓcg
+    (PPF_nonempty T) (E.aggBox M) hKc hKk hKn E.pfNet E.pfNet_cont (E.pfΓ M) hΓsub hΓc hΓn
+    (E.pfΓ_closed hM)
   have hret := retrPPF_fix T pv hpv
   set hh := a.1
   set y := a.2
@@ -780,72 +1017,8 @@ theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
     | zero =>
       intro h0
       let t0 : Fin (T + 1) := ⟨0, Nat.lt_succ_of_le h0⟩
-      have hwal : vd pv t0 (E.pfNet a) ≤ 0 := by
-        have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (ha.1 i).1.2 t0
-        unfold budLHS budRHS at hsum
-        simp only [hret, hposY] at hsum
-        have hkIn0 : ∀ i g, E.kIn (hh i).2.1 t0 g = 0 := fun _ _ => by simp [kIn, t0]
-        have hθIn0 : ∀ i j, θIn (hh i).2.2 t0 j = 0 := fun _ _ => by simp [θIn, t0]
-        have hval0 : vd pv t0 (E.pfNet a) =
-            (∑ g, pBlk pv t0 g * ((∑ i, (hh i).1 t0 g) + (∑ i, kOut (hh i).2.1 t0 g) -
-              (∑ i, E.ω i t0 g) - ∑ j, y t0 j g)) +
-            ∑ j, vBlk pv t0 j * ((∑ i, θOut (hh i).2.2 t0 j) - (if t0.val < T then 1 else 0)) := by
-          unfold vd
-          rw [Fintype.sum_sum_type]
-          congr 1
-          · refine Finset.sum_congr rfl fun g _ => ?_
-            simp only [pfNet, pBlk, hkIn0, Finset.sum_const_zero, sub_zero]
-          · refine Finset.sum_congr rfl fun j _ => ?_
-            simp only [pfNet, vBlk, θOut]
-            by_cases hlt : t0.val < T <;> simp [hlt]
-        have hLHS_sum : ∑ i, ((∑ g, pBlk pv t0 g * (hh i).1 t0 g) +
-            (∑ g, pBlk pv t0 g * kOut (hh i).2.1 t0 g) +
-            (∑ j, vBlk pv t0 j * θOut (hh i).2.2 t0 j)) =
-            (∑ g, pBlk pv t0 g * ∑ i, (hh i).1 t0 g) +
-            (∑ g, pBlk pv t0 g * ∑ i, kOut (hh i).2.1 t0 g) +
-            (∑ j, vBlk pv t0 j * ∑ i, θOut (hh i).2.2 t0 j) := by
-          simp only [Finset.sum_add_distrib, Finset.mul_sum]
-          congr 1; · congr 1 <;> exact Finset.sum_comm
-          · exact Finset.sum_comm
-        have hRHS_sum : ∑ i, ((∑ g, pBlk pv t0 g * E.ω i t0 g) +
-            ∑ j, E.θ₀ i j * (val (pBlk pv t0) (y t0 j) + vBlk pv t0 j)) =
-            (∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g) +
-            (∑ g, pBlk pv t0 g * ∑ j, y t0 j g) +
-            ∑ j, vBlk pv t0 j := by
-          rw [Finset.sum_add_distrib]
-          have h1 : ∑ i, ∑ g, pBlk pv t0 g * E.ω i t0 g = ∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g := by
-            rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
-          have h2 : ∑ i, ∑ j, E.θ₀ i j * (val (pBlk pv t0) (y t0 j) + vBlk pv t0 j) =
-              (∑ j, val (pBlk pv t0) (y t0 j)) + ∑ j, vBlk pv t0 j := by
-            rw [Finset.sum_comm, ← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun j _ => ?_
-            rw [← Finset.sum_mul, E.θ₀_sum j, one_mul]
-          have h3 : ∑ j, val (pBlk pv t0) (y t0 j) = ∑ g, pBlk pv t0 g * ∑ j, y t0 j g := by
-            unfold val; rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
-          rw [h1, h2, h3]; ring
-        have hvT0 : ∑ j, vBlk pv t0 j * (if t0.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv t0 j := by
-          by_cases hlt : t0.val < T
-          · simp [hlt]
-          · have hlast : t0 = Fin.last T := Fin.ext (by simp [t0]; omega)
-            rw [hlast]
-            simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
-            exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
-        simp only [hkIn0, hθIn0, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, t0,
-          lt_irrefl, ↓reduceDIte] at hsum
-        rw [hLHS_sum, hRHS_sum] at hsum
-        rw [hval0]
-        have heq1 : ∑ g, pBlk pv t0 g * ((∑ i, (hh i).1 t0 g) + (∑ i, kOut (hh i).2.1 t0 g) -
-              (∑ i, E.ω i t0 g) - ∑ j, y t0 j g) =
-            (∑ g, pBlk pv t0 g * ∑ i, (hh i).1 t0 g) +
-            (∑ g, pBlk pv t0 g * ∑ i, kOut (hh i).2.1 t0 g) -
-            (∑ g, pBlk pv t0 g * ∑ i, E.ω i t0 g) -
-            (∑ g, pBlk pv t0 g * ∑ j, y t0 j g) := by
-          simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-        have heq2 : ∑ j, vBlk pv t0 j * ((∑ i, θOut (hh i).2.2 t0 j) - (if t0.val < T then 1 else 0)) =
-            (∑ j, vBlk pv t0 j * ∑ i, θOut (hh i).2.2 t0 j) - ∑ j, vBlk pv t0 j := by
-          simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
-        linarith
+      have hwal : vd pv t0 (E.pfNet a) ≤ 0 :=
+        E.pf_walras_zero hpv hret hposY fun i => (ha.1 i).1.2 t0
       refine ⟨fun g => ?_, fun hlt j => ?_⟩
       · have h := hmax (bump pv t0 (Sum.inl g)) (bump_PPF_mem hpv t0 (Sum.inl g) (fun _ => ⟨g, rfl⟩))
         rw [bump_sum] at h; linarith
@@ -861,111 +1034,8 @@ theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
       have hm_lt : m < T := Nat.lt_of_succ_le hm1
       have hprev_θ : ∀ j : J, ∑ i, (hh i).2.2 ⟨m, hm_lt⟩ j ≤ 1 := (ih hm_lt.le).2 hm_lt
       let tm : Fin (T + 1) := ⟨m + 1, Nat.lt_succ_of_le hm1⟩
-      have hwal : vd pv tm (E.pfNet a) ≤ 0 := by
-        have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => (ha.1 i).1.2 tm
-        unfold budLHS budRHS at hsum
-        simp only [hret, hposY] at hsum
-        have htm_pos : 0 < tm.val := Nat.succ_pos m
-        have hidx : (⟨tm.val - 1, by omega⟩ : Fin T) = ⟨m, hm_lt⟩ := Fin.ext (Nat.succ_sub_one m)
-        have hmax0 : ∀ j : J, max (0 : ℝ) (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) =
-            1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j := fun j =>
-          max_eq_right (sub_nonneg.mpr (hprev_θ j))
-        have hθsum_eq : ∀ j : J,
-            (∑ i, E.μ * θIn (hh i).2.2 tm j) +
-              (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-                max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) = 1 := fun j => by
-          have h1 : ∑ i, E.μ * θIn (hh i).2.2 tm j = E.μ * ∑ i, (hh i).2.2 ⟨m, hm_lt⟩ j := by
-            rw [← Finset.mul_sum]
-            refine Finset.sum_congr rfl fun i _ => by simp [θIn, htm_pos, hidx]
-          have h2 : ∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-                max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) =
-              (1 - E.μ) + E.μ * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
-            rw [Finset.sum_add_distrib, ← Finset.mul_sum, E.θ₀_sum j, mul_one, hmax0 j]
-            have h3 : ∑ i, E.μ * E.θ₀ i j * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) =
-                E.μ * (∑ i, E.θ₀ i j) * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
-              rw [Finset.mul_sum, Finset.sum_mul]
-              refine Finset.sum_congr rfl fun i _ => by ring
-            rw [h3, E.θ₀_sum j, mul_one]
-          rw [h1, h2]; ring
-        have hvalm : vd pv tm (E.pfNet a) =
-            (∑ g, pBlk pv tm g * ((∑ i, (hh i).1 tm g) + (∑ i, kOut (hh i).2.1 tm g) -
-              (∑ i, E.ω i tm g) - (∑ i, E.kIn (hh i).2.1 tm g) - ∑ j, y tm j g)) +
-            ∑ j, vBlk pv tm j * ((∑ i, θOut (hh i).2.2 tm j) - (if tm.val < T then 1 else 0)) := by
-          unfold vd
-          rw [Fintype.sum_sum_type]
-          congr 1
-          · refine Finset.sum_congr rfl fun g _ => by simp [pfNet, pBlk]
-          · refine Finset.sum_congr rfl fun j _ => by
-              simp only [pfNet, vBlk, θOut]
-              by_cases hlt : tm.val < T <;> simp [hlt]
-        have hvT0 : ∑ j, vBlk pv tm j * (if tm.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv tm j := by
-          by_cases hlt : tm.val < T
-          · simp [hlt]
-          · have hlast : tm = Fin.last T := Fin.ext (by simp [tm]; omega)
-            rw [hlast]
-            simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
-            exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
-        have hmove : (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
-            (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) +
-            (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) -
-            (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) ≤
-            (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) +
-            (∑ g, pBlk pv tm g * ∑ j, y tm j g) + ∑ j, vBlk pv tm j := by
-          have hL : ∑ i, ((∑ g, pBlk pv tm g * (hh i).1 tm g) +
-              (∑ g, pBlk pv tm g * kOut (hh i).2.1 tm g) +
-              (∑ j, vBlk pv tm j * θOut (hh i).2.2 tm j) -
-              (∑ g, pBlk pv tm g * E.kIn (hh i).2.1 tm g) -
-              ∑ j, E.μ * θIn (hh i).2.2 tm j * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
-            (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
-            (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) +
-            (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) -
-            (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) -
-            ∑ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) := by
-            simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul]
-            congr 1; · congr 1; · congr 1; · congr 1 <;> exact Finset.sum_comm
-                                · exact Finset.sum_comm
-                       · exact Finset.sum_comm
-            · exact Finset.sum_comm
-          have hR : ∑ i, ((∑ g, pBlk pv tm g * E.ω i tm g) +
-              ∑ j, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-                max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
-            (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) +
-            ∑ j, (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-              max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) := by
-            rw [Finset.sum_add_distrib]
-            congr 1
-            · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
-            · rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun j _ => (Finset.sum_mul _ _ _).symm
-          have hY_comb : (∑ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) +
-              (∑ j, (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-                max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j)) =
-              (∑ g, pBlk pv tm g * ∑ j, y tm j g) + ∑ j, vBlk pv tm j := by
-            rw [← Finset.sum_add_distrib]
-            have h1 : ∀ j, (∑ i, E.μ * θIn (hh i).2.2 tm j) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) +
-                (∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
-                  max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) * (val (pBlk pv tm) (y tm j) + vBlk pv tm j) =
-                val (pBlk pv tm) (y tm j) + vBlk pv tm j := fun j => by
-              rw [← add_mul, hθsum_eq j, one_mul]
-            rw [Finset.sum_congr rfl (fun j _ => h1 j), Finset.sum_add_distrib]
-            congr 1
-            unfold val; rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun g _ => (Finset.mul_sum _ _ _).symm
-          simp only [htm_pos, ↓reduceDIte, hidx] at hsum
-          rw [hL, hR] at hsum
-          linarith
-        rw [hvalm]
-        have heq1 : ∑ g, pBlk pv tm g * ((∑ i, (hh i).1 tm g) + (∑ i, kOut (hh i).2.1 tm g) -
-              (∑ i, E.ω i tm g) - (∑ i, E.kIn (hh i).2.1 tm g) - ∑ j, y tm j g) =
-            (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
-            (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) -
-            (∑ g, pBlk pv tm g * ∑ i, E.ω i tm g) -
-            (∑ g, pBlk pv tm g * ∑ i, E.kIn (hh i).2.1 tm g) -
-            (∑ g, pBlk pv tm g * ∑ j, y tm j g) := by
-          simp only [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-        have heq2 : ∑ j, vBlk pv tm j * ((∑ i, θOut (hh i).2.2 tm j) - (if tm.val < T then 1 else 0)) =
-            (∑ j, vBlk pv tm j * ∑ i, θOut (hh i).2.2 tm j) - ∑ j, vBlk pv tm j := by
-          simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
-        linarith
+      have hwal : vd pv tm (E.pfNet a) ≤ 0 :=
+        E.pf_walras_succ hpv hret hposY hm1 hprev_θ fun i => (ha.1 i).1.2 tm
       refine ⟨fun g => ?_, fun hlt j => ?_⟩
       · have h := hmax (bump pv tm (Sum.inl g)) (bump_PPF_mem hpv tm (Sum.inl g) (fun _ => ⟨g, rfl⟩))
         rw [bump_sum] at h; linarith
@@ -1033,10 +1103,11 @@ theorem perfect_foresight_equilibrium_exists
     induction n with
     | zero => exact hstepCap_nn 0
     | succ m ih => exact add_nonneg (hstepCap_nn (m + 1)) (mul_nonneg hγMax ih)
-  let M : ℝ := (Finset.range (T + 1)).sup' (Finset.nonempty_range_succ) avail + 1
+  have hRngNe : (Finset.range (T + 1)).Nonempty := ⟨0, Finset.mem_range.mpr (Nat.zero_lt_succ T)⟩
+  let M : ℝ := (Finset.range (T + 1)).sup' hRngNe avail + 1
   have hM0 : 0 ≤ M := by
     have h0 : 0 ≤ avail 0 := havail_nn 0
-    have hle : avail 0 ≤ (Finset.range (T + 1)).sup' Finset.nonempty_range_succ avail :=
+    have hle : avail 0 ≤ (Finset.range (T + 1)).sup' hRngNe avail :=
       Finset.le_sup' avail (Finset.mem_range.mpr (Nat.zero_lt_succ T))
     linarith
   obtain ⟨pv, hpv, hh, y, hyOpt, hhhOpt, hclearG, hclearθ⟩ := E.pf_bounded hM0
@@ -1093,15 +1164,18 @@ theorem perfect_foresight_equilibrium_exists
       have havm : avail (m + 1) =
           (∑ i, ∑ g', E.ω i ⟨m + 1, Nat.lt_succ_of_le hm1⟩ g') +
           (∑ j, BY ⟨m + 1, Nat.lt_succ_of_le hm1⟩ j) + γMax * avail m := by
-        simp [avail, stepCap, Nat.lt_succ_of_le hm1]
+        simp [avail, stepCap, hm_lt]
       linarith
   have hc_lt : ∀ i t g, (hh i).1 t g < M := fun i t g => by
     have h1 : (hh i).1 t g ≤ ∑ i', (hh i').1 t g :=
       Finset.single_le_sum (fun i' _ => ((hhhOpt i').1.1.1 t g).1) (Finset.mem_univ i)
     have h2 : 0 ≤ ∑ i', kOut (hh i').2.1 t g := Finset.sum_nonneg fun i' _ => by
-      unfold kOut; split_ifs; · exact ((hhhOpt i').1.1.2.1 _ g).1; · exact le_rfl
+      unfold kOut
+      split_ifs
+      · exact ((hhhOpt i').1.1.2.1 _ g).1
+      · exact le_rfl
     have h3 := hsum_bound t.val (Nat.le_of_lt_succ t.isLt) g
-    have h4 : avail t.val ≤ (Finset.range (T + 1)).sup' Finset.nonempty_range_succ avail :=
+    have h4 : avail t.val ≤ (Finset.range (T + 1)).sup' hRngNe avail :=
       Finset.le_sup' avail (Finset.mem_range.mpr t.isLt)
     linarith
   have hk_lt : ∀ i (t : Fin T) g, (hh i).2.1 t g < M := fun i t g => by
@@ -1114,7 +1188,7 @@ theorem perfect_foresight_equilibrium_exists
     have h2 : 0 ≤ ∑ i', (hh i').1 ⟨t.val, Nat.lt_succ_of_lt t.isLt⟩ g :=
       Finset.sum_nonneg fun i' _ => ((hhhOpt i').1.1.1 _ g).1
     have h3 := hsum_bound t.val (Nat.le_of_lt t.isLt) g
-    have h4 : avail t.val ≤ (Finset.range (T + 1)).sup' Finset.nonempty_range_succ avail :=
+    have h4 : avail t.val ≤ (Finset.range (T + 1)).sup' hRngNe avail :=
       Finset.le_sup' avail (Finset.mem_range.mpr (Nat.lt_succ_of_lt t.isLt))
     linarith
   have hθ_lt : ∀ i (t : Fin T) j, (hh i).2.2 t j < 2 := fun i t j => by
@@ -1129,27 +1203,30 @@ theorem perfect_foresight_equilibrium_exists
   -- Pull x' toward hh i along a small step α ∈ (0, 1) so the blend lies strictly inside hhBox M
   let maxX : ℝ :=
     (Finset.univ.sup' Finset.univ_nonempty (fun p : Fin (T + 1) × G => x'.1 p.1 p.2)) +
-    (if hT : Nonempty (Fin T) then
-      have := hT
+    (if hT : 0 < T then
+      have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
       Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × G => x'.2.1 p.1 p.2) +
       Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × J => x'.2.2 p.1 p.2)
     else 0) + 1
   have hmaxX_pos : 0 < maxX := by
     have h1 : 0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) :=
       (hx1 0 (Classical.arbitrary G)).trans
-        (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) (Finset.mem_univ _))
-    have h2 : 0 ≤ (if hT : Nonempty (Fin T) then
-        have := hT
+        (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2)
+          (Finset.mem_univ ((0 : Fin (T + 1)), Classical.arbitrary G)))
+    have h2 : 0 ≤ (if hT : 0 < T then
+        have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
         Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × G => x'.2.1 p.1 p.2) +
         Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × J => x'.2.2 p.1 p.2)
       else 0) := by
       split_ifs with hT
-      · have := hT
+      · have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
         exact add_nonneg
-          ((hx2 (Classical.arbitrary (Fin T)) (Classical.arbitrary G)).trans
-            (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2) (Finset.mem_univ _)))
-          ((hx3 (Classical.arbitrary (Fin T)) (Classical.arbitrary J)).trans
-            (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2) (Finset.mem_univ _)))
+          ((hx2 ⟨0, hT⟩ (Classical.arbitrary G)).trans
+            (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2)
+              (Finset.mem_univ ((⟨0, hT⟩ : Fin T), Classical.arbitrary G))))
+          ((hx3 ⟨0, hT⟩ (Classical.arbitrary J)).trans
+            (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2)
+              (Finset.mem_univ ((⟨0, hT⟩ : Fin T), Classical.arbitrary J))))
       · exact le_rfl
     linarith
   let gapC : ℝ := Finset.univ.inf' Finset.univ_nonempty
@@ -1157,15 +1234,15 @@ theorem perfect_foresight_equilibrium_exists
   have hgapC : 0 < gapC := by
     rw [Finset.lt_inf'_iff]; intro p _; linarith [hc_lt i p.1 p.2]
   let gapKT : ℝ :=
-    if hT : Nonempty (Fin T) then
-      have := hT
+    if hT : 0 < T then
+      have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
       min (Finset.univ.inf' Finset.univ_nonempty (fun p : Fin T × G => M - (hh i).2.1 p.1 p.2))
           (Finset.univ.inf' Finset.univ_nonempty (fun p : Fin T × J => 2 - (hh i).2.2 p.1 p.2))
     else 1
   have hgapKT : 0 < gapKT := by
     simp only [gapKT]
     split_ifs with hT
-    · have := hT
+    · have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
       exact lt_min
         ((Finset.lt_inf'_iff _).mpr fun p _ => by linarith [hk_lt i p.1 p.2])
         ((Finset.lt_inf'_iff _).mpr fun p _ => by linarith [hθ_lt i p.1 p.2])
@@ -1189,18 +1266,20 @@ theorem perfect_foresight_equilibrium_exists
         have h1 : x'.1 t g ≤ Finset.univ.sup' Finset.univ_nonempty
             (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) :=
           Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) (Finset.mem_univ (t, g))
-        have h2 : 0 ≤ (if hT : Nonempty (Fin T) then
-            have := hT
+        have h2 : 0 ≤ (if hT : 0 < T then
+            have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
             Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × G => x'.2.1 p.1 p.2) +
             Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × J => x'.2.2 p.1 p.2)
           else 0) := by
           split_ifs with hT
-          · have := hT
+          · have : Nonempty (Fin T) := ⟨⟨0, hT⟩⟩
             exact add_nonneg
-              ((hx2 (Classical.arbitrary (Fin T)) (Classical.arbitrary G)).trans
-                (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2) (Finset.mem_univ _)))
-              ((hx3 (Classical.arbitrary (Fin T)) (Classical.arbitrary J)).trans
-                (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2) (Finset.mem_univ _)))
+              ((hx2 ⟨0, hT⟩ (Classical.arbitrary G)).trans
+                (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2)
+                  (Finset.mem_univ ((⟨0, hT⟩ : Fin T), Classical.arbitrary G))))
+              ((hx3 ⟨0, hT⟩ (Classical.arbitrary J)).trans
+                (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2)
+                  (Finset.mem_univ ((⟨0, hT⟩ : Fin T), Classical.arbitrary J))))
           · exact le_rfl
         linarith
       have hgle : gap ≤ M - (hh i).1 t g :=
@@ -1212,16 +1291,19 @@ theorem perfect_foresight_equilibrium_exists
       linarith
     · exact add_nonneg (mul_nonneg (by linarith) ((hhhOpt i).1.1.2.1 t g).1)
         (mul_nonneg hα0.le (hx2 t g))
-    · have hT : Nonempty (Fin T) := ⟨t⟩
+    · have hT : 0 < T := lt_of_le_of_lt (Nat.zero_le t.val) t.isLt
+      have : Nonempty (Fin T) := ⟨t⟩
       have hxle : x'.2.1 t g ≤ maxX := by
         have h1 : 0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) :=
           (hx1 0 (Classical.arbitrary G)).trans
-            (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) (Finset.mem_univ _))
+            (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2)
+              (Finset.mem_univ ((0 : Fin (T + 1)), Classical.arbitrary G)))
         have h2 : x'.2.1 t g ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × G => x'.2.1 p.1 p.2) :=
           Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2) (Finset.mem_univ (t, g))
         have h3 : 0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × J => x'.2.2 p.1 p.2) :=
           (hx3 t (Classical.arbitrary J)).trans
-            (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2) (Finset.mem_univ _))
+            (Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2)
+              (Finset.mem_univ (t, Classical.arbitrary J)))
         simp only [maxX, hT, ↓reduceDIte]
         linarith
       have hgle : gap ≤ M - (hh i).2.1 t g := by
@@ -1235,14 +1317,17 @@ theorem perfect_foresight_equilibrium_exists
       linarith
     · exact add_nonneg (mul_nonneg (by linarith) ((hhhOpt i).1.1.2.2 t j).1)
         (mul_nonneg hα0.le (hx3 t j))
-    · have hT : Nonempty (Fin T) := ⟨t⟩
+    · have hT : 0 < T := lt_of_le_of_lt (Nat.zero_le t.val) t.isLt
+      have : Nonempty (Fin T) := ⟨t⟩
       have hxle : x'.2.2 t j ≤ maxX := by
         have h1 : 0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) :=
           (hx1 0 (Classical.arbitrary G)).trans
-            (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2) (Finset.mem_univ _))
+            (Finset.le_sup' (fun p : Fin (T + 1) × G => x'.1 p.1 p.2)
+              (Finset.mem_univ ((0 : Fin (T + 1)), Classical.arbitrary G)))
         have h2 : 0 ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × G => x'.2.1 p.1 p.2) :=
           (hx2 t (Classical.arbitrary G)).trans
-            (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2) (Finset.mem_univ _))
+            (Finset.le_sup' (fun p : Fin T × G => x'.2.1 p.1 p.2)
+              (Finset.mem_univ (t, Classical.arbitrary G)))
         have h3 : x'.2.2 t j ≤ Finset.univ.sup' Finset.univ_nonempty (fun p : Fin T × J => x'.2.2 p.1 p.2) :=
           Finset.le_sup' (fun p : Fin T × J => x'.2.2 p.1 p.2) (Finset.mem_univ (t, j))
         simp only [maxX, hT, ↓reduceDIte]
@@ -1263,6 +1348,7 @@ theorem perfect_foresight_equilibrium_exists
     have h2 := mul_le_mul_of_nonneg_left (hxbud t) hα0.le
     linarith
   have hle_opt := (hhhOpt i).2 xBlend hxB_bud
+  simp only [xBlend, Prod.fst_add, Prod.smul_fst] at hle_opt
   have hlt_ss := hss i (hh i).1 x'.1 hlt α hα0 hα1
   linarith
 
@@ -1289,9 +1375,9 @@ theorem perfect_foresight_storage_euler {u₀ u₁ : ℝ → ℝ} {u₀' u₁' :
   let f : ℝ → ℝ := fun ε => u₀ (c₀ - ε) + β * u₁ (c₁ + γ * ε)
   have hf_deriv : HasDerivAt f (-u₀' + β * γ * u₁') 0 := by
     have h1 : HasDerivAt (fun ε : ℝ => c₀ - ε) (-1) 0 := by
-      simpa using (hasDerivAt_const (0 : ℝ) c₀).sub (hasDerivAt_id 0)
+      simpa using (hasDerivAt_id (0 : ℝ)).const_sub c₀
     have h2 : HasDerivAt (fun ε : ℝ => c₁ + γ * ε) γ 0 := by
-      simpa using (hasDerivAt_const (0 : ℝ) c₁).add ((hasDerivAt_id 0).const_mul γ)
+      simpa using ((hasDerivAt_id (0 : ℝ)).const_mul γ).const_add c₁
     have h3 : HasDerivAt (fun ε => u₀ (c₀ - ε)) (u₀' * (-1)) 0 := by
       have hd0' : HasDerivAt u₀ u₀' (c₀ - 0) := by simpa using hd₀
       exact hd0'.comp 0 h1
@@ -1425,6 +1511,7 @@ theorem backward_fundamental_equity_value {T : ℕ} {μ : ℝ}
     induction k with
     | zero =>
       intro _
+      dsimp only
       have hs : (⟨T - 0, by omega⟩ : Fin (T + 1)) = Fin.last T := Fin.ext (by simp)
       rw [hs, hvT, mul_zero]
       symm
@@ -1443,7 +1530,8 @@ theorem backward_fundamental_equity_value {T : ℕ} {μ : ℝ}
       rw [hcast, hsucc] at hrec
       have hih := ih hk
       dsimp only at hih ⊢
-      rw [hrec, mul_add, mul_assoc, hih, Finset.mul_sum]
+      rw [hrec, mul_add, mul_assoc μ (m ⟨T - k, by omega⟩) (v ⟨T - k, by omega⟩), hih,
+        Finset.mul_sum]
       set S_next := Finset.univ.filter (fun τ : Fin (T + 1) => T - k < τ.val)
       set S_cur := Finset.univ.filter (fun τ : Fin (T + 1) => T - (k + 1) < τ.val)
       have hpart : S_cur = insert (⟨T - k, by omega⟩ : Fin (T + 1)) S_next := by
@@ -1466,7 +1554,7 @@ theorem backward_fundamental_equity_value {T : ℕ} {μ : ℝ}
         have hexp : τ.val - (T - (k + 1)) = (τ.val - (T - k)) + 1 := by omega
         rw [hexp, pow_succ']
         ring
-  have heq : t = ⟨T - (T - t.val), by omega⟩ := Fin.ext (by omega)
+  have heq : t = ⟨T - (T - t.val), by omega⟩ := Fin.ext (by have := t.isLt; dsimp; omega)
   conv_lhs => rw [heq]
   conv_rhs => rw [heq]
   exact hmain (T - t.val) (Nat.sub_le T t.val)
@@ -1548,7 +1636,7 @@ theorem infinite_horizon_stationary_perfect_foresight
     intro N
     induction N with
     | zero =>
-      simp only [Finset.sum_range_one, pow_zero, one_mul, cStar]
+      simp only [Nat.zero_add, Finset.sum_range_one, pow_zero, one_mul, cStar]
       linarith
     | succ n ih =>
       rw [Finset.sum_range_succ]

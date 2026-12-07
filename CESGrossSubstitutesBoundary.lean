@@ -86,7 +86,8 @@ theorem rpow_tangent_le {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 1) {x y : ℝ}
     have hf1 : f 1 = 0 := by simp [f]
     rcases le_total t 1 with ht1 | ht1
     · have hmono : MonotoneOn f (Icc t 1) := by
-        refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc t 1) ?_ ?_ ?_
+        refine monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun z => z ^ (-1 / σ) - 1)
+          (convex_Icc t 1) ?_ ?_ ?_
         · intro z hz
           exact (hf_deriv z (lt_of_lt_of_le ht hz.1)).continuousAt.continuousWithinAt
         · intro z hz
@@ -103,7 +104,8 @@ theorem rpow_tangent_le {σ : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 1) {x y : ℝ}
       rw [← hf1]
       exact hmono ⟨le_rfl, ht1⟩ ⟨ht1, le_rfl⟩ ht1
     · have hanti : AntitoneOn f (Icc 1 t) := by
-        refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 1 t) ?_ ?_ ?_
+        refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := fun z => z ^ (-1 / σ) - 1)
+          (convex_Icc 1 t) ?_ ?_ ?_
         · intro z hz
           exact (hf_deriv z (lt_of_lt_of_le one_pos hz.1)).continuousAt.continuousWithinAt
         · intro z hz

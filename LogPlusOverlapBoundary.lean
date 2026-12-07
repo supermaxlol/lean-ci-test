@@ -106,25 +106,26 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
   rcases lt_trichotomy w aRamp with hlt | rfl | hgt
   · have hev : gRamp =ᶠ[𝓝 w] fun x => 6 * x := by
       filter_upwards [Iio_mem_nhds hlt] with x hx
-      unfold gRamp; rw [if_pos (le_of_lt hx)]
+      unfold gRamp; simp only [le_of_lt hx, ↓reduceIte]
     have hd : HasDerivAt (fun x : ℝ => 6 * x) 6 w := by
       simpa using (hasDerivAt_id w).const_mul (6 : ℝ)
-    have hval : gRamp' w = 6 := by unfold gRamp'; rw [if_pos (le_of_lt hlt)]
+    have hval : gRamp' w = 6 := by unfold gRamp'; simp only [le_of_lt hlt, ↓reduceIte]
     rw [hval]
     exact hd.congr_of_eventuallyEq hev
-  · have hval : gRamp' aRamp = 6 := by unfold gRamp'; rw [if_pos le_rfl]
+  · have hval : gRamp' aRamp = 6 := by unfold gRamp'; simp only [le_rfl, ↓reduceIte]
     rw [hval, hasDerivAt_iff_tendsto_slope]
     have hbound : ∀ᶠ x in 𝓝[≠] aRamp,
         ‖slope gRamp aRamp x - 6‖ ≤ (3 / (bRamp - aRamp)) * |x - aRamp| := by
       filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds ab_lt), self_mem_nhdsWithin] with x hx hne
       have hxne : x - aRamp ≠ 0 := sub_ne_zero.mpr hne
-      have hga : gRamp aRamp = 6 * aRamp := by unfold gRamp; rw [if_pos le_rfl]
+      have hga : gRamp aRamp = 6 * aRamp := by unfold gRamp; simp only [le_rfl, ↓reduceIte]
       have hdiff : gRamp x - gRamp aRamp - 6 * (x - aRamp) =
           if x ≤ aRamp then 0 else -3 * (x - aRamp) ^ 2 / (bRamp - aRamp) := by
+        rw [hga]
         unfold gRamp
         split_ifs with hxa hxb
-        · rw [hga]; ring
-        · rw [hga]; field_simp [hL.ne']; ring
+        · ring
+        · field_simp [hL.ne']; ring
         · exfalso; exact hxb (le_of_lt hx)
       rw [Real.norm_eq_abs, slope_def_field,
         show (gRamp x - gRamp aRamp) / (x - aRamp) - 6 =
@@ -138,35 +139,35 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
         rw [hsimp, abs_mul, abs_neg, abs_of_pos (div_pos (by norm_num) hL)]
     have hlim : Tendsto (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - aRamp|) (𝓝[≠] aRamp) (𝓝 0) := by
       have hc : Continuous (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - aRamp|) := by fun_prop
-      have h0 := hc.continuousAt (x := aRamp)
-      simp only [sub_self, abs_zero, mul_zero] at h0
-      exact h0.tendsto.mono_left nhdsWithin_le_nhds
+      have h0 : Tendsto (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - aRamp|) (𝓝 aRamp)
+          (𝓝 ((3 / (bRamp - aRamp)) * |aRamp - aRamp|)) := hc.continuousAt.tendsto
+      rw [sub_self, abs_zero, mul_zero] at h0
+      exact h0.mono_left nhdsWithin_le_nhds
     exact tendsto_sub_nhds_zero_iff.mp (squeeze_zero_norm' hbound hlim)
   · rcases lt_trichotomy w bRamp with hltb | rfl | hgtb
     · have hev : gRamp =ᶠ[𝓝 w] fun x =>
           6 * aRamp + 3 * (bRamp - aRamp) - 3 * (bRamp - x) ^ 2 / (bRamp - aRamp) := by
         filter_upwards [Ioo_mem_nhds hgt hltb] with x hx
         unfold gRamp
-        rw [if_neg (not_le.mpr hx.1), if_pos (le_of_lt hx.2)]
+        simp only [not_le.mpr hx.1, le_of_lt hx.2, ↓reduceIte]
       have hval : gRamp' w = 6 * (bRamp - w) / (bRamp - aRamp) := by
-        unfold gRamp'; rw [if_neg (not_le.mpr hgt), if_pos (le_of_lt hltb)]
+        unfold gRamp'; simp only [not_le.mpr hgt, le_of_lt hltb, ↓reduceIte]
       rw [hval]
       have hd : HasDerivAt (fun x : ℝ =>
           6 * aRamp + 3 * (bRamp - aRamp) - 3 * (bRamp - x) ^ 2 / (bRamp - aRamp))
           (6 * (bRamp - w) / (bRamp - aRamp)) w := by
         have h1 : HasDerivAt (fun x : ℝ => bRamp - x) (-1) w := by
-          simpa using (hasDerivAt_const w bRamp).sub (hasDerivAt_id w)
+          simpa using (hasDerivAt_id w).const_sub bRamp
         have h2 : HasDerivAt (fun x : ℝ => (bRamp - x) ^ 2) (2 * (bRamp - w) * (-1)) w := by
-          simpa using h1.pow 2
-        have h3 := (hasDerivAt_const w (6 * aRamp + 3 * (bRamp - aRamp))).sub
-          ((h2.const_mul (3 : ℝ)).div_const (bRamp - aRamp))
+          simpa using h1.fun_pow 2
+        have h3 := ((h2.const_mul (3 : ℝ)).div_const (bRamp - aRamp)).const_sub
+          (6 * aRamp + 3 * (bRamp - aRamp))
         convert h3 using 1
         ring
       exact hd.congr_of_eventuallyEq hev
     · have hval : gRamp' bRamp = 0 := by
         unfold gRamp'
-        rw [if_neg (not_le.mpr ab_lt), if_pos le_rfl]
-        simp
+        simp only [not_le.mpr ab_lt, le_rfl, ↓reduceIte, sub_self, mul_zero, zero_div]
       rw [hval, hasDerivAt_iff_tendsto_slope]
       have hbound : ∀ᶠ x in 𝓝[≠] bRamp,
           ‖slope gRamp bRamp x - 0‖ ≤ (3 / (bRamp - aRamp)) * |x - bRamp| := by
@@ -174,15 +175,16 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
         have hxne : x - bRamp ≠ 0 := sub_ne_zero.mpr hne
         have hgb : gRamp bRamp = 3 * (aRamp + bRamp) := by
           unfold gRamp
-          rw [if_neg (not_le.mpr ab_lt), if_pos le_rfl]
+          simp only [not_le.mpr ab_lt, le_rfl, ↓reduceIte]
           ring
         have hdiff : gRamp x - gRamp bRamp =
             if x ≤ bRamp then -3 * (x - bRamp) ^ 2 / (bRamp - aRamp) else 0 := by
+          rw [hgb]
           unfold gRamp
-          rw [if_neg (not_le.mpr hx)]
+          simp only [not_le.mpr hx, ↓reduceIte]
           split_ifs with hxb
-          · rw [hgb]; field_simp [hL.ne']; ring
-          · rw [hgb]; ring
+          · field_simp [hL.ne']; ring
+          · ring
         rw [sub_zero, Real.norm_eq_abs, slope_def_field, hdiff]
         split_ifs
         · have hsimp : (-3 * (x - bRamp) ^ 2 / (bRamp - aRamp)) / (x - bRamp) =
@@ -192,17 +194,18 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
           exact mul_nonneg (div_nonneg (by norm_num) hL.le) (abs_nonneg _)
       have hlim : Tendsto (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - bRamp|) (𝓝[≠] bRamp) (𝓝 0) := by
         have hc : Continuous (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - bRamp|) := by fun_prop
-        have h0 := hc.continuousAt (x := bRamp)
-        simp only [sub_self, abs_zero, mul_zero] at h0
-        exact h0.tendsto.mono_left nhdsWithin_le_nhds
+        have h0 : Tendsto (fun x : ℝ => (3 / (bRamp - aRamp)) * |x - bRamp|) (𝓝 bRamp)
+            (𝓝 ((3 / (bRamp - aRamp)) * |bRamp - bRamp|)) := hc.continuousAt.tendsto
+        rw [sub_self, abs_zero, mul_zero] at h0
+        exact h0.mono_left nhdsWithin_le_nhds
       exact tendsto_sub_nhds_zero_iff.mp (squeeze_zero_norm' hbound hlim)
     · have hev : gRamp =ᶠ[𝓝 w] fun _ => 3 * (aRamp + bRamp) := by
         filter_upwards [Ioi_mem_nhds hgtb] with x hx
         unfold gRamp
-        rw [if_neg (not_le.mpr (ab_lt.trans hx)), if_neg (not_le.mpr hx)]
+        simp only [not_le.mpr (ab_lt.trans hx), not_le.mpr hx, ↓reduceIte]
       have hval : gRamp' w = 0 := by
         unfold gRamp'
-        rw [if_neg (not_le.mpr (ab_lt.trans hgtb)), if_neg (not_le.mpr hgtb)]
+        simp only [not_le.mpr (ab_lt.trans hgtb), not_le.mpr hgtb, ↓reduceIte]
       rw [hval]
       exact (hasDerivAt_const w (3 * (aRamp + bRamp))).congr_of_eventuallyEq hev
 
@@ -250,7 +253,7 @@ theorem gRamp_bonus : Bonus gRamp gRamp' 9 where
       have : a * x + b * y - (a + b) * m = 0 := by rw [hab]; simp [m]
       calc a * (gRamp m + gRamp' m * (x - m)) + b * (gRamp m + gRamp' m * (y - m))
           = (a + b) * gRamp m + gRamp' m * (a * x + b * y - (a + b) * m) := by ring
-        _ = gRamp m := by rw [hab, this]; ring
+        _ = gRamp m := by rw [this, hab]; ring
     simp only [smul_eq_mul]
     linarith
   mono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
@@ -304,7 +307,7 @@ private lemma W_diagR (u : Bool → ℝ) (s : Bool) : W diagR u s = u s := by
 
 private lemma supplyC_sym {q : ℝ} (hq : 1 / 5 ≤ q) : supplyC 10 2 0 q = 2 := by
   unfold supplyC
-  rw [sub_zero, max_eq_right (by linarith), min_eq_left (by linarith)]
+  rw [sub_zero, max_eq_left (by linarith), min_eq_right (by linarith)]
 
 private lemma gRamp'_eval_five_eighths : gRamp' (5 / 8) = 6 := by
   unfold gRamp' aRamp; norm_num
@@ -345,8 +348,8 @@ theorem logplus_single_household_law_of_demand_fails :
   let r : Bool → ℝ := fun j => if j then 152 / 289 else 160 / 289
   let v : Bool → ℝ := fun j => if j then 11 / 8 else 1 / 2
   have hpi : ∀ s, 0 < symPi false s := fun s => by cases s <;> norm_num [symPi]
-  have hbud_u : ∑ j, q j * u j = 1 := by simp [Fintype.sum_bool, q, u]; norm_num
-  have hbud_v : ∑ j, r j * v j = 1 := by simp [Fintype.sum_bool, r, v]; norm_num
+  have hbud_u : ∑ j, q j * u j = 1 := by simp [q, u]; norm_num
+  have hbud_v : ∑ j, r j * v j = 1 := by simp [r, v]; norm_num
   have hres_u : ∀ j, resvG (symPi false) diagR gRamp' (13 / 22) u j = q j := fun j => by
     unfold resvG mu
     cases j <;>
@@ -373,7 +376,7 @@ theorem logplus_single_household_law_of_demand_fails :
     fun x hx hWx hbx => house_optimal hpi gRamp_bonus (by norm_num) (fun j => by cases j <;> norm_num [v])
       (fun s => by rw [W_diagR]; cases s <;> norm_num [v]) (fun j => (hres_v j).le)
       (fun j _ => hres_v j) hbud_v hx hWx hbx, ?_⟩
-  simp only [Fintype.sum_bool, u, v, q, r, ite_true, ite_false]
+  simp only [Fintype.sum_bool, u, v, q, r, ite_true]
   norm_num
 
 /-- **Three strictly distinct `LogPlusOverlap.GEq` equilibria under `RRA > 1`:**
@@ -407,7 +410,7 @@ theorem logplus_rra_gt_one_three_equilibria :
     if h then (if j then 3 / 4 else 3 / 2) else (if j then 5 / 4 else 1 / 2)
   have hGE1 : GEq symTheta symK symC symPi diagR (fun _ => gRamp) symS q₁ u₁ := by
     have hbud : ∀ h, ∑ j, q₁ j * u₁ h j = symS h := fun h => by
-      cases h <;> simp [Fintype.sum_bool, q₁, u₁, symS] <;> norm_num
+      cases h <;> simp [q₁, u₁, symS] <;> norm_num
     have hres : ∀ h j, resvG (symPi h) diagR gRamp' (65 / 152) (u₁ h) j = q₁ j := fun h j => by
       unfold resvG mu
       cases h <;> cases j <;>
@@ -416,7 +419,7 @@ theorem logplus_rra_gt_one_three_equilibria :
           gRamp'_eval_eleven_eighths]
         norm_num
     refine ⟨⟨fun h j => by cases h <;> cases j <;> norm_num [u₁],
-      fun j => by cases j <;> simp [Fintype.sum_bool, u₁, symK] <;> norm_num⟩,
+      fun j => by cases j <;> simp [u₁, symK] <;> norm_num⟩,
       fun _ => by norm_num [q₁], hbud,
       fun h s => by rw [W_diagR]; cases h <;> cases s <;> norm_num [u₁],
       fun h v hv hWv hbv => house_optimal (hpi h) gRamp_bonus (by norm_num)
@@ -425,10 +428,10 @@ theorem logplus_rra_gt_one_three_equilibria :
         (fun j => (hres h j).le) (fun j _ => hres h j) (hbud h) hv hWv hbv,
       fun j => by
         simp only [symTheta, symK, symC, q₁, supplyC_sym (by norm_num : (1 / 5 : ℝ) ≤ 1 / 2)]
-        cases j <;> simp [Fintype.sum_bool, u₁] <;> norm_num⟩
+        cases j <;> simp [u₁] <;> norm_num⟩
   have hGE2 : GEq symTheta symK symC symPi diagR (fun _ => gRamp) symS q₂ u₂ := by
     have hbud : ∀ h, ∑ j, q₂ j * u₂ h j = symS h := fun h => by
-      cases h <;> simp [Fintype.sum_bool, q₂, u₂, symS] <;> norm_num
+      cases h <;> simp [q₂, u₂, symS] <;> norm_num
     let w₂ : Bool → ℝ := fun h => if h then 13 / 48 else 13 / 22
     have hres : ∀ h j, resvG (symPi h) diagR gRamp' (w₂ h) (u₂ h) j = q₂ j := fun h j => by
       unfold resvG mu
@@ -438,7 +441,7 @@ theorem logplus_rra_gt_one_three_equilibria :
           gRamp'_eval_three_halves, gRamp'_eval_five_quarters, gRamp'_eval_one_half]
         norm_num
     refine ⟨⟨fun h j => by cases h <;> cases j <;> norm_num [u₂],
-      fun j => by cases j <;> simp [Fintype.sum_bool, u₂, symK] <;> norm_num⟩,
+      fun j => by cases j <;> simp [u₂, symK] <;> norm_num⟩,
       fun j => by cases j <;> norm_num [q₂], hbud,
       fun h s => by rw [W_diagR]; cases h <;> cases s <;> norm_num [u₂],
       fun h v hv hWv hbv => house_optimal (hpi h) gRamp_bonus
@@ -448,15 +451,13 @@ theorem logplus_rra_gt_one_three_equilibria :
         (fun j => (hres h j).le) (fun j _ => hres h j) (hbud h) hv hWv hbv,
       fun j => by
         cases j
-        · simp only [symTheta, symK, symC, q₂, ite_false,
-            supplyC_sym (by norm_num : (1 / 5 : ℝ) ≤ 2 / 3), Fintype.sum_bool, u₂, ite_true]
-          norm_num
-        · simp only [symTheta, symK, symC, q₂, ite_true,
-            supplyC_sym (by norm_num : (1 / 5 : ℝ) ≤ 1 / 3), Fintype.sum_bool, u₂, ite_false]
-          norm_num⟩
+        · change ∑ h, u₂ h false = supplyC 10 2 0 (2 / 3)
+          rw [supplyC_sym (by norm_num)]; simp [u₂]; norm_num
+        · change ∑ h, u₂ h true = supplyC 10 2 0 (1 / 3)
+          rw [supplyC_sym (by norm_num)]; simp [u₂]; norm_num⟩
   have hGE3 : GEq symTheta symK symC symPi diagR (fun _ => gRamp) symS q₃ u₃ := by
     have hbud : ∀ h, ∑ j, q₃ j * u₃ h j = symS h := fun h => by
-      cases h <;> simp [Fintype.sum_bool, q₃, u₃, symS] <;> norm_num
+      cases h <;> simp [q₃, u₃, symS] <;> norm_num
     let w₃ : Bool → ℝ := fun h => if h then 13 / 22 else 13 / 48
     have hres : ∀ h j, resvG (symPi h) diagR gRamp' (w₃ h) (u₃ h) j = q₃ j := fun h j => by
       unfold resvG mu
@@ -466,7 +467,7 @@ theorem logplus_rra_gt_one_three_equilibria :
           gRamp'_eval_three_halves, gRamp'_eval_five_quarters, gRamp'_eval_one_half]
         norm_num
     refine ⟨⟨fun h j => by cases h <;> cases j <;> norm_num [u₃],
-      fun j => by cases j <;> simp [Fintype.sum_bool, u₃, symK] <;> norm_num⟩,
+      fun j => by cases j <;> simp [u₃, symK] <;> norm_num⟩,
       fun j => by cases j <;> norm_num [q₃], hbud,
       fun h s => by rw [W_diagR]; cases h <;> cases s <;> norm_num [u₃],
       fun h v hv hWv hbv => house_optimal (hpi h) gRamp_bonus
@@ -476,15 +477,13 @@ theorem logplus_rra_gt_one_three_equilibria :
         (fun j => (hres h j).le) (fun j _ => hres h j) (hbud h) hv hWv hbv,
       fun j => by
         cases j
-        · simp only [symTheta, symK, symC, q₃, ite_false,
-            supplyC_sym (by norm_num : (1 / 5 : ℝ) ≤ 1 / 3), Fintype.sum_bool, u₃, ite_true]
-          norm_num
-        · simp only [symTheta, symK, symC, q₃, ite_true,
-            supplyC_sym (by norm_num : (1 / 5 : ℝ) ≤ 2 / 3), Fintype.sum_bool, u₃, ite_false]
-          norm_num⟩
+        · change ∑ h, u₃ h false = supplyC 10 2 0 (1 / 3)
+          rw [supplyC_sym (by norm_num)]; simp [u₃]; norm_num
+        · change ∑ h, u₃ h true = supplyC 10 2 0 (2 / 3)
+          rw [supplyC_sym (by norm_num)]; simp [u₃]; norm_num⟩
   refine ⟨fun _ => by norm_num [symTheta], fun _ => le_rfl, fun _ => by norm_num [symK],
     fun _ => by norm_num [symS], hpi,
-    fun h => by cases h <;> simp [Fintype.sum_bool, symPi] <;> norm_num,
+    fun h => by cases h <;> simp [symPi] <;> norm_num,
     fun s j => by cases s <;> cases j <;> norm_num [diagR],
     fun s => ⟨s, by simp [diagR]⟩, fun j => ⟨j, by simp [diagR]⟩,
     fun _ => gRamp_bonus,
