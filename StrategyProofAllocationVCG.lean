@@ -2479,7 +2479,7 @@ end OwnershipMechanismBridge
 
 end StrategyProofAllocationVCG
 
-#print axioms StrategyProofAllocationVCG.VCGCore.procurement_informationRent_nonneg
+#print axioms StrategyProofAllocationVCG.VCGCore.ReverseProcurementVCG.procurement_informationRent_nonneg
 #print axioms StrategyProofAllocationVCG.QuasilinearCore.isDSIC_clarkePayment
 #print axioms StrategyProofAllocationVCG.QuasilinearCore.isExPostIROn_clarkePayment
 #print axioms StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
