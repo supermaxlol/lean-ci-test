@@ -489,7 +489,7 @@ def hhBox (M : ℝ) : Set (HHPlan T G J) :=
        (∀ t g, 0 ≤ x.2.1 t g ∧ x.2.1 t g ≤ M) ∧
        (∀ t j, 0 ≤ x.2.2 t j ∧ x.2.2 t j ≤ 2)}
 
-omit [Fintype I] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Fintype I] [Fintype J] [Fintype G] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 lemma hhBox_compact (M : ℝ) : IsCompact (hhBox (T := T) (G := G) (J := J) M) := by
   have h1 : IsCompact ({c : Fin (T + 1) → G → ℝ | ∀ t g, 0 ≤ c t g ∧ c t g ≤ M}) := by
     have e : {c : Fin (T + 1) → G → ℝ | ∀ t g, 0 ≤ c t g ∧ c t g ≤ M} =
@@ -549,9 +549,11 @@ lemma hhBud_closed (M : ℝ) (i : I) :
       ∀ t : Fin (T + 1), E.budLHS pr.1.1 pr.1.2.2 t pr.2 ≤ E.budRHS i pr.1.1 pr.1.2 t} := by
     simp only [Set.ofPred_forall]
     refine isClosed_iInter fun t => isClosed_le ?_ ((E.budRHS_cont i t).comp continuous_fst)
-    exact (E.budLHS_cont t).comp
-      (((continuous_fst.comp continuous_fst).prodMk
-        (continuous_snd.comp (continuous_snd.comp continuous_fst))).prodMk continuous_snd)
+    let proj : (((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × HHPlan T G J) →
+        (((Fin (T + 1) × (G ⊕ J) → ℝ) × (Fin (T + 1) → J → G → ℝ)) × HHPlan T G J) :=
+      fun pr => ((pr.1.1, pr.1.2.2), pr.2)
+    have hproj : Continuous proj := by fun_prop
+    exact (E.budLHS_cont t).comp hproj
   exact hbox.inter hbud
 
 omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
@@ -578,10 +580,12 @@ lemma hhBud_lhc {M : ℝ} (hM : 0 ≤ M) (i : I)
       have hR : Tendsto (fun n => E.budRHS i (q n).1 (q n).2 t) atTop (𝓝 (E.budRHS i z.1 z.2 t)) :=
         ((E.budRHS_cont i t).tendsto z).comp hq
       have hL : Tendsto (fun n => E.budLHS (q n).1 (q n).2.2 t x) atTop (𝓝 (E.budLHS z.1 z.2.2 t x)) := by
+        let proj : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) →
+            (((Fin (T + 1) × (G ⊕ J) → ℝ) × (Fin (T + 1) → J → G → ℝ)) × HHPlan T G J) :=
+          fun p => ((p.1, p.2.2), x)
+        have hproj : Continuous proj := by fun_prop
         have hc : Continuous (fun p : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-            E.budLHS p.1 p.2.2 t x) :=
-          (E.budLHS_cont t).comp
-            ((continuous_fst.prodMk (continuous_snd.comp continuous_snd)).prodMk continuous_const)
+            E.budLHS p.1 p.2.2 t x) := (E.budLHS_cont t).comp hproj
         exact (hc.tendsto z).comp hq
       have hden_lim : max (max 0 (E.budLHS z.1 z.2.2 t x)) (E.budRHS i z.1 z.2 t) =
           E.budRHS i z.1 z.2 t :=
@@ -685,36 +689,26 @@ lemma pfNet_cont : Continuous (E.pfNet) := by
   refine continuous_pi fun ⟨t, x⟩ => ?_
   cases x with
   | inl g =>
-    dsimp only [pfNet, kOut, kIn]
-    refine ((((continuous_finsetSum _ fun i _ =>
-        (continuous_apply g).comp ((continuous_apply t).comp
-          (continuous_fst.comp ((continuous_apply i).comp continuous_fst)))).add
-      (continuous_finsetSum _ fun i _ => by
-        by_cases h : t.val < T
-        · simp only [h, ↓reduceDIte]
-          exact (continuous_apply g).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
-            (continuous_fst.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst))))
-        · simp only [h, ↓reduceDIte]; exact continuous_const)).sub
-      continuous_const).sub
-      (continuous_finsetSum _ fun i _ => by
-        by_cases h : 0 < t.val
-        · simp only [h, ↓reduceDIte]
-          exact continuous_const.mul ((continuous_apply g).comp
-            ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
-              (continuous_fst.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst)))))
-        · simp only [h, ↓reduceDIte]; exact continuous_const)).sub
-      (continuous_finsetSum _ fun j _ =>
-        (continuous_apply g).comp ((continuous_apply j).comp
-          ((continuous_apply t).comp continuous_snd)))
+    dsimp only [pfNet]
+    have h1 : Continuous (fun a : AggState T I J G => ∑ i, (a.1 i).1 t g) := by fun_prop
+    have h2 : Continuous (fun a : AggState T I J G => ∑ i, kOut (a.1 i).2.1 t g) := by
+      unfold kOut
+      by_cases h : t.val < T
+      · simp only [h, ↓reduceDIte]; fun_prop
+      · simp only [h, ↓reduceDIte]; fun_prop
+    have h3 : Continuous (fun _ : AggState T I J G => ∑ i, E.ω i t g) := continuous_const
+    have h4 : Continuous (fun a : AggState T I J G => ∑ i, E.kIn (a.1 i).2.1 t g) := by
+      unfold kIn
+      by_cases h : 0 < t.val
+      · simp only [h, ↓reduceDIte]; fun_prop
+      · simp only [h, ↓reduceDIte]; fun_prop
+    have h5 : Continuous (fun a : AggState T I J G => ∑ j, a.2 t j g) := by fun_prop
+    exact (((h1.add h2).sub h3).sub h4).sub h5
   | inr j =>
     dsimp only [pfNet]
     by_cases h : t.val < T
-    · simp only [h, ↓reduceDIte]
-      exact (continuous_finsetSum _ fun i _ =>
-        (continuous_apply j).comp ((continuous_apply (⟨t.val, h⟩ : Fin T)).comp
-          (continuous_snd.comp (continuous_snd.comp ((continuous_apply i).comp continuous_fst))))).sub
-        continuous_const
-    · simp only [h, ↓reduceDIte]; exact continuous_const
+    · simp only [h, ↓reduceDIte]; fun_prop
+    · simp only [h, ↓reduceDIte]; fun_prop
 
 /-- Compact convex aggregate box for `(hhPlans, prod)`. -/
 def aggBox (M : ℝ) : Set (AggState T I J G) :=
@@ -805,12 +799,13 @@ private lemma pf_walras_zero {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
   have hvT0 : ∑ j, vBlk pv t0 j * (if t0.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv t0 j := by
     by_cases hlt : t0.val < T
     · simp [hlt]
-    · have hlast : t0 = Fin.last T := Fin.ext (by simp [t0]; omega)
+    · simp only [t0] at hlt
+      have hlast : t0 = Fin.last T := Fin.ext (by simp only [t0, Fin.val_last]; omega)
       rw [hlast]
-      simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
+      simp only [Fin.val_last, lt_irrefl, ite_false, mul_zero, Finset.sum_const_zero]
       exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
   simp only [hkIn0, hθIn0, mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, t0,
-    lt_irrefl, ↓reduceDIte, hh, y] at hsum
+    lt_irrefl, ↓reduceDIte, hh] at hsum
   change ∑ i, ((∑ g, pBlk pv t0 g * (hh i).1 t0 g) +
       (∑ g, pBlk pv t0 g * kOut (hh i).2.1 t0 g) +
       (∑ j, vBlk pv t0 j * θOut (hh i).2.2 t0 j)) ≤
@@ -858,7 +853,8 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
           max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j))) = 1 := fun j => by
     have h1 : ∑ i, E.μ * θIn (hh i).2.2 tm j = E.μ * ∑ i, (hh i).2.2 ⟨m, hm_lt⟩ j := by
       rw [← Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => by simp [θIn, htm_pos, hidx]
+      congr 1
+      exact Finset.sum_congr rfl fun i _ => by simp [θIn, htm_pos, hidx]
     have h2 : ∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
           max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) =
         (1 - E.μ) + E.μ * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
@@ -866,7 +862,6 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
       have h3 : ∑ i, E.μ * E.θ₀ i j * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) =
           E.μ * (∑ i, E.θ₀ i j) * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
         rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => by ring
       rw [h3, E.θ₀_sum j, mul_one]
     rw [h1, h2]; ring
   have hvalm : vd pv tm (E.pfNet a) =
@@ -876,16 +871,16 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
     unfold vd
     rw [Fintype.sum_sum_type]
     congr 1
-    · refine Finset.sum_congr rfl fun g _ => by simp [pfNet, pBlk, hh, y]
-    · refine Finset.sum_congr rfl fun j _ => by
-        simp only [pfNet, vBlk, θOut, hh]
-        by_cases hlt : tm.val < T <;> simp [hlt]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp only [pfNet, vBlk, θOut, hh]
+    by_cases hlt : tm.val < T <;> simp [hlt]
   have hvT0 : ∑ j, vBlk pv tm j * (if tm.val < T then (1 : ℝ) else 0) = ∑ j, vBlk pv tm j := by
     by_cases hlt : tm.val < T
     · simp [hlt]
-    · have hlast : tm = Fin.last T := Fin.ext (by simp [tm]; omega)
+    · simp only [tm] at hlt
+      have hlast : tm = Fin.last T := Fin.ext (by simp only [tm, Fin.val_last]; omega)
       rw [hlast]
-      simp only [hlt, ite_false, mul_zero, Finset.sum_const_zero]
+      simp only [Fin.val_last, lt_irrefl, ite_false, mul_zero, Finset.sum_const_zero]
       exact (Finset.sum_eq_zero fun j _ => hpv.2 j).symm
   have hmove : (∑ g, pBlk pv tm g * ∑ i, (hh i).1 tm g) +
       (∑ g, pBlk pv tm g * ∑ i, kOut (hh i).2.1 tm g) +
@@ -961,6 +956,7 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
   linarith
 
 /-- **Bounded multi-period perfect-foresight equilibrium existence** (via `SequentialEconomy.joint_gnd`). -/
+omit [Nonempty I] [Nonempty J] in
 theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
     ∃ pv ∈ PPF T G J, ∃ (hh : I → HHPlan T G J) (y : Fin (T + 1) → J → G → ℝ),
       -- Enterprises maximise period-t operating value
@@ -1513,12 +1509,12 @@ theorem backward_fundamental_equity_value {T : ℕ} {μ : ℝ}
       intro _
       dsimp only
       have hs : (⟨T - 0, by omega⟩ : Fin (T + 1)) = Fin.last T := Fin.ext (by simp)
-      rw [hs, hvT, mul_zero]
+      have hlhs : m ⟨T - 0, by omega⟩ * v ⟨T - 0, by omega⟩ = 0 := by rw [hs, hvT, mul_zero]
+      rw [hlhs]
       symm
       refine Finset.sum_eq_zero fun τ hτ => ?_
       have hlt := (Finset.mem_filter.mp hτ).2
       have hle := τ.isLt
-      simp only [Fin.val_last] at hlt
       omega
     | succ k ih =>
       intro hk1
@@ -1542,7 +1538,9 @@ theorem backward_fundamental_equity_value {T : ℕ} {μ : ℝ}
           by_cases heq : τ.val = T - k
           · exact Or.inl (Fin.ext heq)
           · exact Or.inr (by omega)
-        · rintro (rfl | hlt) <;> dsimp <;> omega
+        · rintro (rfl | hlt)
+          · dsimp; omega
+          · omega
       have hnot : (⟨T - k, by omega⟩ : Fin (T + 1)) ∉ S_next := by
         simp [S_next]
       rw [hpart, Finset.sum_insert hnot]

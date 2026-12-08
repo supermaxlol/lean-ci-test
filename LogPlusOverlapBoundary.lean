@@ -106,7 +106,7 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
   rcases lt_trichotomy w aRamp with hlt | rfl | hgt
   · have hev : gRamp =ᶠ[𝓝 w] fun x => 6 * x := by
       filter_upwards [Iio_mem_nhds hlt] with x hx
-      unfold gRamp; simp only [le_of_lt hx, ↓reduceIte]
+      unfold gRamp; simp only [(mem_Iio.mp hx).le, ↓reduceIte]
     have hd : HasDerivAt (fun x : ℝ => 6 * x) 6 w := by
       simpa using (hasDerivAt_id w).const_mul (6 : ℝ)
     have hval : gRamp' w = 6 := by unfold gRamp'; simp only [le_of_lt hlt, ↓reduceIte]
@@ -181,7 +181,7 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
             if x ≤ bRamp then -3 * (x - bRamp) ^ 2 / (bRamp - aRamp) else 0 := by
           rw [hgb]
           unfold gRamp
-          simp only [not_le.mpr hx, ↓reduceIte]
+          simp only [not_le.mpr (mem_Ioi.mp hx), ↓reduceIte]
           split_ifs with hxb
           · field_simp [hL.ne']; ring
           · ring
@@ -202,7 +202,7 @@ lemma gRamp_hasDerivAt (w : ℝ) : HasDerivAt gRamp (gRamp' w) w := by
     · have hev : gRamp =ᶠ[𝓝 w] fun _ => 3 * (aRamp + bRamp) := by
         filter_upwards [Ioi_mem_nhds hgtb] with x hx
         unfold gRamp
-        simp only [not_le.mpr (ab_lt.trans hx), not_le.mpr hx, ↓reduceIte]
+        simp only [not_le.mpr (ab_lt.trans (mem_Ioi.mp hx)), not_le.mpr (mem_Ioi.mp hx), ↓reduceIte]
       have hval : gRamp' w = 0 := by
         unfold gRamp'
         simp only [not_le.mpr (ab_lt.trans hgtb), not_le.mpr hgtb, ↓reduceIte]
