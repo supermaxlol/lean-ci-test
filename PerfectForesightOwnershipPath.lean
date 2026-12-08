@@ -538,6 +538,7 @@ def hhBud (M : ℝ) (i : I) (z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState 
     Set (HHPlan T G J) :=
   {x | x ∈ hhBox M ∧ ∀ t : Fin (T + 1), E.budLHS z.1 z.2.2 t x ≤ E.budRHS i z.1 z.2 t}
 
+set_option maxHeartbeats 1600000 in
 omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 lemma hhBud_closed (M : ℝ) (i : I) :
     IsClosed {pr : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × HHPlan T G J |
@@ -556,6 +557,7 @@ lemma hhBud_closed (M : ℝ) (i : I) :
     exact (E.budLHS_cont t).comp hproj
   exact hbox.inter hbud
 
+set_option maxHeartbeats 1600000 in
 omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 lemma hhBud_lhc {M : ℝ} (hM : 0 ≤ M) (i : I)
     (z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) (x : HHPlan T G J)
@@ -742,7 +744,7 @@ private lemma pfΓ_closed {M : ℝ} (hM : 0 ≤ M) :
           ((continuous_apply j).comp ((continuous_apply t).comp (continuous_snd.comp continuous_snd))))
   exact h1.inter h2
 
-omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 private lemma pf_walras_zero {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J)
     (hret : retrPPF T pv = pv) {a : AggState T I J G}
     (hposY : ∀ t j, posY (a.2 t j) = a.2 t j)
@@ -854,7 +856,6 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
     have h1 : ∑ i, E.μ * θIn (hh i).2.2 tm j = E.μ * ∑ i, (hh i).2.2 ⟨m, hm_lt⟩ j := by
       rw [← Finset.mul_sum]
       congr 1
-      exact Finset.sum_congr rfl fun i _ => by simp [θIn, htm_pos, hidx]
     have h2 : ∑ i, ((1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j *
           max 0 (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j)) =
         (1 - E.μ) + E.μ * (1 - ∑ i', (hh i').2.2 ⟨m, hm_lt⟩ j) := by
@@ -955,8 +956,8 @@ private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
     simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
   linarith
 
-/-- **Bounded multi-period perfect-foresight equilibrium existence** (via `SequentialEconomy.joint_gnd`). -/
 omit [Nonempty I] [Nonempty J] in
+/-- **Bounded multi-period perfect-foresight equilibrium existence** (via `SequentialEconomy.joint_gnd`). -/
 theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
     ∃ pv ∈ PPF T G J, ∃ (hh : I → HHPlan T G J) (y : Fin (T + 1) → J → G → ℝ),
       -- Enterprises maximise period-t operating value
@@ -1050,6 +1051,7 @@ theorem pf_bounded {M : ℝ} (hM : 0 ≤ M) :
     simp only [pfNet] at hnet
     linarith
 
+omit [Nonempty I] in
 /-- **Unbounded multi-period perfect-foresight ownership–storage equilibrium existence:**
 under semi-strict quasi-concavity of intertemporal preferences `U i`, removing the artificial
 consumption/storage/share box bounds yields a full unbounded multi-period perfect-foresight
