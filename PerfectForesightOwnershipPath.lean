@@ -483,6 +483,22 @@ lemma budRHS_cont (i : I) (t : Fin (T + 1)) :
             ((continuous_apply i').comp (continuous_fst.comp continuous_snd)))))))))
   · simp only [h, ↓reduceDIte]; exact continuous_const
 
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+lemma budLHS_cont_agg (t : Fin (T + 1)) :
+    Continuous (fun pr : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × HHPlan T G J =>
+      E.budLHS pr.1.1 pr.1.2.2 t pr.2) := by
+  have hproj : Continuous (fun pr : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) ×
+      HHPlan T G J => ((pr.1.1, pr.1.2.2), pr.2)) := by fun_prop
+  simpa only [Function.comp_def] using (E.budLHS_cont t).comp hproj
+
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+lemma budLHS_cont_agg_const (t : Fin (T + 1)) (x : HHPlan T G J) :
+    Continuous (fun p : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      E.budLHS p.1 p.2.2 t x) := by
+  have hproj : Continuous (fun p : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      ((p.1, p.2.2), x)) := by fun_prop
+  simpa only [Function.comp_def] using (E.budLHS_cont t).comp hproj
+
 /-- Compact convex choice box for one household: `c, k ∈ [0, M]` and `θ ∈ [0, 2]`. -/
 def hhBox (M : ℝ) : Set (HHPlan T G J) :=
   {x | (∀ t g, 0 ≤ x.1 t g ∧ x.1 t g ≤ M) ∧
@@ -550,11 +566,7 @@ lemma hhBud_closed (M : ℝ) (i : I) :
       ∀ t : Fin (T + 1), E.budLHS pr.1.1 pr.1.2.2 t pr.2 ≤ E.budRHS i pr.1.1 pr.1.2 t} := by
     simp only [Set.ofPred_forall]
     refine isClosed_iInter fun t => isClosed_le ?_ ((E.budRHS_cont i t).comp continuous_fst)
-    let proj : (((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) × HHPlan T G J) →
-        (((Fin (T + 1) × (G ⊕ J) → ℝ) × (Fin (T + 1) → J → G → ℝ)) × HHPlan T G J) :=
-      fun pr => ((pr.1.1, pr.1.2.2), pr.2)
-    have hproj : Continuous proj := by fun_prop
-    exact (E.budLHS_cont t).comp hproj
+    exact E.budLHS_cont_agg t
   exact hbox.inter hbud
 
 set_option maxHeartbeats 1600000 in
@@ -582,13 +594,7 @@ lemma hhBud_lhc {M : ℝ} (hM : 0 ≤ M) (i : I)
       have hR : Tendsto (fun n => E.budRHS i (q n).1 (q n).2 t) atTop (𝓝 (E.budRHS i z.1 z.2 t)) :=
         ((E.budRHS_cont i t).tendsto z).comp hq
       have hL : Tendsto (fun n => E.budLHS (q n).1 (q n).2.2 t x) atTop (𝓝 (E.budLHS z.1 z.2.2 t x)) := by
-        let proj : ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) →
-            (((Fin (T + 1) × (G ⊕ J) → ℝ) × (Fin (T + 1) → J → G → ℝ)) × HHPlan T G J) :=
-          fun p => ((p.1, p.2.2), x)
-        have hproj : Continuous proj := by fun_prop
-        have hc : Continuous (fun p : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-            E.budLHS p.1 p.2.2 t x) := (E.budLHS_cont t).comp hproj
-        exact (hc.tendsto z).comp hq
+        exact ((E.budLHS_cont_agg_const t x).tendsto z).comp hq
       have hden_lim : max (max 0 (E.budLHS z.1 z.2.2 t x)) (E.budRHS i z.1 z.2 t) =
           E.budRHS i z.1 z.2 t :=
         max_eq_right (max_le (E.budRHS_pos i z.1 z.2 t).le (hx.2 t))
@@ -828,7 +834,7 @@ private lemma pf_walras_zero {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv �
     simp only [mul_sub, Finset.sum_sub_distrib, hvT0]
   linarith
 
-omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 private lemma pf_walras_succ {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J)
     (hret : retrPPF T pv = pv) {a : AggState T I J G}
     (hposY : ∀ t j, posY (a.2 t j) = a.2 t j)
