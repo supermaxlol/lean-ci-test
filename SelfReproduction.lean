@@ -24,7 +24,7 @@ each period, and one initial stock of goods. Nothing else enters from outside.
   `π` is a residual claim on output, not a contracted payment, and the case `π = 0` gives the
   zero-surplus price system.
 * `owner_receipt`: owners' receipt per unit equals `(1 + π)` times their advance, exactly.
-* `no_reproduction`: the exact failure boundary. If some non-negative row vector `q` has
+* `no_reproduction`: the exact failure boundary. If some row vector `q` has
   `q A ≥ q` and `q · c > 0`, no non-negative `x` satisfies `x = A x + c`. In particular
   (`no_reproduction_one_good`) a one-good economy with `A = 1` cannot reproduce any positive
   consumption.
@@ -90,7 +90,10 @@ theorem leontief_solution {A : G → G → ℝ} (hA : ∀ g j, 0 ≤ A g j) (hP 
   have hstep : ∀ n g, u n g ≤ u (n + 1) g := by
     intro n
     induction n with
-    | zero => intro g; simp [u, iter, hc g]
+    | zero =>
+      intro g
+      show (0 : ℝ) ≤ mulVec A (fun _ => 0) g + c g
+      simp [mulVec, hc g]
     | succ m ih =>
       intro g
       show mulVec A (u m) g + c g ≤ mulVec A (u (m + 1)) g + c g
@@ -121,7 +124,7 @@ theorem leontief_solution {A : G → G → ℝ} (hA : ∀ g j, 0 ≤ A g j) (hP 
     (hlim g).comp (tendsto_add_atTop_nat 1)
   have hrhs : Tendsto (fun n => mulVec A (u n) g + c g) atTop (𝓝 (mulVec A x g + c g)) := by
     unfold mulVec
-    refine Tendsto.add (tendsto_finset_sum _ fun j _ => (hlim j).const_mul (A g j)) tendsto_const_nhds
+    refine Tendsto.add (tendsto_finsetSum _ fun j _ => (hlim j).const_mul (A g j)) tendsto_const_nhds
   exact tendsto_nhds_unique hsucc hrhs
 
 /-- **Self-reproduction.** Starting from the single initial stock `x`, at every date the stock is
@@ -165,9 +168,9 @@ theorem owner_receipt {A : G → G → ℝ} {π w : ℝ} {l p : G → ℝ}
     p j - w * l j = (1 + π) * vecMul p A j := by
   rw [hp j]; ring
 
-/-- **Failure boundary.** If a non-negative row vector `q` has `q A ≥ q` and `q · c > 0`, then no
+/-- **Failure boundary.** If a row vector `q` has `q A ≥ q` and `q · c > 0`, then no
 non-negative gross output reproduces `c`. -/
-theorem no_reproduction {A : G → G → ℝ} {q c : G → ℝ} (hq : ∀ g, 0 ≤ q g)
+theorem no_reproduction {A : G → G → ℝ} {q c : G → ℝ}
     (hqA : ∀ j, q j ≤ vecMul q A j) (hqc : 0 < ∑ g, q g * c g) :
     ¬ ∃ x : G → ℝ, (∀ g, 0 ≤ x g) ∧ ∀ g, x g = mulVec A x g + c g := by
   rintro ⟨x, hx0, hx⟩
@@ -189,7 +192,7 @@ theorem no_reproduction_one_good {c : ℝ} (hc : 0 < c) :
     ¬ ∃ x : Unit → ℝ, (∀ g, 0 ≤ x g) ∧
       ∀ g, x g = mulVec (fun _ _ => (1 : ℝ)) x g + c := by
   have := no_reproduction (G := Unit) (A := fun _ _ => (1 : ℝ)) (q := fun _ => 1)
-    (c := fun _ => c) (fun _ => zero_le_one) (fun j => by simp [vecMul]) (by simpa using hc)
+    (c := fun _ => c) (fun j => by simp [vecMul]) (by simpa using hc)
   simpa using this
 
 /-- A productive one-good economy (`A = a < 1`) reproduces consumption `c` with stock
