@@ -388,6 +388,7 @@ theorem seq_tendsto {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Conti
   (hF.tendsto z).comp hz
 
 set_option maxHeartbeats 1600000 in
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 /-- Household optimality passes to the limit, by the cheaper-point argument. -/
 theorem opt_limit (i : I)
     (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
@@ -531,6 +532,7 @@ theorem clear_lim (hh : ℕ → I → HHPlan T G J) (y : ℕ → Fin (T + 1) →
   simp only at this
   linarith
 
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 /-- Budgets pass to the limit. -/
 theorem budget_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
     (y : ℕ → Fin (T + 1) → J → G → ℝ) (ε : ℕ → ℝ) (hε : ∀ n, 0 < ε n)

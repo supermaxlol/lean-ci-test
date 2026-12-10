@@ -133,6 +133,7 @@ theorem fund_budget (E : PFHorizonEconomy I J G T) (F : Fund I) (i : I)
   exact pool_algebra F (pBlk (retrPPF T pv) t) (stakeW E.μ pv a t)
     (fun k g => E.ω k t g) E.θ₀ i
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- The fund is balanced at every date: total funded wealth equals total Step A wealth. -/
 theorem fund_balanced (E : PFHorizonEconomy I J G T) (F : Fund I)
     (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : PFHorizonEconomy.AggState T I J G)
@@ -141,6 +142,7 @@ theorem fund_balanced (E : PFHorizonEconomy I J G T) (F : Fund I)
   simp only [fund_budget]
   exact pool_sum F (fun i => E.budRHS i pv a t)
 
+omit [Nonempty I] in
 /-- **Step B existence.** A finite-horizon perfect-foresight equilibrium with produced
 capital in which every household's date budget includes its fund contribution and its
 evidence payout, and goods markets clear on the original endowments. -/

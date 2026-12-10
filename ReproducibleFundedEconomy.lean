@@ -81,6 +81,7 @@ theorem fund_wealth (E : PFClosedEconomy I J G T) (F : Fund I) (i : I)
   exact pool_algebra F (pBlk (retrPPF T pv) t) (stakeW E.μ pv a t)
     (fun k g => E.ω k t g) E.θ₀ i
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- The fund is balanced at every date in the closed economy. -/
 theorem fund_balancedC (E : PFClosedEconomy I J G T) (F : Fund I)
     (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T I J G) (t : Fin (T + 1)) :
