@@ -62,6 +62,7 @@ def issue (n γ lam : ℝ) (s : I → ℝ) : I → ℝ :=
 /-- The factor that multiplies the deviation from equal shares. -/
 def rho (γ lam : ℝ) : ℝ := (1 + lam * γ) / (1 + γ)
 
+omit [Fintype I] in
 /-- **The deviation identity.** `issue - 1/n = ρ(λ) (s - 1/n)`. -/
 theorem issue_dev {n γ : ℝ} (lam : ℝ) (hγ : 0 < γ) (s : I → ℝ) (i : I) :
     issue n γ lam s i - 1 / n = rho γ lam * (s i - 1 / n) := by
@@ -132,7 +133,10 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
       have hn' : ¬ ∀ i, |s t i - 1 / n| ≤ c := by
         push Not
         exact hno t
-      rw [hl t, if_neg hn']
+      rw [hl t]
+      split_ifs with hh
+      · exact absurd hh hn'
+      · rfl
     have hr := rho_bounds hγ hlo le_rfl hlo1.le
     have hdecay : ∀ k i, |s (k + 1) i - 1 / n| ≤ rho γ lo ^ k * |s 1 i - 1 / n| := by
       intro k
@@ -161,7 +165,11 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
     induction t, ht using Nat.le_induction with
     | base => exact hT
     | succ m _ ih => exact fun i => (hmono m i).trans (ih i)
-  exact ⟨T, fun t ht => ⟨hstay t ht, by rw [hl t, if_pos (hstay t ht)]⟩⟩
+  refine ⟨T, fun t ht => ⟨hstay t ht, ?_⟩⟩
+  rw [hl t]
+  split_ifs with hh
+  · rfl
+  · exact absurd (hstay t ht) hh
 
 /-- **No fixed rule reaches both goals.** If some share starts more than `c` from equal, then under
 every fixed rule it is false that, from some date on, every share is within `c` of equal and the
@@ -205,9 +213,10 @@ theorem exact_macro_iff {Z Y : Type*} (F : Z → Z) (φ : Z → Y) :
   · intro h
     classical
     refine ⟨fun y => if hy : ∃ z, φ z = y then φ (F hy.choose) else y, fun z => ?_⟩
-    have hy : ∃ z', φ z' = φ z := ⟨z, rfl⟩
-    rw [dif_pos hy]
-    exact h z hy.choose hy.choose_spec.symm
+    dsimp only
+    split_ifs with hy
+    · exact h z hy.choose hy.choose_spec.symm
+    · exact absurd ⟨z, rfl⟩ hy
 
 /-- Issuance bought with savings: the fraction `g` of new shares goes out in proportion to
 `sv h x h`, household `h`'s saving out of its ownership. -/
