@@ -33,6 +33,7 @@ open Set
 open GEOverlap MaximumTheorem ArrowDebreu SequentialEconomy
 open ProducedCapitalPath ProducedCapitalPath.PFHorizonEconomy
 open ClosedProducedPath FundedProducedPath
+open scoped Matrix
 
 namespace ReproducibleFundedEconomy
 
