@@ -373,6 +373,7 @@ theorem lim_le {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous
   exact le_of_tendsto_of_tendsto' ((hF.tendsto z).comp hz) h2 h
 
 /-- A continuous function of a convergent sequence converges, stated pointwise. -/
+@[elab_without_expected_type]
 theorem seq_tendsto {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous F)
     {zs : ℕ → Z} {z : Z} (hz : Tendsto zs atTop (𝓝 z)) :
     Tendsto (fun n => F (zs n)) atTop (𝓝 (F z)) :=
