@@ -83,6 +83,7 @@ theorem rho_lt_one {γ lo : ℝ} (hγ : 0 < γ) (hlo1 : lo < 1) : rho γ lo < 1 
   unfold rho
   exact (div_lt_one hp).mpr (by nlinarith)
 
+omit [Fintype I] in
 /-- **Fixed rules.** Under a fixed rule `λ`, `s_t i - 1/n = ρ(λ) ^ t (s_0 i - 1/n)`. -/
 theorem fixed_rule_closed_form {n γ lam : ℝ} (hγ : 0 < γ) (s : ℕ → I → ℝ)
     (hs : ∀ t, s (t + 1) = issue n γ lam (s t)) (t : ℕ) (i : I) :
@@ -91,6 +92,7 @@ theorem fixed_rule_closed_form {n γ lam : ℝ} (hγ : 0 < γ) (s : ℕ → I �
   | zero => simp
   | succ t ih => rw [hs t, issue_dev lam hγ, ih, pow_succ]; ring
 
+omit [Fintype I] in
 /-- **Pro rata freezes the distribution.** -/
 theorem pro_rata_freezes {n γ : ℝ} (hγ : 0 < γ) (s : I → ℝ) : issue n γ 1 s = s := by
   funext i
@@ -133,10 +135,7 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
       have hn' : ¬ ∀ i, |s t i - 1 / n| ≤ c := by
         push Not
         exact hno t
-      rw [hl t]
-      split_ifs with hh
-      · exact absurd hh hn'
-      · rfl
+      rw [hl t, ite_cond_eq_false _ _ (eq_false hn')]
     have hr := rho_bounds hγ hlo le_rfl hlo1.le
     have hdecay : ∀ k i, |s (k + 1) i - 1 / n| ≤ rho γ lo ^ k * |s 1 i - 1 / n| := by
       intro k
@@ -166,10 +165,7 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
     | base => exact hT
     | succ m _ ih => exact fun i => (hmono m i).trans (ih i)
   refine ⟨T, fun t ht => ⟨hstay t ht, ?_⟩⟩
-  rw [hl t]
-  split_ifs with hh
-  · rfl
-  · exact absurd (hstay t ht) hh
+  rw [hl t, ite_cond_eq_true _ _ (eq_true (hstay t ht))]
 
 /-- **No fixed rule reaches both goals.** If some share starts more than `c` from equal, then under
 every fixed rule it is false that, from some date on, every share is within `c` of equal and the
