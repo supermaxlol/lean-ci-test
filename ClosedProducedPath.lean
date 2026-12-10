@@ -445,7 +445,109 @@ theorem opt_limit (i : I)
     exact hlam l hl.1 hl.2
   exact le_of_tendsto hT hev
 
-set_option maxHeartbeats 1600000 in
+/-- Enterprise optimality passes to the limit. -/
+theorem ent_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
+    (y : ℕ → Fin (T + 1) → J → G → ℝ)
+    (pv0 : Fin (T + 1) × (G ⊕ J) → ℝ) (hh0 : I → HHPlan T G J)
+    (y0 : Fin (T + 1) → J → G → ℝ)
+    (hlim : Tendsto (fun n => (pv n, (hh n, y n))) atTop (𝓝 (pv0, (hh0, y0))))
+    (hY : ∀ n t j, ∀ y' ∈ E.Y t j, val (pBlk (pv n) t) y' ≤ val (pBlk (pv n) t) (y n t j))
+    (t : Fin (T + 1)) (j : J) (y' : G → ℝ) (hy' : y' ∈ E.Y t j) :
+    val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j) := by
+  have cP : ∀ g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      pBlk z.1 t g) := fun g => (continuous_apply g).comp ((pBlk_cont t).comp continuous_fst)
+  have cY : ∀ g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      z.2.2 t j g) := fun g => by fun_prop
+  have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      val (pBlk z.1 t) y' - val (pBlk z.1 t) (z.2.2 t j)) :=
+    (continuous_finsetSum _ fun g _ => (cP g).mul continuous_const).sub
+      (continuous_finsetSum _ fun g _ => (cP g).mul (cY g))
+  have hT := seq_tendsto hF hlim
+  have h0 : val (pBlk pv0 t) y' - val (pBlk pv0 t) (y0 t j) ≤ 0 :=
+    le_of_tendsto' hT fun n => by
+      have h := hY n t j y' hy'
+      show val (pBlk (pv n) t) y' - val (pBlk (pv n) t) (y n t j) ≤ 0
+      linarith
+  linarith
+
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+/-- Non-negativity and share clearing pass to the limit. -/
+theorem plan_lim (hh : ℕ → I → HHPlan T G J) (hh0 : I → HHPlan T G J)
+    (hlim : Tendsto hh atTop (𝓝 hh0))
+    (hH : ∀ n i, (∀ t g, 0 ≤ (hh n i).1 t g) ∧ (∀ t g, 0 ≤ (hh n i).2.1 t g) ∧
+      (∀ t j, 0 ≤ (hh n i).2.2 t j))
+    (hS : ∀ n (t : Fin T) j, ∑ i, (hh n i).2.2 t j ≤ 1) :
+    (∀ i t g, 0 ≤ (hh0 i).1 t g) ∧ (∀ i t g, 0 ≤ (hh0 i).2.1 t g) ∧
+    (∀ i t j, 0 ≤ (hh0 i).2.2 t j) ∧ (∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1) := by
+  refine ⟨fun i t g => ?_, fun i t g => ?_, fun i t j => ?_, fun t j => ?_⟩
+  · have hc : Continuous (fun h : I → HHPlan T G J => (h i).1 t g) := by fun_prop
+    exact ge_of_tendsto' (seq_tendsto hc hlim) fun n => (hH n i).1 t g
+  · have hc : Continuous (fun h : I → HHPlan T G J => (h i).2.1 t g) := by fun_prop
+    exact ge_of_tendsto' (seq_tendsto hc hlim) fun n => (hH n i).2.1 t g
+  · have hc : Continuous (fun h : I → HHPlan T G J => (h i).2.2 t j) := by fun_prop
+    exact ge_of_tendsto' (seq_tendsto hc hlim) fun n => (hH n i).2.2 t j
+  · have hc : Continuous (fun h : I → HHPlan T G J => ∑ i, (h i).2.2 t j) :=
+      continuous_finsetSum _ fun i _ => by fun_prop
+    exact le_of_tendsto' (seq_tendsto hc hlim) fun n => hS n t j
+
+/-- Goods clearing passes to the limit. -/
+theorem clear_lim (hh : ℕ → I → HHPlan T G J) (y : ℕ → Fin (T + 1) → J → G → ℝ)
+    (hh0 : I → HHPlan T G J) (y0 : Fin (T + 1) → J → G → ℝ)
+    (hlim : Tendsto (fun n => (hh n, y n)) atTop (𝓝 (hh0, y0)))
+    (ε : ℕ → ℝ) (hε0 : Tendsto ε atTop (𝓝 0))
+    (hclr : ∀ n t g, (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) ≤
+      (∑ i, (E.ω i t g + ε n)) + (∑ i, E.kIn (hh n i).2.1 t g) + ∑ j, y n t j g)
+    (t : Fin (T + 1)) (g : G) :
+    (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
+      ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g := by
+  have hF : Continuous (fun z : AggState T I J G =>
+      (∑ i, (z.1 i).1 t g) + (∑ i, kOut (z.1 i).2.1 t g) -
+        (∑ i, E.kIn (z.1 i).2.1 t g) - ∑ j, z.2 t j g) :=
+    (((continuous_finsetSum _ fun i _ => by fun_prop).add
+      (continuous_finsetSum _ fun i _ => (kOut_cont t g).comp (by fun_prop))).sub
+      (continuous_finsetSum _ fun i _ => (E.kIn_cont t g).comp (by fun_prop))).sub
+      (continuous_finsetSum _ fun j _ => by fun_prop)
+  have he : Tendsto (fun n => (Fintype.card I : ℝ) * ε n) atTop (𝓝 0) := by
+    simpa using hε0.const_mul (Fintype.card I : ℝ)
+  have := lim_le hF hlim (c := ∑ i, E.ω i t g) he (fun n => by
+    have h := hclr n t g
+    have e : ∑ i, (E.ω i t g + ε n) =
+        ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n := by
+      rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    show (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) -
+        (∑ i, E.kIn (hh n i).2.1 t g) - ∑ j, y n t j g ≤
+      ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n
+    linarith)
+  simp only at this
+  linarith
+
+/-- Budgets pass to the limit. -/
+theorem budget_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
+    (y : ℕ → Fin (T + 1) → J → G → ℝ) (ε : ℕ → ℝ) (hε : ∀ n, 0 < ε n)
+    (hε0 : Tendsto ε atTop (𝓝 0))
+    (pv0 : Fin (T + 1) × (G ⊕ J) → ℝ) (hh0 : I → HHPlan T G J)
+    (y0 : Fin (T + 1) → J → G → ℝ)
+    (hlim : Tendsto (fun n => (pv n, (hh n, y n))) atTop (𝓝 (pv0, (hh0, y0))))
+    (hbud : ∀ n i t, E.cost (pv n) (y n) t (hh n i) ≤
+      E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g)
+    (i : I) (t : Fin (T + 1)) :
+    E.cost pv0 y0 t (hh0 i) ≤ E.wealth i pv0 (hh0, y0) t := by
+  have cH : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      z.2.1 i) := by fun_prop
+  have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      E.cost z.1 z.2.2 t (z.2.1 i) - E.wealth i z.1 z.2 t) :=
+    (((E.perturb 1 one_pos).budLHS_cont_agg t).comp (continuous_id.prodMk cH)).sub
+      (E.wealth_cont i t)
+  have := lim_le hF hlim (c := 0) hε0 (fun n => by
+    have h := hbud n i t
+    obtain ⟨hp0, hp1⟩ := psum_bounds (pv n) t
+    have h2 : ε n * ∑ g, pBlk (retrPPF T (pv n)) t g ≤ ε n := by
+      nlinarith [hε n]
+    show E.cost (pv n) (y n) t (hh n i) - E.wealth i (pv n) (hh n, y n) t ≤ 0 + ε n
+    linarith)
+  simp only at this
+  linarith
+
 /-- Every equilibrium condition passes to the limit of a convergent sequence of
 perturbed equilibria with vanishing perturbation. -/
 theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
@@ -481,91 +583,21 @@ theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
       ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g) ∧
     (∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1) ∧
     (∀ i t, 0 < E.wealth i pv0 (hh0, y0) t) := by
-  have cP : ∀ t g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      pBlk z.1 t g) := fun t g => (continuous_apply g).comp ((pBlk_cont t).comp continuous_fst)
-  have cY : ∀ t j g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      z.2.2 t j g) := fun t j g => by fun_prop
-  have cH : ∀ i, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      z.2.1 i) := fun i => by fun_prop
-  -- (1) Enterprises maximise value in the limit.
+  have hlimA : Tendsto (fun n => (hh n, y n)) atTop (𝓝 (hh0, y0)) :=
+    (continuous_snd.tendsto _).comp hlim
+  have hlimH : Tendsto hh atTop (𝓝 hh0) := (continuous_fst.tendsto _).comp hlimA
   have hent : ∀ t j, y0 t j ∈ E.Y t j ∧
-      ∀ y' ∈ E.Y t j, val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j) := fun t j => by
-    refine ⟨hy0Y t j, fun y' hy' => ?_⟩
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        val (pBlk z.1 t) y' - val (pBlk z.1 t) (z.2.2 t j)) :=
-      (continuous_finsetSum _ fun g _ => (cP t g).mul continuous_const).sub
-        (continuous_finsetSum _ fun g _ => (cP t g).mul (cY t j g))
-    have := le_of_tendsto' (seq_tendsto hF hlim) (fun n => by
-      have h := hY n t j y' hy'
-      show val (pBlk (pv n) t) y' - val (pBlk (pv n) t) (y n t j) ≤ 0
-      linarith)
-    simp only at this
-    linarith
-  -- (2a) Non-negativity in the limit.
-  have hc0 : ∀ i t g, 0 ≤ (hh0 i).1 t g := fun i t g =>
-    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).1 t g) by fun_prop) hlim)
-      (fun n => (hH n i).1 t g)
-  have hk0 : ∀ i t g, 0 ≤ (hh0 i).2.1 t g := fun i t g =>
-    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.1 t g) by fun_prop) hlim)
-      (fun n => (hH n i).2.1 t g)
-  have hθ0 : ∀ i t j, 0 ≤ (hh0 i).2.2 t j := fun i t j =>
-    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.2 t j) by fun_prop) hlim)
-      (fun n => (hH n i).2.2 t j)
-  -- (4) Share clearing in the limit.
-  have hS0 : ∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1 := fun t j =>
-    le_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => ∑ i, (z.2.1 i).2.2 t j) from
-          continuous_finsetSum _ fun i _ => by fun_prop) hlim)
-      (fun n => hS n t j)
-  -- (3) Goods clearing in the limit.
-  have hC0 : ∀ t g, (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
-      ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g := fun t g => by
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        (∑ i, (z.2.1 i).1 t g) + (∑ i, kOut (z.2.1 i).2.1 t g) -
-          (∑ i, E.kIn (z.2.1 i).2.1 t g) - ∑ j, z.2.2 t j g) :=
-      (((continuous_finsetSum _ fun i _ => by fun_prop).add
-        (continuous_finsetSum _ fun i _ => (kOut_cont t g).comp (by fun_prop))).sub
-        (continuous_finsetSum _ fun i _ => (E.kIn_cont t g).comp (by fun_prop))).sub
-        (continuous_finsetSum _ fun j _ => cY t j g)
-    have he : Tendsto (fun n => (Fintype.card I : ℝ) * ε n) atTop (𝓝 0) := by
-      simpa using hε0.const_mul (Fintype.card I : ℝ)
-    have := lim_le hF hlim (c := ∑ i, E.ω i t g) he (fun n => by
-      have h := hclr n t g
-      have e : ∑ i, (E.ω i t g + ε n) =
-          ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      show (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) -
-          (∑ i, E.kIn (hh n i).2.1 t g) - ∑ j, y n t j g ≤
-        ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n
-      linarith)
-    simp only at this
-    linarith
-  -- (2b) Budgets in the limit.
-  have cCost : ∀ i t, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      E.cost z.1 z.2.2 t (z.2.1 i)) := fun i t =>
-    ((E.perturb 1 one_pos).budLHS_cont_agg t).comp (continuous_id.prodMk (cH i))
-  have hB0 : ∀ i t, E.cost pv0 y0 t (hh0 i) ≤ E.wealth i pv0 (hh0, y0) t := fun i t => by
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        E.cost z.1 z.2.2 t (z.2.1 i) - E.wealth i z.1 z.2 t) :=
-      (cCost i t).sub (E.wealth_cont i t)
-    have := lim_le hF hlim (c := 0) hε0 (fun n => by
-      have h := hbud n i t
-      obtain ⟨hp0, hp1⟩ := psum_bounds (pv n) t
-      have h2 : ε n * ∑ g, pBlk (retrPPF T (pv n)) t g ≤ ε n := by
-        nlinarith [hε n]
-      show E.cost (pv n) (y n) t (hh n i) - E.wealth i (pv n) (hh n, y n) t ≤ 0 + ε n
-      linarith)
-    simp only at this
-    linarith
-  -- Positive wealth from survival.
+      ∀ y' ∈ E.Y t j, val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j) := fun t j =>
+    ⟨hy0Y t j, fun y' hy' => E.ent_lim pv hh y pv0 hh0 y0 hlim hY t j y' hy'⟩
+  obtain ⟨hc0, hk0, hθ0, hS0⟩ := plan_lim hh hh0 hlimH hH hS
   have hW : ∀ i t, 0 < E.wealth i pv0 (hh0, y0) t := fun i t =>
     E.wealth_pos hsurv hpv0 (hh0, y0) hent i t
-  exact ⟨hent, fun i => ⟨hc0 i, hk0 i, hθ0 i, hB0 i, fun x' hx1 hx2 hx3 hxb =>
-    E.opt_limit i pv hh y ε hε0 pv0 hh0 y0 hlim (hopt · i) (hW i) x' hx1 hx2 hx3 hxb⟩,
-    hC0, hS0, hW⟩
+  exact ⟨hent, fun i => ⟨hc0 i, hk0 i, hθ0 i,
+    fun t => E.budget_lim pv hh y ε hε hε0 pv0 hh0 y0 hlim hbud i t,
+    fun x' hx1 hx2 hx3 hxb =>
+      E.opt_limit i pv hh y ε hε0 pv0 hh0 y0 hlim (hopt · i) (hW i) x' hx1 hx2 hx3 hxb⟩,
+    fun t g => E.clear_lim hh y hh0 y0 hlimA ε hε0 hclr t g, hS0, hW⟩
+
 
 /-- **Closed-economy equilibrium (Step C).** Endowments may be zero everywhere. Under the
 survival condition (at every date some enterprise can produce a strictly positive amount of
