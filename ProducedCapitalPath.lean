@@ -428,7 +428,7 @@ lemma budLHS_cont (t : Fin (T + 1)) :
     (continuous_finsetSum _ fun g _ => (hp g).mul (by
       by_cases h : 0 < t.val
       · simp only [h, ↓reduceDIte]
-        exact continuous_const.mul ((continuous_apply g).comp
+        exact continuous_finsetSum _ fun g' _ => continuous_const.mul ((continuous_apply g').comp
           ((continuous_apply (⟨t.val - 1, by omega⟩ : Fin T)).comp
             (continuous_fst.comp (continuous_snd.comp continuous_snd))))
       · simp only [h, ↓reduceDIte]; exact continuous_const))).sub
@@ -1130,11 +1130,10 @@ theorem produced_capital_equilibrium_exists
       have hkin : ∑ i, E.kIn (hh i).2.1 ⟨m + 1, Nat.lt_succ_of_le hm1⟩ g ≤ aMax * avail m := by
         have h1 : ∑ i, E.kIn (hh i).2.1 ⟨m + 1, Nat.lt_succ_of_le hm1⟩ g =
             ∑ g', E.A g g' * ∑ i, (hh i).2.1 ⟨m, hm_lt⟩ g' := by
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          simp only [kIn, Nat.succ_pos, ↓reduceDIte, Nat.add_sub_cancel]
-          refine Finset.sum_congr rfl fun g' _ => ?_
-          rw [Finset.mul_sum]
+          have hk1 : ∀ i, E.kIn (hh i).2.1 ⟨m + 1, Nat.lt_succ_of_le hm1⟩ g =
+              ∑ g', E.A g g' * (hh i).2.1 ⟨m, hm_lt⟩ g' := fun i => by simp [kIn]
+          rw [Finset.sum_congr rfl fun i _ => hk1 i, Finset.sum_comm]
+          exact Finset.sum_congr rfl fun g' _ => by rw [Finset.mul_sum]
         have hk_le : ∀ g', ∑ i, (hh i).2.1 ⟨m, hm_lt⟩ g' ≤ avail m := fun g' => by
           have hprev' := ih hm_lt.le g'
           have hc_nn : 0 ≤ ∑ i, (hh i).1 ⟨m, Nat.lt_succ_of_le hm_lt.le⟩ g' :=
