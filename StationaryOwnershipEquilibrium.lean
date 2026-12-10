@@ -85,7 +85,7 @@ consumes `zs` with `P zs = y + (R - 1) a₀` and keeps `a₀`. Every other path 
 to date `N`, and every limit of these gains is `≤ 0`. -/
 theorem stationary_dominance {β R P y a₀ zs : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     (hβR : β * R = 1) (hP : 0 < P) (hzs : 0 < zs) (hbud : P * zs = y + (R - 1) * a₀)
-    (ha₀ : 0 ≤ a₀) (z a : ℕ → ℝ) (hz : ∀ t, 0 < z t) (ha : ∀ t, 0 ≤ a t)
+    (z a : ℕ → ℝ) (hz : ∀ t, 0 < z t) (ha : ∀ t, 0 ≤ a t)
     (h0 : P * z 0 + a 0 ≤ y + R * a₀)
     (hs : ∀ t, P * z (t + 1) + a (t + 1) ≤ y + R * a t) :
     (∀ N : ℕ, ∑ t ∈ Finset.range (N + 1), β ^ t * (Real.log (z t) - Real.log zs) ≤
@@ -252,7 +252,7 @@ theorem stationary_ownership_equilibrium
       rw [hzs i]
       exact div_pos (by linarith [mul_pos hw (hL i)]) hPpos
     exact stationary_dominance hβ0 hβ1 hβπ hPpos hzi (by rw [hzsP i]; ring)
-      (mul_nonneg (hθ i) hK0) z a hz ha h0 hs
+      z a hz ha h0 hs
 
 /-- **Failure side.** If some row vector `q` has `q A ≥ q` and `q · cb > 0`, no non-negative
 stock reproduces any positive multiple of the basket, so there is no stationary equilibrium
