@@ -106,6 +106,7 @@ def IsClosedEq (E : PFClosedEconomy I J G T) (pv : Fin (T + 1) × (G ⊕ J) → 
   (∀ (t : Fin T) j, ∑ i, (hh i).2.2 t j ≤ 1) ∧
   (∀ i t, 0 < E.wealth i pv (hh, y) t)
 
+omit [Nonempty I] in
 theorem closed_eq_exists (E : PFClosedEconomy I J G T)
     (hss : ∀ (i : I) (c c' : Fin (T + 1) → G → ℝ), E.U i c < E.U i c' →
       ∀ α : ℝ, 0 < α → α < 1 → E.U i c < E.U i ((1 - α) • c + α • c'))
