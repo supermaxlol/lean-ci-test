@@ -272,7 +272,7 @@ theorem below_invariant [Nonempty I] (γ lam : ℝ) (s : I → ℝ) (i : I) (hγ
   constructor
   · intro H
     by_contra H'
-    push_neg at H'
+    push Not at H'
     have := mul_nonneg hρ.le (sub_nonneg.2 H')
     linarith
   · intro H
@@ -287,7 +287,7 @@ theorem above_invariant [Nonempty I] (γ lam : ℝ) (s : I → ℝ) (i : I) (hγ
   constructor
   · intro H
     by_contra H'
-    push_neg at H'
+    push Not at H'
     have := mul_nonneg hρ.le (sub_nonneg.2 H')
     nlinarith
   · intro H
@@ -416,7 +416,6 @@ theorem share_weighted_frozen (γ lo : ℝ) (hγ : 0 ≤ γ) (t : ℕ) : votedPa
     show issue γ (votedRule lo (votedPath γ lo id ex t) (votedPath γ lo id ex t))
         (votedPath γ lo id ex t) = ex
     rw [ih]
-    simp only [id]
     rw [hv, issue_one γ ex hγ]
 
 end VotedOwnership
