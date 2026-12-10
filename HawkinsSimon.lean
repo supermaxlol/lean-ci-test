@@ -142,7 +142,7 @@ theorem leontief_unique {A : Matrix n n ℝ} (hA : Productive A) {c : n → ℝ}
 theorem productive_transpose {A : Matrix n n ℝ} (hA : Productive A) : Productive Aᵀ := by
   have e : (1 - Aᵀ) = (1 - A)ᵀ := by rw [transpose_sub, transpose_one]
   refine productive_of_inv_nonneg (fun i j => hA.1 j i) ?_ ?_
-  · rw [e]; exact Matrix.isUnit_transpose.mpr (isUnit_one_sub hA)
+  · rw [e]; exact (Matrix.isUnit_transpose _).mpr (isUnit_one_sub hA)
   · intro i j; rw [e, ← transpose_nonsing_inv]; exact inv_entries_nonneg hA j i
 
 /-- Every nonnegative value-added vector has exactly one nonnegative price vector
