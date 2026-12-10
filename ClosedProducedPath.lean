@@ -372,11 +372,195 @@ theorem lim_le {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous
   rw [add_zero] at h2
   exact le_of_tendsto_of_tendsto' ((hF.tendsto z).comp hz) h2 h
 
+/-- Household optimality passes to the limit, by the cheaper-point argument. -/
+theorem opt_limit (i : I)
+    (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
+    (y : ℕ → Fin (T + 1) → J → G → ℝ) (ε : ℕ → ℝ) (hε0 : Tendsto ε atTop (𝓝 0))
+    (pv0 : Fin (T + 1) × (G ⊕ J) → ℝ) (hh0 : I → HHPlan T G J)
+    (y0 : Fin (T + 1) → J → G → ℝ)
+    (hlim : Tendsto (fun n => (pv n, (hh n, y n))) atTop (𝓝 (pv0, (hh0, y0))))
+    (hopt : ∀ n (x' : HHPlan T G J), (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) →
+      (∀ t j, 0 ≤ x'.2.2 t j) →
+      (∀ t, E.cost (pv n) (y n) t x' ≤
+        E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g) →
+      E.U i x'.1 ≤ E.U i (hh n i).1)
+    (hW : ∀ t, 0 < E.wealth i pv0 (hh0, y0) t)
+    (x' : HHPlan T G J) (hx1 : ∀ t g, 0 ≤ x'.1 t g) (hx2 : ∀ t g, 0 ≤ x'.2.1 t g)
+    (hx3 : ∀ t j, 0 ≤ x'.2.2 t j)
+    (hxb : ∀ t, E.cost pv0 y0 t x' ≤ E.wealth i pv0 (hh0, y0) t) :
+    E.U i x'.1 ≤ E.U i (hh0 i).1 := by
+  have cH : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      z.2.1 i) := by fun_prop
+  have cCostX : ∀ t (x : HHPlan T G J), Continuous
+      (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G => E.cost z.1 z.2.2 t x) :=
+    fun t x => (E.perturb 1 one_pos).budLHS_cont_agg_const t x
+  have hlam : ∀ l : ℝ, 0 < l → l < 1 → E.U i (l • x'.1) ≤ E.U i (hh0 i).1 := by
+    intro l hl0 hl1
+    have hstrict : ∀ t, E.cost pv0 y0 t (l • x') < E.wealth i pv0 (hh0, y0) t := fun t => by
+      have hlin : E.cost pv0 y0 t (l • x') = l * E.cost pv0 y0 t x' := by
+        have h := (E.perturb 1 one_pos).budLHS_lin pv0 y0 t x' 0 l 0
+        simp only [zero_smul, add_zero, zero_mul] at h
+        exact h
+      rw [hlin]
+      nlinarith [hxb t, hW t, mul_le_mul_of_nonneg_left (hxb t) hl0.le,
+        mul_pos (sub_pos.mpr hl1) (hW t)]
+    have hev : ∀ᶠ n in atTop, ∀ t, E.cost (pv n) (y n) t (l • x') <
+        E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g := by
+      rw [Filter.eventually_all]
+      intro t
+      have hA : Tendsto (fun n => E.cost (pv n) (y n) t (l • x')) atTop
+          (𝓝 (E.cost pv0 y0 t (l • x'))) := ((cCostX t (l • x')).tendsto _).comp hlim
+      have hB : Tendsto (fun n => E.wealth i (pv n) (hh n, y n) t +
+          ε n * ∑ g, pBlk (retrPPF T (pv n)) t g) atTop
+          (𝓝 (E.wealth i pv0 (hh0, y0) t + 0 * ∑ g, pBlk (retrPPF T pv0) t g)) :=
+        (((E.wealth_cont i t).tendsto _).comp hlim).add
+          (hε0.mul (((psum_cont t).tendsto _).comp hlim))
+      rw [zero_mul, add_zero] at hB
+      exact hA.eventually_lt hB (hstrict t)
+    have hev2 : ∀ᶠ n in atTop, E.U i (l • x'.1) ≤ E.U i (hh n i).1 :=
+      hev.mono fun n hn => hopt n (l • x')
+        (fun t g => show 0 ≤ l * x'.1 t g from mul_nonneg hl0.le (hx1 t g))
+        (fun t g => show 0 ≤ l * x'.2.1 t g from mul_nonneg hl0.le (hx2 t g))
+        (fun t j => show 0 ≤ l * x'.2.2 t j from mul_nonneg hl0.le (hx3 t j))
+        (fun t => (hn t).le)
+    have hU : Tendsto (fun n => E.U i (hh n i).1) atTop (𝓝 (E.U i (hh0 i).1)) :=
+      ((((E.U_cont i).comp (continuous_fst.comp cH))).tendsto _).comp hlim
+    exact ge_of_tendsto hU hev2
+  have hcU : Continuous (fun l : ℝ => E.U i (l • x'.1)) :=
+    (E.U_cont i).comp (continuous_id.smul continuous_const)
+  have hT : Tendsto (fun l : ℝ => E.U i (l • x'.1)) (𝓝[<] 1) (𝓝 (E.U i ((1 : ℝ) • x'.1))) :=
+    hcU.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  rw [one_smul] at hT
+  have hev : ∀ᶠ l in 𝓝[<] (1 : ℝ), E.U i (l • x'.1) ≤ E.U i (hh0 i).1 := by
+    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 from one_pos)] with l hl
+    exact hlam l hl.1 hl.2
+  exact le_of_tendsto hT hev
+
+/-- Every equilibrium condition passes to the limit of a convergent sequence of
+perturbed equilibria with vanishing perturbation. -/
+theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
+    (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
+    (y : ℕ → Fin (T + 1) → J → G → ℝ) (ε : ℕ → ℝ) (hε : ∀ n, 0 < ε n)
+    (hε0 : Tendsto ε atTop (𝓝 0))
+    (pv0 : Fin (T + 1) × (G ⊕ J) → ℝ) (hh0 : I → HHPlan T G J)
+    (y0 : Fin (T + 1) → J → G → ℝ) (hpv0 : pv0 ∈ PPF T G J)
+    (hy0Y : ∀ t j, y0 t j ∈ E.Y t j)
+    (hlim : Tendsto (fun n => (pv n, (hh n, y n))) atTop (𝓝 (pv0, (hh0, y0))))
+    (hY : ∀ n t j, ∀ y' ∈ E.Y t j, val (pBlk (pv n) t) y' ≤ val (pBlk (pv n) t) (y n t j))
+    (hH : ∀ n i, (∀ t g, 0 ≤ (hh n i).1 t g) ∧ (∀ t g, 0 ≤ (hh n i).2.1 t g) ∧
+      (∀ t j, 0 ≤ (hh n i).2.2 t j))
+    (hS : ∀ n (t : Fin T) j, ∑ i, (hh n i).2.2 t j ≤ 1)
+    (hclr : ∀ n t g, (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) ≤
+      (∑ i, (E.ω i t g + ε n)) + (∑ i, E.kIn (hh n i).2.1 t g) + ∑ j, y n t j g)
+    (hbud : ∀ n i t, E.cost (pv n) (y n) t (hh n i) ≤
+      E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g)
+    (hopt : ∀ n i (x' : HHPlan T G J), (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) →
+      (∀ t j, 0 ≤ x'.2.2 t j) →
+      (∀ t, E.cost (pv n) (y n) t x' ≤
+        E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g) →
+      E.U i x'.1 ≤ E.U i (hh n i).1) :
+    (∀ t j, y0 t j ∈ E.Y t j ∧ ∀ y' ∈ E.Y t j, val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j)) ∧
+    (∀ i, (∀ t g, 0 ≤ (hh0 i).1 t g) ∧ (∀ t g, 0 ≤ (hh0 i).2.1 t g) ∧
+      (∀ t j, 0 ≤ (hh0 i).2.2 t j) ∧
+      (∀ t, E.cost pv0 y0 t (hh0 i) ≤ E.wealth i pv0 (hh0, y0) t) ∧
+      (∀ x' : HHPlan T G J,
+        (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) → (∀ t j, 0 ≤ x'.2.2 t j) →
+        (∀ t, E.cost pv0 y0 t x' ≤ E.wealth i pv0 (hh0, y0) t) →
+        E.U i x'.1 ≤ E.U i (hh0 i).1)) ∧
+    (∀ t g, (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
+      ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g) ∧
+    (∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1) ∧
+    (∀ i t, 0 < E.wealth i pv0 (hh0, y0) t) := by
+  have cP : ∀ t g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      pBlk z.1 t g) := fun t g => (continuous_apply g).comp ((pBlk_cont t).comp continuous_fst)
+  have cY : ∀ t j g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      z.2.2 t j g) := fun t j g => by fun_prop
+  have cH : ∀ i, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      z.2.1 i) := fun i => by fun_prop
+  -- (1) Enterprises maximise value in the limit.
+  have hent : ∀ t j, y0 t j ∈ E.Y t j ∧
+      ∀ y' ∈ E.Y t j, val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j) := fun t j => by
+    refine ⟨hy0Y t j, fun y' hy' => ?_⟩
+    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+        val (pBlk z.1 t) y' - val (pBlk z.1 t) (z.2.2 t j)) :=
+      (continuous_finsetSum _ fun g _ => (cP t g).mul continuous_const).sub
+        (continuous_finsetSum _ fun g _ => (cP t g).mul (cY t j g))
+    have := le_of_tendsto' ((hF.tendsto _).comp hlim) (fun n => by
+      have h := hY n t j y' hy'
+      show val (pBlk (pv n) t) y' - val (pBlk (pv n) t) (y n t j) ≤ 0
+      linarith)
+    simp only [Function.comp_def] at this
+    linarith
+  -- (2a) Non-negativity in the limit.
+  have hc0 : ∀ i t g, 0 ≤ (hh0 i).1 t g := fun i t g =>
+    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).1 t g) by fun_prop).tendsto _).comp hlim)
+      (fun n => (hH n i).1 t g)
+  have hk0 : ∀ i t g, 0 ≤ (hh0 i).2.1 t g := fun i t g =>
+    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).2.1 t g) by fun_prop).tendsto _).comp hlim)
+      (fun n => (hH n i).2.1 t g)
+  have hθ0 : ∀ i t j, 0 ≤ (hh0 i).2.2 t j := fun i t j =>
+    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).2.2 t j) by fun_prop).tendsto _).comp hlim)
+      (fun n => (hH n i).2.2 t j)
+  -- (4) Share clearing in the limit.
+  have hS0 : ∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1 := fun t j =>
+    le_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => ∑ i, (z.2.1 i).2.2 t j) from
+          continuous_finsetSum _ fun i _ => by fun_prop).tendsto _).comp hlim)
+      (fun n => hS n t j)
+  -- (3) Goods clearing in the limit.
+  have hC0 : ∀ t g, (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
+      ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g := fun t g => by
+    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+        (∑ i, (z.2.1 i).1 t g) + (∑ i, kOut (z.2.1 i).2.1 t g) -
+          (∑ i, E.kIn (z.2.1 i).2.1 t g) - ∑ j, z.2.2 t j g) :=
+      (((continuous_finsetSum _ fun i _ => by fun_prop).add
+        (continuous_finsetSum _ fun i _ => (kOut_cont t g).comp (by fun_prop))).sub
+        (continuous_finsetSum _ fun i _ => (E.kIn_cont t g).comp (by fun_prop))).sub
+        (continuous_finsetSum _ fun j _ => cY t j g)
+    have he : Tendsto (fun n => (Fintype.card I : ℝ) * ε n) atTop (𝓝 0) := by
+      simpa using hε0.const_mul (Fintype.card I : ℝ)
+    have := lim_le hF hlim (c := ∑ i, E.ω i t g) he (fun n => by
+      have h := hclr n t g
+      have e : ∑ i, (E.ω i t g + ε n) =
+          ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n := by
+        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+      show (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) -
+          (∑ i, E.kIn (hh n i).2.1 t g) - ∑ j, y n t j g ≤
+        ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε n
+      linarith)
+    simp only at this
+    linarith
+  -- (2b) Budgets in the limit.
+  have cCost : ∀ i t, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+      E.cost z.1 z.2.2 t (z.2.1 i)) := fun i t =>
+    ((E.perturb 1 one_pos).budLHS_cont_agg t).comp (continuous_id.prodMk (cH i))
+  have hB0 : ∀ i t, E.cost pv0 y0 t (hh0 i) ≤ E.wealth i pv0 (hh0, y0) t := fun i t => by
+    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+        E.cost z.1 z.2.2 t (z.2.1 i) - E.wealth i z.1 z.2 t) :=
+      (cCost i t).sub (E.wealth_cont i t)
+    have := lim_le hF hlim (c := 0) hε0 (fun n => by
+      have h := hbud n i t
+      obtain ⟨hp0, hp1⟩ := psum_bounds (pv n) t
+      have h2 : ε n * ∑ g, pBlk (retrPPF T (pv n)) t g ≤ ε n := by
+        nlinarith [hε n]
+      show E.cost (pv n) (y n) t (hh n i) - E.wealth i (pv n) (hh n, y n) t ≤ 0 + ε n
+      linarith)
+    simp only at this
+    linarith
+  -- Positive wealth from survival.
+  have hW : ∀ i t, 0 < E.wealth i pv0 (hh0, y0) t := fun i t =>
+    E.wealth_pos hsurv hpv0 (hh0, y0) hent i t
+  exact ⟨hent, fun i => ⟨hc0 i, hk0 i, hθ0 i, hB0 i, fun x' hx1 hx2 hx3 hxb =>
+    E.opt_limit i pv hh y ε hε0 pv0 hh0 y0 hlim (hopt · i) (hW i) x' hx1 hx2 hx3 hxb⟩,
+    hC0, hS0, hW⟩
+
 /-- **Closed-economy equilibrium (Step C).** Endowments may be zero everywhere. Under the
 survival condition (at every date some enterprise can produce a strictly positive amount of
 every good), a perfect-foresight equilibrium with produced capital exists. Every household has
 strictly positive wealth at every date, earned only from its stakes and its endowment. -/
-set_option maxHeartbeats 4000000 in
 theorem closed_equilibrium_exists
     (hss : ∀ (i : I) (c c' : Fin (T + 1) → G → ℝ), E.U i c < E.U i c' →
       ∀ α : ℝ, 0 < α → α < 1 → E.U i c < E.U i ((1 - α) • c + α • c'))
@@ -395,19 +579,18 @@ theorem closed_equilibrium_exists
       (∀ (t : Fin T) j, ∑ i, (hh i).2.2 t j ≤ 1) ∧
       (∀ i t, 0 < E.wealth i pv (hh, y) t) := by
   -- The perturbation sequence `ε n = 1/(n+1)`.
-  let ε : ℕ → ℝ := fun n => 1 / ((n : ℝ) + 1)
-  have hε : ∀ n, 0 < ε n := fun n => by positivity
-  have hε1 : ∀ n, ε n ≤ 1 := fun n => by
+  have hε : ∀ n : ℕ, 0 < 1 / ((n : ℝ) + 1) := fun n => by positivity
+  have hε1 : ∀ n : ℕ, 1 / ((n : ℝ) + 1) ≤ 1 := fun n => by
     have h0 : (0 : ℝ) ≤ n := n.cast_nonneg
-    show 1 / ((n : ℝ) + 1) ≤ 1
     rw [div_le_one (by positivity)]
     linarith
-  have hε0 : Tendsto ε atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hε0 : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) atTop (𝓝 0) :=
+    tendsto_one_div_add_atTop_nhds_zero_nat
   -- Step A in every perturbed economy.
-  choose pv hpv hh y hY hH hC hS using fun n =>
-    (E.perturb (ε n) (hε n)).produced_capital_equilibrium_exists hss
+  have hA := fun n : ℕ => (E.perturb (1 / ((n : ℝ) + 1)) (hε n)).produced_capital_equilibrium_exists hss
+  choose pv hpv hh y hY hH hC hS using hA
   have hbud : ∀ n i t, E.cost (pv n) (y n) t (hh n i) ≤
-      E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g :=
+      E.wealth i (pv n) (hh n, y n) t + 1 / ((n : ℝ) + 1) * ∑ g, pBlk (retrPPF T (pv n)) t g :=
     fun n i t => by
       have h := (hH n i).2.2.2.1 t
       rw [E.perturb_budRHS] at h
@@ -415,180 +598,58 @@ theorem closed_equilibrium_exists
   have hopt_n : ∀ n i (x' : HHPlan T G J), (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) →
       (∀ t j, 0 ≤ x'.2.2 t j) →
       (∀ t, E.cost (pv n) (y n) t x' ≤
-        E.wealth i (pv n) (hh n, y n) t + ε n * ∑ g, pBlk (retrPPF T (pv n)) t g) →
+        E.wealth i (pv n) (hh n, y n) t + 1 / ((n : ℝ) + 1) * ∑ g, pBlk (retrPPF T (pv n)) t g) →
       E.U i x'.1 ≤ E.U i (hh n i).1 := fun n i x' h1 h2 h3 hb =>
     (hH n i).2.2.2.2 x' h1 h2 h3 (fun t => by rw [E.perturb_budRHS]; exact hb t)
   have hclr : ∀ n t g, (∑ i, (hh n i).1 t g) + (∑ i, kOut (hh n i).2.1 t g) ≤
-      (∑ i, (E.ω i t g + ε n)) + (∑ i, E.kIn (hh n i).2.1 t g) + ∑ j, y n t j g :=
+      (∑ i, (E.ω i t g + 1 / ((n : ℝ) + 1))) + (∑ i, E.kIn (hh n i).2.1 t g) +
+        ∑ j, y n t j g :=
     fun n t g => hC n t g
   -- Uniform bounds and compactness.
   obtain ⟨M, -, hMb⟩ := E.uniform_bound
   have hb : ∀ n, (∀ i t g, (hh n i).1 t g ≤ M) ∧ (∀ i (t : Fin T) g, (hh n i).2.1 t g ≤ M) :=
-    fun n => hMb (hh n) (y n) (ε n) (hε1 n) (fun i => (hH n i).1) (fun i => (hH n i).2.1)
+    fun n => hMb (hh n) (y n) _ (hε1 n) (fun i => (hH n i).1) (fun i => (hH n i).2.1)
       (fun t j => (hY n t j).1) (hclr n)
-  let K : Set ((Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) :=
-    PPF T G J ×ˢ ({h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} ×ˢ
-      {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j})
-  have hK : IsCompact K := by
+  have hK : IsCompact (PPF T G J ×ˢ ({h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} ×ˢ
+      {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j})) := by
     refine (PPF_compact T).prod (IsCompact.prod ?_ ?_)
     · have e : {h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} =
           Set.univ.pi (fun _ => hhBox M) := by
-        ext h; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
+        ext h; simp only [Set.mem_setOf_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun _ => hhBox_compact M
     · have e : {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j} =
           Set.univ.pi (fun t => Set.univ.pi (fun j => E.Y t j)) := by
-        ext y; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
+        ext y; simp only [Set.mem_setOf_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun t => isCompact_univ_pi fun j => E.Y_compact t j
-  have hmem : ∀ n, ((pv n, (hh n, y n)) : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G) ∈ K :=
-    fun n => ⟨hpv n, fun i => ⟨fun t g => ⟨(hH n i).1 t g, (hb n).1 i t g⟩,
-      fun t g => ⟨(hH n i).2.1 t g, (hb n).2 i t g⟩,
-      fun t j => ⟨(hH n i).2.2.1 t j, by
-        have h1 : (hh n i).2.2 t j ≤ ∑ i', (hh n i').2.2 t j :=
-          Finset.single_le_sum (fun i' _ => (hH n i').2.2.1 t j) (Finset.mem_univ i)
-        linarith [hS n t j]⟩⟩, fun t j => (hY n t j).1⟩
+  have hθle : ∀ n i (t : Fin T) j, (hh n i).2.2 t j ≤ 1 := fun n i t j => by
+    have h1 : (hh n i).2.2 t j ≤ ∑ i', (hh n i').2.2 t j :=
+      Finset.single_le_sum (fun i' _ => (hH n i').2.2.1 t j) (Finset.mem_univ i)
+    linarith [hS n t j]
+  have hmem : ∀ n, (pv n, (hh n, y n)) ∈ PPF T G J ×ˢ
+      ({h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} ×ˢ
+        {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j}) :=
+    fun n => Set.mk_mem_prod (hpv n) (Set.mk_mem_prod
+      (fun i => ⟨fun t g => ⟨(hH n i).1 t g, (hb n).1 i t g⟩,
+        fun t g => ⟨(hH n i).2.1 t g, (hb n).2 i t g⟩,
+        fun t j => ⟨(hH n i).2.2.1 t j, hθle n i t j⟩⟩)
+      (fun t j => (hY n t j).1))
   obtain ⟨⟨pv0, hh0, y0⟩, hzK, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
-  have hεφ : Tendsto (fun n => ε (φ n)) atTop (𝓝 0) := hε0.comp hφ.tendsto_atTop
-  have hpv0 : pv0 ∈ PPF T G J := hzK.1
-  have hy0Y : ∀ t j, y0 t j ∈ E.Y t j := hzK.2.2
-  -- Continuity of the coordinates.
-  have cP : ∀ t g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      pBlk z.1 t g) := fun t g => (continuous_apply g).comp ((pBlk_cont t).comp continuous_fst)
-  have cY : ∀ t j g, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      z.2.2 t j g) := fun t j g => by fun_prop
-  have cH : ∀ i, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      z.2.1 i) := fun i => by fun_prop
-  -- (1) Enterprises maximise value in the limit.
-  have hent : ∀ t j, y0 t j ∈ E.Y t j ∧
-      ∀ y' ∈ E.Y t j, val (pBlk pv0 t) y' ≤ val (pBlk pv0 t) (y0 t j) := fun t j => by
-    refine ⟨hy0Y t j, fun y' hy' => ?_⟩
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        val (pBlk z.1 t) y' - val (pBlk z.1 t) (z.2.2 t j)) :=
-      (continuous_finsetSum _ fun g _ => (cP t g).mul continuous_const).sub
-        (continuous_finsetSum _ fun g _ => (cP t g).mul (cY t j g))
-    have := le_of_tendsto' ((hF.tendsto _).comp hlim) (fun n => by
-      have h := (hY (φ n) t j).2 y' hy'
-      show val (pBlk (pv (φ n)) t) y' - val (pBlk (pv (φ n)) t) (y (φ n) t j) ≤ 0
-      linarith)
-    simp only at this
-    linarith
-  -- (2a) Non-negativity in the limit.
-  have hc0 : ∀ i t g, 0 ≤ (hh0 i).1 t g := fun i t g =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).1 t g) by fun_prop).tendsto _).comp hlim)
-      (fun n => (hH (φ n) i).1 t g)
-  have hk0 : ∀ i t g, 0 ≤ (hh0 i).2.1 t g := fun i t g =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.1 t g) by fun_prop).tendsto _).comp hlim)
-      (fun n => (hH (φ n) i).2.1 t g)
-  have hθ0 : ∀ i t j, 0 ≤ (hh0 i).2.2 t j := fun i t j =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.2 t j) by fun_prop).tendsto _).comp hlim)
-      (fun n => (hH (φ n) i).2.2.1 t j)
-  -- (4) Share clearing in the limit.
-  have hS0 : ∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1 := fun t j =>
-    le_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => ∑ i, (z.2.1 i).2.2 t j) from
-          continuous_finsetSum _ fun i _ => by fun_prop).tendsto _).comp hlim)
-      (fun n => hS (φ n) t j)
-  -- (3) Goods clearing in the limit.
-  have hC0 : ∀ t g, (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
-      ≤ (∑ i, E.ω i t g) + (∑ i, E.kIn (hh0 i).2.1 t g) + ∑ j, y0 t j g := fun t g => by
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        (∑ i, (z.2.1 i).1 t g) + (∑ i, kOut (z.2.1 i).2.1 t g) -
-          (∑ i, E.kIn (z.2.1 i).2.1 t g) - ∑ j, z.2.2 t j g) :=
-      (((continuous_finsetSum _ fun i _ => by fun_prop).add
-        (continuous_finsetSum _ fun i _ => (kOut_cont t g).comp (by fun_prop))).sub
-        (continuous_finsetSum _ fun i _ => (E.kIn_cont t g).comp (by fun_prop))).sub
-        (continuous_finsetSum _ fun j _ => cY t j g)
-    have he : Tendsto (fun n => (Fintype.card I : ℝ) * ε (φ n)) atTop (𝓝 0) := by
-      simpa using hεφ.const_mul (Fintype.card I : ℝ)
-    have := lim_le hF hlim (c := ∑ i, E.ω i t g) he (fun n => by
-      have h := hclr (φ n) t g
-      have e : ∑ i, (E.ω i t g + ε (φ n)) =
-          ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε (φ n) := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      show (∑ i, (hh (φ n) i).1 t g) + (∑ i, kOut (hh (φ n) i).2.1 t g) -
-          (∑ i, E.kIn (hh (φ n) i).2.1 t g) - ∑ j, y (φ n) t j g ≤
-        ∑ i, E.ω i t g + (Fintype.card I : ℝ) * ε (φ n)
-      linarith)
-    simp only at this
-    linarith
-  -- Continuity of cost and wealth along the sequence.
-  have cCost : ∀ i t, Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-      E.cost z.1 z.2.2 t (z.2.1 i)) := fun i t =>
-    ((E.perturb 1 one_pos).budLHS_cont_agg t).comp (continuous_id.prodMk (cH i))
-  have cCostX : ∀ t (x : HHPlan T G J), Continuous
-      (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G => E.cost z.1 z.2.2 t x) :=
-    fun t x => (E.perturb 1 one_pos).budLHS_cont_agg_const t x
-  -- (2b) Budgets in the limit.
-  have hB0 : ∀ i t, E.cost pv0 y0 t (hh0 i) ≤ E.wealth i pv0 (hh0, y0) t := fun i t => by
-    have hF : Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
-        E.cost z.1 z.2.2 t (z.2.1 i) - E.wealth i z.1 z.2 t) :=
-      (cCost i t).sub (E.wealth_cont i t)
-    have := lim_le hF hlim (c := 0) hεφ (fun n => by
-      have h := hbud (φ n) i t
-      obtain ⟨hp0, hp1⟩ := psum_bounds (pv (φ n)) t
-      have h2 : ε (φ n) * ∑ g, pBlk (retrPPF T (pv (φ n))) t g ≤ ε (φ n) := by
-        nlinarith [hε (φ n)]
-      show E.cost (pv (φ n)) (y (φ n)) t (hh (φ n) i) -
-          E.wealth i (pv (φ n)) (hh (φ n), y (φ n)) t ≤ 0 + ε (φ n)
-      linarith)
-    simp only at this
-    linarith
-  -- Positive wealth from survival.
-  have hW : ∀ i t, 0 < E.wealth i pv0 (hh0, y0) t := fun i t =>
-    E.wealth_pos hsurv hpv0 (hh0, y0) hent i t
-  refine ⟨pv0, hpv0, hh0, y0, hent, fun i => ⟨hc0 i, hk0 i, hθ0 i, hB0 i,
-    fun x' hx1 hx2 hx3 hxb => ?_⟩, hC0, hS0, hW⟩
-  -- (2c) Household optimality in the limit, through the cheaper-point argument.
-  have hlam : ∀ l : ℝ, 0 < l → l < 1 → E.U i (l • x'.1) ≤ E.U i (hh0 i).1 := by
-    intro l hl0 hl1
-    have hstrict : ∀ t, E.cost pv0 y0 t (l • x') < E.wealth i pv0 (hh0, y0) t := fun t => by
-      have hlin : E.cost pv0 y0 t (l • x') = l * E.cost pv0 y0 t x' := by
-        have h := (E.perturb 1 one_pos).budLHS_lin pv0 y0 t x' 0 l 0
-        simp only [zero_smul, add_zero, zero_mul] at h
-        exact h
-      rw [hlin]
-      nlinarith [hxb t, hW i t, mul_le_mul_of_nonneg_left (hxb t) hl0.le,
-        mul_pos (sub_pos.mpr hl1) (hW i t)]
-    have hev : ∀ᶠ n in atTop, ∀ t, E.cost (pv (φ n)) (y (φ n)) t (l • x') <
-        E.wealth i (pv (φ n)) (hh (φ n), y (φ n)) t +
-          ε (φ n) * ∑ g, pBlk (retrPPF T (pv (φ n))) t g := by
-      rw [Filter.eventually_all]
-      intro t
-      have hA : Tendsto (fun n => E.cost (pv (φ n)) (y (φ n)) t (l • x')) atTop
-          (𝓝 (E.cost pv0 y0 t (l • x'))) := ((cCostX t (l • x')).tendsto _).comp hlim
-      have hB : Tendsto (fun n => E.wealth i (pv (φ n)) (hh (φ n), y (φ n)) t +
-          ε (φ n) * ∑ g, pBlk (retrPPF T (pv (φ n))) t g) atTop
-          (𝓝 (E.wealth i pv0 (hh0, y0) t + 0 * ∑ g, pBlk (retrPPF T pv0) t g)) :=
-        (((E.wealth_cont i t).tendsto _).comp hlim).add
-          (hεφ.mul (((psum_cont t).tendsto _).comp hlim))
-      rw [zero_mul, add_zero] at hB
-      exact hA.eventually_lt hB (hstrict t)
-    have hev2 : ∀ᶠ n in atTop, E.U i (l • x'.1) ≤ E.U i (hh (φ n) i).1 :=
-      hev.mono fun n hn => hopt_n (φ n) i (l • x')
-        (fun t g => show 0 ≤ l * x'.1 t g from mul_nonneg hl0.le (hx1 t g))
-        (fun t g => show 0 ≤ l * x'.2.1 t g from mul_nonneg hl0.le (hx2 t g))
-        (fun t j => show 0 ≤ l * x'.2.2 t j from mul_nonneg hl0.le (hx3 t j))
-        (fun t => (hn t).le)
-    have hU : Tendsto (fun n => E.U i (hh (φ n) i).1) atTop (𝓝 (E.U i (hh0 i).1)) :=
-      ((((E.U_cont i).comp (continuous_fst.comp (cH i)))).tendsto _).comp hlim
-    exact ge_of_tendsto hU hev2
-  have hcU : Continuous (fun l : ℝ => E.U i (l • x'.1)) :=
-    (E.U_cont i).comp (continuous_id.smul continuous_const)
-  have hT : Tendsto (fun l : ℝ => E.U i (l • x'.1)) (𝓝[<] 1) (𝓝 (E.U i ((1 : ℝ) • x'.1))) :=
-    hcU.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  rw [one_smul] at hT
-  have hev : ∀ᶠ l in 𝓝[<] (1 : ℝ), E.U i (l • x'.1) ≤ E.U i (hh0 i).1 := by
-    filter_upwards [Ioo_mem_nhdsLT (show (0 : ℝ) < 1 from one_pos)] with l hl
-    exact hlam l hl.1 hl.2
-  exact le_of_tendsto hT hev
+  have hεφ : Tendsto (fun n => 1 / (((φ n : ℕ) : ℝ) + 1)) atTop (𝓝 0) :=
+    hε0.comp hφ.tendsto_atTop
+  obtain ⟨hpv0, -, hy0Y⟩ := hzK
+  refine ⟨pv0, hpv0, hh0, y0, E.seq_limit hsurv (fun n => pv (φ n)) (fun n => hh (φ n))
+    (fun n => y (φ n)) (fun n => 1 / (((φ n : ℕ) : ℝ) + 1)) (fun n => hε (φ n)) hεφ
+    pv0 hh0 y0 hpv0 hy0Y hlim (fun n t j => (hY (φ n) t j).2)
+    (fun n i => ⟨(hH (φ n) i).1, (hH (φ n) i).2.1, (hH (φ n) i).2.2.1⟩)
+    (fun n => hS (φ n)) (fun n => hclr (φ n)) (fun n => hbud (φ n)) (fun n => hopt_n (φ n))⟩
 
 end PFClosedEconomy
 
 #print axioms PFClosedEconomy.perturb_budRHS
 #print axioms PFClosedEconomy.wealth_pos
 #print axioms PFClosedEconomy.uniform_bound
+#print axioms PFClosedEconomy.opt_limit
+#print axioms PFClosedEconomy.seq_limit
 #print axioms PFClosedEconomy.closed_equilibrium_exists
 
 end ClosedProducedPath
