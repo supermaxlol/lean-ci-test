@@ -81,6 +81,7 @@ noncomputable def stakeW (μ : ℝ) (pv : Fin (T + 1) × (G ⊕ J) → ℝ)
     else 1) *
     (val (pBlk (retrPPF T pv) t) (PFHorizonEconomy.posY (a.2 t j)) + vBlk (retrPPF T pv) t j)
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Date wealth is linear in the endowment and the founding stake. -/
 theorem budRHS_eq (E : PFHorizonEconomy I J G T) (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ)
     (a : PFHorizonEconomy.AggState T I J G) (t : Fin (T + 1)) :
@@ -91,7 +92,7 @@ theorem budRHS_eq (E : PFHorizonEconomy I J G T) (i : I) (pv : Fin (T + 1) × (G
   refine Finset.sum_congr rfl fun j _ => ?_
   split_ifs <;> ring
 
-omit [Nonempty I] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 theorem pool_algebra (F : Fund I) (P : G → ℝ) (W : J → ℝ) (ω : I → G → ℝ) (θ : I → J → ℝ)
     (i : I) :
     ∑ g, P g * ((1 - F.τ i) * ω i g + F.σ i * ∑ k, F.τ k * ω k g) +

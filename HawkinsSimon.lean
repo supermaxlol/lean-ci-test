@@ -37,13 +37,14 @@ positive net output. -/
 def Productive (A : Matrix n n ℝ) : Prop :=
   (∀ i j, 0 ≤ A i j) ∧ ∃ r : n → ℝ, (∀ i, 0 < r i) ∧ ∀ i, (A *ᵥ r) i < r i
 
+omit [DecidableEq n] in
 /-- Min-ratio lemma: under a productive `A`, a vector whose net output `x - A x` is
 nonnegative is itself nonnegative. -/
 theorem nonneg_of_net_nonneg {A : Matrix n n ℝ} (hA : Productive A) {x : n → ℝ}
     (hx : ∀ i, (A *ᵥ x) i ≤ x i) : ∀ i, 0 ≤ x i := by
   obtain ⟨hA0, r, hr, hAr⟩ := hA
   by_contra hneg
-  push_neg at hneg
+  push Not at hneg
   obtain ⟨i1, hi1⟩ := hneg
   obtain ⟨i0, -, hmin⟩ :=
     Finset.exists_min_image Finset.univ (fun i => x i / r i) ⟨i1, Finset.mem_univ _⟩

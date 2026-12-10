@@ -111,6 +111,7 @@ noncomputable def wealth (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : Ag
     ∑ j, E.coef i a t j *
       (val (pBlk (retrPPF T pv) t) (posY (a.2 t j)) + vBlk (retrPPF T pv) t j)
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Wealth in the perturbed economy is closed wealth plus `ε` times the price sum. -/
 theorem perturb_budRHS (ε : ℝ) (hε : 0 < ε) (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ)
     (a : AggState T I J G) (t : Fin (T + 1)) :
@@ -127,6 +128,7 @@ theorem perturb_budRHS (ε : ℝ) (hε : 0 < ε) (i : I) (pv : Fin (T + 1) × (G
   rw [e, h, wealth]
   ring
 
+omit [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Price blocks of a point in `PPF` lie in the simplex on `G ⊕ J`. -/
 theorem blk_sum {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J) (t : Fin (T + 1)) :
     (∀ g, 0 ≤ pBlk pv t g) ∧ (∀ j, 0 ≤ vBlk pv t j) ∧
@@ -143,6 +145,7 @@ theorem psum_bounds (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (t : Fin (T + 1)) :
   have h2 : 0 ≤ ∑ j, vBlk (retrPPF T pv) t j := Finset.sum_nonneg fun j _ => hv j
   exact ⟨h1, by linarith⟩
 
+omit [Fintype I] [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem psum_cont (t : Fin (T + 1)) :
     Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
       ∑ g, pBlk (retrPPF T z.1) t g) :=
@@ -160,6 +163,7 @@ theorem wealth_cont (i : I) (t : Fin (T + 1)) :
   rw [h]
   exact ((E.perturb 1 one_pos).budRHS_cont i t).sub (psum_cont t)
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 theorem kIn_cont (t : Fin (T + 1)) (g : G) :
     Continuous (fun k : Fin T → G → ℝ => E.kIn k t g) := by
   unfold kIn PFHorizonEconomy.kIn
@@ -177,6 +181,7 @@ theorem kOut_cont (t : Fin (T + 1)) (g : G) :
   · exact (continuous_apply g).comp (continuous_apply _)
   · exact continuous_const
 
+omit [Nonempty I] in
 /-- **Survival gives positive wealth.** If at every date some enterprise can produce a strictly
 positive amount of every good, then at prices in `PPF` with value-maximising enterprises, every
 household has strictly positive wealth at every date. Endowments play no role. -/
@@ -239,6 +244,7 @@ theorem wealth_pos (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
   rw [hw]
   nlinarith [mul_pos hd h4]
 
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 /-- **Uniform bound.** Consumption and storage of any plan profile that clears goods markets,
 with endowments raised by at most one unit, are bounded by a constant `M` that depends only on
 the primitives. -/
@@ -445,6 +451,7 @@ theorem opt_limit (i : I)
     exact hlam l hl.1 hl.2
   exact le_of_tendsto hT hev
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Enterprise optimality passes to the limit. -/
 theorem ent_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
     (y : ℕ → Fin (T + 1) → J → G → ℝ)
@@ -470,7 +477,7 @@ theorem ent_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I 
       linarith
   linarith
 
-omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] [Fintype J] [Fintype G] in
 /-- Non-negativity and share clearing pass to the limit. -/
 theorem plan_lim (hh : ℕ → I → HHPlan T G J) (hh0 : I → HHPlan T G J)
     (hlim : Tendsto hh atTop (𝓝 hh0))

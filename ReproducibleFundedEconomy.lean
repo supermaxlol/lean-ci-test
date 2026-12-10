@@ -60,6 +60,7 @@ noncomputable def withFundC (E : PFClosedEconomy I J G T) (F : Fund I) : PFClose
     θ₀_pos := fun i j => pool_pos F (x := fun k => E.θ₀ k j) (fun k => E.θ₀_pos k j) i
     θ₀_sum := fun j => by rw [pool_sum F (fun k => E.θ₀ k j), E.θ₀_sum j] }
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Closed wealth is linear in the endowment and the founding stake. -/
 theorem wealth_eq (E : PFClosedEconomy I J G T) (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ)
     (a : AggState T I J G) (t : Fin (T + 1)) :
@@ -111,7 +112,7 @@ theorem closed_eq_exists (E : PFClosedEconomy I J G T)
   obtain ⟨pv, hpv, hh, y, h1, h2, h3, h4, h5⟩ := E.closed_equilibrium_exists hss hsurv
   exact ⟨pv, hh, y, hpv, h1, h2, h3, h4, h5⟩
 
-omit [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq J] in
+omit [Fintype I] [Fintype J] [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq J] [DecidableEq G] in
 /-- The two notions of a productive matrix agree on non-negative matrices. -/
 theorem productive_bridge {A : G → G → ℝ} (hA : HawkinsSimon.Productive (A : Matrix G G ℝ)) :
     (∀ g j, 0 ≤ A g j) ∧ SelfReproduction.Productive A := by
@@ -140,7 +141,7 @@ theorem joined_economy (E : PFClosedEconomy I J G T) (F : Fund I)
       (∀ i t, (withFundC E F).wealth i pv (hh, y) t =
         (1 - F.τ i) * E.wealth i pv (hh, y) t + F.σ i * ∑ k, F.τ k * E.wealth k pv (hh, y) t) ∧
       (∀ t, ∑ i, (withFundC E F).wealth i pv (hh, y) t = ∑ i, E.wealth i pv (hh, y) t)) ∧
-    (IsUnit (1 - (E.A : Matrix G G ℝ)) ∧ ∀ g j, 0 ≤ (1 - (E.A : Matrix G G ℝ))⁻¹ g j) ∧
+    (IsUnit ((1 : Matrix G G ℝ) - E.A) ∧ ∀ g j, 0 ≤ ((1 : Matrix G G ℝ) - E.A)⁻¹ g j) ∧
     (∀ c : G → ℝ, (∀ g, 0 ≤ c g) →
       ∃! x : G → ℝ, (∀ g, 0 ≤ x g) ∧ x = (E.A : Matrix G G ℝ) *ᵥ x + c) ∧
     (∀ v : G → ℝ, (∀ g, 0 ≤ v g) →
