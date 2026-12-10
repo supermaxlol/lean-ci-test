@@ -71,6 +71,7 @@ theorem wealth_eq (E : PFClosedEconomy I J G T) (i : I) (pv : Fin (T + 1) × (G 
   refine Finset.sum_congr rfl fun j _ => ?_
   split_ifs <;> ring
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- **Funded wealth in the closed economy.** Own wealth minus contribution plus payout. -/
 theorem fund_wealth (E : PFClosedEconomy I J G T) (F : Fund I) (i : I)
     (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T I J G) (t : Fin (T + 1)) :
@@ -141,7 +142,7 @@ theorem joined_economy (E : PFClosedEconomy I J G T) (F : Fund I)
       (∀ i t, (withFundC E F).wealth i pv (hh, y) t =
         (1 - F.τ i) * E.wealth i pv (hh, y) t + F.σ i * ∑ k, F.τ k * E.wealth k pv (hh, y) t) ∧
       (∀ t, ∑ i, (withFundC E F).wealth i pv (hh, y) t = ∑ i, E.wealth i pv (hh, y) t)) ∧
-    (IsUnit ((1 : Matrix G G ℝ) - E.A) ∧ ∀ g j, 0 ≤ ((1 : Matrix G G ℝ) - E.A)⁻¹ g j) ∧
+    (IsUnit (@HSub.hSub (Matrix G G ℝ) (Matrix G G ℝ) (Matrix G G ℝ) _ 1 E.A) ∧ ∀ g j, 0 ≤ (@HSub.hSub (Matrix G G ℝ) (Matrix G G ℝ) (Matrix G G ℝ) _ 1 E.A)⁻¹ g j) ∧
     (∀ c : G → ℝ, (∀ g, 0 ≤ c g) →
       ∃! x : G → ℝ, (∀ g, 0 ≤ x g) ∧ x = (E.A : Matrix G G ℝ) *ᵥ x + c) ∧
     (∀ v : G → ℝ, (∀ g, 0 ≤ v g) →
@@ -157,9 +158,9 @@ theorem joined_economy (E : PFClosedEconomy I J G T) (F : Fund I)
     fun v hv => HawkinsSimon.price_unique hA hv,
     fun c hc => SelfReproduction.leontief_solution hA0 hP hc⟩
 
-#print axioms fund_wealth
-#print axioms fund_balancedC
-#print axioms productive_bridge
-#print axioms joined_economy
+#print axioms ReproducibleFundedEconomy.fund_wealth
+#print axioms ReproducibleFundedEconomy.fund_balancedC
+#print axioms ReproducibleFundedEconomy.productive_bridge
+#print axioms ReproducibleFundedEconomy.joined_economy
 
 end ReproducibleFundedEconomy

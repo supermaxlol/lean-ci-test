@@ -63,6 +63,7 @@ theorem nonneg_of_net_nonneg {A : Matrix n n ℝ} (hA : Productive A) {x : n →
   have h3 := hx i0
   linarith
 
+omit [DecidableEq n] in
 /-- Under a productive `A`, the only fixed point of `A` is zero. -/
 theorem eq_zero_of_fixed {A : Matrix n n ℝ} (hA : Productive A) {x : n → ℝ}
     (hx : A *ᵥ x = x) : x = 0 := by

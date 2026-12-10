@@ -138,6 +138,7 @@ theorem blk_sum {pv : Fin (T + 1) × (G ⊕ J) → ℝ} (hpv : pv ∈ PPF T G J)
   rw [Fintype.sum_sum_type] at h
   exact h
 
+omit [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem psum_bounds (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (t : Fin (T + 1)) :
     0 ≤ ∑ g, pBlk (retrPPF T pv) t g ∧ ∑ g, pBlk (retrPPF T pv) t g ≤ 1 := by
   obtain ⟨hp, hv, hs⟩ := blk_sum (retrPPF_mem T pv) t
@@ -152,6 +153,7 @@ theorem psum_cont (t : Fin (T + 1)) :
   continuous_finsetSum _ fun g _ =>
     (continuous_apply g).comp ((pBlk_cont t).comp ((retrPPF_cont T).comp continuous_fst))
 
+omit [Nonempty I] [Nonempty J] [DecidableEq G] [DecidableEq J] in
 theorem wealth_cont (i : I) (t : Fin (T + 1)) :
     Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
       E.wealth i z.1 z.2 t) := by
@@ -181,7 +183,7 @@ theorem kOut_cont (t : Fin (T + 1)) (g : G) :
   · exact (continuous_apply g).comp (continuous_apply _)
   · exact continuous_const
 
-omit [Nonempty I] in
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 /-- **Survival gives positive wealth.** If at every date some enterprise can produce a strictly
 positive amount of every good, then at prices in `PPF` with value-maximising enterprises, every
 household has strictly positive wealth at every date. Endowments play no role. -/
@@ -497,6 +499,7 @@ theorem plan_lim (hh : ℕ → I → HHPlan T G J) (hh0 : I → HHPlan T G J)
       continuous_finsetSum _ fun i _ => by fun_prop
     exact le_of_tendsto' (seq_tendsto hc hlim) fun n => hS n t j
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- Goods clearing passes to the limit. -/
 theorem clear_lim (hh : ℕ → I → HHPlan T G J) (y : ℕ → Fin (T + 1) → J → G → ℝ)
     (hh0 : I → HHPlan T G J) (y0 : Fin (T + 1) → J → G → ℝ)
@@ -694,11 +697,11 @@ theorem closed_equilibrium_exists
 
 end PFClosedEconomy
 
-#print axioms PFClosedEconomy.perturb_budRHS
-#print axioms PFClosedEconomy.wealth_pos
-#print axioms PFClosedEconomy.uniform_bound
-#print axioms PFClosedEconomy.opt_limit
-#print axioms PFClosedEconomy.seq_limit
-#print axioms PFClosedEconomy.closed_equilibrium_exists
+#print axioms ClosedProducedPath.PFClosedEconomy.perturb_budRHS
+#print axioms ClosedProducedPath.PFClosedEconomy.wealth_pos
+#print axioms ClosedProducedPath.PFClosedEconomy.uniform_bound
+#print axioms ClosedProducedPath.PFClosedEconomy.opt_limit
+#print axioms ClosedProducedPath.PFClosedEconomy.seq_limit
+#print axioms ClosedProducedPath.PFClosedEconomy.closed_equilibrium_exists
 
 end ClosedProducedPath

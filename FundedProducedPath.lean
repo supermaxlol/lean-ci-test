@@ -121,6 +121,7 @@ theorem pool_algebra (F : Fund I) (P : G → ℝ) (W : J → ℝ) (ω : I → G 
   simp only [mul_add, Finset.sum_add_distrib]
   ring
 
+omit [Nonempty I] [Nonempty J] [Nonempty G] [DecidableEq G] [DecidableEq J] in
 /-- **Funded wealth identity.** In `E.withFund F`, every household's date wealth is its
 Step A wealth minus its contribution plus its evidence payout. -/
 theorem fund_budget (E : PFHorizonEconomy I J G T) (F : Fund I) (i : I)
