@@ -612,6 +612,7 @@ theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
     fun t g => E.clear_lim hh y hh0 y0 hlimA ε hε0 hclr t g, hS0, hW⟩
 
 
+omit [Nonempty I] in
 /-- **Closed-economy equilibrium (Step C).** Endowments may be zero everywhere. Under the
 survival condition (at every date some enterprise can produce a strictly positive amount of
 every good), a perfect-foresight equilibrium with produced capital exists. Every household has
