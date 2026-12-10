@@ -3,7 +3,7 @@ import DynamicIntegratedEconomy
 /-!
 # Produced capital: a perfect-foresight ownership economy with an input-output technology
 
-Step A of the self-reproducing ownership economy (`plans/SELF_REPRODUCING_ECONOMY_PLAN.md`).
+Step A of the self-reproducing ownership economy (Stages 872–877).
 
 Stage 869 moved value across dates only by storing each good on its own: one unit of good `g`
 stored at date `t` became `γ g` units of the same good at `t + 1`. Here that diagonal storage is

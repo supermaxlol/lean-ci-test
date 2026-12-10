@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Self-reproduction of a produced-capital ownership economy (Step D)
 
-Step D of `plans/SELF_REPRODUCING_ECONOMY_PLAN.md`.
+Step D of the self-reproducing ownership economy (Stages 872–877).
 
 The economy has goods `G` and one process per good. Producing one unit of good `j` at date
 `t + 1` uses the input bundle `A · j` (column `j` of a non-negative input-output matrix `A`) at

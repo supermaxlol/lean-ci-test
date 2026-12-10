@@ -560,6 +560,7 @@ theorem budget_lim (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ →
   simp only at this
   linarith
 
+omit [Nonempty I] [DecidableEq G] [DecidableEq J] in
 /-- Every equilibrium condition passes to the limit of a convergent sequence of
 perturbed equilibria with vanishing perturbation. -/
 theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
