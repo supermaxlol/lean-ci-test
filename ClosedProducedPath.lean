@@ -372,6 +372,13 @@ theorem lim_le {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous
   rw [add_zero] at h2
   exact le_of_tendsto_of_tendsto' ((hF.tendsto z).comp hz) h2 h
 
+/-- A continuous function of a convergent sequence converges, stated pointwise. -/
+theorem seq_tendsto {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous F)
+    {zs : ℕ → Z} {z : Z} (hz : Tendsto zs atTop (𝓝 z)) :
+    Tendsto (fun n => F (zs n)) atTop (𝓝 (F z)) :=
+  (hF.tendsto z).comp hz
+
+set_option maxHeartbeats 1600000 in
 /-- Household optimality passes to the limit, by the cheaper-point argument. -/
 theorem opt_limit (i : I)
     (pv : ℕ → Fin (T + 1) × (G ⊕ J) → ℝ) (hh : ℕ → I → HHPlan T G J)
@@ -409,12 +416,12 @@ theorem opt_limit (i : I)
       rw [Filter.eventually_all]
       intro t
       have hA : Tendsto (fun n => E.cost (pv n) (y n) t (l • x')) atTop
-          (𝓝 (E.cost pv0 y0 t (l • x'))) := ((cCostX t (l • x')).tendsto _).comp hlim
+          (𝓝 (E.cost pv0 y0 t (l • x'))) := seq_tendsto (cCostX t (l • x')) hlim
       have hB : Tendsto (fun n => E.wealth i (pv n) (hh n, y n) t +
           ε n * ∑ g, pBlk (retrPPF T (pv n)) t g) atTop
           (𝓝 (E.wealth i pv0 (hh0, y0) t + 0 * ∑ g, pBlk (retrPPF T pv0) t g)) :=
-        (((E.wealth_cont i t).tendsto _).comp hlim).add
-          (hε0.mul (((psum_cont t).tendsto _).comp hlim))
+        (seq_tendsto (E.wealth_cont i t) hlim).add
+          (hε0.mul (seq_tendsto (psum_cont t) hlim))
       rw [zero_mul, add_zero] at hB
       exact hA.eventually_lt hB (hstrict t)
     have hev2 : ∀ᶠ n in atTop, E.U i (l • x'.1) ≤ E.U i (hh n i).1 :=
@@ -424,7 +431,8 @@ theorem opt_limit (i : I)
         (fun t j => show 0 ≤ l * x'.2.2 t j from mul_nonneg hl0.le (hx3 t j))
         (fun t => (hn t).le)
     have hU : Tendsto (fun n => E.U i (hh n i).1) atTop (𝓝 (E.U i (hh0 i).1)) :=
-      ((((E.U_cont i).comp (continuous_fst.comp cH))).tendsto _).comp hlim
+      seq_tendsto (F := fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) × AggState T I J G =>
+        E.U i (z.2.1 i).1) ((E.U_cont i).comp (continuous_fst.comp cH)) hlim
     exact ge_of_tendsto hU hev2
   have hcU : Continuous (fun l : ℝ => E.U i (l • x'.1)) :=
     (E.U_cont i).comp (continuous_id.smul continuous_const)
@@ -436,6 +444,7 @@ theorem opt_limit (i : I)
     exact hlam l hl.1 hl.2
   exact le_of_tendsto hT hev
 
+set_option maxHeartbeats 1600000 in
 /-- Every equilibrium condition passes to the limit of a convergent sequence of
 perturbed equilibria with vanishing perturbation. -/
 theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
@@ -485,30 +494,30 @@ theorem seq_limit (hsurv : ∀ t, ∃ j, ∃ y' ∈ E.Y t j, ∀ g, 0 < y' g)
         val (pBlk z.1 t) y' - val (pBlk z.1 t) (z.2.2 t j)) :=
       (continuous_finsetSum _ fun g _ => (cP t g).mul continuous_const).sub
         (continuous_finsetSum _ fun g _ => (cP t g).mul (cY t j g))
-    have := le_of_tendsto' ((hF.tendsto _).comp hlim) (fun n => by
+    have := le_of_tendsto' (seq_tendsto hF hlim) (fun n => by
       have h := hY n t j y' hy'
       show val (pBlk (pv n) t) y' - val (pBlk (pv n) t) (y n t j) ≤ 0
       linarith)
-    simp only [Function.comp_def] at this
+    simp only at this
     linarith
   -- (2a) Non-negativity in the limit.
   have hc0 : ∀ i t g, 0 ≤ (hh0 i).1 t g := fun i t g =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).1 t g) by fun_prop).tendsto _).comp hlim)
+    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).1 t g) by fun_prop) hlim)
       (fun n => (hH n i).1 t g)
   have hk0 : ∀ i t g, 0 ≤ (hh0 i).2.1 t g := fun i t g =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.1 t g) by fun_prop).tendsto _).comp hlim)
+    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).2.1 t g) by fun_prop) hlim)
       (fun n => (hH n i).2.1 t g)
   have hθ0 : ∀ i t j, 0 ≤ (hh0 i).2.2 t j := fun i t j =>
-    ge_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
-        AggState T I J G => (z.2.1 i).2.2 t j) by fun_prop).tendsto _).comp hlim)
+    ge_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+        AggState T I J G => (z.2.1 i).2.2 t j) by fun_prop) hlim)
       (fun n => (hH n i).2.2 t j)
   -- (4) Share clearing in the limit.
   have hS0 : ∀ (t : Fin T) j, ∑ i, (hh0 i).2.2 t j ≤ 1 := fun t j =>
-    le_of_tendsto' (((show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
+    le_of_tendsto' (seq_tendsto (show Continuous (fun z : (Fin (T + 1) × (G ⊕ J) → ℝ) ×
         AggState T I J G => ∑ i, (z.2.1 i).2.2 t j) from
-          continuous_finsetSum _ fun i _ => by fun_prop).tendsto _).comp hlim)
+          continuous_finsetSum _ fun i _ => by fun_prop) hlim)
       (fun n => hS n t j)
   -- (3) Goods clearing in the limit.
   have hC0 : ∀ t g, (∑ i, (hh0 i).1 t g) + (∑ i, kOut (hh0 i).2.1 t g)
@@ -615,11 +624,11 @@ theorem closed_equilibrium_exists
     refine (PPF_compact T).prod (IsCompact.prod ?_ ?_)
     · have e : {h : I → HHPlan T G J | ∀ i, h i ∈ hhBox M} =
           Set.univ.pi (fun _ => hhBox M) := by
-        ext h; simp only [Set.mem_setOf_eq, Set.mem_univ_pi]
+        ext h; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun _ => hhBox_compact M
     · have e : {y : Fin (T + 1) → J → G → ℝ | ∀ t j, y t j ∈ E.Y t j} =
           Set.univ.pi (fun t => Set.univ.pi (fun j => E.Y t j)) := by
-        ext y; simp only [Set.mem_setOf_eq, Set.mem_univ_pi]
+        ext y; simp only [Set.mem_ofPred_eq, Set.mem_univ_pi]
       rw [e]; exact isCompact_univ_pi fun t => isCompact_univ_pi fun j => E.Y_compact t j
   have hθle : ∀ n i (t : Fin T) j, (hh n i).2.2 t j ≤ 1 := fun n i t j => by
     have h1 : (hh n i).2.2 t j ≤ ∑ i', (hh n i').2.2 t j :=
@@ -631,7 +640,7 @@ theorem closed_equilibrium_exists
     fun n => Set.mk_mem_prod (hpv n) (Set.mk_mem_prod
       (fun i => ⟨fun t g => ⟨(hH n i).1 t g, (hb n).1 i t g⟩,
         fun t g => ⟨(hH n i).2.1 t g, (hb n).2 i t g⟩,
-        fun t j => ⟨(hH n i).2.2.1 t j, hθle n i t j⟩⟩)
+        fun t j => ⟨(hH n i).2.2.1 t j, by linarith [hθle n i t j]⟩⟩)
       (fun t j => (hY n t j).1))
   obtain ⟨⟨pv0, hh0, y0⟩, hzK, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
   have hεφ : Tendsto (fun n => 1 / (((φ n : ℕ) : ℝ) + 1)) atTop (𝓝 0) :=
