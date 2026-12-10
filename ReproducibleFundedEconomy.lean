@@ -122,6 +122,7 @@ theorem productive_bridge {A : G → G → ℝ} (hA : HawkinsSimon.Productive (A
   obtain ⟨h0, r, hr, hlt⟩ := hA
   exact ⟨h0, r, hr, fun g => hlt g⟩
 
+omit [Nonempty I] in
 /-- **The joining theorem.** Take a closed economy (no outside endowments needed), a
 pass-through fund, survival, and a productive storage technology `A`. Then:
 
