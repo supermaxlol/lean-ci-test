@@ -68,7 +68,7 @@ namespace PFClosedEconomy
 variable {T : ℕ} (E : PFClosedEconomy I J G T)
 
 /-- The Step A economy obtained by adding `ε > 0` of every good to every endowment. -/
-def perturb (ε : ℝ) (hε : 0 < ε) : PFHorizonEconomy I J G T where
+noncomputable def perturb (ε : ℝ) (hε : 0 < ε) : PFHorizonEconomy I J G T where
   U := E.U
   U_cont := E.U_cont
   U_qc := E.U_qc
@@ -90,22 +90,22 @@ def perturb (ε : ℝ) (hε : 0 < ε) : PFHorizonEconomy I J G T where
 
 /-- Net cost of a household plan at date `t`. It does not involve endowments, so it is the
 same in every perturbed economy. -/
-def cost (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (y : Fin (T + 1) → J → G → ℝ)
+noncomputable def cost (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (y : Fin (T + 1) → J → G → ℝ)
     (t : Fin (T + 1)) (x : HHPlan T G J) : ℝ :=
   (E.perturb 1 one_pos).budLHS pv y t x
 
 /-- Capital arriving at date `t` from storage at `t - 1`. -/
-def kIn (k : Fin T → G → ℝ) (t : Fin (T + 1)) (g : G) : ℝ :=
+noncomputable def kIn (k : Fin T → G → ℝ) (t : Fin (T + 1)) (g : G) : ℝ :=
   (E.perturb 1 one_pos).kIn k t g
 
 /-- Weight of household `i`'s founding stake in enterprise `j` at date `t`. -/
-def coef (i : I) (a : AggState T I J G) (t : Fin (T + 1)) (j : J) : ℝ :=
+noncomputable def coef (i : I) (a : AggState T I J G) (t : Fin (T + 1)) (j : J) : ℝ :=
   if h : 0 < t.val then
     (1 - E.μ) * E.θ₀ i j + E.μ * E.θ₀ i j * max 0 (1 - ∑ i', (a.1 i').2.2 ⟨t.val - 1, by omega⟩ j)
   else E.θ₀ i j
 
 /-- Date wealth of household `i` in the closed economy: endowment value plus founding stakes. -/
-def wealth (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T I J G)
+noncomputable def wealth (i : I) (pv : Fin (T + 1) × (G ⊕ J) → ℝ) (a : AggState T I J G)
     (t : Fin (T + 1)) : ℝ :=
   (∑ g, pBlk (retrPPF T pv) t g * E.ω i t g) +
     ∑ j, E.coef i a t j *
@@ -376,6 +376,7 @@ theorem lim_le {Z : Type*} [TopologicalSpace Z] {F : Z → ℝ} (hF : Continuous
 survival condition (at every date some enterprise can produce a strictly positive amount of
 every good), a perfect-foresight equilibrium with produced capital exists. Every household has
 strictly positive wealth at every date, earned only from its stakes and its endowment. -/
+set_option maxHeartbeats 4000000 in
 theorem closed_equilibrium_exists
     (hss : ∀ (i : I) (c c' : Fin (T + 1) → G → ℝ), E.U i c < E.U i c' →
       ∀ α : ℝ, 0 < α → α < 1 → E.U i c < E.U i ((1 - α) • c + α • c'))
