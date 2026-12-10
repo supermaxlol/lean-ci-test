@@ -135,7 +135,7 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
       have hn' : ¬ ∀ i, |s t i - 1 / n| ≤ c := by
         push Not
         exact hno t
-      rw [hl t, ite_eq_right_of_eq_false (eq_false hn')]
+      simp only [hl t, eq_false hn', ↓reduceIte]
     have hr := rho_bounds hγ hlo le_rfl hlo1.le
     have hdecay : ∀ k i, |s (k + 1) i - 1 / n| ≤ rho γ lo ^ k * |s 1 i - 1 / n| := by
       intro k
@@ -165,7 +165,7 @@ theorem reciprocal_settles {n γ c lo : ℝ} (hγ : 0 < γ) (hc : 0 < c) (hlo : 
     | base => exact hT
     | succ m _ ih => exact fun i => (hmono m i).trans (ih i)
   refine ⟨T, fun t ht => ⟨hstay t ht, ?_⟩⟩
-  rw [hl t, ite_eq_left_of_eq_true (eq_true (hstay t ht))]
+  simp only [hl t, eq_true (hstay t ht), ↓reduceIte]
 
 omit [Fintype I] in
 /-- **No fixed rule reaches both goals.** If some share starts more than `c` from equal, then under
@@ -187,7 +187,6 @@ theorem no_fixed_rule {n γ c lam : ℝ} (hγ : 0 < γ) (s : ℕ → I → ℝ)
   rw [hfix T] at this
   linarith
 
-omit [Fintype I] in
 /-- The reciprocal path exists: the recursion defines `s` and `λ` at every date. -/
 theorem reciprocal_path_exists (n γ c lo : ℝ) (s0 : I → ℝ) (l0 : ℝ) :
     ∃ (s : ℕ → I → ℝ) (lam : ℕ → ℝ), s 0 = s0 ∧ lam 0 = l0 ∧
