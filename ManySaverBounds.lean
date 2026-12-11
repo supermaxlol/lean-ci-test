@@ -28,9 +28,9 @@ open Finset
 namespace ManySaverBounds
 open VotedOwnership ConstrainedShares ManySaverReduce
 
-variable {I : Type*} [Fintype I] [Nonempty I]
+variable {I : Type*} [Fintype I]
 
-theorem ceiling (γ lam : ℝ) (κ s : I → ℝ) (hγ : 0 < γ) (hl0 : 0 ≤ lam) (hl1 : lam < 1)
+theorem ceiling [Nonempty I] (γ lam : ℝ) (κ s : I → ℝ) (hγ : 0 < γ) (hl0 : 0 ≤ lam) (hl1 : lam < 1)
     (hκ : ∀ i, 0 < κ i) (hs : Simplex s) (hfix : stepK γ lam κ s = s) (i : I) :
     s i ≤ (1 + lam * γ + (1 - lam) * γ / (Fintype.card I : ℝ)) / (1 + γ) := by
   have hM := mass_pos κ s hκ hs
