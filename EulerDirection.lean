@@ -72,7 +72,7 @@ theorem beta_R_lt_iff (α A β δ K : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 
     rcases (not_lt.1 hge).lt_or_eq with hlt | heq
     · have := mpk_anti α A _ _ hα hα1 hA hK hlt
       nlinarith
-    · rw [← heq] at h; linarith
+    · rw [heq] at h; linarith
   · intro h
     have := mpk_anti α A _ _ hα hα1 hA hk h
     nlinarith
