@@ -31,6 +31,7 @@ open VotedOwnership ConstrainedShares ManySaverReduce
 
 variable {I : Type*} [Fintype I]
 
+omit [Fintype I] in
 theorem den_mono (γ lam : ℝ) (κ : I → ℝ) (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam) (hκ : ∀ i, 0 < κ i)
     (M M' : ℝ) (hM : 0 < M) (hMM : M ≤ M') (i : I) : den γ lam κ M i ≤ den γ lam κ M' i := by
   unfold den
@@ -108,7 +109,7 @@ theorem exists_fixed [Nonempty I] (γ lam : ℝ) (κ : I → ℝ) (hγ : 0 < γ)
   have hF2 := F_low γ lam κ hγ hl0 hl1 hκ imax hmax
   have hcont : ContinuousOn (F γ lam κ) (Set.Icc M1 (κ imax)) := by
     unfold F share den
-    apply continuousOn_finset_sum
+    apply continuousOn_finsetSum
     intro i _
     apply continuousOn_const.div
     · exact continuousOn_const.sub (continuousOn_const.div continuousOn_id
