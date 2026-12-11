@@ -116,7 +116,7 @@ theorem transfer_sum_zero [Nonempty I] (γ lam V0 : ℝ) (s b : I → ℝ) (hγ 
     (priced_simplex γ lam s b hγ hl0 hl1 hs hb0 hb).2, hs.2]
   ring
 
-theorem fair_transfer [Nonempty I] (γ lam V0 : ℝ) (s b : I → ℝ) (hγ : 0 ≤ γ) (hl : 0 < lam)
+theorem fair_transfer [Nonempty I] (γ lam V0 : ℝ) (s b : I → ℝ) (hγ : 0 ≤ γ)
     (hb : 0 < ∑ j, b j) (hfair : ∑ j, b j = lam * γ * V0) (h : I) :
     transfer γ lam V0 s b h
       = V0 * (1 - lam) * γ / (1 + γ)
@@ -134,7 +134,7 @@ theorem fair_transfer [Nonempty I] (γ lam V0 : ℝ) (s b : I → ℝ) (hγ : 0 
 theorem fair_sale_neutral [Nonempty I] (γ V0 : ℝ) (s b : I → ℝ) (hγ : 0 ≤ γ)
     (hb : 0 < ∑ j, b j) (hfair : ∑ j, b j = 1 * γ * V0) (h : I) :
     transfer γ 1 V0 s b h = 0 := by
-  rw [fair_transfer γ 1 V0 s b hγ one_pos hb hfair h]
+  rw [fair_transfer γ 1 V0 s b hγ hb hfair h]
   ring
 
 /-! ## Part C. Patient bidders with a price -/

@@ -108,7 +108,7 @@ theorem pstar_le (V0 γ lam : ℝ) (hV : 0 < V0) (hγ : 0 ≤ γ) (hl1 : lam ≤
     pstar V0 γ lam ≤ V0 := by
   unfold pstar
   rw [div_le_iff₀ (denom_pos γ lam hγ hl1)]
-  nlinarith
+  nlinarith [mul_nonneg (mul_nonneg hV.le (sub_nonneg.2 hl1)) hγ]
 
 theorem pstar_lt (V0 γ lam : ℝ) (hV : 0 < V0) (hγ : 0 < γ) (hl1 : lam < 1) :
     pstar V0 γ lam < V0 := by

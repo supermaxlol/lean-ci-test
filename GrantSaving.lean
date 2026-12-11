@@ -162,7 +162,7 @@ theorem stationary_exists [Nonempty I] (γ lam : ℝ) (β : I → ℝ) (hγ : 0 
       simp [S, Simplex]
     rw [e]
     exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-      (isClosed_eq (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const)
+      (isClosed_eq (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
   have hsub : S ⊆ Set.Icc (0 : I → ℝ) 1 := by
     intro s hs
     refine ⟨fun i => hs.1 i, fun i => ?_⟩
@@ -184,7 +184,7 @@ theorem stationary_exists [Nonempty I] (γ lam : ℝ) (β : I → ℝ) (hγ : 0 
     rw [sum_const, card_univ, nsmul_eq_mul]
     field_simp
   have hBc : Continuous (fun s : I → ℝ => ∑ j, β j * s j) :=
-    continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)
+    continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)
   have hFc : ContinuousOn (jointStep γ lam β) S := by
     refine continuousOn_pi.2 fun i => ?_
     unfold jointStep issue patienceStep
@@ -193,7 +193,7 @@ theorem stationary_exists [Nonempty I] (γ lam : ℝ) (β : I → ℝ) (hγ : 0 
   have hmaps : ∀ s ∈ S, jointStep γ lam β s ∈ S := fun s hs =>
     jointStep_simplex γ lam β s hγ hl0 hl1 hβ hs
   let f : C(S, S) := ⟨fun p => ⟨jointStep γ lam β p.1, hmaps p.1 p.2⟩,
-    hFc.restrict.subtype_mk _⟩
+    hFc.domRestrict.subtype_mk _⟩
   obtain ⟨p, hp⟩ := brouwer_fixed_point S hconv hcomp ⟨_, hu⟩ f
   have hfix : jointStep γ lam β p.1 = p.1 := congrArg Subtype.val hp
   refine ⟨p.1, p.2, hfix, fun i => ?_⟩

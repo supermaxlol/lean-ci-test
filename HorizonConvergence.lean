@@ -220,7 +220,7 @@ theorem holdings_converge {β R : ℝ} (a₀ : ℝ) (hβ0 : 0 < β) (hβR : β *
 theorem aggregate_converges {G : Type*} [Fintype G] {β R : ℝ} (a₀ : G → ℝ) (hβ0 : 0 < β)
     (hβR : β * R = 1) (hR1 : 1 < R) (t : ℕ) :
     Tendsto (fun N : ℕ => ∑ h, aH R (a₀ h) N t) atTop (𝓝 (∑ h, a₀ h)) :=
-  tendsto_finset_sum _ fun h _ => holdings_converge (a₀ h) hβ0 hβR hR1 t
+  tendsto_finsetSum _ fun h _ => holdings_converge (a₀ h) hβ0 hβR hR1 t
 
 end HorizonConvergence
 
