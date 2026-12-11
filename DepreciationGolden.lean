@@ -106,9 +106,7 @@ theorem others_d (α A b δ β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A
     (hb1 : b < 1) (hδ0 : 0 ≤ δ) (hle : β ≤ b) :
     β * rgross α A δ (kstar_d α A b δ) ≤ 1 := by
   have h := golden_rule_d α A b δ hα hα1 hA hb hb1 hδ0
-  have hm := mpk_pos α A (kstar_d α A b δ) hα hA (kstar_d_pos α A b δ hα hA hb hb1 hδ0)
-  have hR : 0 < rgross α A δ (kstar_d α A b δ) := by
-    unfold rgross; linarith
+  have hR : 0 < rgross α A δ (kstar_d α A b δ) := by nlinarith
   nlinarith
 
 end DepreciationGolden

@@ -1,7 +1,6 @@
-SpendDownGeometric
-WageGrant
 DepreciationGolden
 DepreciationWage
-OnlyTopHolds
-UnequalLabour
-SpendDownOneExists
+ClosedLoop
+FactorShares
+LabourIssuance
+TieContinuum
