@@ -54,7 +54,6 @@ theorem holder_share (α A b n : ℝ) (hα : 0 < α) (hA : 0 < A) (hb : 0 < b) (
   rw [holder_income α A b hα hA hb hb1]
   unfold wage
   field_simp
-  ring
 
 theorem other_share (α A b n : ℝ) (hα : 0 < α) (hA : 0 < A) (hb : 0 < b) (hb1 : b < 1)
     (hn : 0 < n) :

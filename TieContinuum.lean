@@ -68,6 +68,7 @@ theorem tie_rest (γ lam : ℝ) (θ : I → ℝ) (hγ : 0 < γ) (hl0 : 0 ≤ lam
   · unfold stepK
     rw [hstep]
 
+omit [Nonempty I] in
 /-- **Different distributions give different rest points.** -/
 theorem tie_distinct (γ lam : ℝ) (θ θ' : I → ℝ) (hγ : 0 < γ) (hl0 : 0 ≤ lam)
     (h : issue γ lam θ = issue γ lam θ') : θ = θ' := by

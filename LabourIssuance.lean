@@ -79,6 +79,7 @@ theorem labour_single_saver [DecidableEq I] (γ lam : ℝ) (ℓ κ s0 : I → �
     show issueL γ lam ℓ (saveStep κ (pathL γ lam ℓ κ s0 (t + 1))) = _
     rw [ih, single_saver_step κ _ i0 hκ0 (mul_pos hsave hp)]
 
+omit [Fintype I] in
 theorem labour_shares [DecidableEq I] (γ lam : ℝ) (ℓ : I → ℝ) (i0 : I) :
     issueL γ lam ℓ (fun i => if i = i0 then (1 : ℝ) else 0) i0 =
       ((1 + lam * γ) + (1 - lam) * γ * ℓ i0) / (1 + γ) ∧
