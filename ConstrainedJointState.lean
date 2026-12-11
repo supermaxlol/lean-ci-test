@@ -46,7 +46,7 @@ def kappa {I : Type*} [DecidableEq I] (R K : ℝ) (y : I → ℝ) (i0 : I) : I �
 theorem constrained_joint_state {I : Type*} [Fintype I] [Nonempty I] [DecidableEq I]
     (β : I → ℝ) (R : ℝ) (y : I → ℝ) (i0 : I) (K γ lam : ℝ) (s0 : I → ℝ)
     (hβ : ∀ i, 0 < β i) (hβ1 : β i0 < 1) (h0 : β i0 * R = 1) (hle : ∀ i, β i * R ≤ 1)
-    (hR : 0 ≤ R) (hy : ∀ i, 0 < y i) (hK : 0 < K) (hc : 0 < (R - 1) * K + y i0)
+    (hy : ∀ i, 0 < y i) (hK : 0 < K) (hc : 0 < (R - 1) * K + y i0)
     (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1) (hs0 : Simplex s0) (hi0 : 0 < s0 i0) :
     -- optimality of every household's plan and capital held
     ((∑ i, (if i = i0 then K else 0) = K) ∧
@@ -66,7 +66,9 @@ theorem constrained_joint_state {I : Type*} [Fintype I] [Nonempty I] [DecidableE
       ((1 + lam * γ) + (1 - lam) * γ / (Fintype.card I : ℝ)) / (1 + γ) ∧
     (∀ i, i ≠ i0 → issue γ lam (fun i => if i = i0 then (1 : ℝ) else 0) i =
       (1 - lam) * γ / (Fintype.card I : ℝ) / (1 + γ)) := by
-  have hW : 0 < R * K + y i0 := by nlinarith [hy i0, mul_nonneg hR hK.le]
+  have hW : 0 < R * K + y i0 := by
+    have e : R * K + y i0 = (R - 1) * K + y i0 + K := by ring
+    rw [e]; linarith
   have hk0 : 0 < kappa R K y i0 i0 := by
     unfold kappa
     simp only [ite_true]

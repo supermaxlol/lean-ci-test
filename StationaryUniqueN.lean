@@ -76,7 +76,7 @@ theorem denom_pos [Nonempty I] (γ lam : ℝ) (β s : I → ℝ) (hγ : 0 < γ) 
   have hsi := fixed_pos γ lam β s hγ hl0 hl1 hβ hs hfix i
   have hcB := mul_pos (c_pos (I := I) γ lam hγ hl1) (weight_pos β s hβ hs)
   by_contra hD
-  push_neg at hD
+  have hD := not_lt.1 hD
   nlinarith
 
 theorem stationary_formula [Nonempty I] (γ lam : ℝ) (β s : I → ℝ) (hγ : 0 < γ)
