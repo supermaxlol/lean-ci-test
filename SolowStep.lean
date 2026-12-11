@@ -46,7 +46,7 @@ theorem split (K : ℝ) (hK : 0 < K) : K = K ^ α * K ^ (1 - α) := by
 
 theorem fixed (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hs : 0 < s) :
     fs α A δ s (kss α A δ s) = kss α A δ s := by
-  have hK := kss_pos hA hδ hs
+  have hK := kss_pos (α := α) hA hδ hs
   have e := split (α := α) _ hK
   rw [kss_pow hα1 hA hδ hs] at e
   have e2 : s * A * kss α A δ s ^ α = δ * kss α A δ s := by
@@ -78,8 +78,8 @@ theorem grow (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hs : 0 < s) (K : ℝ) 
 
 theorem shrink (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hs : 0 < s) (K : ℝ)
     (hgt : kss α A δ s < K) : fs α A δ s K < K := by
-  have hK : 0 < K := (kss_pos hA hδ hs).trans hgt
-  have hp := Real.rpow_lt_rpow (kss_pos hA hδ hs).le hgt (by linarith : (0 : ℝ) < 1 - α)
+  have hK : 0 < K := (kss_pos (α := α) hA hδ hs).trans hgt
+  have hp := Real.rpow_lt_rpow (kss_pos (α := α) hA hδ hs).le hgt (by linarith : (0 : ℝ) < 1 - α)
   rw [kss_pow hα1 hA hδ hs] at hp
   have hp' : s * A < K ^ (1 - α) * δ := (div_lt_iff₀ hδ).1 hp
   have hq := mul_lt_mul_of_pos_left hp' (Real.rpow_pos_of_pos hK α)

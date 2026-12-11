@@ -44,7 +44,7 @@ theorem rpow_concave (a b α : ℝ) (ha : 0 < a) (hb : 0 < b) (h0 : 0 ≤ α) (h
   rw [div_le_iff₀ hbα] at h
   rw [Real.rpow_sub_one hb.ne']
   calc a ^ α ≤ (1 + α * (a / b - 1)) * b ^ α := h
-    _ = b ^ α + α * (b ^ α / b) * (a - b) := by field_simp <;> ring
+    _ = b ^ α + α * (b ^ α / b) * (a - b) := by field_simp
 
 theorem log_diff_le (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :
     Real.log x - Real.log y ≤ (x - y) / y := by

@@ -59,7 +59,7 @@ theorem up (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hδ1 : δ
 theorem down (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hs : 0 < s)
     (K0 : ℝ) (hge : kss α A δ s ≤ K0) :
     ∀ t, kss α A δ s ≤ sp α A δ s K0 t ∧ sp α A δ s K0 (t + 1) ≤ sp α A δ s K0 t := by
-  have hk := kss_pos hA hδ hs
+  have hk := kss_pos (α := α) hA hδ hs
   have step : ∀ K, kss α A δ s ≤ K → fs α A δ s K ≤ K := fun K hK => by
     rcases hK.lt_or_eq with h | h
     · exact (shrink hα1 hA hδ hs K h).le
@@ -87,7 +87,7 @@ theorem limit_fixed (hα : 0 < α) (K0 L : ℝ) (hL : 0 < L)
 theorem converges (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (hs : 0 < s) (K0 : ℝ) (hK0 : 0 < K0) :
     Tendsto (sp α A δ s K0) atTop (𝓝 (kss α A δ s)) := by
-  have hk := kss_pos hA hδ hs
+  have hk := kss_pos (α := α) hA hδ hs
   rcases le_total K0 (kss α A δ s) with hle | hge
   · have hu := up hα hα1 hA hδ hδ1 hs K0 hK0 hle
     have hmono : Monotone (sp α A δ s K0) := monotone_nat_of_le_succ (fun t => (hu t).2.2)
