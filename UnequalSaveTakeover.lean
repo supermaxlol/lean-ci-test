@@ -79,8 +79,9 @@ theorem top_takes_all (γ : ℝ) (κ s0 : I → ℝ) (hγ : 0 ≤ γ) (hκ : ∀
   have h := (tendsto_const_nhds (x := (1 : ℝ))).sub hrest
   rw [sub_zero] at h
   refine h.congr (fun t => ?_)
-  rw [← hsum t, ← add_sum_erase _ _ (mem_univ i0)]
-  ring
+  have e := add_sum_erase univ (fun j => pathK γ 1 (fun _ => κ) s0 t j) (mem_univ i0)
+  rw [hsum t] at e
+  linarith
 
 end UnequalSaveTakeover
 
