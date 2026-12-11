@@ -52,7 +52,7 @@ theorem share_limit (γ lam : ℝ) (S : Finset I) (q : ℝ) (s0 : I → ℝ) (h�
         (1 + γ) / (S.card : ℝ))) := by
   have hsum : Tendsto (fun t : ℕ => ∑ j ∈ S, (pathK γ lam (fun _ => kS S q) s0 (t + 1) i -
       pathK γ lam (fun _ => kS S q) s0 (t + 1) j)) atTop (𝓝 (∑ j ∈ S, (0 : ℝ))) :=
-    tendsto_finset_sum S (fun j hj => gap_vanishes γ lam S q s0 hγ hl0 hl1 hq h0 i j hi hj)
+    tendsto_finsetSum S (fun j hj => gap_vanishes γ lam S q s0 hγ hl0 hl1 hq h0 i j hi hj)
   rw [sum_const_zero] at hsum
   have h := (tendsto_const_nhds (x := ((1 + lam * γ) + (S.card : ℝ) *
     ((1 - lam) * γ / (Fintype.card I : ℝ))) / (1 + γ))).add hsum
