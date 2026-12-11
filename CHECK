@@ -1,6 +1,4 @@
-IssuanceLevers
-LabourAlignment
-TFPSpillover
-CapitalOutput
-DynamicEfficiency
-SavingRate
+TieEqualStep
+TieConvergence
+TieLimitShares
+TieNoMixing
