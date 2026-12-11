@@ -22,6 +22,9 @@ the gross return is `R(K) = 1 - δ + α A K^(α - 1)`. Write `D = 1 - β (1 - δ
 
 So depreciation changes the size of the capital stock, not who holds it.
 
+The economic reading is a wear rate `0 ≤ δ ≤ 1`. The proofs need only `δ ≥ 0`, so they cover that
+range; values above one have no physical meaning here and are not used anywhere in the argument.
+
 **Not claimed here.** Wages and resource clearing with depreciation (Stage 921 has `δ = 0`),
 and the path to the stationary state.
 -/

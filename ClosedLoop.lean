@@ -11,7 +11,7 @@ import DepreciationWage
 # Production, wages, saving, ownership and reinvestment in one stationary state (Stage 927)
 
 This stage puts the stationary pieces on one statement, with nothing about prices or incomes
-supplied from outside. Fix technology `Y = A K^α`, wear `δ ≥ 0`, patience `β_i`, and an issuance
+supplied from outside. Fix technology `Y = A K^α`, wear `δ ≥ 0` (economically `δ ≤ 1`; see Stage 922), patience `β_i`, and an issuance
 rule `(γ, λ)`. Let `i0` be the most patient household.
 
 `closed_loop`: at `K = K*_δ` (Stage 922), with gross return `R = 1 - δ + α A K^(α - 1)` and every
@@ -31,7 +31,10 @@ So production pays the wages, the wages are the grants, the grants and the retur
 saving sets ownership, and the output that is not consumed rebuilds the capital stock. Every
 part of the loop is derived inside the model at the stationary state.
 
-**Not claimed here.** Paths that start away from this state, ties at the top patience (Stage 919
+Wages and issuance are kept apart: wages are paid from output, issuance only allocates ownership
+claims, and neither creates resources. The resource identities above hold at the stationary state.
+
+**Not claimed here.** Resource accounting and convergence on paths that start away from this state, ties at the top patience (Stage 919
 and Stage 930), and labour supply chosen by households.
 -/
 

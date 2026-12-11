@@ -21,6 +21,8 @@ Here the rest goes by labour supplied: household `i` gets the weight `ℓ_i`, wi
   holds `(1 - λ) γ ℓ_i / (1 + γ)`.
 
 So the floor that issuance gives non-savers becomes proportional to the labour they supply.
+Wages and issuance stay separate mechanisms: wages pay for labour out of output (Stage 921),
+while issuance allocates new ownership claims. Labour enters issuance here only as a weight.
 A household that supplies no labour and does not save holds nothing at rest.
 
 **Not claimed here.** Which weights an economy should choose, and labour supply chosen by

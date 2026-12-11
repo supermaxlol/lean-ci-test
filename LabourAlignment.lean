@@ -18,7 +18,8 @@ single-saver state:
 * `no_labour_no_floor`: a non-saver that supplies no labour holds nothing.
 
 So with labour-weighted issuance, ownership among those who do not save tracks what they earn
-from production, not a headcount.
+from production, not a headcount. The wage itself is unchanged by issuance: wages pay labour,
+issuance allocates ownership, and only the weight is shared.
 
 **Not claimed here.** Labour supply chosen by households.
 -/

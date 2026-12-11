@@ -38,7 +38,7 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 
 theorem mass_pos (γ lam : ℝ) (S : Finset I) (q : ℝ) (s0 : I → ℝ) (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam)
     (hl1 : lam ≤ 1) (hq : 0 < q) (h0 : 0 < ∑ j ∈ S, s0 j) (t : ℕ) :
-    0 < ∑ j ∈ S, pathK γ lam (fun _ => kS S q) s0 t := by
+    0 < ∑ j ∈ S, pathK γ lam (fun _ => kS S q) s0 t j := by
   have h1 : 0 < 1 + lam * γ := by nlinarith
   have hc : 0 ≤ (1 - lam) * γ / (Fintype.card I : ℝ) :=
     div_nonneg (mul_nonneg (by linarith) hγ) (Nat.cast_nonneg _)
@@ -52,7 +52,7 @@ theorem mass_pos (γ lam : ℝ) (S : Finset I) (q : ℝ) (s0 : I → ℝ) (hγ :
 
 theorem mass_val (γ lam : ℝ) (S : Finset I) (q : ℝ) (s0 : I → ℝ) (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam)
     (hl1 : lam ≤ 1) (hq : 0 < q) (h0 : 0 < ∑ j ∈ S, s0 j) (t : ℕ) :
-    ∑ j ∈ S, pathK γ lam (fun _ => kS S q) s0 (t + 1) =
+    ∑ j ∈ S, pathK γ lam (fun _ => kS S q) s0 (t + 1) j =
       ((1 + lam * γ) + (S.card : ℝ) * ((1 - lam) * γ / (Fintype.card I : ℝ))) / (1 + γ) :=
   mass_step γ lam S q _ hq (mass_pos γ lam S q s0 hγ hl0 hl1 hq h0 t)
 
