@@ -40,12 +40,14 @@ theorem floor_is_income_share (γ lam w : ℝ) (ℓ : I → ℝ) (i0 i : I) (hi 
   rw [(labour_shares γ lam ℓ i0).2 i hi, hs, mul_div_cancel_right₀ _ hw.ne']
   ring
 
+omit [Fintype I] in
 theorem aligned (γ lam w : ℝ) (ℓ : I → ℝ) (i0 i j : I) (hi : i ≠ i0) (hj : j ≠ i0) :
     issueL γ lam ℓ (fun k => if k = i0 then 1 else 0) i * (ℓ j * w) =
       issueL γ lam ℓ (fun k => if k = i0 then 1 else 0) j * (ℓ i * w) := by
   rw [(labour_shares γ lam ℓ i0).2 i hi, (labour_shares γ lam ℓ i0).2 j hj]
   ring
 
+omit [Fintype I] in
 theorem no_labour_no_floor (γ lam : ℝ) (ℓ : I → ℝ) (i0 i : I) (hi : i ≠ i0) (h0 : ℓ i = 0) :
     issueL γ lam ℓ (fun k => if k = i0 then 1 else 0) i = 0 := by
   rw [(labour_shares γ lam ℓ i0).2 i hi, h0]

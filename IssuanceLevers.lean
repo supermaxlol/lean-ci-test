@@ -65,7 +65,7 @@ theorem floor_zero_iff (n γ lam : ℝ) (hn : 0 < n) (hγ : 0 ≤ γ) :
   unfold floor
   rw [div_eq_zero_iff, div_eq_zero_iff, mul_eq_zero, sub_eq_zero]
   constructor
-  · rintro ((h | h) | h) | h
+  · rintro (((h | h) | h) | h)
     · exact Or.inl h.symm
     · exact Or.inr h
     · exact absurd h hn.ne'
