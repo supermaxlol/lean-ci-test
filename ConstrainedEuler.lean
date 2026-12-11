@@ -140,7 +140,7 @@ theorem hand_to_mouth_optimal (β R W0 : ℝ) (g a : ℕ → ℝ) (hβ : 0 < β)
   simpa using this
 
 /-- **Constant grant, `β R ≤ 1`: the household consumes its grant and holds nothing.** -/
-theorem constant_grant_hand_to_mouth (β R y : ℝ) (a : ℕ → ℝ) (hβ : 0 < β) (hR : 0 ≤ R)
+theorem constant_grant_hand_to_mouth (β R y : ℝ) (a : ℕ → ℝ) (hβ : 0 < β)
     (hβR : β * R ≤ 1) (hy : 0 < y) (ha : ∀ t, 0 ≤ a t)
     (hca : ∀ t, 0 < cons R y (fun _ => y) a t) (T : ℕ) :
     ∑ t ∈ range (T + 1), β ^ t * Real.log (cons R y (fun _ => y) a t) ≤

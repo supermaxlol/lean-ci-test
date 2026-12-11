@@ -165,7 +165,7 @@ theorem single_saver_stationary [Nonempty I] [DecidableEq I] (γ lam : ℝ) (κ 
   have h1 : 0 < 1 + lam * γ := by nlinarith
   have hp : 0 < issue γ lam (fun i => if i = i0 then (1 : ℝ) else 0) i0 := by
     unfold issue
-    simp only [if_true]
+    simp only [ite_true]
     exact div_pos (add_pos_of_pos_of_nonneg (by simpa using h1) hf) (by linarith)
   unfold stepK
   rw [single_saver_step κ _ i0 hκ0 (mul_pos hsave hp)]

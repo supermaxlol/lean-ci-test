@@ -95,7 +95,7 @@ theorem stationary_forces_rate (β R c : ℝ) (hc : 0 < c)
 others consume their grants and hold nothing. Each plan is optimal for its household. -/
 theorem stationary_ownership {I : Type*} [Fintype I] [DecidableEq I] (β : I → ℝ) (R : ℝ)
     (y : I → ℝ) (i0 : I) (K : ℝ) (hβ : ∀ i, 0 < β i) (hβ1 : β i0 < 1) (h0 : β i0 * R = 1)
-    (hle : ∀ i, β i * R ≤ 1) (hR : 0 ≤ R) (hy : ∀ i, 0 < y i) (hK : 0 ≤ K)
+    (hle : ∀ i, β i * R ≤ 1) (hy : ∀ i, 0 < y i) (hK : 0 ≤ K)
     (hc : 0 < (R - 1) * K + y i0) :
     (∑ i, (if i = i0 then K else 0) = K) ∧
     (∀ i, i ≠ i0 → ∀ a : ℕ → ℝ, (∀ t, 0 ≤ a t) →
@@ -108,7 +108,7 @@ theorem stationary_ownership {I : Type*} [Fintype I] [DecidableEq I] (β : I →
         β i0 ^ t * Real.log (cons R (R * K + y i0) (fun _ => y i0) a t)) atTop (𝓝 U) →
       U ≤ (1 - β i0)⁻¹ * Real.log ((R - 1) * K + y i0)) := by
   refine ⟨by simp, fun i _ a ha hca T => ?_, fun a ha hca U hU => ?_⟩
-  · exact constant_grant_hand_to_mouth (β i) R (y i) a (hβ i) hR (hle i) (hy i) ha hca T
+  · exact constant_grant_hand_to_mouth (β i) R (y i) a (hβ i) (hle i) (hy i) ha hca T
   · exact patient_holder_optimal (β i0) R (y i0) K a (hβ i0) hβ1 h0 hK hc ha hca U hU
 
 end StationaryHolder
