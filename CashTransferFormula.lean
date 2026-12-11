@@ -37,7 +37,6 @@ theorem transfer_linear (V0 γ lam C : ℝ) (hγ : 0 < γ) (hl : 0 < lam) (hl1 :
   have h1γ : (1 + γ) ≠ 0 := by positivity
   rw [hc, buyerGain_closed V0 γ lam _ hγ.le hl1]
   field_simp
-  ring
 
 theorem transfer_antitone (V0 γ lam C1 C2 : ℝ) (hγ : 0 < γ) (hl : 0 < lam) (hl1 : lam ≤ 1)
     (h12 : C1 ≤ C2) (hC2 : C2 < lam * γ * pstar V0 γ lam) :

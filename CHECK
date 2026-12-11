@@ -1,10 +1,6 @@
-ForwardVoting
-ShareWeightedVoting
-ZeroSumShortfall
-CashShareBidders
-RankPreservation
-VaryingIssueConvergence
 CashTransferFormula
 CreditClosesGap
-RankStrict
-HorizonGapLimit
+NoGrantConcentration
+GrantKeepsEveryone
+VaryingJoint
+RankVarying
