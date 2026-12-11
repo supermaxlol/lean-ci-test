@@ -68,12 +68,14 @@ theorem step_frozen [Nonempty I] (γ lo : ℝ) (s : I → ℝ) (hγ : 0 ≤ γ) 
     votedRule lo (issue γ (votedRule lo s s) s) (issue γ (votedRule lo s s) s)
       = votedRule lo s s := by
   by_cases h : above s s < below s s
-  · have hr : votedRule lo s s = lo := if_pos h
+  · have hr : votedRule lo s s = lo := by unfold votedRule; simp [h]
     rw [hr]
     have h1 := above_shrinks γ lo s hγ hlo0 hlo1
     have h2 := below_grows γ lo s hγ hlo0 hlo1
-    exact if_pos (by linarith)
-  · have hr : votedRule lo s s = 1 := if_neg h
+    have h3 : above (issue γ lo s) (issue γ lo s) < below (issue γ lo s) (issue γ lo s) := by
+      linarith
+    unfold votedRule; simp [h3]
+  · have hr : votedRule lo s s = 1 := by unfold votedRule; simp [h]
     rw [hr, issue_one γ s hγ]
     exact hr
 

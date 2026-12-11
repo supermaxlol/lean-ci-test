@@ -123,7 +123,9 @@ theorem prod_upper (γ : ℝ) (lam : ℕ → ℝ) (hγ : 0 ≤ γ) (hl0 : ∀ k,
   | zero => simp
   | succ t ih =>
     rw [prod_range_succ]
-    exact mul_le_one₀ ih (rho_pos γ _ hγ (hl0 t)).le (rho_le_one γ _ hγ (hl1 t))
+    calc (∏ k ∈ range t, rho γ (lam k)) * rho γ (lam t) ≤ 1 * 1 :=
+          mul_le_mul ih (rho_le_one γ _ hγ (hl1 t)) (rho_pos γ _ hγ (hl0 t)).le zero_le_one
+      _ = 1 := one_mul 1
 
 /-! ## Part C. The best plan for each household -/
 
