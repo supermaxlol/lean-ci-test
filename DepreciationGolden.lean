@@ -9,7 +9,7 @@ import ModifiedGoldenRule
 /-!
 # The return on capital with depreciation (Stage 922)
 
-Stage 916 had no depreciation. Here a fraction `δ ∈ [0, 1]` of capital wears out each date, so
+Stage 916 had no depreciation. Here a fraction `δ ≥ 0` of capital wears out each date, so
 the gross return is `R(K) = 1 - δ + α A K^(α - 1)`. Write `D = 1 - β (1 - δ)`.
 
 * `kstar_d_pos`: the stock `K*_δ = (α A β / D)^(1 / (1 - α))` is positive.
@@ -35,20 +35,20 @@ def kstar_d (α A β δ : ℝ) : ℝ := (α * A * β / (1 - β * (1 - δ))) ^ (1
 
 def rgross (α A δ K : ℝ) : ℝ := 1 - δ + mpk α A K
 
-theorem D_pos (β δ : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) :
+theorem D_pos (β δ : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hδ0 : 0 ≤ δ) :
     0 < 1 - β * (1 - δ) := by
   nlinarith
 
 theorem kstar_d_pos (α A β δ : ℝ) (hα : 0 < α) (hA : 0 < A) (hβ : 0 < β) (hβ1 : β < 1)
-    (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) : 0 < kstar_d α A β δ := by
+    (hδ0 : 0 ≤ δ) : 0 < kstar_d α A β δ := by
   unfold kstar_d
-  exact Real.rpow_pos_of_pos (div_pos (by positivity) (D_pos β δ hβ hβ1 hδ0 hδ1)) _
+  exact Real.rpow_pos_of_pos (div_pos (by positivity) (D_pos β δ hβ hβ1 hδ0)) _
 
 /-- **At `K*_δ` the patient holder's Euler condition holds.** -/
 theorem golden_rule_d (α A β δ : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hβ : 0 < β)
-    (hβ1 : β < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) :
+    (hβ1 : β < 1) (hδ0 : 0 ≤ δ) :
     β * rgross α A δ (kstar_d α A β δ) = 1 := by
-  have hD := D_pos β δ hβ hβ1 hδ0 hδ1
+  have hD := D_pos β δ hβ hβ1 hδ0
   have hx : 0 < α * A * β / (1 - β * (1 - δ)) := div_pos (by positivity) hD
   have he : 1 / (1 - α) * (α - 1) = -1 := by
     have : (1 : ℝ) - α ≠ 0 := by linarith
@@ -65,9 +65,9 @@ theorem golden_rule_d (α A β δ : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 
 
 /-- **`K*_δ` is the only positive stock where the patient holder is content.** -/
 theorem golden_unique_d (α A β δ K : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hβ : 0 < β)
-    (hβ1 : β < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hK : 0 < K)
+    (hβ1 : β < 1) (hδ0 : 0 ≤ δ) (hK : 0 < K)
     (h : β * rgross α A δ K = 1) : K = kstar_d α A β δ := by
-  have hD := D_pos β δ hβ hβ1 hδ0 hδ1
+  have hD := D_pos β δ hβ hβ1 hδ0
   have hx : 0 < α * A * β / (1 - β * (1 - δ)) := div_pos (by positivity) hD
   have hne : α * A * β ≠ 0 := by positivity
   have hp : K ^ (α - 1) = (α * A * β / (1 - β * (1 - δ)))⁻¹ := by
@@ -89,10 +89,10 @@ theorem kstar_d_zero (α A β : ℝ) : kstar_d α A β 0 = kstar α A β := by
 
 /-- **Faster wear lowers the stationary capital stock.** -/
 theorem kstar_d_anti (α A β δ1 δ2 : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hβ : 0 < β)
-    (hβ1 : β < 1) (h0 : 0 ≤ δ1) (h12 : δ1 < δ2) (h2 : δ2 ≤ 1) :
+    (hβ1 : β < 1) (h0 : 0 ≤ δ1) (h12 : δ1 < δ2) :
     kstar_d α A β δ2 < kstar_d α A β δ1 := by
-  have hD1 := D_pos β δ1 hβ hβ1 h0 (by linarith)
-  have hD2 := D_pos β δ2 hβ hβ1 (by linarith) h2
+  have hD1 := D_pos β δ1 hβ hβ1 h0
+  have hD2 := D_pos β δ2 hβ hβ1 (by linarith)
   have hlt : 1 - β * (1 - δ1) < 1 - β * (1 - δ2) := by nlinarith
   have hnum : 0 < α * A * β := by positivity
   have hb : α * A * β / (1 - β * (1 - δ2)) < α * A * β / (1 - β * (1 - δ1)) :=
@@ -103,10 +103,10 @@ theorem kstar_d_anti (α A β δ1 δ2 : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA 
 
 /-- **Less patient households still hold no capital.** -/
 theorem others_d (α A b δ β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hb : 0 < b)
-    (hb1 : b < 1) (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (hle : β ≤ b) :
+    (hb1 : b < 1) (hδ0 : 0 ≤ δ) (hle : β ≤ b) :
     β * rgross α A δ (kstar_d α A b δ) ≤ 1 := by
-  have h := golden_rule_d α A b δ hα hα1 hA hb hb1 hδ0 hδ1
-  have hm := mpk_pos α A (kstar_d α A b δ) hα hA (kstar_d_pos α A b δ hα hA hb hb1 hδ0 hδ1)
+  have h := golden_rule_d α A b δ hα hα1 hA hb hb1 hδ0
+  have hm := mpk_pos α A (kstar_d α A b δ) hα hA (kstar_d_pos α A b δ hα hA hb hb1 hδ0)
   have hR : 0 < rgross α A δ (kstar_d α A b δ) := by
     unfold rgross; linarith
   nlinarith

@@ -64,7 +64,7 @@ theorem geometric_spend_down (β R W0 y c0 : ℝ) (n : ℕ) (b a : ℕ → ℝ) 
   have hq0 : 0 < β * R := mul_pos hβ hR
   have hpos : ∀ t, 0 < cons R W0 (fun _ => y) b t := by
     intro t
-    rcases le_or_lt t n with h | h
+    rcases le_or_gt t n with h | h
     · rw [hcons t h]; positivity
     · rw [hlate t h]; exact hy
   have heqgeo : ∀ t, t < n → β * R / cons R W0 (fun _ => y) b (t + 1) =

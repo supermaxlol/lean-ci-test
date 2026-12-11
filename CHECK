@@ -1,4 +1,7 @@
-TopTieSplit
 SpendDownGeometric
 WageGrant
 DepreciationGolden
+DepreciationWage
+OnlyTopHolds
+UnequalLabour
+SpendDownOneExists

@@ -81,8 +81,9 @@ theorem resources_clear {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I] (α
       A * kstar α A b ^ α := by
   have hK := kstar_pos α A b hα hA hb hb1
   have hN : (Fintype.card I : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  rw [sum_add_distrib, sum_ite_eq' univ i0, if_pos (mem_univ _), sum_const, card_univ,
-    nsmul_eq_mul, mul_div_cancel₀ _ hN, ← euler_exhaust α A _ hK]
+  rw [sum_add_distrib, sum_ite_eq' univ i0]
+  simp only [mem_univ, ite_true]
+  rw [sum_const, card_univ, nsmul_eq_mul, mul_div_cancel₀ _ hN, ← euler_exhaust α A _ hK]
   unfold rstar
   ring
 
