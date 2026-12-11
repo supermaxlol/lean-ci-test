@@ -45,7 +45,7 @@ theorem ratio_identity (γ : ℝ) (hγ : 0 ≤ γ) (β s0 : I → ℝ) (i j : I)
   | zero => simp only [jointPath, pow_zero, one_mul]; ring
   | succ t ih =>
     show jointStep γ 1 β (jointPath γ 1 β s0 t) j * _ = jointStep γ 1 β (jointPath γ 1 β s0 t) i * _
-    rw [jointStep_noGrant γ hγ, jointStep_noGrant γ hγ]
+    rw [jointStep_noGrant γ hγ]
     unfold patienceStep
     rw [pow_succ, pow_succ]
     linear_combination (β j * β i / (∑ k, β k * jointPath γ 1 β s0 t k)) * ih
