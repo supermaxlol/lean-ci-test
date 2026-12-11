@@ -123,10 +123,10 @@ theorem fair_transfer [Nonempty I] (γ lam V0 : ℝ) (s b : I → ℝ) (hγ : 0 
           * ((1 + lam * γ) / (Fintype.card I : ℝ) - (s h + lam * γ * (b h / ∑ j, b j))) := by
   have hn := card_pos_real (I := I)
   have h1γ : (0 : ℝ) < 1 + γ := by linarith
-  have hbh : b h = V0 * (lam * γ * (b h / ∑ j, b j)) := by
-    rw [hfair] at hb ⊢
-    field_simp
   unfold transfer pricedIssue
+  set x := b h / ∑ j, b j with hx
+  have hbh : b h = x * (lam * γ * V0) := by
+    rw [hx, ← hfair, div_mul_cancel₀ _ hb.ne']
   rw [hbh, hfair]
   field_simp
   ring
@@ -159,7 +159,6 @@ theorem patience_form (γ : ℝ) (β s : I → ℝ) (hγ : 0 ≤ γ) (hB : 0 < �
   have h1γ : (0 : ℝ) < 1 + γ := by linarith
   unfold patienceIssue
   field_simp
-  ring
 
 theorem patience_pos_sum [Nonempty I] (γ : ℝ) (β s : I → ℝ) (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < β j)
     (hs : ∀ j, 0 < s j) (hsum : ∑ j, s j = 1) :

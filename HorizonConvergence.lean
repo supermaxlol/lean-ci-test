@@ -58,7 +58,7 @@ def cH (P R y a₀ : ℝ) (N : ℕ) : ℝ := (y + (R - 1) * kH R a₀ N) / P
 def aH (R a₀ : ℝ) (N t : ℕ) : ℝ := kH R a₀ N + R ^ (t + 1) * (a₀ - kH R a₀ N)
 
 theorem denom_pos {R : ℝ} (hR1 : 1 < R) (N : ℕ) : 0 < R ^ (N + 1) - 1 := by
-  have := one_lt_pow₀ hR1 (Nat.succ_ne_zero N)
+  have : 1 < R ^ (N + 1) := one_lt_pow₀ hR1 (by omega)
   linarith
 
 theorem kH_mul {R : ℝ} (a₀ : ℝ) (hR1 : 1 < R) (N : ℕ) :
@@ -212,7 +212,8 @@ theorem consumption_converges {β R P y : ℝ} (a₀ : ℝ) (hβ0 : 0 < β) (hβ
 theorem holdings_converge {β R : ℝ} (a₀ : ℝ) (hβ0 : 0 < β) (hβR : β * R = 1) (hR1 : 1 < R)
     (t : ℕ) : Tendsto (fun N : ℕ => aH R a₀ N t) atTop (𝓝 a₀) := by
   have hK := kH_tendsto a₀ hβ0 hβR hR1
-  have h := hK.add (tendsto_const_nhds (x := R ^ (t + 1)) |>.mul (tendsto_const_nhds.sub hK))
+  have h := hK.add ((tendsto_const_nhds (x := R ^ (t + 1))).mul
+    ((tendsto_const_nhds (x := a₀)).sub hK))
   rw [sub_self, mul_zero, add_zero] at h
   exact h
 

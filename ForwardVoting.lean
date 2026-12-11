@@ -111,14 +111,15 @@ theorem prod_lower (γ lo : ℝ) (lam : ℕ → ℝ) (hγ : 0 ≤ γ) (hlo0 : 0 
     rho γ lo ^ t ≤ ∏ k ∈ range t, rho γ (lam k) := by
   calc rho γ lo ^ t = ∏ _k ∈ range t, rho γ lo := by simp
     _ ≤ ∏ k ∈ range t, rho γ (lam k) :=
-      prod_le_prod (fun _ _ => (rho_pos γ lo hγ hlo0).le) (fun k _ => rho_mono γ _ _ hγ (hlam k))
+      Finset.prod_le_prod (fun k _ => rho_mono γ _ _ hγ (hlam k))
+        (fun _ _ => (rho_pos γ lo hγ hlo0).le)
 
 theorem prod_upper (γ : ℝ) (lam : ℕ → ℝ) (hγ : 0 ≤ γ) (hl0 : ∀ k, 0 ≤ lam k)
     (hl1 : ∀ k, lam k ≤ 1) (t : ℕ) :
     ∏ k ∈ range t, rho γ (lam k) ≤ 1 := by
   calc ∏ k ∈ range t, rho γ (lam k) ≤ ∏ _k ∈ range t, (1 : ℝ) :=
-        prod_le_prod (fun k _ => (rho_pos γ _ hγ (hl0 k)).le)
-          (fun k _ => rho_le_one γ _ hγ (hl1 k))
+        Finset.prod_le_prod (fun k _ => rho_le_one γ _ hγ (hl1 k))
+          (fun k _ => (rho_pos γ _ hγ (hl0 k)).le)
     _ = 1 := by simp
 
 /-! ## Part C. The best plan for each household -/
