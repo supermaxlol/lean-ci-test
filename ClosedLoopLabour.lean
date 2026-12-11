@@ -57,7 +57,7 @@ theorem closed_loop_labour {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     let R := rgross α A δ K
     let y : I → ℝ := fun i => ℓ i * wage α A K
     -- households: optimal plans that hold the capital
-    (((∑ i, (if i = i0 then K else 0) = K) ∧
+    ((∑ i, (if i = i0 then K else 0) = K) ∧
     (∀ i, i ≠ i0 → ∀ a : ℕ → ℝ, (∀ t, 0 ≤ a t) →
       (∀ t, 0 < cons R (y i) (fun _ => y i) a t) → ∀ T,
       ∑ t ∈ range (T + 1), β i ^ t * Real.log (cons R (y i) (fun _ => y i) a t) ≤

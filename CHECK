@@ -1,4 +1,7 @@
-PathResources
 ClosedLoopLabour
-TransitionPath
-TransitionEuler
+TransitionOptimal
+TransitionValue
+TransitionWages
+TransitionWorkersSave
+SolowStep
+SolowConverge
