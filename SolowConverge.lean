@@ -75,7 +75,7 @@ theorem down (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hδ1 : 
         _ ≤ fs α A δ s (sp α A δ s K0 t) := mono hα hA hδ1 hs _ _ hk b
     exact ⟨b', step _ b'⟩
 
-theorem limit_fixed (hα : 0 < α) (K0 L : ℝ) (hL : 0 < L)
+theorem limit_fixed (_hα : 0 < α) (K0 L : ℝ) (hL : 0 < L)
     (h : Tendsto (sp α A δ s K0) atTop (𝓝 L)) : fs α A δ s L = L := by
   have h2 : Tendsto (fun t => fs α A δ s (sp α A δ s K0 t)) atTop (𝓝 (fs α A δ s L)) := by
     unfold fs

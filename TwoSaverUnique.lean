@@ -42,8 +42,16 @@ theorem fixed_poly (κ₁ κ₂ γ lam x : ℝ) (hγ : 0 < γ) (hD : 0 < κ₁ *
 theorem unique (κ₁ κ₂ γ lam x y : ℝ) (h1 : 0 < κ₁) (h2 : 0 < κ₂) (hγ : 0 < γ) (hl1 : lam < 1)
     (hx : x ∈ Icc (0 : ℝ) 1) (hy : y ∈ Icc (0 : ℝ) 1) (hfx : g κ₁ κ₂ γ lam x = x)
     (hfy : g κ₁ κ₂ γ lam y = y) : x = y := by
-  have hDx : 0 < κ₁ * x + κ₂ * (1 - x) := by nlinarith [hx.1, hx.2]
-  have hDy : 0 < κ₁ * y + κ₂ * (1 - y) := by nlinarith [hy.1, hy.2]
+  have hDx : 0 < κ₁ * x + κ₂ * (1 - x) := by
+    rcases hx.1.eq_or_lt with h0 | h0
+    · rw [← h0]; ring_nf; exact h2
+    · have := mul_nonneg h2.le (sub_nonneg.2 hx.2)
+      nlinarith [mul_pos h1 h0]
+  have hDy : 0 < κ₁ * y + κ₂ * (1 - y) := by
+    rcases hy.1.eq_or_lt with h0 | h0
+    · rw [← h0]; ring_nf; exact h2
+    · have := mul_nonneg h2.le (sub_nonneg.2 hy.2)
+      nlinarith [mul_pos h1 h0]
   have px := fixed_poly κ₁ κ₂ γ lam x hγ hDx hfx
   have py := fixed_poly κ₁ κ₂ γ lam y hγ hDy hfy
   set c := (1 - lam) * γ / 2 with hc
@@ -63,8 +71,8 @@ theorem unique (κ₁ κ₂ γ lam x y : ℝ) (h1 : 0 < κ₁) (h2 : 0 < κ₂) 
   have hone : a * ((1 - x) * (1 - y)) = c * κ₁ := by linear_combination h1c - hs + he
   have hxy : 0 ≤ x * y := mul_nonneg hx.1 hy.1
   have hneg : a < 0 := by
-    by_contra hnn
-    push_neg at hnn
+    by_contra hnn'
+    have hnn := not_lt.1 hnn'
     have : 0 ≤ a * x * y := by rw [mul_assoc]; exact mul_nonneg hnn hxy
     nlinarith [mul_pos hc0 h2]
   have hpp : 0 ≤ (1 - x) * (1 - y) := mul_nonneg (by linarith [hx.2]) (by linarith [hy.2])

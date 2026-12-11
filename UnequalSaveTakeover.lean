@@ -34,6 +34,7 @@ open VotedOwnership ConstrainedShares UnequalSaveClosed
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
+omit [DecidableEq I] in
 theorem bound (γ : ℝ) (κ s0 : I → ℝ) (hγ : 0 ≤ γ) (hκ : ∀ i, 0 < κ i) (hs0 : Simplex s0)
     (i0 : I) (hi0 : 0 < s0 i0) (t : ℕ) (j : I) :
     pathK γ 1 (fun _ => κ) s0 t j ≤ (κ j / κ i0) ^ t * (s0 j / s0 i0) := by
@@ -51,6 +52,7 @@ theorem bound (γ : ℝ) (κ s0 : I → ℝ) (hγ : 0 ≤ γ) (hκ : ∀ i, 0 < 
         have := (pow_pos (hκ i0) t).ne'
         field_simp
 
+omit [DecidableEq I] in
 theorem others_vanish (γ : ℝ) (κ s0 : I → ℝ) (hγ : 0 ≤ γ) (hκ : ∀ i, 0 < κ i)
     (hs0 : Simplex s0) (i0 : I) (hi0 : 0 < s0 i0) (j : I) (hj : κ j < κ i0) :
     Tendsto (fun t => pathK γ 1 (fun _ => κ) s0 t j) atTop (𝓝 0) := by
