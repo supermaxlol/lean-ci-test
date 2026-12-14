@@ -488,7 +488,7 @@ theorem owrv_bridge_system {J : Type*} [Fintype J] (b : J → Budget)
     hconst.2.2 hq' (mul_nonneg hδ hB.le) hX hr, fun ρ hρ hcap' hg => ?_,
     OWRVUpkeepBridge.obsolete_unsustainable (q := q) (δh := δ)
       (B := B) (r := r) (X := X) (c' := c') (u := u)
-      hq' hδ hB hr hshock⟩
+      hq' hδ hB hX hr hshock⟩
   rw [hg]
   exact OWRVUpkeepBridge.competitive_sustainable (q := q) (δh := δ)
     (ρ := ρ) (B := B) (r := r) (X := X) hq' hδ hρ hB.le hX hcap'
@@ -555,17 +555,20 @@ theorem viability_not_welfare :
     fun _ => hε⟩
   refine ⟨fun _ _ => trivial, fun _ _ => le_rfl, ?_, ?_⟩
   · intro t _
-    rw [sysBudget_cash]
-    have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    simp only [Fintype.sum_unique, budgetOf_cash', Finset.sum_const,
-      Finset.card_range, nsmul_eq_mul]
-    linarith
+    have hcash : (sysBudget (fun _ : Unit => budgetOf (fun _ => (1 : ℝ)) 0)
+        0).cash t = (t : ℝ) := by
+      simp [sysBudget_cash, budgetOf_cash']
+    rw [hcash]
+    exact Nat.cast_nonneg t
   · intro t _
-    rw [sysBudget_reserve, sysBudget_cash]
-    have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
-    simp only [Fintype.sum_unique, budgetOf_cash', budgetOf_reserve',
-      Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    linarith
+    have hcash : (sysBudget (fun _ : Unit => budgetOf (fun _ => (1 : ℝ)) 0)
+        0).cash t = (t : ℝ) := by
+      simp [sysBudget_cash, budgetOf_cash']
+    have hreserve : (sysBudget (fun _ : Unit =>
+        budgetOf (fun _ => (1 : ℝ)) 0) 0).reserve t = 0 := by
+      simp [sysBudget_reserve, budgetOf_reserve']
+    rw [hreserve, hcash]
+    exact Nat.cast_nonneg t
 
 /-- **One project, no shared reserve: Stage 1156 exactly.** -/
 theorem singleton_recovers (b : Budget) {Kc I δw δr δo : ℕ → ℝ}

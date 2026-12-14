@@ -131,12 +131,13 @@ structure EquityIssue where
 /-- The clearing issue price: Stage 894's cash-limited price, the
 no-arbitrage price capped by what subscriber cash can pay for the sold
 fraction. -/
-def issuePrice (e : EquityIssue) : ℝ :=
+noncomputable def issuePrice (e : EquityIssue) : ℝ :=
   CashLimitedIssue.cashPrice e.V0 e.gi e.lam e.cash
 
 /-- Cash proceeds of the issue: price times units sold. The granted
 fraction raises no cash. -/
-def proceeds (e : EquityIssue) : ℝ := issuePrice e * (e.lam * e.gi)
+noncomputable def proceeds (e : EquityIssue) : ℝ :=
+  issuePrice e * (e.lam * e.gi)
 
 /-- **The issue clears at the no-arbitrage price when cash suffices.**
 Unit value is preserved, subscribers gain nothing, and the full-sale case
@@ -211,13 +212,19 @@ theorem cash_limited_discount (e : EquityIssue) (hgi : 0 < e.gi)
     proceeds e = e.cash := by
   obtain ⟨hprice, hlt⟩ := CashLimitedIssue.cash_short_price e.V0 e.gi
     e.lam e.cash hgi hlam hcash
-  refine ⟨hprice, hlt,
+  have hprice' : issuePrice e = e.cash / (e.lam * e.gi) := hprice
+  have hgain : 0 < CashLimitedIssue.buyerGain e.V0 e.gi e.lam
+      (issuePrice e) :=
     CashLimitedIssue.cash_short_buyers_gain e.V0 e.gi e.lam e.cash hgi
-      hlam hlam1 hcash,
+      hlam hlam1 hcash
+  have hholders : NoArbitrageIssue.unitValue e.V0 e.gi e.lam
+        (issuePrice e)
+      < NoArbitrageIssue.pstar e.V0 e.gi e.lam :=
     CashLimitedIssue.cash_short_holders_lose e.V0 e.gi e.lam e.cash hgi
-      hlam hlam1 hcash, ?_⟩
+      hlam hlam1 hcash
+  refine ⟨hprice', by rw [hprice']; exact hlt, hgain, hholders, ?_⟩
   unfold proceeds
-  rw [hprice]
+  rw [hprice']
   exact div_mul_cancel₀ e.cash (mul_pos hlam hgi).ne'
 
 /-- **Demand-side clearing.** Log-demand subscribers clear at positive
@@ -322,9 +329,9 @@ theorem proceeds_identity {ι : Type*} [Fintype ι] (e : EquityIssue)
       ≤ EndogenousComputeSubscriptions.subscribed m ∧
     EndogenousComputeSubscriptions.subscribed m
       ≤ (∑ i, m.saving i) + m.retained := by
-  have hbound := (EndogenousComputeSubscriptions.
-    subscriptions_cannot_exceed_saving (ι := ι) m hsaving halloc α
-    hα).1
+  have hbound :=
+    (EndogenousComputeSubscriptions.subscriptions_cannot_exceed_saving
+      (ι := ι) m hsaving halloc α hα).1
   refine ⟨by ring, ?_, by rw [hfund.identity, hsav], ?_, hbound⟩
   · have h := ComputeFirmBudgetPath.budget_identity (b := bgt) t
     rw [hfin] at h

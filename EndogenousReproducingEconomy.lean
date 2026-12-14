@@ -7,6 +7,7 @@ import StationaryPartialDepreciationComputeGE
 import ComputeTransitionStability
 import ProductiveComputeEquilibrium
 import WorkerSavingPartialDepreciation
+import NoBorrowingComputeEquilibrium
 
 /-!
 # Endogenous reproducing economy (Stage 1186, capstone)
@@ -30,10 +31,14 @@ share-weighted patience equal to aggregate `β`, hours aggregating to
 unit labour, compute-claim return `1 / β`, input prices pricing the
 compute unit cost); and the no-borrowing KKT data `wealth`, `wedge`
 (non-negative wealth, non-negative wedge, complementary slackness).
-Stage 1183 (borrowing-constraint equilibrium: constrained and
-unconstrained households coexisting at clearing prices) has not landed,
-so that leg enters as this supplied hypothesis, flagged for binding;
-the single-agent KKT optimality behind it is Stage 1180
+Stage 1183 (`NoBorrowingComputeEquilibrium`) has landed: its
+`kkt_equilibrium` gives constrained and unconstrained households
+coexisting at clearing prices, and `no_borrowing_boundary` below
+cites its NEGATIVE leg by name. What remains supplied here is the
+binding of that equilibrium KKT data to this stage's stationary
+tuple: the `wealth`/`wedge` fields are named hypotheses, not yet
+derived from Stage 1183's plans at the Stage 1184 prices. The
+single-agent KKT optimality behind it is Stage 1180
 `worker_policy`. **Derived:** the economy itself, its reproduction
 identities, acceptance properties, transition legs, worked-example
 tuple, and boundaries.
@@ -62,7 +67,9 @@ tuple, and boundaries.
 * `dynamic_leg`: dated dynamic consistency of the landed margins
   (1185 `dynamic_consistency`): Euler, portfolio optimality exactly at
   return equalisation, funding identity with no external term, every
-  date. The Stage 1183 borrowing wedge is the missing conjunct.
+  date. The Stage 1183 borrowing wedge is cited in
+  `no_borrowing_boundary`; binding it into this dated leg at the
+  stationary prices remains supplied, as above.
 * `convergence_leg`: convergence of the landed transition legs (1185
   `convergence`) — goods capital to Stage 1131's `Ks`, compute capital
   to investment over outflow, ownership concentrating on a unique most
@@ -89,8 +96,8 @@ tuple, and boundaries.
   suboptimal (1182), stationary reproduction is not free (1184),
   clearing is not stability (1185), owners are not pinned (1146). The
   Stage 1183 boundary (unconstrained Euler false under a binding
-  constraint) is deferred with that stage. Boundaries are part of the
-  milestone.
+  constraint) is `no_borrowing_boundary` below, by citation.
+  Boundaries are part of the milestone.
 * `regressions`: full depreciation, log utility and no productive
   compute recover the predecessor forms (1184 `regressions`); `γ = 0`
   recovers Stage 1131's stationary capital and `C = 0` with `γ > 0`
@@ -101,7 +108,8 @@ tuple, and boundaries.
 **Status: PARTIAL** as a model — Cobb-Douglas, deterministic,
 conditional parameter region, unit-labour normalisation,
 distribution/hours/price consistency supplied, no-borrowing KKT leg
-supplied pending Stage 1183, transition limits not yet bound to the
+supplied pending binding to Stage 1183's equilibrium plans,
+transition limits not yet bound to the
 stationary tuple — and complete against the acceptance table subject
 to those supplied and deferred rows, which the stage note scores
 explicitly. In that order.
@@ -130,7 +138,7 @@ simplex shares with aggregate patience, CRRA-optimal compute spending,
 zero replacement shortfall) together with no-borrowing KKT data —
 non-negative household wealth, a non-negative constraint wedge, and
 complementary slackness. The KKT fields are supplied pending Stage
-1183; everything else is the Stage 1184 object. (The design sketched
+1183's equilibrium plans; everything else is the Stage 1184 object. (The design sketched
 extending Stage 1176's `ProductiveComputeEq`; the landed Stage 1184
 `Wave4Eq` is the richer object and is what is wrapped — recorded as a
 design correction in the stage note.) -/
@@ -285,7 +293,8 @@ theorem acceptance_tests (A α γ uc β δ δc lam ph p σ θ : ℝ)
 consumption growth satisfies the partial-depreciation Euler equation,
 an interior portfolio split is optimal exactly at return equalisation,
 and investment is funded from saving plus retained cash with no
-external term. The Stage 1183 borrowing wedge is not part of this
+external term. The Stage 1183 borrowing wedge is cited separately
+in `no_borrowing_boundary`, not part of this
 statement. -/
 theorem dynamic_leg {A α β : ℝ} (γ δ a0 : ℝ) (L C : ℕ → ℝ)
     (δc p q : ℝ) {savings retained : ℕ → ℝ}
@@ -397,12 +406,14 @@ theorem worked_example_wave4 :
   have hprod : (8 : ℝ) ^ ((1 : ℝ) / 2) * (4 : ℝ) ^ ((1 : ℝ) / 4) = 4 := by
     have h8 : (8 : ℝ) ^ ((1 : ℝ) / 2) = (2 : ℝ) ^ ((3 : ℝ) / 2) := by
       rw [show (8 : ℝ) = 2 ^ (3 : ℕ) by norm_num, ← Real.rpow_natCast,
-        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
-        show ((3 : ℝ) * (1 / 2)) = 3 / 2 by norm_num]
+        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      congr 1
+      norm_num
     have h4 : (4 : ℝ) ^ ((1 : ℝ) / 4) = (2 : ℝ) ^ ((1 : ℝ) / 2) := by
       rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, ← Real.rpow_natCast,
-        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2),
-        show ((2 : ℝ) * (1 / 4)) = 1 / 2 by norm_num]
+        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+      congr 1
+      norm_num
     rw [h8, h4, ← Real.rpow_add (by norm_num : (0 : ℝ) < 2),
       show ((3 : ℝ) / 2 + 1 / 2) = 2 by norm_num,
       show ((2 : ℝ) : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
@@ -520,7 +531,7 @@ no-borrowing wedge accounting holds: wedges are non-negative and a
 positive wedge forces zero wealth — the constrained household is
 exactly the one at the borrowing bound. Intertemporal welfare along
 the transition against the stationary state, and the wedge's utility
-loss term, bind with Stage 1183 and are not claimed. -/
+loss term, bind with Stage 1183's plans and are not claimed. -/
 theorem welfare (A α γ uc β δ δc lam ph p σ θ : ℝ)
     (μ φ βi x ℓ m : I → ℝ) (q a : κ → ℝ)
     (econ : ReproducingEconomy A α γ uc β δ δc lam ph p σ θ
@@ -549,8 +560,8 @@ ownership distribution under full sale (1181); a supplied fixed
 allocation is suboptimal when returns differ (1182); stationary
 reproduction above available funds is not fundable from inside (1184);
 dated clearing does not imply convergence (1185); and the ownership
-split is not pinned by aggregates (1146). The Stage 1183 boundary is
-deferred with that stage. -/
+split is not pinned by aggregates (1146). The Stage 1183 boundary
+is `no_borrowing_boundary` below. -/
 theorem boundaries [Nonempty I]
     {A α γ s β δ K L C : ℝ} {σ θ e : ℝ}
     {μ φ : I → ℝ} {w : ℕ → ℝ} {m : ℕ → I → ℝ}
@@ -558,7 +569,7 @@ theorem boundaries [Nonempty I]
     {γi : ℝ} {βi x : I → ℝ}
     {Rg Rc F salloc : ℝ}
     {uc δc lam ph savings retained : ℝ}
-    {Kcstar Kc0 M : ℝ}
+    {Kcst Kc0 M : ℝ}
     {q a : κ → ℝ} {σo σo' : J → ℝ} {Mt : ℝ} {k : κ}
     (hβ : 0 < β) (hβ1 : β < 1) (hδ1 : δ < 1) (hA : 0 < A)
     (hK : 0 < K) (hL : 0 < L) (hC : 0 < C)
@@ -574,7 +585,7 @@ theorem boundaries [Nonempty I]
     (hbill : savings + retained
       < δ * Kstar A α γ uc β δ
         + ph * δc * Kcstar A α γ uc β δ lam ph δc)
-    (hd : Kc0 ≠ Kcstar)
+    (hd : Kc0 ≠ Kcst)
     (hσo : ∑ j, σo j = 1) (hσo' : ∑ j, σo' j = 1) :
     ((s ≠ PartialDepreciationHouseholdSaving.saveShare α β δ K
           (Y A α γ K L C)
@@ -612,13 +623,13 @@ theorem boundaries [Nonempty I]
     ∧ ¬ FirmComputeInvestmentFunding.Funding savings retained
         (δ * Kstar A α γ uc β δ)
         (ph * δc * Kcstar A α γ uc β δ lam ph δc)
-    ∧ ((∀ t, ComputeCapacityCycles.cycleK δc (2 - δc) Kcstar Kc0 (t + 1)
+    ∧ ((∀ t, ComputeCapacityCycles.cycleK δc (2 - δc) Kcst Kc0 (t + 1)
           = (1 - δc)
-              * ComputeCapacityCycles.cycleK δc (2 - δc) Kcstar Kc0 t
-            + ComputeCapacityCycles.cycleI δc (2 - δc) Kcstar Kc0 t)
+              * ComputeCapacityCycles.cycleK δc (2 - δc) Kcst Kc0 t
+            + ComputeCapacityCycles.cycleI δc (2 - δc) Kcst Kc0 t)
         ∧ ¬ Tendsto
-            (fun t => ComputeCapacityCycles.cycleK δc (2 - δc) Kcstar Kc0 t)
-            atTop (𝓝 Kcstar))
+            (fun t => ComputeCapacityCycles.cycleK δc (2 - δc) Kcst Kc0 t)
+            atTop (𝓝 Kcst))
     ∧ (∑ j, ComputeIndustryGE.out q a Mt σo j
         = ∑ j, ComputeIndustryGE.out q a Mt σo' j) := by
   have h1177 := PartialDepreciationHouseholdSaving.fixed_share_suboptimal
@@ -641,7 +652,7 @@ theorem boundaries [Nonempty I]
     StationaryPartialDepreciationComputeGE.stationary_not_free_wave4
       A α γ uc β δ δc lam ph savings retained hsav hret hbill
   have h1185 := ComputeTransitionStability.clearing_not_stability
-    (δc := δc) (Kcstar := Kcstar) (Kc0 := Kc0) (M := M) hd
+    (δc := δc) (Kcstar := Kcst) (Kc0 := Kc0) (M := M) hd
   have h1146 := (ComputationalOwnershipEquilibrium.owners_not_pinned
     (κ := κ) (J := J) (a := a) (q := q) (σ := σo) (σ' := σo')
     hσo hσo' Mt k).1
@@ -672,6 +683,36 @@ theorem regressions (A α β γ θ uc K C : ℝ)
     ProductiveComputeEquilibrium.regressions A α β γ K C
       hA hα hα1 hβ hK hC hγ hKeq⟩
 
+/-- **No-borrowing boundary (Stage 1183, by citation).** The
+borrowing-constraint leg this capstone carries as supplied
+`wealth`/`wedge` fields: at a binding constraint the unconstrained
+Euler equality is false and its plan borrows (Stage 1183
+`unconstrained_euler_false`, NEGATIVE), and aggregate constrained
+saving exceeds desired saving by exactly the wedge-weighted gap
+(Stage 1183 `constraint_wedge`). Binding Stage 1183's equilibrium
+plans to the stationary tuple above remains the named supplied
+step; this theorem closes the citation, not that binding. -/
+theorem no_borrowing_boundary {H : Type*} [Fintype H]
+    (β R : ℝ) (hβ : 0 < β) (hR : 0 < R) (W y : H → ℝ)
+    (hW : ∀ i, 0 < W i) (hy : ∀ i, 0 < y i)
+    (c₀ c₁ a : ℝ) (i : H) (hbind : β * R * W i < y i) :
+    (NoBorrowingComputeEquilibrium.desiredSaving β R (W i) (y i) < 0
+      ∧ W i < W i
+          - NoBorrowingComputeEquilibrium.desiredSaving β R (W i) (y i)
+      ∧ ¬ (c₀ + a = W i ∧ c₁ = R * a + y i ∧ 0 ≤ a
+          ∧ c₁ = β * R * c₀))
+    ∧ ((∑ j, max 0
+          (NoBorrowingComputeEquilibrium.desiredSaving β R (W j) (y j)))
+        = (∑ j, NoBorrowingComputeEquilibrium.desiredSaving β R
+            (W j) (y j))
+          + ∑ j, max 0
+            (-NoBorrowingComputeEquilibrium.desiredSaving β R
+              (W j) (y j))) :=
+  ⟨NoBorrowingComputeEquilibrium.unconstrained_euler_false β R
+      (W i) (y i) c₀ c₁ a hβ hR (hW i) (hy i) hbind,
+    (NoBorrowingComputeEquilibrium.constraint_wedge β R hβ hR W y
+      hW hy).1⟩
+
 end EndogenousReproducingEconomy
 
 #print axioms EndogenousReproducingEconomy.endogenous_reproduction
@@ -682,3 +723,4 @@ end EndogenousReproducingEconomy
 #print axioms EndogenousReproducingEconomy.welfare
 #print axioms EndogenousReproducingEconomy.boundaries
 #print axioms EndogenousReproducingEconomy.regressions
+#print axioms EndogenousReproducingEconomy.no_borrowing_boundary

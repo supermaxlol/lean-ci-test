@@ -200,7 +200,7 @@ theorem subscriptions_endogenous (m : SubscriptionMarket ι)
           (PartialDepreciationHouseholdSaving.grossReturn A α γ δ Kc L C)
           (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
           (g + c) x) ∧
-    (∀ F x,
+    (∀ (F x : ℝ),
       HouseholdPortfolioComputeEquilibrium.computeReturn δc p q
         > PartialDepreciationHouseholdSaving.grossReturn A α γ δ Kc L C →
       0 ≤ x → x ≤ F →
@@ -217,12 +217,12 @@ theorem subscriptions_endogenous (m : SubscriptionMarket ι)
           (PartialDepreciationHouseholdSaving.grossReturn A α γ δ Kc L C)
           (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q) F 0 →
         x = 0)) ∧
-    (∀ σ θ pp e, 0 < σ → σ ≠ 1 → 0 < θ → θ < 1 → 0 < pp → 0 < e →
+    (∀ (σ θ pp e : ℝ), 0 < σ → σ ≠ 1 → 0 < θ → θ < 1 → 0 < pp → 0 < e →
       CRRAComputeHouseholds.goodsDemand σ θ pp e
           + pp * CRRAComputeHouseholds.computeDemand σ θ pp e = e ∧
         pp * CRRAComputeHouseholds.computeDemand σ θ pp e
           = CRRAComputeHouseholds.share σ θ pp * e) ∧
-    (∀ θ pp e, 0 < θ → θ < 1 → 0 < pp → 0 < e →
+    (∀ (θ pp e : ℝ), 0 < θ → θ < 1 → 0 < pp → 0 < e →
       CRRAComputeHouseholds.share 1 θ pp = θ) := by
   have hcash' : bgt.cash0
       = ((∑ i, m.alloc i * m.saving i) + m.retained) - (K + R) := hcash
@@ -238,7 +238,7 @@ theorem subscriptions_endogenous (m : SubscriptionMarket ι)
   have hinterior :=
     (HouseholdPortfolioComputeEquilibrium.portfolio_optimal
       A α γ δ Kc L C δc p q (g + c) (by linarith)).mpr heq
-  have hcorner : ∀ F x,
+  have hcorner : ∀ (F x : ℝ),
       HouseholdPortfolioComputeEquilibrium.computeReturn δc p q
         > PartialDepreciationHouseholdSaving.grossReturn A α γ δ Kc L C →
       0 ≤ x → x ≤ F →
@@ -260,7 +260,7 @@ theorem subscriptions_endogenous (m : SubscriptionMarket ι)
         (PartialDepreciationHouseholdSaving.grossReturn A α γ δ Kc L C)
         (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
         F 0 0).1 hdom x hx0 hxF
-  have hcrra : ∀ σ θ pp e, 0 < σ → σ ≠ 1 → 0 < θ → θ < 1 →
+  have hcrra : ∀ (σ θ pp e : ℝ), 0 < σ → σ ≠ 1 → 0 < θ → θ < 1 →
       0 < pp → 0 < e →
       CRRAComputeHouseholds.goodsDemand σ θ pp e
           + pp * CRRAComputeHouseholds.computeDemand σ θ pp e = e ∧
@@ -270,7 +270,7 @@ theorem subscriptions_endogenous (m : SubscriptionMarket ι)
     have h := CRRAComputeHouseholds.crra_demand (σ := σ) (θ := θ)
       (p := pp) (e := e) hσ hσ1 hθ0 hθ1 hp he
     exact ⟨h.1, h.2.2.2.1⟩
-  have hlog : ∀ θ pp e, 0 < θ → θ < 1 → 0 < pp → 0 < e →
+  have hlog : ∀ (θ pp e : ℝ), 0 < θ → θ < 1 → 0 < pp → 0 < e →
       CRRAComputeHouseholds.share 1 θ pp = θ :=
     fun θ pp e hθ0 hθ1 hp he =>
       (CRRAComputeHouseholds.log_recovers (θ := θ) (p := pp) (e := e)
@@ -293,8 +293,8 @@ theorem subscription_clearing_exists (m : SubscriptionMarket ι)
     (∀ b₁ b₂,
       Clears ⟨m.saving, fun _ => b₁, m.retained, m.sought⟩ →
       Clears ⟨m.saving, fun _ => b₂, m.retained, m.sought⟩ → b₁ = b₂) ∧
-    (∀ b D, b < 1 → b * (b * D / (1 - b) + D) = b * D / (1 - b) ∧
-      ∀ Q, b * (Q + D) = Q → Q = b * D / (1 - b)) := by
+    (∀ (b D : ℝ), b < 1 → b * (b * D / (1 - b) + D) = b * D / (1 - b) ∧
+      ∀ (Q : ℝ), b * (Q + D) = Q → Q = b * D / (1 - b)) := by
   have hsub : ∀ b : ℝ,
       subscribed ⟨m.saving, fun _ => b, m.retained, m.sought⟩
         = b * (∑ i, m.saving i) + m.retained := by
@@ -402,6 +402,7 @@ theorem financeable_iff_subscribed (m : SubscriptionMarket ι)
   rw [heq]
   exact ComputeProjectFinanceability.financeable_iff m.sought K R xs
 
+open scoped Classical in
 /-- **Rationing incidence.** Oversubscription demand `d` rationed to the
 household cap `cap` (the amount sought less retained cash): pro-rata and
 priority-to-existing-owners both allocate exactly `cap` in total, but a
@@ -422,12 +423,10 @@ theorem rationing_rule_incidence {cap : ℝ} (d : ι → ℝ) (A : Finset ι)
       ≠ (if j ∈ A then cap * d j / (∑ k ∈ A, d k) else 0) := by
   have hprorata : (∑ i, cap * d i / (∑ k, d k)) = cap := by
     rw [← Finset.sum_div, ← Finset.mul_sum, div_eq_iff hD.ne']
-    ring
   have hpriority :
       (∑ i, if i ∈ A then cap * d i / (∑ k ∈ A, d k) else 0) = cap := by
     rw [Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_div,
       ← Finset.mul_sum, div_eq_iff hDA.ne']
-    ring
   have hpos : 0 < cap * d j / (∑ k, d k) :=
     div_pos (mul_pos hcap hjd) hD
   have hzero : (if j ∈ A then cap * d j / (∑ k ∈ A, d k) else 0) = 0 :=
@@ -484,7 +483,7 @@ theorem subscriptions_cannot_exceed_saving (m : SubscriptionMarket ι)
         (∑ i, α i * ((∑ j, m.saving j) + m.retained)) < g + c) := by
   have hbound : subscribed m ≤ (∑ i, m.saving i) + m.retained := by
     unfold subscribed
-    exact add_le_add_right
+    exact add_le_add_left
       (Finset.sum_le_sum fun i _ =>
         mul_le_of_le_one_left (hsav i) (halloc i)) m.retained
   refine ⟨hbound, fun hgt hclear => ?_, fun g c hg hc hfund => ?_,

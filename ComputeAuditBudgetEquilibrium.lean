@@ -135,7 +135,7 @@ structure AuditMarket (ι : Type*) [Fintype ι] where
 
 /-- The least audit probability that deters job `i`: gain over slash
 (Stage 1051 `least_audit`). -/
-def requiredAudit (m : AuditMarket ι) (i : ι) : ℝ :=
+noncomputable def requiredAudit (m : AuditMarket ι) (i : ι) : ℝ :=
   m.gain i / m.penalty
 
 /-- Total spend of an audit allocation `a` at the unit cost. -/
@@ -228,7 +228,7 @@ theorem audit_allocation_equilibrium (m : AuditMarket ι) (hF : 0 < m.penalty)
       c * ∑ s, π s * RandomAudit.astar y R s < c * ∑ s, π s * ad s) := by
   have hdet : ∀ i, m.gain i ≤ requiredAudit m i * m.penalty :=
     fun i => (EvidenceCost.least_audit (G := m.gain i) (F := m.penalty) hF).1
-  have hleast : ∀ a, (∀ i, m.gain i ≤ a i * m.penalty) →
+  have hleast : ∀ a : ι → ℝ, (∀ i, m.gain i ≤ a i * m.penalty) →
       ∀ i, requiredAudit m i ≤ a i :=
     fun a ha i =>
       (EvidenceCost.least_audit (G := m.gain i) (F := m.penalty) hF).2 (a i) (ha i)
@@ -360,7 +360,7 @@ theorem regressions (m : AuditMarket ι) :
   · intro P b lines price a F A auth k w t r e hdone hk h1 h2
       hhist0 hhist1 hpaid0 hpaid1 hout
     exact EscReplacementAndDistribution.deterrence_condition_for_truth
-      (P := P) (b := b) (lines := lines) (price := price) (a := a) (F := F)
+      (P := P) (b := b) (price := price) (a := a) (F := F)
       (A := A) (auth := auth) (k := k) (w := w) (t := t) (r := r)
       e hdone hk h1 h2 hhist0 hhist1 hpaid0 hpaid1 hout
   · intro i
@@ -404,7 +404,8 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
   obtain ⟨-, hspend, hleast, -, -⟩ := audit_allocation_equilibrium m hF hc
   have hsumpos : 0 < ∑ i, m.gain i := by
     obtain ⟨i, hi⟩ := hex
-    exact Finset.sum_pos (fun j _ => hg j) ⟨i, Finset.mem_univ i, hi⟩
+    exact Finset.sum_pos (s := Finset.univ) (f := m.gain) (fun j _ => hg j)
+      ⟨i, Finset.mem_univ i, hi⟩
   have hpos : 0 < auditSpend m (requiredAudit m) := by
     rw [hspend]
     exact div_pos (mul_pos hc hsumpos) hF

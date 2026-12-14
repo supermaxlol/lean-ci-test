@@ -226,7 +226,7 @@ theorem householdDemandBR_singleton_continuous {θ pmin pmax : ℝ}
             ComputationalOwnershipEquilibrium.M A α β K0 θ h t / p ∧
           ComputationalOwnershipEquilibrium.M A α β K0 θ h t =
             θ * (1 - α * β) * JointHouseholdSaving.Yp A α β K0 t := by
-  refine ⟨fun p e hp he => ?_, ?_, fun hA hα hβ hK0 p hp h t hcon => ?_⟩
+  refine ⟨fun p e hp he => ?_, ?_, ?_⟩
   · have hp' : 0 < p := lt_of_lt_of_le hpmin hp.1
     have hd := HouseholdComputeDemand.demand_derived (θ := θ) (p := p)
       (e := e) hθ0 hθ1 hp' he
@@ -246,7 +246,8 @@ theorem householdDemandBR_singleton_continuous {θ pmin pmax : ℝ}
       exact (continuousOn_const.mul continuous_snd.continuousOn).div
         continuous_fst.continuousOn
         (fun pe hpe => ne_of_gt (lt_of_lt_of_le hpmin hpe.1.1))
-  · have hp' : 0 < p := lt_of_lt_of_le hpmin hp.1
+  · intro ι _ A α β K0 hA hα hβ hK0 p hp h t hcon
+    have hp' : 0 < p := lt_of_lt_of_le hpmin hp.1
     have hagg := HouseholdComputeDemand.aggregate_spending (ι := ι)
       (A := A) (α := α) (β := β) (K0 := K0) hA hα hβ hK0 hθ0 hθ1 hp'
       h t hcon
@@ -356,6 +357,7 @@ theorem portfolioBR_interval {Rg Rc F : ℝ} (hF : 0 ≤ F) :
         le_of_eq (by
           have hdiff := hid Rg Rc y x
           rw [h, sub_self, zero_mul] at hdiff
+          rw [h]
           linarith)⟩)
   refine ⟨hF', h0', hIcc, ?_, ?_, ?_, ?_⟩
   · rcases lt_trichotomy Rg Rc with h | h | h
@@ -486,7 +488,7 @@ boundary and Stage 1244 must assume `θ < 1` or add a corner
 regime. -/
 theorem demandBR_empty_full_taste {p e : ℝ} (hp : 0 < p) :
     householdDemandBR 1 p e = ∅ :=
-  Set.eq_empty_of_forall_not_mem fun gc hgc =>
+  Set.eq_empty_iff_forall_notMem.2 fun gc hgc =>
     HouseholdComputeDemand.corner_full_taste (p := p) (e := e)
       (g := gc.1) (c := gc.2) hp hgc.1.g_pos hgc.2 hgc.1.budget hgc.1
 

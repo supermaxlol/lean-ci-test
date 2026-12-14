@@ -342,11 +342,11 @@ theorem refinement_boundary :
       ∀ n : ℕ,
         gridMean (fun _ : Fin 1 => 1)
             ⟨fun _ => (n : ℝ), fun _ => 0,
-              fun _ => by exact_mod_cast Nat.zero_le n⟩ = n := by
+              fun _ => Nat.cast_nonneg n⟩ = n := by
     intro n
     simp [gridMean]
   refine ⟨fun n => ⟨fun _ => (n : ℝ), fun _ => 0,
-      fun _ => by exact_mod_cast Nat.zero_le n⟩,
+      fun _ => Nat.cast_nonneg n⟩,
     fun _ _ => 1, fun n => ⟨⟨fun s => by norm_num, by simp⟩, ?_⟩,
     hmean, ?_⟩
   · intro s'
@@ -355,12 +355,15 @@ theorem refinement_boundary :
     have hfun :
         (fun n => gridMean (fun _ : Fin 1 => 1)
             ⟨fun _ => (n : ℝ), fun _ => 0,
-              fun _ => by exact_mod_cast Nat.zero_le n⟩)
+              fun _ => Nat.cast_nonneg n⟩)
           = fun n : ℕ => (n : ℝ) :=
       funext hmean
     rw [hfun] at hL
-    exact not_tendsto_nhds_of_tendsto_atTop
-      tendsto_natCast_atTop_atTop L hL
+    obtain ⟨n, hn1, hn2⟩ :=
+      ((hL.eventually (Iio_mem_nhds (show L < L + 1 by linarith))).and
+        ((tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop
+          (L + 1))).exists
+    linarith
 
 /-- **NEGATIVE: the grid law need not be unique, and stationarity
 does not give convergence.** Two absorbing grid points (identity
@@ -463,7 +466,7 @@ theorem grid_mean_reproduction_not_solvency :
 /-- Witness technology shocks: two shock states with kernel
 `p = 1 / 4`, `q = 1 / 2` (Stage 1041), unit productivity, wear rate
 `1 / 2` in both states, no retirement or obsolescence. -/
-def witnessTech : ComputeTechnologyMarkovShocks.TechShock (Fin 2) where
+noncomputable def witnessTech : ComputeTechnologyMarkovShocks.TechShock (Fin 2) where
   P := MarkovShocks.kernel (1 / 4) (1 / 2)
   hP := MarkovShocks.two_state_stochastic
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -477,14 +480,14 @@ def witnessTech : ComputeTechnologyMarkovShocks.TechShock (Fin 2) where
 /-- Witness replacement policy: constant investment `1 / 4`,
 independent of shock state and stock. Successor stocks at the grid
 points are `1 / 4` (from `0`) and `3 / 4` (from `1`). -/
-def witnessPolicy : StochasticComputeCapitalPolicy.Policy (Fin 2) :=
+noncomputable def witnessPolicy : StochasticComputeCapitalPolicy.Policy (Fin 2) :=
   fun _ _ => 1 / 4
 
 /-- Witness grid: points `{0, 1}`, projection to `0` below the
 midpoint and to `1` at or above it. Both successor stocks project
 back to their starting point, so the capital component is frozen
 on the grid while the unprojected transition moves it. -/
-def witnessGrid : CapitalGrid (Fin 2) where
+noncomputable def witnessGrid : CapitalGrid (Fin 2) where
   point := ![0, 1]
   project := fun x => if x < 1 / 2 then 0 else 1
   point_nonneg := fun g => by fin_cases g <;> norm_num
@@ -492,7 +495,7 @@ def witnessGrid : CapitalGrid (Fin 2) where
 /-- Witness joint law: shock marginal `![2 / 3, 1 / 3]` (the Stage
 1047 stationary law at `p = 1 / 4`, `q = 1 / 2`) times capital
 marginal `![1 / 2, 1 / 2]`. -/
-def witnessLaw : Fin 2 × Fin 2 → ℝ :=
+noncomputable def witnessLaw : Fin 2 × Fin 2 → ℝ :=
   fun a => ![2 / 3, 1 / 3] a.1 * ![1 / 2, 1 / 2] a.2
 
 /-- The witness joint law is a probability law. -/
@@ -587,10 +590,11 @@ theorem grid_law_not_capital_law :
           * (if StochasticComputeCapitalPolicy.stepKc
                 witnessTech witnessPolicy a.1 (witnessGrid.point a.2)
               = 0 then 1 else 0)) = 0 := by
-    simp [witnessLaw, witnessTech, witnessPolicy, witnessGrid,
+    norm_num [witnessLaw, witnessTech, witnessPolicy, witnessGrid,
       StochasticComputeCapitalPolicy.stepKc,
       ComputeTechnologyMarkovShocks.δcS,
-      Fintype.sum_prod_type, Fin.sum_univ_two]
+      Fintype.sum_prod_type, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
   have hpoint :
       (∑ a, witnessLaw a
           * (if witnessGrid.point a.2 = 0 then 1 else 0)) = 1 / 2 := by

@@ -535,7 +535,7 @@ theorem coalition_not_stable_aux.{u} {κ : Type u} [Fintype κ] [DecidableEq κ]
   obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
     (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
     (le_refl 1) hβ hx0
-  obtain ⟨-, hnonblock, -⟩ := coalition_dynamics (ι := κ) (γ := γ)
+  obtain ⟨-, hnonblock, -⟩ := coalition_dynamics.{u, 0} (ι := κ) (γ := γ)
     (β := β) (x0 := x0) (i := i) hγ hβ hx0 hi0 hmax
   have hdisj : Disjoint S Sᶜ :=
     Finset.disjoint_left.mpr (fun a haS haC => by

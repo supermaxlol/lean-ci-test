@@ -208,9 +208,9 @@ theorem stationary_aggregates (A α γ uc β δ : ℝ)
     have hratio : Kstar A α γ uc β δ
           / Y A α γ (Kstar A α γ uc β δ) 1 (Cstar A α γ uc β δ)
         = LabourConverge.sstar α β δ / δ := by
-      rw [hKkappa]
-      unfold Ystar Ys kappa
-      field_simp
+      rw [show Y A α γ (Kstar A α γ uc β δ) 1 (Cstar A α γ uc β δ)
+          = Ystar A α γ uc β δ from rfl, hKkappa]
+      exact mul_div_cancel_right₀ _ hY.ne'
     exact (PartialDepreciationHouseholdSaving.stationary_share
       (A := A) (α := α) (γ := γ) (β := β) (δ := δ)
       (K := Kstar A α γ uc β δ) (L := 1) (C := Cstar A α γ uc β δ)
@@ -265,7 +265,7 @@ theorem stationary_exists [Nonempty I] (A α γ uc β δ δc lam ph p σ θ : �
   have hYeq : Yv = Y A α γ K 1 C := rfl
   have hKc : 0 < Kcstar A α γ uc β δ lam ph δc := by
     unfold Kcstar Kcs
-    positivity
+    exact div_pos (div_pos (mul_pos hlam (mul_pos hγ hY)) hph) hδc
   have hcons : 0 < (1 - γ) * Yv - δ * K := by
     rw [hKkappa]
     have h := mul_lt_mul_of_pos_right hcons_region hY
@@ -325,7 +325,12 @@ theorem stationary_exists [Nonempty I] (A α γ uc β δ δc lam ph p σ θ : �
       (fun _ => δc) (fun _ => 0) (fun _ => 0) 0 = 0 := by
     have h := (compute_reproduction A α (betaEff α γ β δ) γ uc lam ph
       δc 0 0 hph (by simpa using hδc) 0).2.1
-    simpa [Kcstar, Ystar, Ys] using h
+    have h2 : ComputeReplacementPolicy.shortfall
+        (fun _ => Kcstar A α γ uc β δ lam ph δc)
+        (fun _ => lam * (γ * Ystar A α γ uc β δ) / ph)
+        (fun _ => δc) (fun _ => 0) (fun _ => 0) 0 = 0 := by
+      simpa only [Kcstar, Ystar, add_zero] using h
+    exact h2
   refine ⟨⟨K, Kcstar A α γ uc β δ lam ph δc, C,
     wageC A α γ K 1 C, rentC A α γ K 1 C, (1 - γ) * Yv - δ * K,
     δ * K, ph * δc * Kcstar A α γ uc β δ lam ph δc,
@@ -401,7 +406,7 @@ theorem reproduction_exact_wave4 (A α γ uc β δ δc lam ph p σ θ : ℝ)
       hA eq.K_pos one_pos hγ hγ1 huc eq.clearing
   have hexh := eq.clearing.goods.exhausts
   unfold resourceCostOf at hexh
-  rw [eq.clearing.price_cost] at hexh
+  rw [← eq.clearing.price_cost] at hexh
   have hfactor : eq.w * 1 + eq.r * eq.K
       = (1 - γ) * Y A α γ eq.K 1 eq.C := by
     obtain ⟨h1, h2, -⟩ :=
@@ -432,7 +437,6 @@ theorem regressions (α γ β θ uc A K C : ℝ)
   unfold betaEff
   rw [hk]
   field_simp
-  ring
 
 /-- **The parameter-region boundary.** Each region condition is necessary
 in a named way: `α + γ ≥ 1` kills the wage; a goods replacement bill at

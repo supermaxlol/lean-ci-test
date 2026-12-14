@@ -236,10 +236,8 @@ theorem long_run_aggregate_unique {c₀ u₀ : ℝ}
   rw [hp] at hrev
   have hpne : c₀ + u₀ ≠ 0 := by
     intro h0
-    rw [h0, zero_mul] at hrev
     obtain ⟨hpos, -, -, -⟩ := E.clears
-    rw [← hrev] at hpos
-    exact lt_irrefl 0 hpos
+    linarith [hp, h0, hpos]
   rw [eq_div_iff hpne]
   linarith [hrev]
 
@@ -336,11 +334,19 @@ theorem cycles_around_long_run {c₀ u₀ δ γ K0 : ℝ}
         (t + 2)
       = ComputeCapacityCycles.cycleK δ (2 - δ) (M / (c₀ + u₀)) K0 t := by
   have hKs : M / (c₀ + u₀) ≠ 0 := by positivity
-  exact ⟨ComputeCapacityCycles.stability_boundary
-      (δ := δ) (γ := γ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M)
-      hK0 hKs,
+  have hstab := ComputeCapacityCycles.stability_boundary
+    (δ := δ) (γ := γ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M)
+    hK0 hKs
+  have hcycle : ∀ t, ComputeCapacityCycles.cycleK δ (2 - δ)
+        (M / (c₀ + u₀)) K0 (t + 2)
+      = ComputeCapacityCycles.cycleK δ (2 - δ) (M / (c₀ + u₀)) K0 t :=
     fun t => (ComputeCapacityCycles.persistent_cycle
-      (δ := δ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M) hK0 t).2.1⟩
+      (δ := δ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M) hK0 t).2.1
+  constructor
+  · intro h
+    exact ⟨hstab.mp h, hcycle⟩
+  · intro h
+    exact hstab.mpr h.1
 
 /-- **Recovery of Stages 1133 and 1137.** At `u₀ = 0` — no holding or
 replacement charge — an active long-run equilibrium is exactly Stage

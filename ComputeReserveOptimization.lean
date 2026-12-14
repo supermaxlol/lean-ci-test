@@ -207,6 +207,43 @@ private lemma tailp_le_one {μ L : S → ℝ} (hμ : MarkovStationary.Law μ) (R
         (Finset.filter_subset _ _) fun s _ _ => hμ.1 s
     _ = 1 := hμ.2
 
+/-- The tail mass is right-continuous at every reserve level in the
+finite-state case: some strictly larger reserve has exactly the same
+tail mass, since no loss value lies immediately above the level. -/
+private lemma tailp_eq_right {L : S → ℝ} (Rstar : ℝ) :
+    ∃ R2, Rstar < R2 ∧ ∀ μ : S → ℝ,
+      LossReserve.tailp μ L R2 = LossReserve.tailp μ L Rstar := by
+  by_cases hA : (Finset.univ.filter (fun s => Rstar < L s)).Nonempty
+  · obtain ⟨s0, hs0, hmin⟩ := Finset.exists_min_image
+      (Finset.univ.filter (fun s => Rstar < L s)) L hA
+    rw [Finset.mem_filter] at hs0
+    refine ⟨(Rstar + L s0) / 2, by linarith [hs0.2], fun μ => ?_⟩
+    unfold LossReserve.tailp
+    congr 1
+    apply Finset.filter_congr
+    intro s _
+    constructor
+    · intro hs
+      linarith
+    · intro hs
+      have hsA : s ∈ Finset.univ.filter (fun s => Rstar < L s) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ s, hs⟩
+      have := hmin s hsA
+      linarith [hs0.2]
+  · refine ⟨Rstar + 1, by linarith, fun μ => ?_⟩
+    have hempty : Finset.univ.filter (fun s => Rstar < L s) = ∅ :=
+      Finset.not_nonempty_iff_eq_empty.mp hA
+    have hempty2 : Finset.univ.filter (fun s => Rstar + 1 < L s) = ∅ := by
+      apply Finset.eq_empty_of_forall_notMem
+      intro s hs
+      rw [Finset.mem_filter] at hs
+      have : s ∈ Finset.univ.filter (fun s => Rstar < L s) :=
+        Finset.mem_filter.mpr ⟨Finset.mem_univ s, by linarith [hs.2]⟩
+      rw [hempty] at this
+      exact Finset.notMem_empty s this
+    unfold LossReserve.tailp
+    rw [hempty, hempty2]
+
 /-- **Existence of an optimal reserve.** For holding cost in `[0, 1]` and
 losses in `[0, B]`, `reserveCost` attains a global minimum at some
 `Rstar ∈ [0, B]`: continuity on the compact interval gives a minimiser
@@ -236,15 +273,15 @@ theorem optimal_reserve_exists {μ L : S → ℝ} (hμ : MarkovStationary.Law μ
         calc (∑ s, μ s * max (L s - r) 0)
             = ∑ s, (μ s * L s - μ s * r) := Finset.sum_congr rfl fun s _ => by
               rw [max_eq_left (by linarith [hL0 s])]; ring
-          _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib
+          _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib _ _
           _ = (∑ s, μ s * L s) - r := by
               have hsumr : (∑ s, μ s * r) = r := by
                 rw [← Finset.sum_mul, hμ.2, one_mul]
               rw [hsumr]
-      rw [h1]
+      rw [h1]; ring
     rw [hcost 0 le_rfl, hcost R hR]
     have : 0 ≤ R * (κ - 1) :=
-      mul_nonneg_of_nonpos_of_nonpos hR (by linarith)
+      mul_nonneg_of_nonpos_of_nonpos hR (by linarith [hκ1] : κ - 1 ≤ 0)
     linarith
   · rcases le_total R B with hRB | hRB
     · exact hmin ⟨hR, hRB⟩
@@ -277,24 +314,25 @@ theorem quantile_rule [Nonempty S] {μ L : S → ℝ} (hμ : MarkovStationary.La
     (1 ≤ κ → reserveCost μ L κ 0 ≤ reserveCost μ L κ Rstar) ∧
     (κ = 0 → reserveCost μ L κ B ≤ reserveCost μ L κ Rstar) ∧
     ((∀ s, shortfallAt L Rstar s = 0) ↔ LossReserve.tstar L 0 ≤ Rstar) := by
-  refine ⟨fun hpos => ?_, fun R1 hR1 => ?_, fun R2 hR2 => ?_, fun hκ => ?_,
+  refine ⟨fun _hpos => ?_, fun R1 hR1 => ?_, fun R2 hR2 => ?_, fun hκ => ?_,
     fun hκ => ?_, ?_⟩
   · by_contra hcon
     push_neg at hcon
-    have hslope := (cost_slope hμ κ (R1 := (0 : ℝ)) (R2 := Rstar) hpos.le).2
-    have hprod : 0 < (Rstar - 0) * (κ - LossReserve.tailp μ L Rstar) := by
-      rw [sub_zero]
-      exact mul_pos hpos (by linarith)
-    linarith [hmin 0]
+    obtain ⟨R2, hR2, htail⟩ := tailp_eq_right (L := L) Rstar
+    have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
+    rw [htail μ] at hslope
+    have hprod : (R2 - Rstar) * (κ - LossReserve.tailp μ L Rstar) < 0 :=
+      mul_neg_of_pos_of_neg (sub_pos.mpr hR2) (by linarith)
+    linarith [hmin R2]
   · by_contra hcon
     push_neg at hcon
-    have hslope := (cost_slope hμ κ (R1 := R1) (R2 := Rstar) hR1.le).1
+    have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := R1) (R2 := Rstar) hR1.le).1
     have hprod : 0 < (Rstar - R1) * (κ - LossReserve.tailp μ L R1) :=
       mul_pos (sub_pos.mpr hR1) (by linarith)
     linarith [hmin R1]
   · by_contra hcon
     push_neg at hcon
-    have hslope := (cost_slope hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
+    have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
     have hprod : (R2 - Rstar) * (κ - LossReserve.tailp μ L R2) < 0 :=
       mul_neg_of_pos_of_neg (sub_pos.mpr hR2) (by linarith)
     linarith [hmin R2]
@@ -308,20 +346,23 @@ theorem quantile_rule [Nonempty S] {μ L : S → ℝ} (hμ : MarkovStationary.La
           calc (∑ s, μ s * max (L s - r) 0)
               = ∑ s, (μ s * L s - μ s * r) := Finset.sum_congr rfl fun s _ => by
                 rw [max_eq_left (by linarith [hL0 s])]; ring
-            _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib
+            _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib _ _
             _ = (∑ s, μ s * L s) - r := by
                 have hsumr : (∑ s, μ s * r) = r := by
                   rw [← Finset.sum_mul, hμ.2, one_mul]
                 rw [hsumr]
-        rw [h1]
+        rw [h1]; ring
       rw [hcost 0 le_rfl, hcost Rstar hR]
-      have : 0 ≤ Rstar * (κ - 1) :=
+      have hmin' := hmin (Rstar - 1)
+      rw [hcost (Rstar - 1) (by linarith), hcost Rstar hR] at hmin'
+      have hprod : 0 ≤ Rstar * (κ - 1) :=
         mul_nonneg_of_nonpos_of_nonpos hR (by linarith)
       linarith
-    · have hslope := (cost_slope hμ κ (R1 := (0 : ℝ)) (R2 := Rstar) hR).1
+    · have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := (0 : ℝ)) (R2 := Rstar) hR).1
       rw [sub_zero] at hslope
+      have htail0 : LossReserve.tailp μ L 0 ≤ 1 := tailp_le_one hμ 0
       have hprod : 0 ≤ Rstar * (κ - LossReserve.tailp μ L 0) :=
-        mul_nonneg hR (by linarith [tailp_le_one hμ (0 : ℝ)])
+        mul_nonneg hR (by linarith)
       linarith
   · subst hκ
     unfold reserveCost shortfallAt
@@ -543,11 +584,12 @@ theorem expected_cost_optimum_not_solvent {μ L : S → ℝ}
   have htailκ : LossReserve.tailp μ L Rstar ≤ κ := by
     by_contra hcon
     push_neg at hcon
-    have hslope := (cost_slope hμ κ (R1 := (0 : ℝ)) (R2 := Rstar) hRstar.le).2
-    have hprod : (Rstar - 0) * (κ - LossReserve.tailp μ L Rstar) < 0 := by
-      rw [sub_zero]
-      exact mul_neg_of_pos_of_neg hRstar (by linarith)
-    linarith [hmin 0]
+    obtain ⟨R2, hR2, htail⟩ := tailp_eq_right (L := L) Rstar
+    have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
+    rw [htail μ] at hslope
+    have hprod : (R2 - Rstar) * (κ - LossReserve.tailp μ L Rstar) < 0 :=
+      mul_neg_of_pos_of_neg (sub_pos.mpr hR2) (by linarith)
+    linarith [hmin R2]
   refine ⟨by rw [hmass]; exact htail, by rw [hmass]; exact htailκ, ?_,
     fun {F g I δw δr δo q B s} hs h0 hF hpreserve hgap =>
       (StochasticComputeSolvency.persistent_shortfall_any_quantifier

@@ -173,7 +173,7 @@ def stepKc (tech : TechShock S) (π : Policy S) (s : S) (Kc : ℝ) : ℝ :=
 /-- Gross return on compute claims in state `s`: Stage 1182's
 `computeReturn` at the realised outflow rate,
 `1 - δcS tech s + p / q`. -/
-def grossReturnC (p q : ℝ) (tech : TechShock S) (s : S) : ℝ :=
+noncomputable def grossReturnC (p q : ℝ) (tech : TechShock S) (s : S) : ℝ :=
   HouseholdPortfolioComputeEquilibrium.computeReturn (δcS tech s) p q
 
 /-- Compute capital along a history under a Markov policy. Pathwise
@@ -189,10 +189,10 @@ two histories agreeing up to `t` is not admissible. -/
 theorem policy_admissible (π : Policy S) (κ : ℕ → (ℕ → S) → ℝ)
     (hκ : StochasticEconomy.Admissible κ) :
     StochasticEconomy.Admissible (fun t h => π (h t) (κ t h)) ∧
-    ∀ (π̃ : ℕ → (ℕ → S) → ℝ) (t : ℕ) (h h' : ℕ → S),
-      (∀ u ≤ t, h u = h' u) → π̃ t h ≠ π̃ t h' →
-      ¬ StochasticEconomy.Admissible π̃ := by
-  refine ⟨?_, fun π̃ t h h' hagree hne hAdm => hne (hAdm t h h' hagree)⟩
+    ∀ (pit : ℕ → (ℕ → S) → ℝ) (t : ℕ) (h h' : ℕ → S),
+      (∀ u ≤ t, h u = h' u) → pit t h ≠ pit t h' →
+      ¬ StochasticEconomy.Admissible pit := by
+  refine ⟨?_, fun pit t h h' hagree hne hAdm => hne (hAdm t h h' hagree)⟩
   exact StochasticEconomy.admissible_comp
     (StochasticEconomy.markov_admissible (S := S) (A := S) (fun _ s => s))
     hκ (fun _ s k => π s k)
@@ -250,7 +250,6 @@ theorem stochastic_euler_compute (tech : TechShock S) (p q β c : ℝ)
         = fun s' => (1 / g) * grossReturnC p q tech s' := by
       funext s'
       field_simp [hg.ne', hc.ne']
-      ring
     rw [hfun, StochasticEconomy.expect_smul]
     have heq : β * ((1 / g) *
         StochasticEconomy.expect tech.P (grossReturnC p q tech) s)
@@ -344,7 +343,7 @@ theorem band_invariant_compute (tech : TechShock S) (π : Policy S)
       mul_le_mul_of_nonneg_right (by linarith [hδt.1]) hKcnn
     have h4 : (1 - δlo) * pathKc tech π h Kc0 t
         ≤ (1 - δlo) * (Ihi / δlo) :=
-      mul_le_mul_of_nonneg_left ih.2 (by linarith)
+      mul_le_mul_of_nonneg_left ih.2.1 (by linarith)
     refine ⟨?_, ?_, fun hIlo' => ?_⟩
     · rw [hstep]
       linarith [h1, h2, hIt.1, hkey_lo.le]
@@ -385,7 +384,6 @@ theorem replacement_policy_trichotomy (tech : TechShock S) (π : Policy S)
     rw [pathKc]
     unfold stepKc δcS
     dsimp only
-    ring
   have htri := ComputeReplacementPolicy.trichotomy
     (Kc := pathKc tech π h Kc0)
     (I := fun k => π (h k) (pathKc tech π h Kc0 k))
@@ -397,7 +395,6 @@ theorem replacement_policy_trichotomy (tech : TechShock S) (π : Policy S)
       = requiredS tech (pathKc tech π h Kc0 n) (h n) := by
     unfold ComputeReplacementPolicy.required requiredS δcS
     dsimp only
-    ring
   have hshort : ComputeReplacementPolicy.shortfall (pathKc tech π h Kc0)
         (fun k => π (h k) (pathKc tech π h Kc0 k))
         (fun k => tech.δw (h k)) (fun k => tech.δr (h k))

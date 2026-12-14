@@ -117,11 +117,10 @@ theorem rents_decompose {c x : J → ℝ} {p lam D : ℝ}
     (hxD : ∑ j, x j = D) :
     totalRent c p x = premium lam p D + infraRent c lam x := by
   unfold totalRent premium infraRent ComputeOperatorEntryExit.rent
-  rw [← Finset.sum_add_distrib]
-  have hterm : ∀ j : J, (p - c j) * x j
-      = (p - lam) * x j + (lam - c j) * x j := fun j => by ring
-  rw [sum_congr rfl fun j _ => hterm j, Finset.sum_add_distrib,
-    ← Finset.mul_sum, hxD]
+  have hterm : (∑ j, (p - c j) * x j)
+      = ∑ j, ((p - lam) * x j + (lam - c j) * x j) :=
+    Finset.sum_congr rfl fun j _ => by ring
+  rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, hxD]
 
 /-- **Spending decomposition under dynamic clearing.** Every date of a
 Stage 1155 equilibrium, spending is dispatch cost plus scarcity premium
@@ -253,7 +252,7 @@ theorem rationing_welfare_order {d y z : ℕ → ℝ} {C : ℝ} {v : ℕ → ℝ
   have hdiff : (v 0 * y 0 + v 1 * y 1) - (v 0 * z 0 + v 1 * z 1)
       = (v 0 - v 1) * (y 0 - z 0) := by
     have h1 : y 1 - z 1 = -(y 0 - z 0) := by linarith
-    nlinarith [h1]
+    linear_combination v 1 * h1
   constructor
   · have hnn : 0 ≤ (v 0 - v 1) * (y 0 - z 0) :=
       mul_nonneg (by linarith) (by linarith)
@@ -265,7 +264,7 @@ theorem rationing_welfare_order {d y z : ℕ → ℝ} {C : ℝ} {v : ℕ → ℝ
       · exact Or.inl (by linarith)
       · exact Or.inr (by linarith)
     · rintro (h | h)
-      · rw [← h]; linarith
+      · rw [← h]; linear_combination v 0 * htot
       · have h1 : z 1 = y 1 := by linarith
         rw [h, h1]
 
@@ -338,7 +337,8 @@ fails at that horizon for every capacity path and clearing predicate.
 The mechanism is entry dissipation: once rents that funded replacement
 are competed away, the price path that maximises served output is not
 reproduction-feasible. Welfare and viability are different theorems. -/
-theorem competition_not_viability {b : Budget} {c₀ : ℝ} (hc : 0 < c₀)
+theorem competition_not_viability {b : ComputeFirmBudgetPath.Budget}
+    {c₀ : ℝ} (hc : 0 < c₀)
     (hrent : ∀ t, b.receipts t = b.inputCost t)
     (hcapex : ∀ t, c₀ ≤ b.capex t)
     (hzero : ∀ t, b.resaleProceeds t = 0 ∧ b.financeIn t = 0 ∧

@@ -317,7 +317,7 @@ theorem stationary_path_included (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1)
     have hiff := (ComputeCapitalTransition.replacement_iff (ι := ι)
       (A := A) (α := α) (β := β) (K0 := K0) θ lam q Kc0 δw δr δo h n).2
     rw [ih] at hiff
-    rw [hiff (hrep n), ih]
+    exact hiff (hrep n)
 
 /-- **Clearing is not stability (NEGATIVE).** At the boundary gain
 `γ = 2 - δc` the compute path satisfies its dated stock-flow recursion at

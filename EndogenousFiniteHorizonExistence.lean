@@ -559,7 +559,12 @@ is why regime persistence is part of the named good-set closure
 rather than a domain clause; slack capacity is not entry-stable
 (Stage 1250); a recognition gap can make every distribution
 unfundable with escrow alongside changing nothing (Stage 1252);
-identification is not existence (Stage 1245); and finite
+identification is not existence (Stage 1245); the supplied
+`DateConsistency` package this wave replaced was contradictory
+over all feasible states and its boundary signs degenerate
+(Stage 1247 `SuppliedConsistencyAudit.hcons_unsatisfiable` and
+`boundary_signs_degenerate`, cited as a leg of
+`acceptance_tests_wave11`); and finite
 clearing without the viability floor still dies at a finite
 date under positive net upkeep (Stage 1244
 `existence_not_viability`). Heterogeneous technology and

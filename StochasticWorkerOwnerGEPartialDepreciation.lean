@@ -177,13 +177,21 @@ supplied (the paths by the policy constructions of Stages 1123, 1177,
 structure StochGE (S ι : Type*) [Fintype S] [Fintype ι] where
   tech : ComputeTechnologyMarkovShocks.TechShock S
   demand : ComputeDemandMarkovProcess.DemandShock S
-  α γ β δ δc K0 : ℝ
+  α : ℝ
+  γ : ℝ
+  β : ℝ
+  δ : ℝ
+  δc : ℝ
+  K0 : ℝ
   H : JointHouseholdSaving.Households ι K0
-  K Kc L C : (ℕ → S) → ℕ → ℝ
+  K : (ℕ → S) → ℕ → ℝ
+  Kc : (ℕ → S) → ℕ → ℝ
+  L : (ℕ → S) → ℕ → ℝ
+  C : (ℕ → S) → ℕ → ℝ
 
 /-- Output along history `h` at date `t`: Stage 1167's compute-augmented
 production at the realised productivity and stocks. -/
-def outPath (E : StochGE S ι) (h : ℕ → S) (t : ℕ) : ℝ :=
+noncomputable def outPath (E : StochGE S ι) (h : ℕ → S) (t : ℕ) : ℝ :=
   ComputeAugmentedProduction.Y (E.tech.A (h t)) E.α E.γ
     (E.K h t) (E.L h t) (E.C h t)
 

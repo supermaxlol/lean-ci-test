@@ -166,7 +166,10 @@ structure StochasticComputeEconomy (S ι J : Type*) [Fintype S] [Fintype ι]
   cash : (ℕ → S) → ℕ → ℝ
   cashS : S → ℝ
   cash_link : ∀ s, ∃ h t, cashS s = cash h t
-  c cap x y : J → S → ℝ
+  c : J → S → ℝ
+  cap : J → S → ℝ
+  x : J → S → ℝ
+  y : J → S → ℝ
   M : S → ℝ
   lamS : S → ℝ
   dispatch_opt : StochasticComputeDispatch.dispatchS c cap M x lamS
@@ -176,7 +179,8 @@ structure StochasticComputeEconomy (S ι J : Type*) [Fintype S] [Fintype ι]
   income : ComputeIncomeRiskSharing.Income S ι
   transfer : ComputeIncomeRiskSharing.Transfer S ι
   balanced : ComputeIncomeRiskSharing.Balanced transfer
-  θ p : ℝ
+  θ : ℝ
+  p : ℝ
   hθ0 : 0 < θ
   hθ1 : θ < 1
   hp : 0 < p

@@ -29,7 +29,7 @@ given at the stationary state: they are dividends, and the hours decision uses t
 
 **Built on.** Stage 1003 (`lopt`, `lopt_mem`, `lopt_antitone_income`), Stage 1005
 (`homogeneous`), Stage 1008 (`ks_identity`), Stage 1009 (`ks_sstar`), Stage 937
-(`golden_rule_d`), Stages 961-973 (`exists_unique_fixed`), Stage 1011 (`lopt_intra`),
+(`golden_rule_d`), Stage 985 (`exists_unique_fixed`, assembling Stages 968-969), Stage 1011 (`lopt_intra`),
 Stage 1015 (`IsStationary`, `gamma_star`), Stage 1106.
 
 **Not claimed here.** Dividends in the hours decision along the transition. The wage-only type

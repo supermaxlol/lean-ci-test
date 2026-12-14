@@ -64,10 +64,13 @@ remain open, no base object exists.
   exit is redistribution of claims, incidence signed, aggregate
   path unchanged.
 * `threshold_exit_partial_depreciation`: Stage 1180's one-date
-  threshold iterated — if `(1 - β) * H t < β * w t` at every date
-  from some date, under the optimal rule the zero-wealth worker
-  carries a positive amount and a positive share of next capital
-  at every such date, with no grant. Below the threshold
+  threshold iterated — if wealth equals the wage at one initial
+  date and `(1 - β) * H t < β * w t` at every date from there,
+  under the optimal rule the worker carries a positive amount
+  and a positive share of next capital at every such date, with
+  no grant; after the first date wealth is above the wage, which
+  is the content of the result (invariant `w t ≤ a t`, proved by
+  induction). Below the threshold
   hand-to-mouth is optimal along the path (Stage 1180 cited) and
   the constant-state trichotomy at `β * Rc = 1` is Stage 1180
   `accumulation_threshold`, cited not re-proved. The threshold
@@ -88,9 +91,14 @@ remain open, no base object exists.
   `lam = 0` the worker's successor share is exactly `1/10`, the
   floor value, holdings at capital `10` are `1 > 0`; at
   `lam = 1` the worker's share is `0` at every date, computed
-  from `zero_absorbing_no_grant`. Every hypothesis of
-  `floor_exit_limit` and `grant_exit_capital` holds at this
-  instance.
+  from `zero_absorbing_no_grant`. The hypotheses of
+  `grant_exit_capital` hold at this instance; the further
+  parameters of `floor_exit_limit` (`par`, state, `L`, `C`,
+  rent positivity, positive mass) are not supplied here, so
+  that headline's dividend leg is not witnessed by this
+  instance. `threshold_exit_witness` discharges every
+  hypothesis of the repaired threshold theorem at explicit
+  numbers.
 
 **Built on.** Stage 909 `ConstrainedShares` (`pathK`, `stepK`,
 `floor_any_saving`, `hand_to_mouth_exact`, `saveStep_nonneg`),
@@ -330,28 +338,77 @@ theorem grant_exit_capital (γi lam : ℝ) (hγi : 0 < γi)
 
 #print axioms ZeroCapitalExit.grant_exit_capital
 
-/-- **Threshold exit without any grant, iterated.** If the
-Stage 1180 threshold holds at every date from some date, under
-the optimal rule the worker carries a positive amount and a
-positive share of next capital at every such date. The
-threshold hypothesis is named, not derived from state. Below
-the threshold hand-to-mouth is optimal along the path, and the
-constant-state trichotomy is Stage 1180's. -/
+/-- **Threshold exit without any grant, iterated.** Wealth
+equals the wage at the initial date `T` only; if the Stage 1180
+threshold holds at every date from `T`, under the optimal rule
+the worker carries a positive amount and a positive share of
+next capital at every such date. The invariant is `w t ≤ a t`:
+it holds at `T` by the initial condition, and the threshold
+gives a positive carry, so wealth at `t + 1` exceeds the wage
+there. (An earlier statement quantified the initial equality
+over every date, which contradicted its own conclusion and was
+vacuous; repaired in place.) The threshold hypothesis is
+named, not derived from state. Below the threshold
+hand-to-mouth is optimal along the path, and the constant-state
+trichotomy is Stage 1180's. -/
 theorem threshold_exit_partial_depreciation
     {β : ℝ} {R w H a c K : ℕ → ℝ} (T : ℕ)
     (hR : ∀ t, T ≤ t → 0 < R (t + 1))
     (hK : ∀ t, T ≤ t → 0 < K (t + 1))
-    (hat : ∀ t, T ≤ t → a t = w t)
+    (hat : a T = w T)
     (hrule : ∀ t, T ≤ t → c t = (1 - β) * (w t + H t))
     (ha : ∀ t, T ≤ t → a (t + 1) = R (t + 1) * (a t - c t) + w (t + 1))
     (habove : ∀ t, T ≤ t → (1 - β) * H t < β * w t) :
     ∀ t, T ≤ t → 0 < a t - c t ∧ w (t + 1) < a (t + 1)
-      ∧ 0 < (a (t + 1) - w (t + 1)) / K (t + 1) :=
-  fun t ht => WorkerSavingPartialDepreciation.worker_share_positive
-    (hR t ht) (hK t ht) (hat t ht) (hrule t ht) (ha t ht)
-    (habove t ht)
+      ∧ 0 < (a (t + 1) - w (t + 1)) / K (t + 1) := by
+  have step : ∀ t, T ≤ t → w t ≤ a t →
+      (0 < a t - c t ∧ w (t + 1) < a (t + 1)
+        ∧ 0 < (a (t + 1) - w (t + 1)) / K (t + 1))
+        ∧ w (t + 1) ≤ a (t + 1) := by
+    intro t ht hinv
+    have hcarry : 0 < a t - c t := by
+      rw [hrule t ht]
+      linarith [habove t ht]
+    have hnext : w (t + 1) < a (t + 1) := by
+      rw [ha t ht]
+      have := mul_pos (hR t ht) hcarry
+      linarith
+    exact ⟨⟨hcarry, hnext, div_pos (by linarith) (hK t ht)⟩,
+      hnext.le⟩
+  intro t ht
+  induction t, ht using Nat.le_induction with
+  | base => exact (step T le_rfl hat.ge).1
+  | succ t ht ih =>
+    exact (step (t + 1) (Nat.le_succ_of_le ht) ih.2.1.le).1
 
 #print axioms ZeroCapitalExit.threshold_exit_partial_depreciation
+
+/-- **Witness for the repaired threshold theorem.** `T = 0`,
+`β = 1/2`, wage `2`, `H = 1`, return `1`, capital `4`, wealth
+`a t = 2 + t / 2`, consumption `3 / 2`. Every hypothesis holds
+by computation: initial wealth equals the wage, the threshold
+is `1 / 2 < 1`, carry at date zero is `1 / 2`, wealth at date
+one is `5 / 2`, and the share of next capital is `1 / 8`. -/
+theorem threshold_exit_witness :
+    (∀ t, 0 ≤ t → 0 < (fun t => 2 + (t : ℝ) / 2) t - 3 / 2
+      ∧ 2 < (fun t => 2 + (t : ℝ) / 2) (t + 1)
+      ∧ 0 < ((fun t => 2 + (t : ℝ) / 2) (t + 1) - 2) / 4)
+    ∧ (2 + (0 : ℝ) / 2) - 3 / 2 = 1 / 2
+    ∧ 2 + ((0 + 1 : ℕ) : ℝ) / 2 = 5 / 2
+    ∧ (5 / 2 - 2) / 4 = 1 / 8 := by
+  refine ⟨fun t ht => ?_, by norm_num, by norm_num, by norm_num⟩
+  have h := threshold_exit_partial_depreciation (β := 1 / 2)
+    (R := fun _ => 1) (w := fun _ => 2) (H := fun _ => 1)
+    (a := fun t => 2 + (t : ℝ) / 2) (c := fun _ => 3 / 2)
+    (K := fun _ => 4) 0
+    (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (by norm_num)
+    (fun _ _ => by norm_num)
+    (fun t _ => by push_cast; ring)
+    (fun _ _ => by norm_num) t ht
+  exact h
+
+#print axioms ZeroCapitalExit.threshold_exit_witness
 
 /-- Below the threshold: hand-to-mouth optimal along the state
 path, and the constant-state trichotomy at `β * Rc = 1`. Both

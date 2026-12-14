@@ -171,7 +171,7 @@ private theorem capped_exhausts {S : Type*} (cap : ℝ) (L : S → ℝ) :
     Exhausts L (cappedIncidence cap L) := by
   intro s
   rw [Fin.sum_univ_two]
-  simp only [cappedIncidence]
+  unfold cappedIncidence
   rw [if_pos rfl, if_neg (by decide)]
   exact capped_sum cap L s
 
@@ -297,7 +297,7 @@ theorem fixed_claim_incidence_concentrated {S : Type*} [Fintype S]
       RiskTransfer.high_states (α := α) (D := D) (r := r) hα ht⟩
   · rw [hclaim s, ShockIncidence.shortfall_pos_iff]
     simp [ShockIncidence.defaults]
-  · simp only [cappedIncidence]
+  · unfold cappedIncidence
     rw [if_pos rfl]
     exact min_le_right _ _
 
@@ -420,7 +420,7 @@ theorem reserve_incidence_intertemporal {S : Type*} [Fintype S]
       (b := b) (Kc := Kc) (I := I) (δw := δw) (δr := δr) (δo := δo)
       (Clearing := Clearing) (q := q) (B := B) (s := s0)
       hs0 hKc hcapex hq hfin hupkeep⟩
-  · simp only [cappedIncidence]
+  · unfold cappedIncidence
     rw [if_pos rfl]
   · simp only [cappedIncidence, ComputeReserveOptimization.shortfallAt]
     rw [if_neg (by decide)]
@@ -429,7 +429,7 @@ theorem reserve_incidence_intertemporal {S : Type*} [Fintype S]
     constructor
     · intro hpos
       by_contra hle
-      rw [max_eq_right (by linarith [le_of_not_lt hle] : L s - R ≤ 0)]
+      rw [max_eq_right (by linarith [le_of_not_gt hle] : L s - R ≤ 0)]
         at hpos
       exact lt_irrefl 0 hpos
     · intro hlt
@@ -479,7 +479,7 @@ theorem equal_expected_incidence_not_equal_risk (c : ℝ) :
       (u (c - 0) + u (c - 2)) / 2 < u (c - 1)) := by
   refine ⟨by norm_num, fun u hu => ?_⟩
   simp only [sub_zero]
-  have h := hu (Set.mem_univ c) (Set.mem_univ (c - 2))
+  have h := hu.2 (Set.mem_univ c) (Set.mem_univ (c - 2))
     (by intro hcon; linarith)
     (show (0 : ℝ) < 1 / 2 by norm_num)
     (show (0 : ℝ) < 1 / 2 by norm_num)

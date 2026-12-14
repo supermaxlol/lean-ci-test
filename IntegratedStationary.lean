@@ -30,7 +30,7 @@ price, and the shares are a fixed point of the many-saver map, `stepK γ λ κ x
 * `exists_unique`: a stationary state exists and is unique. Its capital is the unique positive
   rest point `K_f` of Stage 1009's transition (`LabourConverge.exists_fixed`, `fixed_unique`),
   its labour is `Leq K_f`, and its shares are the unique stationary split of the many-saver map
-  at `γ*` (Stages 961-973, `ManySaverInvariant.exists_unique_fixed`).
+  at `γ*` (Stage 985, `ManySaverInvariant.exists_unique_fixed`).
 * `ratio_ks`: capital per unit of labour is `k_s = (s A / δ)^(1/(1-α))` (Stage 1008).
 
 **Agreement with the earlier stationary results.**
@@ -44,7 +44,7 @@ price, and the shares are a fixed point of the many-saver map, `stepK γ λ κ x
 * `holder_coincide`: in the holder economy of Stages 974-978 (interior case), with
   `s = s*`, the integrated stationary capital and labour are exactly Stage 1009's `K*` and `L*`.
 * `shares_manySaver`: the stationary shares are the stationary split of the many-saver map at
-  `γ*`, so every result of Stages 961-973 about that split applies.
+  `γ*`, so every result of Stages 961-973 and 985 about that split applies.
 
 Status: **PROVED** for the claims above (stationary states of the economy of Stage 1014, with
 the constant saving share and given `κ_i` and `m_i`).

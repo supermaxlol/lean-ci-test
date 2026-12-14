@@ -24,8 +24,10 @@ from choices on a truncated state-price domain (1278); the Wave A
 derived context generated statewise, pathwise (1279); the
 infinite-horizon dated-economy equilibrium under uniform bounds
 (1280); an invariant law on a finite capital grid (1281); the
-ownership-luck boundary at equal patience (1282); and genuine price
-multiplicity for curvature above one (1283). This stage assembles
+ownership-luck boundary at equal patience (1282); and two zeros of a scalar
+CRRA excess-demand function for curvature above one (1283;
+general-equilibrium price multiplicity OPEN there, Walras gap
+proved). This stage assembles
 those results into one statement with every remaining supplied item
 named in an adjacent `Assumptions` structure. Assembly only: no leg
 is proved here that an earlier stage did not prove.
@@ -75,8 +77,9 @@ distinct in every statement below and never conflated.
   pathwise consistency, derived clearing selection in every state);
   Stage 1280 infinite-horizon equilibrium with price and excess
   bounds; Stage 1281 invariant grid law with mean bound; Stage
-  1282 luck concentration; Stage 1283 two distinct clearing prices
-  and non-canonical selection; and the adequacy implication leg
+  1282 luck concentration; Stage 1283 two distinct scalar
+  excess-demand zeros and non-canonical selection (not equilibria;
+  GE multiplicity OPEN); and the adequacy implication leg
   (adequacy at every date implies floor-inessential clearing at
   every date, Stage 1278).
 * `floor_inessential_of_adequacy`: the adequacy leg extracted.
@@ -200,8 +203,8 @@ derived from choices with pathwise consistency and clearing
 (Stage 1279, at the date-zero economy); infinite-horizon
 equilibrium with uniform bounds (Stage 1280); invariant grid law
 (stationary-law, Stage 1281); luck concentrates ownership at
-equal patience (pathwise, Stage 1282); two distinct clearing
-prices with non-canonical selection (Stage 1283); and adequacy
+equal patience (pathwise, Stage 1282); two distinct scalar
+zeros with non-canonical selection (Stage 1283, not equilibria); and adequacy
 at every date implies floor-inessential clearing at every date
 (Stage 1278), adequacy itself not assumed. -/
 theorem stochastic_crra_capstone (A : Assumptions S I κ J P SG G) :
@@ -303,7 +306,7 @@ theorem floor_inessential_of_adequacy
 Stages 1277–1283 in landed form: Kakutani interface (1277);
 finite CRRA existence (1278); derived-context witness (1279);
 infinite-horizon existence under uniform bounds (1280); grid
-invariant law (1281); luck concentration (1282); multiplicity
+invariant law (1281); luck concentration (1282); scalar-zero
 witness inside the truncated domain (1283). -/
 theorem acceptance_tests_m6 :
     (∀ (s : Set (Fin 2 → ℝ)) (hcvx : Convex ℝ s)

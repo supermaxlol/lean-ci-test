@@ -309,9 +309,12 @@ theorem pool_and_dispatch_fail_together {cap : J → ℝ} {g μ : S → ℝ}
   have hmass : 0 < StochasticComputeDispatch.shortfallMass μ
       (aggCommon cap g) (fun _ => M0) := by
     unfold StochasticComputeDispatch.shortfallMass
-    refine lt_of_lt_of_le (mul_pos hμs hshort) ?_
+    have hshort' : 0 < max (M0 - aggCommon cap g sstar) 0 := hshort
+    refine lt_of_lt_of_le (mul_pos hμs hshort') ?_
     exact single_le_sum
-      (fun s _ => mul_nonneg (hμ.1 s) (le_max_right _ _)) (mem_univ sstar)
+      (f := fun s => μ s * max (M0 - aggCommon cap g s) 0)
+      (fun s _ => mul_nonneg (hμ.1 s)
+        (le_max_right (M0 - aggCommon cap g s) 0)) (mem_univ sstar)
   have hcov : CorrelatedComputeShockLaw.cov μ
         (shortCommon cap g (fun _ => M0))
         (fun s => c - shortCommon cap g (fun _ => M0) s)
@@ -319,7 +322,13 @@ theorem pool_and_dispatch_fail_together {cap : J → ℝ} {g μ : S → ℝ}
           (shortCommon cap g (fun _ => M0)) := by
     have h := cov_affine (μ := μ) (f := shortCommon cap g (fun _ => M0))
       hμ 1 0 (-1) c
-    simp only [one_mul, add_zero] at h
+    have e1 : (fun s => (1 : ℝ) * shortCommon cap g (fun _ => M0) s + 0)
+        = shortCommon cap g (fun _ => M0) :=
+      funext fun s => by simp
+    have e2 : (fun s => (-1 : ℝ) * shortCommon cap g (fun _ => M0) s + c)
+        = (fun s => c - shortCommon cap g (fun _ => M0) s) :=
+      funext fun s => by ring
+    rw [e1, e2] at h
     rw [h]
     ring
   exact ⟨hmono, fun s => by linarith [hmono s], hmass,
@@ -372,8 +381,11 @@ theorem attester_common_mode {cap : J → ℝ} {g μ : S → ℝ} {M0 a : ℝ}
   have hshortfun : shortCommon cap g (fun _ => M0)
       = fun s => (∑ j, cap j) * g s + (M0 - ∑ j, cap j) := by
     funext s
-    unfold shortCommon aggCommon capCommon
-    rw [max_eq_left (hpos s), ← sum_mul]
+    show max (M0 - aggCommon cap g s) 0
+      = (∑ j, cap j) * g s + (M0 - ∑ j, cap j)
+    rw [max_eq_left (hpos s)]
+    unfold aggCommon capCommon
+    rw [← sum_mul]
     ring
   have hcov : CorrelatedComputeShockLaw.cov μ (fun s => a * g s)
         (shortCommon cap g (fun _ => M0))
@@ -451,7 +463,7 @@ theorem independence_assumption_understates_reserve :
 capacity, covariance against a constant vanishes, and `ρ = 0` is the
 independent pooling share. -/
 theorem degenerate_recovers {cap : J → ℝ} :
-    (∀ s, aggCommon cap (fun _ => (0 : ℝ)) s = ∑ j, cap j) ∧
+    (∀ s : S, aggCommon cap (fun _ => (0 : ℝ)) s = ∑ j, cap j) ∧
     (∀ (μ : S → ℝ) (c : ℝ) (f : S → ℝ), MarkovStationary.Law μ →
       CorrelatedComputeShockLaw.cov μ (fun _ => c) f = 0) ∧
     (∀ {n : ℕ}, 0 < n → ∀ σ2 : ℝ,

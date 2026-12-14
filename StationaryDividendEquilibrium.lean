@@ -50,7 +50,7 @@ optimality of every household's constant plan.
 (`saving_pinned`, `constant_plan_optimal`, `aggregate_consumption`, `stationary_rent`,
 `hoursAt`), Stage 1015 (`IsStationary`, `gamma_star`, `gamma_eq`, `invest_stationary`),
 Stage 1008 (`ks`, `psi_ks`, `psi_pos_of_lt`, `psi_neg_of_gt`), Stage 1005
-(`prices_per_worker`, `prices_pos`), Stages 961-973 (`exists_unique_fixed`).
+(`prices_per_worker`, `prices_pos`), Stage 985 (`exists_unique_fixed`, assembling Stages 968-969).
 
 **Status: PROVED (stationary state).** The objective is closed for the stationary
 economy: endogenous saving, dividend income, chosen labour and stationary production in

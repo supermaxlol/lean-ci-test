@@ -45,28 +45,32 @@ witness numbers; a fixed positive floor and concentration
 to one cannot both hold, and they are never conjoined as
 conclusions about one path.
 
-**No single witness economy.** The landed milestone
-witnesses are incompatible by proved dichotomies, not by
-taste: the Milestone 4/5 chain witnesses sit at a singleton
-holder type with unit stocks and zero issuance, degenerate
-for ownership (two holders, unequal patience), for the
-majority cycle (three holders, equal shares, abstract
-payoff), and for safeguards (four holders); equal patience
-freezes shares while unequal patience concentrates them;
-majority cycles while a supermajority stabilises and quota
-one paralyses; closure is absorbing without safeguards and
-unsustainable under an entry floor; the stationary constant
-path coexists with grant-moves-shares, amendment and luck
-only at different parameter instances. The headline is
-therefore quantified over the listed assumption packages,
-and the worked example is a witness panel with a
-hypothesis table in the stage note. No identification
-between the packages is claimed beyond the joins stated in
-`FinalAssumptions`: the governed leg runs at the infinite
-package's parameters and domain bounds, and every other
-package is a separate instantiation. A unified nondegenerate
-witness would be a stage of its own; its absence is stated,
-not papered over.
+**Joint witness, separate packages.** The landed milestone
+witnesses sit at incompatible types (singleton holder for
+the Milestone 4/5 chain, two holders for ownership, three
+for the majority cycle), so the worked example remains a
+witness panel. The headline hypothesis itself is now
+inhabited at two holders and two states:
+`final_assumptions_witness` duplicates the singleton
+stationary economy over two identical holders (masses and
+shares `![1 / 2, 1 / 2]`, hours `1 / 4` each; every aggregate
+keeps its singleton value because the per-type formulas read
+masses only through `x i / μ i = 1`), duplicates the
+two-state stochastic witness agent, and joins governance
+compatibility at the same parameters and bounds with the
+constitution actually moving — at equal shares and quota
+`1 / 2` adoption needs both holders, and both strictly
+prefer the challenger through the distribution channel.
+`final_capstone_witness` applies the headline there and
+evaluates the successor split, the unit-cost price and the
+governance move. The packages remain separate
+instantiations at shared types beyond the stated joins; no
+single economy realising every leg at its panel numbers is
+claimed, and the dichotomies (equal patience freezing
+against unequal-patience concentration, majority cycle
+against supermajority stability, floor against
+concentration to one) still forbid conjoining the boundary
+regimes about one path.
 
 **Supplied items, listed in full.** The Milestone 2 package
 (parameters, constitution, validity, the identification
@@ -137,11 +141,16 @@ field anywhere in this stage.
   cycle and its non-realisability through the landed
   channels (Stage 1288); quota-one paralysis, appeal
   theatre and the cap veto player (Stage 1289).
+* `final_assumptions_witness / final_capstone_witness`:
+  joint non-vacuity at two holders and two states, every
+  field discharged, headline applied with successor split,
+  unit-cost price and governance move evaluated.
 * `no_complete_economy_claim` (NEGATIVE): the honesty
   bundle in the Stage 1196/1284 lineage with the final
   list — governance cycles forever at every discount below
-  one, no canonical clearing price under curvature above
-  one, welfare sign of the floor not unambiguous, pure
+  one, no canonical scalar excess-demand zero under curvature
+  above one (equilibrium multiplicity OPEN, Stage 1283), welfare
+  sign of the floor not unambiguous, pure
   fixed point may not exist. The name "governed ownership
   economy, restricted model, fully endogenous" is claimed
   only with the supplied-primitives list above attached:
@@ -171,7 +180,8 @@ section-implicit parameters supply named arguments.
 
 **Status: PARTIAL.** Assembly of PARTIAL milestones in one
 named regime, over separate assumption packages with the
-joins stated and no unified witness. Retained opens, named
+joins stated and a joint two-holder, two-state witness for
+the headline hypothesis. Retained opens, named
 in the milestone headers and not closed here: good set
 strictly inside the invariant domain; heterogeneous
 technology and input-price formation; slack price not
@@ -182,8 +192,9 @@ safeguards amendable below a stabilising quota,
 entrenchment not protection; selection dependence and
 non-uniform convergence; basin not global; viability
 neither welfare nor stability; continuum capital invariant
-law on the reals; price multiplicity above unit curvature
-with no canonical selection; grid law not a capital law;
+law on the reals; equilibrium price multiplicity above unit
+curvature (OPEN; Stage 1283 gives scalar zeros only, Walras gap
+`p/2`); grid law not a capital law;
 luck concentrates pathwise while expected shares freeze;
 floor design costs with ambiguous welfare sign;
 multiplicity fibres in dispatch, rents and ownership
@@ -791,8 +802,9 @@ theorem final_regressions
 bundle in the Stage 1196/1284 lineage with the final list:
 the amendment cycle never settles at discount `1 / 2`, and
 by Stage 1288 at every discount below one; there is no
-unique positive clearing price in the curvature-above-one
-exhibit, so selection is not canonical (Stage 1283); the
+unique positive zero of the scalar excess-demand function in
+the curvature-above-one exhibit, so selection is not canonical
+(Stage 1283; the zeros are not equilibria, GE multiplicity OPEN); the
 welfare sign of the floor is not unambiguous — utilitarian
 log welfare prefers the interior split at every background
 level while the supplied patience-weighted criterion flips
@@ -836,5 +848,1329 @@ theorem no_complete_economy_claim :
       .pure_fixed_point_may_not_exist.2.2.2.2⟩
 
 #print axioms FinalCapstone.no_complete_economy_claim
+
+/-- Two-type witness parameters: the stationary witness economy
+duplicated over two household types of mass `1/2` each, with
+initial shares `![1/2, 1/2]`. One input, one operator type;
+unit cost is `1`; taste share `θ = 2/7` as in
+`stationaryParams`, so the required allocation `1/2` exactly
+replaces depreciated goods capital at `δ = 1/2`, `K = 1`. -/
+def witnessParams2 : ComputeEquilibriumParams (Fin 2) (Fin 1)
+    (Fin 1) :=
+  ⟨⟨![1 / 2, 1 / 2], fun _ => 2, fun _ => 0, fun _ => 1 / 2, 0, 8,
+      1 / 4, 1 / 2, 1 / 2, 0, 0, 1, ![1 / 2, 1 / 2]⟩,
+    1 / 4, 1 / 2, 0, 0, 2 / 7, 2, 1, 1, fun _ => 1 / 2, fun _ => 1,
+    fun _ => 1, 0⟩
+
+#print axioms FinalCapstone.witnessParams2
+
+/-- Two-type witness governance menu: singleton constitution
+and access regime over `Fin 2`, identity agendas, zero payoff
+channels. -/
+def witnessMenu2 :
+    GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 2) :=
+  ⟨{⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩}, {⟨∅, ∅, 1 / 2, 0⟩},
+    id, id, fun _ => 0, fun _ => 0, fun _ => 0⟩
+
+#print axioms FinalCapstone.witnessMenu2
+
+/-- Two-type witness state: unit goods and compute stocks,
+shares `![1/2, 1/2]`, hours `1/4` for each type, zero
+budget/book/stocks at the menu constitution and access
+regime. -/
+def witnessState2 :
+    ESCBookBudgetDynamics.EndogenousState (Fin 2) Unit (Fin 1) :=
+  ⟨⟨1, 1, ![1 / 2, 1 / 2], fun _ => 1 / 4,
+      ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+        fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+        0, 0⟩,
+      ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩,
+      ⟨∅, ∅, 1 / 2, 0⟩,
+      ⟨(), (), 0, 0, fun _ => [], fun _ => DisputeFinality.init⟩⟩,
+    ⟨0, 0, 0, 0, fun _ => 1, [], DisputeFinality.init⟩⟩
+
+#print axioms FinalCapstone.witnessState2
+
+/-- **Two-type non-vacuity witness for the infinite capstone.**
+The duplicated stationary economy satisfies every field of
+`InfiniteCapstone.InfiniteAssumptions` at `I = Fin 2`,
+`κ = J = Fin 1`, `P = Unit`: parameter validity, the singleton
+menu, the reused domain bounds with positive floors, a
+stationary point at labour `1/4`, unit stocks and shares
+`![1/2, 1/2]` stepping to itself, and the constant basin
+around it. The proof mirrors
+`EndogenousFiniteHorizonExistence.equilibrium_witness` field
+by field, with `Fin.sum_univ_two` in place of
+`Fin.sum_univ_one` at every mass-weighted sum; the per-type
+hours and saving formulas duplicate exactly because they read
+the masses only through `x i / μ i = 1`. -/
+theorem infinite_assumptions_witness2 :
+    ∃ A : InfiniteCapstone.InfiniteAssumptions (I := Fin 2)
+        (κ := Fin 1) (J := Fin 1) (P := Unit),
+      A.par = witnessParams2 ∧ A.menu = witnessMenu2 ∧
+      A.b = EndogenousDateConsistency.witnessBounds ∧
+      A.st.sStar = witnessState2 ∧
+      A.st.sel
+        = EndogenousFiniteHorizonExistence.stationarySelection ∧
+      (∀ t, A.B.state t = A.st.sStar) ∧
+      (∀ t, A.B.sel t = A.st.sel) ∧
+      A.st.sel.L = 1 / 4 ∧ A.st.sStar.K = 1 ∧
+      A.st.sStar.Kc = 1 ∧ A.st.sStar.x = ![1 / 2, 1 / 2] ∧
+      ParamsValid witnessParams2 ∧
+      witnessState2
+        ∈ InvariantDomainAndTruncation.InvariantStates
+          witnessParams2 witnessMenu2
+          EndogenousDateConsistency.witnessBounds ∧
+      EndogenousDateConsistency.DerivedRegime witnessParams2
+        EndogenousDateConsistency.witnessBounds witnessState2
+        EndogenousFiniteHorizonExistence.stationarySelection ∧
+      EndogenousFiniteHorizonExistence.Step' witnessParams2
+        EndogenousFiniteHorizonExistence.stationarySelection
+        witnessState2 witnessState2 := by
+  have hpow : ((1 / 4 : ℝ)) ^ (1 / 2 : ℝ) = 1 / 2 := by
+    rw [show (1 / 4 : ℝ) = ((1 / 2 : ℝ)) ^ 2 by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((2 : ℕ) : ℝ) * (1 / 2) = 1 by norm_num, Real.rpow_one]
+  have hμ2 : ∀ i, witnessParams2.μ i = 1 / 2 :=
+    fun i => by fin_cases i <;> simp [witnessParams2]
+  have hx02 : ∀ i, witnessParams2.x0 i = 1 / 2 :=
+    fun i => by fin_cases i <;> simp [witnessParams2]
+  have hx2 : ∀ i, witnessState2.x i = 1 / 2 :=
+    fun i => by fin_cases i <;> simp [witnessState2]
+  have hμpos : ∀ i, 0 < witnessParams2.μ i :=
+    fun i => by rw [hμ2 i]; norm_num
+  have hsimplex : VotedOwnership.Simplex witnessState2.x :=
+    ⟨fun i => by rw [hx2 i]; norm_num,
+      by rw [Fin.sum_univ_two, hx2 0, hx2 1]; norm_num⟩
+  have hV : ParamsValid witnessParams2 :=
+    ⟨⟨fun i => by rw [hμ2 i]; norm_num,
+      fun _ => by norm_num [witnessParams2],
+      fun _ => by norm_num [witnessParams2],
+      fun _ => by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by norm_num [witnessParams2],
+      ⟨fun i => by rw [hx02 i]; norm_num,
+        by rw [Fin.sum_univ_two, hx02 0, hx02 1]; norm_num⟩⟩,
+    by norm_num [witnessParams2], by norm_num [witnessParams2],
+    by norm_num [witnessParams2], by norm_num [witnessParams2],
+    by norm_num [witnessParams2], by norm_num [witnessParams2],
+    by unfold outflowRate; norm_num [witnessParams2],
+    by unfold outflowRate; norm_num [witnessParams2],
+    by norm_num [witnessParams2], by norm_num [witnessParams2],
+    by norm_num [witnessParams2], by norm_num [witnessParams2],
+    by norm_num [witnessParams2],
+    fun _ => by norm_num [witnessParams2],
+    fun _ => by norm_num [witnessParams2],
+    fun _ => by norm_num [witnessParams2],
+    fun _ => by norm_num [witnessParams2],
+    by norm_num [witnessParams2], by norm_num [witnessParams2]⟩
+  have hucostVal : JointComputeFactorChoice.unitCost
+      witnessParams2.q witnessParams2.a = 1 := by
+    unfold JointComputeFactorChoice.unitCost
+    simp [witnessParams2]
+  have hlabour : InvariantDomainAndTruncation.labourOf
+      witnessParams2 witnessState2 = 1 / 4 := by
+    unfold InvariantDomainAndTruncation.labourOf
+    rw [Fin.sum_univ_two, hμ2 0, hμ2 1]
+    norm_num [witnessState2]
+  have hCqty : EndogenousDateConsistency.computeQty
+      witnessParams2 witnessState2 (1 / 4) = 1 := by
+    unfold EndogenousDateConsistency.computeQty
+      FirmOptimalComputeDemand.Cstar
+      FirmOptimalComputeDemand.base
+    rw [hucostVal]
+    show ((1 / 4 : ℝ) * (8 * (1 : ℝ) ^ (1 / 4 : ℝ)
+        * (1 / 4 : ℝ) ^ (1 - 1 / 4 - 1 / 4)) / 1)
+      ^ (1 / (1 - 1 / 4 : ℝ)) = 1
+    rw [show (1 : ℝ) - 1 / 4 - 1 / 4 = 1 / 2 by norm_num, hpow]
+    norm_num
+  have hY : EndogenousDateConsistency.outputAt witnessParams2
+      witnessState2
+      EndogenousFiniteHorizonExistence.stationarySelection
+      = 4 := by
+    unfold EndogenousDateConsistency.outputAt
+      ComputeAugmentedProduction.Y
+    rw [show EndogenousFiniteHorizonExistence
+        .stationarySelection.L = 1 / 4 from rfl, hCqty]
+    show 8 * (1 : ℝ) ^ (1 / 4 : ℝ)
+        * (1 / 4 : ℝ) ^ (1 - 1 / 4 - 1 / 4) * (1 : ℝ) ^ (1 / 4 : ℝ)
+      = 4
+    rw [show (1 : ℝ) - 1 / 4 - 1 / 4 = 1 / 2 by norm_num, hpow]
+    norm_num
+  have hRgVal : EndogenousDateConsistency.goodsReturn
+      witnessParams2 witnessState2 (1 / 4) = 3 / 2 := by
+    unfold EndogenousDateConsistency.goodsReturn
+      PartialDepreciationHouseholdSaving.grossReturn
+      ComputeAugmentedProduction.rentC
+    rw [hCqty]
+    show 1 - 1 / 2 + (1 / 4 * 8 * (1 : ℝ) ^ (1 / 4 - 1 : ℝ)
+        * (1 / 4 : ℝ) ^ (1 - 1 / 4 - 1 / 4)
+        * (1 : ℝ) ^ (1 / 4 : ℝ)) = 3 / 2
+    rw [show (1 : ℝ) - 1 / 4 - 1 / 4 = 1 / 2 by norm_num, hpow]
+    norm_num
+  have hRcVal : EndogenousDateConsistency.computeReturnOf
+      witnessParams2 = 3 / 2 := by
+    unfold EndogenousDateConsistency.computeReturnOf
+      HouseholdPortfolioComputeEquilibrium.computeReturn
+      outflowRate
+    rw [hucostVal]
+    norm_num [witnessParams2]
+  have hfix : EndogenousFiniteHorizonExistence
+        .stationarySelection.L
+      = EndogenousLabourAndHours.labourMap witnessParams2
+        witnessState2.toDynamicState
+        (EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2
+          EndogenousFiniteHorizonExistence
+            .stationarySelection.L)
+        EndogenousFiniteHorizonExistence
+          .stationarySelection.L := by
+    have hhours : ∀ i, EndogenousLabourAndHours.hoursOf
+        witnessParams2 witnessState2.toDynamicState (1 / 4)
+        (EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2 (1 / 4)) i = 1 / 4 := by
+      intro i
+      rw [EndogenousLabourAndHours.hoursOf_eq witnessParams2
+        witnessState2.toDynamicState
+        (EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2 (1 / 4)) (1 / 4) hV hμpos
+        (by norm_num [witnessState2])
+        (by rw [hCqty]; norm_num) (by norm_num) i, hx2 i, hμ2 i]
+      norm_num [witnessParams2]
+    show (1 / 4 : ℝ) = EndogenousLabourAndHours.labourMap
+      witnessParams2 witnessState2.toDynamicState
+      (EndogenousDateConsistency.computeQty witnessParams2
+        witnessState2 (1 / 4)) (1 / 4)
+    unfold EndogenousLabourAndHours.labourMap
+    rw [Fin.sum_univ_two, hhours 0, hhours 1, hμ2 0, hμ2 1]
+    norm_num
+  have hid := EndogenousIncomeExpenditureSaving
+    .savings_nonneg_identity witnessParams2
+    witnessState2.toDynamicState (1 / 4)
+    (EndogenousDateConsistency.computeQty witnessParams2
+      witnessState2 (1 / 4))
+    (EndogenousDateConsistency.goodsReturn witnessParams2
+      witnessState2 (1 / 4)) hV hμpos hsimplex
+    (by norm_num [witnessState2]) (by rw [hCqty]; norm_num)
+    (by norm_num) hfix (by rw [hRgVal]; norm_num) (1 / 2)
+  have hsavings : EndogenousIncomeExpenditureSaving.savingsAgg
+      witnessParams2 witnessState2.toDynamicState (1 / 4)
+      (EndogenousDateConsistency.computeQty witnessParams2
+        witnessState2 (1 / 4)) (1 / 2)
+      (EndogenousDateConsistency.goodsReturn witnessParams2
+        witnessState2 (1 / 4)) = 0 := by
+    unfold EndogenousIncomeExpenditureSaving.savingsAgg
+    rw [Fin.sum_univ_two, (hid.1 0 (by norm_num)).2,
+      (hid.1 1 (by norm_num)).2, hμ2 0, hμ2 1]
+    unfold EndogenousIncomeExpenditureSaving
+      .marginalSavingRate
+    rw [hRgVal]
+    norm_num [witnessParams2]
+  have hexp : EndogenousDateConsistency.expenditureAt
+      witnessParams2 witnessState2
+      EndogenousFiniteHorizonExistence.stationarySelection
+      = 7 / 2 := by
+    have hfs := ComputeAugmentedProduction.factor_shares
+      witnessParams2.A witnessParams2.α witnessParams2.γ
+      witnessState2.K (1 / 4)
+      (EndogenousDateConsistency.computeQty witnessParams2
+        witnessState2 (1 / 4))
+      (by norm_num [witnessState2]) (by norm_num)
+      (by rw [hCqty]; norm_num)
+    have hY' : ComputeAugmentedProduction.Y witnessParams2.A
+        witnessParams2.α witnessParams2.γ witnessState2.K
+        (1 / 4)
+        (EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2 (1 / 4)) = 4 := hY
+    rw [hY'] at hfs
+    norm_num only [witnessParams2] at hfs
+    show EndogenousIncomeExpenditureSaving.expenditureOf
+      witnessParams2 witnessState2.toDynamicState (1 / 4)
+      (EndogenousDateConsistency.computeQty witnessParams2
+        witnessState2 (1 / 4)) (1 / 2)
+      (EndogenousDateConsistency.goodsReturn witnessParams2
+        witnessState2 (1 / 4)) = 7 / 2
+    have h := hid.2.2.1
+    rw [hsavings] at h
+    linarith [h, hfs.1, hfs.2.1]
+  have hs : witnessState2
+      ∈ InvariantDomainAndTruncation.InvariantStates
+        witnessParams2 witnessMenu2
+        EndogenousDateConsistency.witnessBounds := by
+    refine ⟨by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2],
+      by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2],
+      by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2],
+      by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2], ?_, hsimplex,
+      by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2],
+      by norm_num [EndogenousDateConsistency.witnessBounds,
+        witnessState2],
+      by norm_num [witnessState2], by norm_num [witnessState2],
+      Finset.mem_singleton_self _, Finset.mem_singleton_self _,
+      ⟨by norm_num [witnessState2], by norm_num [witnessState2],
+        by norm_num [witnessState2], by norm_num [witnessState2],
+        by norm_num [witnessState2], by norm_num [witnessState2],
+        by norm_num [witnessState2], by norm_num [witnessState2],
+        by norm_num [witnessState2], by norm_num [witnessState2]⟩,
+      ?_, fun _ => by norm_num [witnessParams2]⟩
+    · unfold InvariantDomainAndTruncation.Adequate
+      rw [hlabour]
+      show EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2 (1 / 4)
+        ≤ witnessState2.Kc
+      rw [hCqty]
+      norm_num [witnessState2]
+    · funext t
+      simp [witnessState2, RecognisedReceipts.receipts,
+        RecognisedReceipts.settledDone,
+        RecognisedReceipts.settledOutage, EscPrimitives.triggered,
+        RightsObligations.total]
+  have hfunds : FundingPortfolioAndGoodsClosure.fundsOf
+      (EndogenousDateConsistency.savingsAt witnessParams2
+        witnessState2
+        EndogenousFiniteHorizonExistence.stationarySelection)
+      EndogenousFiniteHorizonExistence
+        .stationarySelection.retained = 1 := by
+    unfold FundingPortfolioAndGoodsClosure.fundsOf
+      EndogenousDateConsistency.savingsAt
+    rw [show EndogenousFiniteHorizonExistence
+        .stationarySelection.L = 1 / 4 from rfl,
+      show EndogenousFiniteHorizonExistence
+        .stationarySelection.D = 1 / 2 from rfl, hsavings]
+    norm_num [EndogenousFiniteHorizonExistence
+      .stationarySelection]
+  have hr : EndogenousDateConsistency.DerivedRegime
+      witnessParams2 EndogenousDateConsistency.witnessBounds
+      witnessState2
+      EndogenousFiniteHorizonExistence.stationarySelection := by
+    refine ⟨hμpos,
+      by rw [Fin.sum_univ_two, hμ2 0, hμ2 1]; norm_num,
+      by norm_num [witnessParams2],
+      by norm_num [witnessParams2], by rw [hucostVal]; norm_num,
+      by norm_num [EndogenousFiniteHorizonExistence
+        .stationarySelection], by
+        show (1 / 4 : ℝ)
+          = ∑ i, witnessParams2.μ i * witnessState2.ℓ i
+        rw [Fin.sum_univ_two, hμ2 0, hμ2 1]
+        norm_num [witnessState2],
+      hfix,
+      by norm_num [EndogenousFiniteHorizonExistence
+        .stationarySelection], ?_, ?_, ?_,
+      by norm_num [witnessParams2,
+        EndogenousDateConsistency.witnessBounds,
+        EndogenousFiniteHorizonExistence.stationarySelection],
+      by norm_num [EndogenousFiniteHorizonExistence
+        .stationarySelection], ?_,
+      by norm_num [EndogenousFiniteHorizonExistence
+        .stationarySelection], Or.inl rfl, ?_, ?_⟩
+    · rw [hexp, hY]
+      norm_num [witnessParams2]
+    · show EndogenousFiniteHorizonExistence
+          .stationarySelection.alloc
+        = FundingPortfolioAndGoodsClosure.allocRequired
+          witnessParams2.θ
+          (EndogenousDateConsistency.outputAt witnessParams2
+            witnessState2
+            EndogenousFiniteHorizonExistence
+              .stationarySelection)
+          (EndogenousDateConsistency.expenditureAt
+            witnessParams2 witnessState2
+            EndogenousFiniteHorizonExistence
+              .stationarySelection)
+          (GoodsComputeResourceConstraint.resourceCostOf
+            witnessParams2.q witnessParams2.a
+            (EndogenousDateConsistency.computeQty witnessParams2
+              witnessState2
+              EndogenousFiniteHorizonExistence
+                .stationarySelection.L))
+      rw [hY, hexp, show EndogenousFiniteHorizonExistence
+          .stationarySelection.L = 1 / 4 from rfl, hCqty]
+      unfold FundingPortfolioAndGoodsClosure.allocRequired
+        GoodsComputeResourceConstraint.resourceCostOf
+      rw [hucostVal]
+      norm_num [witnessParams2,
+        EndogenousFiniteHorizonExistence.stationarySelection]
+    · show EndogenousFiniteHorizonExistence
+          .stationarySelection.alloc
+        ∈ HouseholdBestResponseCorrespondence.portfolioBR
+          (EndogenousDateConsistency.goodsReturn witnessParams2
+            witnessState2
+            EndogenousFiniteHorizonExistence
+              .stationarySelection.L)
+          (EndogenousDateConsistency.computeReturnOf
+            witnessParams2)
+          (FundingPortfolioAndGoodsClosure.fundsOf
+            (EndogenousDateConsistency.savingsAt witnessParams2
+              witnessState2
+              EndogenousFiniteHorizonExistence
+                .stationarySelection)
+            EndogenousFiniteHorizonExistence
+              .stationarySelection.retained)
+      rw [show EndogenousFiniteHorizonExistence
+          .stationarySelection.L = 1 / 4 from rfl, hRgVal,
+        hRcVal, hfunds,
+        (HouseholdBestResponseCorrespondence
+          .portfolioBR_interval
+          (Rg := (3 / 2 : ℝ)) (Rc := (3 / 2 : ℝ)) (F := (1 : ℝ))
+          (by norm_num)).2.2.1 rfl]
+      exact ⟨by norm_num [EndogenousFiniteHorizonExistence
+          .stationarySelection],
+        by norm_num [EndogenousFiniteHorizonExistence
+          .stationarySelection]⟩
+    · show FundingPortfolioAndGoodsClosure.invCOf
+          witnessParams2.ph
+          (FundingPortfolioAndGoodsClosure.fundsOf
+            (EndogenousDateConsistency.savingsAt witnessParams2
+              witnessState2
+              EndogenousFiniteHorizonExistence
+                .stationarySelection)
+            EndogenousFiniteHorizonExistence
+              .stationarySelection.retained)
+          EndogenousFiniteHorizonExistence
+            .stationarySelection.alloc
+        ≤ outflowRate witnessParams2
+          * EndogenousDateConsistency.witnessBounds.Kcmax
+      rw [hfunds]
+      unfold FundingPortfolioAndGoodsClosure.invCOf outflowRate
+      norm_num [witnessParams2,
+        EndogenousDateConsistency.witnessBounds,
+        EndogenousFiniteHorizonExistence.stationarySelection]
+    · show (∑ j, EndogenousFiniteHorizonExistence
+          .stationarySelection.x j)
+        = EndogenousDateConsistency.computeQty witnessParams2
+          witnessState2
+          EndogenousFiniteHorizonExistence
+            .stationarySelection.L
+      rw [show EndogenousFiniteHorizonExistence
+          .stationarySelection.L = 1 / 4 from rfl, hCqty]
+      simp [EndogenousFiniteHorizonExistence.stationarySelection]
+    · show EndogenousFiniteHorizonExistence
+          .stationarySelection.x
+        ∈ OperatorBestResponseCorrespondence.supplyBR
+          witnessParams2.q (fun _ => witnessParams2.a)
+          (OperatorSupplyAttainability.capOf
+            witnessState2.toDynamicState)
+          (JointComputeFactorChoice.unitCost witnessParams2.q
+            witnessParams2.a)
+      rw [hucostVal,
+        OperatorBestResponseCorrespondence
+          .supplyBR_characterisation]
+      refine ⟨fun j => ⟨by norm_num
+          [EndogenousFiniteHorizonExistence
+            .stationarySelection], ?_⟩,
+        fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
+      · unfold OperatorSupplyAttainability.capOf
+        norm_num [witnessState2,
+          EndogenousFiniteHorizonExistence.stationarySelection]
+      · exfalso
+        unfold HeterogeneousComputeOperators.unitCostOp at hlt
+        rw [show JointComputeFactorChoice.unitCost
+            witnessParams2.q
+            ((fun _ => witnessParams2.a) j) = 1 from hucostVal]
+          at hlt
+        exact lt_irrefl 1 hlt
+      · exfalso
+        unfold HeterogeneousComputeOperators.unitCostOp at hgt
+        rw [show JointComputeFactorChoice.unitCost
+            witnessParams2.q
+            ((fun _ => witnessParams2.a) j) = 1 from hucostVal]
+          at hgt
+        exact lt_irrefl 1 hgt
+  have hstep : EndogenousFiniteHorizonExistence.Step'
+      witnessParams2
+      EndogenousFiniteHorizonExistence.stationarySelection
+      witnessState2 witnessState2 := by
+    refine ⟨⟨by
+        show (∑ i, witnessParams2.μ i * witnessState2.ℓ i)
+          = EndogenousFiniteHorizonExistence
+            .stationarySelection.L
+        rw [Fin.sum_univ_two, hμ2 0, hμ2 1]
+        norm_num [witnessState2,
+          EndogenousFiniteHorizonExistence.stationarySelection],
+      by norm_num [witnessParams2, witnessState2,
+        EndogenousFiniteHorizonExistence.stationarySelection],
+      ?_, ?_, Or.inl rfl, rfl, rfl, Or.inl rfl, Or.inl rfl⟩,
+      0, ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        fun _ => 1, [], witnessState2.stocks.dispute⟩, ?_⟩
+    · show witnessState2.Kc
+        = (1 - outflowRate witnessParams2) * witnessState2.Kc
+          + FundingPortfolioAndGoodsClosure.invCOf
+            witnessParams2.ph
+            (FundingPortfolioAndGoodsClosure.fundsOf
+              (EndogenousDateConsistency.savingsAt witnessParams2
+                witnessState2
+                EndogenousFiniteHorizonExistence
+                  .stationarySelection)
+              EndogenousFiniteHorizonExistence
+                .stationarySelection.retained)
+            EndogenousFiniteHorizonExistence
+              .stationarySelection.alloc
+      rw [hfunds]
+      unfold FundingPortfolioAndGoodsClosure.invCOf outflowRate
+      norm_num [witnessParams2, witnessState2,
+        EndogenousFiniteHorizonExistence.stationarySelection]
+    · show witnessState2.x
+        = ConstrainedShares.stepK
+          EndogenousFiniteHorizonExistence
+            .stationarySelection.γi
+          EndogenousFiniteHorizonExistence
+            .stationarySelection.lamUsed witnessParams2.κ
+          witnessState2.x
+      funext i
+      rw [hx2 i]
+      simp only [ConstrainedShares.stepK,
+        ConstrainedShares.saveStep, VotedOwnership.issue]
+      rw [hx2 i, Fin.sum_univ_two, hx2 0, hx2 1]
+      norm_num [witnessParams2,
+        EndogenousFiniteHorizonExistence.stationarySelection]
+    · simp [ESCBookBudgetDynamics.stepStocks,
+        ESCBookBudgetDynamics.netOf,
+        ESCBookBudgetDynamics.budgetLinesOf, witnessState2]
+  let st2 : StationaryIntegratedPath.StationaryIntegrated
+      witnessParams2 witnessMenu2
+      EndogenousDateConsistency.witnessBounds :=
+    ⟨witnessState2,
+      EndogenousFiniteHorizonExistence.stationarySelection,
+      hs, hr, hstep⟩
+  have hδ0 : 0 < witnessParams2.δ := hV.toValid.hδ
+  have hδ1 : witnessParams2.δ < 1 := hV.toValid.hδ1
+  have hKstar : st2.sStar.K = 1 := rfl
+  let B2 : IntegratedConvergence.Basin witnessParams2
+      witnessMenu2 EndogenousDateConsistency.witnessBounds
+      st2 :=
+    { state := fun _ => st2.sStar
+      sel := fun _ => st2.sel
+      alloc := fun _ => witnessParams2.δ
+      q := 1 - witnessParams2.δ
+      inDomain := fun _ => st2.inDomain
+      regime := fun _ => st2.regime
+      step := fun _ => st2.step_self
+      reduced := by
+        intro t
+        show st2.sStar.K
+          = (1 - witnessParams2.δ) * st2.sStar.K
+            + witnessParams2.δ
+        rw [hKstar]
+        ring
+      alloc_fix := by rw [hKstar]; ring
+      map_mono := by
+        intro a b' _ hab
+        show (1 - witnessParams2.δ) * a + witnessParams2.δ
+          ≤ (1 - witnessParams2.δ) * b' + witnessParams2.δ
+        have h1 : (0 : ℝ) ≤ 1 - witnessParams2.δ := by linarith
+        linarith [mul_le_mul_of_nonneg_left hab h1]
+      map_up := by
+        intro K hKpos hKlt
+        rw [hKstar] at hKlt
+        show K < (1 - witnessParams2.δ) * K + witnessParams2.δ
+        nlinarith [mul_pos hδ0 (sub_pos.mpr hKlt)]
+      map_down := by
+        intro K hKgt
+        rw [hKstar] at hKgt
+        show (1 - witnessParams2.δ) * K + witnessParams2.δ < K
+        nlinarith [mul_pos hδ0 (sub_pos.mpr hKgt)]
+      map_cont := by
+        intro K _
+        show ContinuousAt
+          (fun K : ℝ => (1 - witnessParams2.δ) * K
+            + witnessParams2.δ) K
+        exact (continuousAt_const.mul continuousAt_id).add
+          continuousAt_const
+      map_contract := by
+        intro K _
+        show |(1 - witnessParams2.δ) * K + witnessParams2.δ
+            - st2.sStar.K|
+          ≤ (1 - witnessParams2.δ) * |K - st2.sStar.K|
+        rw [hKstar, show (1 - witnessParams2.δ) * K
+            + witnessParams2.δ - 1
+            = (1 - witnessParams2.δ) * (K - 1) by ring, abs_mul,
+          abs_of_nonneg (by linarith :
+            (0 : ℝ) ≤ 1 - witnessParams2.δ)]
+      Kstar_pos := by rw [hKstar]; norm_num
+      K_pos := fun _ => by rw [hKstar]; norm_num
+      q_nonneg := by linarith
+      q_lt_one := by linarith
+      kc_gap := fun _ => by simp
+      x_gap := fun _ _ => by simp
+      ell_gap := fun _ _ => by simp
+      serv_gap := fun _ _ => by simp
+      cash_gap := fun _ => by simp
+      reserve_gap := fun _ => by simp
+      labour_gap := fun _ => by simp
+      constitution_eventually := ⟨0, fun _ _ => rfl⟩
+      access_eventually := ⟨0, fun _ _ => rfl⟩ }
+  refine ⟨⟨witnessParams2, witnessMenu2,
+      EndogenousDateConsistency.witnessBounds, hV,
+      by norm_num [EndogenousDateConsistency.witnessBounds],
+      by norm_num [EndogenousDateConsistency.witnessBounds],
+      st2, B2⟩,
+    rfl, rfl, rfl, rfl, rfl, fun _ => rfl, fun _ => rfl,
+    rfl, rfl, rfl, rfl, hV, hs, hr, hstep⟩
+
+#print axioms FinalCapstone.infinite_assumptions_witness2
+
+
+namespace StochasticTwoAgentWitness
+
+open DynamicComputeEquilibriumState
+open EndogenousDateConsistency
+
+/-- Two-state, two-agent dated economy: the Stage 1278 witness agent
+duplicated, so each agent is identical to the witness household. -/
+def economy2 : StochasticFiniteCRRA.Economy (Fin 2) (Fin 2) where
+  P := fun _ _ => 1 / 2
+  hP := ⟨fun _ _ => by norm_num, fun s => by
+    rw [Fin.sum_univ_two]; norm_num⟩
+  σ := fun _ => 2
+  θ := fun _ => 1 / 4
+  ω := fun _ _ => 2
+  U := fun _ => StochasticFiniteCRRA.crraUtility 2 (fun _ => 1 / 2)
+  M := 5
+  qmin := 1 / 4
+
+/-- Validity of the duplicated economy, field by field as in
+`StochasticFiniteCRRA.crra_witness`; no field depends on the agent
+index, so duplication changes nothing. -/
+theorem economy2_valid : StochasticFiniteCRRA.Valid economy2 :=
+  { hσ := fun _ => by show (0 : ℝ) < 2; norm_num
+    hθ0 := fun _ => by show (0 : ℝ) < 1 / 4; norm_num
+    hθ1 := fun _ => by show (1 : ℝ) / 4 < 1; norm_num
+    hω := fun _ _ => by show (0 : ℝ) < 2; norm_num
+    hM := by show (0 : ℝ) ≤ 5; norm_num
+    hqmin := by show (0 : ℝ) < 1 / 4; norm_num
+    hUcont := fun _ =>
+      StochasticFiniteCRRA.crraUtility_continuous 2 (fun _ => 1 / 2)
+    hUq := fun _ q =>
+      StochasticFiniteCRRA.crraUtility_quasiconcaveOn_budget
+        (by norm_num) (fun _ => by norm_num) 5 (fun _ => 2) q }
+
+/-- Duplicated stationary parameters over two agents. Positional, in
+the `witnessParams` order: `⟨μ, φ, m, κ, i0, A, α, δ, s, lam, g, K0,
+x0⟩` then `γ, δw, δr, δo, θ, σ, uc, ph, βi, q, a, lo`. -/
+def par2 : ComputeEquilibriumParams (Fin 2) (Fin 1) (Fin 1) :=
+  ⟨⟨![(1 / 2 : ℝ), 1 / 2], fun _ => 2, fun _ => 0, fun _ => 1 / 2, 0,
+      8, 1 / 4, 1 / 2, 1 / 2, 0, 0, 1, ![(1 / 2 : ℝ), 1 / 2]⟩,
+    1 / 4, 1 / 2, 0, 0, 2 / 7, 2, 1, 1, fun _ => 1 / 2, fun _ => 1,
+    fun _ => 1, 0⟩
+
+/-- Duplicated governance menu: singleton constitution and access
+regime (access sets now over `Fin 2`), identity agendas, zero payoff
+channels, as in `witnessMenu`. -/
+def menu2 :
+    GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 2) :=
+  ⟨{⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩}, {⟨∅, ∅, 1 / 2, 0⟩},
+    id, id, fun _ => 0, fun _ => 0, fun _ => 0⟩
+
+/-- Domain bounds, unchanged from `witnessBounds`:
+`Kmin = 1`, `Kmax = 4`, `Kcmin = 1`, `Kcmax = 2`, zero cash/reserve
+floors. -/
+def bounds : InvariantDomainAndTruncation.DomainBounds :=
+  ⟨1, 4, 1, 2, 0, 0⟩
+
+/-- Duplicated stationary state: unit goods and compute stocks,
+shares `![1 / 2, 1 / 2]`, hours `1 / 4` per agent, zero
+budget/book/dated stocks at the menu constitution and access
+regime, as in `witnessState`. -/
+def state2 :
+    ESCBookBudgetDynamics.EndogenousState (Fin 2) Unit (Fin 1) :=
+  ⟨⟨1, 1, ![(1 / 2 : ℝ), 1 / 2], fun _ => 1 / 4,
+      ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+        fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+        0, 0⟩,
+      ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩,
+      ⟨∅, ∅, 1 / 2, 0⟩,
+      ⟨(), (), 0, 0, fun _ => [], fun _ => DisputeFinality.init⟩⟩,
+    ⟨0, 0, 0, 0, fun _ => 1, [], DisputeFinality.init⟩⟩
+
+/-- Stationary selection: labour `1 / 4`, distribution `1 / 2`,
+allocation `1 / 2`, operator fill `1`, no issuance, retained cash
+`1`. Positional, in the `DerivedSelection` order
+`L, D, alloc, x, γi, lamUsed, retained`. -/
+def sel : DerivedSelection (Fin 1) :=
+  ⟨1 / 4, 1 / 2, 1 / 2, fun _ => 1, 0, 0, 1⟩
+
+/-- Derived selection constant across the two states. -/
+def sd2 : StochasticContextFromChoices.StochasticDerivedSelection
+    (Fin 2) (Fin 2) Unit (Fin 1) :=
+  ⟨fun _ => state2, fun _ => sel⟩
+
+/-- **Two-agent capstone assumptions from the three sibling legs.**
+Given parameter validity, domain membership and the derived regime
+at the duplicated stationary instance (named hypotheses, supplied
+by the sibling block), every remaining field of
+`StochasticCapstone.Assumptions (Fin 2) (Fin 2) (Fin 1) (Fin 1) Unit
+(Fin 2) (Fin 2)` is evaluated here: dated duplicated economies with
+validity proved above, uniform bound `B = 5` rechecked
+(`M = 5 ≤ 5`, `ω = 2 ≤ 5` for both agents), positive floors from
+`bounds`, per-state domain/regime legs by constancy of `sd2`, and
+the Stage 1281 witness grid data. The capstone conclusions are then
+read back as in `StochasticCapstone.capstone_witness`, with the
+infinite-horizon excess bound now carrying `Fintype.card (Fin 2)`. -/
+theorem assumptions_two_agent
+    (hVpar : ParamsValid par2)
+    (hstate : state2
+      ∈ InvariantDomainAndTruncation.InvariantStates par2 menu2
+        bounds)
+    (hregime : DerivedRegime par2 bounds state2 sel) :
+    ∃ A : StochasticCapstone.Assumptions (Fin 2) (Fin 2) (Fin 1)
+        (Fin 1) Unit (Fin 2) (Fin 2),
+      A.B = 5
+        ∧ (∀ t : ℕ, (A.E t).qmin = 1 / 4 ∧ (A.E t).M = 5
+            ∧ ∀ i : Fin 2, (A.E t).σ i = 2 ∧ (A.E t).θ i = 1 / 4
+              ∧ ∀ s : Fin 2, (A.E t).ω i s = 2)
+        ∧ A.par = par2 ∧ A.menu = menu2 ∧ A.b = bounds
+        ∧ A.sd = sd2
+        ∧ StochasticContextFromChoices.PathwiseConsistent A.par A.b
+            A.sd
+        ∧ (∃ eq : StochasticCRRAInfinite.InfiniteEquilibrium A.E,
+            (∀ (t : ℕ) (s : Fin 2), 0 ≤ eq.q t s ∧ eq.q t s ≤ 1)
+              ∧ ∀ (t : ℕ) (s : Fin 2),
+                |eq.x t s| ≤ 2 * (Fintype.card (Fin 2) : ℝ) * A.B)
+        ∧ (∃ μ : Fin 2 × Fin 2 → ℝ, MarkovStationary.Law μ
+            ∧ InvariantLaws.Stationary
+                (ComputeCapitalInvariantLaw.gridKernel A.tech
+                  A.policy A.grid) μ
+            ∧ ∀ B' : ℝ, (∀ g : Fin 2, |A.grid.point g| ≤ B') →
+                |∑ a : Fin 2 × Fin 2, μ a * A.grid.point a.2| ≤ B')
+        ∧ CaptureConcentration.herf
+            StochasticOwnershipLimit.luckStart = 1 / 2 := by
+  set A : StochasticCapstone.Assumptions (Fin 2) (Fin 2) (Fin 1)
+      (Fin 1) Unit (Fin 2) (Fin 2) :=
+    { E := fun _ => economy2
+      hV := fun _ => economy2_valid
+      B := 5
+      hB := fun _ => ⟨by show (5 : ℝ) ≤ 5; norm_num,
+        fun _ _ => by show (2 : ℝ) ≤ 5; norm_num⟩
+      par := par2
+      Vpar := hVpar
+      menu := menu2
+      b := bounds
+      sd := sd2
+      hs := fun _ => hstate
+      hbK := by show (0 : ℝ) < 1; norm_num
+      hbKc := by show (0 : ℝ) ≤ 1; norm_num
+      hr := fun _ => hregime
+      tech := ComputeCapitalInvariantLaw.witnessTech
+      policy := ComputeCapitalInvariantLaw.witnessPolicy
+      grid := ComputeCapitalInvariantLaw.witnessGrid } with hA
+  obtain ⟨-, hctx, hinf, hgrid, hluck, -, -, -⟩ :=
+    StochasticCapstone.stochastic_crra_capstone A
+  refine ⟨A, rfl, fun t => ⟨rfl, rfl, fun i => ⟨rfl, rfl,
+      fun s => rfl⟩⟩, rfl, rfl, rfl, rfl, hctx.2.1, hinf, hgrid,
+    hluck.1⟩
+
+#print axioms StochasticTwoAgentWitness.assumptions_two_agent
+
+end StochasticTwoAgentWitness
+
+/-- Two-holder status-quo constitution: the Stage 1270 witness
+constitution unchanged. Ordinary quota `1 / 2` is kept, not lowered:
+at equal shares `![1 / 2, 1 / 2]` strict decisiveness at quota
+`1 / 2` requires weight above `1 / 2` of total weight `1`, so no
+singleton is decisive and the unique decisive coalition is the full
+pair. Adoption therefore needs both holders, and both strictly
+prefer the challenger through the distribution channel below. -/
+def gov2C0 : ComputeConstitutionalAmendments.Constitution :=
+  ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩
+
+#print axioms FinalCapstone.gov2C0
+
+/-- Two-holder challenger constitution: identical ranges, version
+one. The distribution channel reads the version, so each holder's
+payoff rises from `(1 / 2) * 0` to `(1 / 2) * 1` at equal shares. -/
+def gov2C1 : ComputeConstitutionalAmendments.Constitution :=
+  ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 1⟩
+
+#print axioms FinalCapstone.gov2C1
+
+/-- The challenger differs from the status quo, by version. -/
+theorem gov2C1_ne_gov2C0 : gov2C1 ≠ gov2C0 := by
+  intro h
+  have hv := congrArg
+    ComputeConstitutionalAmendments.Constitution.version h
+  norm_num [gov2C0, gov2C1] at hv
+
+#print axioms FinalCapstone.gov2C1_ne_gov2C0
+
+/-- Two-holder access regime: the Stage 1270 witness regime over
+`Fin 2`. -/
+def gov2R0 :
+    ComputeParticipationAccessGovernance.AccessRegime (Fin 2) :=
+  ⟨∅, ∅, 1 / 2, 0⟩
+
+#print axioms FinalCapstone.gov2R0
+
+/-- Two-holder two-constitution menu: agenda proposes the
+challenger against the status quo and itself thereafter, access
+agenda is the identity, distribution channel is the constitution
+version, audit and access channels are zero. The sibling block's
+`menu2` is assumed equal to this menu. -/
+def gov2Menu :
+    GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 2) where
+  constitutions := {gov2C0, gov2C1}
+  accessRegimes := {gov2R0}
+  agenda := fun c => if c = gov2C0 then gov2C1 else c
+  agendaAccess := id
+  distribution := fun c => c.version
+  auditIncidence := fun _ => 0
+  accessValue := fun _ => 0
+
+#print axioms FinalCapstone.gov2Menu
+
+/-- Two-holder governance game at the supplied menu: majority rule
+(quota `1 / 2`, kept as in `gov2C0`), equal supplied shares,
+zero discount, horizon two. The supplied share interface is
+irrelevant to compatibility — the realised game replaces it by the
+path shares — and is set to the equal split. -/
+def gov2Game
+    (menu2 : GovernanceFeedbackAndAmendment.GovernanceMenu
+      (Fin 2)) :
+    AmendmentBackwardInduction.GovernanceGame (Fin 2) where
+  menu := menu2
+  rule := VotingRulesOnMenu.majorityRule
+  shares := fun _ => ![1 / 2, 1 / 2]
+  discount := 0
+  horizon := 2
+
+#print axioms FinalCapstone.gov2Game
+
+/-- The full pair is decisive at equal shares and quota `1 / 2`:
+total weight `1`, coalition weight `1`, and `1 / 2 * 1 < 1`.
+No singleton is decisive, since `1 / 2` is not above `1 / 2`;
+adoption at this quota is a both-holders event. -/
+theorem gov2_decisive_univ :
+    VotingPower.Decisive (fun _ : Fin 2 => (1 / 2 : ℝ)) (1 / 2)
+      Finset.univ := by
+  unfold VotingPower.Decisive VotingPower.weight
+  rw [Fin.sum_univ_two]
+  norm_num
+
+#print axioms FinalCapstone.gov2_decisive_univ
+
+/-- **Adoption computation at equal shares.** For any game with
+the two-holder menu, majority rule and zero discount, evaluated
+at a path whose date-`t` shares are `![1 / 2, 1 / 2]`, the
+backward-induction successor adopts the challenger against the
+status quo and keeps it thereafter, access unchanged. The
+decisive coalition is the full pair — the only coalition above
+quota `1 / 2` at equal weights — and both members strictly
+prefer the challenger through the distribution channel, payoff
+`1 / 2` against `0` each. No constitution or access regime beats
+itself, so the challenger rests once adopted. -/
+theorem gov2Successor
+    (game : AmendmentBackwardInduction.GovernanceGame (Fin 2))
+    (state : ℕ → ESCBookBudgetDynamics.EndogenousState (Fin 2)
+      P J)
+    (t k : ℕ) (hmenu : game.menu = gov2Menu)
+    (hrule : game.rule = VotingRulesOnMenu.majorityRule)
+    (hdisc : game.discount = 0)
+    (hx : (state t).x = ![1 / 2, 1 / 2]) :
+    AmendmentBackwardInduction.govSuccessor
+        (GovernedEconomyFinite.realisedGame game state) t k
+        gov2C0 gov2R0 = (gov2C1, gov2R0) ∧
+      AmendmentBackwardInduction.govSuccessor
+        (GovernedEconomyFinite.realisedGame game state) t k
+        gov2C1 gov2R0 = (gov2C1, gov2R0) := by
+  have hx' : (state t).x = fun _ => 1 / 2 := by
+    rw [hx]
+    funext i
+    fin_cases i <;> simp
+  have hpay : ∀ (c' : ComputeConstitutionalAmendments.Constitution)
+      (r' : ComputeParticipationAccessGovernance.AccessRegime
+        (Fin 2)) (i : Fin 2),
+      AmendmentBackwardInduction.continuationPayoff
+          (GovernedEconomyFinite.realisedGame game state) t k
+          c' r' i
+        = 1 / 2 * c'.version := by
+    intro c' r' i
+    unfold AmendmentBackwardInduction.continuationPayoff
+      GovernanceFeedbackAndAmendment.amendmentPayoff
+    rw [hmenu]
+    simp [GovernedEconomyFinite.realisedGame, hx', gov2Menu, hdisc]
+  have hempty : ¬ VotingPower.Decisive
+      (fun _ : Fin 2 => (1 / 2 : ℝ)) (1 / 2) ∅ := by
+    unfold VotingPower.Decisive VotingPower.weight
+    rw [Finset.sum_empty, Fin.sum_univ_two]
+    norm_num
+  have hbeats : VotingRulesOnMenu.Beats
+      VotingRulesOnMenu.majorityRule
+      (fun c' i =>
+        AmendmentBackwardInduction.continuationPayoff
+          (GovernedEconomyFinite.realisedGame game state) t k
+          c' gov2R0 i)
+      ((GovernedEconomyFinite.realisedGame game state).shares t)
+      gov2C1 gov2C0 := by
+    refine ⟨Finset.univ, ?_, fun i _ => ?_⟩
+    · show VotingPower.Decisive
+        (VotingRulesOnMenu.majorityRule.weights
+          ((GovernedEconomyFinite.realisedGame game state).shares
+            t))
+        VotingRulesOnMenu.majorityRule.quota Finset.univ
+      simp only [GovernedEconomyFinite.realisedGame, hx']
+      exact gov2_decisive_univ
+    · rw [hpay gov2C0 gov2R0 i, hpay gov2C1 gov2R0 i]
+      norm_num [gov2C0, gov2C1]
+  have hnoBeats : ¬ VotingRulesOnMenu.Beats
+      VotingRulesOnMenu.majorityRule
+      (fun c' i =>
+        AmendmentBackwardInduction.continuationPayoff
+          (GovernedEconomyFinite.realisedGame game state) t k
+          c' gov2R0 i)
+      ((GovernedEconomyFinite.realisedGame game state).shares t)
+      gov2C1 gov2C1 := by
+    rintro ⟨S, hdecS, hlt⟩
+    have hne : S.Nonempty := by
+      by_contra hne
+      rw [Finset.not_nonempty_iff_eq_empty] at hne
+      subst hne
+      simp only [GovernedEconomyFinite.realisedGame, hx'] at hdecS
+      exact hempty hdecS
+    obtain ⟨i, hi⟩ := hne
+    exact lt_irrefl _ (hlt i hi)
+  have hnoAccess : ∀ c :
+        ComputeConstitutionalAmendments.Constitution,
+      ¬ AmendmentBackwardInduction.AccessBeats
+        VotingRulesOnMenu.majorityRule
+        (fun r' i =>
+          AmendmentBackwardInduction.continuationPayoff
+            (GovernedEconomyFinite.realisedGame game state) t k
+            c r' i)
+        ((GovernedEconomyFinite.realisedGame game state).shares t)
+        gov2R0 gov2R0 := by
+    intro c hacc
+    obtain ⟨S, hdecS, hlt⟩ := hacc
+    have hne : S.Nonempty := by
+      by_contra hne
+      rw [Finset.not_nonempty_iff_eq_empty] at hne
+      subst hne
+      simp only [GovernedEconomyFinite.realisedGame, hx'] at hdecS
+      exact hempty hdecS
+    obtain ⟨i, hi⟩ := hne
+    exact lt_irrefl _ (hlt i hi)
+  constructor
+  · apply Prod.ext
+    · show (AmendmentBackwardInduction.adoptStep
+          (GovernedEconomyFinite.realisedGame game state)
+          (AmendmentBackwardInduction.continuationPayoff
+            (GovernedEconomyFinite.realisedGame game state) t k)
+          ((GovernedEconomyFinite.realisedGame game state).shares
+            t) gov2C0 gov2R0).1
+        = gov2C1
+      unfold AmendmentBackwardInduction.adoptStep
+      rw [if_pos]
+      · simp [GovernedEconomyFinite.realisedGame, hmenu, gov2Menu]
+      · refine ⟨?_, ?_⟩
+        · simp [GovernedEconomyFinite.realisedGame, hmenu,
+            gov2Menu]
+        · have hag0 : (GovernedEconomyFinite.realisedGame game
+              state).menu.agenda gov2C0 = gov2C1 := by
+            simp [GovernedEconomyFinite.realisedGame, hmenu,
+              gov2Menu]
+          rw [hag0, show (GovernedEconomyFinite.realisedGame game
+              state).rule
+              = VotingRulesOnMenu.majorityRule from hrule]
+          exact hbeats
+    · show (AmendmentBackwardInduction.adoptStep
+          (GovernedEconomyFinite.realisedGame game state)
+          (AmendmentBackwardInduction.continuationPayoff
+            (GovernedEconomyFinite.realisedGame game state) t k)
+          ((GovernedEconomyFinite.realisedGame game state).shares
+            t) gov2C0 gov2R0).2
+        = gov2R0
+      unfold AmendmentBackwardInduction.adoptStep
+      rw [if_neg]
+      rintro ⟨-, hacc⟩
+      have hagR : (GovernedEconomyFinite.realisedGame game
+            state).menu.agendaAccess gov2R0 = gov2R0 := by
+        simp [GovernedEconomyFinite.realisedGame, hmenu, gov2Menu]
+      rw [hagR, show (GovernedEconomyFinite.realisedGame game
+          state).rule
+          = VotingRulesOnMenu.majorityRule from hrule] at hacc
+      exact hnoAccess gov2C0 hacc
+  · apply Prod.ext
+    · show (AmendmentBackwardInduction.adoptStep
+          (GovernedEconomyFinite.realisedGame game state)
+          (AmendmentBackwardInduction.continuationPayoff
+            (GovernedEconomyFinite.realisedGame game state) t k)
+          ((GovernedEconomyFinite.realisedGame game state).shares
+            t) gov2C1 gov2R0).1
+        = gov2C1
+      unfold AmendmentBackwardInduction.adoptStep
+      rw [if_neg]
+      rintro ⟨hagenda, hbeats'⟩
+      have hag : (GovernedEconomyFinite.realisedGame game
+            state).menu.agenda gov2C1 = gov2C1 := by
+        simp [GovernedEconomyFinite.realisedGame, hmenu, gov2Menu,
+          gov2C1_ne_gov2C0]
+      rw [hag, show (GovernedEconomyFinite.realisedGame game
+          state).rule
+          = VotingRulesOnMenu.majorityRule from hrule] at hbeats'
+      exact hnoBeats hbeats'
+    · show (AmendmentBackwardInduction.adoptStep
+          (GovernedEconomyFinite.realisedGame game state)
+          (AmendmentBackwardInduction.continuationPayoff
+            (GovernedEconomyFinite.realisedGame game state) t k)
+          ((GovernedEconomyFinite.realisedGame game state).shares
+            t) gov2C1 gov2R0).2
+        = gov2R0
+      unfold AmendmentBackwardInduction.adoptStep
+      rw [if_neg]
+      rintro ⟨-, hacc⟩
+      have hagR : (GovernedEconomyFinite.realisedGame game
+            state).menu.agendaAccess gov2R0 = gov2R0 := by
+        simp [GovernedEconomyFinite.realisedGame, hmenu, gov2Menu]
+      rw [hagR, show (GovernedEconomyFinite.realisedGame game
+          state).rule
+          = VotingRulesOnMenu.majorityRule from hrule] at hacc
+      exact hnoAccess gov2C1 hacc
+
+#print axioms FinalCapstone.gov2Successor
+
+/-- The challenger state over a supplied two-holder state: every
+field of the supplied state, constitution replaced by `gov2C1`.
+All projections except `constitution` are definitionally those of
+the supplied state, which is what lets the domain, regime and
+step legs transfer below. -/
+def gov2ChallengerState
+    (s : ESCBookBudgetDynamics.EndogenousState (Fin 2) P J) :
+    ESCBookBudgetDynamics.EndogenousState (Fin 2) P J :=
+  ⟨⟨s.K, s.Kc, s.x, s.ℓ, s.budget, gov2C1, s.access, s.book⟩,
+    s.stocks⟩
+
+#print axioms FinalCapstone.gov2ChallengerState
+
+/-- **Governed compatibility at two holders.** From the sibling
+block's supplied two-holder economy — parameters `par2` with
+validity, menu `menu2` equal to the two-constitution menu above,
+bounds, state `state2` at equal shares `![1 / 2, 1 / 2]` under
+the status-quo constitution and witness access regime, selection
+`sel2`, invariant-domain membership, derived regime, and the
+derived self-step — the constructed game `gov2Game menu2` and
+initial state `state2` satisfy `GovernedCompatibility`: the path
+steps from `state2` to its challenger state at date `0`, the
+challenger being adopted by the full pair through the
+distribution channel at the unchanged quota `1 / 2`, and rests
+there at date `1`. The constitution leg actually moves:
+`gov2C1 ≠ gov2C0`, and the date-`0` backward-induction successor
+of the initial governance pair is the challenger pair. Validity
+is part of the supplied interface; compatibility itself does not
+consume it. -/
+theorem governed_compatibility_fin2
+    (par2 : DynamicComputeEquilibriumState
+      .ComputeEquilibriumParams (Fin 2) κ J)
+    (_hV : DynamicComputeEquilibriumState.ParamsValid par2)
+    (menu2 : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 2))
+    (hmenu2 : menu2 = gov2Menu)
+    (bounds : InvariantDomainAndTruncation.DomainBounds)
+    (state2 : ESCBookBudgetDynamics.EndogenousState (Fin 2) P J)
+    (sel2 : EndogenousDateConsistency.DerivedSelection J)
+    (hx2 : state2.x = ![1 / 2, 1 / 2])
+    (hconst2 : state2.constitution = gov2C0)
+    (hacc2 : state2.access = gov2R0)
+    (hdom : state2
+      ∈ InvariantDomainAndTruncation.InvariantStates par2 menu2
+        bounds)
+    (hr : EndogenousDateConsistency.DerivedRegime par2 bounds
+      state2 sel2)
+    (hstep : EndogenousFiniteHorizonExistence.Step' par2 sel2
+      state2 state2) :
+    ∃ (game : AmendmentBackwardInduction.GovernanceGame (Fin 2))
+      (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 2) P J),
+      game = gov2Game menu2 ∧ s0 = state2 ∧
+      GovernedEconomyFinite.GovernedCompatibility par2 bounds
+        game s0 ∧
+      s0.constitution = gov2C0 ∧
+      (AmendmentBackwardInduction.govSuccessor
+          (GovernedEconomyFinite.realisedGame game
+            (fun _ => state2)) 0 1 s0.constitution
+          s0.access).1 = gov2C1 ∧
+      gov2C1 ≠ s0.constitution := by
+  set s1 : ESCBookBudgetDynamics.EndogenousState (Fin 2) P J :=
+    gov2ChallengerState state2 with hs1
+  have hdom1 : s1
+      ∈ InvariantDomainAndTruncation.InvariantStates par2 menu2
+        bounds := by
+    obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex, hcash,
+      hres, hresle, hesc, -, hrmem, -, hreceipts, hκpos⟩ := hdom
+    refine ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex, hcash,
+      hres, hresle, hesc, ?_, hrmem, ?_, hreceipts, hκpos⟩
+    · show gov2C1 ∈ menu2.constitutions
+      rw [hmenu2]
+      simp [gov2Menu]
+    · show ComputeFeasibleStateInvariant.GovRanges gov2C1
+        state2.access
+      rw [hacc2]
+      refine ⟨by norm_num [gov2C1], by norm_num [gov2C1],
+        by norm_num [gov2C1], by norm_num [gov2C1],
+        by norm_num [gov2C1], by norm_num [gov2C1],
+        by norm_num [gov2C1], by norm_num [gov2C1],
+        by norm_num [gov2R0], by norm_num [gov2R0]⟩
+  have hr1 : EndogenousDateConsistency.DerivedRegime par2 bounds
+      s1 sel2 := hr
+  obtain ⟨hstepWith, ψ, q, hstocks⟩ := hstep
+  obtain ⟨hlab, hKstep, hKcstep, hxstep, hlam, hbudget, hbook,
+    -, haccess⟩ := hstepWith
+  have hx2' : state2.x = fun _ => 1 / 2 := by
+    rw [hx2]
+    funext i
+    fin_cases i <;> simp
+  have hconstStep : s1.constitution = state2.constitution ∨
+      ∃ (a : ComputeConstitutionalAmendments.Amendment)
+        (S : Finset (Fin 2)),
+        ComputeConstitutionalAmendments.Amends state2.x
+          state2.constitution a S ∧
+        s1.constitution
+          = ComputeConstitutionalAmendments.applyAmendment
+              state2.constitution a := by
+    refine Or.inr ⟨⟨fun _ => gov2C1, 0, false⟩, Finset.univ, ?_,
+      ?_⟩
+    · show VotingPower.Decisive state2.x
+        (if false then state2.constitution.amendQuota
+          else state2.constitution.quota) Finset.univ
+      simpa [hconst2, hx2', gov2C0] using gov2_decisive_univ
+    · simp only [hconst2]
+      rfl
+  have hstep01 : EndogenousFiniteHorizonExistence.Step' par2 sel2
+      state2 s1 :=
+    ⟨⟨hlab, hKstep, hKcstep, hxstep, hlam, hbudget, hbook,
+      hconstStep, haccess⟩, ψ, q, hstocks⟩
+  have hstep11 : EndogenousFiniteHorizonExistence.Step' par2 sel2
+      s1 s1 :=
+    ⟨⟨hlab, hKstep, hKcstep, hxstep, hlam, hbudget, hbook,
+      Or.inl rfl, Or.inl rfl⟩, ψ, q, hstocks⟩
+  set path : ℕ → ESCBookBudgetDynamics.EndogenousState (Fin 2)
+      P J :=
+    fun t => if t = 0 then state2 else s1 with hpathdef
+  have hpath0 : path 0 = state2 := if_pos rfl
+  have hpath1 : ∀ t : ℕ, t ≠ 0 → path t = s1 :=
+    fun t ht => if_neg ht
+  have hsucc0 := (gov2Successor (gov2Game menu2) path 0 1 hmenu2
+    rfl rfl (by rw [hpath0]; exact hx2)).1
+  have hsucc1 := (gov2Successor (gov2Game menu2) path 1 0 hmenu2
+    rfl rfl (by rw [hpath1 1 (by norm_num)]; exact hx2)).2
+  have hcomp : GovernedEconomyFinite.GovernedCompatibility par2
+      bounds (gov2Game menu2) state2 := by
+    refine ⟨path, fun _ => sel2, hpath0, fun t => ?_⟩
+    by_cases ht0 : t = 0
+    · subst ht0
+      refine ⟨by rw [hpath0]; exact hdom,
+        by rw [hpath0]; exact hr,
+        by rw [hpath0, hpath1 1 (by norm_num)]; exact hstep01,
+        fun _ => ?_⟩
+      show (path 1).constitution
+            = (AmendmentBackwardInduction.govSuccessor
+                (GovernedEconomyFinite.realisedGame
+                  (gov2Game menu2) path) 0 1
+                (path 0).constitution (path 0).access).1 ∧
+          (path 1).access
+            = (AmendmentBackwardInduction.govSuccessor
+                (GovernedEconomyFinite.realisedGame
+                  (gov2Game menu2) path) 0 1
+                (path 0).constitution (path 0).access).2
+      rw [hpath0, hconst2, hacc2, hpath1 1 (by norm_num), hsucc0]
+      exact ⟨rfl, hacc2⟩
+    · refine ⟨by rw [hpath1 t ht0]; exact hdom1,
+        by rw [hpath1 t ht0]; exact hr1,
+        by rw [hpath1 t ht0, hpath1 (t + 1) (by omega)];
+          exact hstep11,
+        fun ht => ?_⟩
+      have ht1 : t = 1 := by
+        have hlt : t < 2 := ht
+        omega
+      subst ht1
+      show (path 2).constitution
+            = (AmendmentBackwardInduction.govSuccessor
+                (GovernedEconomyFinite.realisedGame
+                  (gov2Game menu2) path) 1 0
+                (path 1).constitution (path 1).access).1 ∧
+          (path 2).access
+            = (AmendmentBackwardInduction.govSuccessor
+                (GovernedEconomyFinite.realisedGame
+                  (gov2Game menu2) path) 1 0
+                (path 1).constitution (path 1).access).2
+      rw [hpath1 2 (by norm_num), hpath1 1 (by norm_num),
+        show s1.constitution = gov2C1 from rfl,
+        show s1.access = gov2R0 from hacc2, hsucc1]
+      exact ⟨rfl, hacc2⟩
+  have hmove : (AmendmentBackwardInduction.govSuccessor
+        (GovernedEconomyFinite.realisedGame (gov2Game menu2)
+          (fun _ => state2)) 0 1 state2.constitution
+        state2.access).1 = gov2C1 := by
+    rw [hconst2, hacc2]
+    exact congrArg Prod.fst
+      (gov2Successor (gov2Game menu2) (fun _ => state2) 0 1
+        hmenu2 rfl rfl hx2).1
+  exact ⟨gov2Game menu2, state2, rfl, rfl, hcomp, hconst2, hmove,
+    by rw [hconst2]; exact gov2C1_ne_gov2C0⟩
+
+#print axioms FinalCapstone.governed_compatibility_fin2
+
+/-- **Joint non-vacuity witness for the final assembly.**
+Two holders and two states: the Milestone 2 package at its
+landed two-holder witness; the Milestone 5 package at the
+duplicated stationary economy (`infinite_assumptions_witness2`,
+shares `![1 / 2, 1 / 2]`, unit stocks, labour `1 / 4`); the
+Milestone 6 package at two states and two agents
+(`StochasticTwoAgentWitness.assumptions_two_agent`, bound
+`B = 5` rechecked); governance compatibility at the same
+parameters and bounds with the constitution actually moving
+(`governed_compatibility_fin2`: both holders strictly prefer
+the challenger at equal shares, quota `1 / 2` unchanged, so
+adoption is a both-holders event); regime constants
+`γ = 1 / 4`, `lam = 0`; Markov data at discount `1 / 2` and
+quota `1 / 2`; entrenchment data at equal shares with floor
+`1 / 4` and quota `3 / 4 ∈ [1 - 1 / 4, 1)`, constant
+constitution path. Every field of `FinalAssumptions` is
+discharged at these numbers; the headline hypothesis is
+inhabited, with more than one agent and more than one state.
+The packages remain separate instantiations at shared types,
+as the header states; what is new is that one term of the
+assembled type exists and `final_capstone` applies to it. -/
+theorem final_assumptions_witness :
+    ∃ A : FinalAssumptions (S := Fin 2) (I := Fin 2)
+        (κ := Fin 1) (J := Fin 1) (P := Unit) (SG := Fin 2)
+        (G := Fin 3),
+      A.own = OwnershipCapstone.witnessAssumptions ∧
+      A.inf.par = witnessParams2 ∧
+      A.inf.st.sStar.x = ![1 / 2, 1 / 2] ∧
+      A.stoch.B = 5 ∧
+      A.s0 = witnessState2 ∧
+      A.s0.x = ![1 / 2, 1 / 2] ∧
+      A.γ = 1 / 4 ∧ A.lam = 0 ∧
+      (AmendmentBackwardInduction.govSuccessor
+          (GovernedEconomyFinite.realisedGame A.game
+            (fun _ => witnessState2)) 0 1 A.s0.constitution
+          A.s0.access).1 = gov2C1 ∧
+      gov2C1 ≠ A.s0.constitution := by
+  obtain ⟨Ainf, hpar, -, hb, -, -, -, -, -, -, -, hxinf, hV, hs,
+    hr, hstep⟩ := infinite_assumptions_witness2
+  obtain ⟨Astoch, hB5, -⟩ :=
+    StochasticTwoAgentWitness.assumptions_two_agent hV hs hr
+  have hdomGov : witnessState2
+      ∈ InvariantDomainAndTruncation.InvariantStates
+        witnessParams2 gov2Menu
+        EndogenousDateConsistency.witnessBounds := by
+    obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+      hcash, hres, hresle, hesc, -, -, hgov, hreceipts,
+      hκpos⟩ := hs
+    refine ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+      hcash, hres, hresle, hesc, ?_, ?_, hgov, hreceipts,
+      hκpos⟩
+    · show gov2C0 ∈ gov2Menu.constitutions
+      simp [gov2Menu]
+    · show gov2R0 ∈ gov2Menu.accessRegimes
+      simp [gov2Menu]
+  obtain ⟨game, s0, -, hs0, hcomp, hconst, hmove, hne⟩ :=
+    governed_compatibility_fin2 witnessParams2 hV gov2Menu rfl
+      EndogenousDateConsistency.witnessBounds witnessState2
+      EndogenousFiniteHorizonExistence.stationarySelection rfl
+      rfl rfl hdomGov hr hstep
+  have hcomp' : GovernedEconomyFinite.GovernedCompatibility
+      Ainf.par Ainf.b game s0 := by
+    rw [hpar, hb]
+    exact hcomp
+  let A : FinalAssumptions (S := Fin 2) (I := Fin 2)
+      (κ := Fin 1) (J := Fin 1) (P := Unit) (SG := Fin 2)
+      (G := Fin 3) :=
+    { own := OwnershipCapstone.witnessAssumptions
+      inf := Ainf
+      stoch := Astoch
+      game := game
+      s0 := s0
+      hcomp := hcomp'
+      γ := 1 / 4
+      lam := 0
+      hγ := by norm_num
+      hlam0 := le_rfl
+      hlam1 := by norm_num
+      govW := fun _ _ => 1 / 3
+      govQ := fun _ => 1 / 2
+      govProp := MarkovGovernance.cyclePropG
+      govPay := fun _ _ => 0
+      govBeta := 1 / 2
+      hw := fun _ _ => by norm_num
+      hq := fun _ => le_rfl
+      hβ0 := by norm_num
+      hβ1 := by norm_num
+      govB := 0
+      hB0 := le_rfl
+      hB := fun _ _ => by simp
+      entPay := fun _ _ => 0
+      entX := fun _ => ![1 / 2, 1 / 2]
+      entSum := fun _ => by
+        rw [Fin.sum_univ_two]
+        norm_num
+      entF := 1 / 4
+      entQ := 3 / 4
+      entFloor := fun _ i => by
+        fin_cases i <;> norm_num
+      entQlo := by norm_num
+      entQhi := by norm_num
+      entC := fun _ => 0
+      entStep := fun _ => Or.inl rfl }
+  refine ⟨A, rfl, hpar, ?_, hB5, hs0, ?_, rfl, rfl, ?_, ?_⟩
+  · exact hxinf
+  · rw [hs0]
+    rfl
+  · rw [hs0] at hmove ⊢
+    exact hmove
+  · rw [hs0] at hne ⊢
+    exact hne
+
+#print axioms FinalCapstone.final_assumptions_witness
+
+/-- **The headline applied at the joint witness.** From
+`final_assumptions_witness`, `final_capstone` yields its
+conclusions at two holders and two states; evaluated here:
+the ownership successor split `![3 / 8, 5 / 8]` at issuance
+`1 / 4` with its positive floor leg, the infinite path at
+unit-cost price `1`, and the governance constitution
+actually moving at date zero. Non-vacuity of the assembly,
+not only of its legs separately, is thereby exhibited. -/
+theorem final_capstone_witness :
+    ∃ A : FinalAssumptions (S := Fin 2) (I := Fin 2)
+        (κ := Fin 1) (J := Fin 1) (P := Unit) (SG := Fin 2)
+        (G := Fin 3),
+      OwnershipShareMap.shareSuccessor A.own.par A.own.con A.γ
+          A.own.x0 = ![3 / 8, 5 / 8] ∧
+      (∀ i, (1 - GovernanceFeedbackAndAmendment.lamUsed
+            A.own.con A.own.x0) * A.γ
+          / (Fintype.card (Fin 2) : ℝ) / (1 + A.γ)
+          ≤ OwnershipShareMap.shareSuccessor A.own.par
+            A.own.con A.γ A.own.x0 i) ∧
+      (∃ infEq :
+          FiniteToInfinite.InfiniteEndogenousEquilibrium
+            A.inf.par A.inf.menu A.inf.b,
+        ∀ t, infEq.price t = 1) ∧
+      A.stoch.B = 5 ∧
+      A.s0.x = ![1 / 2, 1 / 2] ∧
+      (AmendmentBackwardInduction.govSuccessor
+          (GovernedEconomyFinite.realisedGame A.game
+            (fun _ => witnessState2)) 0 1 A.s0.constitution
+          A.s0.access).1 = gov2C1 ∧
+      gov2C1 ≠ A.s0.constitution := by
+  obtain ⟨A, hown, hpar, -, hB5, -, hx, hγ, -, hmove, hne⟩ :=
+    final_assumptions_witness
+  have hcap := final_capstone A
+  obtain ⟨infEq, -, -, hprice, -⟩ := hcap.2.2.1
+  refine ⟨A, ?_, hcap.1.2, ⟨infEq, fun t => ?_⟩, hB5, hx,
+    hmove, hne⟩
+  · rw [hown, hγ]
+    exact OwnershipCapstone.worked_example_ownership.2.2.2.1
+  · rw [hprice t, hpar]
+    unfold JointComputeFactorChoice.unitCost
+    simp [witnessParams2]
+
+#print axioms FinalCapstone.final_capstone_witness
+
 
 end FinalCapstone
