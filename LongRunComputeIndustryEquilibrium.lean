@@ -124,8 +124,10 @@ forces `p = c + u > c`, so capacity binds and capacity rent funds
 reproduction. -/
 structure LongRunEq (c u : J → ℝ) (a : J → ι → ℝ) (X : ι → ℝ)
     (M δc : ℝ) where
-  cap x : J → ℝ
-  p D : ℝ
+  cap : J → ℝ
+  x : J → ℝ
+  p : ℝ
+  D : ℝ
   additions : J → ℝ
   clears : ClearsAt c cap a X M p D x
   full : ∀ j, x j = cap j
@@ -152,7 +154,7 @@ theorem long_run_characterisation (E : LongRunEq c u a X M δc) :
     exact sum_congr rfl fun j _ => (E.full j).symm
   have hrev : E.p * ∑ j, E.cap j = M := by
     rw [hcapD, hD]
-    field_simp
+    field_simp [hp.ne']
   refine ⟨hrev, ?_, ?_⟩
   · have hper : ∀ j, E.p * E.cap j = c j * E.cap j + u j * E.cap j := by
       intro j
@@ -161,7 +163,9 @@ theorem long_run_characterisation (E : LongRunEq c u a X M δc) :
           = E.p * E.cap j - (c j * E.cap j + u j * E.cap j) := by ring
       rw [this] at h
       linarith
-    have hsum := sum_congr rfl (s₁ := Finset.univ) fun j _ => hper j
+    have hsum : ∑ j, E.p * E.cap j
+        = ∑ j, (c j * E.cap j + u j * E.cap j) :=
+      Finset.sum_congr rfl fun j _ => hper j
     rw [← Finset.mul_sum, Finset.sum_add_distrib] at hsum
     rw [hrev] at hsum
     unfold dispatchCost
@@ -254,8 +258,7 @@ theorem replacement_funded_in_long_run {p c₀ q holding K : ℝ}
   constructor
   · constructor
     · intro h
-      have := (mul_le_mul_right hK).mp (by linarith [h] :
-        (q * δc + holding) * K ≤ (p - c₀) * K)
+      have := le_of_mul_le_mul_right h hK
       linarith
     · intro h
       apply mul_le_mul_of_nonneg_right _ hK.le
@@ -273,12 +276,12 @@ Operators can earn zero economic profit while grid owners earn
 positive rent indefinitely; with tied inputs the split of that rent
 remains unpinned (Stage 1160 `tied_split_not_pinned`). -/
 theorem bottleneck_rent_survives_long_run {cap x : J → ℝ}
-    {μ : ι → ℝ} {λ D : ℝ} {k : ι}
+    {μ : ι → ℝ} {lam D : ℝ} {k : ι}
     (hfeas : FeasibleDispatch cap a X D x)
-    (hsp : TiedBottleneckRentAllocation.ShadowPrices c cap a X x μ λ)
+    (hsp : TiedBottleneckRentAllocation.ShadowPrices c cap a X x μ lam)
     (hμ : 0 < μ k) (hXk : 0 < X k) :
-    λ * D = dispatchCost c x + ∑ k, μ k * X k +
-        ∑ j, TiedBottleneckRentAllocation.capacityRent c a μ λ j
+    lam * D = dispatchCost c x + ∑ k, μ k * X k +
+        ∑ j, TiedBottleneckRentAllocation.capacityRent c a μ lam j
           * cap j ∧
     0 < μ k * X k := by
   exact ⟨(TiedBottleneckRentAllocation.rent_accounting_identity
@@ -333,8 +336,11 @@ theorem cycles_around_long_run {c₀ u₀ δ γ K0 : ℝ}
         (t + 2)
       = ComputeCapacityCycles.cycleK δ (2 - δ) (M / (c₀ + u₀)) K0 t := by
   have hKs : M / (c₀ + u₀) ≠ 0 := by positivity
-  exact ⟨ComputeCapacityCycles.stability_boundary hK0 hKs,
-    fun t => (ComputeCapacityCycles.persistent_cycle hK0 t).2.1⟩
+  exact ⟨ComputeCapacityCycles.stability_boundary
+      (δ := δ) (γ := γ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M)
+      hK0 hKs,
+    fun t => (ComputeCapacityCycles.persistent_cycle
+      (δ := δ) (Kstar := M / (c₀ + u₀)) (K0 := K0) (M := M) hK0 t).2.1⟩
 
 /-- **Recovery of Stages 1133 and 1137.** At `u₀ = 0` — no holding or
 replacement charge — an active long-run equilibrium is exactly Stage
@@ -347,7 +353,7 @@ theorem recover_1133_1137 {c₀ : ℝ} (hc : 0 < c₀) (hM : 0 < M)
     E.p = c₀ ∧ E.D = M / c₀ ∧
     ComputeDemandClearing.LongRunEq c₀ M E.p E.D := by
   obtain ⟨hp, -⟩ := long_run_aggregate_unique E hact
-  simp at hp
+  rw [add_zero] at hp
   obtain ⟨hpos, hD, hfeas, -⟩ := E.clears
   have hEq : ComputeDemandClearing.LongRunEq c₀ M E.p E.D := by
     refine ⟨hpos, ?_, ?_, hD⟩

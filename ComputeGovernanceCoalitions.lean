@@ -524,7 +524,7 @@ the capture path every coalition excluding the most patient type
 eventually stops being decisive at any quota in `[1/2, 1)`. Exhibited:
 `{0}` is minimal winning at shares `![3/5, 2/5]` and quota `1/2`, and
 is not decisive at some later date under patience `![1, 2]`. -/
-theorem coalition_not_stable_aux {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem coalition_not_stable_aux.{u} {κ : Type u} [Fintype κ] [DecidableEq κ]
     (γ : ℝ) (β x0 : κ → ℝ) (i : κ) (S : Finset κ)
     (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < β j) (hx0 : VotedOwnership.Simplex x0)
     (hi0 : 0 < x0 i) (hmax : ∀ j, j ≠ i → β j < β i) (hiS : i ∉ S)

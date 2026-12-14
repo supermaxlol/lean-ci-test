@@ -208,7 +208,7 @@ theorem closedGraph_sum {X V : Type*} [TopologicalSpace X]
       rw [← h]
       abel
     rw [heq]
-    exact hwlim.sub hφlim
+    simpa [sub_eq_add_neg] using hwlim.add hφlim.neg
   have hz0 : l.2 - y0 ∈ Ψ l.1 := by
     have hmem : (l.1, l.2 - y0) ∈ {pr : X × V | pr.2 ∈ Ψ pr.1} :=
       hΨ.mem_of_tendsto (hxlim.prodMk_nhds hzlim)

@@ -405,7 +405,7 @@ theorem network_amplification :
         exact h1
       show |B| + 1 = mulVec (fun _ _ : Unit => |B| / (|B| + 1))
           (fun _ => |B| + 1) j + 1
-      rw [hmul]; ring
+      rw [hmul]
     · have h1 := le_abs_self B
       show B < |B| + 1
       linarith

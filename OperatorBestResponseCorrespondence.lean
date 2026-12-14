@@ -218,7 +218,7 @@ theorem dispatchBR_properties (c cap : J → ℝ) (a : J → ι → ℝ)
         (tendsto_finsetSum _ fun j _ =>
           tendsto_const_nhds.mul (hcoord j))
         tendsto_const_nhds
-        (Filter.Eventually.of_forall fun n => (hu n).2.2 k)
+        (fun n => (hu n).2.2 k)
   have hcompact :
       IsCompact {x : J → ℝ |
         CostBasedComputeDispatch.FeasibleDispatch cap a X D x} :=
@@ -556,7 +556,7 @@ theorem supplyBR_properties (q : ι → ℝ) (a : J → ι → ℝ)
       tendsto_finsetSum _ fun j _ =>
         (hl1.sub tendsto_const_nhds).mul (hl2 j)
     exact le_of_tendsto_of_tendsto' hlim1 hlim2
-      (Filter.Eventually.of_forall fun n => (hu n).2 y hy)
+      (fun n => (hu n).2 y hy)
   · intro j₀ t ht0 ht1
     refine ⟨Function.update
       (fun j => if HeterogeneousComputeOperators.unitCostOp q a j

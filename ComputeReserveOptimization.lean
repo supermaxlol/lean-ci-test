@@ -173,12 +173,13 @@ private lemma cost_slope {μ L : S → ℝ} (hμ : MarkovStationary.Law μ) (κ 
   have hdiff : reserveCost μ L κ R2 - reserveCost μ L κ R1
       = κ * (R2 - R1)
         + ∑ s, μ s * (shortfallAt L R2 s - shortfallAt L R1 s) := by
+    have hsumdiff : (∑ s, μ s * (shortfallAt L R2 s - shortfallAt L R1 s))
+        = (∑ s, μ s * shortfallAt L R2 s)
+          - ∑ s, μ s * shortfallAt L R1 s := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun s _ => by ring
     unfold reserveCost
-    rw [← Finset.sum_sub_distrib]
-    have : (∑ s, (μ s * shortfallAt L R2 s - μ s * shortfallAt L R1 s))
-        = ∑ s, μ s * (shortfallAt L R2 s - shortfallAt L R1 s) :=
-      Finset.sum_congr rfl fun s _ => by ring
-    rw [this]; ring
+    linarith [hsumdiff]
   have hsum : ∀ R : ℝ, (∑ s, μ s * (-(R2 - R1) * (if R < L s then (1 : ℝ) else 0)))
       = -(R2 - R1) * LossReserve.tailp μ L R := by
     intro R
@@ -237,7 +238,9 @@ theorem optimal_reserve_exists {μ L : S → ℝ} (hμ : MarkovStationary.Law μ
               rw [max_eq_left (by linarith [hL0 s])]; ring
           _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib
           _ = (∑ s, μ s * L s) - r := by
-              rw [← Finset.sum_mul, hμ.2, one_mul]
+              have hsumr : (∑ s, μ s * r) = r := by
+                rw [← Finset.sum_mul, hμ.2, one_mul]
+              rw [hsumr]
       rw [h1]
     rw [hcost 0 le_rfl, hcost R hR]
     have : 0 ≤ R * (κ - 1) :=
@@ -307,7 +310,9 @@ theorem quantile_rule [Nonempty S] {μ L : S → ℝ} (hμ : MarkovStationary.La
                 rw [max_eq_left (by linarith [hL0 s])]; ring
             _ = (∑ s, μ s * L s) - ∑ s, μ s * r := Finset.sum_sub_distrib
             _ = (∑ s, μ s * L s) - r := by
-                rw [← Finset.sum_mul, hμ.2, one_mul]
+                have hsumr : (∑ s, μ s * r) = r := by
+                  rw [← Finset.sum_mul, hμ.2, one_mul]
+                rw [hsumr]
         rw [h1]
       rw [hcost 0 le_rfl, hcost Rstar hR]
       have : 0 ≤ Rstar * (κ - 1) :=

@@ -179,7 +179,7 @@ theorem nonlinear_dominates_linear_income [DecidableEq S] (π Y : S → ℝ)
       RiskSharingContracts.EU Finset.univ π uO (fun s => (1 - β) * Y s)
         < RiskSharingContracts.EU Finset.univ π uO (fun s => Y s - φ s) :=
   RiskSharingContracts.hetero_crra_nonlinear_dominates_linear
-    (s := Finset.univ) (π := π) (X := Y) hY (β := β) hβ0 hβ1
+    (s := Finset.univ) (π := π) (X := Y) (fun d _ => hY d) (β := β) hβ0 hβ1
     (d₁ := s₁) (d₂ := s₂) (Finset.mem_univ s₁) (Finset.mem_univ s₂) hne
     hπ₁ hπ₂ hY₁ hY₂ hYne uI uO σI σO hσne huI huO
 
