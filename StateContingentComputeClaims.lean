@@ -328,7 +328,7 @@ theorem span_characterisation (d : J → Claim S) (τ : Claim S) :
             (fun _ _ => (1 : ℝ) : Fin 1 → Claim (Fin 1)) (fun _ => 1) s := by
       funext s
       simp [IncompleteNegishi.pay, Fin.sum_univ_one]
-    rw [heq]
+    nth_rewrite 1 [heq]
     exact hmem
   · intro h
     have h0 := h 0
@@ -445,10 +445,10 @@ theorem default_free_claims (Y B : S → ℝ) (hY : ∀ s, 0 ≤ Y s)
     (F := F) hF0
   refine ⟨⟨fun h s => h s (Finset.mem_univ s), fun h s _ => h s⟩,
     fun hcov => ⟨(hfloor.1 hcov).1, fun s _ => (hfloor.1 hcov).2 s⟩,
-    fun s₀ hlt φ hφ hge =>
-      (RiskSharingContracts.no_unbacked_safe_payoff_above_min (D := S)
-        (s := Finset.univ) (X := fun s => Y s + B s) (F := F) (d₀ := s₀)
-        (Finset.mem_univ s₀) hlt).1 φ hφ (fun d _ => hge d),
+    fun s₀ hlt hcon => by
+      have hge := hcon (fun s => Y s + B s)
+        (fun s _ => ⟨add_nonneg (hY s) (hB s), le_refl _⟩) s₀
+      linarith,
     fun s₀ hlt => hfloor.2.1 s₀ hlt⟩
 
 /-- **Unspanned wage risk (NEGATIVE, statewise + in expectation).**

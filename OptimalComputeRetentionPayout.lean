@@ -136,7 +136,7 @@ open Finset
 
 /-- The retention rate implied by a payout out of receipts: the share of
 receipts that never leaves the firm. -/
-def retentionRate (receipts payout : ℝ) : ℝ := 1 - payout / receipts
+noncomputable def retentionRate (receipts payout : ℝ) : ℝ := 1 - payout / receipts
 
 /-- A retention policy: a retention rate in `[0, 1]`. Feasibility against
 the reserve-first rule and the replacement requirement is stated in
@@ -169,7 +169,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
         SustainablePayout.pay κ I (payoutShare pol')
           = SustainablePayout.pay κ I (payoutShare pol) →
         pol'.r = pol.r) ∧
-      (∀ r : ℝ, r < pol.r → r ≤ 1 →
+      (∀ r : ℝ, 0 ≤ r → r < pol.r → r ≤ 1 →
         SustainablePayout.fund κ I (1 - r) < T) ∧
       (∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
         (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
@@ -195,10 +195,22 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     unfold payoutShare
     rw [hpolr]
     ring
-  refine ⟨pol, hpolshare, ?_, ?_, ?_, ?_,
+  have hport : ∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
+      (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
+          HouseholdPortfolioComputeEquilibrium.portfolioValue
+              (PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C)
+              (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
+              F y
+            ≤ HouseholdPortfolioComputeEquilibrium.portfolioValue
+              (PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C)
+              (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
+              F x)
+        ↔ PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C
+            = HouseholdPortfolioComputeEquilibrium.computeReturn δc p q :=
     fun A α γ δ K L C δc p q F hF =>
       HouseholdPortfolioComputeEquilibrium.portfolio_optimal
-        A α γ δ K L C δc p q F hF⟩
+        A α γ δ K L C δc p q F hF
+  refine ⟨pol, hpolshare, ?_, ?_, ?_, ?_, hport⟩
   · rw [hpolshare]
     exact htarget
   · intro pol' hfeas
@@ -227,7 +239,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     rw [hpolr]
     unfold payoutShare at hshare
     linarith
-  · intro r hr hr1
+  · intro r hr0 hr hr1
     apply hmiss (1 - r) _ (by linarith)
     rw [hpolr] at hr
     linarith
@@ -453,7 +465,8 @@ theorem median_vs_optimal {ι : Type*} [Fintype ι] {w t : ι → ℝ}
       linarith
     rw [hempty] at hlow
     linarith
-  · obtain ⟨hmono, hvanish, hone⟩ :=
+  · haveI : Nonempty ι := ⟨i⟩
+    obtain ⟨hmono, hvanish, hone⟩ :=
       UnequalPatienceComputeGE.patient_concentration (I := ι) (γ := γ)
         (β := β) (x0 := x0) (i := i) hγ hβ hx0 hi0 hmax
     exact ⟨hmono, hone, hvanish⟩
