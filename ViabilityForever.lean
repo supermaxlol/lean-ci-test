@@ -117,7 +117,7 @@ def ViableForever (b : ComputeFirmBudgetPath.Budget)
     (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop) (B : ℝ) : Prop :=
   ∀ T, ComputeProjectViabilityPath.Viable b Kc I δw δr δo Clearing B T
 
-#print axioms ViableForever
+#print axioms ViabilityForever.ViableForever
 
 /-- System viable forever: Stage 1204 system viability, shared
 reserve counted once, at every finite horizon. -/
@@ -127,7 +127,7 @@ def SystemViableForever {J : Type*} [Fintype J]
   ∀ T, ComputeSystemViability.SystemViable b Kc I δw δr δo Clearing
     B R T
 
-#print axioms SystemViableForever
+#print axioms ViabilityForever.SystemViableForever
 
 /-- The supremum prefix deficit of a dated net-flow path `f`: the
 least reserve that keeps cumulative cash non-negative forever, when
@@ -138,7 +138,7 @@ through its boundedness conjunct. -/
 noncomputable def prefixDeficit (f : ℕ → ℝ) : ℝ :=
   ⨆ t, -(∑ s ∈ Finset.range t, f s)
 
-#print axioms prefixDeficit
+#print axioms ViabilityForever.prefixDeficit
 
 /-- The infinite viability kernel: states in Stage 1204's
 finite-horizon kernel at every horizon. -/
@@ -146,7 +146,7 @@ def InfiniteKernel {S : Type*} (f : ℕ → ℝ) (B : ℝ) :
     Set (ComputeSystemViability.SystemState S) :=
   ⋂ T, ComputeSystemViability.ViabilityKernel f B T
 
-#print axioms InfiniteKernel
+#print axioms ViabilityForever.InfiniteKernel
 
 /-- **Forever-viability is a cumulative condition (headline).**
 Stage 1156's characterisation at every horizon, quantifiers stated
@@ -185,7 +185,7 @@ theorem viable_forever_iff_cumulative
       ⟨fun t _ => h1 t, fun t _ => h2 t, fun t _ => h3 t,
         fun t _ => h4 t⟩
 
-#print axioms viable_forever_iff_cumulative
+#print axioms ViabilityForever.viable_forever_iff_cumulative
 
 /-- **System forever-viability is a cumulative condition.** Stage
 1204's characterisation at every horizon: the shared reserve enters
@@ -227,7 +227,7 @@ theorem system_viable_forever_iff_cumulative {J : Type*} [Fintype J]
       ⟨fun t _ => h1 t, fun t _ => h2 t, fun t _ => h3 t,
         fun t _ => h4 t⟩
 
-#print axioms system_viable_forever_iff_cumulative
+#print axioms ViabilityForever.system_viable_forever_iff_cumulative
 
 /-- **The reserve criterion is exact.** Cumulative cash stays
 non-negative forever exactly when the prefix deficits are bounded
@@ -251,7 +251,7 @@ theorem reserve_criterion (f : ℕ → ℝ) (R : ℝ) :
     simp only [prefixDeficit] at hle
     linarith
 
-#print axioms reserve_criterion
+#print axioms ViabilityForever.reserve_criterion
 
 /-- Appending one cash event to a finite list: the buffer needed
 is the larger of the buffer for the list and the full-list prefix
@@ -276,7 +276,7 @@ theorem bufferNeeded_append_singleton (xs : List ℝ) (y : ℝ) :
       show (-(xs.sum + y) - x) = -((x + xs.sum) + y) from by ring,
       ← max_assoc]
 
-#print axioms bufferNeeded_append_singleton
+#print axioms ViabilityForever.bufferNeeded_append_singleton
 
 /-- **The finite-list buffer at every horizon is the forever
 criterion.** Stage 1140's `bufferNeeded` on the first `T` net flows
@@ -329,7 +329,7 @@ theorem reserve_criterion_buffer (f : ℕ → ℝ) (R : ℝ) :
       rw [hsucc T]
       exact max_le ih (by linarith [h (T + 1)])
 
-#print axioms reserve_criterion_buffer
+#print axioms ViabilityForever.reserve_criterion_buffer
 
 /-- **Deficits tending to zero are not enough (boundary cases).**
 Summable deficits `-(1/2)^t` are covered forever by reserve `2`,
@@ -450,7 +450,7 @@ theorem deficit_boundary_cases :
     have hn' : (2 : ℝ) * R < n := hn
     linarith
 
-#print axioms deficit_boundary_cases
+#print axioms ViabilityForever.deficit_boundary_cases
 
 /-- **Rent covers upkeep, dated form (Stage 1139 generalised).**
 If the budget's net flow is dated rent less dated upkeep, cumulative
@@ -479,7 +479,7 @@ theorem rent_covers_upkeep_dated (rent upkeep : ℕ → ℝ)
   rw [Finset.sum_congr rfl (fun s _ => hnet s)]
   linarith [hcum t]
 
-#print axioms rent_covers_upkeep_dated
+#print axioms ViabilityForever.rent_covers_upkeep_dated
 
 /-- **Eventually positive average net rent is sufficient.** If
 cumulative net rent eventually grows at least linearly with a
@@ -526,7 +526,7 @@ theorem average_rent_sufficient (g : ℕ → ℝ)
         Finset.sum_nonneg (fun s _ => abs_nonneg _)
       nlinarith [mul_nonneg hc.le ht0]
 
-#print axioms average_rent_sufficient
+#print axioms ViabilityForever.average_rent_sufficient
 
 /-- **Constant case recovers Stage 1139.** At constant total
 outflow rate and constant net receipts, forever-viability forces
@@ -561,7 +561,7 @@ theorem constant_case_forever {δ g r X : ℝ}
   exact ⟨fun h => hconst.1 h, fun h1 h2 h3 h4 =>
     hconst.2.1 h1 h2 h3 h4, hconst.2.2⟩
 
-#print axioms constant_case_forever
+#print axioms ViabilityForever.constant_case_forever
 
 /-- The budget shifted to start at date `t₀`: every flow line
 re-dated, opening cash and reserve the dated stocks at `t₀`. The
@@ -582,7 +582,7 @@ def shiftBudget (b : ComputeFirmBudgetPath.Budget) (t₀ : ℕ) :
   cash0 := b.cash t₀
   reserve0 := b.reserve t₀
 
-#print axioms shiftBudget
+#print axioms ViabilityForever.shiftBudget
 
 /-- Shifting re-dates net flow, cash and reserve exactly. -/
 theorem shiftBudget_paths (b : ComputeFirmBudgetPath.Budget)
@@ -623,7 +623,7 @@ theorem shiftBudget_paths (b : ComputeFirmBudgetPath.Budget)
     rw [Finset.sum_congr rfl hcomm]
     ring
 
-#print axioms shiftBudget_paths
+#print axioms ViabilityForever.shiftBudget_paths
 
 /-- Viability transports to the shifted system. -/
 theorem viable_shift {t₀ T : ℕ}
@@ -642,7 +642,7 @@ theorem viable_shift {t₀ T : ℕ}
       (shiftBudget_paths b t₀ t).2.1]
     exact h.2.2.2 (t + t₀) (by omega)
 
-#print axioms viable_shift
+#print axioms ViabilityForever.viable_shift
 
 /-- **NEGATIVE: a shock below upkeep kills forever-viability.**
 From date `t₀` net upkeep stays above a positive floor `s` — rent
@@ -686,7 +686,7 @@ theorem shock_below_upkeep_kills_forever
   rw [hcash0] at hbound
   simpa using hbound
 
-#print axioms shock_below_upkeep_kills_forever
+#print axioms ViabilityForever.shock_below_upkeep_kills_forever
 
 /-- **The constant-case kernel form of the shock.** After an
 obsolescence shock cutting net rent below upkeep, the OWRV kernel
@@ -701,7 +701,7 @@ theorem shock_kernel_empty {δh X c' u r : ℝ}
     (B := B) (r := r) (X := X) (c' := c') (u := u)
     hq hδ hB hr hshock
 
-#print axioms shock_kernel_empty
+#print axioms ViabilityForever.shock_kernel_empty
 
 /-- **Recovery, then forever.** Viability through the re-entry
 date `t₀` plus forever-viability of the shifted post-recovery
@@ -769,7 +769,7 @@ theorem recovery_then_forever {t₀ : ℕ}
           show t - t₀ + t₀ = t from by omega] at h
         exact h
 
-#print axioms recovery_then_forever
+#print axioms ViabilityForever.recovery_then_forever
 
 /-- **The infinite kernel, characterised.** Membership is the
 floor, non-negative goods stock, and reserve covering every prefix
@@ -831,7 +831,7 @@ theorem infinite_kernel_characterised {S : Type*} (f : ℕ → ℝ) :
       + ∑ s ∈ Finset.range t, f (s + 1)
     linarith
 
-#print axioms infinite_kernel_characterised
+#print axioms ViabilityForever.infinite_kernel_characterised
 
 /-- **Governance cost preserves forever-viability exactly when it
 fits the slack at every date.** Stage 1246's finite-horizon iff at
@@ -864,7 +864,7 @@ theorem governance_cost_preserves_forever (c : ℕ → ℝ)
   · rintro ⟨h1, h2⟩ T
     exact (hiff T).2 ⟨h1 T, fun t _ => h2 t⟩
 
-#print axioms governance_cost_preserves_forever
+#print axioms ViabilityForever.governance_cost_preserves_forever
 
 /-- The witness budget: dated rent `3 + (1/2)^t` on receipts,
 maintenance `1`, capex `1` (hardware price `1`, investment `1`),
@@ -884,7 +884,7 @@ def witnessBudget : ComputeFirmBudgetPath.Budget where
   cash0 := 0
   reserve0 := 0
 
-#print axioms witnessBudget
+#print axioms ViabilityForever.witnessBudget
 
 /-- The shocked witness budget: rent collapses to zero from date
 `2`, everything else as `witnessBudget`. Net upkeep from date `2`
@@ -903,7 +903,7 @@ def witnessBudgetShocked : ComputeFirmBudgetPath.Budget where
   cash0 := 0
   reserve0 := 0
 
-#print axioms witnessBudgetShocked
+#print axioms ViabilityForever.witnessBudgetShocked
 
 /-- **Non-vacuity witness.** Constant compute stock `Kc = 4` at
 floor `B = 4`, wear rate `1/4`, investment `1` exactly replacing
@@ -993,6 +993,6 @@ theorem viability_forever_witness :
         rw [if_neg (by omega : ¬ t < 2)]
         norm_num)
 
-#print axioms viability_forever_witness
+#print axioms ViabilityForever.viability_forever_witness
 
 end ViabilityForever

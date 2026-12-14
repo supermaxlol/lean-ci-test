@@ -158,7 +158,7 @@ def supplyInterval {J : Type*} [Fintype J] (c cap : J → ℝ)
   Set.Icc (∑ j ∈ Finset.univ.filter (fun j => c j < p), cap j)
     (∑ j ∈ Finset.univ.filter (fun j => c j ≤ p), cap j)
 
-#print axioms supplyInterval
+#print axioms SuppliedConsistencyAudit.supplyInterval
 
 /-- **NEGATIVE, headline: the Stage 1244 horizon hypothesis is
 unsatisfiable.** At every feasible initial state, consistency at
@@ -204,7 +204,7 @@ theorem hcons_unsatisfiable
       simp
     linarith [hc.labour_pos]
 
-#print axioms hcons_unsatisfiable
+#print axioms SuppliedConsistencyAudit.hcons_unsatisfiable
 
 /-- **NEGATIVE: the principal theorem's hypothesis package is
 contradictory.** There is no context path and no feasible
@@ -230,7 +230,7 @@ theorem finite_horizon_hypotheses_contradictory
   rintro ⟨ctx, s0, hs0, hcons⟩
   exact (hcons_unsatisfiable par tr ctx s0 hs0).1 hcons
 
-#print axioms finite_horizon_hypotheses_contradictory
+#print axioms SuppliedConsistencyAudit.finite_horizon_hypotheses_contradictory
 
 /-- **Firm compute spending is strictly decreasing in price.**
 Expenditure at derived demand is the compute share of output
@@ -255,7 +255,7 @@ theorem spending_strictAntiOn (A α γ K L : ℝ) (hA : 0 < A)
     (FirmOptimalComputeDemand.output_strictAntiOn_price A α γ K L
       hA hK hL hγ hγ1 hp hq hpq) hγ
 
-#print axioms spending_strictAntiOn
+#print axioms SuppliedConsistencyAudit.spending_strictAntiOn
 
 /-- **NEGATIVE: the boundary signs force a degenerate price
 box.** Stage 1244's `boundary_low` and `boundary_high`, with a
@@ -303,7 +303,7 @@ theorem boundary_signs_degenerate
   rw [heq]
   exact hhigh
 
-#print axioms boundary_signs_degenerate
+#print axioms SuppliedConsistencyAudit.boundary_signs_degenerate
 
 /-- **Aggregate profit-maximal supply is exactly the supply
 interval.** Necessity is Stage 1239
@@ -528,7 +528,7 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
     rw [h1, h2]
     simp
 
-#print axioms supply_aggregate_interval
+#print axioms SuppliedConsistencyAudit.supply_aggregate_interval
 
 /-- **Attainability is exactly interval membership.** The
 attainable supply leg of Stage 1244 at price `p` — a supply
@@ -633,7 +633,7 @@ theorem attainability_characterised
       rw [← h] at hmem
       exact hmem
 
-#print axioms attainability_characterised
+#print axioms SuppliedConsistencyAudit.attainability_characterised
 
 /-- **The crossing price exists and is unique.** For positive
 household compute spending `θe`, firm spending `p * Cstar p`
@@ -716,7 +716,7 @@ theorem crossing_price_unique (A α γ K L θe : ℝ) (hA : 0 < A)
     dsimp only at h
     linarith [hq.2, hp_eq]
 
-#print axioms crossing_price_unique
+#print axioms SuppliedConsistencyAudit.crossing_price_unique
 
 /-- **NEGATIVE: the crossing-price route is priced.** At a
 crossing price different from unit cost, identical-technology
@@ -769,7 +769,7 @@ theorem crossing_price_supply_boundary
           pstar := by linarith
     refine ⟨hgt, hcap_eq, by rw [hcross, hcap_eq]⟩
 
-#print axioms crossing_price_supply_boundary
+#print axioms SuppliedConsistencyAudit.crossing_price_supply_boundary
 
 /-- **NEGATIVE bundle: an invariant domain is necessary.**
 Zero compute capital is feasible, while capacity adequacy at
@@ -825,6 +825,6 @@ theorem consistency_domain_necessary
   · have h1 : (1 : ℝ) < γ / θ := (one_lt_div hθ).mpr hθγ
     exact mul_neg_of_neg_of_pos (by linarith) hY
 
-#print axioms consistency_domain_necessary
+#print axioms SuppliedConsistencyAudit.consistency_domain_necessary
 
 end SuppliedConsistencyAudit

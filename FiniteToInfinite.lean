@@ -151,7 +151,7 @@ structure StateProjection (I J : Type*) where
   cash : ℝ
   reserve : ℝ
 
-#print axioms StateProjection
+#print axioms FiniteToInfinite.StateProjection
 
 /-- Projection of an endogenous state to `StateProjection`. -/
 def projState (s : ESCBookBudgetDynamics.EndogenousState I P J) :
@@ -166,7 +166,7 @@ def projState (s : ESCBookBudgetDynamics.EndogenousState I P J) :
   cash := s.stocks.cash
   reserve := s.stocks.reserve
 
-#print axioms projState
+#print axioms FiniteToInfinite.projState
 
 /-- A selection rule on a good set: for every state a derived
 selection and a successor, such that at every good state the
@@ -188,7 +188,7 @@ structure SelectionRule (par : ComputeEquilibriumParams I κ J)
     Step' par (selOf s) s (nextOf s) ∧
     nextOf s ∈ Good
 
-#print axioms SelectionRule
+#print axioms FiniteToInfinite.SelectionRule
 
 /-- **A selection rule exists on any closed good set**, by
 dependent choice on the Stage 1256 good-set closure. Existence
@@ -217,7 +217,7 @@ theorem selection_rule_exists
   choose selOf nextOf hrule using hex
   exact ⟨⟨selOf, nextOf, fun s hs => hrule s hs⟩, trivial⟩
 
-#print axioms selection_rule_exists
+#print axioms FiniteToInfinite.selection_rule_exists
 
 /-- The canonical path of a selection rule from an initial
 state: iteration of the rule's successor. The horizon never
@@ -231,7 +231,7 @@ def canonicalState
     ℕ → ESCBookBudgetDynamics.EndogenousState I P J :=
   fun t => rule.nextOf^[t] s0
 
-#print axioms canonicalState
+#print axioms FiniteToInfinite.canonicalState
 
 /-- **The canonical path is an equilibrium path at every
 date**: good and in domain, derived regime, literal Stage 1244
@@ -300,7 +300,7 @@ theorem canonical_path
     derived_clearing par V menu b _ _ hdom hbK hbKc hregime,
     hstep⟩
 
-#print axioms canonical_path
+#print axioms FiniteToInfinite.canonical_path
 
 /-- Infinite-horizon endogenous equilibrium. There is no
 terminal field and no context field: their absence is the
@@ -327,7 +327,7 @@ structure InfiniteEndogenousEquilibrium
   price_eq : ∀ t : ℕ,
     price t = JointComputeFactorChoice.unitCost par.q par.a
 
-#print axioms InfiniteEndogenousEquilibrium
+#print axioms FiniteToInfinite.InfiniteEndogenousEquilibrium
 
 /-- **Headline: the canonical finite family is coherent.**
 Under a named selection rule, the finite equilibria at horizons
@@ -370,7 +370,7 @@ theorem finite_family_coherent
     fun _ => rfl,
     fun _ _ _ _ => ⟨rfl, rfl, rfl⟩⟩
 
-#print axioms finite_family_coherent
+#print axioms FiniteToInfinite.finite_family_coherent
 
 /-- **The coherent family converges to an infinite
 equilibrium.** Componentwise at each fixed date — goods and
@@ -438,7 +438,7 @@ theorem finite_to_infinite_limit
       tendsto_const_nhds, tendsto_const_nhds, tendsto_const_nhds,
       tendsto_const_nhds⟩⟩
 
-#print axioms finite_to_infinite_limit
+#print axioms FiniteToInfinite.finite_to_infinite_limit
 
 /-- **The infinite equilibrium restricts to every finite
 horizon**, with state, selection and price unchanged, so Stage
@@ -461,7 +461,7 @@ theorem infinite_restricts_finite
       inf.inDomain T⟩,
     rfl, rfl, rfl⟩
 
-#print axioms infinite_restricts_finite
+#print axioms FiniteToInfinite.infinite_restricts_finite
 
 /-- **Identification of the limit.** At every date of an
 infinite equilibrium the price is unit cost in the slack
@@ -494,7 +494,7 @@ theorem limit_identification
       hbK hbKc (inf.regime t),
     inf.clears t⟩
 
-#print axioms limit_identification
+#print axioms FiniteToInfinite.limit_identification
 
 /-- **NEGATIVE: coherence is conditional on the selection
 rule.** If one initial state has two good successors with
@@ -563,7 +563,7 @@ theorem selection_dependence
   obtain ⟨eq', heq'0, heq'1⟩ := hmk s1' sel' h1' hr' hstep'
   exact ⟨eq, eq', heq0, heq'0, by rw [heq1, heq'1]; exact hne⟩
 
-#print axioms selection_dependence
+#print axioms FiniteToInfinite.selection_dependence
 
 /-- **NEGATIVE: pointwise convergence is not uniform
 convergence.** The zero-filled horizon family converges at
@@ -588,7 +588,7 @@ theorem zero_filling_not_uniform :
     have hn : ¬ (T + 1 ≤ T) := Nat.not_succ_le_self T
     simp [hn]
 
-#print axioms zero_filling_not_uniform
+#print axioms FiniteToInfinite.zero_filling_not_uniform
 
 /-- **Existence, and the exact scope of uniqueness.** From
 every good initial state an infinite equilibrium exists, and
@@ -622,7 +622,7 @@ theorem infinite_existence_uniqueness_scope
   refine ⟨⟨inf, hinf0⟩, fun rule inf inf' h h' t => ?_⟩
   rw [h, h']
 
-#print axioms infinite_existence_uniqueness_scope
+#print axioms FiniteToInfinite.infinite_existence_uniqueness_scope
 
 /-- **Non-vacuity witness.** The Stage 1256 stationary witness
 instance — one type, one input, one operator, unit stocks —
@@ -665,7 +665,7 @@ theorem finite_to_infinite_witness :
     ⟨eq, heq0, fun T T' t ht => (hcoh T T' t ht).2.2⟩,
     ⟨inf, hinf0, fun t => inf.price_eq t⟩, hK, hKc⟩
 
-#print axioms finite_to_infinite_witness
+#print axioms FiniteToInfinite.finite_to_infinite_witness
 
 end FiniteToInfinite
 

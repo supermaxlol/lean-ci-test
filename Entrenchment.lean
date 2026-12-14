@@ -151,7 +151,7 @@ is never stated alone as the goal. -/
 def Absorbing (c : ℕ → G) : Prop :=
   ∃ T : ℕ, ∀ t : ℕ, T ≤ t → c t = c T
 
-#print axioms Absorbing
+#print axioms Entrenchment.Absorbing
 
 /-- Non-paralysis at shares `x` and quota `q`: the whole
 electorate is decisive, so a unanimous challenger can still
@@ -161,7 +161,7 @@ paralysis, not entrenchment. -/
 def NonParalysing (x : I → ℝ) (q : ℝ) : Prop :=
   VotingPower.Decisive x q Finset.univ
 
-#print axioms NonParalysing
+#print axioms Entrenchment.NonParalysing
 
 /-- **Potential absorption.** On a finite menu, a successor
 path whose every step is either constancy or a strict increase
@@ -211,7 +211,7 @@ theorem potential_eventually_constant
       have h2 := hΦ (t + 1) (le_trans ht (Nat.le_succ t))
       linarith
 
-#print axioms potential_eventually_constant
+#print axioms Entrenchment.potential_eventually_constant
 
 /-- **The stabilising condition is exact quota arithmetic.**
 On the simplex, no coalition missing one holder is decisive at
@@ -245,7 +245,7 @@ theorem stabilising_iff_quota
     rw [htot, hcompl i, mul_one] at hdec
     exact absurd hdec (not_lt_of_ge (h i))
 
-#print axioms stabilising_iff_quota
+#print axioms Entrenchment.stabilising_iff_quota
 
 /-- **A share floor makes a fixed quota a forever lock.** If
 every holder's share is at least `f`, shares sum to one, and
@@ -268,7 +268,7 @@ theorem floor_quota_lock
   rw [htot, mul_one]
   exact hqhi
 
-#print axioms floor_quota_lock
+#print axioms Entrenchment.floor_quota_lock
 
 /-- **A stabilising quota absorbs.** At non-negative shares
 satisfying the stabilising condition, any successor path on a
@@ -306,7 +306,7 @@ theorem supermajority_absorption [Nonempty I]
       ⟨i₀, Finset.mem_univ i₀,
         hpref i₀ (hS ▸ Finset.mem_univ i₀)⟩
 
-#print axioms supermajority_absorption
+#print axioms Entrenchment.supermajority_absorption
 
 /-- **Headline: floor plus quota interval is stable forever,
 in the absorption-plus-non-paralysis sense.** Along a share
@@ -361,7 +361,7 @@ theorem entrenchment_headline [Nonempty I]
       ⟨i₀, Finset.mem_univ i₀,
         hpref i₀ (hS ▸ Finset.mem_univ i₀)⟩
 
-#print axioms entrenchment_headline
+#print axioms Entrenchment.entrenchment_headline
 
 /-- **NEGATIVE: without a floor, every fixed quota fails.**
 For every quota in `[0, 1)` there are simplex shares on two
@@ -399,7 +399,7 @@ theorem no_floor_fixed_quota_fails :
   · simp
     linarith
 
-#print axioms no_floor_fixed_quota_fails
+#print axioms Entrenchment.no_floor_fixed_quota_fails
 
 /-- **NEGATIVE: a safeguarded floor is invariance, not
 absorption.** The Stage 1267 cycle constitutions are all
@@ -441,7 +441,7 @@ theorem floor_not_stability :
     norm_num [AmendmentCycles.cycleA, AmendmentCycles.cycleB,
       AmendmentCycles.cycleC]
 
-#print axioms floor_not_stability
+#print axioms Entrenchment.floor_not_stability
 
 /-- **NEGATIVE (principal): no self-entrenchment.** A
 coalition decisive at the current amendment quota lowers
@@ -469,7 +469,7 @@ theorem self_entrenchment_impossible :
             true⟩).version = c.version + 1 :=
   (ConstitutionalSafeguards.safeguards_amendable (I := I)).1
 
-#print axioms self_entrenchment_impossible
+#print axioms Entrenchment.self_entrenchment_impossible
 
 /-- **NEGATIVE: stability is not viability.** If cumulative
 governance cost ever exceeds Stage 1246's viability slack,
@@ -495,7 +495,7 @@ theorem stable_not_viable
     (δo := δo) (Clearing := Clearing) (B := B) cost hc).1 h
   linarith [h2.2 t]
 
-#print axioms stable_not_viable
+#print axioms Entrenchment.stable_not_viable
 
 /-- **Regressions: the per-date gates and the degenerate
 ends.** Quota one paralyses (Stage 1267); the small holder
@@ -531,7 +531,7 @@ theorem entrenchment_regressions :
     fun i =>
       (DynamicOwnershipVoteCaps.cap_not_decentralisation.1 0).2 i⟩
 
-#print axioms entrenchment_regressions
+#print axioms Entrenchment.entrenchment_regressions
 
 /-- **Non-vacuity witness, computed in full.** Three equal
 holders, shares `1 / 3` on the simplex, floor `f = 1 / 3`
@@ -577,6 +577,6 @@ theorem entrenchment_witness :
   exact ⟨hfloor, hsum, hlock.1, hlock.2, hlock23.1, hhead.1,
     x, hxsimplex, hxdec⟩
 
-#print axioms entrenchment_witness
+#print axioms Entrenchment.entrenchment_witness
 
 end Entrenchment

@@ -161,7 +161,7 @@ Stage 1156 (`Viable`, `viable_iff_cumulative`,
 `repeated_shocks_no_recovery`); Stage 1206
 (`resilience_frontier`, `no_free_resilience`); Stage 1139
 (`sustainable_iff`, `obsolete_unsustainable`, the only OWRV
-import site, constant case only); governance cost legs
+imported-module site, constant case only); governance cost legs
 Stages 1220/1230/1232/1234; Stage 1185
 (`clearing_not_stability`) and Stage 1162's cycle path.
 
@@ -199,7 +199,7 @@ def viabilitySlack (b : ComputeFirmBudgetPath.Budget) (t : ℕ) :
   min (b.cash0 + ∑ s ∈ Finset.range t, b.net s)
     (b.cash0 + ∑ s ∈ Finset.range t, b.net s - b.reserve t)
 
-#print axioms viabilitySlack
+#print axioms ComputeEquilibriumViability.viabilitySlack
 
 /-- A viable equilibrium: a Stage 1244 finite-horizon
 equilibrium, an investment path realising its compute-stock
@@ -232,7 +232,7 @@ def ViableEquilibrium
       (fun t => ComputeMarketClearingMap.ClearingSelection par tr
         (eq.ctx t) (eq.state t) (eq.price t)) B T
 
-#print axioms ViableEquilibrium
+#print axioms ComputeEquilibriumViability.ViableEquilibrium
 
 /-- **The paths viability is stated about are extracted, not
 supplied.** From an equilibrium's steps: an investment path
@@ -278,7 +278,7 @@ theorem equilibrium_paths
       have hn : n < T := by omega
       rw [(hsel n hn).2.2.2.2.2.2.1, ih (by omega)]
 
-#print axioms equilibrium_paths
+#print axioms ComputeEquilibriumViability.equilibrium_paths
 
 /-- **Equilibrium viability is a cumulative condition
 (headline join).** For a Stage 1244 equilibrium and an
@@ -448,7 +448,7 @@ theorem viable_equilibrium_exists_iff_cumulative
           (eq.ctx t) (eq.state t) (eq.price t))
       (B := B) h
 
-#print axioms viable_equilibrium_exists_iff_cumulative
+#print axioms ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative
 
 /-- A budget with a dated governance cost path booked on the
 maintenance line: an amendment's audit spend, a controller
@@ -459,7 +459,7 @@ def governanceBudget (b : ComputeFirmBudgetPath.Budget)
     (c : ℕ → ℝ) : ComputeFirmBudgetPath.Budget :=
   { b with maintenance := fun t => b.maintenance t + c t }
 
-#print axioms governanceBudget
+#print axioms ComputeEquilibriumViability.governanceBudget
 
 /-- **A governance decision preserves viability exactly when
 its cost fits the slack (headline join).** Booking a
@@ -683,7 +683,7 @@ theorem governance_decision_preserves_viability
       budget_consistency_telescope par σ hstep hcons T
     exact ⟨h.1, h.2.1, h.2.2.2.1⟩
 
-#print axioms governance_decision_preserves_viability
+#print axioms ComputeEquilibriumViability.governance_decision_preserves_viability
 
 /-- **Recovery re-enters the kernel (headline join).** Stage
 1205's capital recovery path, from a post-shock stock below
@@ -835,7 +835,7 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
       repeated_shocks_no_recovery tech π h Kc0 Iu δbad
       Kstar hδbad hδbad1 hδ hI hK0 hU
 
-#print axioms recovery_reenters_kernel
+#print axioms ComputeEquilibriumViability.recovery_reenters_kernel
 
 /-- **Constant-case regression to Stage 1139.** At constant
 outflow rate, constant net receipts, no finance-in or
@@ -951,7 +951,7 @@ theorem owrv_constant_regression :
   · intro b Kc I δw δr δo Clearing B T
     exact ComputeSystemViability.singleton_recovers b T
 
-#print axioms owrv_constant_regression
+#print axioms ComputeEquilibriumViability.owrv_constant_regression
 
 /-- **Worked example.** The Stage 1186 numbers continued:
 goods capital `8`, compute capital `4`, consumption `8`,
@@ -1063,7 +1063,7 @@ theorem worked_example_viable_equilibrium :
     have hu : (0 : ℝ) ≤ u := Nat.cast_nonneg u
     linarith
 
-#print axioms worked_example_viable_equilibrium
+#print axioms ComputeEquilibriumViability.worked_example_viable_equilibrium
 
 /-- **NEGATIVE: viability is not stability, and not
 welfare.** The Stage 1185 two-cycle at outflow rate `1 / 2`
@@ -1193,7 +1193,7 @@ theorem viability_not_stability :
     exact ComputeResilienceWelfareBoundary.
       no_free_resilience Y L kap pol pol' himprove
 
-#print axioms viability_not_stability
+#print axioms ComputeEquilibriumViability.viability_not_stability
 
 /-- **Acceptance tests for Wave 10.** Quantified headline
 legs of Stages 1237–1245, cited not re-derived, in the
@@ -1717,7 +1717,7 @@ theorem acceptance_tests_wave10 :
       state_price_identified_set (ι := ι) (J := J')
       (S := S') (I := I)).1 d ψ
 
-#print axioms acceptance_tests_wave10
+#print axioms ComputeEquilibriumViability.acceptance_tests_wave10
 
 /-- **NEGATIVE: the Wave 10 boundaries, bundled.** State is
 not equilibrium and a supplied issuance rate is not a voted
@@ -2047,6 +2047,6 @@ theorem boundaries_wave10 :
   · exact ComputeEquilibriumMultiplicityBoundaries.
       identification_not_existence
 
-#print axioms boundaries_wave10
+#print axioms ComputeEquilibriumViability.boundaries_wave10
 
 end ComputeEquilibriumViability

@@ -104,7 +104,7 @@ def reducedMap (par : ComputeEquilibriumParams I κ J)
     (alloc : ℝ → ℝ) (K : ℝ) : ℝ :=
   (1 - par.δ) * K + alloc K
 
-#print axioms reducedMap
+#print axioms IntegratedConvergence.reducedMap
 
 /-- **Gap contraction implies convergence**, at geometric rate.
 The engine for every non-goods projection component. -/
@@ -134,7 +134,7 @@ theorem gap_tendsto {v : ℕ → ℝ} {L q : ℝ} (hq0 : 0 ≤ q)
   have := hsub.add tendsto_const_nhds (x := L)
   simpa using this
 
-#print axioms gap_tendsto
+#print axioms IntegratedConvergence.gap_tendsto
 
 /-- **The basin.** A derived-clearing path in the domain whose goods
 stock follows the reduced map, with the regularity clauses the
@@ -199,7 +199,7 @@ structure Basin (par : ComputeEquilibriumParams I κ J)
   access_eventually : ∃ N : ℕ, ∀ t : ℕ, N ≤ t →
     (state t).access = st.sStar.access
 
-#print axioms Basin
+#print axioms IntegratedConvergence.Basin
 
 /-- The stationary stock is a fixed point of the reduced map, from
 the basin allocation clause: allocation exactly replaces depreciated
@@ -214,7 +214,7 @@ theorem reducedMap_fix (par : ComputeEquilibriumParams I κ J)
   rw [B.alloc_fix]
   ring
 
-#print axioms reducedMap_fix
+#print axioms IntegratedConvergence.reducedMap_fix
 
 /-- **Headline: convergence from the basin.** Every component of
 the Stage 1273 projection converges to the stationary projection:
@@ -261,7 +261,7 @@ theorem integrated_converges (par : ComputeEquilibriumParams I κ J)
     (gap_tendsto B.q_nonneg B.q_lt_one B.labour_gap).1,
     B.constitution_eventually, B.access_eventually⟩
 
-#print axioms integrated_converges
+#print axioms IntegratedConvergence.integrated_converges
 
 /-- **Rate.** Under the basin contraction clause the goods gap
 decays at least geometrically at rate `q`; the decoupled legs keep
@@ -293,7 +293,7 @@ theorem convergence_rate (par : ComputeEquilibriumParams I κ J)
       (β := β) (K0 := K0) hA hα hα1 hβ hK0 t,
     ComputeCapacityCycles.gap_multiplier δc γ Kcstar Kc0 t⟩
 
-#print axioms convergence_rate
+#print axioms IntegratedConvergence.convergence_rate
 
 /-- **Limit identification.** A convergent reduced path with
 positive limit limits at a fixed point of the reduced map; under
@@ -323,7 +323,7 @@ theorem limit_identified (par : ComputeEquilibriumParams I κ J)
   · exact h
   · exact absurd hfix (ne_of_lt (B.map_down L h))
 
-#print axioms limit_identified
+#print axioms IntegratedConvergence.limit_identified
 
 /-- **Clearing is not convergence (NEGATIVE).** At boundary gain
 `γ = 2 - δc` the compute path satisfies its dated stock-flow
@@ -346,7 +346,7 @@ theorem clearing_not_convergence_integrated
           atTop (𝓝 Kcstar) :=
   ComputeTransitionStability.clearing_not_stability (M := M) hd
 
-#print axioms clearing_not_convergence_integrated
+#print axioms IntegratedConvergence.clearing_not_convergence_integrated
 
 /-- **Regressions.** The full-depreciation log leg converges to
 Stage 1131's `Ks` (the `δ = 1` regression), and the decoupled
@@ -374,7 +374,7 @@ theorem convergence_regressions {A α β K0 δc γ Kcstar Kc0 M : ℝ}
     (ComputeTransitionStability.stability_region (A := A) (α := α)
       (β := β) (K0 := K0) hA hα hα1 hβ hK0 hd hKs).2⟩
 
-#print axioms convergence_regressions
+#print axioms IntegratedConvergence.convergence_regressions
 
 /-- **Non-vacuity witness.** The Stage 1273 stationary instance —
 unit stocks, derived labour `1/4`, compute quantity `1`, output
@@ -462,6 +462,6 @@ theorem convergence_witness :
   show (1 - par.δ) * 1 + par.δ = 1
   ring
 
-#print axioms convergence_witness
+#print axioms IntegratedConvergence.convergence_witness
 
 end IntegratedConvergence

@@ -512,14 +512,14 @@ theorem degenerate_recovery (tech : TechShock S) (h : ℕ → S)
     rw [hform, ih]
     ring
 
-#print axioms recoveryTime_spec
-#print axioms capital_recovery_path
-#print axioms backlog_clearance
-#print axioms reserve_refill_tradeoff
-#print axioms ownership_drift_recovery
-#print axioms law_recovery_rate
-#print axioms recovery_not_restoration
-#print axioms repeated_shocks_no_recovery
-#print axioms degenerate_recovery
+#print axioms PostShockComputeRecovery.recoveryTime_spec
+#print axioms PostShockComputeRecovery.capital_recovery_path
+#print axioms PostShockComputeRecovery.backlog_clearance
+#print axioms PostShockComputeRecovery.reserve_refill_tradeoff
+#print axioms PostShockComputeRecovery.ownership_drift_recovery
+#print axioms PostShockComputeRecovery.law_recovery_rate
+#print axioms PostShockComputeRecovery.recovery_not_restoration
+#print axioms PostShockComputeRecovery.repeated_shocks_no_recovery
+#print axioms PostShockComputeRecovery.degenerate_recovery
 
 end PostShockComputeRecovery

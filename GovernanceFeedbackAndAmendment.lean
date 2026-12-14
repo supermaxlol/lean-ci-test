@@ -170,9 +170,9 @@ noncomputable def ruleSuccessor (menu : GovernanceMenu I) (x : I → ℝ)
         ComputeParticipationAccessGovernance.AdmitsVote x r S
     then menu.agendaAccess r else r)
 
-#print axioms GovernanceMenu
-#print axioms amendmentPayoff
-#print axioms ruleSuccessor
+#print axioms GovernanceFeedbackAndAmendment.GovernanceMenu
+#print axioms GovernanceFeedbackAndAmendment.amendmentPayoff
+#print axioms GovernanceFeedbackAndAmendment.ruleSuccessor
 
 /-- **Menu successor validity.** The successor constitution and
 access regime lie in the menu whenever the current ones do, so
@@ -298,7 +298,7 @@ def lamUsed (c : ComputeConstitutionalAmendments.Constitution)
   VotedOwnership.votedRule c.lo
     (DynamicOwnershipVoteCaps.cappedWeights c.voteCap x) x
 
-#print axioms lamUsed
+#print axioms GovernanceFeedbackAndAmendment.lamUsed
 
 /-- **`lo` identified, issuance from clearing.** The used rule is
 the ballot outcome `c.lo` or `1`, in `[0, 1]` under governance
@@ -434,7 +434,7 @@ def gateParams (c : ComputeConstitutionalAmendments.Constitution) :
     ℝ × ℕ × ℝ :=
   (c.auditBudget, c.attestK, c.voteCap)
 
-#print axioms gateParams
+#print axioms GovernanceFeedbackAndAmendment.gateParams
 
 /-- **Audit and attestation feedback.** The gate parameters are the
 constitution fields by definition, and agreement with the audit
@@ -646,14 +646,14 @@ theorem governance_regressions :
     exact Finset.mem_singleton.mp this
   · rw [if_neg h1]
 
-#print axioms menu_successor_valid
-#print axioms capped_decisive_amendment
-#print axioms lo_identified_vote
-#print axioms access_gates_activity
-#print axioms audit_attest_feedback
-#print axioms median_policy_equilibrium
-#print axioms median_blocks_clearing
-#print axioms amendment_without_preferences_permissive
-#print axioms governance_regressions
+#print axioms GovernanceFeedbackAndAmendment.menu_successor_valid
+#print axioms GovernanceFeedbackAndAmendment.capped_decisive_amendment
+#print axioms GovernanceFeedbackAndAmendment.lo_identified_vote
+#print axioms GovernanceFeedbackAndAmendment.access_gates_activity
+#print axioms GovernanceFeedbackAndAmendment.audit_attest_feedback
+#print axioms GovernanceFeedbackAndAmendment.median_policy_equilibrium
+#print axioms GovernanceFeedbackAndAmendment.median_blocks_clearing
+#print axioms GovernanceFeedbackAndAmendment.amendment_without_preferences_permissive
+#print axioms GovernanceFeedbackAndAmendment.governance_regressions
 
 end GovernanceFeedbackAndAmendment

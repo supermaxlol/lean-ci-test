@@ -190,7 +190,7 @@ only under the named hypothesis `par.κ = weightsOf par`. -/
 def weightsOf (par : ComputeEquilibriumParams I κ J) : I → ℝ :=
   fun i => par.βi i
 
-#print axioms weightsOf
+#print axioms OwnershipShareMap.weightsOf
 
 /-- CRRA saving weights at common curvature `par.σ`: patience
 to the power `1 / par.σ`. The common return factor of the
@@ -199,7 +199,7 @@ Stage 1178 saving share cancels in `saveStep`, proved in
 def weightsCRRA (par : ComputeEquilibriumParams I κ J) : I → ℝ :=
   fun i => (par.βi i) ^ (1 / par.σ)
 
-#print axioms weightsCRRA
+#print axioms OwnershipShareMap.weightsCRRA
 
 /-- Issuance rate defined from funding: Stage 1251 residual
 compute investment per unit of compute stock. Numerator fields
@@ -208,7 +208,7 @@ off in `gammaI_ctxOf`. -/
 def gammaIOf (ph funds alloc Kc : ℝ) : ℝ :=
   FundingPortfolioAndGoodsClosure.invCOf ph funds alloc / Kc
 
-#print axioms gammaIOf
+#print axioms OwnershipShareMap.gammaIOf
 
 /-- The one share successor of the joined economy: Stage 909
 `stepK` at the derived log weights and the Stage 1253 capped
@@ -220,7 +220,7 @@ def shareSuccessor (par : ComputeEquilibriumParams I κ J)
   ConstrainedShares.stepK γi
     (GovernanceFeedbackAndAmendment.lamUsed c x) (weightsOf par) x
 
-#print axioms shareSuccessor
+#print axioms OwnershipShareMap.shareSuccessor
 
 /-- The CRRA share successor: `stepK` at `weightsCRRA` and the
 same capped voted rule. -/
@@ -231,7 +231,7 @@ def shareSuccessorCRRA (par : ComputeEquilibriumParams I κ J)
     (GovernanceFeedbackAndAmendment.lamUsed c x)
     (weightsCRRA par) x
 
-#print axioms shareSuccessorCRRA
+#print axioms OwnershipShareMap.shareSuccessorCRRA
 
 /-- The used rule lies in `[0, 1]` under governance ranges: it
 is the constitution's low rule or full pro rata. -/
@@ -246,7 +246,7 @@ theorem lamUsed_mem_Icc
   · exact ⟨hlo0, hlo1⟩
   · exact ⟨zero_le_one, le_refl 1⟩
 
-#print axioms lamUsed_mem_Icc
+#print axioms OwnershipShareMap.lamUsed_mem_Icc
 
 /-- **Log weights derived.** At `σ = 1` the Stage 1240 saving
 best response at patience `par.βi i` and any positive return is
@@ -309,7 +309,7 @@ theorem weights_derived_log (par : ComputeEquilibriumParams I κ J)
     funext k
     exact hshare k
 
-#print axioms weights_derived_log
+#print axioms OwnershipShareMap.weights_derived_log
 
 /-- **CRRA weights derived.** At common curvature and return,
 the Stage 1178 saving share factors as the common return factor
@@ -367,7 +367,7 @@ theorem weights_derived_crra (par : ComputeEquilibriumParams I κ J)
   unfold shareSuccessorCRRA ConstrainedShares.stepK
   rw [hstep]
 
-#print axioms weights_derived_crra
+#print axioms OwnershipShareMap.weights_derived_crra
 
 /-- **Issuance rate defined from funding.** Under the Stage 1251
 funding bounds the defined rate is non-negative, and it is zero
@@ -407,7 +407,7 @@ theorem gammaI_defined (ph savings retained alloc Kc : ℝ)
   · intro h
     rw [h, sub_self]
 
-#print axioms gammaI_defined
+#print axioms OwnershipShareMap.gammaI_defined
 
 /-- The issuance-rate numerator read off the Stage 1255 derived
 context: funds are saving plus retained at the derived
@@ -425,7 +425,7 @@ theorem gammaI_ctxOf (par : ComputeEquilibriumParams I κ J)
             sel.retained) sel.alloc s.Kc :=
   rfl
 
-#print axioms gammaI_ctxOf
+#print axioms OwnershipShareMap.gammaI_ctxOf
 
 /-- **Simplex and floor.** The successor stays on the simplex
 (Stage 985 `step_simplex` at the derived weights), every share
@@ -481,7 +481,7 @@ theorem successor_simplex_floor
   · rintro ⟨h1, h2⟩
     exact mul_pos (by linarith) h1
 
-#print axioms successor_simplex_floor
+#print axioms OwnershipShareMap.successor_simplex_floor
 
 /-- **Vote agreement under a non-binding cap.** When the
 constitution's low rule is the parameter's and the vote cap is
@@ -508,7 +508,7 @@ theorem lamUsed_eq_votedRule
   unfold GovernanceFeedbackAndAmendment.lamUsed
   rw [hcapped]
 
-#print axioms lamUsed_eq_votedRule
+#print axioms OwnershipShareMap.lamUsed_eq_votedRule
 
 /-- Vote agreement with the parameter's low rule, when the
 constitution's low rule is the parameter's. -/
@@ -520,7 +520,7 @@ theorem lamUsed_agreement (par : ComputeEquilibriumParams I κ J)
       = VotedOwnership.votedRule par.lo x x := by
   rw [lamUsed_eq_votedRule c hcap x hx, hlo]
 
-#print axioms lamUsed_agreement
+#print axioms OwnershipShareMap.lamUsed_agreement
 
 /-- **Regression to `StepWith`.** Under the named identification
 `par.κ = weightsOf par` (Stage 1249's modelling choice, adopted
@@ -543,7 +543,7 @@ theorem regression_stepWith (par : ComputeEquilibriumParams I κ J)
   rw [hstep.2.2.2.1, hγi, hlam, hκ, hx]
   rfl
 
-#print axioms regression_stepWith
+#print axioms OwnershipShareMap.regression_stepWith
 
 /-- **NEGATIVE exhibit: a binding cap changes the rule.** At
 shares `(3/5, 1/5, 1/5)` the uncapped share-weighted vote
@@ -599,7 +599,7 @@ theorem vote_cap_changes_rule :
     have h0 := congrFun h 0
     norm_num [VotedOwnership.issue, VotedOwnership.ex] at h0
 
-#print axioms vote_cap_changes_rule
+#print axioms OwnershipShareMap.vote_cap_changes_rule
 
 /-- **Regression to bare issuance.** Stage 1253's successor
 `issue γi (lamUsed c x) x` equals the share successor exactly
@@ -675,7 +675,7 @@ theorem regression_bare_issue
     norm_num [ConstrainedShares.stepK, VotedOwnership.issue,
       ConstrainedShares.saveStep, Fin.sum_univ_two] at h0
 
-#print axioms regression_bare_issue
+#print axioms OwnershipShareMap.regression_bare_issue
 
 /-- **NEGATIVE: labour income breaks multiplicativity.**
 Stage 1249 income is affine in shares: wage income at chosen
@@ -747,7 +747,7 @@ theorem labour_income_breaks_multiplicativity
   field_simp at h1 h2
   linarith
 
-#print axioms labour_income_breaks_multiplicativity
+#print axioms OwnershipShareMap.labour_income_breaks_multiplicativity
 
 /-- **NEGATIVE: pro-rata purchase can exceed saving.** At the
 Stage 1144 fair price, keeping a share `s` through issuance
@@ -783,7 +783,7 @@ theorem pro_rata_unfinanceable :
       (EndogenousComputeSubscriptions
         .subscription_clearing_exists m hm).1⟩
 
-#print axioms pro_rata_unfinanceable
+#print axioms OwnershipShareMap.pro_rata_unfinanceable
 
 /-- **Regressions.** Stage 1181 `share_dynamics` step form at
 the derived weights; Stage 1228 `patience_path` step with the
@@ -848,7 +848,7 @@ theorem share_map_regressions
         ⟨γi, c.lo, weightsOf par, x0⟩) t) (hpath.1 t)
   rw [hstep, hlamAt, ← hagree]
 
-#print axioms share_map_regressions
+#print axioms OwnershipShareMap.share_map_regressions
 
 /-- Witness parameters at curvature `σ`: two household types,
 one input, one operator type. Masses `(1/2, 1/2)`, patience and
@@ -861,7 +861,7 @@ def witnessParamsOf (σ : ℝ) :
     1 / 4, 1 / 2, 0, 0, 1 / 4, σ, 1, 1, ![1 / 2, 5 / 6],
     fun _ => 1, fun _ => 1, 1 / 2⟩
 
-#print axioms witnessParamsOf
+#print axioms OwnershipShareMap.witnessParamsOf
 
 /-- Witness constitution: low rule `1/2`, vote cap `1`, so the
 cap does not bind at simplex shares. -/
@@ -869,7 +869,7 @@ def witnessConstitution :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1 / 2, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessConstitution
+#print axioms OwnershipShareMap.witnessConstitution
 
 /-- Witness parameter validity at any positive curvature,
 field by field. -/
@@ -902,7 +902,7 @@ theorem witness_valid (σ : ℝ) (hσ : 0 < σ) :
     fun _ => by norm_num [witnessParamsOf],
     by norm_num [witnessParamsOf], by norm_num [witnessParamsOf]⟩
 
-#print axioms witness_valid
+#print axioms OwnershipShareMap.witness_valid
 
 /-- **Non-vacuity witness.** Every hypothesis of
 `weights_derived_log` and of the `regression_stepWith`
@@ -1003,7 +1003,7 @@ theorem share_map_witness :
     rw [Real.rpow_one] at h
     exact h
 
-#print axioms share_map_witness
+#print axioms OwnershipShareMap.share_map_witness
 
 end OwnershipShareMap
 

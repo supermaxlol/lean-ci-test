@@ -1040,15 +1040,15 @@ theorem boundaries_wave8 :
   · exact
       ComputeClaimsFinanceabilityBridge.haircut_cannot_be_waived.2.2.1
 
-#print axioms EscFinanceEquilibrium
-#print axioms institutionalCost
-#print axioms costShare
-#print axioms IsEscEquilibrium
-#print axioms esc_equilibrium_exists_restricted
-#print axioms equilibrium_accounting
-#print axioms institutional_cost_share
-#print axioms acceptance_tests_wave8
-#print axioms worked_example_esc_finance
-#print axioms boundaries_wave8
+#print axioms ESCDerivedComputeFinanceEquilibrium.EscFinanceEquilibrium
+#print axioms ESCDerivedComputeFinanceEquilibrium.institutionalCost
+#print axioms ESCDerivedComputeFinanceEquilibrium.costShare
+#print axioms ESCDerivedComputeFinanceEquilibrium.IsEscEquilibrium
+#print axioms ESCDerivedComputeFinanceEquilibrium.esc_equilibrium_exists_restricted
+#print axioms ESCDerivedComputeFinanceEquilibrium.equilibrium_accounting
+#print axioms ESCDerivedComputeFinanceEquilibrium.institutional_cost_share
+#print axioms ESCDerivedComputeFinanceEquilibrium.acceptance_tests_wave8
+#print axioms ESCDerivedComputeFinanceEquilibrium.worked_example_esc_finance
+#print axioms ESCDerivedComputeFinanceEquilibrium.boundaries_wave8
 
 end ESCDerivedComputeFinanceEquilibrium

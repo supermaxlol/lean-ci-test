@@ -375,15 +375,15 @@ theorem quorum_not_truth {P A : Type*} [Fintype A] (r : AttestationRegime A)
     b e hdone hk h1 h2 hhist0 hhist1 hpaid0 hpaid1 hout
   exact ⟨hadm, htotal, hrec, EvidenceGate.certified_not_true⟩
 
-#print axioms AttestationRegime
-#print axioms jointError
-#print axioms attestation_floor
-#print axioms quorum_truth_conditions
-#print axioms attester_equilibrium
-#print axioms bribery_bound
-#print axioms reputation_leg
-#print axioms floor_priced_into_receipts
-#print axioms more_attesters_not_more_safety
-#print axioms quorum_not_truth
+#print axioms ComputeCommonModeAttestationEquilibrium.AttestationRegime
+#print axioms ComputeCommonModeAttestationEquilibrium.jointError
+#print axioms ComputeCommonModeAttestationEquilibrium.attestation_floor
+#print axioms ComputeCommonModeAttestationEquilibrium.quorum_truth_conditions
+#print axioms ComputeCommonModeAttestationEquilibrium.attester_equilibrium
+#print axioms ComputeCommonModeAttestationEquilibrium.bribery_bound
+#print axioms ComputeCommonModeAttestationEquilibrium.reputation_leg
+#print axioms ComputeCommonModeAttestationEquilibrium.floor_priced_into_receipts
+#print axioms ComputeCommonModeAttestationEquilibrium.more_attesters_not_more_safety
+#print axioms ComputeCommonModeAttestationEquilibrium.quorum_not_truth
 
 end ComputeCommonModeAttestationEquilibrium

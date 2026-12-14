@@ -192,7 +192,7 @@ structure Assumptions (S I κ J P SG G : Type*) [Fintype S]
   policy : StochasticComputeCapitalPolicy.Policy SG
   grid : ComputeCapitalInvariantLaw.CapitalGrid G
 
-#print axioms Assumptions
+#print axioms StochasticCapstone.Assumptions
 
 /-- **Main theorem: the Milestone 6 assembly.** From the listed
 assumptions: supplied items read back at every date; context
@@ -279,7 +279,7 @@ theorem stochastic_crra_capstone (A : Assumptions S I κ J P SG G) :
       StochasticFiniteCRRA.floor_not_binding_of_adequacy (A.hV t)
         (hAdeq t)⟩
 
-#print axioms stochastic_crra_capstone
+#print axioms StochasticCapstone.stochastic_crra_capstone
 
 /-- **Floor inessential under adequacy, extracted.** If the named
 boundary adequacy condition holds at every date, clearing prices
@@ -297,7 +297,7 @@ theorem floor_inessential_of_adequacy
   obtain ⟨-, -, -, -, -, -, -, h⟩ := stochastic_crra_capstone A
   exact h hAdeq
 
-#print axioms floor_inessential_of_adequacy
+#print axioms StochasticCapstone.floor_inessential_of_adequacy
 
 /-- **Acceptance tests, Milestone 6.** Quantified headline legs of
 Stages 1277–1283 in landed form: Kakutani interface (1277);
@@ -397,7 +397,7 @@ theorem acceptance_tests_m6 :
     StochasticOwnershipLimit.luck_concentrates,
     CRRAMultiplicity.multiplicity_witness⟩
 
-#print axioms acceptance_tests_m6
+#print axioms StochasticCapstone.acceptance_tests_m6
 
 /-- **Boundaries, Milestone 6 (NEGATIVE bundle).** Each
 strengthening a complete stochastic claim would need fails or
@@ -517,7 +517,7 @@ theorem boundaries_m6 :
       (e := 2) (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num)⟩
 
-#print axioms boundaries_m6
+#print axioms StochasticCapstone.boundaries_m6
 
 /-- **Deterministic regression.** The identity kernel is stochastic
 with expectation equal to evaluation (Stage 1278), so the
@@ -591,7 +591,7 @@ theorem deterministic_regression :
     EndogenousFiniteHorizonExistence.equilibrium_witness,
     GovernedEconomyFinite.governed_witness⟩
 
-#print axioms deterministic_regression
+#print axioms StochasticCapstone.deterministic_regression
 
 /-- **Non-vacuity witness.** The Stage 1278/1279 two-state instance
 extended through every leg: an explicit `Assumptions` instance
@@ -647,7 +647,7 @@ theorem capstone_witness :
   refine ⟨A, rfl, fun t => ⟨rfl, rfl, fun i => ⟨rfl, rfl⟩⟩,
     hctx.2.1, hinf, hgrid, hluck.1⟩
 
-#print axioms capstone_witness
+#print axioms StochasticCapstone.capstone_witness
 
 /-- **No complete stochastic claim (NEGATIVE).** Transport of
 Stage 1196's honesty NEGATIVE with the Milestone 6 list: expected
@@ -727,7 +727,7 @@ theorem no_complete_stochastic_claim :
     StochasticContextFromChoices.recognition_gap_statewise
       (J := Fin 1)⟩
 
-#print axioms no_complete_stochastic_claim
+#print axioms StochasticCapstone.no_complete_stochastic_claim
 
 end StochasticCapstone
 

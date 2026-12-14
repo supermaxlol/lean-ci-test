@@ -130,7 +130,7 @@ structure DomainBounds where
   cashMin : ℝ
   reserveMin : ℝ
 
-#print axioms DomainBounds
+#print axioms InvariantDomainAndTruncation.DomainBounds
 
 /-- Aggregate labour of a state at its stored hours, mass-weighted:
 the quantity Stage 1248 derives as a fixed point and Stage 1237's
@@ -139,7 +139,7 @@ def labourOf (par : ComputeEquilibriumParams I κ J)
     (s : ESCBookBudgetDynamics.EndogenousState I P J) : ℝ :=
   ∑ i, par.μ i * s.ℓ i
 
-#print axioms labourOf
+#print axioms InvariantDomainAndTruncation.labourOf
 
 /-- Capacity adequacy in the slack identical-technology regime of
 Stage 1250: firm compute demand at unit cost, at the state's capital
@@ -152,7 +152,7 @@ def Adequate (par : ComputeEquilibriumParams I κ J)
       (JointComputeFactorChoice.unitCost par.q par.a)
     ≤ s.Kc
 
-#print axioms Adequate
+#print axioms InvariantDomainAndTruncation.Adequate
 
 /-- The invariant domain: stock bounds, capacity adequacy, share
 simplex, dated cash/reserve floors with reserve inside cash,
@@ -180,7 +180,7 @@ def InvariantStates (par : ComputeEquilibriumParams I κ J)
     s.budget.receipts = RecognisedReceipts.receipts s.book ∧
     ∀ i, 0 < par.κ i}
 
-#print axioms InvariantStates
+#print axioms InvariantDomainAndTruncation.InvariantStates
 
 /-- **The domain is not vacuous somewhere.** An explicit instance —
 two household types, one input, one operator type, unit stocks,
@@ -231,7 +231,7 @@ theorem domain_nonempty_witness :
       RecognisedReceipts.settledOutage, EscPrimitives.triggered,
       RightsObligations.total]
 
-#print axioms domain_nonempty_witness
+#print axioms InvariantDomainAndTruncation.domain_nonempty_witness
 
 /-- **Successor preservation.** The joined successor — Stage 1237
 `StepWith` on the projected state, Stage 1252 dated-stock update,
@@ -338,7 +338,7 @@ theorem successor_preserves_domain
   · rw [hgov.1, hgov.2]; exact hmenu.2.2.1
   · rw [hbudget, hbook]; exact hcoh
 
-#print axioms successor_preserves_domain
+#print axioms InvariantDomainAndTruncation.successor_preserves_domain
 
 /-- Truncation read off the domain bounds, with the price box
 degenerate at unit cost: Stage 1247 `boundary_signs_degenerate`
@@ -351,7 +351,7 @@ def truncationOf (par : ComputeEquilibriumParams I κ J)
   pmin := JointComputeFactorChoice.unitCost par.q par.a
   pmax := JointComputeFactorChoice.unitCost par.q par.a
 
-#print axioms truncationOf
+#print axioms InvariantDomainAndTruncation.truncationOf
 
 /-- **Truncation derived.** Domain states are Stage 1238 feasible
 at the derived truncation (given the budget solvency path clause,
@@ -397,7 +397,7 @@ theorem truncation_derived
   simp [ComputeFeasibleStateInvariant.PriceBox, truncationOf,
     eq_comm]
 
-#print axioms truncation_derived
+#print axioms InvariantDomainAndTruncation.truncation_derived
 
 /-- **Terminal floor.** Domain membership is the terminal condition
 in earned form: capacity at or above the floor, cash and reserve at
@@ -443,7 +443,7 @@ theorem terminal_floor
   exact le_min (le_trans hcashMin0 hcashfloor)
     (by linarith [hresle])
 
-#print axioms terminal_floor
+#print axioms InvariantDomainAndTruncation.terminal_floor
 
 /-- **The domain is not attracting (NEGATIVE).** Feasible stepping
 paths decay below any positive capacity floor — Stage 1238
@@ -477,7 +477,7 @@ theorem domain_not_attracting
     fun hd => (ComputeTransitionStability.clearing_not_stability
       (M := M) hd).2⟩
 
-#print axioms domain_not_attracting
+#print axioms InvariantDomainAndTruncation.domain_not_attracting
 
 /-- **No return clause in the domain (NEGATIVE).** An interior
 portfolio allocation that is a best response at equal returns leaves
@@ -493,7 +493,7 @@ theorem return_regime_not_in_domain :
     (1 : ℝ) ∉ HouseholdBestResponseCorrespondence.portfolioBR 1 2 2 :=
   FundingPortfolioAndGoodsClosure.equalisation_not_persistent
 
-#print axioms return_regime_not_in_domain
+#print axioms InvariantDomainAndTruncation.return_regime_not_in_domain
 
 /-- **Regressions.** Stationary aggregates meeting the domain bounds
 are the Stage 1175 unique pair, so a stationary state in the domain
@@ -534,7 +534,7 @@ theorem domain_regressions :
       Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi hI
       ⟨hK0lo, hK0hi⟩ t).2.1
 
-#print axioms domain_regressions
+#print axioms InvariantDomainAndTruncation.domain_regressions
 
 end InvariantDomainAndTruncation
 

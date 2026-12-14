@@ -163,7 +163,7 @@ structure DerivedSelection (J : Type*) where
   lamUsed : ℝ
   retained : ℝ
 
-#print axioms DerivedSelection
+#print axioms EndogenousDateConsistency.DerivedSelection
 
 /-- Firm compute demand at the slack price: Stage 1169 `Cstar` at
 unit cost, at the state's goods capital and aggregate labour `L`.
@@ -174,7 +174,7 @@ def computeQty (par : ComputeEquilibriumParams I κ J)
   FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K L
     (JointComputeFactorChoice.unitCost par.q par.a)
 
-#print axioms computeQty
+#print axioms EndogenousDateConsistency.computeQty
 
 /-- Gross return on goods capital at the derived compute quantity:
 Stage 1177 `grossReturn` at `(L, computeQty)`. -/
@@ -183,7 +183,7 @@ def goodsReturn (par : ComputeEquilibriumParams I κ J)
   PartialDepreciationHouseholdSaving.grossReturn par.A par.α par.γ
     par.δ s.K L (computeQty par s L)
 
-#print axioms goodsReturn
+#print axioms EndogenousDateConsistency.goodsReturn
 
 /-- Gross return on compute claims at the slack price: Stage 1182
 `computeReturn` at the total outflow rate, unit-cost price and
@@ -193,7 +193,7 @@ def computeReturnOf (par : ComputeEquilibriumParams I κ J) : ℝ :=
     (outflowRate par) (JointComputeFactorChoice.unitCost par.q par.a)
     par.ph
 
-#print axioms computeReturnOf
+#print axioms EndogenousDateConsistency.computeReturnOf
 
 /-- Aggregate output at the derived compute quantity. -/
 def outputAt (par : ComputeEquilibriumParams I κ J)
@@ -202,7 +202,7 @@ def outputAt (par : ComputeEquilibriumParams I κ J)
   ComputeAugmentedProduction.Y par.A par.α par.γ s.K sel.L
     (computeQty par s sel.L)
 
-#print axioms outputAt
+#print axioms EndogenousDateConsistency.outputAt
 
 /-- Aggregate expenditure at the selection: Stage 1249
 `expenditureOf` at derived labour, compute quantity, distribution
@@ -214,7 +214,7 @@ def expenditureAt (par : ComputeEquilibriumParams I κ J)
     s.toDynamicState sel.L (computeQty par s sel.L) sel.D
     (goodsReturn par s sel.L)
 
-#print axioms expenditureAt
+#print axioms EndogenousDateConsistency.expenditureAt
 
 /-- Aggregate saving at the selection: Stage 1249 `savingsAgg` in
 the no-borrowing saving concept at stationary expected income. -/
@@ -224,7 +224,7 @@ def savingsAt (par : ComputeEquilibriumParams I κ J)
   EndogenousIncomeExpenditureSaving.savingsAgg par s.toDynamicState
     sel.L (computeQty par s sel.L) sel.D (goodsReturn par s sel.L)
 
-#print axioms savingsAt
+#print axioms EndogenousDateConsistency.savingsAt
 
 /-- The derived clearing context. Every field is defined from
 parameters, state and selection: capacity is the Stage 1250 equal
@@ -254,7 +254,7 @@ def ctxOf (par : ComputeEquilibriumParams I κ J)
   savings := savingsAt par s sel
   retained := sel.retained
 
-#print axioms ctxOf
+#print axioms EndogenousDateConsistency.ctxOf
 
 /-- The per-date regime conditions under which consistency is
 derived. Every field traces to a clause-map row that is false for
@@ -310,7 +310,7 @@ structure DerivedRegime (par : ComputeEquilibriumParams I κ J)
       (OperatorSupplyAttainability.capOf s.toDynamicState)
       (JointComputeFactorChoice.unitCost par.q par.a)
 
-#print axioms DerivedRegime
+#print axioms EndogenousDateConsistency.DerivedRegime
 
 /-- **Consistency derived, clause by clause.** On the Stage 1254
 invariant domain, at a derived selection satisfying the regime
@@ -420,7 +420,7 @@ theorem ctxOf_consistency (par : ComputeEquilibriumParams I κ J)
         ring,
       hfund.2.2.2.2.2.2.1, hr.hinvCLe, hfund.2.1⟩
 
-#print axioms ctxOf_consistency
+#print axioms EndogenousDateConsistency.ctxOf_consistency
 
 /-- **The derived context clears.** Zero is in the Stage 1242
 excess-demand correspondence at unit cost: household demand at
@@ -514,7 +514,7 @@ theorem derived_clearing (par : ComputeEquilibriumParams I κ J)
   · linarith [hsum']
   · linarith [hfundEq]
 
-#print axioms derived_clearing
+#print axioms EndogenousDateConsistency.derived_clearing
 
 /-- **Identification with hypotheses discharged.** The derived
 clearing tuple satisfies Stage 1174 `JointClearing` at the state
@@ -671,7 +671,7 @@ theorem derived_clearing_identification
     rw [hgc2]
     exact hclears
 
-#print axioms derived_clearing_identification
+#print axioms EndogenousDateConsistency.derived_clearing_identification
 
 /-- **A derived selection exists per date, in the stated order.**
 Aggregate labour is the stored-hours aggregate (domain adequacy
@@ -875,7 +875,7 @@ theorem derived_selection_exists (par : ComputeEquilibriumParams I κ J)
         hDspend, rfl, hallocBR, hallocLe, hret, hinvCLe, hγi, hlam,
         hxsum, hxBR⟩
 
-#print axioms derived_selection_exists
+#print axioms EndogenousDateConsistency.derived_selection_exists
 
 /-- **The domain and regime conditions are necessary (NEGATIVE).**
 Drop each condition and a clause fails, in exhibited form:
@@ -979,7 +979,7 @@ theorem domain_conditions_necessary :
       SuppliedConsistencyAudit.boundary_signs_degenerate par V tr ctx
         s hK hpmin hp hc⟩
 
-#print axioms domain_conditions_necessary
+#print axioms EndogenousDateConsistency.domain_conditions_necessary
 
 /-- **Regressions.** Stage 1244's per-date lemma applies with its
 consistency hypothesis discharged by `ctxOf_consistency`: a boxed
@@ -1052,7 +1052,7 @@ theorem consistency_regressions (par : ComputeEquilibriumParams I κ J)
     (le_refl 0)).2.2.1 D' sel.D hD' hr.hD
     (hD'eq.trans hr.hspend.symm)
 
-#print axioms consistency_regressions
+#print axioms EndogenousDateConsistency.consistency_regressions
 
 /-- Witness parameters: one household type, one input, one
 operator type. `A = 8`, `α = γ = θ = 1/4`, unit input price and
@@ -1064,7 +1064,7 @@ def witnessParams : ComputeEquilibriumParams (Fin 1) (Fin 1)
     1 / 4, 1 / 2, 0, 0, 1 / 4, 2, 1, 1, fun _ => 1 / 2, fun _ => 1,
     fun _ => 1, 0⟩
 
-#print axioms witnessParams
+#print axioms EndogenousDateConsistency.witnessParams
 
 /-- Witness governance menu: singleton constitution and access
 regime, identity agendas, zero payoff channels. -/
@@ -1073,13 +1073,13 @@ def witnessMenu :
   ⟨{⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩}, {⟨∅, ∅, 1 / 2, 0⟩},
     id, id, fun _ => 0, fun _ => 0, fun _ => 0⟩
 
-#print axioms witnessMenu
+#print axioms EndogenousDateConsistency.witnessMenu
 
 /-- Witness domain bounds. -/
 def witnessBounds : InvariantDomainAndTruncation.DomainBounds :=
   ⟨1, 4, 1, 2, 0, 0⟩
 
-#print axioms witnessBounds
+#print axioms EndogenousDateConsistency.witnessBounds
 
 /-- Witness state: unit goods and compute stocks, full ownership,
 hours `1/4`, zero budget/book/stocks at the menu constitution and
@@ -1095,14 +1095,14 @@ def witnessState :
       ⟨(), (), 0, 0, fun _ => [], fun _ => DisputeFinality.init⟩⟩,
     ⟨0, 0, 0, 0, fun _ => 1, [], DisputeFinality.init⟩⟩
 
-#print axioms witnessState
+#print axioms EndogenousDateConsistency.witnessState
 
 /-- Witness selection: labour `1/4`, distribution `1`, allocation
 `0`, supply fill `1`, no issuance, retained cash `1`. -/
 def witnessSelection : DerivedSelection (Fin 1) :=
   ⟨1 / 4, 1, 0, fun _ => 1, 0, 0, 1⟩
 
-#print axioms witnessSelection
+#print axioms EndogenousDateConsistency.witnessSelection
 
 /-- **Non-vacuity witness.** Every hypothesis of
 `ctxOf_consistency` holds at the explicit witness instance,
@@ -1396,7 +1396,7 @@ theorem consistency_witness :
       (by norm_num [witnessBounds]) (by norm_num [witnessBounds]) hr,
     rfl, hCqty, hY⟩
 
-#print axioms consistency_witness
+#print axioms EndogenousDateConsistency.consistency_witness
 
 end EndogenousDateConsistency
 

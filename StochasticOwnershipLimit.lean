@@ -107,7 +107,7 @@ returns. -/
 def returnStep (R x : I → ℝ) : I → ℝ :=
   fun i => x i * R i / ∑ j, x j * R j
 
-#print axioms returnStep
+#print axioms StochasticOwnershipLimit.returnStep
 
 /-- **The stochastic map preserves the simplex.** Positive
 realised returns and a positive aggregate growth denominator
@@ -123,7 +123,7 @@ theorem share_map_stochastic_simplex {R x : I → ℝ}
     rw [← Finset.sum_div]
     exact div_self hden.ne'
 
-#print axioms share_map_stochastic_simplex
+#print axioms StochasticOwnershipLimit.share_map_stochastic_simplex
 
 /-- **Equal realised returns freeze shares.** If every type
 earns the same gross return `c > 0`, the stochastic map is
@@ -138,7 +138,7 @@ theorem equal_returns_frozen {c : ℝ} (hc : 0 < c)
   rw [← Finset.sum_mul, hx.2, one_mul]
   field_simp
 
-#print axioms equal_returns_frozen
+#print axioms StochasticOwnershipLimit.equal_returns_frozen
 
 /-- The luck exhibit's return profiles: in state `0` type `0`
 earns double, in state `1` type `1` earns double. Ex ante
@@ -146,13 +146,13 @@ the types are identical; only the realised state differs. -/
 def luckReturns : Fin 2 → Fin 2 → ℝ :=
   ![![2, 1], ![1, 2]]
 
-#print axioms luckReturns
+#print axioms StochasticOwnershipLimit.luckReturns
 
 /-- The luck exhibit's initial split: identical shares. -/
 def luckStart : Fin 2 → ℝ :=
   ![1 / 2, 1 / 2]
 
-#print axioms luckStart
+#print axioms StochasticOwnershipLimit.luckStart
 
 /-- The luck step computed in both states. Whoever the state
 favours ends with two thirds. -/
@@ -164,7 +164,7 @@ theorem luck_step_values :
     norm_num [returnStep, luckReturns, luckStart,
       Fin.sum_univ_two]
 
-#print axioms luck_step_values
+#print axioms StochasticOwnershipLimit.luck_step_values
 
 /-- **Headline NEGATIVE: luck concentrates ownership at
 equal patience.** Identical ex-ante shares, no grant, no
@@ -197,7 +197,7 @@ theorem luck_concentrates :
       by norm_num [CaptureConcentration.herf,
         Fin.sum_univ_two], 1, by norm_num⟩
 
-#print axioms luck_concentrates
+#print axioms StochasticOwnershipLimit.luck_concentrates
 
 /-- **Expectation frozen, pathwise concentrated.** With
 equal state probabilities the expected share vector is the
@@ -228,7 +228,7 @@ theorem expected_share_frozen :
   funext i
   fin_cases i <;> norm_num [luckStart]
 
-#print axioms expected_share_frozen
+#print axioms StochasticOwnershipLimit.expected_share_frozen
 
 /-- **Concentration is not a tail event.** The probability
 that concentration exceeds its initial level by `1 / 36` is
@@ -254,7 +254,7 @@ theorem concentration_probability_positive :
   rw [Finset.sum_congr rfl (fun s _ => by rw [if_pos (h s)])]
   norm_num [Fin.sum_univ_two]
 
-#print axioms concentration_probability_positive
+#print axioms StochasticOwnershipLimit.concentration_probability_positive
 
 /-- **Boundary NEGATIVE: what a floor must overcome.** Any
 share floor strictly above `1 / 3` is violated by the luck
@@ -278,7 +278,7 @@ theorem floor_blocks_luck {f : ℝ} (hf : 1 / 3 < f) :
     norm_num at h
     linarith
 
-#print axioms floor_blocks_luck
+#print axioms StochasticOwnershipLimit.floor_blocks_luck
 
 /-- **Deterministic regression.** Equal realised returns
 freeze the stochastic map; Stage 436 pro-rata issuance
@@ -302,7 +302,7 @@ theorem deterministic_regression :
   exact EqualPatienceFrozen.equal_patience_witness
     |>.2.2.2.2.2.2.1
 
-#print axioms deterministic_regression
+#print axioms StochasticOwnershipLimit.deterministic_regression
 
 /-- **Non-vacuity witness.** Every hypothesis behind the
 headline holds at explicit instances: equal patience
@@ -358,7 +358,7 @@ theorem luck_witness :
     luck_concentrates.1,
     fun s => (luck_concentrates.2 s).1⟩
 
-#print axioms luck_witness
+#print axioms StochasticOwnershipLimit.luck_witness
 
 end StochasticOwnershipLimit
 

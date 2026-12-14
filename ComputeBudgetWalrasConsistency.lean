@@ -176,7 +176,7 @@ retained less investment. -/
 def walrasValue (p : ℝ) (z : ℝ × ℝ × ℝ × ℝ) : ℝ :=
   z.1 + p * z.2.1 + p * z.2.2.1 - z.2.2.2
 
-#print axioms walrasValue
+#print axioms ComputeBudgetWalrasConsistency.walrasValue
 
 /-- Budget consistency at a date, price, firm quantity, dispatch
 and portfolio split: every Stage 1149 line the Stage 1242 map
@@ -212,7 +212,7 @@ structure BudgetConsistent
       ≤ (s.budget.inputCost t + s.budget.wages t
           + s.budget.maintenance t) + s.budget.capex t
 
-#print axioms BudgetConsistent
+#print axioms ComputeBudgetWalrasConsistency.BudgetConsistent
 
 /-- **The Walras identity.** At a household and firm best
 response tied to the budget lines, the value of the selection's
@@ -312,7 +312,7 @@ theorem walras_identity
   linarith [hbudget, hpC, hfactor.1, hfactor.2.1, hret, hcapex, hrc,
     hmul]
 
-#print axioms walras_identity
+#print axioms ComputeBudgetWalrasConsistency.walras_identity
 
 /-- **The Walras inequality.** For every boxed price at or above
 unit cost and every point of the Stage 1242 map whose realising
@@ -423,7 +423,7 @@ theorem walras_inequality
     rw [hz_eq']
     linarith [hid', hinc, habs, hpuc]
 
-#print axioms walras_inequality
+#print axioms ComputeBudgetWalrasConsistency.walras_inequality
 
 /-- **Budget consistency telescopes.** Along a Stage 1237 `Step`
 path with per-date budget consistency, budget and book persist,
@@ -546,7 +546,7 @@ theorem budget_consistency_telescope
       X hp Th
     exact ⟨h.1, h.2.1, h.2.2.1⟩
 
-#print axioms budget_consistency_telescope
+#print axioms ComputeBudgetWalrasConsistency.budget_consistency_telescope
 
 /-- **Walras redundancy, joined.** If the Walras value vanishes
 and three components vanish, the fourth vanishes too, at
@@ -587,7 +587,7 @@ theorem walras_redundancy_joined (p : ℝ) (hp : 0 < p)
     fun p' z' hwal s0 hp0 hclear =>
       Walras.walras_last_market p' z' hwal s0 hp0 hclear⟩
 
-#print axioms walras_redundancy_joined
+#print axioms ComputeBudgetWalrasConsistency.walras_redundancy_joined
 
 /-- **The funding leg at par.** The funding component contributes
 exactly saving plus retained less investment; aggregated over
@@ -654,7 +654,7 @@ theorem funding_walras_leg
       ComputeEquityIssueClearing.issue_price_not_funding e e' hgi hlam
         hlam1 hgi' hlam' hcash' hV hshort hshort'⟩
 
-#print axioms funding_walras_leg
+#print axioms ComputeBudgetWalrasConsistency.funding_walras_leg
 
 /-- **NEGATIVE: Walras is not clearing.** The Walras value is a
 linear functional with nontrivial kernel at every price: value
@@ -687,7 +687,7 @@ theorem walras_not_clearing :
     have h1 := congrArg (fun z : ℝ × ℝ × ℝ × ℝ => z.2.2.2) h
     norm_num at h1
 
-#print axioms walras_not_clearing
+#print axioms ComputeBudgetWalrasConsistency.walras_not_clearing
 
 /-- **NEGATIVE: par accounting breaks Walras by exactly the
 gap.** Violating either budget clause by `g` makes the Walras
@@ -825,7 +825,7 @@ theorem par_accounting_breaks_walras
       st hv hphase hunits a ha lines
     exact ⟨h.1, h.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩
 
-#print axioms par_accounting_breaks_walras
+#print axioms ComputeBudgetWalrasConsistency.par_accounting_breaks_walras
 
 end ComputeBudgetWalrasConsistency
 

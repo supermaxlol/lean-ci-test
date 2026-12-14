@@ -146,7 +146,7 @@ structure GateParams where
   audit : ℝ
   attest : ℝ
 
-#print axioms GateParams
+#print axioms ESCBookBudgetDynamics.GateParams
 
 /-- Gate validity: every factor is a fraction in `[0, 1]`. -/
 def GateValid (g : GateParams) : Prop :=
@@ -154,7 +154,7 @@ def GateValid (g : GateParams) : Prop :=
   0 ≤ g.audit ∧ g.audit ≤ 1 ∧
   0 ≤ g.attest ∧ g.attest ≤ 1
 
-#print axioms GateValid
+#print axioms ESCBookBudgetDynamics.GateValid
 
 /-- The recognition fraction: the share of compute sales that
 settles as cash at the date. Multiplicative gates — each gate is a
@@ -162,7 +162,7 @@ veto on the fraction that passes the others. -/
 def recognitionFraction (g : GateParams) : ℝ :=
   g.quality * g.audit * g.attest
 
-#print axioms recognitionFraction
+#print axioms ESCBookBudgetDynamics.recognitionFraction
 
 /-- One date's clearing quantities, the interface Stages 1248–1251
 generate: compute price and quantity, labour and wage, the input,
@@ -192,7 +192,7 @@ structure ClearingQuantities (J : Type*) where
     ComputeEventStateContracts.JobKind)
   nextDispute : DisputeFinality.St
 
-#print axioms ClearingQuantities
+#print axioms ESCBookBudgetDynamics.ClearingQuantities
 
 /-- One date's derived budget lines, mirroring Stage 1149's `Budget`
 fields at a single date. -/
@@ -208,7 +208,7 @@ structure BudgetLines where
   reserveIn : ℝ
   reserveDraw : ℝ
 
-#print axioms BudgetLines
+#print axioms ESCBookBudgetDynamics.BudgetLines
 
 /-- Budget lines derived from clearing quantities at recognition
 fraction `ψ`: receipts are settled compute sales plus the priced
@@ -226,7 +226,7 @@ def budgetLinesOf (ψ : ℝ) (q : ClearingQuantities J) : BudgetLines where
   reserveIn := q.reserveIn
   reserveDraw := q.reserveDraw
 
-#print axioms budgetLinesOf
+#print axioms ESCBookBudgetDynamics.budgetLinesOf
 
 /-- Net cash flow of derived lines, Stage 1149's `net` at one date.
 Reserve lines do not enter: earmarking moves no money. -/
@@ -235,7 +235,7 @@ def netOf (l : BudgetLines) : ℝ :=
     - l.inputCost - l.wages - l.maintenance
     - l.capex - l.distributions
 
-#print axioms netOf
+#print axioms ESCBookBudgetDynamics.netOf
 
 /-- Retained cash of derived lines: receipts plus resale less
 operating bills and distributions, Stage 1173's `retainedOf` form
@@ -244,7 +244,7 @@ def retainedOfLines (l : BudgetLines) : ℝ :=
   l.receipts + l.resaleProceeds - l.inputCost - l.wages
     - l.maintenance - l.distributions
 
-#print axioms retainedOfLines
+#print axioms ESCBookBudgetDynamics.retainedOfLines
 
 /-- Dated stocks: cash, reserve earmarking inside cash,
 receivables (recognised but unsettled), escrow held outside cash,
@@ -260,7 +260,7 @@ structure DatedStocks (J : Type*) where
     ComputeEventStateContracts.JobKind)
   dispute : DisputeFinality.St
 
-#print axioms DatedStocks
+#print axioms ESCBookBudgetDynamics.DatedStocks
 
 /-- The endogenous state: Stage 1237's `DynamicState` extended by
 dated stocks. Projection to the 1237 state is structure
@@ -271,7 +271,7 @@ structure EndogenousState (I P J : Type*)
     extends DynamicComputeEquilibriumState.DynamicState I P where
   stocks : DatedStocks J
 
-#print axioms EndogenousState
+#print axioms ESCBookBudgetDynamics.EndogenousState
 
 /-- One date's stock update from clearing quantities at recognition
 fraction `ψ`: cash moves by derived net flow, reserve by
@@ -289,7 +289,7 @@ def stepStocks (ψ : ℝ) (q : ClearingQuantities J)
   hist := s.hist ++ q.newEvents
   dispute := q.nextDispute
 
-#print axioms stepStocks
+#print axioms ESCBookBudgetDynamics.stepStocks
 
 /-- Iterated dated stocks along a recognition-fraction path and a
 clearing-quantity path. -/
@@ -298,7 +298,7 @@ def stocksPath (s0 : DatedStocks J) (ψ : ℕ → ℝ)
   | 0 => s0
   | t + 1 => stepStocks (ψ t) (q t) (stocksPath s0 ψ q t)
 
-#print axioms stocksPath
+#print axioms ESCBookBudgetDynamics.stocksPath
 
 /-- The derived Stage 1149 budget path: lines from clearing
 quantities at each date, opening cash and reserve from initial
@@ -320,7 +320,7 @@ def budgetOf (s0 : DatedStocks J) (ψ : ℕ → ℝ)
   cash0 := s0.cash
   reserve0 := s0.reserve
 
-#print axioms budgetOf
+#print axioms ESCBookBudgetDynamics.budgetOf
 
 /-- **Gate fraction bounds.** `ψ ∈ [0, 1]`; `ψ = 1` exactly when
 every gate factor is one — perfect evidence, full audit coverage
@@ -394,7 +394,7 @@ theorem recognitionFraction_bounds (g : GateParams)
         _ = g.attest := one_mul _
         _ < 1 := h
 
-#print axioms recognitionFraction_bounds
+#print axioms ESCBookBudgetDynamics.recognitionFraction_bounds
 
 /-- **Receipts generated from clearing.** Settled receipts are
 `ψ * p * C` plus the priced false-settled leg; receivables accrue
@@ -439,7 +439,7 @@ theorem receipts_from_clearing (ψ : ℝ) (q : ClearingQuantities J)
     rw [hfalse, add_zero, hEq]
     ring
 
-#print axioms receipts_from_clearing
+#print axioms ESCBookBudgetDynamics.receipts_from_clearing
 
 /-- **Budget lines derived, nothing free.** Every Stage 1149 line
 of the derived budget path is the corresponding clearing bill,
@@ -470,7 +470,7 @@ theorem budget_lines_derived (s0 : DatedStocks J) (ψ : ℕ → ℝ)
   · unfold netOf retainedOfLines budgetLinesOf
     ring
 
-#print axioms budget_lines_derived
+#print axioms ESCBookBudgetDynamics.budget_lines_derived
 
 /-- **Projection compatibility of the dated-stock refactor.** The
 derived Stage 1149 budget path's cash and reserve at every date
@@ -507,7 +507,7 @@ theorem budgetOf_cash_reserve (s0 : DatedStocks J) (ψ : ℕ → ℝ)
           - (q n).reserveDraw
       rfl
 
-#print axioms budgetOf_cash_reserve
+#print axioms ESCBookBudgetDynamics.budgetOf_cash_reserve
 
 /-- **Solvency preserved by policy, one date.** If the reserve is
 a non-negative earmarking inside cash, earmarking proceeds no
@@ -537,7 +537,7 @@ theorem solvency_preserved (ψ : ℝ) (q : ClearingQuantities J)
   simp only [stepStocks]
   refine ⟨by linarith, by linarith, by linarith, by linarith, rfl⟩
 
-#print axioms solvency_preserved
+#print axioms ESCBookBudgetDynamics.solvency_preserved
 
 /-- **Cumulative solvency is a theorem, not a pre-assumption.**
 Along iterated dated stocks, if every date's quantities satisfy
@@ -581,7 +581,7 @@ theorem cumulative_solvency (s0 : DatedStocks J) (ψ : ℕ → ℝ)
   rw [(budgetOf_cash_reserve s0 ψ q t).1]
   exact (hmain t).2.2.1
 
-#print axioms cumulative_solvency
+#print axioms ESCBookBudgetDynamics.cumulative_solvency
 
 /-- **Financeability from activity, joined.** Stage B2's buffer
 criterion at any book and lines; Stage 1225's haircut cannot be
@@ -610,7 +610,7 @@ theorem financeability_from_activity_joined {P : Type*}
     ComputeClaimsFinanceabilityBridge.haircut_cannot_be_waived.1, ?_⟩
   simp [budgetLinesOf, hfalse]
 
-#print axioms financeability_from_activity_joined
+#print axioms ESCBookBudgetDynamics.financeability_from_activity_joined
 
 /-- **Book update coherence.** The successor history appends the
 date's events; the successor serviceable slice aggregates to the
@@ -645,7 +645,7 @@ theorem book_update_coherence (ψ : ℝ) (q : ClearingQuantities J)
   rw [← Finset.sum_mul]
   rw [hα, one_mul]
 
-#print axioms book_update_coherence
+#print axioms ESCBookBudgetDynamics.book_update_coherence
 
 /-- **NEGATIVE: the recognition gap can be unfundable, and escrow
 does not rescue it.** At gate parameters with `ψ = 1/4` (quality
@@ -682,7 +682,7 @@ theorem recognition_gap_unfundable :
     linarith
   · rfl
 
-#print axioms recognition_gap_unfundable
+#print axioms ESCBookBudgetDynamics.recognition_gap_unfundable
 
 /-- **Regressions.** Zero friction — `ψ = 1`, no false leg —
 recovers Stage 1243's receipts clause `receipts = p * C` verbatim
@@ -715,7 +715,7 @@ theorem regressions {P : Type*}
     fun f =>
       (ComputeClaimsFinanceabilityBridge.claims_financeable_iff f).1⟩
 
-#print axioms regressions
+#print axioms ESCBookBudgetDynamics.regressions
 
 end ESCBookBudgetDynamics
 

@@ -125,19 +125,19 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 def cycleA : ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms cycleA
+#print axioms AmendmentCycles.cycleA
 
 /-- Cycle exhibit, constitution B: differs only in `lo = 1`. -/
 def cycleB : ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms cycleB
+#print axioms AmendmentCycles.cycleB
 
 /-- Cycle exhibit, constitution C: differs only in `lo = 2`. -/
 def cycleC : ComputeConstitutionalAmendments.Constitution :=
   ⟨2, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms cycleC
+#print axioms AmendmentCycles.cycleC
 
 /-- Cyclic payoff matrix, indexed by `lo`: holder `0` ranks
 A > B > C, holder `1` ranks B > C > A, holder `2` ranks
@@ -150,12 +150,12 @@ def cyclePay :
     else if c.lo = 1 then ![1, 2, 0] i
     else ![0, 1, 2] i
 
-#print axioms cyclePay
+#print axioms AmendmentCycles.cyclePay
 
 /-- Equal shares: each of three holders holds one third. -/
 def cycleShares : Fin 3 → ℝ := fun _ => 1 / 3
 
-#print axioms cycleShares
+#print axioms AmendmentCycles.cycleShares
 
 /-- **NEGATIVE: majority rule cycles.** On the exhibit, A
 majority-beats B (holders `0, 2`), B majority-beats C (holders
@@ -217,7 +217,7 @@ theorem majority_cycle :
   · exact hun cycleA (by simp) hAB
   · exact hun cycleB (by simp) hBC
 
-#print axioms majority_cycle
+#print axioms AmendmentCycles.majority_cycle
 
 /-- **Channel payoffs are single-crossing in shares.** Through
 Stage 1253's channels, the gain from moving to a constitution
@@ -249,7 +249,7 @@ theorem channel_single_crossing
     mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hd)
   linarith
 
-#print axioms channel_single_crossing
+#print axioms AmendmentCycles.channel_single_crossing
 
 /-- **NEGATIVE: the cycle is not channel-realisable.** No
 Stage 1253 menu realises the three-cycle at equal shares through
@@ -292,7 +292,7 @@ theorem cycle_not_channel_realisable :
     cycleShares at h₁ h₂ h₃
   linarith
 
-#print axioms cycle_not_channel_realisable
+#print axioms AmendmentCycles.cycle_not_channel_realisable
 
 /-- **Supermajority restores a stable choice.** If no coalition
 missing one holder is decisive at quota `q` — equivalently, on
@@ -331,7 +331,7 @@ theorem supermajority_stable_choice [Nonempty I]
         hpref i₀ (hS ▸ Finset.mem_univ i₀)⟩
   exact absurd (hmax c' hc') (not_le_of_gt hsum)
 
-#print axioms supermajority_stable_choice
+#print axioms AmendmentCycles.supermajority_stable_choice
 
 /-- **NEGATIVE: quota one is stability by paralysis.** At quota
 one, no constitution beats any other at non-negative shares —
@@ -359,7 +359,7 @@ theorem quota_one_paralysis
     exact absurd hdec (not_lt_of_ge (htot S))
   exact ⟨fun ⟨S, hdec, -⟩ => hnone S hdec, hnone⟩
 
-#print axioms quota_one_paralysis
+#print axioms AmendmentCycles.quota_one_paralysis
 
 /-- **One-dimensional policy has a median choice.** Transport of
 Stage 1253 `median_policy_equilibrium`: single-peaked payoff in
@@ -380,7 +380,7 @@ theorem median_restores_stability_1d :
     (GovernanceFeedbackAndAmendment.median_policy_equilibrium
       (I := Fin 3)).1 D V w hw p U hU
 
-#print axioms median_restores_stability_1d
+#print axioms AmendmentCycles.median_restores_stability_1d
 
 /-- **NEGATIVE: stability is status-quo bias.** On the cycle
 exhibit at quota `3 / 4`: holders `0, 2` — a strict majority of
@@ -456,7 +456,7 @@ theorem stability_is_status_quo_bias :
     rw [htot, hpair {0, 2} (by decide)] at hdec
     norm_num at hdec
 
-#print axioms stability_is_status_quo_bias
+#print axioms AmendmentCycles.stability_is_status_quo_bias
 
 /-- **Non-vacuity witness, computed.** The cycle exhibit itself:
 shares on the simplex; the majority cycle with no unbeaten
@@ -501,6 +501,6 @@ theorem amendment_cycles_witness :
       (fun i => by unfold cycleShares; norm_num) (3 / 4) hcond
       {cycleA, cycleB, cycleC} ⟨cycleA, by simp⟩
 
-#print axioms amendment_cycles_witness
+#print axioms AmendmentCycles.amendment_cycles_witness
 
 end AmendmentCycles

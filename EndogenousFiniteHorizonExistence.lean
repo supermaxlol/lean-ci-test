@@ -162,7 +162,7 @@ def Step' (par : ComputeEquilibriumParams I κ J)
     ∃ (ψ : ℝ) (q : ESCBookBudgetDynamics.ClearingQuantities J),
       s'.stocks = ESCBookBudgetDynamics.stepStocks ψ q s.stocks
 
-#print axioms Step'
+#print axioms EndogenousFiniteHorizonExistence.Step'
 
 /-- A closed set of good states: every good state is in the
 Stage 1254 invariant domain and carries a derived selection
@@ -185,7 +185,7 @@ def GoodStates (par : ComputeEquilibriumParams I κ J)
       (s' : ESCBookBudgetDynamics.EndogenousState I P J),
       DerivedRegime par b s sel ∧ Step' par sel s s' ∧ s' ∈ Good
 
-#print axioms GoodStates
+#print axioms EndogenousFiniteHorizonExistence.GoodStates
 
 /-- Finite-horizon endogenous equilibrium. There is no context
 field — the context is `ctxOf` of state and selection, defined
@@ -215,7 +215,7 @@ structure EndogenousEquilibrium (par : ComputeEquilibriumParams I κ J)
   terminal :
     state T ∈ InvariantDomainAndTruncation.InvariantStates par menu b
 
-#print axioms EndogenousEquilibrium
+#print axioms EndogenousFiniteHorizonExistence.EndogenousEquilibrium
 
 /-- **Principal theorem: existence with the context derived.**
 Under parameter validity, domain bounds with positive floors, a
@@ -297,7 +297,7 @@ theorem endogenous_equilibrium_exists
         (hpath t).1 hbK hbKc (hpath t).2.1,
       (hpath t).2.2⟩⟩
 
-#print axioms endogenous_equilibrium_exists
+#print axioms EndogenousFiniteHorizonExistence.endogenous_equilibrium_exists
 
 /-- **Identification at every date.** Along an endogenous
 equilibrium, each date before the horizon carries the Stage
@@ -362,7 +362,7 @@ theorem endogenous_identification
     eq.price_eq t ht⟩
   rw [hr.hspend, mul_comm par.θ _, div_mul_cancel₀ _ hr.hθ0.ne']
 
-#print axioms endogenous_identification
+#print axioms EndogenousFiniteHorizonExistence.endogenous_identification
 
 /-- **Viability joined to existence.** Every date of an
 equilibrium path, terminal date included, is above the Stage
@@ -400,7 +400,7 @@ theorem viability_joined
     (InvariantDomainAndTruncation.terminal_floor par menu b
       (eq.state t) hdom hcashMin0 t hcashId hresId).2.2.2.2.1⟩
 
-#print axioms viability_joined
+#print axioms EndogenousFiniteHorizonExistence.viability_joined
 
 /-- **Acceptance tests for the elimination wave.** Quantified
 headline legs of Stages 1247–1255, each in landed form: the
@@ -547,7 +547,7 @@ theorem acceptance_tests_wave11 :
       hadeq hp
   exact ⟨x, hxBR, hxsum⟩
 
-#print axioms acceptance_tests_wave11
+#print axioms EndogenousFiniteHorizonExistence.acceptance_tests_wave11
 
 /-- **Boundaries of the elimination (NEGATIVE).** What remains
 open or false outside the regime, bundled in landed form: each
@@ -667,7 +667,7 @@ theorem boundaries_wave11 :
     ESCBookBudgetDynamics.recognition_gap_unfundable (J := J)
   exact ⟨g, q, s, hg, hψ, hcash, hesc, fun D hD => (hD D hD).1⟩
 
-#print axioms boundaries_wave11
+#print axioms EndogenousFiniteHorizonExistence.boundaries_wave11
 
 /-- **Regressions.** Restriction: an equilibrium at horizon `T`
 restricts to every shorter horizon, same path. Discharge
@@ -725,7 +725,7 @@ theorem existence_regressions
       (eq.inDomain t ht.le) hbK hbKc (eq.regime t ht)).1
   exact ⟨p, s', sel', hp, hclear, hstep, hlam, hconst, hacc⟩
 
-#print axioms existence_regressions
+#print axioms EndogenousFiniteHorizonExistence.existence_regressions
 
 /-- Stationary witness parameters: the Stage 1255 witness
 economy with taste share `θ = 2/7` in place of `1/4`, so the
@@ -739,7 +739,7 @@ def stationaryParams : ComputeEquilibriumParams (Fin 1) (Fin 1)
     1 / 4, 1 / 2, 0, 0, 2 / 7, 2, 1, 1, fun _ => 1 / 2, fun _ => 1,
     fun _ => 1, 0⟩
 
-#print axioms stationaryParams
+#print axioms EndogenousFiniteHorizonExistence.stationaryParams
 
 /-- Stationary witness selection: labour `1/4`, distribution
 `1/2`, allocation `1/2`, supply fill `1`, no issuance, retained
@@ -749,7 +749,7 @@ compute investment `1/2` exactly replaces outflow at `Kc = 1`. -/
 def stationarySelection : DerivedSelection (Fin 1) :=
   ⟨1 / 4, 1 / 2, 1 / 2, fun _ => 1, 0, 0, 1⟩
 
-#print axioms stationarySelection
+#print axioms EndogenousFiniteHorizonExistence.stationarySelection
 
 /-- **Non-vacuity witness.** Every hypothesis of
 `endogenous_equilibrium_exists` holds at an explicit stationary
@@ -1089,7 +1089,7 @@ theorem equilibrium_witness :
       (by norm_num [witnessBounds])).1,
     rfl, hCqty, hY, rfl, rfl⟩
 
-#print axioms equilibrium_witness
+#print axioms EndogenousFiniteHorizonExistence.equilibrium_witness
 
 end EndogenousFiniteHorizonExistence
 

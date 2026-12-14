@@ -731,17 +731,17 @@ theorem entrenchment_not_protection :
     rw [hcompl]
     norm_num [VotingPower.weight, Fin.sum_univ_three]
 
-#print axioms Constitution
-#print axioms Amendment
-#print axioms Amends
-#print axioms applyAmendment
-#print axioms amendment_validity
-#print axioms entrenchment_binds
-#print axioms amendment_under_concentration
-#print axioms amendment_cost_incidence
-#print axioms delay_protects_minority
-#print axioms median_amendment_regression
-#print axioms amendment_capture
-#print axioms entrenchment_not_protection
+#print axioms ComputeConstitutionalAmendments.Constitution
+#print axioms ComputeConstitutionalAmendments.Amendment
+#print axioms ComputeConstitutionalAmendments.Amends
+#print axioms ComputeConstitutionalAmendments.applyAmendment
+#print axioms ComputeConstitutionalAmendments.amendment_validity
+#print axioms ComputeConstitutionalAmendments.entrenchment_binds
+#print axioms ComputeConstitutionalAmendments.amendment_under_concentration
+#print axioms ComputeConstitutionalAmendments.amendment_cost_incidence
+#print axioms ComputeConstitutionalAmendments.delay_protects_minority
+#print axioms ComputeConstitutionalAmendments.median_amendment_regression
+#print axioms ComputeConstitutionalAmendments.amendment_capture
+#print axioms ComputeConstitutionalAmendments.entrenchment_not_protection
 
 end ComputeConstitutionalAmendments

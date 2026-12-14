@@ -116,25 +116,25 @@ def cycleValueβ (β : ℝ) (c i : Fin 3) : ℝ :=
   (cyclePayG c i + β * cyclePayG (cyclePropG c) i
     + β ^ 2 * cyclePayG (cyclePropG (cyclePropG c)) i) / (1 - β ^ 3)
 
-#print axioms cycleValueβ
+#print axioms InfiniteAmendmentCycles.cycleValueβ
 
 /-- The cyclic path from constitution `0`: period three. -/
 def cyclePath (t : ℕ) : Fin 3 := cyclePropG^[t] 0
 
-#print axioms cyclePath
+#print axioms InfiniteAmendmentCycles.cyclePath
 
 theorem cyclePropG_ne_self : ∀ c : Fin 3, cyclePropG c ≠ c := by
   intro c
   fin_cases c <;> decide
 
-#print axioms cyclePropG_ne_self
+#print axioms InfiniteAmendmentCycles.cyclePropG_ne_self
 
 theorem cyclePropG_cube : ∀ c : Fin 3,
     cyclePropG (cyclePropG (cyclePropG c)) = c := by
   intro c
   fin_cases c <;> rfl
 
-#print axioms cyclePropG_cube
+#print axioms InfiniteAmendmentCycles.cyclePropG_cube
 
 /-- **Closed-form values satisfy the value equation.** For
 `0 ≤ β < 1`, `cycleValueβ β` is the continuation value of the cyclic
@@ -152,7 +152,7 @@ theorem cycle_value_eq {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) :
       Matrix.head_cons] <;>
     field_simp <;> ring
 
-#print axioms cycle_value_eq
+#print axioms InfiniteAmendmentCycles.cycle_value_eq
 
 /-- **Adoption is strictly preferred at the cycle value, at every
 patience.** For every `β ∈ [0, 1)` and every constitution, the agenda
@@ -210,7 +210,7 @@ theorem cycle_beats_all_beta {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
       nlinarith [sq_pos_of_pos (sub_pos.mpr hβ1)]
     · simp at hi
 
-#print axioms cycle_beats_all_beta
+#print axioms InfiniteAmendmentCycles.cycle_beats_all_beta
 
 /-- **NEGATIVE (principal): the cycle is a stationary equilibrium and
 never settles.** At every `β ∈ [0, 1)` the cyclic rule is a pure
@@ -275,7 +275,7 @@ theorem cycle_is_stationary_equilibrium {β : ℝ} (hβ : 0 ≤ β)
     rw [Function.iterate_succ_apply'] at h1
     exact cyclePropG_ne_self _ h1.symm
 
-#print axioms cycle_is_stationary_equilibrium
+#print axioms InfiniteAmendmentCycles.cycle_is_stationary_equilibrium
 
 /-- **NEGATIVE: no constant-successor equilibrium.** At every
 `β ∈ [0, 1)`, the status-quo rule `p ≡ 0` is not a stationary voting
@@ -318,7 +318,7 @@ theorem no_constant_successor_equilibrium {β : ℝ} (hβ : 0 ≤ β)
   rw [hp 0] at this
   norm_num at this
 
-#print axioms no_constant_successor_equilibrium
+#print axioms InfiniteAmendmentCycles.no_constant_successor_equilibrium
 
 /-- **NEGATIVE: a stationary law is not stability.** The uniform law
 is invariant for the cycle kernel and the cycle-average payoff is `1`
@@ -345,7 +345,7 @@ theorem stationary_law_not_stability :
   · intro i
     fin_cases i <;> norm_num [cyclePayG, Fin.sum_univ_three]
 
-#print axioms stationary_law_not_stability
+#print axioms InfiniteAmendmentCycles.stationary_law_not_stability
 
 /-- **Finite horizons hide the cycle.** Each finite horizon `T` has
 the finite path `cyclePath` with terminal constitution
@@ -372,7 +372,7 @@ theorem finite_horizon_hides_cycle {β : ℝ} (hβ : 0 ≤ β)
   have h := hiter V0
   rwa [hV] at h
 
-#print axioms finite_horizon_hides_cycle
+#print axioms InfiniteAmendmentCycles.finite_horizon_hides_cycle
 
 /-- **Supermajority breaks the cycle, at a price.** At quota `3 / 4`
 on the same exhibit, no challenger beats any status quo at the
@@ -449,7 +449,7 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
     obtain ⟨S, hdec, hpref⟩ := hbeat
     exact hnobeat c (cyclePropG c) ⟨S, hdec, hpref⟩
 
-#print axioms supermajority_breaks_cycle_at_price
+#print axioms InfiniteAmendmentCycles.supermajority_breaks_cycle_at_price
 
 variable {G I : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
   [Fintype I] [DecidableEq I] [Nonempty I]
@@ -520,7 +520,7 @@ theorem weighted_median_exists (x w : I → ℝ) (hw : ∀ i, 0 ≤ w i) :
         (fun j _ _ => hw j)) hle.le
   exact absurd (hmmax i hiA') (not_le_of_gt hxi)
 
-#print axioms weighted_median_exists
+#print axioms InfiniteAmendmentCycles.weighted_median_exists
 
 /-- **Channel payoffs do not cycle (positive boundary).** Through
 Stage 1253's channels, `pay c i = x i * d c + e c` with constant
@@ -592,7 +592,7 @@ theorem channel_payoffs_do_not_cycle {d e : G → ℝ} {x w : I → ℝ}
         (fun j _ _ => hw j)
     linarith
 
-#print axioms channel_payoffs_do_not_cycle
+#print axioms InfiniteAmendmentCycles.channel_payoffs_do_not_cycle
 
 /-- **No infinite strictly-beating channel path.** The median
 potential strictly increases at every step and takes finitely many
@@ -624,7 +624,7 @@ theorem channel_no_infinite_beating_path {d e : G → ℝ} {x w : I → ℝ}
   simp only [Fintype.card_fin] at hcard
   omega
 
-#print axioms channel_no_infinite_beating_path
+#print axioms InfiniteAmendmentCycles.channel_no_infinite_beating_path
 
 /-- **NEGATIVE: cycle or capture.** At equal weights the cycle
 equilibrium stands at every patience; with moving shares and a unique
@@ -651,7 +651,7 @@ theorem cycle_or_capture {γ : ℝ} {β x0 : Fin 3 → ℝ} {i : Fin 3}
   exact (ComputeConstitutionalAmendments.amendment_under_concentration
     (ι := Fin 3) hγ hβ hx0 hi0 hmax).1
 
-#print axioms cycle_or_capture
+#print axioms InfiniteAmendmentCycles.cycle_or_capture
 
 /-- **Regressions.** The infinite cycle rests on Stage 1267's finite
 majority cycle, and that cycle is not realisable through Stage 1253's
@@ -681,7 +681,7 @@ theorem cycle_regressions :
   ⟨AmendmentCycles.majority_cycle.2.2.1,
     AmendmentCycles.cycle_not_channel_realisable⟩
 
-#print axioms cycle_regressions
+#print axioms InfiniteAmendmentCycles.cycle_regressions
 
 /-- **Non-vacuity witness, computed.** The Fin 3 exhibit at
 `β = 1 / 2`: hypotheses hold numerically, the cyclic rule is a pure
@@ -717,6 +717,6 @@ theorem infinite_cycles_witness :
     stationary_law_not_stability.1,
     no_constant_successor_equilibrium (by norm_num) (by norm_num)⟩
 
-#print axioms infinite_cycles_witness
+#print axioms InfiniteAmendmentCycles.infinite_cycles_witness
 
 end InfiniteAmendmentCycles

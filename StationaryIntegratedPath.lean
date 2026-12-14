@@ -117,7 +117,7 @@ def projState (s : ESCBookBudgetDynamics.EndogenousState I P J) :
   (s.K, s.Kc, s.x, s.ℓ, s.constitution, s.access,
     s.stocks.serviceable, s.stocks.cash, s.stocks.reserve)
 
-#print axioms projState
+#print axioms StationaryIntegratedPath.projState
 
 /-- A stationary point of the derived-context economy: a domain
 state with a derived selection satisfying the Stage 1255 regime
@@ -136,7 +136,7 @@ structure StationaryIntegrated
   regime : DerivedRegime par b sStar sel
   step_self : Step' par sel sStar sStar
 
-#print axioms StationaryIntegrated
+#print axioms StationaryIntegratedPath.StationaryIntegrated
 
 /-- **Headline: the stationary path exists in the named
 regime.** A stationary regime point — domain state, derived
@@ -189,7 +189,7 @@ theorem stationary_integrated_exists
       derived_clearing par V menu b s sel hs hbK hbKc hr,
       hstep⟩⟩
 
-#print axioms stationary_integrated_exists
+#print axioms StationaryIntegratedPath.stationary_integrated_exists
 
 /-- **Stock-flow balances.** At a stationary point the
 allocation exactly replaces depreciated goods capital, the
@@ -219,7 +219,7 @@ theorem stationary_balances
   obtain ⟨-, hK, hKc, hx, -, -, -, -, -⟩ := hstep
   refine ⟨by linarith, by linarith, hx, rfl, rfl, rfl, rfl⟩
 
-#print axioms stationary_balances
+#print axioms StationaryIntegratedPath.stationary_balances
 
 /-- **Identification where regimes overlap.** The derived
 spending share holds at derived labour with no normalisation:
@@ -288,7 +288,7 @@ theorem stationary_identification
       hA hα hγ hγ1 hαγ hβ hβ1 hδ hδ1 huc).2.2.2.2.2.2.1
   exact ⟨hspend, hKstar, hCstar, heuler⟩
 
-#print axioms stationary_identification
+#print axioms StationaryIntegratedPath.stationary_identification
 
 /-- **Aggregates unique, distribution conditional.** Any two
 positive aggregate pairs satisfying the bill and ratio
@@ -325,7 +325,7 @@ theorem stationary_unique_aggregates
       hA hα hγ hγ1 hαγ hβ hβ1 hδ hδ1 huc hK' hC' hbill' hKeq'
   exact ⟨h1.trans h3.symm, h2.trans h4.symm, h1, h2⟩
 
-#print axioms stationary_unique_aggregates
+#print axioms StationaryIntegratedPath.stationary_unique_aggregates
 
 /-- **Stationary is not free (NEGATIVE).** Outside the regime
 there is no stationary path to find: replacement bills above
@@ -374,7 +374,7 @@ theorem stationary_not_free_integrated [Nonempty I]
       (γi := γi) (lamI := lamI) (βi := βi) (x := x)
       hγi hl0 hl1 hβi hx).1 hlam hxpos |>.mp hfix⟩
 
-#print axioms stationary_not_free_integrated
+#print axioms StationaryIntegratedPath.stationary_not_free_integrated
 
 /-- **Regressions.** Full depreciation recovers Stage 1184's
 `kappa = α * β` and effective patience `β / (1 - γ)` (Stage
@@ -403,7 +403,7 @@ theorem stationary_regressions
       A α β K C hA hα hα1 hβ hK hC hKeq
   exact ⟨h1, h2, h3, h4⟩
 
-#print axioms stationary_regressions
+#print axioms StationaryIntegratedPath.stationary_regressions
 
 /-- **Non-vacuity witness.** Every hypothesis of
 `stationary_integrated_exists` holds at the Stage 1256
@@ -445,6 +445,6 @@ theorem stationary_witness :
     by rw [hst]; exact hKc,
     (stationary_balances par menu b st).1⟩
 
-#print axioms stationary_witness
+#print axioms StationaryIntegratedPath.stationary_witness
 
 end StationaryIntegratedPath

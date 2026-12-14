@@ -138,7 +138,7 @@ structure Economy (S I : Type*) [Fintype S] [Fintype I] where
   M : ℝ
   qmin : ℝ
 
-#print axioms Economy
+#print axioms StochasticFiniteCRRA.Economy
 
 /-- Validity of an economy: positive curvature, interior taste
 (essential by Stage 1240's full-taste NEGATIVE), positive endowments,
@@ -156,14 +156,14 @@ structure Valid (E : Economy S I) : Prop where
   hUcont : ∀ i, Continuous (E.U i)
   hUq : ∀ i q, QuasiconcaveOn ℝ (MaximumTheorem.budget E.M (E.ω i) q) (E.U i)
 
-#print axioms Valid
+#print axioms StochasticFiniteCRRA.Valid
 
 /-- The truncated state-price domain: simplex prices bounded below by
 the floor `qmin` in every state. -/
 def StatePriceDomain (qmin : ℝ) : Set (S → ℝ) :=
   {q | q ∈ GEOverlap.priceSimplex S ∧ ∀ s, qmin ≤ q s}
 
-#print axioms StatePriceDomain
+#print axioms StochasticFiniteCRRA.StatePriceDomain
 
 /-- **Truncated domain geometry.** The state-price domain is convex
 and compact, and nonempty as soon as the floor does not exceed the
@@ -202,7 +202,7 @@ theorem statePriceDomain_geometry {qmin : ℝ}
     · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
       field_simp
 
-#print axioms statePriceDomain_geometry
+#print axioms StochasticFiniteCRRA.statePriceDomain_geometry
 
 /-- Per-type demand at simplex state prices: utility argmax over the
 capped budget, `MaximumTheorem.demand` at the type's utility,
@@ -211,7 +211,7 @@ def demandOf (E : Economy S I) (i : I)
     (q : ↥(MaximumTheorem.simplex S)) : Set (S → ℝ) :=
   MaximumTheorem.demand (E.U i) E.M (E.ω i) q
 
-#print axioms demandOf
+#print axioms StochasticFiniteCRRA.demandOf
 
 /-- **Per-type demand package.** Closed graph, nonempty values and
 convex values for each type's demand, from
@@ -234,7 +234,7 @@ theorem demand_package {E : Economy S I} (hV : Valid E) (i : I) :
       (fun s => (hV.hω i s).le))
     (fun a => hV.hUq i a.1)
 
-#print axioms demand_package
+#print axioms StochasticFiniteCRRA.demand_package
 
 /-- Aggregate excess demand at simplex state prices: total demand
 selections across types minus total endowment. Definition only; no
@@ -244,7 +244,7 @@ def aggregateExcessDemand (E : Economy S I)
   {x | ∃ c : I → S → ℝ, (∀ i, c i ∈ demandOf E i q)
     ∧ x = (∑ i, c i) - ∑ i, E.ω i}
 
-#print axioms aggregateExcessDemand
+#print axioms StochasticFiniteCRRA.aggregateExcessDemand
 
 /-- The compact convex box containing every aggregate excess demand
 selection: statewise between minus total endowment and total cap. -/
@@ -252,7 +252,7 @@ def excessBox (E : Economy S I) : Set (S → ℝ) :=
   Set.pi Set.univ (fun s => Set.Icc (-(∑ i, E.ω i s))
     ((Fintype.card I : ℝ) * E.M))
 
-#print axioms excessBox
+#print axioms StochasticFiniteCRRA.excessBox
 
 /-- **Excess demand values.** Nonempty and convex values, contained in
 the compact convex `excessBox`. Convexity is componentwise: a convex
@@ -310,7 +310,7 @@ theorem excessDemand_values {E : Economy S I} (hV : Valid E) :
     exact ⟨by linarith [hΩnn s],
       mul_nonneg (by positivity) hV.hM⟩
 
-#print axioms excessDemand_values
+#print axioms StochasticFiniteCRRA.excessDemand_values
 
 /-- **Excess demand closed graph.** Selections live in the compact
 product box across types, so a subsequence of selections converges;
@@ -362,7 +362,7 @@ theorem excessDemand_closedGraph {E : Economy S I} (hV : Valid E) :
     exact hsumlim.congr (fun n => (hx (φ n)).symm)
   exact ⟨c0, hc0, heq⟩
 
-#print axioms excessDemand_closedGraph
+#print axioms StochasticFiniteCRRA.excessDemand_closedGraph
 
 /-- **Walras inequality.** At simplex state prices every aggregate
 excess demand selection has nonpositive value: the sum over types of
@@ -395,7 +395,7 @@ theorem walras_inequality {E : Economy S I} (hV : Valid E)
   have hmem := MaximumTheorem.demand_subset (E.U i) E.M (E.ω i) q (hc i)
   linarith [hmem.2]
 
-#print axioms walras_inequality
+#print axioms StochasticFiniteCRRA.walras_inequality
 
 /-- **Main theorem: stochastic finite-horizon CRRA equilibrium
 exists.** Clearing state prices in the simplex and an aggregate excess
@@ -515,7 +515,7 @@ theorem stochastic_crra_equilibrium_exists {E : Economy S I}
     · push_neg at hfloor
       exact Or.inr hfloor
 
-#print axioms stochastic_crra_equilibrium_exists
+#print axioms StochasticFiniteCRRA.stochastic_crra_equilibrium_exists
 
 /-- **Floor inessential under adequacy.** If the named boundary
 adequacy condition holds — at any simplex price at most `qmin` in
@@ -536,7 +536,7 @@ theorem floor_not_binding_of_adequacy {E : Economy S I} (hV : Valid E)
   push_neg at hs
   exact absurd (hAdeq q x hx s hs) (not_lt.mpr (hclear s))
 
-#print axioms floor_not_binding_of_adequacy
+#print axioms StochasticFiniteCRRA.floor_not_binding_of_adequacy
 
 /-- **Complementary slackness at exact Walras value.** If a clearing
 selection has Walras value exactly zero, then `q s * x s = 0` in
@@ -552,7 +552,7 @@ theorem complementary_slackness {E : Economy S I}
   have hsum := (Finset.sum_eq_zero_iff_of_nonpos hterm).mp hwal
   exact fun s => hsum s (Finset.mem_univ s)
 
-#print axioms complementary_slackness
+#print axioms StochasticFiniteCRRA.complementary_slackness
 
 /-- Expected shifted CRRA utility at curvature `σ` and state weights
 `w`: `∑ s, w s * utility σ (max (c s + 1) (1/2))` with
@@ -562,7 +562,7 @@ the budget box, the two properties existence consumes. -/
 def crraUtility (σ : ℝ) (w : S → ℝ) (c : S → ℝ) : ℝ :=
   ∑ s, w s * OwnershipCRRA.utility σ (max (c s + 1) (1 / 2))
 
-#print axioms crraUtility
+#print axioms StochasticFiniteCRRA.crraUtility
 
 /-- Shifted CRRA utility is continuous at every curvature, by
 `OwnershipCRRA.utility_clipped_continuous` state by state. -/
@@ -576,7 +576,7 @@ theorem crraUtility_continuous (σ : ℝ) (w : S → ℝ) :
       (fun c : S → ℝ => c s + 1)
       ((continuous_apply s).add continuous_const))
 
-#print axioms crraUtility_continuous
+#print axioms StochasticFiniteCRRA.crraUtility_continuous
 
 /-- Finite sums of concave functions are concave, by induction on the
 index set. -/
@@ -597,7 +597,7 @@ theorem concaveOn_sum {ι : Type*} {B : Set (S → ℝ)} (hB : Convex ℝ B)
     exact (hf a (Finset.mem_insert_self a t)).add
       (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
-#print axioms concaveOn_sum
+#print axioms StochasticFiniteCRRA.concaveOn_sum
 
 /-- **Shifted CRRA utility is quasiconcave on capped budgets.** On the
 budget box consumption is nonnegative, the clip is inactive, and each
@@ -646,7 +646,7 @@ theorem crraUtility_quasiconcaveOn_budget {σ : ℝ} (hσ : 0 < σ)
   unfold crraUtility
   exact concaveOn_sum hB Finset.univ _ hterm
 
-#print axioms crraUtility_quasiconcaveOn_budget
+#print axioms StochasticFiniteCRRA.crraUtility_quasiconcaveOn_budget
 
 /-- **NEGATIVE: no zero-price extension, no full-taste response.**
 Transport of Stage 1240: household compute demand exceeds any bound
@@ -664,7 +664,7 @@ theorem zero_price_no_extension {θ e : ℝ} (hθ : 0 < θ) (he : 0 < e)
       hθ he).1,
     HouseholdBestResponseCorrespondence.demandBR_empty_full_taste hp⟩
 
-#print axioms zero_price_no_extension
+#print axioms StochasticFiniteCRRA.zero_price_no_extension
 
 /-- **NEGATIVE: existence is not uniqueness.** Two identical types
 with linear utility and endowment `2` in both states: at uniform
@@ -773,7 +773,7 @@ theorem existence_not_uniqueness :
     rcases hs with rfl | rfl <;>
       simp [Fin.sum_univ_two, Pi.sub_apply, Finset.sum_apply]
 
-#print axioms existence_not_uniqueness
+#print axioms StochasticFiniteCRRA.existence_not_uniqueness
 
 /-- **Degenerate-kernel regression.** The identity kernel is
 stochastic and its one-step expectation is evaluation at the current
@@ -794,7 +794,7 @@ theorem degenerate_kernel_regression [DecidableEq S] :
     simp [Ne.symm hs']
   · simp
 
-#print axioms degenerate_kernel_regression
+#print axioms StochasticFiniteCRRA.degenerate_kernel_regression
 
 /-- The witness economy: two states, kernel constantly `1/2`, one
 household type, curvature `σ = 2`, taste `θ = 1/4`, endowment `2` in
@@ -811,7 +811,7 @@ def witnessEconomy : Economy (Fin 2) (Fin 1) where
   M := 5
   qmin := 1 / 4
 
-#print axioms witnessEconomy
+#print axioms StochasticFiniteCRRA.witnessEconomy
 
 /-- **Non-vacuity witness.** Every hypothesis of the main theorem
 holds for `witnessEconomy`, discharged field by field; the main
@@ -901,7 +901,7 @@ theorem crra_witness :
       change (2 : ℝ) - 2 = 0
       norm_num
 
-#print axioms crra_witness
+#print axioms StochasticFiniteCRRA.crra_witness
 
 end StochasticFiniteCRRA
 

@@ -212,9 +212,9 @@ capturing each. -/
 def briberyCost (evidenceCost auditCost appealCost : ℝ) : ℝ :=
   evidenceCost + auditCost + appealCost
 
-#print axioms Powers
-#print axioms Separated
-#print axioms briberyCost
+#print axioms SeparationOfComputePowers.Powers
+#print axioms SeparationOfComputePowers.Separated
+#print axioms SeparationOfComputePowers.briberyCost
 
 /-- **Separation blocks the single actor.** Under `Separated`, no
 single actor recognises, releases, audits and appeals together;
@@ -295,7 +295,7 @@ theorem separation_blocks_single_actor {A : Type*} [Fintype A]
     unfold briberyCost
     linarith
 
-#print axioms separation_blocks_single_actor
+#print axioms SeparationOfComputePowers.separation_blocks_single_actor
 
 /-- **Coincidence costs.** Each pairwise coincidence exhibited with
 its channel: escrow terms permit full coincidence of issuer,
@@ -363,7 +363,7 @@ theorem coincidence_costs :
       ComputeControllerPrivateBenefits.controller_capture_despite_rules
     exact ⟨c, hstake, hbenefit, fun t => (hextract t).1⟩
 
-#print axioms coincidence_costs
+#print axioms SeparationOfComputePowers.coincidence_costs
 
 /-- **Separation is not free, and its incidence is exact.** The
 Stage 1226 institutional cost — evidence, audit budget, delay
@@ -399,7 +399,7 @@ theorem separation_cost_incidence
   refine ⟨h1, h2, h3, h6, fun s => by ring, fun s t hst hcost => ?_⟩
   exact mul_le_mul_of_nonneg_right hst hcost
 
-#print axioms separation_cost_incidence
+#print axioms SeparationOfComputePowers.separation_cost_incidence
 
 /-- **Wave 9 acceptance tests.** Nine quantified legs transcribing
 the headline theorems of Stages 1227–1235, in the Stage 1216/1226
@@ -555,7 +555,7 @@ theorem acceptance_tests_wave9 :
     exact (StateContingentComputeGovernance.value_of_contingency
       (S := S) (ι := ι) u c ψ hψ hopt i0).1 k
 
-#print axioms acceptance_tests_wave9
+#print axioms SeparationOfComputePowers.acceptance_tests_wave9
 
 /-- **Worked example.** Patience `![1, 1, 3]` at `γ = 1`, `lo = 0`:
 grant at date `0`, pro rata from date `1`; cap `2 / 5` at quota
@@ -619,7 +619,7 @@ theorem worked_example_governance :
   · exact (ArbiterIncentives.honest_iff 0 2 (1 / 4) 8).mpr
       (by norm_num)
 
-#print axioms worked_example_governance
+#print axioms SeparationOfComputePowers.worked_example_governance
 
 /-- **Regressions.** Equal patience with separated roles recovers
 the frozen voted rule; one actor with all powers recovers dictator
@@ -666,7 +666,7 @@ theorem regressions :
   · intro f b q S h
     exact (ArbiterIncentives.honest_iff f b q S).mpr h
 
-#print axioms regressions
+#print axioms SeparationOfComputePowers.regressions
 
 /-- **NEGATIVE: the Wave 9 boundaries, bundled.** Retaken vote
 unstable, patience captures the rule, blocking minority veto,
@@ -755,7 +755,7 @@ theorem boundaries_wave9 :
       StateContingentComputeGovernance.contingency_not_commitment
     exact ⟨c, c0, hamends, hdec1, hdec0⟩
 
-#print axioms boundaries_wave9
+#print axioms SeparationOfComputePowers.boundaries_wave9
 
 /-- **NEGATIVE: separation is not stability.** A separated
 assignment today, and the Stage 1228 dynamics in which the most
@@ -801,6 +801,6 @@ theorem separation_not_stability :
         · norm_num
         · exact absurd rfl hj)).1 (2 / 3) (by norm_num)
 
-#print axioms separation_not_stability
+#print axioms SeparationOfComputePowers.separation_not_stability
 
 end SeparationOfComputePowers

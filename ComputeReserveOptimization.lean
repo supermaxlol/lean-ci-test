@@ -603,14 +603,14 @@ theorem degenerate_recovers {μ : S → ℝ} (hμ : MarkovStationary.Law μ)
     · rw [if_neg hR, Finset.filter_false_of_mem (fun s _ => hR)]
       exact Finset.sum_empty
 
-#print axioms optimal_reserve_exists
-#print axioms quantile_rule
-#print axioms worst_run_vs_quantile
-#print axioms correlation_raises_cost_not_reserve
-#print axioms chebyshev_bound_honest
-#print axioms obsolescence_reserve_leg
-#print axioms expected_cost_optimum_not_solvent
-#print axioms paid_plus_shortfall
-#print axioms degenerate_recovers
+#print axioms ComputeReserveOptimization.optimal_reserve_exists
+#print axioms ComputeReserveOptimization.quantile_rule
+#print axioms ComputeReserveOptimization.worst_run_vs_quantile
+#print axioms ComputeReserveOptimization.correlation_raises_cost_not_reserve
+#print axioms ComputeReserveOptimization.chebyshev_bound_honest
+#print axioms ComputeReserveOptimization.obsolescence_reserve_leg
+#print axioms ComputeReserveOptimization.expected_cost_optimum_not_solvent
+#print axioms ComputeReserveOptimization.paid_plus_shortfall
+#print axioms ComputeReserveOptimization.degenerate_recovers
 
 end ComputeReserveOptimization

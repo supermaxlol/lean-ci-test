@@ -413,16 +413,16 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
   show m.gain i - m.gain i / m.penalty * m.penalty = 0
   rw [div_mul_cancel₀ _ hF.ne', sub_self]
 
-#print axioms AuditMarket
-#print axioms requiredAudit
-#print axioms auditSpend
-#print axioms deterrence_budget_exact
-#print axioms short_budget_someone_cheats
-#print axioms audit_allocation_equilibrium
-#print axioms auditor_incentives
-#print axioms audit_budget_financed
-#print axioms regressions
-#print axioms underfunded_audit_theatre
-#print axioms audit_not_self_financing
+#print axioms ComputeAuditBudgetEquilibrium.AuditMarket
+#print axioms ComputeAuditBudgetEquilibrium.requiredAudit
+#print axioms ComputeAuditBudgetEquilibrium.auditSpend
+#print axioms ComputeAuditBudgetEquilibrium.deterrence_budget_exact
+#print axioms ComputeAuditBudgetEquilibrium.short_budget_someone_cheats
+#print axioms ComputeAuditBudgetEquilibrium.audit_allocation_equilibrium
+#print axioms ComputeAuditBudgetEquilibrium.auditor_incentives
+#print axioms ComputeAuditBudgetEquilibrium.audit_budget_financed
+#print axioms ComputeAuditBudgetEquilibrium.regressions
+#print axioms ComputeAuditBudgetEquilibrium.underfunded_audit_theatre
+#print axioms ComputeAuditBudgetEquilibrium.audit_not_self_financing
 
 end ComputeAuditBudgetEquilibrium

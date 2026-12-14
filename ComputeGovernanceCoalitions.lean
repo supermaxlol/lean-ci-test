@@ -584,16 +584,16 @@ theorem coalition_not_stable :
       hmax (by decide) (1 / 2 : ℝ) (le_refl (1 / 2 : ℝ))
         (by norm_num : (1 / 2 : ℝ) < 1)).exists
 
-#print axioms Blocking
-#print axioms MinimalWinning
-#print axioms decisiveAt
-#print axioms blocking_characterisation
-#print axioms minimal_winning_exists
-#print axioms coalition_dynamics
-#print axioms quota_tradeoff
-#print axioms concentration_power_link
-#print axioms core_boundary_join
-#print axioms blocking_minority_veto
-#print axioms coalition_not_stable
+#print axioms ComputeGovernanceCoalitions.Blocking
+#print axioms ComputeGovernanceCoalitions.MinimalWinning
+#print axioms ComputeGovernanceCoalitions.decisiveAt
+#print axioms ComputeGovernanceCoalitions.blocking_characterisation
+#print axioms ComputeGovernanceCoalitions.minimal_winning_exists
+#print axioms ComputeGovernanceCoalitions.coalition_dynamics
+#print axioms ComputeGovernanceCoalitions.quota_tradeoff
+#print axioms ComputeGovernanceCoalitions.concentration_power_link
+#print axioms ComputeGovernanceCoalitions.core_boundary_join
+#print axioms ComputeGovernanceCoalitions.blocking_minority_veto
+#print axioms ComputeGovernanceCoalitions.coalition_not_stable
 
 end ComputeGovernanceCoalitions

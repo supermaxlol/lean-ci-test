@@ -115,7 +115,7 @@ def sdfOf (par : ComputeEquilibriumParams I κ J) (i : I) :
     ℕ → ℝ :=
   fun t => (par.βi i) ^ t
 
-#print axioms sdfOf
+#print axioms TransversalityNoBubble.sdfOf
 
 /-- Ownership claim price: the constant issuance price. Price
 formation away from `par.ph` is not claimed. -/
@@ -126,7 +126,7 @@ def claimPrice (par : ComputeEquilibriumParams I κ J)
       par menu b) : ℕ → ℝ :=
   fun _ => par.ph
 
-#print axioms claimPrice
+#print axioms TransversalityNoBubble.claimPrice
 
 /-- Per-unit dividend: the date's distribution. Shares sum to
 one on the domain, so the distribution is the per-unit
@@ -138,7 +138,7 @@ def dividendOf (par : ComputeEquilibriumParams I κ J)
       par menu b) : ℕ → ℝ :=
   fun t => (eq.sel t).D
 
-#print axioms dividendOf
+#print axioms TransversalityNoBubble.dividendOf
 
 /-- Household transversality on the infinite path: discounted
 terminal claim value of the type's holding vanishes. -/
@@ -150,7 +150,7 @@ def HouseholdTVC (par : ComputeEquilibriumParams I κ J)
   Tendsto (fun t => sdfOf par i t * claimPrice par menu b eq t *
     (eq.state t).x i) atTop (𝓝 0)
 
-#print axioms HouseholdTVC
+#print axioms TransversalityNoBubble.HouseholdTVC
 
 /-- **Holdings are bounded by the domain.** Simplex shares at
 every date bound each type's holding in `[0, 1]`; this is the
@@ -170,7 +170,7 @@ theorem holding_bounded
           (fun j _ => hsimplex.1 j) (Finset.mem_univ i)
     _ = 1 := hsimplex.2
 
-#print axioms holding_bounded
+#print axioms TransversalityNoBubble.holding_bounded
 
 /-- **Headline: transversality derived.** On any Stage 1271
 infinite equilibrium, every type satisfies `HouseholdTVC`,
@@ -215,7 +215,7 @@ theorem tvc_derived
   · unfold FiatNoBubble.TVC sdfOf claimPrice
     simpa using hgeom i
 
-#print axioms tvc_derived
+#print axioms TransversalityNoBubble.tvc_derived
 
 /-- **Corner and interior, priced.** The Stage 1249 marginal
 saving rate is zero exactly at the no-borrowing corner
@@ -255,7 +255,7 @@ theorem corner_and_interior_rates {β R : ℝ} (hβ : 0 < β)
     rw [div_lt_one hden]
     nlinarith [mul_pos hβ hR]
 
-#print axioms corner_and_interior_rates
+#print axioms TransversalityNoBubble.corner_and_interior_rates
 
 /-- **Claim price equals fundamental value.** Under the named
 pricing regime — the per-date Euler/portfolio equation
@@ -282,7 +282,7 @@ theorem claim_price_fundamental
     (fun s => pow_pos (V.hβi i) s) hdiv hprice
     ((tvc_derived par V menu b eq).2 i) t
 
-#print axioms claim_price_fundamental
+#print axioms TransversalityNoBubble.claim_price_fundamental
 
 /-- **NEGATIVE: without bounded positions, the bubble
 clears.** Dropping the domain, a positive zero-dividend price
@@ -311,7 +311,7 @@ theorem bubble_without_tvc {β p0 : ℝ} (hβ0 : 0 < β)
   exact (FiatNoBubble.euler_path_not_tvc hβ0
     (FiatNoBubble.euler_path hβ0)).2 hp0
 
-#print axioms bubble_without_tvc
+#print axioms TransversalityNoBubble.bubble_without_tvc
 
 /-- **Sufficiency joined.** The transversality hypothesis of
 `HouseholdPlan.optimal` is discharged from bounded assets and
@@ -373,7 +373,7 @@ theorem tvc_sufficiency_joined (β φ : ℝ)
   exact HouseholdPlan.optimal β φ R w ℓ a ℓ' a' hβ hφ h0 ha'
     ha hℓ hℓ' hc hc' hin heu hslack htvc U U' hU hU'
 
-#print axioms tvc_sufficiency_joined
+#print axioms TransversalityNoBubble.tvc_sufficiency_joined
 
 /-- **Stationary regression.** A constant dividend `d` at
 discount `β` has claim price `β * d / (1 - β)` under pricing
@@ -397,7 +397,7 @@ theorem stationary_regression {β d : ℝ} (hβ0 : 0 < β)
   · rintro ⟨h, -⟩
     exact (FiatNoBubble.constant_service hβ0 hβ1 p).2 h
 
-#print axioms stationary_regression
+#print axioms TransversalityNoBubble.stationary_regression
 
 /-- **Non-vacuity witness.** The Stage 1271 witness infinite
 equilibrium satisfies every hypothesis of `tvc_derived`, and
@@ -440,7 +440,7 @@ theorem transversality_witness :
   · exact ⟨by ring, by ring, by ring, by ring, by ring,
       by ring⟩
 
-#print axioms transversality_witness
+#print axioms TransversalityNoBubble.transversality_witness
 
 end TransversalityNoBubble
 

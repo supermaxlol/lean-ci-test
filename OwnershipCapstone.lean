@@ -135,7 +135,7 @@ structure OwnershipAssumptions where
   x0 : I → ℝ
   x0_simplex : VotedOwnership.Simplex x0
 
-#print axioms OwnershipAssumptions
+#print axioms OwnershipCapstone.OwnershipAssumptions
 
 /-- **Headline.** Who owns what in the joined restricted model:
 successor and floor (1257), equal-patience freezing and grant
@@ -296,7 +296,7 @@ theorem ownership_capstone (A : OwnershipAssumptions (I := I)
       (x := x) (f := f) (κcap := κcap) (q := q) hx0 hx hf hf0
       hfκ hq0 hq1 hcap
 
-#print axioms ownership_capstone
+#print axioms OwnershipCapstone.ownership_capstone
 
 /-- Acceptance tests for Milestone 2: one evaluated witness leg
 per stage 1257–1262, cited from each stage's non-vacuity
@@ -336,7 +336,7 @@ theorem acceptance_tests_m2 :
     ConcentrationBounds.concentration_witness
   exact ⟨h1257, h1258, h1259, h1260, h1261, h1262⟩
 
-#print axioms acceptance_tests_m2
+#print axioms OwnershipCapstone.acceptance_tests_m2
 
 /-- **NEGATIVE bundle.** The boundaries of Milestone 2, each
 leg cited to its stage NEGATIVE: unidentified distribution
@@ -430,7 +430,7 @@ theorem boundaries_m2 :
       UnequalPatienceLimit.limit_not_identified_from_aggregates
     exact ⟨h.2.2.2.2, h.1, h.2.1⟩
 
-#print axioms boundaries_m2
+#print axioms OwnershipCapstone.boundaries_m2
 
 /-- The worked-example economy as an `OwnershipAssumptions`
 instance: Stage 1257's witness parameters and constitution,
@@ -455,7 +455,7 @@ def witnessAssumptions : OwnershipAssumptions (I := Fin 2)
   x0_simplex := ⟨fun i => by fin_cases i <;> norm_num,
     by norm_num [Fin.sum_univ_two]⟩
 
-#print axioms witnessAssumptions
+#print axioms OwnershipCapstone.witnessAssumptions
 
 /-- **Non-vacuity witness.** Every field of
 `OwnershipAssumptions` holds at `witnessAssumptions` (by
@@ -521,7 +521,7 @@ theorem worked_example_ownership :
     norm_num at h ⊢
     exact h
 
-#print axioms worked_example_ownership
+#print axioms OwnershipCapstone.worked_example_ownership
 
 /-- Regressions: Stage 1131 distribution-freedom form, Stage
 1181 concentration form, interior stationary limit, Stage
@@ -575,7 +575,7 @@ theorem capstone_regressions :
     exact (ConcentrationBounds.bounds_regressions (x := x) hx0
       hx).1
 
-#print axioms capstone_regressions
+#print axioms OwnershipCapstone.capstone_regressions
 
 end OwnershipCapstone
 

@@ -131,7 +131,7 @@ def accessPayoff (_menu :
     (i : I) : ℝ :=
   regimeValue r i
 
-#print axioms accessPayoff
+#print axioms EndogenousAccess.accessPayoff
 
 /-- A regime closed to the complement of the incumbent set `S`:
 authorised and subscriber sets both inside `S`. -/
@@ -140,7 +140,7 @@ def ClosedRegime
     (S : Finset I) : Prop :=
   r.auth ⊆ S ∧ r.subscribers ⊆ S
 
-#print axioms ClosedRegime
+#print axioms EndogenousAccess.ClosedRegime
 
 /-- Auth-gated vote weights: share weight inside `auth`, zero
 outside. This is the successor's weight definition, stated here
@@ -151,7 +151,7 @@ def gatedWeights
     (x : I → ℝ) (i : I) : ℝ :=
   if i ∈ r.auth then x i else 0
 
-#print axioms gatedWeights
+#print axioms EndogenousAccess.gatedWeights
 
 /-- The preference-based access successor: adopt the agenda
 regime exactly when it is in the menu and a coalition decisive
@@ -170,7 +170,7 @@ noncomputable def accessSuccessor
           ∀ i ∈ S, pay r i < pay (menu.agendaAccess r) i
     then menu.agendaAccess r else r
 
-#print axioms accessSuccessor
+#print axioms EndogenousAccess.accessSuccessor
 
 /-- Continuation value of the access margin with `k` dates
 remaining after the current one: current regime value plus
@@ -187,7 +187,7 @@ noncomputable def accessValue
     (fun _ ih r i => regimeValue r i +
       β * ih (accessSuccessor menu ih x r) i) k
 
-#print axioms accessValue
+#print axioms EndogenousAccess.accessValue
 
 theorem accessValue_zero
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -199,7 +199,7 @@ theorem accessValue_zero
     accessValue menu regimeValue x β 0 r i = regimeValue r i :=
   rfl
 
-#print axioms accessValue_zero
+#print axioms EndogenousAccess.accessValue_zero
 
 theorem accessValue_succ
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -214,7 +214,7 @@ theorem accessValue_succ
           (accessValue menu regimeValue x β k) x r) i :=
   rfl
 
-#print axioms accessValue_succ
+#print axioms EndogenousAccess.accessValue_succ
 
 /-- The access path over a horizon of `k` remaining dates: at
 step `t` the successor is chosen against continuation values
@@ -230,7 +230,7 @@ noncomputable def accessPath
     (fun t prev => accessSuccessor menu
       (accessValue menu regimeValue x β (k - (t + 1))) x prev) t
 
-#print axioms accessPath
+#print axioms EndogenousAccess.accessPath
 
 theorem accessPath_zero
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -241,7 +241,7 @@ theorem accessPath_zero
     accessPath menu regimeValue x β k r 0 = r :=
   rfl
 
-#print axioms accessPath_zero
+#print axioms EndogenousAccess.accessPath_zero
 
 theorem accessPath_succ
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -256,7 +256,7 @@ theorem accessPath_succ
         (accessPath menu regimeValue x β k r t) :=
   rfl
 
-#print axioms accessPath_succ
+#print axioms EndogenousAccess.accessPath_succ
 
 /-- An access regime unbeaten on the menu at continuation payoff
 `pay`: in the menu, and no menu regime is strictly preferred to
@@ -274,7 +274,7 @@ def AccessUnbeaten
         VotingPower.Decisive (gatedWeights r x) r.quota S ∧
           ∀ i ∈ S, pay r i < pay r' i
 
-#print axioms AccessUnbeaten
+#print axioms EndogenousAccess.AccessUnbeaten
 
 /-- **The access successor is preference-based.** Adoption holds
 exactly under in-menu agenda plus decisive strict preference for
@@ -326,7 +326,7 @@ theorem access_successor_preference_based
     rw [hempty] at hdec
     exact not_lt_of_ge (mul_nonneg hq htot) hdec
 
-#print axioms access_successor_preference_based
+#print axioms EndogenousAccess.access_successor_preference_based
 
 /-- **Stage 1253's access step is superseded, not recovered.**
 Where the agenda regime is in-menu and some `AdmitsVote`
@@ -356,7 +356,7 @@ theorem preference_blind_superseded
   unfold GovernanceFeedbackAndAmendment.ruleSuccessor
   rw [if_pos ⟨hmem, hadmits⟩]
 
-#print axioms preference_blind_superseded
+#print axioms EndogenousAccess.preference_blind_superseded
 
 /-- **A closed regime does not reopen against its incumbents.**
 If `r` is closed to the complement of `S` and no incumbent
@@ -402,7 +402,7 @@ theorem closed_no_reopening
     rw [hT] at hdec
     exact not_lt_of_ge (mul_nonneg hq htot) hdec
 
-#print axioms closed_no_reopening
+#print axioms EndogenousAccess.closed_no_reopening
 
 /-- **NEGATIVE: access closure is absorbing.** A regime closed
 to the complement of an incumbent set whose members never
@@ -441,7 +441,7 @@ theorem access_closure_absorbing
         hclosed hq hx (fun i hi => hinc (k - (t + 1)) i hi)
     exact ⟨hstep, by rw [hstep]; exact hclosed⟩
 
-#print axioms access_closure_absorbing
+#print axioms EndogenousAccess.access_closure_absorbing
 
 /-- **Closure incidence.** When a closed regime and a comparison
 regime are both absorbing under the successor, a holder's
@@ -481,7 +481,7 @@ theorem closure_incidence
     rw [hsum]
     linear_combination β * ih
 
-#print axioms closure_incidence
+#print axioms EndogenousAccess.closure_incidence
 
 /-- **NEGATIVE: openness is not self-enforcing.** If the agenda
 proposal from an open regime is in-menu and a decisive coalition
@@ -506,7 +506,7 @@ theorem openness_not_self_enforcing
     (access_successor_preference_based menu pay x r).1
       ⟨hmem, hbeat⟩⟩
 
-#print axioms openness_not_self_enforcing
+#print axioms EndogenousAccess.openness_not_self_enforcing
 
 /-- **Regressions transported, not re-derived.** Admission
 decisiveness is Stage 1081 decisiveness at the regime quota
@@ -561,7 +561,7 @@ theorem access_regressions :
     ComputeParticipationAccessGovernance.access_control_is_control,
     GovernanceFeedbackAndAmendment.access_gates_activity.1⟩
 
-#print axioms access_regressions
+#print axioms EndogenousAccess.access_regressions
 
 /-- Witness open regime: everyone authorised and subscribed,
 majority quota. -/
@@ -572,7 +572,7 @@ def witnessOpen :
   quota := 1 / 2
   version := 0
 
-#print axioms witnessOpen
+#print axioms EndogenousAccess.witnessOpen
 
 /-- Witness closed regime: incumbents `{0, 1}` only. -/
 def witnessClosed :
@@ -582,7 +582,7 @@ def witnessClosed :
   quota := 1 / 2
   version := 1
 
-#print axioms witnessClosed
+#print axioms EndogenousAccess.witnessClosed
 
 /-- Witness menu: agenda always proposes closure. -/
 def witnessMenu :
@@ -595,12 +595,12 @@ def witnessMenu :
   auditIncidence := fun _ => 0
   accessValue := fun _ => 0
 
-#print axioms witnessMenu
+#print axioms EndogenousAccess.witnessMenu
 
 /-- Witness shares: incumbents hold four fifths between them. -/
 def witnessShares : Fin 3 → ℝ := ![2 / 5, 2 / 5, 1 / 5]
 
-#print axioms witnessShares
+#print axioms EndogenousAccess.witnessShares
 
 /-- Witness regime values: incumbents gain from closure
 (`2` against `1`), the excluded holder loses (`0` against `1`). -/
@@ -610,7 +610,7 @@ def witnessRegimeValue :
   fun r i => if r.auth = {0, 1} then (if i = 2 then 0 else 2)
     else 1
 
-#print axioms witnessRegimeValue
+#print axioms EndogenousAccess.witnessRegimeValue
 
 /-- **Non-vacuity witness, computed in full.** Shares on the
 simplex; incumbents decisive at majority from the open regime;
@@ -797,6 +797,6 @@ theorem endogenous_access_witness :
     hval1_open2, hval1_closed2, hpath1, hpath2, hunbeaten,
     habsorb⟩
 
-#print axioms endogenous_access_witness
+#print axioms EndogenousAccess.endogenous_access_witness
 
 end EndogenousAccess

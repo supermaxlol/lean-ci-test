@@ -147,7 +147,7 @@ def realisedGame (game : GovernanceGame I)
   discount := game.discount
   horizon := game.horizon
 
-#print axioms realisedGame
+#print axioms GovernedEconomyFinite.realisedGame
 
 /-- Share consistency is definitional for the realised game, and
 the governance primitives pass through unchanged. -/
@@ -160,7 +160,7 @@ theorem shares_realised (game : GovernanceGame I)
     (realisedGame game state).horizon = game.horizon :=
   ⟨fun _ => rfl, rfl, rfl, rfl, rfl⟩
 
-#print axioms shares_realised
+#print axioms GovernedEconomyFinite.shares_realised
 
 /-- **The named compatibility condition.** A Wave A path from the
 initial state — invariant domain, derived regime and derived step
@@ -195,7 +195,7 @@ def GovernedCompatibility (par : ComputeEquilibriumParams I κ J)
               (game.horizon - t - 1) (state t).constitution
               (state t).access).2)
 
-#print axioms GovernedCompatibility
+#print axioms GovernedEconomyFinite.GovernedCompatibility
 
 /-- Finite-horizon governed equilibrium: a Stage 1256 endogenous
 equilibrium at the game menu and horizon whose constitution and
@@ -217,7 +217,7 @@ structure GovernedEquilibrium (par : ComputeEquilibriumParams I κ J)
       = (govPath (realisedGame game eq.state)
           (eq.state 0).constitution (eq.state 0).access t).2
 
-#print axioms GovernedEquilibrium
+#print axioms GovernedEconomyFinite.GovernedEquilibrium
 
 /-- **Principal theorem: governed existence at realised shares.**
 Under parameter validity, positive domain floors and the named
@@ -306,7 +306,7 @@ theorem governed_equilibrium_exists
   refine hval.trans (Finset.sum_congr rfl fun s _ => ?_)
   rfl
 
-#print axioms governed_equilibrium_exists
+#print axioms GovernedEconomyFinite.governed_equilibrium_exists
 
 /-- **Identification along the governed path.** Each date before
 the horizon carries the Stage 1174 `JointClearing`, Stage 1155
@@ -378,14 +378,14 @@ theorem governed_identification
       (ge.eq.state 0).constitution (ge.eq.state 0).access
       hcmem hrmem).2.1⟩
 
-#print axioms governed_identification
+#print axioms GovernedEconomyFinite.governed_identification
 
 /-- Witness status-quo constitution: the Stage 1255 witness
 constitution, version zero. -/
 def govC0 : ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩
 
-#print axioms govC0
+#print axioms GovernedEconomyFinite.govC0
 
 /-- Witness challenger constitution: identical ranges, version
 one. The distribution channel below reads the version, so the
@@ -393,14 +393,14 @@ challenger pays strictly more through the landed channel. -/
 def govC1 : ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 1⟩
 
-#print axioms govC1
+#print axioms GovernedEconomyFinite.govC1
 
 /-- Witness access regime: the Stage 1255 witness regime. -/
 def govR0 :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 1) :=
   ⟨∅, ∅, 1 / 2, 0⟩
 
-#print axioms govR0
+#print axioms GovernedEconomyFinite.govR0
 
 /-- Witness two-constitution menu: agenda proposes the challenger
 against the status quo and itself thereafter, access agenda is the
@@ -416,7 +416,7 @@ def govMenu2 :
   auditIncidence := fun _ => 0
   accessValue := fun _ => 0
 
-#print axioms govMenu2
+#print axioms GovernedEconomyFinite.govMenu2
 
 /-- Witness governance game: majority rule, zero discount (so
 continuation payoff is the current-date channel payoff), horizon
@@ -429,7 +429,7 @@ def govGame : GovernanceGame (Fin 1) where
   discount := 0
   horizon := 2
 
-#print axioms govGame
+#print axioms GovernedEconomyFinite.govGame
 
 /-- **Adoption computation at full ownership.** For any game with
 the witness menu, majority rule and zero discount, evaluated at a
@@ -577,7 +577,7 @@ theorem govSuccessor_witness (game : GovernanceGame (Fin 1))
           = VotingRulesOnMenu.majorityRule from hrule] at hacc
       exact hnoAccess govC1 hacc
 
-#print axioms govSuccessor_witness
+#print axioms GovernedEconomyFinite.govSuccessor_witness
 
 /-- **NEGATIVE: compatibility is not automatic.** At the witness
 menu the backward-induction successor adopts the challenger, so a
@@ -609,7 +609,7 @@ theorem governed_clearing_can_fail :
     ComputeConstitutionalAmendments.Constitution.version h
   norm_num [govC0, govC1] at hv
 
-#print axioms governed_clearing_can_fail
+#print axioms GovernedEconomyFinite.governed_clearing_can_fail
 
 /-- **Acceptance tests for Milestone 3.** Quantified headline legs
 of Stages 1264–1269 in landed form: menu equilibrium selection is
@@ -702,7 +702,7 @@ theorem acceptance_tests_milestone3 :
       ConstitutionalSafeguards.closure_not_sustainable_under_floor
         menu sg r S i hclosed hi hiS⟩
 
-#print axioms acceptance_tests_milestone3
+#print axioms GovernedEconomyFinite.acceptance_tests_milestone3
 
 /-- **NEGATIVE: boundaries of the governed economy.** The retained
 opens, bundled in landed form: the agenda determines the adopted
@@ -788,7 +788,7 @@ theorem boundaries_milestone3 :
     ConstitutionalSafeguards.safeguards_amendable.1,
     GovernanceFeedbackAndAmendment.median_blocks_clearing⟩
 
-#print axioms boundaries_milestone3
+#print axioms GovernedEconomyFinite.boundaries_milestone3
 
 /-- **Non-vacuity witness.** The Stage 1256 stationary witness
 economy — unit stocks, labour `1/4`, compute quantity `1`, output
@@ -1237,7 +1237,7 @@ theorem governed_witness :
     ComputeConstitutionalAmendments.Constitution.version h
   norm_num [govC0, govC1, witnessState] at hv
 
-#print axioms governed_witness
+#print axioms GovernedEconomyFinite.governed_witness
 
 end GovernedEconomyFinite
 

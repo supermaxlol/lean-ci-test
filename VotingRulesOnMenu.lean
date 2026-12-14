@@ -118,7 +118,7 @@ structure VotingRule (I : Type*) [Fintype I] [DecidableEq I] where
   weights_nonneg : ∀ x : I → ℝ, (∀ i, 0 ≤ x i) → ∀ i,
     0 ≤ weights x i
 
-#print axioms VotingRule
+#print axioms VotingRulesOnMenu.VotingRule
 
 /-- Majority rule: share weights, quota one half. Decisiveness is
 strict (Stage 1081), so exactly half does not carry. -/
@@ -127,7 +127,7 @@ def majorityRule : VotingRule I where
   quota := 1 / 2
   weights_nonneg := fun _ hx i => hx i
 
-#print axioms majorityRule
+#print axioms VotingRulesOnMenu.majorityRule
 
 /-- Status-quo supermajority: share weights at quota `q`. -/
 def supermajorityRule (q : ℝ) : VotingRule I where
@@ -135,7 +135,7 @@ def supermajorityRule (q : ℝ) : VotingRule I where
   quota := q
   weights_nonneg := fun _ hx i => hx i
 
-#print axioms supermajorityRule
+#print axioms VotingRulesOnMenu.supermajorityRule
 
 /-- Capped rule (Stage 1231): weights capped at `κ`, quota `q`.
 The cap enters as `max κ 0` so the rule is total; at `0 ≤ κ` the
@@ -146,7 +146,7 @@ def cappedRule (κ q : ℝ) : VotingRule I where
   weights_nonneg := fun _ hx i =>
     le_min (hx i) (le_max_right κ 0)
 
-#print axioms cappedRule
+#print axioms VotingRulesOnMenu.cappedRule
 
 /-- Patience-weighted rule (Stage 1228): weights `β i * x i`,
 quota `q`. Patience enters as `max (β i) 0` so the rule is total;
@@ -157,7 +157,7 @@ def patienceRule (β : I → ℝ) (q : ℝ) : VotingRule I where
   weights_nonneg := fun _ hx i =>
     mul_nonneg (le_max_right (β i) 0) (hx i)
 
-#print axioms patienceRule
+#print axioms VotingRulesOnMenu.patienceRule
 
 /-- Constitution `c'` beats constitution `c` under `rule` at payoff
 `pay` and shares `x` when some coalition decisive under the rule
@@ -170,7 +170,7 @@ def Beats (rule : VotingRule I)
     VotingPower.Decisive (rule.weights x) rule.quota S ∧
       ∀ i ∈ S, pay c i < pay c' i
 
-#print axioms Beats
+#print axioms VotingRulesOnMenu.Beats
 
 /-- A constitution unbeaten on a menu: in the menu, and no menu
 member beats it under the rule. Existence is not claimed; cycles
@@ -182,7 +182,7 @@ def Unbeaten (rule : VotingRule I)
     (c : ComputeConstitutionalAmendments.Constitution) : Prop :=
   c ∈ menu ∧ ∀ c' ∈ menu, ¬ Beats rule pay x c' c
 
-#print axioms Unbeaten
+#print axioms VotingRulesOnMenu.Unbeaten
 
 /-- **No constitution beats itself.** Strict preference member by
 member makes self-amendment impossible under every rule; this is
@@ -204,7 +204,7 @@ theorem beats_irrefl (rule : VotingRule I)
       Finset.sum_nonneg fun i _ => rule.weights_nonneg x hx i
     exact absurd hdec (not_lt_of_ge (mul_nonneg hq hW))
 
-#print axioms beats_irrefl
+#print axioms VotingRulesOnMenu.beats_irrefl
 
 /-- **Majority beats, characterised, and joined to Stage 1253.**
 At `majorityRule`, `Beats` is a share-weight coalition above one
@@ -280,7 +280,7 @@ theorem majority_beats_characterisation
           obtain ⟨S, hdec, hpref⟩ := hbeats
           exact ⟨S, by rwa [hwx, hq], hpref⟩
 
-#print axioms majority_beats_characterisation
+#print axioms VotingRulesOnMenu.majority_beats_characterisation
 
 /-- **Supermajority shrinks beats.** Raising the quota can only
 destroy beat relations, never create them; and at quota at least
@@ -309,7 +309,7 @@ theorem supermajority_monotone
   · intro hq2 S T hdisj
     exact VotingPower.quota_proper hx hq2 hdisj
 
-#print axioms supermajority_monotone
+#print axioms VotingRulesOnMenu.supermajority_monotone
 
 /-- **Capped rule bounds.** Under the Stage 1231 cap condition no
 singleton beats anything at the capped rule — decisiveness there
@@ -370,7 +370,7 @@ theorem capped_rule_bounds
     · rintro ⟨S, hdec, hpref⟩
       exact ⟨S, by rwa [hwx], hpref⟩
 
-#print axioms capped_rule_bounds
+#print axioms VotingRulesOnMenu.capped_rule_bounds
 
 /-- **Patience captures the beat relation.** Along Stage 1228's
 patience path, once the most patient type holds more than half
@@ -474,7 +474,7 @@ theorem patience_rule_capture [Nonempty I]
     · exact (UnequalPatienceComputeVoting.equal_patience_regression
         p hγ hlo0 hlo1 hβ hx0 hcc hβeq).2.2.1
 
-#print axioms patience_rule_capture
+#print axioms VotingRulesOnMenu.patience_rule_capture
 
 /-- Witness status quo: `lo = 0`, quota and amendment quota one
 half, vote cap one. -/
@@ -482,7 +482,7 @@ def witnessStatusQuo :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessStatusQuo
+#print axioms VotingRulesOnMenu.witnessStatusQuo
 
 /-- Witness challenger: differs from the status quo only in
 `lo = 1`. -/
@@ -490,7 +490,7 @@ def witnessChallenger :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessChallenger
+#print axioms VotingRulesOnMenu.witnessChallenger
 
 /-- Witness payoff: holder `0` gains `c.lo`, the others lose it,
 so only the large holder prefers the challenger. -/
@@ -498,12 +498,12 @@ def witnessPay :
     ComputeConstitutionalAmendments.Constitution → Fin 3 → ℝ :=
   fun c i => if i = 0 then c.lo else -c.lo
 
-#print axioms witnessPay
+#print axioms VotingRulesOnMenu.witnessPay
 
 /-- Witness shares: one large holder, two small. -/
 def witnessShares : Fin 3 → ℝ := ![3 / 5, 1 / 5, 1 / 5]
 
-#print axioms witnessShares
+#print axioms VotingRulesOnMenu.witnessShares
 
 /-- **Non-vacuity witness, computed.** At the witness instance:
 shares on the simplex, cap condition at `κ = 1/4`, `q = 1/2`;
@@ -684,7 +684,7 @@ theorem voting_rules_witness :
         simp only [witnessPay, witnessStatusQuo, witnessChallenger] <;>
         norm_num
 
-#print axioms voting_rules_witness
+#print axioms VotingRulesOnMenu.voting_rules_witness
 
 /-- **NEGATIVE: the rule is not chosen.** One menu, one payoff,
 one share profile, three verdicts: majority carries the
@@ -735,6 +735,6 @@ theorem rule_choice_not_chosen :
     UnequalPatienceComputeVoting.patience_captures_rule
   exact ⟨p, hγ, hlo, hβ, hx0, hlam⟩
 
-#print axioms rule_choice_not_chosen
+#print axioms VotingRulesOnMenu.rule_choice_not_chosen
 
 end VotingRulesOnMenu

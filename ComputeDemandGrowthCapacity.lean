@@ -443,21 +443,21 @@ theorem outrun_margin_eventually {ιmax : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     mul_le_mul_of_nonneg_left hDge (by linarith)
   linarith
 
-#print axioms demand_explicit
-#print axioms demand_pos
-#print axioms ratio_step
-#print axioms ratio_explicit
-#print axioms factor_mem
-#print axioms capacity_tracks
-#print axioms utilisation_limit
-#print axioms eventual_slack_of_intensity_gt
-#print axioms eventual_shortage_of_intensity_lt
-#print axioms slack_price_of_demand_lt_capacity
-#print axioms full_price_and_rent
-#print axioms growth_raises_replacement
-#print axioms stationary_recovers_1133
-#print axioms ratio_le_of_intensity_le
-#print axioms growth_outruns_finance
-#print axioms outrun_margin_eventually
+#print axioms ComputeDemandGrowthCapacity.demand_explicit
+#print axioms ComputeDemandGrowthCapacity.demand_pos
+#print axioms ComputeDemandGrowthCapacity.ratio_step
+#print axioms ComputeDemandGrowthCapacity.ratio_explicit
+#print axioms ComputeDemandGrowthCapacity.factor_mem
+#print axioms ComputeDemandGrowthCapacity.capacity_tracks
+#print axioms ComputeDemandGrowthCapacity.utilisation_limit
+#print axioms ComputeDemandGrowthCapacity.eventual_slack_of_intensity_gt
+#print axioms ComputeDemandGrowthCapacity.eventual_shortage_of_intensity_lt
+#print axioms ComputeDemandGrowthCapacity.slack_price_of_demand_lt_capacity
+#print axioms ComputeDemandGrowthCapacity.full_price_and_rent
+#print axioms ComputeDemandGrowthCapacity.growth_raises_replacement
+#print axioms ComputeDemandGrowthCapacity.stationary_recovers_1133
+#print axioms ComputeDemandGrowthCapacity.ratio_le_of_intensity_le
+#print axioms ComputeDemandGrowthCapacity.growth_outruns_finance
+#print axioms ComputeDemandGrowthCapacity.outrun_margin_eventually
 
 end ComputeDemandGrowthCapacity

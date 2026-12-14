@@ -197,7 +197,7 @@ def excessDemand
         ctx.invGoods + (ctx.funds - alloc)
           - (ctx.savings + ctx.retained))}
 
-#print axioms excessDemand
+#print axioms ComputeMarketClearingMap.excessDemand
 
 /-- A clearing selection: price in the truncated box and zero in
 the excess-demand correspondence. The truncation is part of the
@@ -212,7 +212,7 @@ def ClearingSelection
   p ∈ ComputeFeasibleStateInvariant.PriceBox tr ∧
     (0, 0, 0, 0) ∈ excessDemand par ctx s p
 
-#print axioms ClearingSelection
+#print axioms ComputeMarketClearingMap.ClearingSelection
 
 /-- **Nonempty, convex-valued, sequential closed graph in price.**
 On the price box with positive floor, interior taste and positive
@@ -459,7 +459,7 @@ theorem excessDemand_nonempty_convex_closed
       x0, al0, hgc p hp, Set.mem_singleton _, hx0supply, hal0port, ?_⟩
     rw [hz0eq]
 
-#print axioms excessDemand_nonempty_convex_closed
+#print axioms ComputeMarketClearingMap.excessDemand_nonempty_convex_closed
 
 /-- **Clearing identification, field by field.** Zero in the map at
 a boxed price is exactly a best-response tuple satisfying Stage
@@ -575,7 +575,7 @@ theorem clearing_identification
       · have h := hfund.identity
         linarith
 
-#print axioms clearing_identification
+#print axioms ComputeMarketClearingMap.clearing_identification
 
 /-- **The spending share is derived, not assumed.** At a clearing
 selection, household compute spending `θ * expenditure` equals
@@ -627,7 +627,7 @@ theorem clearing_spending_share
   rw [← hspend, ← hCgc, hCEq]
   exact hdem
 
-#print axioms clearing_spending_share
+#print axioms ComputeMarketClearingMap.clearing_spending_share
 
 /-- **The funding component.** It vanishes exactly at Stage 1173
 `Funding`, in Stage 1209 residual-claimant `FundingClearing` form;
@@ -686,7 +686,7 @@ theorem funding_component
       ComputeSecondaryOwnershipMarket.secondary_creates_no_funding
         m htrade hfund⟩
 
-#print axioms funding_component
+#print axioms ComputeMarketClearingMap.funding_component
 
 /-- **Regressions.** (i) Log/singleton regime: interior taste,
 unequal portfolio returns, no operator cost inside the price box
@@ -941,7 +941,7 @@ theorem clearing_map_regressions
         rw [hinv, hsav, hret, hallocEq]
         linarith
 
-#print axioms clearing_map_regressions
+#print axioms ComputeMarketClearingMap.clearing_map_regressions
 
 /-- **NEGATIVE: the map is not a function.** At equal portfolio
 returns the funding component takes two values at the same state
@@ -1068,7 +1068,7 @@ theorem clearing_map_not_function
     rw [hsum] at h3
     linarith
 
-#print axioms clearing_map_not_function
+#print axioms ComputeMarketClearingMap.clearing_map_not_function
 
 /-- **NEGATIVE: boundary price is not clearing.** A zero at a
 boundary price different from unit cost satisfies no Stage 1174
@@ -1139,7 +1139,7 @@ theorem boundary_price_not_clearing
       Finset.sum_congr rfl fun j _ => hxcap j
     linarith
 
-#print axioms boundary_price_not_clearing
+#print axioms ComputeMarketClearingMap.boundary_price_not_clearing
 
 end ComputeMarketClearingMap
 

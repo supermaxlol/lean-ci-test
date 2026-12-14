@@ -178,9 +178,9 @@ truncation that keeps price positive is stated where used. -/
 def firmDemandBR (A α γ K L p : ℝ) : Set ℝ :=
   {FirmOptimalComputeDemand.Cstar A α γ K L p}
 
-#print axioms dispatchBR
-#print axioms supplyBR
-#print axioms firmDemandBR
+#print axioms OperatorBestResponseCorrespondence.dispatchBR
+#print axioms OperatorBestResponseCorrespondence.supplyBR
+#print axioms OperatorBestResponseCorrespondence.firmDemandBR
 
 /-- **Dispatch best response: nonempty, convex-valued, closed
 graph in costs.** The feasible polytope is compact at
@@ -284,7 +284,7 @@ theorem dispatchBR_properties (c cap : J → ℝ) (a : J → ι → ℝ)
     (hclosed.preimage continuous_snd)
     (fun _ y hy _ _ => ⟨fun _ => y, fun _ => hy, tendsto_const_nhds⟩)
 
-#print axioms dispatchBR_properties
+#print axioms OperatorBestResponseCorrespondence.dispatchBR_properties
 
 /-- **Dispatch identification.** Membership is feasibility plus
 cost-minimality; merit order suffices; pairwise merit and a
@@ -383,7 +383,7 @@ theorem dispatchBR_identification (c cap : J → ℝ) (a : J → ι → ℝ)
       (c := c) (cap := cap) (D := D) hdist hfx.1 hfx.2.1
       hfy.1 hfy.2.1 hpairx hpairy
 
-#print axioms dispatchBR_identification
+#print axioms OperatorBestResponseCorrespondence.dispatchBR_identification
 
 /-- **Supply characterisation.** Bounded output is a supply best
 response iff every operator below price runs at capacity and every
@@ -485,7 +485,7 @@ theorem supplyBR_characterisation (q : ι → ℝ) (a : J → ι → ℝ)
     · rw [(hreg j).2 h, mul_zero]
       exact mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr h.le) (hy j).1
 
-#print axioms supplyBR_characterisation
+#print axioms OperatorBestResponseCorrespondence.supplyBR_characterisation
 
 /-- **Supply best response: nonempty, convex-valued, closed graph
 in price, full segment at a tie.** -/
@@ -573,7 +573,7 @@ theorem supplyBR_properties (q : ι → ℝ) (a : J → ι → ℝ)
         exact lt_irrefl _ hgt
       rw [Function.update_of_ne hj, if_neg (not_lt.mpr hgt.le)]
 
-#print axioms supplyBR_properties
+#print axioms OperatorBestResponseCorrespondence.supplyBR_properties
 
 /-- **Firm demand: singleton, continuous on the truncated price
 domain, membership is profit maximality, expenditure is the
@@ -638,7 +638,7 @@ theorem firmDemandBR_singleton_continuous (A α γ K L rent wage pmin pmax : ℝ
     exact FirmOptimalComputeDemand.optimal_iff_marginal
       A α γ K L p rent wage C hA hK hL hγ hγ1 hp hC
 
-#print axioms firmDemandBR_singleton_continuous
+#print axioms OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous
 
 /-- **Strategic identification.** Nash equilibrium is the markup
 membership conditions; capacity best response is the
@@ -683,7 +683,7 @@ theorem strategic_identification (c cap : J → ℝ) (A B M w u : ℝ)
     exact (StrategicComputeCompetition.symmetric_equilibrium
       (c := c) (cap := cap) (A := A) (B := B) hB hcA hc hcap).1
 
-#print axioms strategic_identification
+#print axioms OperatorBestResponseCorrespondence.strategic_identification
 
 /-- **NEGATIVE: supply is not a function.** At a tie the supply
 value contains two distinct points and every selection is
@@ -779,7 +779,7 @@ theorem supply_not_function (q : ι → ℝ) (a : J → ι → ℝ)
       (HeterogeneousComputeOperators.equal_cost_split_free
         (q := q) (a := a) hc htot).2]
 
-#print axioms supply_not_function
+#print axioms OperatorBestResponseCorrespondence.supply_not_function
 
 /-- **NEGATIVE: no zero-price extension of firm demand.** Demand
 tends to infinity at zero price from above, is unbounded on every
@@ -807,6 +807,6 @@ theorem demand_no_zero_price_extension (A α γ K L : ℝ)
         (hLlim.eventually (eventually_lt_nhds (lt_add_one Llim)))).exists
     linarith
 
-#print axioms demand_no_zero_price_extension
+#print axioms OperatorBestResponseCorrespondence.demand_no_zero_price_extension
 
 end OperatorBestResponseCorrespondence

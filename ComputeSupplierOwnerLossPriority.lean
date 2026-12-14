@@ -420,22 +420,22 @@ theorem priority_not_elimination (w : Waterfall)
       (fun _ _ => 0) (fun _ _ => 0) (fun t => by simp)
     exact hne.1 s
 
-#print axioms Waterfall
-#print axioms operatingDue
-#print axioms paySupplier
-#print axioms payReplacement
-#print axioms payOwner
-#print axioms paySupplierOwnerFirst
-#print axioms payReplacementFirst
-#print axioms payReplacementOwnerFirst
-#print axioms shortfallLeg
-#print axioms waterfall_exhausts
-#print axioms absolute_priority_form
-#print axioms supplier_seniority_continuity
-#print axioms replacement_priority_tradeoff
-#print axioms fee_form
-#print axioms optimal_priority_boundary
-#print axioms senior_fixed_claim_reintroduces_default
-#print axioms priority_not_elimination
+#print axioms ComputeSupplierOwnerLossPriority.Waterfall
+#print axioms ComputeSupplierOwnerLossPriority.operatingDue
+#print axioms ComputeSupplierOwnerLossPriority.paySupplier
+#print axioms ComputeSupplierOwnerLossPriority.payReplacement
+#print axioms ComputeSupplierOwnerLossPriority.payOwner
+#print axioms ComputeSupplierOwnerLossPriority.paySupplierOwnerFirst
+#print axioms ComputeSupplierOwnerLossPriority.payReplacementFirst
+#print axioms ComputeSupplierOwnerLossPriority.payReplacementOwnerFirst
+#print axioms ComputeSupplierOwnerLossPriority.shortfallLeg
+#print axioms ComputeSupplierOwnerLossPriority.waterfall_exhausts
+#print axioms ComputeSupplierOwnerLossPriority.absolute_priority_form
+#print axioms ComputeSupplierOwnerLossPriority.supplier_seniority_continuity
+#print axioms ComputeSupplierOwnerLossPriority.replacement_priority_tradeoff
+#print axioms ComputeSupplierOwnerLossPriority.fee_form
+#print axioms ComputeSupplierOwnerLossPriority.optimal_priority_boundary
+#print axioms ComputeSupplierOwnerLossPriority.senior_fixed_claim_reintroduces_default
+#print axioms ComputeSupplierOwnerLossPriority.priority_not_elimination
 
 end ComputeSupplierOwnerLossPriority

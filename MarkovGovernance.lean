@@ -123,7 +123,7 @@ def BeatsG (w : G → I → ℝ) (q : G → ℝ) (pay : G → I → ℝ) (c' c :
   ∃ S : Finset I,
     VotingPower.Decisive (w c) (q c) S ∧ ∀ i ∈ S, pay c i < pay c' i
 
-#print axioms BeatsG
+#print axioms MarkovGovernance.BeatsG
 
 /-- The status quo `c` beats its agenda proposal `prop c` at payoff
 `pay`: decisiveness is still evaluated at the status-quo state, so
@@ -134,7 +134,7 @@ def StatusQuoBeats (w : G → I → ℝ) (q : G → ℝ) (prop : G → G)
     VotingPower.Decisive (w c) (q c) S ∧
       ∀ i ∈ S, pay (prop c) i < pay c i
 
-#print axioms StatusQuoBeats
+#print axioms MarkovGovernance.StatusQuoBeats
 
 /-- Amendment kernel of an adoption rule `p`: move to the proposal
 with probability `p c`, stay with probability `1 - p c`. -/
@@ -142,7 +142,7 @@ def kernelOf (prop : G → G) (p : G → ℝ) : G → G → ℝ :=
   fun c c' =>
     (if c' = prop c then p c else 0) + (if c' = c then 1 - p c else 0)
 
-#print axioms kernelOf
+#print axioms MarkovGovernance.kernelOf
 
 /-- Continuation-value operator of an adoption rule: current payoff
 plus discounted expected continuation under the kernel. Affine in
@@ -151,7 +151,7 @@ def valueOp (prop : G → G) (pay : G → I → ℝ) (β : ℝ) (p : G → ℝ)
     (V : G → I → ℝ) : G → I → ℝ :=
   fun c i => pay c i + β * ((1 - p c) * V c i + p c * V (prop c) i)
 
-#print axioms valueOp
+#print axioms MarkovGovernance.valueOp
 
 /-- **Stationary voting equilibrium, mixed adoption form.** The
 adoption probability is one when the proposal beats the status quo
@@ -166,7 +166,7 @@ structure MixedStationaryVotingEquilibrium (w : G → I → ℝ) (q : G → ℝ)
   adopt_of_beats : ∀ c, BeatsG w q V (prop c) c → p c = 1
   reject_of_beats : ∀ c, StatusQuoBeats w q prop V c → p c = 0
 
-#print axioms MixedStationaryVotingEquilibrium
+#print axioms MarkovGovernance.MixedStationaryVotingEquilibrium
 
 /-- **Regression to Stage 1265.** At constant share weights and quota
 one half, `BeatsG` is `VotingRulesOnMenu.Beats` under the majority
@@ -179,7 +179,7 @@ theorem beatsG_regression (x : I → ℝ)
   unfold BeatsG VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
   simp
 
-#print axioms beatsG_regression
+#print axioms MarkovGovernance.beatsG_regression
 
 /-- No decisive coalition strictly prefers a payoff to itself. -/
 theorem no_decisive_self_preference {w : G → I → ℝ} {q : G → ℝ}
@@ -198,7 +198,7 @@ theorem no_decisive_self_preference {w : G → I → ℝ} {q : G → ℝ}
       Finset.sum_nonneg fun i _ => hw c i
     exact absurd hdec (not_lt_of_ge (mul_nonneg (hq c) hW))
 
-#print axioms no_decisive_self_preference
+#print axioms MarkovGovernance.no_decisive_self_preference
 
 /-- **Both directions cannot beat at once at quota at least one
 half.** Decisive coalitions intersect (Stage 1265 `quota_proper`),
@@ -217,7 +217,7 @@ theorem beats_not_both_ways {w : G → I → ℝ} {q : G → ℝ} {prop : G → 
     obtain ⟨i, hiS, hiT⟩ := hdis
     exact absurd (lt_trans (hSpref i hiS) (hTpref i hiT)) (lt_irrefl _)
 
-#print axioms beats_not_both_ways
+#print axioms MarkovGovernance.beats_not_both_ways
 
 /-- **Unique stationary continuation value.** For `0 ≤ β < 1` and any
 adoption probabilities, exactly one `V` satisfies `V = T p V`, and
@@ -298,7 +298,7 @@ theorem stationary_value_exists_unique (prop : G → G) (pay : G → I → ℝ)
       unfold valueOp
       rw [← ih]
 
-#print axioms stationary_value_exists_unique
+#print axioms MarkovGovernance.stationary_value_exists_unique
 
 /-- Best-response adoption rules at a continuation value `V`: adopt
 for sure where the proposal beats, reject for sure where the status
@@ -309,7 +309,7 @@ def bestResponse (w : G → I → ℝ) (q : G → ℝ) (prop : G → G)
     (BeatsG w q V (prop c) c → r c = 1) ∧
     (StatusQuoBeats w q prop V c → r c = 0)}
 
-#print axioms bestResponse
+#print axioms MarkovGovernance.bestResponse
 
 /-- **Headline: mixed stationary voting equilibrium exists.** At
 quotas at least one half, non-negative weights and `0 ≤ β < 1`, some
@@ -486,7 +486,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   exact ⟨⟨p, V, fun c => (hbr c).1, hW.symm,
     fun c => (hbr c).2.1, fun c => (hbr c).2.2⟩⟩
 
-#print axioms mixed_stationary_equilibrium_exists
+#print axioms MarkovGovernance.mixed_stationary_equilibrium_exists
 
 /-- **Invariant law of an equilibrium kernel, derived.** Stage 1110
 `exists_stationary` cited, not re-proved. The law is a consequence
@@ -509,7 +509,7 @@ theorem invariant_law_of_equilibrium {w : G → I → ℝ} {q : G → ℝ}
     rw [Finset.sum_add_distrib]
     simp
 
-#print axioms invariant_law_of_equilibrium
+#print axioms MarkovGovernance.invariant_law_of_equilibrium
 
 /-- **Pure equilibrium at a status-quo agenda.** If the agenda only
 ever proposes the status quo, `p = 0` is a pure stationary
@@ -530,7 +530,7 @@ theorem pure_equilibrium_of_prop_id {w : G → I → ℝ} {q : G → ℝ}
   obtain ⟨S, hdec, hpref⟩ := hbeat
   exact no_decisive_self_preference hw hq (V c) c ⟨S, hdec, hpref⟩
 
-#print axioms pure_equilibrium_of_prop_id
+#print axioms MarkovGovernance.pure_equilibrium_of_prop_id
 
 /-- **NEGATIVE: no continuation value at `β = 1`.** Constant unit
 payoff gives `V = 1 + V`. The discount strengthening in the headline
@@ -546,7 +546,7 @@ theorem beta_one_no_value (prop : G → G) (p : G → ℝ) :
   simp at h
   linarith
 
-#print axioms beta_one_no_value
+#print axioms MarkovGovernance.beta_one_no_value
 
 /-- **NEGATIVE: equilibrium is not unique.** Constant payoff, swapping
 agenda on two states: no coalition strictly prefers anything, so
@@ -576,7 +576,7 @@ theorem equilibrium_not_unique :
   exact ⟨hmk 0 ⟨le_refl 0, zero_le_one⟩, hmk 1 ⟨zero_le_one, le_refl 1⟩,
     fun c => rfl, fun c => rfl⟩
 
-#print axioms equilibrium_not_unique
+#print axioms MarkovGovernance.equilibrium_not_unique
 
 /-- **NEGATIVE: an invariant law is not an equilibrium.** Two states,
 adoption zero: the kernel is the identity, the uniform law is
@@ -603,7 +603,7 @@ theorem invariant_law_not_equilibrium :
     · intro i _
       norm_num
 
-#print axioms invariant_law_not_equilibrium
+#print axioms MarkovGovernance.invariant_law_not_equilibrium
 
 /-- Cycle payoff of Stage 1267, abstracted to `Fin 3` states:
 holder `0` ranks A > B > C, holder `1` ranks B > C > A, holder `2`
@@ -611,12 +611,12 @@ ranks C > A > B. -/
 def cyclePayG : Fin 3 → Fin 3 → ℝ :=
   ![![2, 0, 1], ![1, 2, 0], ![0, 1, 2]]
 
-#print axioms cyclePayG
+#print axioms MarkovGovernance.cyclePayG
 
 /-- Agenda proposing the majority beater: A → C, B → A, C → B. -/
 def cyclePropG : Fin 3 → Fin 3 := ![2, 0, 1]
 
-#print axioms cyclePropG
+#print axioms MarkovGovernance.cyclePropG
 
 /-- Continuation values of the cyclic rule at `β = 1/2`, computed
 from `V = pay + (1/2) V ∘ prop`. -/
@@ -624,7 +624,7 @@ def cycleValueG : Fin 3 → Fin 3 → ℝ :=
   !![![18 / 7, 8 / 7, 16 / 7], ![16 / 7, 18 / 7, 8 / 7],
     ![8 / 7, 16 / 7, 18 / 7]]
 
-#print axioms cycleValueG
+#print axioms MarkovGovernance.cycleValueG
 
 /-- **Non-vacuity witness.** Stage 1267's cycle at `β = 1/2`, quotas
 one half, equal weights one third: every headline hypothesis holds
@@ -694,6 +694,6 @@ theorem markov_governance_witness :
     · norm_num [cyclePayG, cyclePropG]
     · norm_num [cyclePayG, cyclePropG]
 
-#print axioms markov_governance_witness
+#print axioms MarkovGovernance.markov_governance_witness
 
 end MarkovGovernance

@@ -692,15 +692,15 @@ theorem gates_are_vetoes {A : Type*} [Fintype A]
       0).2.2.1
   · exact Finset.subset_union_right
 
-#print axioms EscrowReserveState
-#print axioms seedBudget
-#print axioms escrow_lifecycle_valid
-#print axioms release_join_identity
-#print axioms reserve_waterfall_join
-#print axioms gates_block_release
-#print axioms many_buyer_regression
-#print axioms conservation_across_containers
-#print axioms escrow_not_reserve
-#print axioms gates_are_vetoes
+#print axioms ComputeEscrowReserveWaterfall.EscrowReserveState
+#print axioms ComputeEscrowReserveWaterfall.seedBudget
+#print axioms ComputeEscrowReserveWaterfall.escrow_lifecycle_valid
+#print axioms ComputeEscrowReserveWaterfall.release_join_identity
+#print axioms ComputeEscrowReserveWaterfall.reserve_waterfall_join
+#print axioms ComputeEscrowReserveWaterfall.gates_block_release
+#print axioms ComputeEscrowReserveWaterfall.many_buyer_regression
+#print axioms ComputeEscrowReserveWaterfall.conservation_across_containers
+#print axioms ComputeEscrowReserveWaterfall.escrow_not_reserve
+#print axioms ComputeEscrowReserveWaterfall.gates_are_vetoes
 
 end ComputeEscrowReserveWaterfall

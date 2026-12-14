@@ -123,13 +123,13 @@ namespace FundingPortfolioAndGoodsClosure
 Stage 1252). There is no external-funds term. -/
 def fundsOf (savings retained : ℝ) : ℝ := savings + retained
 
-#print axioms fundsOf
+#print axioms FundingPortfolioAndGoodsClosure.fundsOf
 
 /-- Compute investment in units: the residual cash after the
 goods split, at hardware price `ph`. -/
 def invCOf (ph funds alloc : ℝ) : ℝ := (funds - alloc) / ph
 
-#print axioms invCOf
+#print axioms FundingPortfolioAndGoodsClosure.invCOf
 
 /-- The goods split the goods identity requires: output less
 household goods demand `(1 - θ) * e` (Stage 1172) less the
@@ -137,7 +137,7 @@ resource cost of compute (Stage 1171). -/
 def allocRequired (θ Y e resource : ℝ) : ℝ :=
   Y - (1 - θ) * e - resource
 
-#print axioms allocRequired
+#print axioms FundingPortfolioAndGoodsClosure.allocRequired
 
 /-- **Funding by construction.** With funds defined as saving
 plus retained, goods investment the portfolio split and compute
@@ -173,7 +173,7 @@ theorem funding_by_construction (savings retained alloc Rg Rc ph : ℝ)
   · exact (FirmComputeInvestmentFunding.no_external_funds hfund h0
       (by linarith)).1
 
-#print axioms funding_by_construction
+#print axioms FundingPortfolioAndGoodsClosure.funding_by_construction
 
 /-- **The goods identity is one equation for the split.** Goods
 demand plus goods investment plus resource cost equals output
@@ -211,7 +211,7 @@ theorem goods_identity_iff_alloc_required
   · unfold ComputeBudgetWalrasConsistency.walrasValue
     simp
 
-#print axioms goods_identity_iff_alloc_required
+#print axioms FundingPortfolioAndGoodsClosure.goods_identity_iff_alloc_required
 
 /-- **NEGATIVE: taste below the compute exponent cannot close at
 the slack price.** If `θ < γ` with positive output and taste,
@@ -245,7 +245,7 @@ theorem theta_lt_gamma_no_closure (θ γ Y e resource Rg Rc funds : ℝ)
   obtain ⟨h0, -, -⟩ := halloc
   linarith
 
-#print axioms theta_lt_gamma_no_closure
+#print axioms FundingPortfolioAndGoodsClosure.theta_lt_gamma_no_closure
 
 /-- **When a best response can close the goods market.** The
 required split is portfolio-optimal exactly when it is feasible
@@ -323,7 +323,7 @@ theorem alloc_attainable_iff (Rg Rc funds req : ℝ)
     · exact h1
     · exact h1.ge
 
-#print axioms alloc_attainable_iff
+#print axioms FundingPortfolioAndGoodsClosure.alloc_attainable_iff
 
 /-- **The fundable interval.** Some split meets all three
 successor bounds — goods investment at most `δ * Kmax`, compute
@@ -372,7 +372,7 @@ theorem fundable_interval (ph out δ funds Kmax Kcmax Kc : ℝ)
         le_trans hlu (min_le_right _ _)
       linarith
 
-#print axioms fundable_interval
+#print axioms FundingPortfolioAndGoodsClosure.fundable_interval
 
 /-- **Retained and distribution fit inside surplus exactly when
 one bound holds.** A distribution equal to the amount `Dreq`
@@ -396,7 +396,7 @@ theorem retained_distribution_split (surplus topUp Dreq retMin : ℝ) :
     exact ⟨Dreq, surplus - Dreq - topUp, rfl, by linarith,
       by linarith, by ring⟩
 
-#print axioms retained_distribution_split
+#print axioms FundingPortfolioAndGoodsClosure.retained_distribution_split
 
 /-- **NEGATIVE: return equalisation is not persistent.** With
 funds `2` and interior required split `1`, equal returns make
@@ -417,7 +417,7 @@ theorem equalisation_not_persistent :
   · rcases (h2.mp h).2.2 with ⟨h4, -⟩ | ⟨h4, -⟩ | h4 <;> norm_num at h4
   · rcases (h3.mp h).2.2 with ⟨h4, -⟩ | ⟨h4, -⟩ | h4 <;> norm_num at h4
 
-#print axioms equalisation_not_persistent
+#print axioms FundingPortfolioAndGoodsClosure.equalisation_not_persistent
 
 /-- **Regressions.** Stage 1182's stationary portfolio: at
 replacement allocations the funding identity, share split,
@@ -465,6 +465,6 @@ theorem closure_regressions
     -, -⟩ := hclearing
   exact ⟨⟨hstat.1, hstat.2.1⟩, ⟨f, f', hf1, hf2, hf3, hsub⟩⟩
 
-#print axioms closure_regressions
+#print axioms FundingPortfolioAndGoodsClosure.closure_regressions
 
 end FundingPortfolioAndGoodsClosure

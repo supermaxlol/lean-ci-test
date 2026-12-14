@@ -132,21 +132,21 @@ variable {I κ J : Type*} [Fintype I] [DecidableEq I]
 def patientSetOfW (w : I → ℝ) : Finset I :=
   Finset.univ.filter (fun i => ∀ j, w j ≤ w i)
 
-#print axioms patientSetOfW
+#print axioms UnequalPatienceLimit.patientSetOfW
 
 /-- Maximal-patience types of the joined economy. -/
 def patientSetOf (par : ComputeEquilibriumParams I κ J) :
     Finset I :=
   patientSetOfW par.βi
 
-#print axioms patientSetOf
+#print axioms UnequalPatienceLimit.patientSetOf
 
 /-- Membership in the patient set is maximality. -/
 theorem mem_patientSetOfW (w : I → ℝ) (i : I) :
     i ∈ patientSetOfW w ↔ ∀ j, w j ≤ w i := by
   simp [patientSetOfW]
 
-#print axioms mem_patientSetOfW
+#print axioms UnequalPatienceLimit.mem_patientSetOfW
 
 /-- The patient set is nonempty: some type is maximally patient. -/
 theorem patientSetOfW_nonempty (w : I → ℝ) :
@@ -155,7 +155,7 @@ theorem patientSetOfW_nonempty (w : I → ℝ) :
     Finset.univ_nonempty
   exact ⟨i, by simp [patientSetOfW, hi]⟩
 
-#print axioms patientSetOfW_nonempty
+#print axioms UnequalPatienceLimit.patientSetOfW_nonempty
 
 /-- The patient set is Stage 1228's `patientSet` at patience
 `par.βi`, definitionally the same filter. -/
@@ -169,7 +169,7 @@ theorem patientSetOf_eq_patientSet
   simp [patientSetOf, patientSetOfW,
     UnequalPatienceComputeVoting.patientSet]
 
-#print axioms patientSetOf_eq_patientSet
+#print axioms UnequalPatienceLimit.patientSetOf_eq_patientSet
 
 /-- The Stage 1181 share path is the Stage 885 joint path:
 Stage 909 `unconstrained_is_special` at constant weights. -/
@@ -179,7 +179,7 @@ theorem sharePath_eq_jointPath (γ lam : ℝ) (w x0 : I → ℝ)
       GrantSaving.jointPath γ lam w x0 t :=
   ConstrainedShares.unconstrained_is_special γ lam w x0 t
 
-#print axioms sharePath_eq_jointPath
+#print axioms UnequalPatienceLimit.sharePath_eq_jointPath
 
 /-- **Ratio identity on the joined path, division form.** Under
 full pro rata the share ratio to a positive holder shrinks by
@@ -200,7 +200,7 @@ theorem ratio_step_joined (γ : ℝ) (hγ : 0 ≤ γ) (w x0 : I → ℝ)
   field_simp
   linear_combination h
 
-#print axioms ratio_step_joined
+#print axioms UnequalPatienceLimit.ratio_step_joined
 
 /-- **Explicit no-grant path.** Full pro rata shares are
 initial shares reweighted by weight powers, renormalised. -/
@@ -252,7 +252,7 @@ theorem sharePath_one_explicit (γ : ℝ) (hγ : 0 ≤ γ)
     field_simp
     ring
 
-#print axioms sharePath_one_explicit
+#print axioms UnequalPatienceLimit.sharePath_one_explicit
 
 /-- **Unique maximum, full pro rata: concentration.** Stage 1181
 `patient_concentration` at the joined log weights, with the
@@ -283,7 +283,7 @@ theorem limit_no_grant_unique_max
   exact ratio_step_joined γ hγ (OwnershipShareMap.weightsOf par)
     x0 (fun k => hβ k) hx0 i j hi0 t
 
-#print axioms limit_no_grant_unique_max
+#print axioms UnequalPatienceLimit.limit_no_grant_unique_max
 
 /-- **Tied maximum, full pro rata: the limit remembers the
 initial split inside the patient set.** General tied maximum
@@ -359,7 +359,7 @@ theorem limit_no_grant_tied_max (γ : ℝ) (hγ : 0 ≤ γ)
     have h := (hterm i).div hden hP.ne'
     simpa using h
 
-#print axioms limit_no_grant_tied_max
+#print axioms UnequalPatienceLimit.limit_no_grant_tied_max
 
 /-- **Grant regime, constant form: unique interior limit.**
 Constant issuance rate and constant rule below full pro rata:
@@ -415,7 +415,7 @@ theorem limit_grant_interior
       (β := OwnershipShareMap.weightsOf par) (x := ss)
       hγ.le hl0 hl1.le (fun j => hβ j) hss).2.2 hfix hγ hl1 i
 
-#print axioms limit_grant_interior
+#print axioms UnequalPatienceLimit.limit_grant_interior
 
 /-- **NEGATIVE: no floor, no interior.** Full pro rata with
 unequal patience admits no interior stationary division, and
@@ -443,7 +443,7 @@ theorem no_floor_no_interior
       (γ := γ) (β := OwnershipShareMap.weightsOf par) (x := x)
       hγ (fun k => hβ k) hx hxpos).2 i hi
 
-#print axioms no_floor_no_interior
+#print axioms UnequalPatienceLimit.no_floor_no_interior
 
 /-- **CRRA weights: ranking preserved, ratio powered.**
 Concentration at `weightsCRRA` with ratio base
@@ -501,7 +501,7 @@ theorem crra_limit (par : ComputeEquilibriumParams I κ J)
       OwnershipShareMap.weightsOf
     rw [hσ1, div_one, Real.rpow_one]
 
-#print axioms crra_limit
+#print axioms UnequalPatienceLimit.crra_limit
 
 /-- The joined share path: iterate the Stage 1257 successor at
 constant issuance rate, constitution fixed. No new dynamics:
@@ -513,7 +513,7 @@ def joinedPath (par : ComputeEquilibriumParams I κ J)
   | t + 1 => OwnershipShareMap.shareSuccessor par c γ
       (joinedPath par c γ x0 t)
 
-#print axioms joinedPath
+#print axioms UnequalPatienceLimit.joinedPath
 
 /-- The joined path stays on the simplex and positive shares
 stay positive, at any constitution with low rule in `[0, 1]`. -/
@@ -570,7 +570,7 @@ theorem joinedPath_simplex_pos
             (Nat.cast_nonneg _)
   exact ⟨fun t => (key t).1, fun i hi t => (key t).2 i hi⟩
 
-#print axioms joinedPath_simplex_pos
+#print axioms UnequalPatienceLimit.joinedPath_simplex_pos
 
 /-- **Endogenous rule dichotomy at capped weights.** On the
 joined path: eventually full pro rata concentrates ownership on
@@ -686,7 +686,7 @@ theorem endogenous_rule_dichotomy
       at h2
     linarith
 
-#print axioms endogenous_rule_dichotomy
+#print axioms UnequalPatienceLimit.endogenous_rule_dichotomy
 
 /-- **NEGATIVE: the limit is not identified from aggregates.**
 Two initial splits with the same patient mass and the same
@@ -748,7 +748,7 @@ theorem limit_not_identified_from_aggregates :
   · unfold UnequalPatienceComputeGE.aggPatience
     norm_num [Fin.sum_univ_three]
 
-#print axioms limit_not_identified_from_aggregates
+#print axioms UnequalPatienceLimit.limit_not_identified_from_aggregates
 
 /-- **Non-vacuity witnesses.** Unique maximum, tied maximum and
 grant regime, each with every hypothesis of its limit theorem
@@ -835,7 +835,7 @@ theorem unequal_patience_witness :
     norm_num at h ⊢
     exact h
 
-#print axioms unequal_patience_witness
+#print axioms UnequalPatienceLimit.unequal_patience_witness
 
 end UnequalPatienceLimit
 

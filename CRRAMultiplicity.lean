@@ -95,7 +95,7 @@ Stage 1178's derived `computeDemand` summed:
 def exhibitExcess (p : ℝ) : ℝ :=
   CRRAComputeHouseholds.share 2 (1 / 2) p * (1 / (2 * p) + 2) - 3 / 2
 
-#print axioms exhibitExcess
+#print axioms CRRAMultiplicity.exhibitExcess
 
 /-- The Stage 1178 expenditure share at `σ = 2`, `θ = 1/2` is
 `√p / (1 + √p)` for positive prices. -/
@@ -115,7 +115,7 @@ theorem share_two_half {p : ℝ} (hp : 0 < p) :
   field_simp
   ring
 
-#print axioms share_two_half
+#print axioms CRRAMultiplicity.share_two_half
 
 /-- **Clearing prices characterised.** At positive prices the exhibit
 excess demand vanishes exactly at `p = 16 - 6√7` and `p = 16 + 6√7`.
@@ -171,14 +171,14 @@ theorem clearing_iff {p : ℝ} (hp : 0 < p) :
         rw [← harg, Real.sqrt_mul_self (by linarith)]
       rw [hsqrt]; nlinarith [h7]
 
-#print axioms clearing_iff
+#print axioms CRRAMultiplicity.clearing_iff
 
 /-- State-price vector for a scalar compute price `p` (goods price
 normalised): `(1/(1+p), p/(1+p))` on `Fin 2`. -/
 def statePrices (p : ℝ) : Fin 2 → ℝ :=
   ![1 / (1 + p), p / (1 + p)]
 
-#print axioms statePrices
+#print axioms CRRAMultiplicity.statePrices
 
 /-- **Main NEGATIVE: genuine price multiplicity for `σ = 2`.** Two
 distinct positive prices clear the exhibit economy; their state-price
@@ -233,7 +233,7 @@ theorem multiplicity_exhibit :
   rw [div_eq_div_iff (by linarith) (by linarith)] at hcoord
   nlinarith [hcoord, h7pos]
 
-#print axioms multiplicity_exhibit
+#print axioms CRRAMultiplicity.multiplicity_exhibit
 
 /-- **Mechanism / threshold sign.** For `σ > 1` the expenditure share
 rises in price (Stage 1178, cited), at `σ = 1` it is invariant, and
@@ -278,7 +278,7 @@ theorem sigma_threshold :
           Real.sqrt_mul_self (by norm_num)]]
     norm_num
 
-#print axioms sigma_threshold
+#print axioms CRRAMultiplicity.sigma_threshold
 
 /-- **Uniqueness regression.** Where uniqueness is landed it is
 retained unchanged: Stage 1245's aggregates-unique-splits-free
@@ -295,7 +295,7 @@ theorem uniqueness_regression :
   obtain ⟨p₁, p₂, -, -, hne, h₁, h₂, -⟩ := multiplicity_exhibit
   exact ⟨sigma_threshold.2.1, p₁, p₂, hne, h₁, h₂⟩
 
-#print axioms uniqueness_regression
+#print axioms CRRAMultiplicity.uniqueness_regression
 
 /-- **NEGATIVE: multiplicity is not identification failure**
 (transported from Stage 1245). Both clearing prices are fully
@@ -314,7 +314,7 @@ theorem multiplicity_not_identification_failure :
     simp [ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet]
   · simp [ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet, hne]
 
-#print axioms multiplicity_not_identification_failure
+#print axioms CRRAMultiplicity.multiplicity_not_identification_failure
 
 /-- **NEGATIVE: selection is not canonical.** The clearing predicate
 alone does not select a price: there are two distinct prices
@@ -328,7 +328,7 @@ theorem selection_not_canonical :
   obtain ⟨p₁, p₂, hp₁, hp₂, hne, h₁, h₂, -⟩ := multiplicity_exhibit
   exact hne ((huniq p₁ ⟨hp₁, h₁⟩).trans (huniq p₂ ⟨hp₂, h₂⟩).symm)
 
-#print axioms selection_not_canonical
+#print axioms CRRAMultiplicity.selection_not_canonical
 
 /-- **Non-vacuity witness.** Stage 1278's witness economy is valid
 and its existence theorem applies (cited), and both exhibit clearing
@@ -346,6 +346,6 @@ theorem multiplicity_witness :
   exact ⟨StochasticFiniteCRRA.crra_witness.1,
     p₁, p₂, hp₁, hp₂, hne, h₁, h₂, hf₁, hf₂⟩
 
-#print axioms multiplicity_witness
+#print axioms CRRAMultiplicity.multiplicity_witness
 
 end CRRAMultiplicity

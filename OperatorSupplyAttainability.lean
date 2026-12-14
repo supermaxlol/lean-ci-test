@@ -145,7 +145,7 @@ structure OperatorData (J κ : Type*) where
   inputPrice : κ → ℝ
   inputs : κ → ℝ
 
-#print axioms OperatorData
+#print axioms OperatorSupplyAttainability.OperatorData
 
 /-- Equal split of the state's compute stock across operators.
 This is an aggregate capacity definition; it does not assert that
@@ -154,7 +154,7 @@ def capOf [Nonempty J]
     (s : DynamicComputeEquilibriumState.DynamicState I P) (j : J) : ℝ :=
   s.Kc / (Fintype.card J : ℝ)
 
-#print axioms capOf
+#print axioms OperatorSupplyAttainability.capOf
 
 /-- Operator data derived from parameters, state and a compute
 quantity in the slack identical-technology regime: equal-split
@@ -172,7 +172,7 @@ def operatorDataOf [Nonempty J]
   inputPrice := par.q
   inputs := fun k => par.a k * C
 
-#print axioms operatorDataOf
+#print axioms OperatorSupplyAttainability.operatorDataOf
 
 /-- The exact aggregate supply interval at price `p`: operators
 strictly below price must run at capacity, operators at price may
@@ -184,7 +184,7 @@ def supplyInterval (c cap : J → ℝ) (p : ℝ) : Set ℝ :=
     (∑ j ∈ Finset.univ.filter (fun j => c j < p), cap j)
     (∑ j ∈ Finset.univ.filter (fun j => c j ≤ p), cap j)
 
-#print axioms supplyInterval
+#print axioms OperatorSupplyAttainability.supplyInterval
 
 /-- **Equal-split capacities aggregate to the state and register
 stocks.** Non-negativity and the aggregate identity are derived
@@ -217,7 +217,7 @@ theorem cap_total_and_register [Nonempty J]
       (cap := fun j _ => capOf s j) (r := r) (t := t) (Q := Q)
       hbound hQ
 
-#print axioms cap_total_and_register
+#print axioms OperatorSupplyAttainability.cap_total_and_register
 
 /-- **Slack-regime supply attainability.** At price equal to the
 common unit cost, with identical requirements and capacity
@@ -320,7 +320,7 @@ theorem slack_supply_attainable [Nonempty J]
     · intro j
       constructor <;> intro h <;> exact absurd h (lt_irrefl _)
 
-#print axioms slack_supply_attainable
+#print axioms OperatorSupplyAttainability.slack_supply_attainable
 
 /-- **NEGATIVE: capacity adequacy is necessary.** Below the
 required stock, no supply best response at or above unit cost
@@ -368,7 +368,7 @@ theorem capacity_adequacy_necessary [Nonempty J]
       exact (hchar.2 j).2 hp
     exact ⟨hx0, by rw [hx0]; simp⟩
 
-#print axioms capacity_adequacy_necessary
+#print axioms OperatorSupplyAttainability.capacity_adequacy_necessary
 
 /-- **Heterogeneous attainability is exactly the supply interval.**
 Necessity reads the Stage 1239 characterisation coordinate by
@@ -530,7 +530,7 @@ theorem heterogeneous_interval_exact
       (lam := p) hfeas hmerit
     exact ⟨hfeas, hmerit, hagg.2.1, hagg.2.2.1⟩
 
-#print axioms heterogeneous_interval_exact
+#print axioms OperatorSupplyAttainability.heterogeneous_interval_exact
 
 /-- **NEGATIVE: slack attainability is not entry stability.** At
 price equal to unit cost, an active operator in a Stage 1157 entry
@@ -584,7 +584,7 @@ theorem slack_not_entry_stable :
       (M := M) (c := c) (u := u) hM hw hn
     exact ⟨hNash.1, hNash.2.1, hmarkup.2.2.2⟩
 
-#print axioms slack_not_entry_stable
+#print axioms OperatorSupplyAttainability.slack_not_entry_stable
 
 /-- **Positive unit cost is an exact extra condition.** With
 non-negative input prices and requirements, unit cost is positive
@@ -618,6 +618,6 @@ theorem unit_cost_pos_condition
   unfold JointComputeFactorChoice.unitCost
   exact Finset.sum_eq_zero fun k _ => hzero k
 
-#print axioms unit_cost_pos_condition
+#print axioms OperatorSupplyAttainability.unit_cost_pos_condition
 
 end OperatorSupplyAttainability

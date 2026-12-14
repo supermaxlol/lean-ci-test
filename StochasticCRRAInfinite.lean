@@ -125,7 +125,7 @@ structure InfiniteEquilibrium (E : ℕ → StochasticFiniteCRRA.Economy S I)
   floor : ∀ t : ℕ,
     (∀ s : S, (E t).qmin < q t s) ∨ (∃ s : S, q t s ≤ (E t).qmin)
 
-#print axioms InfiniteEquilibrium
+#print axioms StochasticCRRAInfinite.InfiniteEquilibrium
 
 /-- **Coherence of the fixed-selection finite family.** Choose one
 Stage 1278 clearing pair per date, once. The resulting infinite
@@ -152,7 +152,7 @@ theorem finite_family_coherence
   exact ⟨⟨fun t => (q t).1, x, fun t => (q t).2, hx, hnonpos,
     hfloor⟩, fun _ _ _ _ => ⟨rfl, rfl⟩⟩
 
-#print axioms finite_family_coherence
+#print axioms StochasticCRRAInfinite.finite_family_coherence
 
 /-- **Main theorem: infinite-horizon stochastic CRRA equilibrium
 exists, with uniform bounds.** Per-date validity plus uniform
@@ -191,7 +191,7 @@ theorem stochastic_infinite_exists
     constructor <;> nlinarith [hIcc.1, hIcc.2, hsumω, (hB t).1,
       mul_nonneg hcard hB0]
 
-#print axioms stochastic_infinite_exists
+#print axioms StochasticCRRAInfinite.stochastic_infinite_exists
 
 /-- **Diagonal subsequence.** A uniformly bounded family of paths
 has a subsequence converging at every date: product compactness
@@ -211,7 +211,7 @@ theorem diagonal_subsequence {a : ℕ → ℕ → ℝ} {B : ℝ}
   obtain ⟨L, -, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
   exact ⟨φ, L, hφ, fun t => tendsto_pi_nhds.mp hlim t⟩
 
-#print axioms diagonal_subsequence
+#print axioms StochasticCRRAInfinite.diagonal_subsequence
 
 /-- **Clearing is preserved under limits at a fixed economy.**
 Limits of clearing price/excess pairs clear, by Stage 1278
@@ -232,7 +232,7 @@ theorem clearing_preserved_under_limit
   exact hclosed.mem_of_tendsto (hq.prodMk_nhds hxl)
     (Filter.Eventually.of_forall hx)
 
-#print axioms clearing_preserved_under_limit
+#print axioms StochasticCRRAInfinite.clearing_preserved_under_limit
 
 /-- **Transversality leg.** A uniformly bounded position
 discounted at any rate in `[0, 1)` vanishes. Same squeeze as
@@ -249,7 +249,7 @@ theorem transversality_leg {β B : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β < 1)
     abs_of_nonneg (pow_nonneg hβ0 t)]
   exact mul_le_mul_of_nonneg_left (ha t) (pow_nonneg hβ0 t)
 
-#print axioms transversality_leg
+#print axioms StochasticCRRAInfinite.transversality_leg
 
 /-- **NEGATIVE: horizon-dependent selection breaks coherence.**
 Stage 1278 `existence_not_uniqueness` exhibits two distinct
@@ -277,7 +277,7 @@ theorem horizon_dependence_breaks_coherence :
       show ¬ Even 1 from by decide, if_false]
     exact hcd
 
-#print axioms horizon_dependence_breaks_coherence
+#print axioms StochasticCRRAInfinite.horizon_dependence_breaks_coherence
 
 /-- **NEGATIVE: infinite clearing need not be stationary.** The
 Stage 1278 witness economy at every date clears along the
@@ -305,7 +305,7 @@ theorem limit_not_stationary :
   norm_num at h0 h1
   linarith
 
-#print axioms limit_not_stationary
+#print axioms StochasticCRRAInfinite.limit_not_stationary
 
 /-- **Finite regression.** Restricting an infinite equilibrium to
 dates up to any horizon `T` gives a Stage 1278-form clearing
@@ -324,7 +324,7 @@ theorem finite_regression
   fun t _ => ⟨⟨eq.q t, eq.simplex t⟩, eq.x t, eq.excess t,
     eq.nonpos t, eq.floor t⟩
 
-#print axioms finite_regression
+#print axioms StochasticCRRAInfinite.finite_regression
 
 /-- **Non-vacuity witness.** The Stage 1278 witness economy at
 every date: validity from `crra_witness`, uniform bound `B = 5`
@@ -365,7 +365,7 @@ theorem infinite_witness :
   exact ⟨hV, hB, stochastic_infinite_exists _ hV hB,
     eq, fun _ _ => rfl, fun _ _ => rfl⟩
 
-#print axioms infinite_witness
+#print axioms StochasticCRRAInfinite.infinite_witness
 
 end StochasticCRRAInfinite
 

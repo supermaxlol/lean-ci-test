@@ -375,15 +375,15 @@ theorem toolkit_witness :
       (fun _ => ⟨0, by norm_num⟩)
       (fun _ x _ y _ a b _ _ _ => by simp)).2.1 p
 
-#print axioms brouwer_interface
-#print axioms kakutani_interface
-#print axioms gnd_interface
-#print axioms closedGraph_prod
-#print axioms closedGraph_sum
-#print axioms argmax_package
-#print axioms escapeCorr
-#print axioms closedGraph_not_hemicontinuity
-#print axioms toolkit_witness
+#print axioms FixedPointToolkit.brouwer_interface
+#print axioms FixedPointToolkit.kakutani_interface
+#print axioms FixedPointToolkit.gnd_interface
+#print axioms FixedPointToolkit.closedGraph_prod
+#print axioms FixedPointToolkit.closedGraph_sum
+#print axioms FixedPointToolkit.argmax_package
+#print axioms FixedPointToolkit.escapeCorr
+#print axioms FixedPointToolkit.closedGraph_not_hemicontinuity
+#print axioms FixedPointToolkit.toolkit_witness
 
 end FixedPointToolkit
 

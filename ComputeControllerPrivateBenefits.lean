@@ -198,9 +198,9 @@ def extractionGain {I : Type*} (c : Controller I) (dV : ℝ) (t : ℕ) : ℝ :=
 def feeAt {I : Type*} (c : Controller I) (receipts : ℝ) : ℝ :=
   c.feeRate * receipts
 
-#print axioms Controller
-#print axioms extractionGain
-#print axioms feeAt
+#print axioms ComputeControllerPrivateBenefits.Controller
+#print axioms ComputeControllerPrivateBenefits.extractionGain
+#print axioms ComputeControllerPrivateBenefits.feeAt
 
 /-- **The alignment threshold is exact.** The controller approves
 exactly when `stake * (-dV) < benefit t`; for a destroying action

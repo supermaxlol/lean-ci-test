@@ -547,17 +547,17 @@ theorem ownership_does_not_insure_wage_risk (E : StochGE S ι)
       (w := w) (H := Hh) (cw := cw) (cc := cc) (s := s) (t := u)
       hbelow hhtm hmove⟩
 
-#print axioms StochGE
-#print axioms outPath
-#print axioms clearing_every_history
-#print axioms incomes_exhaust_every_history
-#print axioms owner_optimal_pathwise
-#print axioms worker_euler_statewise
-#print axioms worker_saving_feedback_stochastic
-#print axioms saving_share_state_contingent
-#print axioms precautionary_leg
-#print axioms labour_state_contingent
-#print axioms degenerate_and_independent_regression
-#print axioms ownership_does_not_insure_wage_risk
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.StochGE
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.outPath
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.clearing_every_history
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.incomes_exhaust_every_history
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.owner_optimal_pathwise
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.worker_euler_statewise
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.worker_saving_feedback_stochastic
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.saving_share_state_contingent
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.precautionary_leg
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.labour_state_contingent
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.degenerate_and_independent_regression
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.ownership_does_not_insure_wage_risk
 
 end StochasticWorkerOwnerGEPartialDepreciation

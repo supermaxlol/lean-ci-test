@@ -590,25 +590,25 @@ theorem singleton_recovers (b : Budget) {Kc I δw δr δo : ℕ → ℝ}
     · rw [sysBudget_reserve, sysBudget_cash]
       simpa [Fintype.sum_unique] using h.2.2.2 t ht
 
-#print axioms SystemState
-#print axioms sysBudget
-#print axioms sysBudget_net
-#print axioms sysBudget_cash
-#print axioms sysBudget_reserve
-#print axioms SystemViable
-#print axioms ViabilityKernel
-#print axioms budgetOf_cash'
-#print axioms budgetOf_reserve'
-#print axioms system_viable_iff_cumulative
-#print axioms quantifier_chain_system
-#print axioms project_vs_system
-#print axioms kernel_monotone
-#print axioms kernel_exit_persistent
-#print axioms kernel_empty_persistent
-#print axioms owrv_bridge_system
-#print axioms viable_financeable_system
-#print axioms expected_viability_not_viability
-#print axioms viability_not_welfare
-#print axioms singleton_recovers
+#print axioms ComputeSystemViability.SystemState
+#print axioms ComputeSystemViability.sysBudget
+#print axioms ComputeSystemViability.sysBudget_net
+#print axioms ComputeSystemViability.sysBudget_cash
+#print axioms ComputeSystemViability.sysBudget_reserve
+#print axioms ComputeSystemViability.SystemViable
+#print axioms ComputeSystemViability.ViabilityKernel
+#print axioms ComputeSystemViability.budgetOf_cash'
+#print axioms ComputeSystemViability.budgetOf_reserve'
+#print axioms ComputeSystemViability.system_viable_iff_cumulative
+#print axioms ComputeSystemViability.quantifier_chain_system
+#print axioms ComputeSystemViability.project_vs_system
+#print axioms ComputeSystemViability.kernel_monotone
+#print axioms ComputeSystemViability.kernel_exit_persistent
+#print axioms ComputeSystemViability.kernel_empty_persistent
+#print axioms ComputeSystemViability.owrv_bridge_system
+#print axioms ComputeSystemViability.viable_financeable_system
+#print axioms ComputeSystemViability.expected_viability_not_viability
+#print axioms ComputeSystemViability.viability_not_welfare
+#print axioms ComputeSystemViability.singleton_recovers
 
 end ComputeSystemViability

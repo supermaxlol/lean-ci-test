@@ -171,7 +171,7 @@ structure Safeguards (I : Type*) [Fintype I] [DecidableEq I] where
   powers : SeparationOfComputePowers.Powers I
   separated : SeparationOfComputePowers.Separated powers
 
-#print axioms Safeguards
+#print axioms ConstitutionalSafeguards.Safeguards
 
 /-- A constitution/regime pair respects the safeguards at shares
 `x`: every floor holder stays authorised, every floor holder has
@@ -187,7 +187,7 @@ def Safeguarded (sg : Safeguards I) (x : I → ℝ)
       ComputeGovernanceAppeals.Standing x sg.appealThreshold i) ∧
     sg.amendFloor ≤ c.amendQuota
 
-#print axioms Safeguarded
+#print axioms ConstitutionalSafeguards.Safeguarded
 
 /-- The safeguarded menu: constitutions filtered to amendment
 quota at or above the floor, access regimes filtered to those
@@ -208,7 +208,7 @@ noncomputable def safeguardedMenu
   auditIncidence := menu.auditIncidence
   accessValue := menu.accessValue
 
-#print axioms safeguardedMenu
+#print axioms ConstitutionalSafeguards.safeguardedMenu
 
 /-- **Membership in the safeguarded menu, exactly.** A
 constitution is in exactly when it was in and its amendment
@@ -225,7 +225,7 @@ theorem safeguardedMenu_mem
       r ∈ menu.accessRegimes ∧ sg.entryFloor ⊆ r.auth) := by
   constructor <;> simp [safeguardedMenu]
 
-#print axioms safeguardedMenu_mem
+#print axioms ConstitutionalSafeguards.safeguardedMenu_mem
 
 /-- **The safeguarded successor preserves the floor.** Started
 in the safeguarded menu, the Stage 1268 access path stays in
@@ -272,7 +272,7 @@ theorem safeguarded_successor_preserves_floor
       (EndogenousAccess.accessPath (safeguardedMenu menu sg)
         regimeValue x β k r t)).2.mp (hmem t)).2⟩
 
-#print axioms safeguarded_successor_preserves_floor
+#print axioms ConstitutionalSafeguards.safeguarded_successor_preserves_floor
 
 /-- **Closure is not sustainable under the floor.** A regime
 closed to an incumbent set `S` (Stage 1268 `ClosedRegime`) that
@@ -297,7 +297,7 @@ theorem closure_not_sustainable_under_floor
       hmem).2
   exact hiS (hclosed.1 (hfloor hi))
 
-#print axioms closure_not_sustainable_under_floor
+#print axioms ConstitutionalSafeguards.closure_not_sustainable_under_floor
 
 /-- **Floor holders keep their weight.** In every safeguarded
 regime a floor holder's auth-gated weight (Stage 1268
@@ -344,7 +344,7 @@ theorem floor_weight_intact
   exact lt_of_le_of_lt
     (mul_le_mul_of_nonneg_left htot hq) hdec
 
-#print axioms floor_weight_intact
+#print axioms ConstitutionalSafeguards.floor_weight_intact
 
 /-- **Entrenchment at a stabilising floor needs unanimity.**
 When the amendment-quota floor satisfies Stage 1267's
@@ -376,7 +376,7 @@ theorem safeguard_amendment_needs_unanimity
     (fun j hj => Finset.mem_sdiff.mpr
       ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩) hdecfloor)
 
-#print axioms safeguard_amendment_needs_unanimity
+#print axioms ConstitutionalSafeguards.safeguard_amendment_needs_unanimity
 
 /-- **The safeguarded menu has a stable choice.** At a
 stabilising amendment-quota floor, a nonempty safeguarded
@@ -403,7 +403,7 @@ theorem safeguards_stable_choice [Nonempty I]
     sg.amendFloor hstab (safeguardedMenu menu sg).constitutions
     hnonempty
 
-#print axioms safeguards_stable_choice
+#print axioms ConstitutionalSafeguards.safeguards_stable_choice
 
 /-- **Appeal and separation at the successor.** A floor holder
 who is the appellant, has standing at the safeguard threshold,
@@ -468,7 +468,7 @@ theorem appeal_overturns_exclusion
     rw [happellant] at hbond
     exact hbond
 
-#print axioms appeal_overturns_exclusion
+#print axioms ConstitutionalSafeguards.appeal_overturns_exclusion
 
 /-- **NEGATIVE: safeguards are amendable, and priced.** Any
 coalition decisive at the current amendment quota passes an
@@ -510,7 +510,7 @@ theorem safeguards_amendable :
     ⟨fun c' => { c' with amendQuota := q' }, 0, true⟩ S rfl).mpr
     hdec
 
-#print axioms safeguards_amendable
+#print axioms ConstitutionalSafeguards.safeguards_amendable
 
 /-- **Regressions: the degenerate ends of safeguard design.**
 Stage 1234 `appeal_theatre` transported: at weights
@@ -554,7 +554,7 @@ theorem safeguards_regressions :
       (AmendmentCycles.quota_one_paralysis (I := I) pay x hx
         c c').1⟩
 
-#print axioms safeguards_regressions
+#print axioms ConstitutionalSafeguards.safeguards_regressions
 
 /-- Witness constitution: amendment quota `3 / 4`, at the
 safeguard floor. -/
@@ -569,7 +569,7 @@ def witnessConstitution :
   attestWindow := 0
   version := 0
 
-#print axioms witnessConstitution
+#print axioms ConstitutionalSafeguards.witnessConstitution
 
 /-- Witness open regime: everyone authorised and subscribed. -/
 def witnessOpen :
@@ -579,7 +579,7 @@ def witnessOpen :
   quota := 1 / 2
   version := 0
 
-#print axioms witnessOpen
+#print axioms ConstitutionalSafeguards.witnessOpen
 
 /-- Witness closed regime: incumbents `{0, 1}` only, excluding
 the entry-floor holder `2`. -/
@@ -590,7 +590,7 @@ def witnessClosed :
   quota := 1 / 2
   version := 1
 
-#print axioms witnessClosed
+#print axioms ConstitutionalSafeguards.witnessClosed
 
 /-- Witness menu: agenda always proposes closure. -/
 def witnessMenu :
@@ -603,7 +603,7 @@ def witnessMenu :
   auditIncidence := fun _ => 0
   accessValue := fun _ => 0
 
-#print axioms witnessMenu
+#print axioms ConstitutionalSafeguards.witnessMenu
 
 /-- Witness safeguards: entry floor `{2}`, appeal threshold
 `1 / 4` met exactly at equal shares, amendment-quota floor
@@ -624,12 +624,12 @@ def witnessSafeguards : Safeguards (Fin 4) where
     unfold SeparationOfComputePowers.Separated
     decide
 
-#print axioms witnessSafeguards
+#print axioms ConstitutionalSafeguards.witnessSafeguards
 
 /-- Witness shares: equal quarters. -/
 def witnessShares : Fin 4 → ℝ := fun _ => 1 / 4
 
-#print axioms witnessShares
+#print axioms ConstitutionalSafeguards.witnessShares
 
 /-- Witness regime values: incumbents gain from closure, the
 floor holder loses — the Stage 1268 payoff shape, now on
@@ -640,7 +640,7 @@ def witnessRegimeValue :
   fun r i => if r.auth = {0, 1} then (if i = 2 then 0 else 2)
     else 1
 
-#print axioms witnessRegimeValue
+#print axioms ConstitutionalSafeguards.witnessRegimeValue
 
 /-- **Non-vacuity witness, computed in full.** Equal shares on
 the simplex; the floor holder has appeal standing at threshold
@@ -783,6 +783,6 @@ theorem constitutional_safeguards_witness :
     hsg, hc_mem, hopen_mem, ⟨witnessConstitution, hc_mem⟩,
     hclosed_out, hstab, hunanimity, hstep, hpath⟩
 
-#print axioms constitutional_safeguards_witness
+#print axioms ConstitutionalSafeguards.constitutional_safeguards_witness
 
 end ConstitutionalSafeguards

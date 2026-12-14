@@ -123,7 +123,7 @@ variable {I : Type*} [Fintype I] [Nonempty I]
 def floorOf (γ lam : ℝ) : ℝ :=
   (1 - lam) * γ / (Fintype.card I : ℝ) / (1 + γ)
 
-#print axioms floorOf
+#print axioms IssuanceFloorFixedPoint.floorOf
 
 /-- **Headline correction: interior stationary shares at a constant
 rule exist iff patience is equal or the grant leg is active.**
@@ -195,7 +195,7 @@ theorem interior_stationary_iff_constant_rule
             (fun j => (hβ j).le) hss.1) i
       rwa [hfix] at hpos
 
-#print axioms interior_stationary_iff_constant_rule
+#print axioms IssuanceFloorFixedPoint.interior_stationary_iff_constant_rule
 
 /-- **Uniqueness companion.** With at least two holders, the
 stationary split on the simplex is unique iff the grant leg is
@@ -225,7 +225,7 @@ theorem unique_stationary_iff [DecidableEq I]
     exact ManySaverInvariant.exists_unique_fixed γ lam β
       hγpos hl0 hlam hβ
 
-#print axioms unique_stationary_iff
+#print axioms IssuanceFloorFixedPoint.unique_stationary_iff
 
 /-- **NEGATIVE: the floor never binds at an interior stationary
 split.** Every share is strictly above the equal-part floor,
@@ -255,7 +255,7 @@ theorem floor_never_binds_interior
     mul_pos (by nlinarith) hsave
   linarith
 
-#print axioms floor_never_binds_interior
+#print axioms IssuanceFloorFixedPoint.floor_never_binds_interior
 
 /-- **Equality at the floor exactly when the saving term
 vanishes.** At a stationary split, `x i` equals the floor iff
@@ -288,7 +288,7 @@ theorem floor_eq_iff
     rw [h]
     simp
 
-#print axioms floor_eq_iff
+#print axioms IssuanceFloorFixedPoint.floor_eq_iff
 
 /-- **Headline: the endogenous-rule fixed point.** With unequal
 patience, `γ > 0`, `0 ≤ lo < 1`, and `ss` a stationary split at
@@ -360,7 +360,7 @@ theorem governance_fixed_point_iff
     rw [hrule]
     exact hfix
 
-#print axioms governance_fixed_point_iff
+#print axioms IssuanceFloorFixedPoint.governance_fixed_point_iff
 
 /-- **Joined capped form.** Under a non-binding vote cap
 (`1 ≤ voteCap`, Stage 1257 `lamUsed_agreement`) and matching low
@@ -385,7 +385,7 @@ theorem capped_governance_fixed_point
   unfold OwnershipShareMap.shareSuccessor
   rw [OwnershipShareMap.lamUsed_agreement par c hlo hcap x hx]
 
-#print axioms capped_governance_fixed_point
+#print axioms IssuanceFloorFixedPoint.capped_governance_fixed_point
 
 /-- The mixed ballot correspondence: the grant rule where weight
 below the equal share wins, pro rata where weight above wins, and
@@ -397,7 +397,7 @@ def mixedBallot (lo : ℝ) (x : I → ℝ) : Set ℝ :=
     then {1}
   else Set.Icc lo 1
 
-#print axioms mixedBallot
+#print axioms IssuanceFloorFixedPoint.mixedBallot
 
 /-- **NEGATIVE: the mixed ballot correspondence has no closed
 graph**, so `kakutani_fixed_point` does not apply to the exact
@@ -508,7 +508,7 @@ theorem mixed_correspondence_not_closed_graph
   simp only [Set.mem_setOf_eq, Set.mem_singleton_iff] at hlimit_mem
   linarith
 
-#print axioms mixed_correspondence_not_closed_graph
+#print axioms IssuanceFloorFixedPoint.mixed_correspondence_not_closed_graph
 
 /-- **Smoothed vote: Brouwer existence.** A supplied continuous
 rule map `lamOf` with values in `[lo, 1]` (`0 ≤ lo`) has a
@@ -602,7 +602,7 @@ theorem smoothed_vote_fixed_point
         (fun j => (hβ j).le) p.2.1) i
   rwa [hfix] at hpos
 
-#print axioms smoothed_vote_fixed_point
+#print axioms IssuanceFloorFixedPoint.smoothed_vote_fixed_point
 
 /-- **Non-vacuity witness, Fin 3: a genuine interior governance
 fixed point.** `β = ![5/6, 1/2, 1/2]`, `γ = 36/19`, `lo = 0`,
@@ -674,7 +674,7 @@ theorem governance_witness_fin3 :
   rw [hrule]
   exact hfix
 
-#print axioms governance_witness_fin3
+#print axioms IssuanceFloorFixedPoint.governance_witness_fin3
 
 /-- **NEGATIVE: pure fixed point may not exist (Fin 2 witness).**
 `β = ![1/2, 5/6]`, `γ = 1/3`, `lo = 0`: the unique grant split
@@ -753,7 +753,7 @@ theorem pure_fixed_point_may_not_exist :
   rw [habove, hbelow] at hvote
   norm_num at hvote
 
-#print axioms pure_fixed_point_may_not_exist
+#print axioms IssuanceFloorFixedPoint.pure_fixed_point_may_not_exist
 
 /-- **Equal-patience counterexample to the roadmap's "only if".**
 `β = ![2/3, 2/3]`, `lam = 1`, floor zero, yet
@@ -775,7 +775,7 @@ theorem equal_patience_counterexample (γ : ℝ) (hγ : 0 ≤ γ) :
       VotedOwnership.issue, Fin.sum_univ_two]
     <;> field_simp <;> ring
 
-#print axioms equal_patience_counterexample
+#print axioms IssuanceFloorFixedPoint.equal_patience_counterexample
 
 /-- **Regressions.** Constant smoothed rule recovers the unique
 grant split; `lo = 1` (full pro rata ballot) has no interior
@@ -805,6 +805,6 @@ theorem floor_fixed_point_regressions
   · exact (interior_stationary_iff_constant_rule γ 1 β hγ.le
       zero_le_one le_refl hβ).2 (Or.inl heq)
 
-#print axioms floor_fixed_point_regressions
+#print axioms IssuanceFloorFixedPoint.floor_fixed_point_regressions
 
 end IssuanceFloorFixedPoint

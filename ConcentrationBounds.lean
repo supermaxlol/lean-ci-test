@@ -122,8 +122,8 @@ theorem herf_eq_reciprocal (x : I → ℝ) :
     CaptureConcentration.herf x = ReciprocalOwnership.herf x :=
   rfl
 
-#print axioms herf_eq_hhi
-#print axioms herf_eq_reciprocal
+#print axioms ConcentrationBounds.herf_eq_hhi
+#print axioms ConcentrationBounds.herf_eq_reciprocal
 
 /-- **A share floor bounds the top share and the index.** If
 every holder's share is at least `f` (grant floor of Stages
@@ -164,7 +164,7 @@ theorem floor_bounds_top [Nonempty I] {x : I → ℝ} {f : ℝ}
   refine ⟨htop, ?_, CaptureConcentration.herfindahl_ge hx⟩
   exact CaptureConcentration.herfindahl_le_max hx0 hx htop
 
-#print axioms floor_bounds_top
+#print axioms ConcentrationBounds.floor_bounds_top
 
 /-- **Patience-gap rate along the joined path.** At full pro
 rata (`lamUsed = 1` form of Stage 1259), the ratio of holder
@@ -242,7 +242,7 @@ theorem patience_gap_rate [Nonempty I]
     exact h
   nlinarith [hpos, hle, sq_nonneg (s i)]
 
-#print axioms patience_gap_rate
+#print axioms ConcentrationBounds.patience_gap_rate
 
 /-- **Unique patience maximum: the index tends to one.** New
 statement; the share limits are Stage 1259
@@ -277,7 +277,7 @@ theorem herf_tendsto_one
   rw [hone] at hsum
   exact hsum
 
-#print axioms herf_tendsto_one
+#print axioms ConcentrationBounds.herf_tendsto_one
 
 /-- **NEGATIVE: vote caps bound voting weight, not cash-flow
 concentration.** Cap condition holds and no singleton is
@@ -297,7 +297,7 @@ theorem cap_bounds_vote_not_shares :
   refine ⟨h.1, by norm_num, ?_, h.2.2.2.2.2⟩
   norm_num [CaptureConcentration.herf, Fin.sum_univ_three]
 
-#print axioms cap_bounds_vote_not_shares
+#print axioms ConcentrationBounds.cap_bounds_vote_not_shares
 
 /-- **Pathwise cap under a floor regime.** If every date's
 shares are floored at `f` with `0 < f ≤ κcap` (the form a grant
@@ -324,7 +324,7 @@ theorem cap_holds_pathwise_joined [Nonempty I]
     exact ((ComputeGovernanceCoalitions.concentration_power_link
       (hx0 t) (hx t)).2.2 q hnone).2
 
-#print axioms cap_holds_pathwise_joined
+#print axioms ConcentrationBounds.cap_holds_pathwise_joined
 
 /-- **Converse regime: full pro rata breaks every quota below
 one.** With a unique patience maximum the top share tends to
@@ -366,7 +366,7 @@ theorem cap_breaks_joined [Nonempty I]
   exact ((ComputeGovernanceCoalitions.concentration_power_link
     hsimplex.1 hsimplex.2).1 q i).2 ht
 
-#print axioms cap_breaks_joined
+#print axioms ConcentrationBounds.cap_breaks_joined
 
 /-- **NEGATIVE: no exact index recursion.** Bounds only: no
 function of the current Herfindahl index predicts the next
@@ -380,7 +380,7 @@ theorem no_exact_herf_recursion :
   intro h
   exact ReciprocalOwnership.macro_not_exact h
 
-#print axioms no_exact_herf_recursion
+#print axioms ConcentrationBounds.no_exact_herf_recursion
 
 /-- Regressions: Stage 1083 static bounds and Stage 1229 link
 restated at joined vocabulary; Stage 1231 splitting (measured
@@ -402,7 +402,7 @@ theorem bounds_regressions [Nonempty I] {x : I → ℝ}
       q hnone).2, fun l hl0 hl1 e x0 t =>
     CycleOwnershipDynamics.hhi_path_le hl0 hl1 e x0 t⟩
 
-#print axioms bounds_regressions
+#print axioms ConcentrationBounds.bounds_regressions
 
 /-- **Non-vacuity witness.** `Fin 3` cap exhibit with every
 quantity computed (`CapHolds`, no decisive singleton,
@@ -432,6 +432,6 @@ theorem concentration_witness :
     hfloor.2.1, ?_⟩
   norm_num [CaptureConcentration.herf, Fin.sum_univ_two]
 
-#print axioms concentration_witness
+#print axioms ConcentrationBounds.concentration_witness
 
 end ConcentrationBounds

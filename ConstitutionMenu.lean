@@ -142,7 +142,7 @@ def singletonMenu
   auditIncidence := menu.auditIncidence
   accessValue := menu.accessValue
 
-#print axioms singletonMenu
+#print axioms ConstitutionMenu.singletonMenu
 
 /-- A fixed-rule equilibrium at menu item `(c, r)`: a domain
 state whose constitution and access regime are that item, in the
@@ -165,7 +165,7 @@ structure FixedRuleEquilibrium
   haccess : s.access = r
   hr : EndogenousDateConsistency.DerivedRegime par b s sel
 
-#print axioms FixedRuleEquilibrium
+#print axioms ConstitutionMenu.FixedRuleEquilibrium
 
 /-- Discounted payoff value of a fixed-rule equilibrium over `T`
 dates at discount `β`: the Stage 1253 payoff channel at the
@@ -183,7 +183,7 @@ def equilibriumValue
   ∑ t ∈ Finset.range T, β ^ t
     * GovernanceFeedbackAndAmendment.amendmentPayoff menu eq.s.x c i
 
-#print axioms equilibriumValue
+#print axioms ConstitutionMenu.equilibriumValue
 
 /-- The value correspondence at a menu item: every discounted
 value of every fixed-rule equilibrium there. Set-valued because
@@ -201,7 +201,7 @@ def menuEquilibriumValues
   {v | ∃ eq : FixedRuleEquilibrium par b menu c r,
     equilibriumValue menu β T c eq i = v}
 
-#print axioms menuEquilibriumValues
+#print axioms ConstitutionMenu.menuEquilibriumValues
 
 /-- A selection over the menu: one fixed-rule equilibrium and
 one value per menu item, with the value derived to lie in the
@@ -227,7 +227,7 @@ structure MenuEquilibrium
     (hr : r ∈ menu.accessRegimes) (i : I),
     valueOf c r i ∈ menuEquilibriumValues par b menu β T c r i
 
-#print axioms MenuEquilibrium
+#print axioms ConstitutionMenu.MenuEquilibrium
 
 /-- **The singleton successor is fixed.** At a singleton menu the
 Stage 1253 rule successor returns the menu item itself, whatever
@@ -244,7 +244,7 @@ theorem singleton_successor_fixed
   unfold GovernanceFeedbackAndAmendment.ruleSuccessor singletonMenu
   split_ifs <;> rfl
 
-#print axioms singleton_successor_fixed
+#print axioms ConstitutionMenu.singleton_successor_fixed
 
 /-- **Per-constitution equilibrium exists (fixed rule).** A state
 in the Stage 1254 invariant domain at the ambient menu, sitting
@@ -295,7 +295,7 @@ theorem menu_constitution_equilibrium_exists
       (singletonMenu menu c r) b s sel hs' hbK hbKc hr,
     rfl, rfl⟩
 
-#print axioms menu_constitution_equilibrium_exists
+#print axioms ConstitutionMenu.menu_constitution_equilibrium_exists
 
 /-- **The value correspondence is inhabited.** At every menu
 item where the existence hypotheses hold, the set of discounted
@@ -323,7 +323,7 @@ theorem menu_values_nonempty
       hbK hbKc hconst haccess hr
   exact ⟨equilibriumValue menu β T c eq i, eq, rfl⟩
 
-#print axioms menu_values_nonempty
+#print axioms ConstitutionMenu.menu_values_nonempty
 
 /-- **A selection over the finite menu exists.** Given a
 fixed-rule equilibrium at every menu item, choice over the
@@ -360,7 +360,7 @@ theorem value_selection_exists
   rw [dif_pos hc, dif_pos hr]
   exact ⟨eqOf c hc r hr, rfl⟩
 
-#print axioms value_selection_exists
+#print axioms ConstitutionMenu.value_selection_exists
 
 /-- **Value formula at the fixed rule.** The discounted value is
 the annuity factor times the per-date payoff, because neither
@@ -390,7 +390,7 @@ theorem equilibrium_value_formula
   · unfold equilibriumValue
     simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
-#print axioms equilibrium_value_formula
+#print axioms ConstitutionMenu.equilibrium_value_formula
 
 /-- **NEGATIVE: selection is not unique, and fixed-rule value is
 not governed value.** Four legs. (1) At any fixed-rule
@@ -458,7 +458,7 @@ theorem menu_value_not_unique
     exact hpay (mul_left_cancel₀
       (by exact_mod_cast hT.ne' : (T : ℝ) ≠ 0) hval)
 
-#print axioms menu_value_not_unique
+#print axioms ConstitutionMenu.menu_value_not_unique
 
 /-- **Regressions.** (1) Null case: constant payoff channels
 make every constitution payoff-equal at the same shares, so menu
@@ -520,7 +520,7 @@ theorem menu_regressions
       ContractGovernanceCorrespondence.no_fake_convexity
     exact ⟨c₁, c₂, w, S, T, h1, h2, h3, h4⟩
 
-#print axioms menu_regressions
+#print axioms ConstitutionMenu.menu_regressions
 
 /-- **Non-vacuity witness.** The Stage 1255 witness economy,
 extended to a two-constitution menu whose distribution channel
@@ -626,7 +626,7 @@ theorem constitution_menu_witness :
       = s.constitution.version + 1 := by exact_mod_cast hcast
   omega
 
-#print axioms constitution_menu_witness
+#print axioms ConstitutionMenu.constitution_menu_witness
 
 end ConstitutionMenu
 

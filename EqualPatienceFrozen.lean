@@ -139,7 +139,7 @@ def sharePathOf (par : ComputeEquilibriumParams I κ J)
   | t + 1 => OwnershipShareMap.shareSuccessor par c γi
       (sharePathOf par c γi x0 t)
 
-#print axioms sharePathOf
+#print axioms EqualPatienceFrozen.sharePathOf
 
 /-- Equal patience makes the derived log weights constant. -/
 theorem weightsOf_eq_const
@@ -148,7 +148,7 @@ theorem weightsOf_eq_const
     OwnershipShareMap.weightsOf par = fun _ => c :=
   funext hβeq
 
-#print axioms weightsOf_eq_const
+#print axioms EqualPatienceFrozen.weightsOf_eq_const
 
 /-- **Saving contributes nothing at equal patience.** The
 joined successor is bare issuance at the used rule: equal
@@ -167,7 +167,7 @@ theorem successor_eq_issue
   rw [weightsOf_eq_const par hβeq,
     GovernedEconomy.equal_weights_keep hc.ne' hx]
 
-#print axioms successor_eq_issue
+#print axioms EqualPatienceFrozen.successor_eq_issue
 
 /-- A constitution with low rule `1` always uses rule `1`,
 whatever the vote: both branches of `votedRule` are `1`. -/
@@ -180,7 +180,7 @@ theorem lamUsed_lo_one
   rw [hlo]
   split_ifs <;> rfl
 
-#print axioms lamUsed_lo_one
+#print axioms EqualPatienceFrozen.lamUsed_lo_one
 
 /-- **Headline: frozen in the no-grant regime.** Equal
 patience and used rule `1` at every date give a constant share
@@ -206,7 +206,7 @@ theorem frozen_no_grant
         by rw [← ih]; exact hlam t,
       VotedOwnership.issue_one γi x0 hγi]
 
-#print axioms frozen_no_grant
+#print axioms EqualPatienceFrozen.frozen_no_grant
 
 /-- **Frozen under a low rule of one.** The sufficient
 constitution condition: `lo = 1` freezes the path with no
@@ -222,7 +222,7 @@ theorem frozen_lo_one
   frozen_no_grant par hc hβeq con γi hγi x0 hx0
     (fun t => lamUsed_lo_one con hlo _)
 
-#print axioms frozen_lo_one
+#print axioms EqualPatienceFrozen.frozen_lo_one
 
 /-- **Frozen exactly in two regimes.** At equal patience and a
 constant rule `lam`, one-step constancy at every simplex split
@@ -274,7 +274,7 @@ theorem frozen_iff
       funext k
       simp [VotedOwnership.issue]
 
-#print axioms frozen_iff
+#print axioms EqualPatienceFrozen.frozen_iff
 
 /-- **Constant-rule identification.** When the used rule is a
 constant `lam` at every date, the joined path is Stage 893's
@@ -305,7 +305,7 @@ theorem sharePathOf_eq_jointPath
       hlam t, ih]
     rfl
 
-#print axioms sharePathOf_eq_jointPath
+#print axioms EqualPatienceFrozen.sharePathOf_eq_jointPath
 
 /-- **NEGATIVE: a grant moves shares.** Equal patience with
 positive issuance and constant used rule below one does not
@@ -359,7 +359,7 @@ theorem grant_moves_shares
   · exact hrho (by linarith)
   · exact hdev' h1
 
-#print axioms grant_moves_shares
+#print axioms EqualPatienceFrozen.grant_moves_shares
 
 /-- **Only the vote is frozen under grant.** At equal patience
 the share-weighted vote along the constant-rule path equals
@@ -379,7 +379,7 @@ theorem vote_frozen {γi lam lo c : ℝ} {x0 : I → ℝ}
   UnequalPatienceComputeGE.vote_weights_follow hγi hlo0 hlo1 hc
     (fun _ => rfl) hx0 hlam
 
-#print axioms vote_frozen
+#print axioms EqualPatienceFrozen.vote_frozen
 
 /-- **Retaken-vote form.** Stage 1228
 `equal_patience_regression`, first leg: at constant patience
@@ -397,7 +397,7 @@ theorem vote_frozen_retaken
   (UnequalPatienceComputeVoting.equal_patience_regression p hγ
     hlo0 hlo1 hβ hx0 hc hβeq).1
 
-#print axioms vote_frozen_retaken
+#print axioms EqualPatienceFrozen.vote_frozen_retaken
 
 /-- **The grant regime is attainable, through the cap.** At
 shares `(3/5, 1/5, 1/5)` with vote cap `1/4` the capped weight
@@ -438,7 +438,7 @@ theorem grant_rule_attainable :
     then (0 : ℝ) else 1) = 0
   rw [hcapped, if_pos hab]
 
-#print axioms grant_rule_attainable
+#print axioms EqualPatienceFrozen.grant_rule_attainable
 
 /-- **NEGATIVE: indeterminacy made dynamic.** At low rule `1`
 the stationary share set is the whole simplex: every split is
@@ -475,7 +475,7 @@ theorem indeterminacy_dynamic
   simp only [Set.mem_setOf_eq]
   exact ⟨fun h => h.1, fun hx => ⟨hx, hfix x hx⟩⟩
 
-#print axioms indeterminacy_dynamic
+#print axioms EqualPatienceFrozen.indeterminacy_dynamic
 
 /-- **GE regression.** Stage 1131 holdings at the stationary
 aggregate equal initial holdings at every date for any two
@@ -510,7 +510,7 @@ theorem ge_regression
       EndogenousStationaryGE.distribution_free hA hα hα1 hβ h h'
         t⟩
 
-#print axioms ge_regression
+#print axioms EqualPatienceFrozen.ge_regression
 
 /-- **Curvature does not thaw equal patience.** CRRA weights
 at equal patience are the constant `c ^ (1 / par.σ)`, the CRRA
@@ -553,7 +553,7 @@ theorem crra_equal_frozen
   | succ t ih =>
     rw [Function.iterate_succ_apply', ih, hfix]
 
-#print axioms crra_equal_frozen
+#print axioms EqualPatienceFrozen.crra_equal_frozen
 
 /-- Witness parameters: two types, patience and saving
 weights both `(2/3, 2/3)`, masses `(1/2, 1/2)`. -/
@@ -564,14 +564,14 @@ def witnessParams :
     1 / 4, 1 / 2, 0, 0, 1 / 4, 1, 1, 1, ![2 / 3, 2 / 3],
     fun _ => 1, fun _ => 1, 1 / 2⟩
 
-#print axioms witnessParams
+#print axioms EqualPatienceFrozen.witnessParams
 
 /-- Witness constitution: low rule `1`, vote cap `1`. -/
 def witnessConstitution :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessConstitution
+#print axioms EqualPatienceFrozen.witnessConstitution
 
 /-- Witness parameter validity, field by field. -/
 theorem witness_valid : ParamsValid witnessParams :=
@@ -602,7 +602,7 @@ theorem witness_valid : ParamsValid witnessParams :=
     fun _ => by norm_num [witnessParams],
     by norm_num [witnessParams], by norm_num [witnessParams]⟩
 
-#print axioms witness_valid
+#print axioms EqualPatienceFrozen.witness_valid
 
 /-- **Non-vacuity witness.** Every hypothesis of
 `frozen_no_grant` and `frozen_lo_one` holds at the explicit
@@ -673,7 +673,7 @@ theorem equal_patience_witness :
     have h0 := congrFun h 0
     norm_num at h0
 
-#print axioms equal_patience_witness
+#print axioms EqualPatienceFrozen.equal_patience_witness
 
 end EqualPatienceFrozen
 

@@ -181,9 +181,9 @@ supplied; nothing here proves identities are unique in the world. -/
 def splitHolding (x : I → ℝ) (i : I) (n : ℕ) : Fin n → ℝ :=
   fun _ => x i / n
 
-#print axioms cappedWeights
-#print axioms CapHolds
-#print axioms splitHolding
+#print axioms DynamicOwnershipVoteCaps.cappedWeights
+#print axioms DynamicOwnershipVoteCaps.CapHolds
+#print axioms DynamicOwnershipVoteCaps.splitHolding
 
 /-- **The cap holds along the retaken-vote path under a grant
 floor.** With the Stage 1227 vote taken at capped weights and the
@@ -279,7 +279,7 @@ theorem cap_holds_along_path [Nonempty I]
       mul_one_div_cancel hcard.ne', mul_one]
     exact hκq'
 
-#print axioms cap_holds_along_path
+#print axioms DynamicOwnershipVoteCaps.cap_holds_along_path
 
 /-- **Concentration breaks the cap, threshold exactly `q = 1`.** On
 the Stage 1181 full-sale path with uniquely most patient type `i`
@@ -418,7 +418,7 @@ theorem cap_breaks_under_concentration [Nonempty I]
     rw [hi_cap]
     exact lt_of_le_of_lt (hothers t) ht1
 
-#print axioms cap_breaks_under_concentration
+#print axioms DynamicOwnershipVoteCaps.cap_breaks_under_concentration
 
 /-- **The cap distorts majority rule in both directions, and the
 distortion is bounded by the capped-away weight.** Exhibited:
@@ -527,7 +527,7 @@ theorem cap_distortion_priced :
       fun i _ _ => sub_nonneg.mpr (min_le_left _ _)
   · rw [hdiff x κ Finset.univ]
 
-#print axioms cap_distortion_priced
+#print axioms DynamicOwnershipVoteCaps.cap_distortion_priced
 
 /-- **Splitting evades the cap, exactly.** A holder above the cap
 split over `n` identities carries capped weight `min (x i) (n * κ)`:
@@ -569,7 +569,7 @@ theorem splitting_evades_cap (x : I → ℝ) (i : I) {κ : ℝ}
     have hmn' : (m : ℝ) < n := by exact_mod_cast hmn
     exact mul_lt_mul_of_pos_right hmn' hκ
 
-#print axioms splitting_evades_cap
+#print axioms DynamicOwnershipVoteCaps.splitting_evades_cap
 
 /-- **Identity cost deters splitting at an exact threshold, and
 incidence moves it.** Splitting into `n > 1` identities recovering
@@ -630,7 +630,7 @@ theorem identity_cost_deters_splitting [Nonempty I]
         linarith
       linarith
 
-#print axioms identity_cost_deters_splitting
+#print axioms DynamicOwnershipVoteCaps.identity_cost_deters_splitting
 
 /-- **Floor and cap are complements.** A floor `f ≤ κ` on every
 share bounds capped weight ratios by `κ / f`; the joint conditions
@@ -718,7 +718,7 @@ theorem cap_floor_complementarity [Nonempty I]
     rw [htot]
     norm_num
 
-#print axioms cap_floor_complementarity
+#print axioms DynamicOwnershipVoteCaps.cap_floor_complementarity
 
 /-- **NEGATIVE: a cap is not decentralisation.** Shares
 `![3/5, 1/5, 1 / 5]` at cap `2/5`, quota `1/2`, held constant: the
@@ -817,7 +817,7 @@ theorem cap_not_decentralisation :
   · exact CaptureConcentration.majority_floor (s := ![3 / 5, 1 / 5, 1 / 5])
       (k := 0) (by norm_num)
 
-#print axioms cap_not_decentralisation
+#print axioms DynamicOwnershipVoteCaps.cap_not_decentralisation
 
 /-- **NEGATIVE: at zero identity cost, evasion is a free lunch and
 asymmetric.** The holder of `3/5` splits into four identities and
@@ -864,6 +864,6 @@ theorem cap_evasion_free_lunch :
   · rw [hcap]
     norm_num
 
-#print axioms cap_evasion_free_lunch
+#print axioms DynamicOwnershipVoteCaps.cap_evasion_free_lunch
 
 end DynamicOwnershipVoteCaps

@@ -174,7 +174,7 @@ identifications are proved in `levyStep_identifications`. -/
 def levyStep (τ : ℝ) (x : I → ℝ) : I → ℝ :=
   fun i => (1 - τ) * x i + τ / (Fintype.card I : ℝ)
 
-#print axioms levyStep
+#print axioms LeviesAndInheritance.levyStep
 
 /-- The composed successor: saving and issuance first (Stage
 909 `stepK` at weights `w`, issuance `γi`, rule `lam`), levy
@@ -184,7 +184,7 @@ def levySuccessor (γi lam : ℝ) (w : I → ℝ) (τ : ℝ) (x : I → ℝ) :
     I → ℝ :=
   levyStep τ (ConstrainedShares.stepK γi lam w x)
 
-#print axioms levySuccessor
+#print axioms LeviesAndInheritance.levySuccessor
 
 /-- The composed share path at constant parameters. -/
 def levyPath (γi lam : ℝ) (w : I → ℝ) (τ : ℝ) (x0 : I → ℝ) :
@@ -192,12 +192,12 @@ def levyPath (γi lam : ℝ) (w : I → ℝ) (τ : ℝ) (x0 : I → ℝ) :
   | 0 => x0
   | t + 1 => levySuccessor γi lam w τ (levyPath γi lam w τ x0 t)
 
-#print axioms levyPath
+#print axioms LeviesAndInheritance.levyPath
 
 /-- Gross levy revenue on aggregate claims value `V`. -/
 def levyRevenue (τ V : ℝ) : ℝ := τ * V
 
-#print axioms levyRevenue
+#print axioms LeviesAndInheritance.levyRevenue
 
 /-- The equal-part grant each type receives, in value terms,
 when the levy take on aggregate value `V` is redistributed
@@ -205,7 +205,7 @@ equally. -/
 def grantPerCapita (τ V : ℝ) : ℝ :=
   τ / (Fintype.card I : ℝ) * V
 
-#print axioms grantPerCapita
+#print axioms LeviesAndInheritance.grantPerCapita
 
 /-- Identification, not new algebra: the levy step is one step
 of Stage 1086 `Inheritance.levy`, is Stage 1087
@@ -229,7 +229,7 @@ theorem levyStep_identifications (τ : ℝ) (x : I → ℝ)
   · unfold levyStep GovernanceComparison.mix
     ring
 
-#print axioms levyStep_identifications
+#print axioms LeviesAndInheritance.levyStep_identifications
 
 /-- The levy step preserves the simplex and floors every share
 at `τ / card I`. Sum preservation is Stage 1086 `levy_total`. -/
@@ -251,7 +251,7 @@ theorem levyStep_simplex_floor {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
       mul_nonneg (by linarith) (hx.1 i)
     linarith
 
-#print axioms levyStep_simplex_floor
+#print axioms LeviesAndInheritance.levyStep_simplex_floor
 
 /-- One composed step preserves the simplex: Stage 909 saving
 step, Stage 882 issuance, then the levy floor. -/
@@ -282,7 +282,7 @@ theorem levySuccessor_simplex_floor {γi lam τ : ℝ} {w x : I → ℝ}
     VotedOwnership.issue_simplex γi lam _ hγi hl0 hl1 hsave
   exact levyStep_simplex_floor hτ0 hτ1 hstep
 
-#print axioms levySuccessor_simplex_floor
+#print axioms LeviesAndInheritance.levySuccessor_simplex_floor
 
 /-- Sup-norm Lipschitz bound for the saving step on the
 simplex, in bound form: coordinate differences bounded by `B`
@@ -376,7 +376,7 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
   field_simp
   ring
 
-#print axioms saveStep_diff_bound
+#print axioms LeviesAndInheritance.saveStep_diff_bound
 
 /-- Coordinate-difference bound for the composed successor:
 issuance is affine with factor at most one, the levy scales
@@ -441,7 +441,7 @@ theorem levySuccessor_diff_bound {γi lam τ : ℝ} {w x y : I → ℝ}
           + (Fintype.card I : ℝ) * wmax ^ 2 / wmin ^ 2) * B := by
         ring
 
-#print axioms levySuccessor_diff_bound
+#print axioms LeviesAndInheritance.levySuccessor_diff_bound
 
 /-- **Interior limit.** Any constant levy `τ ∈ (0, 1]` floors
 every share at `τ / card I` from the first date, at any patience
@@ -664,7 +664,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       (le_of_eq hzero)) (abs_nonneg _)
   exact sub_eq_zero.mp (abs_eq_zero.mp hi)
 
-#print axioms levy_interior_limit
+#print axioms LeviesAndInheritance.levy_interior_limit
 
 /-- **Levy revenue funds the grant.** Gross take equals the
 aggregate equal-part pool; the zero-share worker's floor share
@@ -711,7 +711,7 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
   · exact (ZeroCapitalExit.grant_dilutes_incumbents γi lam hγi
       hl1 x j hV).1
 
-#print axioms levy_funds_grant
+#print axioms LeviesAndInheritance.levy_funds_grant
 
 /-- At zero levy the composed path is the Stage 1181 share
 path. -/
@@ -729,7 +729,7 @@ theorem levyPath_zero (γi lam : ℝ) (w x0 : I → ℝ) (t : ℕ) :
     funext i
     simp [ConstrainedShares.stepK]
 
-#print axioms levyPath_zero
+#print axioms LeviesAndInheritance.levyPath_zero
 
 /-- **NEGATIVE: a small levy does not stop concentration.**
 On `Fin 2` with weights `a < b`, every stationary top share is
@@ -832,7 +832,7 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
       hmax).2.2
     exact h.congr fun t => by rw [levyPath_zero]
 
-#print axioms small_levy_concentration
+#print axioms LeviesAndInheritance.small_levy_concentration
 
 /-- **Inheritance division beats patience exactly when
 `wmax < k * wmin`.** A dynasty share divided among `k` heirs
@@ -880,7 +880,7 @@ theorem inheritance_division_limit {k wmin wmax : ℝ}
     exact squeeze_zero hxnn hbound hpow
   · exact Inheritance.division_vanishes hk2 (x 0)
 
-#print axioms inheritance_division_limit
+#print axioms LeviesAndInheritance.inheritance_division_limit
 
 /-- **Levy versus grant: same affine family, different
 incidence.** The levy step equals the issuance grant at every
@@ -919,7 +919,7 @@ theorem levy_vs_grant_equivalence {τ γi lam : ℝ}
     field_simp
     ring
 
-#print axioms levy_vs_grant_equivalence
+#print axioms LeviesAndInheritance.levy_vs_grant_equivalence
 
 /-- **NEGATIVE: the levy rate is not selected by the model.**
 Distinct rates both satisfy the simplex and floor conclusions;
@@ -947,7 +947,7 @@ theorem levy_not_voted_not_optimal {γi lam : ℝ} {w x : I → ℝ}
   · exact (levySuccessor_simplex_floor hγi hl0 hl1 (by norm_num)
       (by norm_num) hw hx).2
 
-#print axioms levy_not_voted_not_optimal
+#print axioms LeviesAndInheritance.levy_not_voted_not_optimal
 
 /-- **Non-vacuity witness.** `Fin 2`, weights `![1/2, 5/6]`,
 `x0 = ![0, 1]`, `τ = 1/4`, `lam = 1`, `γi = 1/4`: successor
@@ -990,7 +990,7 @@ theorem levy_witness :
     · rw [Fin.sum_univ_two]
       norm_num
 
-#print axioms levy_witness
+#print axioms LeviesAndInheritance.levy_witness
 
 end LeviesAndInheritance
 

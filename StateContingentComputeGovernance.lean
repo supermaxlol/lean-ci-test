@@ -706,16 +706,16 @@ theorem unspanned_governance_risk
     .state_prices_not_unique_incomplete (S := S) (J := J)
   exact ⟨h.1, h.2.1, hinc.2.2.2.2.2.2.1, hinc.2.2.2.2.2.2.2⟩
 
-#print axioms ContingentConstitution
-#print axioms contingentLam
-#print axioms datedRule
-#print axioms contingent_rule_validity
-#print axioms value_of_contingency
-#print axioms emergency_powers_form
-#print axioms state_declaration_is_evidence
-#print axioms contingent_capture_avoidance
-#print axioms constant_regression
-#print axioms contingency_not_commitment
-#print axioms unspanned_governance_risk
+#print axioms StateContingentComputeGovernance.ContingentConstitution
+#print axioms StateContingentComputeGovernance.contingentLam
+#print axioms StateContingentComputeGovernance.datedRule
+#print axioms StateContingentComputeGovernance.contingent_rule_validity
+#print axioms StateContingentComputeGovernance.value_of_contingency
+#print axioms StateContingentComputeGovernance.emergency_powers_form
+#print axioms StateContingentComputeGovernance.state_declaration_is_evidence
+#print axioms StateContingentComputeGovernance.contingent_capture_avoidance
+#print axioms StateContingentComputeGovernance.constant_regression
+#print axioms StateContingentComputeGovernance.contingency_not_commitment
+#print axioms StateContingentComputeGovernance.unspanned_governance_risk
 
 end StateContingentComputeGovernance

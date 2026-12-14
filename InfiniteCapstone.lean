@@ -169,7 +169,7 @@ structure InfiniteAssumptions where
   st : StationaryIntegratedPath.StationaryIntegrated par menu b
   B : IntegratedConvergence.Basin par menu b st
 
-#print axioms InfiniteAssumptions
+#print axioms InfiniteCapstone.InfiniteAssumptions
 
 /-- The basin path as an infinite endogenous equilibrium:
 domain membership, regime and derived steps are basin fields;
@@ -192,7 +192,7 @@ def basinEquilibrium
   steps := A.B.step
   price_eq := fun _ => rfl
 
-#print axioms basinEquilibrium
+#print axioms InfiniteCapstone.basinEquilibrium
 
 /-- **Regime matching.** Under constant issuance rate and rule
 along the basin path and the identification
@@ -217,7 +217,7 @@ theorem basin_shares_eq_sharePath
     rw [hx, ih]
     rfl
 
-#print axioms basin_shares_eq_sharePath
+#print axioms InfiniteCapstone.basin_shares_eq_sharePath
 
 /-- **Headline.** Milestones 2 and 5 joined in the restricted
 model, in the grant regime named in the header: infinite
@@ -366,7 +366,7 @@ theorem infinite_capstone
       exact FiniteToInfinite.infinite_restricts_finite A.par
         A.menu A.b (basinEquilibrium A) T
 
-#print axioms infinite_capstone
+#print axioms InfiniteCapstone.infinite_capstone
 
 /-- **Acceptance tests.** One evaluated witness leg per stage
 1271–1275 and the Milestone 2 ownership limit, each cited from
@@ -445,7 +445,7 @@ theorem acceptance_tests_m5 :
       IntegratedConvergence.convergence_witness
     exact ⟨par, menu, b, st, B, hq, hK, hKc⟩
 
-#print axioms acceptance_tests_m5
+#print axioms InfiniteCapstone.acceptance_tests_m5
 
 /-- **NEGATIVE: boundaries of Milestone 5.** Pointwise is not
 uniform; the bubble clears without bounded positions; clearing
@@ -505,7 +505,7 @@ theorem boundaries_m5 :
     ViabilityForever.viability_forever_witness.2.2.2
   exact ⟨T, hT⟩
 
-#print axioms boundaries_m5
+#print axioms InfiniteCapstone.boundaries_m5
 
 /-- **Regressions.** Finite restriction recovers the Stage
 1256 equilibrium object at every horizon; the Stage 1021
@@ -540,7 +540,7 @@ theorem capstone_regressions
       (lam := lam) (K0 := K0) (i0 := i0) H hs hδ hδ1 hl0 hl1
       hκw h0 hx0).1
 
-#print axioms capstone_regressions
+#print axioms InfiniteCapstone.capstone_regressions
 
 /-- **Non-vacuity witness.** The Stage 1273 stationary witness
 economy with the Stage 1274 constant basin satisfies every
@@ -638,6 +638,6 @@ theorem infinite_capstone_witness :
         A.b (basinEquilibrium A) T
     exact ⟨eq, hstate, hsel⟩
 
-#print axioms infinite_capstone_witness
+#print axioms InfiniteCapstone.infinite_capstone_witness
 
 end InfiniteCapstone

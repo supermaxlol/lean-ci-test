@@ -146,7 +146,7 @@ structure GovernanceGame (I : Type*) [Fintype I] [DecidableEq I] where
   discount : ℝ
   horizon : ℕ
 
-#print axioms GovernanceGame
+#print axioms AmendmentBackwardInduction.GovernanceGame
 
 /-- Access regime `r'` beats access regime `r` under `rule` at
 continuation payoff `cont` and shares `x` when some decisive
@@ -163,7 +163,7 @@ def AccessBeats (rule : VotingRulesOnMenu.VotingRule I)
     VotingPower.Decisive (rule.weights x) rule.quota S ∧
       ∀ i ∈ S, cont r i < cont r' i
 
-#print axioms AccessBeats
+#print axioms AmendmentBackwardInduction.AccessBeats
 
 /-- One adoption step at continuation payoff `cont` and shares
 `x`: the agenda proposal is adopted when it lies in the menu and
@@ -188,7 +188,7 @@ noncomputable def adoptStep (game : GovernanceGame I)
         (game.menu.agendaAccess r) r
     then game.menu.agendaAccess r else r)
 
-#print axioms adoptStep
+#print axioms AmendmentBackwardInduction.adoptStep
 
 /-- Continuation value by backward recursion on remaining dates:
 `govValue game k t c r i` is holder `i`'s payoff with `k` dates
@@ -214,7 +214,7 @@ noncomputable def govValue (game : GovernanceGame I) :
       cont (adoptStep game cont (game.shares t) c r).1
         (adoptStep game cont (game.shares t) c r).2 i
 
-#print axioms govValue
+#print axioms AmendmentBackwardInduction.govValue
 
 /-- The continuation payoff of candidate rule `(c', r')` at date
 `t` with `k` dates remaining after today: today's Stage 1253
@@ -229,7 +229,7 @@ noncomputable def continuationPayoff (game : GovernanceGame I)
       (game.shares t) c' i
     + game.discount * govValue game k (t + 1) c' r' i
 
-#print axioms continuationPayoff
+#print axioms AmendmentBackwardInduction.continuationPayoff
 
 /-- The backward-induction successor at date `t` with `k` dates
 remaining after today: the adoption step at continuation
@@ -242,7 +242,7 @@ noncomputable def govSuccessor (game : GovernanceGame I)
       ComputeParticipationAccessGovernance.AccessRegime I :=
   adoptStep game (continuationPayoff game t k) (game.shares t) c r
 
-#print axioms govSuccessor
+#print axioms AmendmentBackwardInduction.govSuccessor
 
 /-- The constructed governance path from date `t` with `k` dates
 remaining, initial rule `(c, r)`: each step is the
@@ -260,7 +260,7 @@ noncomputable def govPathFrom (game : GovernanceGame I)
       (govPathFrom game t k c r s).1
       (govPathFrom game t k c r s).2
 
-#print axioms govPathFrom
+#print axioms AmendmentBackwardInduction.govPathFrom
 
 /-- The constructed governance path from date zero over the game's
 horizon. -/
@@ -271,7 +271,7 @@ noncomputable def govPath (game : GovernanceGame I)
       ComputeParticipationAccessGovernance.AccessRegime I :=
   govPathFrom game 0 game.horizon c0 r0
 
-#print axioms govPath
+#print axioms AmendmentBackwardInduction.govPath
 
 /-- Subgame perfection, agenda-bound form: at every date before
 the horizon, the path's successor is the adoption-test successor
@@ -303,7 +303,7 @@ def SubgamePerfect (game : GovernanceGame I)
           (game.shares t) (game.menu.agendaAccess (path t).2)
           (path t).2))
 
-#print axioms SubgamePerfect
+#print axioms AmendmentBackwardInduction.SubgamePerfect
 
 /-- **Recursion equations.** Zero remaining dates is zero; at
 `k + 1` the value is the continuation payoff of the
@@ -320,7 +320,7 @@ theorem govValue_equations (game : GovernanceGame I) (k t : ℕ)
         (govSuccessor game t k c r).2 i :=
   ⟨rfl, rfl⟩
 
-#print axioms govValue_equations
+#print axioms AmendmentBackwardInduction.govValue_equations
 
 /-- **Adoption exactly under the continuation beats test.** The
 successor constitution is the agenda proposal exactly when the
@@ -402,7 +402,7 @@ theorem adoption_iff_beats_continuation (game : GovernanceGame I)
         · exact he.symm
         · exact absurd ⟨hmem, hb⟩ h2
 
-#print axioms adoption_iff_beats_continuation
+#print axioms AmendmentBackwardInduction.adoption_iff_beats_continuation
 
 /-- **Successor stays in-menu.** The backward-induction successor
 of an in-menu rule is in-menu, constitution and access regime —
@@ -440,7 +440,7 @@ theorem successor_in_menu (game : GovernanceGame I) (t k : ℕ)
     · rw [ite_eq_right h1, ite_eq_right h2]
       exact ⟨hc, hr⟩
 
-#print axioms successor_in_menu
+#print axioms AmendmentBackwardInduction.successor_in_menu
 
 /-- Path shift: stepping once from `k + 1` remaining dates is the
 path from tomorrow at `k` remaining dates starting at the
@@ -478,7 +478,7 @@ theorem pathFrom_succ_shift (game : GovernanceGame I) :
       show t + (s + 1) = t + 1 + s from by omega,
       show k + 1 - (s + 1) - 1 = k - s - 1 from by omega]
 
-#print axioms pathFrom_succ_shift
+#print axioms AmendmentBackwardInduction.pathFrom_succ_shift
 
 /-- **Value is the discounted payoff sum along the path.** With
 `k` dates remaining from date `t`, `govValue` is the discounted
@@ -527,7 +527,7 @@ theorem value_eq_sum (game : GovernanceGame I) :
         show t + (s + 1) = t + 1 + s from by omega, pow_succ']
       ring
 
-#print axioms value_eq_sum
+#print axioms AmendmentBackwardInduction.value_eq_sum
 
 /-- **Backward induction exists (principal).** For every initial
 in-menu constitution and access regime, the constructed path
@@ -589,7 +589,7 @@ theorem backward_induction_exists (game : GovernanceGame I)
     intro s _
     simp only [zero_add, govPath]
 
-#print axioms backward_induction_exists
+#print axioms AmendmentBackwardInduction.backward_induction_exists
 
 /-- **Myopic regression.** At zero remaining dates the adoption
 test is the current-date payoff test; at the capped rule with
@@ -701,27 +701,27 @@ theorem myopic_regression :
       RepeatedComputeIssuanceVoting.retaken_vote_not_stable
     exact ⟨v, h0, h1, h2⟩
 
-#print axioms myopic_regression
+#print axioms AmendmentBackwardInduction.myopic_regression
 
 /-- Witness status quo: `lo = 0`, quotas one half, vote cap one. -/
 noncomputable def witnessC0 : ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessC0
+#print axioms AmendmentBackwardInduction.witnessC0
 
 /-- Witness challenger: differs from the status quo only in
 `lo = 1`, which the payoff channels read. -/
 noncomputable def witnessC1 : ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
-#print axioms witnessC1
+#print axioms AmendmentBackwardInduction.witnessC1
 
 /-- Witness access regime: nobody authorised, quota one half. -/
 noncomputable def witnessR :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 2) :=
   ⟨∅, ∅, 1 / 2, 0⟩
 
-#print axioms witnessR
+#print axioms AmendmentBackwardInduction.witnessR
 
 /-- Witness menu: two constitutions, one access regime, agenda
 and channels as parameters so the witness games differ only in
@@ -740,7 +740,7 @@ noncomputable def witnessMenu
   auditIncidence := fun _ => 0
   accessValue := accessVal
 
-#print axioms witnessMenu
+#print axioms AmendmentBackwardInduction.witnessMenu
 
 /-- Swap agenda: always proposes the other witness constitution. -/
 noncomputable def swapAgenda :
@@ -748,7 +748,7 @@ noncomputable def swapAgenda :
       ComputeConstitutionalAmendments.Constitution :=
   fun c => if c = witnessC0 then witnessC1 else witnessC0
 
-#print axioms swapAgenda
+#print axioms AmendmentBackwardInduction.swapAgenda
 
 /-- Witness game A: distribution channel `2 * lo`, so the
 challenger pays each holder `1` at equal shares and the status
@@ -761,7 +761,7 @@ noncomputable def witnessGameA : GovernanceGame (Fin 2) where
   discount := 1
   horizon := 2
 
-#print axioms witnessGameA
+#print axioms AmendmentBackwardInduction.witnessGameA
 
 /-- Witness game B: distribution channel `4 * (1 - lo)` and
 access value `(5 / 2) * lo`, so at equal shares the challenger
@@ -777,7 +777,7 @@ noncomputable def witnessGameB : GovernanceGame (Fin 2) where
   discount := 1
   horizon := 2
 
-#print axioms witnessGameB
+#print axioms AmendmentBackwardInduction.witnessGameB
 
 /-- Witness game C: game B's channels, swap agenda, shares
 flipping between the two holders. The constitution flips with
@@ -790,7 +790,7 @@ noncomputable def witnessGameC : GovernanceGame (Fin 2) where
   discount := 1
   horizon := 2
 
-#print axioms witnessGameC
+#print axioms AmendmentBackwardInduction.witnessGameC
 
 /-- Witness game A with the identity agenda: the challenger is
 never proposed. -/
@@ -801,7 +801,7 @@ noncomputable def witnessGameAId : GovernanceGame (Fin 2) where
   discount := 1
   horizon := 2
 
-#print axioms witnessGameAId
+#print axioms AmendmentBackwardInduction.witnessGameAId
 
 /-- Witness game A with identity agenda and doubled distribution
 channel at the challenger: the off-path value moves, on-path play
@@ -813,7 +813,7 @@ noncomputable def witnessGameAId' : GovernanceGame (Fin 2) where
   discount := 1
   horizon := 2
 
-#print axioms witnessGameAId'
+#print axioms AmendmentBackwardInduction.witnessGameAId'
 
 /-- At equal shares under majority rule, a constitution preferred
 by every holder beats the status quo: the whole electorate is
@@ -830,7 +830,7 @@ theorem beats_majority_half_of_forall
     VotingRulesOnMenu.majorityRule
   norm_num [Fin.sum_univ_two]
 
-#print axioms beats_majority_half_of_forall
+#print axioms AmendmentBackwardInduction.beats_majority_half_of_forall
 
 /-- At equal shares under majority rule, only the whole
 electorate is decisive, so one holder not strictly preferring the
@@ -886,7 +886,7 @@ theorem not_beats_majority_half
   | inl h0 => exact h0 (hpref 0 (Finset.mem_univ 0))
   | inr h1 => exact h1 (hpref 1 (Finset.mem_univ 1))
 
-#print axioms not_beats_majority_half
+#print axioms AmendmentBackwardInduction.not_beats_majority_half
 
 /-- At shares `![1, 0]` under majority rule, holder `0` alone
 decides: the challenger beats the status quo exactly through
@@ -932,7 +932,7 @@ theorem beats_majority_one_zero_iff
       subst hi
       exact h
 
-#print axioms beats_majority_one_zero_iff
+#print axioms AmendmentBackwardInduction.beats_majority_one_zero_iff
 
 /-- At shares `![0, 1]` under majority rule, holder `1` alone
 decides. -/
@@ -977,7 +977,7 @@ theorem beats_majority_zero_one_iff
       subst hi
       exact h
 
-#print axioms beats_majority_zero_one_iff
+#print axioms AmendmentBackwardInduction.beats_majority_zero_one_iff
 
 /-- Successor constitution when the agenda proposes the status quo
 itself: it stands, whatever the payoff. -/
@@ -990,7 +990,7 @@ theorem successor_fst_of_agenda_eq (game : GovernanceGame I)
   unfold govSuccessor adoptStep
   split_ifs <;> simp [h]
 
-#print axioms successor_fst_of_agenda_eq
+#print axioms AmendmentBackwardInduction.successor_fst_of_agenda_eq
 
 /-- Successor access regime when the agenda proposes the current
 regime itself: it stands. -/
@@ -1003,7 +1003,7 @@ theorem successor_snd_of_agendaAccess_eq (game : GovernanceGame I)
   unfold govSuccessor adoptStep
   split_ifs <;> simp [h]
 
-#print axioms successor_snd_of_agendaAccess_eq
+#print axioms AmendmentBackwardInduction.successor_snd_of_agendaAccess_eq
 
 /-- **Non-vacuity witness, computed.** Game A adopts the
 challenger at date zero and keeps it, value `2` per holder, path
@@ -1323,7 +1323,7 @@ theorem backward_induction_witness :
     rw [hpathC1]
     exact congrArg Prod.fst hsuccC1c1
 
-#print axioms backward_induction_witness
+#print axioms AmendmentBackwardInduction.backward_induction_witness
 
 /-- **Agenda dependence (NEGATIVE).** One menu, one rule, one
 payoff assignment: the swap agenda adopts the challenger and the
@@ -1385,7 +1385,7 @@ theorem agenda_dependence :
       ComputeConstitutionalAmendments.Constitution.lo h
     norm_num [witnessC0, witnessC1] at hlo
 
-#print axioms agenda_dependence
+#print axioms AmendmentBackwardInduction.agenda_dependence
 
 /-- **Off-path values are not pinned (NEGATIVE).** With the
 identity agenda the challenger is never proposed: doubling its
@@ -1490,6 +1490,6 @@ theorem spe_not_unique_off_path :
         witnessC0, witnessC1,
         GovernanceFeedbackAndAmendment.amendmentPayoff]
 
-#print axioms spe_not_unique_off_path
+#print axioms AmendmentBackwardInduction.spe_not_unique_off_path
 
 end AmendmentBackwardInduction

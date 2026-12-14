@@ -194,7 +194,7 @@ structure FiniteHorizonEquilibrium
       (state t).access = (state 0).access
   terminal : Terminal (state T)
 
-#print axioms FiniteHorizonEquilibrium
+#print axioms FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium
 
 /-- The per-date named consistency hypotheses at parameters,
 truncation, context and state: labour aggregates from hours;
@@ -267,7 +267,7 @@ structure DateConsistency
           * tr.Kcmax ∧
         par.ph * invC = ctx.funds - alloc
 
-#print axioms DateConsistency
+#print axioms FiniteHorizonComputeEquilibriumExistence.DateConsistency
 
 /-- **One date clears.** At a feasible state with positive goods
 capital, interior taste, a positive price floor and per-date
@@ -372,7 +372,7 @@ theorem per_date_clearing_exists
   · refine ⟨hc.labour_eq.symm, rfl, rfl, rfl, Or.inl rfl, rfl,
       rfl, Or.inl rfl, Or.inl rfl⟩
 
-#print axioms per_date_clearing_exists
+#print axioms FiniteHorizonComputeEquilibriumExistence.per_date_clearing_exists
 
 /-- **Finite-horizon equilibrium existence, restricted form.**
 Under parameter validity, interior taste, a positive price
@@ -483,7 +483,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
       fun t _ => ⟨by rw [(hinv t).2.1], by rw [(hinv t).2.2]⟩,
       hterm _ (hinv T).1⟩, rfl, rfl⟩
 
-#print axioms finite_horizon_equilibrium_exists
+#print axioms FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_exists
 
 /-- **Identification.** A finite-horizon equilibrium is the
 programme's economy: at every date before the horizon, under
@@ -585,7 +585,7 @@ theorem equilibrium_identification
       par tr (eq.ctx t) (eq.state t) (eq.price t) V.toValid.hA
       hK hL V.hγ V.hγ1 hθ0 hθ1 hpmin he (eq.clears t ht)
 
-#print axioms equilibrium_identification
+#print axioms FiniteHorizonComputeEquilibriumExistence.equilibrium_identification
 
 /-- **Stationary regression.** A constant feasible state that
 steps to itself and clears at a boxed price is a
@@ -631,7 +631,7 @@ theorem stationary_regression
         A α β γ uc K C hA hα hβ hγ hγ1 hαγ huc hK hC hbill
         hKeq⟩
 
-#print axioms stationary_regression
+#print axioms FiniteHorizonComputeEquilibriumExistence.stationary_regression
 
 /-- **Existence scope.** The boundary of the principal theorem,
 stated as theorems: an equilibrium restricts to every shorter
@@ -732,7 +732,7 @@ theorem existence_scope
     ContractGovernanceCorrespondence.no_fake_convexity
   exact ⟨c₁, c₂, w, S, T, h1, h2, h3, h4⟩
 
-#print axioms existence_scope
+#print axioms FiniteHorizonComputeEquilibriumExistence.existence_scope
 
 /-- **Existence is not uniqueness (NEGATIVE).** At a cost tie,
 two distinct feasible dispatches of identical cost are both
@@ -781,7 +781,7 @@ theorem existence_not_uniqueness
       TiedBottleneckRentAllocation.tied_split_not_pinned
         (X := X) hM hQ hmin hk₁ hk₂ hne⟩
 
-#print axioms existence_not_uniqueness
+#print axioms FiniteHorizonComputeEquilibriumExistence.existence_not_uniqueness
 
 /-- **Existence is not viability (NEGATIVE).** A finite-horizon
 equilibrium clears at every date before its horizon by
@@ -821,6 +821,6 @@ theorem existence_not_viability
       (δo := δo) (Clearing := Clearing) (q := q) (B := B)
       hKc hcapex hq hfin hs hupkeep⟩
 
-#print axioms existence_not_viability
+#print axioms FiniteHorizonComputeEquilibriumExistence.existence_not_viability
 
 end FiniteHorizonComputeEquilibriumExistence

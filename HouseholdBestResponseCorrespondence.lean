@@ -153,7 +153,7 @@ load-bearing — without it the corner `(e, 0)` can satisfy
 def householdDemandBR (θ p e : ℝ) : Set (ℝ × ℝ) :=
   {gc | HouseholdComputeDemand.HouseholdDemand θ p e gc.1 gc.2 ∧ 0 < gc.2}
 
-#print axioms householdDemandBR
+#print axioms HouseholdBestResponseCorrespondence.householdDemandBR
 
 /-- CRRA household demand best response at curvature `σ`, taste
 `θ`, price `p` and expenditure `e`: positive budget bundles optimal
@@ -166,7 +166,7 @@ def crraDemandBR (σ θ p e : ℝ) : Set (ℝ × ℝ) :=
       CRRAComputeHouseholds.utility σ θ g' c' ≤
         CRRAComputeHouseholds.utility σ θ gc.1 gc.2}
 
-#print axioms crraDemandBR
+#print axioms HouseholdBestResponseCorrespondence.crraDemandBR
 
 /-- Portfolio best response: splits `x` of funds `F` with `x` in
 goods capital at gross return `Rg` and `F - x` in compute claims
@@ -177,7 +177,7 @@ def portfolioBR (Rg Rc F : ℝ) : Set ℝ :=
     HouseholdPortfolioComputeEquilibrium.portfolioValue Rg Rc F y ≤
       HouseholdPortfolioComputeEquilibrium.portfolioValue Rg Rc F x}
 
-#print axioms portfolioBR
+#print axioms HouseholdBestResponseCorrespondence.portfolioBR
 
 /-- Saving best response at curvature `σ`, patience `β` and sure
 gross return `R`: the singleton Stage 1178 saving share. A
@@ -186,7 +186,7 @@ kind of object. -/
 def savingBR (σ β R : ℝ) : Set ℝ :=
   {CRRAComputeHouseholds.savingShare σ β R}
 
-#print axioms savingBR
+#print axioms HouseholdBestResponseCorrespondence.savingBR
 
 /-- **Log demand best response is a singleton, continuously.**
 For interior taste and price in the box the interior best response
@@ -256,7 +256,7 @@ theorem householdDemandBR_singleton_continuous {θ pmin pmax : ℝ}
     unfold HouseholdComputeDemand.computeDemand
     exact div_pos (mul_pos hθ0 (hcon i)) hp'
 
-#print axioms householdDemandBR_singleton_continuous
+#print axioms HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
 
 /-- **CRRA demand lies in the best-response set; uniqueness open.**
 For `σ ≠ 1` the explicit Stage 1178 demand is optimal and
@@ -299,7 +299,7 @@ theorem crraDemandBR_membership {σ θ p e : ℝ} (hσ : 0 < σ) (hσ1 : σ ≠ 
   unfold HouseholdComputeDemand.computeDemand
   exact div_pos (mul_pos hθ0 he) hp
 
-#print axioms crraDemandBR_membership
+#print axioms HouseholdBestResponseCorrespondence.crraDemandBR_membership
 
 /-- **Portfolio best response is a corner or the whole interval.**
 According as the compute return exceeds, falls short of, or equals
@@ -406,7 +406,7 @@ theorem portfolioBR_interval {Rg Rc F : ℝ} (hF : 0 ≤ F) :
       exact ⟨F / 2, by rw [hIcc heq]; exact ⟨by linarith, by linarith⟩,
         by linarith, by linarith⟩
 
-#print axioms portfolioBR_interval
+#print axioms HouseholdBestResponseCorrespondence.portfolioBR_interval
 
 /-- **Saving best response is continuous; Euler and wedge forms.**
 The CRRA saving share is continuous in the gross return above any
@@ -477,7 +477,7 @@ theorem savingBR_continuous {σ β Rmin : ℝ} (hσ : 0 < σ) (hβ : 0 < β)
     field_simp
     ring
 
-#print axioms savingBR_continuous
+#print axioms HouseholdBestResponseCorrespondence.savingBR_continuous
 
 /-- **NEGATIVE: full taste has empty best response.** At `θ = 1`
 no interior bundle is optimal (Stage 1172 `corner_full_taste`), so
@@ -490,7 +490,7 @@ theorem demandBR_empty_full_taste {p e : ℝ} (hp : 0 < p) :
     HouseholdComputeDemand.corner_full_taste (p := p) (e := e)
       (g := gc.1) (c := gc.2) hp hgc.1.g_pos hgc.2 hgc.1.budget hgc.1
 
-#print axioms demandBR_empty_full_taste
+#print axioms HouseholdBestResponseCorrespondence.demandBR_empty_full_taste
 
 /-- **NEGATIVE: no zero-price extension.** At positive taste and
 expenditure, compute demand exceeds any bound at some positive
@@ -516,7 +516,7 @@ theorem household_demand_no_zero_price_extension {θ e : ℝ}
   · unfold HouseholdComputeDemand.computeDemand
     exact div_le_div_of_nonneg_left (mul_pos hθ he).le hpmin hp.1
 
-#print axioms household_demand_no_zero_price_extension
+#print axioms HouseholdBestResponseCorrespondence.household_demand_no_zero_price_extension
 
 /-- **NEGATIVE: equal returns do not pin the split.** At
 `Rg = Rc` the portfolio best response is the whole feasible
@@ -534,7 +534,7 @@ theorem portfolio_split_unpinned_at_equal_returns {R F : ℝ}
     ⟨0, F, by rw [hIcc]; exact ⟨le_rfl, hF⟩,
       by rw [hIcc]; exact ⟨hF, le_rfl⟩, ne_of_lt hFpos⟩⟩
 
-#print axioms portfolio_split_unpinned_at_equal_returns
+#print axioms HouseholdBestResponseCorrespondence.portfolio_split_unpinned_at_equal_returns
 
 /-- **The corner artefact behind the positivity clause.** At
 `θ = 1/2`, `p = e = 1` the corner bundle `(1, 0)` satisfies Stage
@@ -578,7 +578,7 @@ theorem demandBR_corner_artefact :
   rw [hg, hc] at hd1
   exact ⟨hd1, by norm_num⟩
 
-#print axioms demandBR_corner_artefact
+#print axioms HouseholdBestResponseCorrespondence.demandBR_corner_artefact
 
 end HouseholdBestResponseCorrespondence
 

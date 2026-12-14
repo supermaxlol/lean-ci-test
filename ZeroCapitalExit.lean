@@ -138,7 +138,7 @@ share times capital. The join from share space to capital. -/
 def holdings (x : I → ℝ) (K : ℝ) (i : I) : ℝ :=
   x i * K
 
-#print axioms holdings
+#print axioms ZeroCapitalExit.holdings
 
 /-- **NEGATIVE: zero is absorbing without a grant.** At full pro
 rata a zero share stays zero at every date on the joined path;
@@ -165,7 +165,7 @@ theorem zero_absorbing_no_grant (γi : ℝ) (hγi : 0 ≤ γi)
     rw [VotedOwnership.issue_one γi _ hγi]
     exact hsave
 
-#print axioms zero_absorbing_no_grant
+#print axioms ZeroCapitalExit.zero_absorbing_no_grant
 
 /-- Positivity of a share is preserved under full pro rata when
 the type saves a positive fraction and shares are non-negative. -/
@@ -191,7 +191,7 @@ theorem positivity_preserved (γi : ℝ) (hγi : 0 ≤ γi)
     unfold ConstrainedShares.saveStep
     exact div_pos (mul_pos (hκ i) ih.1) hsum
 
-#print axioms positivity_preserved
+#print axioms ZeroCapitalExit.positivity_preserved
 
 /-- **One grant date exits zero.** Issuance with rule below full
 pro rata makes every share positive with the explicit floor, and
@@ -221,7 +221,7 @@ theorem grant_exit_shares (γi lam : ℝ) (hγi : 0 < γi)
   exact ⟨hfloor, hpos, fun t =>
     (positivity_preserved γi hγi.le κ _ hκ hnn i hpos t).1⟩
 
-#print axioms grant_exit_shares
+#print axioms ZeroCapitalExit.grant_exit_shares
 
 /-- **Positive need not stay away from zero.** Against a uniquely
 most patient type, at full pro rata every less patient share —
@@ -236,7 +236,7 @@ theorem grant_share_can_vanish (γi : ℝ) (hγi : 0 ≤ γi)
   (UnequalPatienceComputeGE.patient_concentration hγi hβ hx0 hj
     hmax).2.1 i hij
 
-#print axioms grant_share_can_vanish
+#print axioms ZeroCapitalExit.grant_share_can_vanish
 
 /-- **Headline: a persistent floor exits zero for good.** With
 issuance and rule below full pro rata at every date, the
@@ -285,7 +285,7 @@ theorem floor_exit_limit {κin J P : Type*} [Fintype κin] [Fintype J]
     exact div_pos (mul_pos (lt_of_lt_of_le hfloor_pos (hfloor 0))
       hrent) hμ
 
-#print axioms floor_exit_limit
+#print axioms ZeroCapitalExit.floor_exit_limit
 
 /-- **Exit in capital, with clearing.** The grant recipient's
 holdings are positive at positive capital; aggregate holdings
@@ -328,7 +328,7 @@ theorem grant_exit_capital (γi lam : ℝ) (hγi : 0 < γi)
       mul_pos hpos hK
     linarith⟩
 
-#print axioms grant_exit_capital
+#print axioms ZeroCapitalExit.grant_exit_capital
 
 /-- **Threshold exit without any grant, iterated.** If the
 Stage 1180 threshold holds at every date from some date, under
@@ -351,7 +351,7 @@ theorem threshold_exit_partial_depreciation
     (hR t ht) (hK t ht) (hat t ht) (hrule t ht) (ha t ht)
     (habove t ht)
 
-#print axioms threshold_exit_partial_depreciation
+#print axioms ZeroCapitalExit.threshold_exit_partial_depreciation
 
 /-- Below the threshold: hand-to-mouth optimal along the state
 path, and the constant-state trichotomy at `β * Rc = 1`. Both
@@ -387,7 +387,7 @@ theorem below_threshold_stays_zero
       hβ hR hw ha0 ha hc hnb hcond n,
     WorkerSavingPartialDepreciation.accumulation_threshold hRc hwc⟩
 
-#print axioms below_threshold_stays_zero
+#print axioms ZeroCapitalExit.below_threshold_stays_zero
 
 /-- **NEGATIVE: exit is not insurance.** Hand-to-mouth
 consumption is the wage, moving one-for-one with it however
@@ -404,7 +404,7 @@ theorem exit_not_insurance {β w H : ℝ} {cw cc : ℕ → ℝ} {s t : ℕ}
   WorkerSavingPartialDepreciation.ownership_not_insurance
     hbelow hhtm hmove
 
-#print axioms exit_not_insurance
+#print axioms ZeroCapitalExit.exit_not_insurance
 
 /-- **The grant dilutes incumbents, exactly.** Issuance below
 full pro rata moves each holder's share by the signed amount
@@ -438,7 +438,7 @@ theorem grant_dilutes_incumbents (γi lam : ℝ) (hγi : 0 < γi)
         (by linarith)) h1γ
   linarith
 
-#print axioms grant_dilutes_incumbents
+#print axioms ZeroCapitalExit.grant_dilutes_incumbents
 
 /-- **Non-vacuity witness.** `Fin 2`, worker from `![0, 1]`,
 weights `![1/2, 5/6]`: grant regime `γi = 1/4`, `lam = 0` gives
@@ -466,7 +466,7 @@ theorem zero_exit_witness :
     fin_cases i <;> norm_num
   · norm_num [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
 
-#print axioms zero_exit_witness
+#print axioms ZeroCapitalExit.zero_exit_witness
 
 end ZeroCapitalExit
 

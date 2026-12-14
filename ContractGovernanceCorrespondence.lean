@@ -238,11 +238,11 @@ def midpointConstitution
   attestWindow := (c₁.attestWindow + c₂.attestWindow) / 2
   version := c₁.version
 
-#print axioms RuleSpace
-#print axioms ruleAgreement
-#print axioms admissibleContracts
-#print axioms governanceBR
-#print axioms midpointConstitution
+#print axioms ContractGovernanceCorrespondence.RuleSpace
+#print axioms ContractGovernanceCorrespondence.ruleAgreement
+#print axioms ContractGovernanceCorrespondence.admissibleContracts
+#print axioms ContractGovernanceCorrespondence.governanceBR
+#print axioms ContractGovernanceCorrespondence.midpointConstitution
 
 /-- **At a fixed rule under agreement, the ESC legs are determinate
 and the constitution's numbers are the gate parameters.** The
@@ -335,7 +335,7 @@ theorem fixed_rule_esc_determinate
     exact (ContingentComputePaymentRights.contingent_never_defaults
       pr hshare0 hshare1 hpay).1
 
-#print axioms fixed_rule_esc_determinate
+#print axioms ContractGovernanceCorrespondence.fixed_rule_esc_determinate
 
 /-- **The governance correspondence is finite-valued and closed in
 the discrete topology — and that is all.** Successor rules from a
@@ -404,7 +404,7 @@ theorem governanceBR_finite_closed
     exact ((ComputeConstitutionalAmendments.entrenchment_binds
       (w := w) hw).2.1 c a B hB hent).1
 
-#print axioms governanceBR_finite_closed
+#print axioms ContractGovernanceCorrespondence.governanceBR_finite_closed
 
 /-- **The contract-lifecycle join.** Both-party consent carries a
 contract amendment in the `ContractLifecycle.Step` form; a terms
@@ -475,7 +475,7 @@ theorem contract_lifecycle_join (w : ι → ℝ)
   · exact absurd hcons hnot
   · exact hover
 
-#print axioms contract_lifecycle_join
+#print axioms ContractGovernanceCorrespondence.contract_lifecycle_join
 
 /-- **Restricted-rule regressions.** An empty menu reaches no
 successor rule: the supplied-rule form. A zero audit budget
@@ -536,7 +536,7 @@ theorem restricted_rule_regressions :
     exact ((UnequalPatienceComputeVoting.eventual_rule_capture
       p hγ hlo0 hlo1 hβ hx0 hi0 hmax T hT).1 t ht).1
 
-#print axioms restricted_rule_regressions
+#print axioms ContractGovernanceCorrespondence.restricted_rule_regressions
 
 /-- **NEGATIVE: no fake convexity.** Constitutions with quotas
 `1 / 3` and `2 / 3` at weights `![2, 2, 3]` have a midpoint
@@ -637,7 +637,7 @@ theorem no_fake_convexity :
       simp [ComputeParticipationAccessGovernance.applyAccess]
         at hversion
 
-#print axioms no_fake_convexity
+#print axioms ContractGovernanceCorrespondence.no_fake_convexity
 
 /-- **NEGATIVE: governance is not continuous in weights.** For
 every `ε > 0` there are weight vectors within `ε` of each other at
@@ -683,6 +683,6 @@ theorem governance_not_continuous :
       at h'
     linarith
 
-#print axioms governance_not_continuous
+#print axioms ContractGovernanceCorrespondence.governance_not_continuous
 
 end ContractGovernanceCorrespondence

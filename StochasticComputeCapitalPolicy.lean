@@ -596,14 +596,14 @@ theorem degenerate_regression (tech : TechShock S) (π : Policy S)
     fun h n => by rw [pathKc]; unfold stepKc; rw [hδ (h n)],
     fun s => by simp [δcS, ComputeCapitalTransition.δc]⟩
 
-#print axioms policy_admissible
-#print axioms stochastic_euler_compute
-#print axioms precautionary_replacement
-#print axioms band_invariant_compute
-#print axioms replacement_policy_trichotomy
-#print axioms portfolio_under_risk
-#print axioms no_statewise_return_equalisation
-#print axioms fixed_replacement_suboptimal
-#print axioms degenerate_regression
+#print axioms StochasticComputeCapitalPolicy.policy_admissible
+#print axioms StochasticComputeCapitalPolicy.stochastic_euler_compute
+#print axioms StochasticComputeCapitalPolicy.precautionary_replacement
+#print axioms StochasticComputeCapitalPolicy.band_invariant_compute
+#print axioms StochasticComputeCapitalPolicy.replacement_policy_trichotomy
+#print axioms StochasticComputeCapitalPolicy.portfolio_under_risk
+#print axioms StochasticComputeCapitalPolicy.no_statewise_return_equalisation
+#print axioms StochasticComputeCapitalPolicy.fixed_replacement_suboptimal
+#print axioms StochasticComputeCapitalPolicy.degenerate_regression
 
 end StochasticComputeCapitalPolicy

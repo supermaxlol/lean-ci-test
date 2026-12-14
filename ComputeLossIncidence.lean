@@ -489,18 +489,18 @@ theorem equal_expected_incidence_not_equal_risk (c : ℝ) :
   rw [hmid] at h
   linarith
 
-#print axioms Incidence
-#print axioms Exhausts
-#print axioms equityIncidence
-#print axioms cappedIncidence
-#print axioms incidence_exhausts
-#print axioms equity_incidence_proportional
-#print axioms obsolescence_incidence
-#print axioms fixed_claim_incidence_concentrated
-#print axioms wage_channel_incidence
-#print axioms rationing_incidence
-#print axioms reserve_incidence_intertemporal
-#print axioms incidence_not_elimination
-#print axioms equal_expected_incidence_not_equal_risk
+#print axioms ComputeLossIncidence.Incidence
+#print axioms ComputeLossIncidence.Exhausts
+#print axioms ComputeLossIncidence.equityIncidence
+#print axioms ComputeLossIncidence.cappedIncidence
+#print axioms ComputeLossIncidence.incidence_exhausts
+#print axioms ComputeLossIncidence.equity_incidence_proportional
+#print axioms ComputeLossIncidence.obsolescence_incidence
+#print axioms ComputeLossIncidence.fixed_claim_incidence_concentrated
+#print axioms ComputeLossIncidence.wage_channel_incidence
+#print axioms ComputeLossIncidence.rationing_incidence
+#print axioms ComputeLossIncidence.reserve_incidence_intertemporal
+#print axioms ComputeLossIncidence.incidence_not_elimination
+#print axioms ComputeLossIncidence.equal_expected_incidence_not_equal_risk
 
 end ComputeLossIncidence

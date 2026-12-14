@@ -623,19 +623,19 @@ theorem degenerate_recovers (μ : S → ℝ) (hμ : MarkovStationary.Law μ)
       intro s _
       simp [hc]
 
-#print axioms implication_chain
-#print axioms expected_solvent_one_step
-#print axioms reserve_sizing_worst_run
-#print axioms refill_reserve_strict
-#print axioms failure_date_stochastic
-#print axioms negative_expectation_positive_mass
-#print axioms distributions_state_contingent
-#print axioms distributions_reserve_first_statewise
-#print axioms ownership_no_default_stochastic
-#print axioms viability_quantifiers
-#print axioms expected_solvent_not_pathwise
-#print axioms law_solvent_not_pathwise
-#print axioms persistent_shortfall_any_quantifier
-#print axioms degenerate_recovers
+#print axioms StochasticComputeSolvency.implication_chain
+#print axioms StochasticComputeSolvency.expected_solvent_one_step
+#print axioms StochasticComputeSolvency.reserve_sizing_worst_run
+#print axioms StochasticComputeSolvency.refill_reserve_strict
+#print axioms StochasticComputeSolvency.failure_date_stochastic
+#print axioms StochasticComputeSolvency.negative_expectation_positive_mass
+#print axioms StochasticComputeSolvency.distributions_state_contingent
+#print axioms StochasticComputeSolvency.distributions_reserve_first_statewise
+#print axioms StochasticComputeSolvency.ownership_no_default_stochastic
+#print axioms StochasticComputeSolvency.viability_quantifiers
+#print axioms StochasticComputeSolvency.expected_solvent_not_pathwise
+#print axioms StochasticComputeSolvency.law_solvent_not_pathwise
+#print axioms StochasticComputeSolvency.persistent_shortfall_any_quantifier
+#print axioms StochasticComputeSolvency.degenerate_recovers
 
 end StochasticComputeSolvency

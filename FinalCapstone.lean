@@ -262,7 +262,7 @@ structure FinalAssumptions where
     ∃ S : Finset I, VotingPower.Decisive (entX t) entQ S ∧
       ∀ i ∈ S, entPay (entC t) i < entPay (entC (t + 1)) i
 
-#print axioms FinalAssumptions
+#print axioms FinalCapstone.FinalAssumptions
 
 /-- **Main theorem: the final assembly in the grant/floor
 regime.** From the listed packages: Milestone 2 successor
@@ -392,7 +392,7 @@ theorem final_capstone (A : FinalAssumptions (S := S)
       A.entSum A.entF A.entQ A.entFloor A.entQlo A.entQhi
       A.entC A.entStep⟩
 
-#print axioms final_capstone
+#print axioms FinalCapstone.final_capstone
 
 /-- **Acceptance tests: the witness panel.** Evaluated
 witness legs of the milestone capstones and Milestone 7
@@ -577,7 +577,7 @@ theorem acceptance_tests_final :
     MarkovGovernance.markov_governance_witness,
     Entrenchment.entrenchment_witness⟩
 
-#print axioms acceptance_tests_final
+#print axioms FinalCapstone.acceptance_tests_final
 
 /-- **Boundaries (NEGATIVE bundle).** Component legs cited
 from the milestone boundary bundles and Milestone 7
@@ -672,7 +672,7 @@ theorem boundaries_final :
     fun prop p => MarkovGovernance.beta_one_no_value
       prop p⟩
 
-#print axioms boundaries_final
+#print axioms FinalCapstone.boundaries_final
 
 /-- **Worked example: evaluated numbers from the panel.**
 Ownership successor `![3 / 8, 5 / 8]` from equal shares at
@@ -707,7 +707,7 @@ theorem worked_example_final :
     InfiniteAmendmentCycles
       .infinite_cycles_witness.2.2.2.1⟩
 
-#print axioms worked_example_final
+#print axioms FinalCapstone.worked_example_final
 
 /-- **Regressions.** Constant smoothed rule recovers the
 unique grant split, full pro rata has no interior
@@ -785,7 +785,7 @@ theorem final_regressions
     InfiniteAmendmentCycles.cycle_regressions,
     Entrenchment.entrenchment_regressions (I := I)⟩
 
-#print axioms final_regressions
+#print axioms FinalCapstone.final_regressions
 
 /-- **No complete economy claim (NEGATIVE).** Honesty
 bundle in the Stage 1196/1284 lineage with the final list:
@@ -835,6 +835,6 @@ theorem no_complete_economy_claim :
     IssuanceFloorFixedPoint
       .pure_fixed_point_may_not_exist.2.2.2.2⟩
 
-#print axioms no_complete_economy_claim
+#print axioms FinalCapstone.no_complete_economy_claim
 
 end FinalCapstone
