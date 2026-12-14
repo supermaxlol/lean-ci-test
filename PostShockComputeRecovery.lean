@@ -43,8 +43,9 @@ constructed, so no recovery probability is claimed.
 * `reserve_refill_tradeoff`: refilling the reserve is paid for inside
   Stage 1149's budget identity — distributions plus capex plus the
   reserve refill equal net inflows less the change in cash plus
-  reserve draws, so a refill of at least `r` with non-falling cash
-  caps distributions plus capex at net inflows less `r` plus draws.
+  reserve earmarking less reserve draws, so a refill of at least
+  `r` with non-falling cash caps distributions plus capex at net
+  inflows less `r` plus earmarking less draws.
   The refill target exists as Stage 1199's optimal reserve.
 * `ownership_drift_recovery`: aggregates can recover while ownership
   does not. Under unequal patience with every unit sold, the most
@@ -111,7 +112,7 @@ variable {S I : Type*} [Fintype S] [Fintype I]
 /-- First date at which the stock path `Kc` is within `ε` of the
 target `Kstar`, as the infimum of the set of such dates. Meaningful
 when such a date exists; see `recoveryTime_spec`. -/
-def recoveryTime (Kc : ℕ → ℝ) (Kstar ε : ℝ) : ℕ :=
+noncomputable def recoveryTime (Kc : ℕ → ℝ) (Kstar ε : ℝ) : ℕ :=
   sInf {t | |Kc t - Kstar| ≤ ε}
 
 /-- **The recovery time is attained and minimal** whenever some date
@@ -121,7 +122,10 @@ theorem recoveryTime_spec (Kc : ℕ → ℝ) (Kstar ε : ℝ)
     |Kc (recoveryTime Kc Kstar ε) - Kstar| ≤ ε ∧
       ∀ t, |Kc t - Kstar| ≤ ε → recoveryTime Kc Kstar ε ≤ t := by
   obtain ⟨t₀, ht₀⟩ := hex
-  exact ⟨Nat.sInf_mem ⟨t₀, ht₀⟩, fun t ht => Nat.sInf_le ht⟩
+  have hmem : sInf {t | |Kc t - Kstar| ≤ ε}
+      ∈ {t | |Kc t - Kstar| ≤ ε} :=
+    Nat.sInf_mem ⟨t₀, ht₀⟩
+  exact ⟨hmem, fun t ht => Nat.sInf_le ht⟩
 
 /-- **Capital recovery path (pathwise).** From a post-shock stock at
 or below the lower edge `Ilo / δhi` of Stage 1190's invariant band,
@@ -149,7 +153,7 @@ theorem capital_recovery_path (tech : TechShock S) (π : Policy S)
   have hIhi0 : 0 ≤ Ihi := le_trans hIlo hIhi
   have hupper0 : Kc0 ≤ Ihi / δlo :=
     le_trans hbelow (by
-      rw [div_le_div_iff₀ hδhi hδlo]
+      rw [div_le_div_iff₀ hδhi0 hδlo]
       exact mul_le_mul hIhi hδle hδlo.le hIhi0)
   have hmain : ∀ t, 0 ≤ pathKc tech π h Kc0 t ∧
       pathKc tech π h Kc0 t ≤ Ihi / δlo ∧
@@ -207,7 +211,6 @@ theorem capital_recovery_path (tech : TechShock S) (π : Policy S)
   obtain ⟨t, ht⟩ := (htend.eventually (gt_mem_nhds hε)).exists
   exact ⟨t, by
     have hgap := (hmain t).2.2
-    simp only [Set.mem_Iio] at ht
     linarith, (hmain t).2.1⟩
 
 /-- **Backlog clearance.** Recovery of the stock is not recovery of
@@ -275,8 +278,9 @@ theorem backlog_clearance {W C Sv B : ℕ → ℝ} {ε : ℝ} (hε : 0 < ε) :
 `optimal_reserve_exists`), and refilling toward it is paid for inside
 Stage 1149's budget identity: distributions plus capex plus the
 reserve refill equal net inflows less the change in cash plus reserve
-draws. A refill of at least `r` at a date when cash does not fall
-caps distributions plus capex at net inflows less `r` plus draws.
+earmarking less reserve draws. A refill of at least `r` at a date
+when cash does not fall caps distributions plus capex at net inflows
+less `r` plus earmarking less draws.
 Refill speed, distributions and replacement compete for the same
 receipts; there is no separate recovery fund. -/
 theorem reserve_refill_tradeoff {S' : Type*} [Fintype S']
@@ -292,16 +296,17 @@ theorem reserve_refill_tradeoff {S' : Type*} [Fintype S']
       b.distributions t + b.capex t + (b.reserve (t + 1) - b.reserve t)
         = b.receipts t + b.resaleProceeds t + b.financeIn t
           - b.inputCost t - b.wages t - b.maintenance t
-          - (b.cash (t + 1) - b.cash t) + b.reserveDraw t ∧
+          - (b.cash (t + 1) - b.cash t) + b.reserveIn t
+          - b.reserveDraw t ∧
       b.distributions t + b.capex t
         ≤ b.receipts t + b.resaleProceeds t + b.financeIn t
           - b.inputCost t - b.wages t - b.maintenance t
-          - r + b.reserveDraw t := by
+          - r + b.reserveIn t - b.reserveDraw t := by
   have hb := ComputeFirmBudgetPath.budget_identity (b := b) t
   have hr := ComputeFirmBudgetPath.reserve_step (b := b) t
   refine ⟨ComputeReserveOptimization.optimal_reserve_exists
       (μ := μ) (L := L) (κ := κ) (B := Bnd) hμ hκ0 hκ1 hL0 hLB hB,
-    by linarith, by linarith⟩
+    by linarith [hb, hr], by linarith [hb, hr, hrefill, hcash]⟩
 
 /-- **Ownership drift during recovery.** Aggregates can recover while
 ownership does not. On a path where compute capital converges back to
@@ -479,7 +484,6 @@ theorem repeated_shocks_no_recovery (tech : TechShock S) (π : Policy S)
     (gt_mem_nhds (sub_pos.mpr hU))).exists
   exact ⟨t, by
     have hup := (hmain t).2
-    simp only [Set.mem_Iio] at ht
     linarith⟩
 
 /-- **Degenerate regression.** With a constant outflow rate `δ` in
@@ -499,11 +503,13 @@ theorem degenerate_recovery (tech : TechShock S) (h : ℕ → S)
   | succ t ih =>
     have hstep : pathKc tech (fun _ _ => I) h Kc0 (t + 1)
         = (1 - δ) * pathKc tech (fun _ _ => I) h Kc0 t + I := by
-      rw [pathKc]
-      show stepKc tech (fun _ _ => I) (h t)
-          (pathKc tech (fun _ _ => I) h Kc0 t) = _
-      unfold stepKc
-      rw [hδ (h t)]
+      have hgen : ∀ π : Policy S, pathKc tech π h Kc0 (t + 1)
+          = (1 - δcS tech (h t)) * pathKc tech π h Kc0 t
+            + π (h t) (pathKc tech π h Kc0 t) := by
+        intro π
+        rw [pathKc]
+        rfl
+      rw [hgen (fun _ _ => I), hδ (h t)]
     rw [hstep, pow_succ']
     have hform : (1 - δ) * pathKc tech (fun _ _ => I) h Kc0 t + I - I / δ
         = (1 - δ) * (pathKc tech (fun _ _ => I) h Kc0 t - I / δ) := by

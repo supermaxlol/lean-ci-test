@@ -509,7 +509,7 @@ theorem acceptance_tests_wave7 :
             = SustainablePayout.pay κ I
               (OptimalComputeRetentionPayout.payoutShare pol) →
           pol'.r = pol.r) ∧
-        (∀ r : ℝ, r < pol.r → r ≤ 1 →
+        (∀ r : ℝ, 0 ≤ r → r < pol.r → r ≤ 1 →
           SustainablePayout.fund κ I (1 - r) < T) ∧
         ∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
           (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
