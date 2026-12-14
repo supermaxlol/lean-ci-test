@@ -404,7 +404,7 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
   obtain ⟨-, hspend, hleast, -, -⟩ := audit_allocation_equilibrium m hF hc
   have hsumpos : 0 < ∑ i, m.gain i := by
     obtain ⟨i, hi⟩ := hex
-    exact Finset.sum_pos (s := Finset.univ) (f := m.gain) (fun j _ => hg j)
+    exact Finset.sum_pos' (fun j _ => hg j)
       ⟨i, Finset.mem_univ i, hi⟩
   have hpos : 0 < auditSpend m (requiredAudit m) := by
     rw [hspend]

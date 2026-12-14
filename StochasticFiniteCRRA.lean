@@ -3,10 +3,9 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FixedPointToolkit
+import FixedPointTheorems.kakutani
 import StochasticEconomy
 import MaximumTheorem
-import SetValuedGND
 import HouseholdBestResponseCorrespondence
 import CRRAScalar
 import GEOverlap
@@ -36,7 +35,7 @@ graph at `q = 0` (nearby budgets cut the box by a fixed halfspace, so
 lower hemicontinuity fails there), which is why
 `SetValuedGND.setValued_gnd` is not applied directly. The auctioneer
 leg is `SetValuedGND.priceAdjust` with its landed nonempty/convex
-lemmas; the fixed point is `FixedPointToolkit.kakutani_interface`.
+lemmas; the fixed point is `kakutani_fixed_point` (Stage 1277 interface form).
 
 **Results.**
 
@@ -46,7 +45,7 @@ lemmas; the fixed point is `FixedPointToolkit.kakutani_interface`.
 * `aggregateExcessDemand` with `excessDemand_values` (nonempty, convex,
   contained in the compact convex `excessBox`),
   `excessDemand_closedGraph` (product-box compactness across types;
-  per-type closed graph from `FixedPointToolkit.argmax_package`
+  per-type closed graph from the `MaximumTheorem` argmax lemmas
   discharging Stage 1113-style continuity field by field) and
   `walras_inequality` (the sign check above, proved).
 * `stochastic_crra_equilibrium_exists` (main): clearing state prices
@@ -87,8 +86,10 @@ lemmas; the fixed point is `FixedPointToolkit.kakutani_interface`.
   the main theorem is applied, and an explicit clearing selection at
   uniform prices with excess demand exactly zero is exhibited.
 
-**Built on.** Stage 1277 `FixedPointToolkit.kakutani_interface` and
-`argmax_package`; `MaximumTheorem.demand / budget / val` with
+**Built on.** `kakutani_fixed_point` and the `MaximumTheorem`
+argmax lemmas (Stage 1277 interface forms, cited directly here because
+the Stage 1240 import chain already carries the `SetValuedGND` copy);
+`MaximumTheorem.demand / budget / val` with
 `budget_closedGraph`, `budget_lhc`, `budget_compact`,
 `budget_nonempty`, `demand_subset`; `SetValuedGND.priceAdjust` with
 `priceAdjust_nonempty`, `priceAdjust_convex`; `GEOverlap.priceSimplex`
@@ -215,7 +216,7 @@ def demandOf (E : Economy S I) (i : I)
 
 /-- **Per-type demand package.** Closed graph, nonempty values and
 convex values for each type's demand, from
-`FixedPointToolkit.argmax_package` with the budget legs discharged by
+the `MaximumTheorem` argmax lemmas with the budget legs discharged by
 `MaximumTheorem.budget_closedGraph`, `budget_lhc`, `budget_compact`
 and `budget_nonempty`. -/
 theorem demand_package {E : Economy S I} (hV : Valid E) (i : I) :
@@ -223,16 +224,24 @@ theorem demand_package {E : Economy S I} (hV : Valid E) (i : I) :
         pr.2 ∈ demandOf E i pr.1}
       ∧ (∀ q, (demandOf E i q).Nonempty)
       ∧ (∀ q, Convex ℝ (demandOf E i q)) :=
-  FixedPointToolkit.argmax_package
-    (fun pr : ↥(MaximumTheorem.simplex S) × (S → ℝ) => E.U i pr.2)
-    ((hV.hUcont i).comp continuous_snd)
-    (fun a => MaximumTheorem.budget E.M (E.ω i) a.1)
-    (MaximumTheorem.budget_closedGraph E.M (E.ω i))
-    (MaximumTheorem.budget_lhc E.M (E.ω i) (fun s => hV.hω i s))
-    (fun a => MaximumTheorem.budget_compact E.M (E.ω i) a.1)
-    (fun a => MaximumTheorem.budget_nonempty E.M hV.hM (E.ω i) a.1 a.2
-      (fun s => (hV.hω i s).le))
-    (fun a => hV.hUq i a.1)
+  ⟨MaximumTheorem.argmax_closedGraph
+      (fun pr : ↥(MaximumTheorem.simplex S) × (S → ℝ) => E.U i pr.2)
+      ((hV.hUcont i).comp continuous_snd)
+      (fun a => MaximumTheorem.budget E.M (E.ω i) a.1)
+      (MaximumTheorem.budget_closedGraph E.M (E.ω i))
+      (MaximumTheorem.budget_lhc E.M (E.ω i) (fun s => hV.hω i s)),
+    fun q => MaximumTheorem.argmax_nonempty
+      (fun pr : ↥(MaximumTheorem.simplex S) × (S → ℝ) => E.U i pr.2)
+      (fun a => MaximumTheorem.budget E.M (E.ω i) a.1) q
+      (MaximumTheorem.budget_compact E.M (E.ω i) q.1)
+      (MaximumTheorem.budget_nonempty E.M hV.hM (E.ω i) q.1 q.2
+        (fun s => (hV.hω i s).le))
+      (((hV.hUcont i).comp continuous_snd).comp
+        (continuous_const.prodMk continuous_id)),
+    fun q => MaximumTheorem.argmax_convex
+      (fun pr : ↥(MaximumTheorem.simplex S) × (S → ℝ) => E.U i pr.2)
+      (fun a => MaximumTheorem.budget E.M (E.ω i) a.1) q
+      (hV.hUq i q.1)⟩
 
 #print axioms StochasticFiniteCRRA.demand_package
 
@@ -489,7 +498,7 @@ theorem stochastic_crra_equilibrium_exists {E : Economy S I}
     show IsClosed {w : ↥D × ((S → ℝ) × (S → ℝ)) | w.2 ∈ Φ w.1}
     rw [heq]
     exact (hSet1a.inter hSet1b).inter hSet2
-  obtain ⟨z, hz⟩ := FixedPointToolkit.kakutani_interface D hDcvx hDcmp
+  obtain ⟨z, hz⟩ := kakutani_fixed_point D hDcvx hDcmp
     hDne Φ hΦcg hΦval
   rw [hΦ] at hz
   rw [Set.mem_prod] at hz
