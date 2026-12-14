@@ -131,8 +131,8 @@ rent exceeds the sunk entry cost and entry is financeable: subscriptions
 cover entry cost, the outside option and Stage 1140's buffer
 (`financeable_iff` cited, not re-proved). -/
 theorem entry_threshold {j : J} {r : ℕ → ℝ} {Sub R : ℝ} {xs : List ℝ} :
-    (F j < cumRent r T ∧ CashSafe (Sub - (F j + R)) xs) ↔
-      F j < cumRent r T ∧ F j + R + bufferNeeded xs ≤ Sub := by
+    (F j < cumRent r T ∧ FormationLedgerCore.CashSafe (Sub - (F j + R)) xs) ↔
+      F j < cumRent r T ∧ F j + R + FormationLedgerCore.bufferNeeded xs ≤ Sub := by
   rw [ComputeProjectFinanceability.financeable_iff]
 
 /-- **Exit threshold.** Exit at salvage `S j` is strictly preferred exactly
@@ -141,7 +141,7 @@ preferred exactly when continuation rent covers salvage. -/
 theorem exit_threshold {j : J} {r : ℕ → ℝ} :
     (cumRent r T < S j ↔ ¬ S j ≤ cumRent r T) ∧
     (S j ≤ cumRent r T ↔ ¬ cumRent r T < S j) := by
-  exact ⟨lt_iff_not_ge, le_iff_not_gt⟩
+  exact ⟨lt_iff_not_ge, not_lt.symm⟩
 
 /-- **The zero-profit boundary is a hysteresis band.** If salvage is below
 entry cost, some per-date rent leaves an inactive operator unwilling to
@@ -171,7 +171,7 @@ theorem zero_profit_boundary {A : Finset J} {p D : ℝ} {x : J → ℝ}
   have hr : rent c p x j = 0 := by unfold rent; rw [hpj]; ring
   rw [hr] at h
   have hT' : (0 : ℝ) < T := by exact_mod_cast hT
-  exact (div_nonpos_iff).mp h |>.elim (fun h' => h'.1) (fun h' => by linarith [h'.2])
+  exact (div_nonpos_iff).mp h |>.elim (fun h' => by linarith [h'.2]) (fun h' => h'.1)
 
 /-- **Costless entry recovers Stage 1133.** With a single cost `c₀`, the
 long-run clearing price is `c₀`, quantity is `M / c₀`
@@ -215,7 +215,7 @@ private theorem identical_witness (A : Finset (Fin 2)) (x : Fin 2 → ℝ)
     (hsum : ∑ j, x j = 1)
     (hin : ∀ j ∉ A, x j = 0) :
     EntryEq (fun _ => 1) (fun _ => 1) (fun _ => 0) (fun _ => 0)
-      (fun _ _ => 0) (fun _ => 0) 1 1 A 1 1 x := by
+      (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ)) (fun _ : Fin 1 => (0 : ℝ)) 1 1 A 1 1 x := by
   refine ⟨⟨one_pos, by norm_num, ⟨hx, hsum, fun k => by simp⟩, 1, ?_, le_rfl,
     fun _ => rfl⟩, hin, ?_, ?_⟩
   · intro j
@@ -238,7 +238,7 @@ General heterogeneous existence is not claimed. -/
 theorem exists_entry_eq_identical :
     ∃ A : Finset (Fin 2), ∃ x : Fin 2 → ℝ,
       EntryEq (fun _ => 1) (fun _ => 1) (fun _ => 0) (fun _ => 0)
-        (fun _ _ => 0) (fun _ => 0) 1 1 A 1 1 x := by
+        (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ)) (fun _ : Fin 1 => (0 : ℝ)) 1 1 A 1 1 x := by
   refine ⟨{0}, ![1, 0], identical_witness {0} ![1, 0] ?_ ?_ ?_⟩
   · intro j
     fin_cases j <;> simp
@@ -256,10 +256,10 @@ theorem active_set_not_pinned :
     ∃ A A' : Finset (Fin 2), A ≠ A' ∧
       (∃ x : Fin 2 → ℝ,
         EntryEq (fun _ => 1) (fun _ => 1) (fun _ => 0) (fun _ => 0)
-          (fun _ _ => 0) (fun _ => 0) 1 1 A 1 1 x) ∧
+          (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ)) (fun _ : Fin 1 => (0 : ℝ)) 1 1 A 1 1 x) ∧
       (∃ x : Fin 2 → ℝ,
         EntryEq (fun _ => 1) (fun _ => 1) (fun _ => 0) (fun _ => 0)
-          (fun _ _ => 0) (fun _ => 0) 1 1 A' 1 1 x) := by
+          (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ)) (fun _ : Fin 1 => (0 : ℝ)) 1 1 A' 1 1 x) := by
   refine ⟨{0}, {1}, by decide, ⟨![1, 0], ?_⟩, ⟨![0, 1], ?_⟩⟩
   · apply identical_witness
     · intro j; fin_cases j <;> simp

@@ -524,6 +524,29 @@ the capture path every coalition excluding the most patient type
 eventually stops being decisive at any quota in `[1/2, 1)`. Exhibited:
 `{0}` is minimal winning at shares `![3/5, 2/5]` and quota `1/2`, and
 is not decisive at some later date under patience `![1, 2]`. -/
+theorem coalition_not_stable_aux {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (γ : ℝ) (β x0 : κ → ℝ) (i : κ) (S : Finset κ)
+    (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < β j) (hx0 : VotedOwnership.Simplex x0)
+    (hi0 : 0 < x0 i) (hmax : ∀ j, j ≠ i → β j < β i) (hiS : i ∉ S)
+    (q : ℝ) (hq1 : 1 / 2 ≤ q) (hq2 : q < 1) :
+    ∀ᶠ t in Filter.atTop,
+      ¬ Decisive (UnequalPatienceComputeGE.sharePath γ 1 β x0 t) q S := by
+  haveI : Nonempty κ := ⟨i⟩
+  obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
+    (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
+    (le_refl 1) hβ hx0
+  obtain ⟨-, hnonblock, -⟩ := coalition_dynamics (ι := κ) (γ := γ)
+    (β := β) (x0 := x0) (i := i) hγ hβ hx0 hi0 hmax
+  have hdisj : Disjoint S Sᶜ :=
+    Finset.disjoint_left.mpr (fun a haS haC => by
+      simp only [Finset.mem_compl] at haC
+      exact haC haS)
+  filter_upwards [hnonblock S hiS q hq2] with t ht
+  intro hdec
+  apply ht
+  intro hcompl
+  exact quota_proper (fun j => (hsimplex t).1 j) hq1 hdisj ⟨hdec, hcompl⟩
+
 theorem coalition_not_stable :
     (∀ (γ : ℝ) (β x0 : ι → ℝ) (i : ι) (S : Finset ι),
       0 ≤ γ → (∀ j, 0 < β j) → VotedOwnership.Simplex x0 → 0 < x0 i →
@@ -535,52 +558,35 @@ theorem coalition_not_stable :
      ∃ t, ¬ Decisive
        (UnequalPatienceComputeGE.sharePath 0 1 ![1, 2] ![3 / 5, 2 / 5] t)
        (1 / 2) {0}) := by
-  have hgen : ∀ (κ : Type*) [Fintype κ] [DecidableEq κ]
-      (γ : ℝ) (β x0 : κ → ℝ) (i : κ) (S : Finset κ),
-      0 ≤ γ → (∀ j, 0 < β j) → VotedOwnership.Simplex x0 → 0 < x0 i →
-      (∀ j, j ≠ i → β j < β i) → i ∉ S →
-      ∀ q : ℝ, 1 / 2 ≤ q → q < 1 →
-      ∀ᶠ t in Filter.atTop,
-        ¬ Decisive (UnequalPatienceComputeGE.sharePath γ 1 β x0 t) q S := by
-    intro κ _ _ γ β x0 i S hγ hβ hx0 hi0 hmax hiS q hq1 hq2
-    haveI : Nonempty κ := ⟨i⟩
-    obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
-      (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
-      (le_refl 1) hβ hx0
-    obtain ⟨-, hnonblock, -⟩ := coalition_dynamics hγ hβ hx0 hi0 hmax
-    have hdisj : Disjoint S Sᶜ :=
-      Finset.disjoint_left.mpr (fun a haS haC => by
-        simp only [Finset.mem_compl] at haC
-        exact haC haS)
-    filter_upwards [hnonblock S hiS q hq2] with t ht
-    intro hdec
-    apply ht
-    intro hcompl
-    exact quota_proper (fun j => (hsimplex t).1 j) hq1 hdisj ⟨hdec, hcompl⟩
-  refine ⟨hgen ι, ?_, ?_⟩
+  refine ⟨fun γ β x0 i S hγ hβ hx0 hi0 hmax hiS q hq1 hq2 =>
+    coalition_not_stable_aux γ β x0 i S hγ hβ hx0 hi0 hmax hiS q hq1 hq2,
+    ?_, ?_⟩
   · refine ⟨?_, fun j hj hdec => ?_⟩
     · unfold Decisive
-      norm_num [weight, Fin.sum_univ_two]
+      norm_num [weight, Fin.sum_univ_two, Finset.sum_singleton]
     · rw [Finset.mem_singleton] at hj
       subst hj
       have herase : ({0} : Finset (Fin 2)).erase 0 = ∅ := by simp
       rw [herase] at hdec
       unfold Decisive at hdec
       norm_num [weight, Fin.sum_univ_two] at hdec
-  · have hβ : ∀ j, 0 < ![1, 2] j := by
+  · have hβ : ∀ j : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) j := by
       intro j
       fin_cases j <;> norm_num
-    have hx0 : VotedOwnership.Simplex ![3 / 5, 2 / 5] := by
+    have hx0 : VotedOwnership.Simplex (![3 / 5, 2 / 5] : Fin 2 → ℝ) := by
       refine ⟨fun j => ?_, by norm_num [Fin.sum_univ_two]⟩
       fin_cases j <;> norm_num
-    have hi0 : 0 < ![3 / 5, 2 / 5] 1 := by
-      norm_num [Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero]
-    have hmax : ∀ j, j ≠ 1 → ![1, 2] j < ![1, 2] 1 := by
+    have hi0 : 0 < (![3 / 5, 2 / 5] : Fin 2 → ℝ) 1 := by
+      simp only [Matrix.cons_val_one, Matrix.head_cons]
+      norm_num
+    have hmax : ∀ j : Fin 2, j ≠ 1 →
+        (![1, 2] : Fin 2 → ℝ) j < (![1, 2] : Fin 2 → ℝ) 1 := by
       intro j hj
       fin_cases j
       · norm_num
       · exact absurd rfl hj
-    exact (hgen (Fin 2) 0 ![1, 2] ![3 / 5, 2 / 5] 1 {0} (le_refl 0) hβ hx0 hi0
+    exact (coalition_not_stable_aux (κ := Fin 2) 0 ![1, 2] ![3 / 5, 2 / 5]
+      1 {0} (le_refl 0) hβ hx0 hi0
       hmax (by decide) (1 / 2 : ℝ) (le_refl (1 / 2 : ℝ))
         (by norm_num : (1 / 2 : ℝ) < 1)).exists
 
@@ -594,6 +600,7 @@ theorem coalition_not_stable :
 #print axioms ComputeGovernanceCoalitions.concentration_power_link
 #print axioms ComputeGovernanceCoalitions.core_boundary_join
 #print axioms ComputeGovernanceCoalitions.blocking_minority_veto
+#print axioms ComputeGovernanceCoalitions.coalition_not_stable_aux
 #print axioms ComputeGovernanceCoalitions.coalition_not_stable
 
 end ComputeGovernanceCoalitions

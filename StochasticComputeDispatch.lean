@@ -329,13 +329,13 @@ theorem shortfall_states {c cap : J → S → ℝ} {M : S → ℝ}
   · constructor
     · intro hpos
       by_contra hnone
-      push_neg at hnone
       have hzero : shortfallMass μ (capTot cap) M = 0 := by
         unfold shortfallMass
         refine Finset.sum_eq_zero fun s _ => ?_
         rcases eq_or_lt_of_le (hμ s) with h0 | h0
         · rw [← h0]; ring
-        · have hle : M s ≤ capTot cap s := le_of_not_gt (hnone s h0)
+        · have hle : M s ≤ capTot cap s :=
+            le_of_not_gt (fun hlt => hnone ⟨s, h0, hlt⟩)
           rw [max_eq_right (by linarith : M s - capTot cap s ≤ 0)]
           ring
       rw [hzero] at hpos
@@ -563,9 +563,11 @@ theorem ties_unpinned_statewise {c cap : J → S → ℝ} {M : S → ℝ}
     (cap := fun j => cap j s₀) (a := fun _ _ => (0 : ℝ))
     (X := fun _ => (0 : ℝ)) (D := ∑ j, x j s₀)
     (x := fun j => x j s₀) hij hcost rfl hfeas (hx s₀).1 hi hj hε
+  obtain ⟨hne, hfeas', hcost', hopt⟩ := h
   exact ⟨Function.update (Function.update (fun j => x j s₀) i
       (x i s₀ + ε)) j (x j s₀ - ε),
-    h.1, h.2.1.1.1, h.2.1.1.2.1, h.2.2.1, h.2.2.2⟩
+    hne, hfeas'.1, hfeas'.2.1, hcost',
+    fun y hy hsum => hopt y hy hsum⟩
 
 end StochasticComputeDispatch
 

@@ -136,7 +136,7 @@ def LawSolvent (μ : S → ℝ) (cashS : S → ℝ) : Prop :=
   ∀ s, μ s ≠ 0 → 0 ≤ cashS s
 
 /-- The mass the law `μ` puts on insolvent states. -/
-def insolventMass (μ cashS : S → ℝ) : ℝ :=
+noncomputable def insolventMass (μ cashS : S → ℝ) : ℝ :=
   ∑ s, if cashS s < 0 then μ s else 0
 
 /-- A budget whose only line is a given net cash flow path: receipts
@@ -220,10 +220,10 @@ theorem reserve_sizing_worst_run (f : (ℕ → S) → ℕ → ℝ) (R0 : ℝ)
     simp [budgetOf, Budget.net]
   refine ⟨⟨fun hsolv h t ht => ?_, fun hdef h => ?_⟩,
     ⟨fun hpay h t ht => ?_, fun hd h t ht => ?_⟩, fun hd h => ?_⟩
-  · have h := (solvent_iff_cumulative (b := budgetOf (f h) R0) T).mp
+  · have hh := (solvent_iff_cumulative (b := budgetOf (f h) R0) T).mp
       (hsolv h) t ht
-    change 0 ≤ R0 + ∑ s ∈ Finset.range t, (budgetOf (f h) R0).net s at h
-    rw [Finset.sum_congr rfl (fun s _ => hnet h s)] at h
+    change 0 ≤ R0 + ∑ s ∈ Finset.range t, (budgetOf (f h) R0).net s at hh
+    rw [Finset.sum_congr rfl (fun s _ => hnet h s)] at hh
     linarith
   · rw [solvent_iff_cumulative (b := budgetOf (f h) R0) T]
     intro t ht
@@ -587,7 +587,7 @@ theorem degenerate_recovers (μ : S → ℝ) (hμ : MarkovStationary.Law μ)
     (c : ℝ) (s₀ : S) :
     (ExpectedSolvent μ (fun _ => c) ↔ 0 ≤ c) ∧
     (LawSolvent μ (fun _ => c) ↔ 0 ≤ c) ∧
-    (PathwiseSolvent (fun _ _ => c) ↔ 0 ≤ c) ∧
+    (PathwiseSolvent (S := S) (fun _ _ => c) ↔ 0 ≤ c) ∧
     insolventMass μ (fun _ => c) = if c < 0 then 1 else 0 := by
   have hex : ∃ s, μ s ≠ 0 := by
     by_contra hc

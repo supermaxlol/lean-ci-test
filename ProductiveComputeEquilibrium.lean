@@ -235,6 +235,7 @@ theorem boundaries (A α β γ uc lam ph δw δr δo : ℝ) (q a : κ → ℝ)
   have hnotfree := stationary_not_free A α β γ uc lam ph δw δr δo
     savings retained t hsav hret hbill
   have howners := (ComputationalOwnershipEquilibrium.owners_not_pinned
+    (κ := κ) (J := J) (a := a) (q := q) (σ := σ) (σ' := σ')
     hσ hσ' Mt k).1
   exact ⟨⟨hfree.1, hfree.2.1⟩, ⟨hspend.1, hspend.2.1⟩, hunfunded,
     hclear, hnotfree, howners⟩

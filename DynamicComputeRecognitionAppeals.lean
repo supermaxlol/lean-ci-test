@@ -285,8 +285,8 @@ theorem optimal_appeal_length (p : AppealProcess) (v : ℝ) (hv : 0 ≤ v)
       have hr0 : totalAppealCost p v r ≤ totalAppealCost p v 0 :=
         hrmin 0 (Finset.mem_range.2 (Nat.succ_pos N))
       have hge : totalAppealCost p v 0 ≤ p.delayCost s := hN s hsN
-      simp only [totalAppealCost] at hr0 ⊢
-      linarith [herr s]
+      simp only [totalAppealCost] at hr0 hge ⊢
+      linarith [herr s, herr r]
   · intro hzero r s hrs
     obtain ⟨d, rfl⟩ := Nat.le.dest hrs
     have hle : p.e₂ ^ (r + d) ≤ p.e₂ ^ r := by

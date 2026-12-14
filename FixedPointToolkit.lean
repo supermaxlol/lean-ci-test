@@ -178,7 +178,8 @@ compact set `K`. Compact containment is essential: without it the
 summands can escape in opposite directions along a convergent sequence
 of sums. Stage 1278's truncated domain is what supplies `K`. -/
 theorem closedGraph_sum {X V : Type*} [TopologicalSpace X]
-    [FirstCountableTopology X] [TopologicalSpace V] [T2Space V]
+    [FirstCountableTopology X] [TopologicalSpace V]
+    [FirstCountableTopology V] [T2Space V]
     [AddCommGroup V] [ContinuousAdd V] [ContinuousNeg V]
     (Φ Ψ : X → Set V) (hΦ : closedGraph Φ) (hΨ : closedGraph Ψ)
     (K : Set V) (hK : IsCompact K) (hΦK : ∀ x, Φ x ⊆ K) :
@@ -265,7 +266,7 @@ theorem closedGraph_not_hemicontinuity :
       (continuous_snd.tendsto l).comp hl
     have hmem : ∀ n, (u n).2 = ((u n).1)⁻¹ ∨ ((u n).1 = 0 ∧ (u n).2 = 0) := by
       intro n
-      have h := hu n
+      have h : (u n).2 ∈ escapeCorr (u n).1 := hu n
       by_cases hx : (u n).1 = 0
       · right
         refine ⟨hx, ?_⟩
@@ -290,6 +291,7 @@ theorem closedGraph_not_hemicontinuity :
         have huniq : l.1 = l.2⁻¹ := tendsto_nhds_unique hxlim hinv
         rw [ha] at huniq
         exact hb (inv_eq_zero.mp huniq.symm)
+      show l.2 ∈ escapeCorr l.1
       simp only [escapeCorr, ha, ↓reduceIte, Set.mem_singleton_iff]
       exact hb
     · have hev : ∀ᶠ n in atTop, (u n).1 ≠ 0 :=
@@ -303,11 +305,12 @@ theorem closedGraph_not_hemicontinuity :
         · exact h.symm
         · exact absurd h1 hn
       have hb : l.2 = l.1⁻¹ := tendsto_nhds_unique hylim hylim'
+      show l.2 ∈ escapeCorr l.1
       simp only [escapeCorr, ha, ↓reduceIte, Set.mem_singleton_iff]
       exact hb
   · intro hU
     have ht : Set.Iio (1 : ℝ) ∈ 𝓝ˢ (escapeCorr 0) := by
-      apply IsOpen.mem_nhdsSet isOpen_Iio
+      rw [IsOpen.mem_nhdsSet isOpen_Iio]
       simp only [escapeCorr, ↓reduceIte]
       intro y hy
       rw [Set.mem_singleton_iff] at hy
@@ -331,8 +334,9 @@ theorem closedGraph_not_hemicontinuity :
     have hlt : x'⁻¹ < 1 := hmem hval
     have hx'le : x' ≤ 1 / 2 := min_le_right _ _
     have hge : (2 : ℝ) ≤ x'⁻¹ := by
-      rw [le_inv_iff₀ hx'pos]
-      nlinarith [hx'le, hx'pos]
+      have h := (inv_le_inv₀ (by norm_num : (0 : ℝ) < 1 / 2) hx'pos).mpr hx'le
+      norm_num at h
+      exact h
     linarith
 
 /-- **Non-vacuity witness.** Every interface hypothesis is discharged
@@ -361,11 +365,11 @@ theorem toolkit_witness :
       GEOverlap.priceSimplex_nonempty (ContinuousMap.id _)
     exact ⟨x, rfl⟩
   · exact GEOverlap.simplex_kakutani _ hcg
-      (fun _ => ⟨Subset.rfl, GEOverlap.priceSimplex_convex,
+      (fun _ => ⟨subset_rfl, GEOverlap.priceSimplex_convex,
         GEOverlap.priceSimplex_nonempty⟩)
   · exact closedGraph_prod _ _ hcg hcg
   · exact closedGraph_sum _ _ hcg hcg (GEOverlap.priceSimplex (Fin 2))
-      GEOverlap.priceSimplex_compact (fun _ => Subset.rfl)
+      GEOverlap.priceSimplex_compact (fun _ => subset_rfl)
   · intro p
     exact (argmax_package (fun _ : ℝ × ℝ => (0 : ℝ)) continuous_const
       (fun _ => Set.Icc (0 : ℝ) 1)
@@ -373,7 +377,8 @@ theorem toolkit_witness :
       (fun p y hy q _ => ⟨fun _ => y, fun _ => hy, tendsto_const_nhds⟩)
       (fun _ => isCompact_Icc)
       (fun _ => ⟨0, by norm_num⟩)
-      (fun _ x _ y _ a b _ _ _ => by simp)).2.1 p
+      (fun _ _r _x hx _y hy _a _b ha hb hab =>
+        ⟨(convex_Icc (0 : ℝ) 1) hx.1 hy.1 ha hb hab, hx.2⟩)).2.1 p
 
 #print axioms FixedPointToolkit.brouwer_interface
 #print axioms FixedPointToolkit.kakutani_interface

@@ -222,7 +222,8 @@ theorem dispatchBR_properties (c cap : J → ℝ) (a : J → ι → ℝ)
   have hcompact :
       IsCompact {x : J → ℝ |
         CostBasedComputeDispatch.FeasibleDispatch cap a X D x} :=
-    (isCompact_univ_pi fun j => isCompact_Icc).of_isClosed_subset
+    (isCompact_univ_pi (s := fun j => Set.Icc (0 : ℝ) (cap j))
+      fun j => isCompact_Icc).of_isClosed_subset
       hclosed (fun x hx j _ => hx.1 j)
   have hcont_joint : Continuous
       (fun pr : (J → ℝ) × (J → ℝ) =>
@@ -540,11 +541,21 @@ theorem supplyBR_properties (q : ι → ℝ) (a : J → ι → ℝ)
         (hl2 j) (fun n => ((hu n).1 j).1),
       le_of_tendsto_of_tendsto' (hl2 j) tendsto_const_nhds
         (fun n => ((hu n).1 j).2)⟩, fun y hy => ?_⟩
-    exact le_of_tendsto_of_tendsto'
-      (tendsto_finsetSum _ fun j _ =>
-        (hl1.sub tendsto_const_nhds).mul tendsto_const_nhds)
-      (tendsto_finsetSum _ fun j _ =>
-        (hl1.sub tendsto_const_nhds).mul (hl2 j))
+    have hlim1 : Tendsto
+        (fun n => ∑ j, ((u n).1
+          - HeterogeneousComputeOperators.unitCostOp q a j) * y j)
+        atTop (𝓝 (∑ j, (l.1
+          - HeterogeneousComputeOperators.unitCostOp q a j) * y j)) :=
+      tendsto_finsetSum _ fun j _ =>
+        (hl1.sub tendsto_const_nhds).mul tendsto_const_nhds
+    have hlim2 : Tendsto
+        (fun n => ∑ j, ((u n).1
+          - HeterogeneousComputeOperators.unitCostOp q a j) * (u n).2 j)
+        atTop (𝓝 (∑ j, (l.1
+          - HeterogeneousComputeOperators.unitCostOp q a j) * l.2 j)) :=
+      tendsto_finsetSum _ fun j _ =>
+        (hl1.sub tendsto_const_nhds).mul (hl2 j)
+    exact le_of_tendsto_of_tendsto' hlim1 hlim2
       (Filter.Eventually.of_forall fun n => (hu n).2 y hy)
   · intro j₀ t ht0 ht1
     refine ⟨Function.update
