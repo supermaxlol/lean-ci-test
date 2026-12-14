@@ -334,10 +334,10 @@ theorem stationary_funding_regression
     (Kcp δw δr δo : ℕ → ℝ) (t : ℕ)
     {I κ : Type*} [Fintype I] [Fintype κ]
     (A6 α6 γ6 uc6 β6 δ6 δc6 lam6 ph6 p6 σ6 θ6 : ℝ)
-    (μ φ βi x ℓ mm : I → ℝ) (qa : κ → ℝ)
+    (μ φ βi x ℓ mm : I → ℝ) (qa aa6 : κ → ℝ)
     (hA6 : 0 < A6) (hγ6 : 0 < γ6) (hγ61 : γ6 < 1) (huc6 : 0 < uc6)
     (econ : EndogenousReproducingEconomy.ReproducingEconomy
-      A6 α6 γ6 uc6 β6 δ6 δc6 lam6 ph6 p6 σ6 θ6 μ φ βi x ℓ mm qa) :
+      A6 α6 γ6 uc6 β6 δ6 δc6 lam6 ph6 p6 σ6 θ6 μ φ βi x ℓ mm qa aa6) :
     savings + retained = δ * K + q * δc * Kc ∧
     (δ * K) / (savings + retained)
         + (q * δc * Kc) / (savings + retained) = 1 ∧
@@ -357,7 +357,7 @@ theorem stationary_funding_regression
     (holding := holding) hfund hKc hden Kcp δw δr δo t
   have hacc := EndogenousReproducingEconomy.acceptance_tests
     (I := I) (κ := κ) A6 α6 γ6 uc6 β6 δ6 δc6 lam6 ph6 p6 σ6 θ6
-    μ φ βi x ℓ mm qa hA6 hγ6 hγ61 huc6 econ
+    μ φ βi x ℓ mm qa aa6 hA6 hγ6 hγ61 huc6 econ
   obtain ⟨_, _, _, _, _, hagg, _⟩ := hacc
   exact ⟨hstat.1, hstat.2.1, hstat.2.2.1, hstat.2.2.2.1, hstat.2.2.2.2,
     hagg⟩
@@ -402,7 +402,7 @@ theorem clearing_not_capacity (f : FundingClearing)
     JointGoodsLabourComputeClearing.price_cannot_clear_physical_shortage
       (κ := κ) (J := J) cap a X C hcap,
     JointGoodsLabourComputeClearing.clearing_without_funding
-      (κ := κ) (J := J) A α γ K L C w r p cons invG Mh qq aa
+      (κ := κ) A α γ K L C w r p cons invG Mh qq aa
       hA hK hL hγ hp hjoint⟩
 
 /-- **NEGATIVE: cheap equity is not cheap capacity.** Issuing below the

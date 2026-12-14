@@ -745,11 +745,12 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
             + (b.reserve (t + 1) - b.reserve t)
           = b.receipts t + b.resaleProceeds t + b.financeIn t
             - b.inputCost t - b.wages t - b.maintenance t
-            - (b.cash (t + 1) - b.cash t) + b.reserveDraw t ∧
+            - (b.cash (t + 1) - b.cash t) + b.reserveIn t
+            - b.reserveDraw t ∧
         b.distributions t + b.capex t
           ≤ b.receipts t + b.resaleProceeds t + b.financeIn t
             - b.inputCost t - b.wages t - b.maintenance t
-            - r + b.reserveDraw t) ∧
+            - r + b.reserveIn t - b.reserveDraw t) ∧
     (∀ {I' : Type*} [Fintype I'] [Nonempty I'] {γ : ℝ}
         {β x0 : I' → ℝ} {i : I'},
       0 ≤ γ → (∀ j, 0 < β j) → VotedOwnership.Simplex x0 →

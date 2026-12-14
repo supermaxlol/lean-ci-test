@@ -354,8 +354,8 @@ theorem refinement_boundary :
   · rintro ⟨L, hL⟩
     have hfun :
         (fun n => gridMean (fun _ : Fin 1 => 1)
-            ⟨fun _ => (n : ℝ), fun _ => 0,
-              fun _ => Nat.cast_nonneg n⟩)
+            (⟨fun _ => (n : ℝ), fun _ => 0,
+              fun _ => Nat.cast_nonneg n⟩ : CapitalGrid (Fin 1)))
           = fun n : ℕ => (n : ℝ) :=
       funext hmean
     rw [hfun] at hL
