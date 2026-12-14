@@ -490,7 +490,7 @@ theorem lambda_one_continuum (γ' c : ℝ) (hγ : 0 ≤ γ') (hc : 0 < c) (y : I
 omit [Nonempty I] in
 /-- So with `λ = 1` and equal fractions the stationary equilibrium is not unique: its shares can
 be replaced by any split. -/
-theorem lambda_one_not_unique (hc : 0 < (c : ℝ)) (hδ : 0 < δ) (hδ1 : δ < 1)
+theorem lambda_one_not_unique {c : ℝ} (hc : 0 < (c : ℝ)) (hδ : 0 < δ) (hδ1 : δ < 1)
     (S : IsStationary μ m φ (fun _ => c) A α s δ 1 K L w r γ ℓ x) {y : I → ℝ}
     (hy : Simplex y) : IsStationary μ m φ (fun _ => c) A α s δ 1 K L w r γ ℓ y :=
   { S with
