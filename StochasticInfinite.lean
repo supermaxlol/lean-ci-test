@@ -88,7 +88,7 @@ lemma bdd (H : Hyp A r f p β Rb) (v : X →ᵇ ℝ) (x : X) : BddAbove (obj r f
 
 lemma obj_cont (H : Hyp A r f p β Rb) (v : X →ᵇ ℝ) : Continuous (Function.uncurry (obj r f p β v)) := by
   show Continuous fun q : X × Act => r q.1 q.2 + β * ∑ s, p s * v (f q.1 q.2 s)
-  exact H.hr.add (continuous_const.mul (continuous_finset_sum _ fun s _ =>
+  exact H.hr.add (continuous_const.mul (continuous_finsetSum _ fun s _ =>
     continuous_const.mul (v.continuous.comp (H.hf s))))
 
 lemma Tf_cont (H : Hyp A r f p β Rb) (v : X →ᵇ ℝ) : Continuous (Tf A r f p β v) :=

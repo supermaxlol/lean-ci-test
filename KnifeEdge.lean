@@ -20,6 +20,7 @@ open MarketSelection SelectionAS
 variable {Hh Sx : Type*} [Fintype Hh] [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx]
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+omit [Fintype Hh] in
 /-- (i) Zero total drift keeps the expected log ratio at its start. -/
 theorem mean_log_ratio {q : Sx → ℝ} (hq1 : ∑ s, q s = 1) {π : Hh → Sx → ℝ}
     (hπ : ∀ h s, 0 < π h s) {h k : Hh} {β : ℝ} (hβ : 0 < β)
@@ -42,10 +43,11 @@ theorem mean_log_ratio {q : Sx → ℝ} (hq1 : ∑ s, q s = 1) {π : Hh → Sx �
   have e : ∀ x, Real.log (T x n h / T x n k) = L0 + ∑ i ∈ range n, f (ω i x) := fun x => by
     rw [SelectionDrift.log_ratio_sum hπ (hT x) hβ (hstep x) n, h0]
   simp_rw [e]
-  rw [integral_add (integrable_const _) (integrable_finset_sum _ fun i _ => hint i),
-    integral_finset_sum _ fun i _ => hint i]
+  rw [integral_add (integrable_const _) (integrable_finsetSum _ fun i _ => hint i),
+    integral_finsetSum _ fun i _ => hint i]
   simp [hmean]
 
+omit [Fintype Hh] [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] in
 /-- (ii) Equal types keep the ratio fixed. -/
 theorem equal_types {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {h k : Hh} (hsame : π h = π k)
     {T : ℕ → Hh → ℝ} {ω : ℕ → Sx}

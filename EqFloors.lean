@@ -37,7 +37,7 @@ lemma holding_le (e : SelEq θ K c π R S q u) (h : Hh) (j : J) : u h j ≤ K j 
   exact h1.trans (min_le_right _ _)
 
 /-- (ii) State wealth is bounded above. -/
-lemma W_le (e : SelEq θ K c π R S q u) {Rb : ℝ} (hRb : 0 ≤ Rb) (hR0 : ∀ s j, 0 ≤ R s j)
+lemma W_le (e : SelEq θ K c π R S q u) {Rb : ℝ} (hRb : 0 ≤ Rb) (_hR0 : ∀ s j, 0 ≤ R s j)
     (hR : ∀ s j, R s j ≤ Rb) (h : Hh) (s : Sx) : W R (u h) s ≤ Rb * ∑ j, K j := by
   unfold W
   rw [mul_sum]
@@ -62,7 +62,7 @@ theorem price_floor (e : SelEq θ K c π R S q u) {Rb Smin πmin r0 : ℝ} (hRb 
       hW (W_le e hRb hR0 hR h s)
   have hnn : 0 ≤ πmin * r0 / (Rb * ∑ k, K k) := by
     have : 0 ≤ ∑ k, K k := by
-      by_contra hneg; push_neg at hneg
+      by_contra hneg; push Not at hneg
       have := W_le e hRb hR0 hR h s
       nlinarith
     positivity
@@ -92,7 +92,7 @@ theorem price_ceiling (e : SelEq θ K c π R S q u) {Sb cm θ0 K0 : ℝ} (hSb : 
     · exact le_max_of_le_left (le_max_of_le_left h2c)
     by_cases h1 : q j ≤ 1
     · exact le_max_of_le_left (le_max_of_le_right h1)
-    push_neg at h2c h1
+    push Not at h2c h1
     have hqc : 1 / 2 ≤ q j - c j := by linarith [hc j]
     rw [max_eq_left (by linarith)] at hone
     have hθj := hθ j

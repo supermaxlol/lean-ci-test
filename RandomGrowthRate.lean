@@ -61,6 +61,7 @@ theorem sh_sum (n : ℕ) : ∑ k, sh S n k = 1 := by
 
 include hstep
 
+omit [Nonempty A] in
 theorem raw_eq (n : ℕ) (k : H) : raw (sh S n) (g (ω n)) (e (ω n)) k = S (n + 1) k / tot S n := by
   have ht := (tot_pos hS n).ne'
   unfold raw sh
@@ -68,6 +69,7 @@ theorem raw_eq (n : ℕ) (k : H) : raw (sh S n) (g (ω n)) (e (ω n)) k = S (n +
   unfold tot at ht ⊢
   field_simp
 
+omit [Nonempty A] in
 theorem tot_step (n : ℕ) : tot S (n + 1) = tot S n * Γ g e (ω n) (sh S n) := by
   have ht := (tot_pos hS n).ne'
   unfold Γ
@@ -75,6 +77,7 @@ theorem tot_step (n : ℕ) : tot S (n + 1) = tot S n * Γ g e (ω n) (sh S n) :=
   show tot S (n + 1) = tot S n * (tot S (n + 1) / tot S n)
   field_simp
 
+omit [Nonempty A] in
 /-- The shares follow stage 531's dynamics. -/
 theorem share_step (n : ℕ) : sh S (n + 1) = next (sh S n) (g (ω n)) (e (ω n)) := by
   have ht := (tot_pos hS n).ne'
@@ -88,6 +91,7 @@ theorem share_step (n : ℕ) : sh S (n + 1) = next (sh S n) (g (ω n)) (e (ω n)
   show S (n + 1) k / tot S (n + 1) = _
   field_simp
 
+omit [Nonempty A] in
 theorem log_tot (n : ℕ) :
     Real.log (tot S n) = Real.log (tot S 0) + ∑ t ∈ range n, Real.log (Γ g e (ω t) (sh S t)) := by
   induction n with
@@ -103,6 +107,7 @@ theorem log_tot (n : ℕ) :
 
 end Path
 
+omit [Nonempty A] in
 /-- The growth factor is at least `ε`. -/
 theorem Γ_ge (hb : Bounds g e G ε D) {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (a : A) : ε ≤ Γ g e a x := by
   obtain ⟨h0⟩ := ‹Nonempty H›
@@ -112,6 +117,7 @@ theorem Γ_ge (hb : Bounds g e G ε D) {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (
     _ ≤ ∑ k, (x k * g a k + e a k) :=
         sum_le_sum fun k _ => le_add_of_nonneg_left (mul_nonneg (hx k) (hb.hg a k))
 
+omit [Nonempty H] [Nonempty A] in
 /-- The growth factor is at most `D`. -/
 theorem Γ_le (hb : Bounds g e G ε D) {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (hx1 : ∑ k, x k = 1) (a : A) :
     Γ g e a x ≤ D := by
@@ -123,6 +129,7 @@ theorem Γ_le (hb : Bounds g e G ε D) {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (
     rw [← hx1]; exact single_le_sum (fun j _ => hx j) (mem_univ k)
   exact mul_le_of_le_one_left (hb.hg a k) hk
 
+omit [Nonempty A] in
 /-- Lipschitz bound for `log Γ` in the shares. -/
 theorem logΓ_close (hb : Bounds g e G ε D) {x y : H → ℝ} (hx : ∀ h, 0 ≤ x h) (hy : ∀ h, 0 ≤ y h) (a : A) :
     |Real.log (Γ g e a x) - Real.log (Γ g e a y)| ≤ G / ε * ∑ k, |x k - y k| := by
@@ -214,6 +221,7 @@ theorem rate_gap (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ h, ε /
 
 /-! (ii) The ergodic average along the stationary share process. -/
 
+omit [Nonempty A] in
 lemma T_iter (t : ℕ) (ω : ℤ → A) (i : ℤ) : (T^[t] ω) i = ω (i + t) := by
   induction t generalizing ω with
   | zero => simp
@@ -222,6 +230,7 @@ lemma T_iter (t : ℕ) (ω : ℤ → A) (i : ℤ) : (T^[t] ω) i = ω (i + t) :=
     show ω (i + t + 1) = ω (i + ((t + 1 : ℕ) : ℤ))
     congr 1; push_cast; ring
 
+omit [Nonempty A] in
 lemma past_iter (t : ℕ) (ω : ℤ → A) : past (T^[t] ω) 0 = past ω t := by
   funext i
   show (T^[t] ω) (0 - 1 - i) = ω (t - 1 - i)
@@ -230,6 +239,7 @@ lemma past_iter (t : ℕ) (ω : ℤ → A) : past (T^[t] ω) 0 = past ω t := by
 /-- The stationary log growth factor at time `0`. -/
 def φ (g e : A → H → ℝ) (x₀ : H → ℝ) (ω : ℤ → A) : ℝ := Real.log (Γ g e (ω 0) (X g e x₀ ω 0))
 
+omit [Nonempty H] [Nonempty A] in
 lemma φ_iter (x₀ : H → ℝ) (t : ℕ) (ω : ℤ → A) :
     φ g e x₀ (T^[t] ω) = Real.log (Γ g e (ω t) (X g e x₀ ω t)) := by
   unfold φ X

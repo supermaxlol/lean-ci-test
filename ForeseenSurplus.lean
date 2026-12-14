@@ -58,7 +58,7 @@ theorem opt_exists {γ : ℝ} (hγ : 0 ≤ γ) {π a c : T → ℝ} (hπ : ∀ t
   -- maximise on the compact interval [0, y − δ]
   have hcont : ContinuousOn (V γ π a c y) (Icc 0 (y - δ)) := by
     unfold V
-    refine ContinuousOn.add ?_ (continuousOn_const.mul (continuousOn_finset_sum _ fun t _ =>
+    refine ContinuousOn.add ?_ (continuousOn_const.mul (continuousOn_finsetSum _ fun t _ =>
       continuousOn_const.mul ?_))
     · exact (continuousOn_const.sub continuousOn_id).log fun x hx => by
         have := hx.2; exact (sub_pos.2 (by linarith : x < y)).ne'
@@ -113,7 +113,7 @@ theorem cycle_fixed {Hh : Type*} [Fintype Hh] {σ : Hh → ℝ → ℝ} {Y : ℝ
     ∃ A ∈ Icc (0 : ℝ) Y, ∑ h, σ h A = A := by
   set g : ℝ → ℝ := fun A => ∑ h, σ h A - A
   have hg : ContinuousOn g (Icc 0 Y) :=
-    (continuousOn_finset_sum _ fun h _ => hσ h).sub continuousOn_id
+    (continuousOn_finsetSum _ fun h _ => hσ h).sub continuousOn_id
   have h0 : 0 ≤ g 0 := by
     simp only [g, sub_zero]
     exact sum_nonneg fun h _ => hσ0 h 0 ⟨le_rfl, hY⟩

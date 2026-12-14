@@ -38,6 +38,7 @@ def Nf (p a b : Sx → ℝ) (y t : ℝ) : ℝ := ∑ s, p s * ((b s - a s) / (se
 
 def Mf (p a b : Sx → ℝ) (y t : ℝ) : ℝ := ∑ s, p s * (seg a b t s / (seg a b t s + y))
 
+omit [Fintype Sx] in
 lemma seg_nonneg {a b : Sx → ℝ} (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, 0 ≤ b s) {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1)
     (s : Sx) : 0 ≤ seg a b t s := by
   have e : seg a b t s = (1 - t) * a s + t * b s := by unfold seg; ring
@@ -45,6 +46,7 @@ lemma seg_nonneg {a b : Sx → ℝ} (ha : ∀ s, 0 ≤ a s) (hb : ∀ s, 0 ≤ b
   have h1 : 0 ≤ 1 - t := by linarith [ht.2]
   exact add_nonneg (mul_nonneg h1 (ha s)) (mul_nonneg ht.1 (hb s))
 
+omit [Fintype Sx] in
 lemma seg_pos_some {a b : Sx → ℝ} (hb : ∀ s, 0 ≤ b s) (hpa : ∃ s, 0 < a s) (hpb : ∃ s, 0 < b s)
     {t : ℝ} (ht : t ∈ Icc (0:ℝ) 1) : ∃ s, 0 < seg a b t s := by
   rcases lt_or_eq_of_le ht.2 with h | h
@@ -60,12 +62,14 @@ lemma seg_pos_some {a b : Sx → ℝ} (hb : ∀ s, 0 ≤ b s) (hpa : ∃ s, 0 < 
     unfold seg
     linarith
 
+omit [Fintype Sx] in
 lemma hd_segN (a b : Sx → ℝ) (t : ℝ) (s : Sx) :
     HasDerivAt (fun t => seg a b t s) (b s - a s) t := by
   have h := ((hasDerivAt_id t).mul_const (b s - a s)).const_add (a s)
   unfold seg
   simpa using h
 
+omit [Fintype Sx] in
 lemma hd_seg (a b : Sx → ℝ) (y t : ℝ) (s : Sx) :
     HasDerivAt (fun t => seg a b t s + y) (b s - a s) t :=
   (hd_segN a b t s).add_const y
@@ -162,7 +166,7 @@ theorem g_strict {p a b : Sx → ℝ} (hp : ∀ s, 0 < p s) (ha : ∀ s, 0 ≤ a
 lemma pos_of_phi {p a : Sx → ℝ} (ha : ∀ s, 0 ≤ a s) {y : ℝ} (hY : 0 < ∑ s, p s * (a s / (a s + y))) :
     ∃ s, 0 < a s := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have : ∑ s, p s * (a s / (a s + y)) = 0 :=
     Finset.sum_eq_zero fun s _ => by rw [le_antisymm (hc s) (ha s)]; simp
   linarith
@@ -180,7 +184,7 @@ theorem two_eq_ineq {p a b : Sx → ℝ} (hp : ∀ s, 0 < p s) (ha : ∀ s, 0 �
   set V := ∑ s, p s * (b s / (b s + y))
   have strict : a ≠ b → 2 < X / Y + U / V := fun hne => by
     have hd : ∃ s, a s ≠ b s := by
-      by_contra hc; push_neg at hc; exact hne (funext hc)
+      by_contra hc; push Not at hc; exact hne (funext hc)
     have hg := g_strict hp ha hb (pos_of_phi ha hY) (pos_of_phi hb hV) hy hd
     have s0 : ∀ s, seg a b 0 s = a s := fun s => by unfold seg; ring
     have s1 : ∀ s, seg a b 1 s = b s := fun s => by unfold seg; ring
@@ -237,6 +241,7 @@ theorem spend_ge {π : Sx → ℝ} {R : Sx → J → ℝ} {w y : ℝ} {q u v : J
   rw [← spend_cross]
   exact sum_le_sum fun j _ => by rw [mul_comm (q j)]; exact mul_le_mul_of_nonneg_left (hle j) (hv j)
 
+omit [Fintype Sx] in
 lemma W_nonneg {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j) {u : J → ℝ} (hu : ∀ j, 0 ≤ u j) (s : Sx) :
     0 ≤ W R u s := sum_nonneg fun j _ => mul_nonneg (hR s j) (hu j)
 
@@ -256,9 +261,9 @@ theorem house_Y {π : Sx → ℝ} {R : Sx → J → ℝ} {y S : ℝ} (hS : 0 < S
   have g1 := spend_ge (v := u') hu' hle
   have g2 := spend_ge (v := u) hu hle'
   have hY : 0 < phi π R y u := by
-    by_contra h; push_neg at h; nlinarith [mul_nonpos_iff.2 (Or.inl ⟨hw.le, h⟩)]
+    by_contra h; push Not at h; nlinarith [mul_nonpos_iff.2 (Or.inl ⟨hw.le, h⟩)]
   have hV : 0 < phi π R y u' := by
-    by_contra h; push_neg at h; nlinarith [mul_nonpos_iff.2 (Or.inl ⟨hw'.le, h⟩)]
+    by_contra h; push Not at h; nlinarith [mul_nonpos_iff.2 (Or.inl ⟨hw'.le, h⟩)]
   refine ⟨hY, hV, e1, e2, ?_⟩
   set X := ∑ s, π s * (W R u' s / (W R u s + y))
   set U := ∑ s, π s * (W R u s / (W R u' s + y))
@@ -278,7 +283,7 @@ theorem house_Y {π : Sx → ℝ} {R : Sx → J → ℝ} {y S : ℝ} (hS : 0 < S
 
 lemma holder {f : Hh → ℝ} (h : 0 < ∑ i, f i) : ∃ i, 0 < f i := by
   by_contra hc
-  push_neg at hc
+  push Not at hc
   exact absurd h (not_lt.2 (sum_nonpos fun i _ => hc i))
 
 /-- Uniqueness of the A3 equilibrium with reserve income for any number of issues: state wealth of every household,

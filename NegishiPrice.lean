@@ -81,6 +81,7 @@ lemma phi_le_one {π : Sx → ℝ} (hπ : ∀ s, 0 ≤ π s) (hπ1 : ∑ s, π s
   calc π s * (W R u s / (W R u s + y)) ≤ π s * 1 := mul_le_mul_of_nonneg_left this (hπ s)
     _ = π s := mul_one _
 
+omit [Fintype Hh] in
 lemma share_eq (π : Hh → Sx → ℝ) (R : Sx → J → ℝ) (y : Hh → ℝ) (u : Hh → J → ℝ) (h : Hh) :
     share π y (prof R u) h = phi (π h) R (y h) (u h) := rfl
 

@@ -111,6 +111,7 @@ theorem marg_le_log (pr e E c : Nd → ℝ) (hpr : ∀ n, 0 < pr n) (hE : ∀ n,
   have hδ : 0 < δ pr e E n := lt_min (hE n) (exp_pos _)
   exact inv_anti₀ hδ (floor_log pr e E c hpr hE hc hU n)
 
+omit [DecidableEq Nd] in
 /-- The endowment satisfies the participation constraint when it lies below the cap. -/
 theorem endow_ok (pr e E : Nd → ℝ) (heE : ∀ n, e n ≤ E n) :
     ∑ k, pr k * log (e k) ≤ ∑ k, pr k * ut (E k) (e k) :=

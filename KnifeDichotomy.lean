@@ -20,6 +20,7 @@ namespace KnifeDichotomy
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {X : ℕ → Ω → ℝ}
 
+omit [IsProbabilityMeasure μ] in
 /-- (i) A nonzero mean makes the walk escape. -/
 theorem escape (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
     (hint : Integrable (X 0) μ) (hm : ∫ x, X 0 x ∂μ ≠ 0) :

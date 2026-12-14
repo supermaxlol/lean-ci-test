@@ -58,6 +58,7 @@ def seed (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 : ℝ) (X0
   ((fun i => (1 - τ0) * resources Pl E a s L i, X0, m0),
     max (Pl.buffer - L) 0 + τ0 * ∑ i, resources Pl E a s L i)
 
+omit [Fintype J] in
 /-- (i) The date-0 state is admissible. -/
 theorem seed_ok [Nonempty I] (Pl : Plan) (E : Economy I S) {q : ℝ} {a : I → ℝ} (he : Equilibrium Pl E q a)
     (s : S) {L : ℝ} (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) {τ0 : ℝ} (hτ0 : 0 < τ0)
@@ -72,6 +73,7 @@ theorem seed_ok [Nonempty I] (Pl : Plan) (E : Economy I S) {q : ℝ} {a : I → 
   have := mul_pos hτ0 hs
   linarith [le_max_right (Pl.buffer - L) 0]
 
+omit [Fintype S] [Fintype J] in
 /-- (ii) Date-0 accounts. -/
 theorem seed_accounts (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 : ℝ) (X0 m0 : J → ℝ) :
     ∑ i, (seed Pl E a s L τ0 X0 m0).1.1 i + (seed Pl E a s L τ0 X0 m0).2 =
@@ -81,6 +83,7 @@ theorem seed_accounts (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L �
     rw [mul_sum]
   rw [this]; ring
 
+omit [Fintype J] in
 /-- (iii) From a formation equilibrium: exactly one gated path, all dates admissible, with the long-run floor. -/
 theorem formed_cycle [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) I) {r : Rules Sx J I Ξ} (hr : Ok r)
@@ -108,6 +111,7 @@ theorem formed_cycle [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X, 
     (fun p a b p1 p2 hp h1 h2 => rstep_unique hr hp h1 h2) h0
   exact ⟨h1, h2, h3, fun hd hdiv t => long_floor hAv P hr hg hd hdiv cert h0 ξ σ t⟩
 
+omit [Fintype J] in
 /-- (iv) From primitives: formation exists and starts an admissible, unique gated cycle. -/
 theorem formation_to_cycle [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) I) {r : Rules Sx J I Ξ} (hr : Ok r)

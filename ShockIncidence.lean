@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 807 (draft): debt and ownership under the same physical shock.
+/-! Stage 807 : debt and ownership under the same physical shock.
 
 One enterprise, finitely many states `s` with probabilities `π s ≥ 0`, revenue `R s ≥ 0` after the physical shock
 (fuel shortfall, idle hardware, failed demand). It is financed in one of two ways.
@@ -101,5 +101,15 @@ theorem public_cost_pos_iff {π R : S → ℝ} {D : ℝ} (hπ : ∀ s, 0 ≤ π 
     · intro h0; rw [← h0, mul_zero] at hs; exact lt_irrefl _ hs
   · rintro ⟨s, hπs, hRs⟩
     exact ⟨s, Finset.mem_univ _, mul_pos hπs ((shortfall_pos_iff D (R s)).2 hRs)⟩
+
+#print axioms ShockIncidence.debt_split
+#print axioms ShockIncidence.shortfall_pos_iff
+#print axioms ShockIncidence.own_le
+#print axioms ShockIncidence.own_shortfall_zero
+#print axioms ShockIncidence.equal_value
+#print axioms ShockIncidence.shock_default_mono
+#print axioms ShockIncidence.shock_cost_mono
+#print axioms ShockIncidence.own_no_default
+#print axioms ShockIncidence.public_cost_pos_iff
 
 end ShockIncidence

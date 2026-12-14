@@ -175,7 +175,7 @@ theorem ustar_ge (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hε0 : 0 < ε) (hε : ε ≤
       rw [e]
       nlinarith [mul_nonneg hc this]
     linarith
-  haveI : Nonempty X := ⟨one⟩
+  have : Nonempty X := ⟨one⟩
   have hi : Rh β + β * i ≤ i := le_ciInf step
   have h1 : 0 < 1 - β := by linarith
   have hi' : Rh β / (1 - β) ≤ i := by rw [div_le_iff₀ h1]; linarith

@@ -39,6 +39,7 @@ variable {Sx J : Type*} [Fintype Sx] [Fintype J] [Nonempty Sx]
 /-- Positive vectors. -/
 def P : Set (Sx → ℝ) := {w | ∀ s, 0 < w s}
 
+omit [Fintype Sx] [Nonempty Sx] in
 lemma P_convex : Convex ℝ (P : Set (Sx → ℝ)) := fun x hx y hy a b ha hb hab s => by
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   rcases ha.lt_or_eq with ha' | rfl
@@ -85,6 +86,7 @@ lemma S_pos (hπ : ∀ s, 0 < π s) {w : Sx → ℝ} (hw : w ∈ P) : 0 < S ρ �
 lemma M_pos (hπ : ∀ s, 0 < π s) {w : Sx → ℝ} (hw : w ∈ P) : 0 < M ρ π w :=
   Real.rpow_pos_of_pos (S_pos hπ hw) _
 
+omit [Nonempty Sx] in
 lemma S_smul {t : ℝ} (ht : 0 < t) {w : Sx → ℝ} (hw : w ∈ P) : S ρ π (t • w) = t ^ ρ * S ρ π w := by
   simp only [S, Pi.smul_apply, smul_eq_mul, mul_sum]
   exact sum_congr rfl fun s _ => by rw [Real.mul_rpow ht.le (hw s).le]; ring
@@ -191,6 +193,7 @@ theorem L_concave (hρ : ρ ≠ 0) (hρ1 : ρ < 1) (hπ : ∀ s, 0 < π s) : Con
     · simp only [zero_add] at hlm; subst hlm; simpa using hMy
   exact h2.trans (Real.log_le_log hpos h1)
 
+omit [Nonempty Sx] in
 /-- (i) The log case `δ = 0`. -/
 theorem Llog_concave (hπ : ∀ s, 0 ≤ π s) : ConcaveOn ℝ P (fun w : Sx → ℝ => ∑ s, π s * Real.log (w s)) := by
   refine ⟨P_convex, fun x hx y hy l m hl hm hlm => ?_⟩
@@ -214,13 +217,16 @@ def Fz (y : ℝ) (q : J → ℝ) (z : J → ℝ) : Prop := (∀ j, 0 ≤ z j) �
 
 variable {Lf : (Sx → ℝ) → ℝ} {γ y : ℝ} {q : J → ℝ} {R : Sx → J → ℝ} {τ : Sx → ℝ}
 
+omit [Fintype Sx] [Nonempty Sx] in
 lemma Wt_pos (hR : ∀ s j, 0 ≤ R s j) (hτ : ∀ s, 0 < τ s) {z : J → ℝ} (hz : ∀ j, 0 ≤ z j) : Wt R τ z ∈ P :=
   fun s => add_pos_of_nonneg_of_pos (sum_nonneg fun j _ => mul_nonneg (hR s j) (hz j)) (hτ s)
 
+omit [Fintype Sx] [Nonempty Sx] in
 lemma Wt_cont (R : Sx → J → ℝ) (τ : Sx → ℝ) : Continuous (Wt R τ) :=
-  continuous_pi fun s => (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j)).add
+  continuous_pi fun _s => (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)).add
     continuous_const
 
+omit [Fintype Sx] [Nonempty Sx] in
 /-- (ii) An optimal portfolio exists. -/
 theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : ∀ j, 0 < q j)
     (hR : ∀ s j, 0 ≤ R s j) (hτ : ∀ s, 0 < τ s) :
@@ -229,7 +235,7 @@ theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : 
   have hqz : ∀ z : J → ℝ, (∀ j, 0 ≤ z j) → ∀ j, q j * z j ≤ ∑ j, q j * z j := fun z hz j =>
     single_le_sum (f := fun j => q j * z j) (fun j _ => mul_nonneg (hq j).le (hz j)) (mem_univ j)
   have hcl : ∀ c : ℝ, IsClosed {z : J → ℝ | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ c} := fun c => by
-    simp only [Set.setOf_and, Set.setOf_forall]
+    simp only [Set.ofPred_and, Set.ofPred_forall]
     exact (isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)).inter
       (isClosed_le (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j)) continuous_const)
   have hbdd : ∀ c : ℝ, IsCompact {z : J → ℝ | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j ≤ c} := fun c => by
@@ -259,7 +265,7 @@ theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : 
   have hKsub : ∀ z ∈ K, Fz y q z := fun z hz => ⟨hz.1, by linarith [hz.2]⟩
   have hVc : ContinuousOn (V Lf γ y q R τ) K := by
     refine ContinuousOn.add ?_ (continuousOn_const.mul (hLc.mono fun z hz => ⟨hz.1, by linarith [hz.2]⟩))
-    refine (continuousOn_const.sub (continuous_finset_sum _ fun j _ =>
+    refine (continuousOn_const.sub (continuous_finsetSum _ fun j _ =>
       continuous_const.mul (continuous_apply j)).continuousOn).log fun z hz => ?_
     exact (show 0 < y - ∑ j, q j * z j by linarith [hz.2]).ne'
   have h0K : (0 : J → ℝ) ∈ K := ⟨fun _ => le_rfl, by simp; linarith⟩
@@ -269,6 +275,7 @@ theorem opt_exists (hL : ContinuousOn Lf P) (hγ : 0 ≤ γ) (hy : 0 < y) (hq : 
   · exact hmax ⟨hz'.1, h⟩
   · exact (hlow z' hz' (not_le.1 h)).le.trans (hmax h0K)
 
+omit [Fintype Sx] [Nonempty Sx] in
 /-- (ii) Optimal saving is unique. -/
 theorem saving_unique (hLcv : ConcaveOn ℝ P Lf) (hγ : 0 ≤ γ) (hR : ∀ s j, 0 ≤ R s j) (hτ : ∀ s, 0 < τ s)
     {z₁ z₂ : J → ℝ} (h₁ : Fz y q z₁) (h₂ : Fz y q z₂)

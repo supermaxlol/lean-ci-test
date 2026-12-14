@@ -201,7 +201,7 @@ variable {Sx J : Type*} [Fintype Sx] [Fintype J]
 /-- (iv) The whole plan is optimal. -/
 theorem plan_optimal {π : Sx → ℝ} (hπ : ∀ s, 0 ≤ π s) (hπ1 : ∑ s, π s = 1) {R : Sx → J → ℝ}
     {A : ℝ} (hA : 0 < A) {q X : J → ℝ} (hk : Kelly π R A q X) (hq : ∀ j, 0 ≤ q j) {τ N : ℝ}
-    (hτ : τ ∈ Icc (0 : ℝ) 1) (hN : 1 ≤ N) {γ y S : ℝ} (hγ : 0 < γ) (hy : 0 < y) (hSA : S ≤ A)
+    (hτ : τ ∈ Icc (0 : ℝ) 1) (hN : 1 ≤ N) {γ y S : ℝ} (hγ : 0 < γ) (hy : 0 < y) (_hSA : S ≤ A)
     (hS : S = best τ N γ y A) {c : ℝ} {v : J → ℝ} (hc : 0 < c) (hv : ∀ j, 0 ≤ v j)
     (hb : c + ∑ j, q j * v j ≤ y) (hpos : ∀ s, 0 < foreseen R X A τ N (A - S) v s)
     (hT : 0 < keep τ N * (∑ j, q j * v j) + τ / N * (A - S)) :

@@ -89,7 +89,7 @@ theorem adm1_le {c : Claim} (hc : COk1 c) (dis : Prop) : adm1 c dis ≤ c.amt :=
   · exact le_rfl
   · exact hc.1
 
-theorem settle_ok {c : Claim} (hc : COk1 c) {π : ℝ} (hatt : c.att = true) : COk1 (settle c π) := by
+theorem settle_ok {c : Claim} (_hc : COk1 c) {π : ℝ} (hatt : c.att = true) : COk1 (settle c π) := by
   unfold settle; split_ifs with h
   · exact ⟨le_rfl, fun _ _ => hatt⟩
   · exact ⟨by linarith, fun _ _ => hatt⟩
@@ -179,6 +179,7 @@ def admitted (C : Hh → Claim) (e : Ev Hh) (h : Hh) : ℝ := adm1 (C h) (e.disp
 /-- The rules with admitted claims supplied by the register. -/
 def rAdm (r : Rules Sx J Hh Ξ) (a : Hh → ℝ) : Rules Sx J Hh Ξ := { r with adm := fun _ _ _ _ _ => a }
 
+omit [Fintype Sx] [Fintype J] in
 theorem ok_rAdm {r : Rules Sx J Hh Ξ} (hr : Ok r) {a : Hh → ℝ} (ha : ∀ h, 0 ≤ a h) : Ok (rAdm r a) :=
   ⟨hr.hρ0, hr.hρ1, hr.hκ0, hr.hκ1, hr.hτ0, hr.hτ1, hr.hω, hr.hω1, hr.hL0, hr.hL1, hr.hI,
     fun _ _ _ _ _ h => ha h, hr.hd1, hr.hr0, hr.hr1⟩
@@ -201,9 +202,11 @@ def CStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J → 
 
 variable {r : Rules Sx J Hh Ξ} {g : FSt Hh J → Ξ → J → ℝ} {Av : (J → ℝ) → Finset J} {ev : Ξ → Ev Hh}
 
+omit [Fintype Hh] in
 theorem admitted_nonneg {C : Hh → Claim} (hC : ∀ h, COk1 (C h)) (e : Ev Hh) (h : Hh) : 0 ≤ admitted C e h :=
   adm1_nonneg (hC h) _
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem cstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) {q : CSt Hh J} (hq : COk q)
@@ -211,6 +214,7 @@ theorem cstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   obtain ⟨p', hp'⟩ := rstep_exists (g := g) hAv P (ok_rAdm hr (admitted_nonneg hq.2 (ev ξ))) hq.1 ξ s
   exact ⟨(p', _), hp', rfl⟩
 
+omit [Fintype J] in
 /-- (i) Every invariant is preserved. -/
 theorem cstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r)
     (hg : ∀ p ξ j, 0 ≤ g p ξ j) {q q' : CSt Hh J} {ξ : Ξ} {s : Sx} (hq : COk q)
@@ -219,12 +223,14 @@ theorem cstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X
   refine ⟨rstep_pos (ok_rAdm hr (admitted_nonneg hq.2 (ev ξ))) hg hq.1 h1, fun h => ?_⟩
   rw [h2]; exact upd1_ok (hq.2 h) _ _ _ _ _
 
+omit [Fintype J] in
 /-- (i) The next state is unique. -/
 theorem cstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) {q q1 q2 : CSt Hh J}
     {ξ : Ξ} {s : Sx} (hq : COk q) (h1 : CStep Av P r g ev q ξ s q1) (h2 : CStep Av P r g ev q ξ s q2) :
     q1 = q2 :=
   Prod.ext (rstep_unique (ok_rAdm hr (admitted_nonneg hq.2 (ev ξ))) hq.1 h1.1 h2.1) (h1.2.trans h2.2.symm)
 
+omit [Fintype Sx] [Fintype J] in
 /-- (ii) A paid claim was attested and, at that date, undisputed or upheld. -/
 theorem paid_due_process {q : CSt Hh J} (hq : COk q) {e : Ev Hh} {h : Hh} (hp : 0 < paidC r q e h) :
     (q.2 h).att = true ∧ (((q.2 h).st = Cs.attested ∧ ¬ e.dispute h) ∨ (q.2 h).st = Cs.upheld) := by
@@ -234,12 +240,14 @@ theorem paid_due_process {q : CSt Hh J} (hq : COk q) {e : Ev Hh} {h : Hh} (hp : 
   · refine ⟨(hq.2 h).2 ?_ ?_, hc⟩ <;> rcases hc with ⟨hc, -⟩ | hc <;> rw [hc] <;> decide
   · exact absurd rfl hne
 
+omit [Fintype Sx] [Fintype J] in
 /-- (ii) A claim under open dispute is not paid. -/
 theorem disputed_unpaid {q : CSt Hh J} {e : Ev Hh} {h : Hh} (hd : (q.2 h).st = Cs.disputed) :
     paidC r q e h = 0 := by
   unfold paidC pay admitted adm1
-  rw [if_neg (by rintro (⟨hc, -⟩ | hc) <;> rw [hd] at hc <;> exact absurd hc (by decide)), zero_mul]
+  rw [ite_eq_right (by rintro (⟨hc, -⟩ | hc) <;> rw [hd] at hc <;> exact absurd hc (by decide)), zero_mul]
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iii) No overpayment at any date, for every filed claim. -/
 theorem no_overpay {q : CSt Hh J} (hq : COk q) (hB : 0 < q.1.2) (hr : Ok r) (e : Ev Hh) {h : Hh}
     (hne : (q.2 h).st ≠ Cs.none) :
@@ -248,6 +256,7 @@ theorem no_overpay {q : CSt Hh J} (hq : COk q) (hB : 0 < q.1.2) (hr : Ok r) (e :
   no_overpay1 (hq.2 h) hne _ _ _ _ (pay_nonneg (admitted_nonneg hq.2 e) (cap_nonneg hr hB) h)
     (paid_le_admitted (admitted_nonneg hq.2 e) _ h)
 
+omit [Fintype J] in
 /-- (v) Exactly one gated path of the whole system; every invariant at every date. -/
 theorem cpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
@@ -261,6 +270,7 @@ theorem cpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   GatedPath.gated_path COk (fun _ hq a b => cstep_exists hAv P hr hq a b)
     (fun _ _ _ _ hq hs => cstep_pos hr hg hq hs) (fun _ _ _ _ _ hq h1 h2 => cstep_unique hr hq h1 h2) hq0
 
+omit [Fintype J] in
 /-- (iv) Along the gated path a rejected claim stays rejected. -/
 theorem rejected_stays [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
@@ -277,6 +287,7 @@ theorem rejected_stays [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         unfold upd1; rw [ih]; exact ih
       · rw [show t + (k + 1) = t + k + 1 by omega, he]; exact ih
 
+omit [Fintype J] in
 /-- (iv) ... and is never paid again. -/
 theorem rejected_never_paid [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
@@ -285,7 +296,7 @@ theorem rejected_never_paid [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (e : Ev Hh) : paidC r (GatedPath.gpath (CStep Av P r g ev) cert q0 ξ σ (t + k)) e h = 0 := by
   have hs := rejected_stays hAv P hr hg cert hq0 ξ σ hrej k
   unfold paidC pay admitted adm1
-  rw [if_neg (by rintro (⟨hc, -⟩ | hc) <;> rw [hs] at hc <;> exact absurd hc (by decide)), zero_mul]
+  rw [ite_eq_right (by rintro (⟨hc, -⟩ | hc) <;> rw [hs] at hc <;> exact absurd hc (by decide)), zero_mul]
 
 #print axioms DisputedFund.upd1_ok
 #print axioms DisputedFund.no_overpay1

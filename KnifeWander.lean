@@ -42,11 +42,13 @@ def blockE (ω : ℕ → Ω → Sx) (s : Sx) (K j : ℕ) : Set Ω :=
 def noBlock (ω : ℕ → Ω → Sx) (s : Sx) (K N : ℕ) : Set Ω :=
   ⋂ j ∈ range N, (blockE ω s K j)ᶜ
 
+omit [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] mΩ in
 theorem block_meas_of (M : MeasurableSpace Ω) (ω : ℕ → Ω → Sx) (s : Sx) (K j : ℕ)
     (h : ∀ r < K, MeasurableSet[M] (ω (j * K + r) ⁻¹' {s})) :
     MeasurableSet[M] (blockE ω s K j) :=
   Finset.measurableSet_biInter _ fun r hr => h r (Finset.mem_range.1 hr)
 
+omit mΩ [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] in
 theorem noBlock_meas_of (M : MeasurableSpace Ω) (ω : ℕ → Ω → Sx) (s : Sx) (K N : ℕ)
     (h : ∀ i < N * K, MeasurableSet[M] (ω i ⁻¹' {s})) :
     MeasurableSet[M] (noBlock ω s K N) := by
@@ -57,6 +59,7 @@ theorem noBlock_meas_of (M : MeasurableSpace Ω) (ω : ℕ → Ω → Sx) (s : S
     _ = (j + 1) * K := by ring
     _ ≤ N * K := Nat.mul_le_mul_right K hj'
 
+omit [Fintype Sx] [IsProbabilityMeasure μ] in
 /-- (i) A block of `K` periods in state `s` has probability `p^K`. -/
 theorem block_prob {ω : ℕ → Ω → Sx} (hind : iIndepFun ω μ)
     (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) (s : Sx) (K j : ℕ) :
@@ -70,6 +73,7 @@ theorem block_prob {ω : ℕ → Ω → Sx} (hind : iIndepFun ω μ)
     fun r _ => (hid _).measure_mem_eq (measurableSet_singleton s)
   rw [Finset.prod_congr rfl this, Finset.prod_const, card_range]
 
+omit [Fintype Sx] in
 /-- (ii) No block among the first `N` has probability `(1 − p^K)^N`. -/
 theorem no_block_prob {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i)) (hind : iIndepFun ω μ)
     (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) (s : Sx) (K N : ℕ) :
@@ -90,7 +94,7 @@ theorem no_block_prob {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i)) (
     set Sa : Set ℕ := {i | i < N * K} with hSa
     set Tb : Set ℕ := {i | N * K ≤ i ∧ i < N * K + K} with hTb
     have hST : Disjoint Sa Tb := by
-      rw [Set.disjoint_left]; intro i h1 h2; simp only [hSa, hTb, Set.mem_setOf_eq] at h1 h2
+      rw [Set.disjoint_left]; intro i h1 h2; simp only [hSa, hTb, Set.mem_ofPred_eq] at h1 h2
       omega
     have hInd := indep_iSup_of_disjoint hle hI hST
     have hA : MeasurableSet[⨆ i ∈ Sa, m i] (noBlock ω s K N) :=
@@ -104,6 +108,7 @@ theorem no_block_prob {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i)) (
     rw [e, (Indep_iff _ _ μ).1 hInd _ _ hA hB, ih, prob_compl_eq_one_sub (hEm N),
       block_prob hind hid s K N, pow_succ]
 
+omit [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] mΩ in
 /-- (iii) A path that stays in `[−B, B]` has no block on which the sum moves by `K f(s)`. -/
 theorem band_sub {f : Sx → ℝ} {ω : ℕ → Ω → Sx} {s : Sx} {B : ℝ} {K : ℕ}
     (hK : 2 * B < K * |f s|) (N : ℕ) :
@@ -124,6 +129,7 @@ theorem band_sub {f : Sx → ℝ} {ω : ℕ → Ω → Sx} {s : Sx} {B : ℝ} {K
   rw [abs_mul, Nat.abs_cast] at hd
   linarith
 
+omit [Fintype Sx] in
 /-- (iv) The band `[−B, B]` holds with probability zero. -/
 theorem band_null {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i))
     (hind : iIndepFun ω μ) (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) {s : Sx} (hfs : f s ≠ 0)
@@ -141,6 +147,7 @@ theorem band_null {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Measura
     exact measure_mono (band_sub hK' N)
   exact le_antisymm (ge_of_tendsto' hlim hbound) zero_le
 
+omit [Fintype Sx] in
 /-- (iv) Almost every path leaves every bounded band. -/
 theorem ae_unbounded {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurable (ω i))
     (hind : iIndepFun ω μ) (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) {s : Sx} (hfs : f s ≠ 0)
@@ -149,7 +156,7 @@ theorem ae_unbounded {f : Sx → ℝ} {ω : ℕ → Ω → Sx} (hm : ∀ i, Meas
   have h : ∀ k : ℕ, ∀ᵐ x ∂μ, ∃ n, (k : ℝ) < |psum f ω n x| := fun k => by
     rw [ae_iff]
     have e : {x | ¬ ∃ n, (k : ℝ) < |psum f ω n x|} = {x | ∀ n, |psum f ω n x| ≤ k} := by
-      ext x; simp only [Set.mem_setOf_eq, not_exists, not_lt]
+      ext x; simp only [Set.mem_ofPred_eq, not_exists, not_lt]
     rw [e]; exact band_null hm hind hid hfs hps k
   rw [← ae_all_iff] at h
   filter_upwards [h] with x hx B

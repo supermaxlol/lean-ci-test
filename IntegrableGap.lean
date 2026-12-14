@@ -27,12 +27,14 @@ variable {Ω : Type*} [MeasurableSpace Ω] {T : Ω → Ω} {φ : Ω → ℝ}
 /-- Sum of absolute values along the orbit. -/
 def A (T : Ω → Ω) (φ : Ω → ℝ) (n : ℕ) (x : Ω) : ℝ := ∑ j ∈ range n, |φ (T^[j] x)|
 
+omit [MeasurableSpace Ω] in
 theorem abs_S_le' {k n : ℕ} (hk : k ≤ n) (x : Ω) : |S T φ k x| ≤ A T φ n x := by
   show |∑ j ∈ range k, φ (T^[j] x)| ≤ _
   calc |∑ j ∈ range k, φ (T^[j] x)| ≤ ∑ j ∈ range k, |φ (T^[j] x)| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ j ∈ range n, |φ (T^[j] x)| :=
         sum_le_sum_of_subset_of_nonneg (range_mono hk) fun _ _ _ => abs_nonneg _
 
+omit [MeasurableSpace Ω] in
 theorem abs_M_le' (n : ℕ) (x : Ω) : |M T φ n x| ≤ A T φ n x := by
   obtain ⟨k, hk, e⟩ := M_eq_S (T := T) (φ := φ) n x
   rw [e]; exact abs_S_le' hk x
@@ -40,7 +42,7 @@ theorem abs_M_le' (n : ℕ) (x : Ω) : |M T φ n x| ≤ A T φ n x := by
 theorem A_integrable {ν : Measure Ω} (hT : MeasurePreserving T ν ν) (hφ : Integrable φ ν) (n : ℕ) :
     Integrable (A T φ n) ν := by
   unfold A
-  exact integrable_finset_sum _ fun j _ => ((hT.iterate j).integrable_comp_of_integrable hφ).abs
+  exact integrable_finsetSum _ fun j _ => ((hT.iterate j).integrable_comp_of_integrable hφ).abs
 
 theorem M_integrable {ν : Measure Ω} (hT : MeasurePreserving T ν ν) (hφm : Measurable φ) (hφ : Integrable φ ν)
     (n : ℕ) : Integrable (M T φ n) ν :=
@@ -65,7 +67,7 @@ theorem maximal' {ν : Measure Ω} (hT : MeasurePreserving T ν ν) (hφm : Meas
   have h3 : ∫ x in E, M T φ n x ∂ν = ∫ x, M T φ n x ∂ν :=
     setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
       have h0 := M_nonneg (T := T) (φ := φ) n x
-      simp only [E, Set.mem_setOf_eq, not_lt] at hx
+      simp only [E, Set.mem_ofPred_eq, not_lt] at hx
       linarith
   have h4 : ∫ x in E, M T φ n (T x) ∂ν ≤ ∫ x, M T φ n (T x) ∂ν :=
     setIntegral_le_integral hMTi (Eventually.of_forall fun x => M_nonneg n (T x))
@@ -73,10 +75,11 @@ theorem maximal' {ν : Measure Ω} (hT : MeasurePreserving T ν ν) (hφm : Meas
     rw [← integral_map hT.measurable.aemeasurable hMm.aestronglyMeasurable, hT.map_eq]
   linarith
 
+omit [MeasurableSpace Ω] in
 /-- (ii) Invariance of the unbounded set, no bound on `φ`. -/
 theorem Unb_invariant' : T ⁻¹' Unb T φ = Unb T φ := by
   ext x
-  simp only [Set.mem_preimage, Unb, Set.mem_setOf_eq]
+  simp only [Set.mem_preimage, Unb, Set.mem_ofPred_eq]
   constructor
   · intro h R
     obtain ⟨n, hn⟩ := h ⌈(R : ℝ) + |φ x|⌉₊
@@ -116,6 +119,7 @@ theorem int_nonneg_of_unb' {ν : Measure Ω} [IsFiniteMeasure ν] (hT : MeasureP
   rw [setIntegral_congr_set hae, Measure.restrict_univ] at hge
   exact hge
 
+omit [MeasurableSpace Ω] in
 theorem S_add_const (ψ : Ω → ℝ) (c : ℝ) (n : ℕ) (x : Ω) :
     S T (fun y => ψ y + c) n x = S T ψ n x + n * c := by
   show ∑ k ∈ range n, (ψ (T^[k] x) + c) = ∑ k ∈ range n, ψ (T^[k] x) + n * c
@@ -161,7 +165,7 @@ theorem drift {μ : Measure Ω} [IsFiniteMeasure μ] (hT : MeasurePreserving T �
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 hB0] with x hx
   simp only [B, Set.mem_iInter, not_forall] at hx
   obtain ⟨m, hm⟩ := hx
-  simp only [Unb, Set.mem_setOf_eq, not_forall, not_exists, not_lt] at hm
+  simp only [Unb, Set.mem_ofPred_eq, not_forall, not_exists, not_lt] at hm
   obtain ⟨R, hR⟩ := hm
   have hc : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
   have hlin : Tendsto (fun n : ℕ => (R : ℝ) + (-(1 / ((m : ℝ) + 1))) * n) atTop atBot :=

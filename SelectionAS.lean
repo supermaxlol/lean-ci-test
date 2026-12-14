@@ -42,6 +42,7 @@ variable {Hh Sx : Type*} [Fintype Hh] [Fintype Sx]
 /-- Log belief ratio. -/
 def d (π : Hh → Sx → ℝ) (h k : Hh) (s : Sx) : ℝ := Real.log (π h s) - Real.log (π k s)
 
+omit [Fintype Hh] [Fintype Sx] in
 /-- (ii) The log wealth ratio along a path. -/
 theorem log_ratio_sum {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {T : ℕ → Hh → ℝ}
     (hT : ∀ t h, 0 < T t h) {ω : ℕ → Sx} {h k : Hh}
@@ -67,6 +68,7 @@ theorem mean_eq {ω0 : Ω → Sx} (hm : Measurable ω0) {q : Sx → ℝ}
   refine Finset.sum_congr rfl fun s _ => ?_
   rw [map_measureReal_apply hm (measurableSet_singleton s), hlaw, smul_eq_mul]
 
+omit [Fintype Hh] in
 /-- (iv) The wrong belief's wealth vanishes relative to the true one, almost surely. -/
 theorem ratio_zero_ae {q : Sx → ℝ} (hq : ∀ s, 0 < q s) (hq1 : ∑ s, q s = 1)
     {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) (hπ1 : ∀ h, ∑ s, π h s = 1) {h k : Hh}
@@ -124,11 +126,11 @@ theorem share_one_ae {q : Sx → ℝ} (hq : ∀ s, 0 < q s) (hq1 : ∑ s, q s = 
     refine tendsto_finsetSum _ fun k _ => ?_
     by_cases hk : k = h
     · subst hk
-      simp only [ite_eq_left rfl]
+      simp only
       exact tendsto_const_nhds.congr fun n => (div_self (hT x n k).ne').symm
     · simp only [ite_eq_right hk]
       exact hx k hk
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true] at hlim
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hlim
   have := (tendsto_inv₀ (one_ne_zero (α := ℝ))).comp hlim
   rw [inv_one] at this
   refine this.congr fun n => ?_

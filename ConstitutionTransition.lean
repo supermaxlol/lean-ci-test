@@ -1,7 +1,7 @@
 import ReserveChoice
 import ConstitutionEquilibrium
 
-/-! Stage 835 (draft): the constitution when primitives change over time, and the transition between steady states.
+/-! Stage 835: the constitution when primitives change over time, and the transition between steady states.
 
 829 fixes one claims bound `Lmax`. Here the bound `Lb t` and the inflow `I t` may change from date to date, and the
 capacity `C t` is chosen date by date. `coversTV Lb C T` says every claims path with `0 ≤ L t ≤ Lb t` is paid in full
@@ -154,5 +154,13 @@ theorem constitution_tv {I C : ℕ → ℝ} {T : ℝ} (hT : 0 < T) (hC : ∀ t, 
   have hp := pay_add_cap hk.1 hk.2 hr.1.le (I := I t)
   refine ⟨hc, ?_⟩
   rw [hc] at hp; linarith
+
+#print axioms ConstitutionTransition.d_le_sum
+#print axioms ConstitutionTransition.d_ge
+#print axioms ConstitutionTransition.covers_of_gap_sum
+#print axioms ConstitutionTransition.coversTV_of_le
+#print axioms ConstitutionTransition.persistent_gap_fails
+#print axioms ConstitutionTransition.phase_in
+#print axioms ConstitutionTransition.constitution_tv
 
 end ConstitutionTransition

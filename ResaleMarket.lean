@@ -56,6 +56,7 @@ theorem resale_eq {Hh : Type*} {π : Hh → Sx → ℝ} {R : Sx → J → ℝ} {
 def swap [DecidableEq J] (u : J → ℝ) (j k : J) (x : ℝ) : J → ℝ :=
   fun i => u i - (if i = j then x else 0) + (if i = k then x else 0)
 
+omit [Fintype Sx] in
 /-- (iv) At equal prices, swapping perfect substitutes leaves wealth and spending unchanged. -/
 theorem seller_neutral [DecidableEq J] {R : Sx → J → ℝ} {q u : J → ℝ} {j k : J}
     (hjk : ∀ s, R s j = R s k) (hq : q j = q k) (x : ℝ) :
@@ -64,11 +65,11 @@ theorem seller_neutral [DecidableEq J] {R : Sx → J → ℝ} {q u : J → ℝ} 
   · intro s
     unfold W swap
     simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true, hjk s]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, hjk s]
     ring
   · unfold swap
     simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_ite, mul_zero,
-      Finset.sum_ite_eq', Finset.mem_univ, if_true, hq]
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, hq]
     ring
 
 end ResaleMarket

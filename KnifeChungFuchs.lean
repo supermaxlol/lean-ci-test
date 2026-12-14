@@ -67,7 +67,7 @@ theorem sum_infinite (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     have hbad : μ {ω | δ ≤ dist (f n ω) 0} < 2⁻¹ := hn1 n hn1le
     have hsub : {ω | dist (f n ω) 0 < δ} ⊆ {ω | |S n ω| < k * ε} := by
       intro ω hω
-      simp only [Set.mem_setOf_eq, f, Real.dist_eq, sub_zero, smul_eq_mul] at hω ⊢
+      simp only [Set.mem_ofPred_eq, f, Real.dist_eq, sub_zero, smul_eq_mul] at hω ⊢
       have hsn : |S n ω| = n * |(n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω| := by
         rw [abs_mul, abs_inv, abs_of_pos hnpos, ← mul_assoc, mul_inv_cancel₀ hnpos.ne', one_mul]
         simp [KnifeWindow.S]
@@ -79,7 +79,7 @@ theorem sum_infinite (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       calc (n : ℝ) * |(n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω| < n * δ := mul_lt_mul_of_pos_left hω hnpos
         _ ≤ k * ε := hle
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hcov : (Set.univ : Set Ω) ⊆ {ω | dist (f n ω) 0 < δ} ∪ {ω | δ ≤ dist (f n ω) 0} :=
       fun ω _ => by
         rcases lt_or_ge (dist (f n ω) 0) δ with h | h

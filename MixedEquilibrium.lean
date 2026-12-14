@@ -31,6 +31,7 @@ def W (w : ℝ → ℝ) (π c : Nd → ℝ) : ℝ := ∑ n, π n * w (c n)
 def Conc (w : ℝ → ℝ) : Prop := ∀ x y t : ℝ, 0 < x → 0 < y → 0 ≤ t → t ≤ 1 →
   (1 - t) * w x + t * w y ≤ w ((1 - t) * x + t * y)
 
+omit [DecidableEq Nd] in
 theorem W_comb {w : ℝ → ℝ} (hw : Conc w) (π c c' : Nd → ℝ) (hπ : ∀ n, 0 < π n)
     (hc : ∀ n, 0 < c n) (hc' : ∀ n, 0 < c' n) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     (1 - t) * W w π c + t * W w π c' ≤ W w π (fun n => (1 - t) * c n + t * c' n) := by
@@ -41,11 +42,14 @@ theorem W_comb {w : ℝ → ℝ} (hw : Conc w) (π c c' : Nd → ℝ) (hπ : ∀
   have h := mul_le_mul_of_nonneg_left (hw _ _ t (hc n) (hc' n) ht0 ht1) (hπ n).le
   linarith
 
+omit [DecidableEq Nd] in
 theorem U_eq_W (V : Util) (w : ℝ → ℝ) {E : ℝ} (hVw : ∀ c, 0 < c → c ≤ E → V.u c = w c)
     (π c : Nd → ℝ) (hc : ∀ n, 0 < c n) (h : ∀ n, c n ≤ E) : U V π c = W w π c := by
   unfold U W
   exact Finset.sum_congr rfl fun n _ => by rw [hVw _ (hc n) (h n)]
 
+omit [DecidableEq J] in
+omit [DecidableEq Nd] in
 /-- **The lift.** Optimality for a `Util` transfers to any concave `w` that agrees with it on
 `(0, E]`, provided the optimal plan stays strictly below `E`. -/
 theorem lift (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → ℝ) (tr : Nd → J → Bool)
@@ -106,6 +110,7 @@ theorem mu_conc {γ : ℝ} (hγ : 1 ≤ γ) : Conc (mu γ) := by
 def Vm (g : I → ℝ) (hg : ∀ i, 1 ≤ g i) (E : ℝ) (hE : 0 < E) (i : I) : Util :=
   if h : g i = 1 then logCap E hE else crra (g i) (lt_of_le_of_ne (hg i) (Ne.symm h))
 
+omit [Fintype I] in
 theorem Vm_u (g : I → ℝ) (hg : ∀ i, 1 ≤ g i) {E : ℝ} (hE : 0 < E) (i : I) :
     ∀ c, 0 < c → c ≤ E → (Vm g hg E hE i).u c = mu (g i) c := by
   intro c _ hc

@@ -46,7 +46,7 @@ theorem eq_unique [Nonempty Hh] [Unique J] {θ K c : J → ℝ} (hθ : ∀ j, 0 
   have key : ∀ (a b : ℝ), 0 < a → 0 < b → ∑ h, S h / a = supplyC (θ j) (K j) (c j) a →
       ∑ h, S h / b = supplyC (θ j) (K j) (c j) b → a ≤ b := fun a b ha hb ea eb => by
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have h1 : ∑ h, S h / a < ∑ h, S h / b :=
       Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun h _ => div_lt_div_of_pos_left (hS h) hb hlt
     have h2 := supplyC_mono (K := K j) (c := c j) (hθ j).le hlt.le

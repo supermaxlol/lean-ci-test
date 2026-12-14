@@ -46,6 +46,7 @@ def wealth (W : ℝ) (q : J → ℝ) (X : J → S → ℝ) (a : J → ℝ) (s : 
 def U (p : S → ℝ) (W : ℝ) (q : J → ℝ) (X : J → S → ℝ) (a : J → ℝ) : ℝ :=
   ∑ s, p s * Real.log (wealth W q X a s)
 
+omit [Fintype S] in
 theorem D_nonneg {X : J → S → ℝ} (hX : ∀ j s, 0 ≤ X j s) (s : S) : 0 ≤ D X s :=
   sum_nonneg fun j _ => hX j s
 

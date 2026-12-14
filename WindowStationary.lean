@@ -68,13 +68,14 @@ def φK (gmin ε Dt : ℝ) (D : ℕ) : ℝ := ε / Dt * (gmin / Dt) ^ D
 
 variable {gW eW D} {gmin G ε Dt : ℝ}
 
-theorem le_one_mul {a b : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
+theorem le_one_mul {a b : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1) (_hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 := by
   nlinarith
 
 section consts
 variable (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B]
 include wb
 
+omit [Nonempty H] [Nonempty B] in
 theorem g_le (b : B) (s : ℕ) (h : H) : gW b s h ≤ Dt := by
   have h1 : gW b s h ≤ ∑ k, gW b s k :=
     single_le_sum (fun k _ => wb.hgmin.le.trans (wb.hg b s k)) (mem_univ h)
@@ -112,6 +113,7 @@ end consts
 
 /-! (i) Inside a window. -/
 
+omit [Nonempty H] in
 theorem step_simplex (wb : WBounds gW eW D gmin G ε Dt) (b : B) (s : ℕ) {x : H → ℝ} (hx : x ∈ Sx) :
     next x (gW b s) (eW b s) ∈ Sx := by
   have hpos := raw_sum_pos hx.1 hx.2 (wb.he b s) wb.hgmin (wb.hg b s)
@@ -119,6 +121,7 @@ theorem step_simplex (wb : WBounds gW eW D gmin G ε Dt) (b : B) (s : ℕ) {x : 
   unfold next raw
   exact div_nonneg (by nlinarith [hx.1 h, wb.hgmin.le.trans (wb.hg b s h), wb.he b s h]) hpos.le
 
+omit [Nonempty H] in
 theorem run_simplex (wb : WBounds gW eW D gmin G ε Dt) (b : B) {x : H → ℝ} (hx : x ∈ Sx) :
     ∀ s, run gW eW b s x ∈ Sx := by
   intro s
@@ -179,30 +182,34 @@ theorem maps_Sx (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] (b : B) {x : H 
         mul_le_mul_of_nonneg_left hpow (div_pos wb.hε (Dt_pos wb)).le
     _ ≤ run gW eW b D x h := hr
 
+omit [Nonempty H] in
 theorem K_sub {φ : ℝ} (hφ : 0 ≤ φ) {x : H → ℝ} (hx : x ∈ Kset φ) : x ∈ Sx :=
   ⟨fun h => hφ.trans (hx.1 h), hx.2⟩
 
+omit [Nonempty H] in
 theorem K_closed (φ : ℝ) : IsClosed (Kset (H := H) φ) := by
   have h1 : IsClosed {x : H → ℝ | ∀ h, φ ≤ x h} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun h => isClosed_le continuous_const (continuous_apply h)
   have h2 : IsClosed {x : H → ℝ | ∑ k, x k = 1} :=
-    isClosed_eq (continuous_finset_sum _ fun k _ => continuous_apply k) continuous_const
+    isClosed_eq (continuous_finsetSum _ fun k _ => continuous_apply k) continuous_const
   exact h1.inter h2
 
 /-! Continuity of the window map. -/
 
+omit [Nonempty H] in
 theorem next_contOn (wb : WBounds gW eW D gmin G ε Dt) (b : B) (s : ℕ) :
     ContinuousOn (fun x : H → ℝ => next x (gW b s) (eW b s)) Sx := by
   have hraw : ∀ h, Continuous fun x : H → ℝ => raw x (gW b s) (eW b s) h := fun h => by
     unfold raw
     exact ((continuous_apply h).mul continuous_const).add continuous_const
   have hsum : Continuous fun x : H → ℝ => ∑ k, raw x (gW b s) (eW b s) k :=
-    continuous_finset_sum _ fun k _ => hraw k
+    continuous_finsetSum _ fun k _ => hraw k
   refine continuousOn_pi.2 fun h => ?_
   exact (hraw h).continuousOn.div hsum.continuousOn fun x hx =>
     (raw_sum_pos hx.1 hx.2 (wb.he b s) wb.hgmin (wb.hg b s)).ne'
 
+omit [Nonempty H] in
 theorem run_contOn (wb : WBounds gW eW D gmin G ε Dt) (b : B) :
     ∀ s, ContinuousOn (run gW eW b s) Sx := by
   intro s
@@ -213,6 +220,7 @@ theorem run_contOn (wb : WBounds gW eW D gmin G ε Dt) (b : B) :
 
 /-! (iii) One window contracts. -/
 
+omit [Nonempty H] in
 theorem path_simplex (wb : WBounds gW eW D gmin G ε Dt) (b : B) {z : H → ℝ} (hz : z ∈ Sx) :
     ∀ t, pathW gW eW D b z t ∈ Sx := by
   intro t
@@ -220,6 +228,7 @@ theorem path_simplex (wb : WBounds gW eW D gmin G ε Dt) (b : B) {z : H → ℝ}
   | zero => exact hz
   | succ t ih => exact step_simplex wb b _ ih
 
+omit [Nonempty H] in
 theorem path_run (b : B) (z : H → ℝ) (j : ℕ) :
     ∀ s, s ≤ D → pathW gW eW D b z (j * D + s) = run gW eW b s (pathW gW eW D b z (j * D)) := by
   intro s
@@ -233,6 +242,7 @@ theorem path_run (b : B) (z : H → ℝ) (j : ℕ) :
       = next (run gW eW b s (pathW gW eW D b z (j * D))) (gW b s) (eW b s)
     rw [hmod, ih (by omega)]
 
+omit [Nonempty H] in
 theorem path_window (b : B) (z : H → ℝ) (j : ℕ) :
     pathW gW eW D b z ((j + 1) * D) = Tw gW eW D b (pathW gW eW D b z (j * D)) := by
   rw [show (j + 1) * D = j * D + D by ring]
@@ -351,7 +361,7 @@ theorem back_contract (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] {x y : H 
     intro ω
     have hw := window_contract wb (ω 0) (Zb_mem wb hx n (StationaryShares.shift ω))
       (Zb_mem wb hy n (StationaryShares.shift ω)) (ih (StationaryShares.shift ω))
-    convert hw using 1 <;> first | rfl | (unfold κ; ring) | ring
+    convert hw using 1 <;> first | rfl | (unfold κ; ring)
 
 /-- (iv) Stage 618's hypotheses for the window chain. -/
 theorem contracting (wb : WBounds gW eW D gmin G ε Dt) [Nonempty B] :
@@ -382,6 +392,7 @@ variable [MeasurableSpace B] (ν : Measure B) [IsProbabilityMeasure ν]
 
 local notation "μ∞" => Measure.infinitePi fun _ : ℕ => ν
 
+omit [Nonempty H] in
 theorem Tw_measurable (hΦ : ∀ s, Measurable fun p : B × (H → ℝ) => next p.2 (gW p.1 s) (eW p.1 s)) :
     Measurable (LetacGeneral.Ψ (Tw gW eW D)) := by
   have : ∀ s, Measurable fun p : B × (H → ℝ) => run gW eW p.1 s p.2 := by

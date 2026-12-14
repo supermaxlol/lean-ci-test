@@ -41,6 +41,7 @@ def Z : ℕ → (ℕ → A) → (H → ℝ) → (H → ℝ)
 
 variable {g e}
 
+omit [Nonempty H] in
 theorem Z_succ' (n : ℕ) (ω : ℕ → A) (x : H → ℝ) :
     Z g e (n + 1) ω x = Z g e n ω (next x (g (ω n)) (e (ω n))) := by
   induction n generalizing ω with
@@ -62,9 +63,11 @@ theorem floor {x g' e' : H → ℝ} (hx : ∀ h, 0 ≤ x h) (hx1 : ∑ k, x k = 
   calc ε / D ≤ ε / ∑ k, raw x g' e' k := div_le_div_of_nonneg_left hε.le hpos hsum
     _ ≤ raw x g' e' h / ∑ k, raw x g' e' k := div_le_div_of_nonneg_right (hraw h) hpos.le
 
+omit [Nonempty H] in
 theorem le_one_of_sum {x : H → ℝ} (hx : ∀ h, 0 ≤ x h) (hx1 : ∑ k, x k = 1) (h : H) : x h ≤ 1 := by
   rw [← hx1]; exact single_le_sum (fun k _ => hx k) (mem_univ h)
 
+omit [Nonempty H] in
 /-- (i) Shares above `φ` are within ratio `1/φ²`. -/
 theorem Rb_floor {x y : H → ℝ} {φ : ℝ} (hφ : 0 < φ) (hxφ : ∀ h, φ ≤ x h) (hyφ : ∀ h, φ ≤ y h)
     (hx1 : ∑ k, x k = 1) (hy1 : ∑ k, y k = 1) : Rb x y (1 / φ ^ 2) := by
@@ -212,12 +215,13 @@ theorem Zlim_simplex {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] {x₀ 
       obtain ⟨hp, hs⟩ := Z_simplex hb hx hx1 n (shift ω)
       exact next_floor hb hp hs (ω 0) h
   · have hs : Tendsto (fun n => ∑ k, Z g e n ω x₀ k) atTop (𝓝 (∑ k, Zlim g e x₀ ω k)) :=
-      tendsto_finset_sum _ fun k _ => tendsto_pi_nhds.1 ht k
+      tendsto_finsetSum _ fun k _ => tendsto_pi_nhds.1 ht k
     have h1 : (fun n => ∑ k, Z g e n ω x₀ k) = fun _ => (1 : ℝ) :=
       funext fun n => (Z_simplex hb hx hx1 n ω).2
     rw [h1] at hs
     exact (tendsto_nhds_unique tendsto_const_nhds hs).symm
 
+omit [Nonempty H] in
 /-- The share step is continuous at a positive share vector. -/
 theorem next_tendsto {u : ℕ → H → ℝ} {L g' e' : H → ℝ} (hu : Tendsto u atTop (𝓝 L))
     (hpos : 0 < ∑ k, raw L g' e' k) :
@@ -226,7 +230,7 @@ theorem next_tendsto {u : ℕ → H → ℝ} {L g' e' : H → ℝ} (hu : Tendsto
     unfold raw
     exact ((tendsto_pi_nhds.1 hu k).mul_const _).add_const _
   have hsum : Tendsto (fun n => ∑ k, raw (u n) g' e' k) atTop (𝓝 (∑ k, raw L g' e' k)) :=
-    tendsto_finset_sum _ fun k _ => hraw k
+    tendsto_finsetSum _ fun k _ => hraw k
   rw [tendsto_pi_nhds]
   intro h
   unfold next
@@ -253,6 +257,7 @@ theorem Zlim_measurable [MeasurableSpace A] {G ε D : ℝ} (hb : Bounds g e G ε
     (hZm : ∀ n, Measurable fun ω => Z g e n ω x₀) : Measurable (Zlim g e x₀) :=
   measurable_of_tendsto_metrizable' atTop hZm (tendsto_pi_nhds.2 fun ω => Z_tendsto hb hxφ hx1 ω)
 
+omit [Nonempty H] in
 /-- (vi) Under a shift-invariant law of the states, `Zlim` and `Zlim ∘ shift` have the same law. -/
 theorem law_shift [MeasurableSpace A] [MeasurableSpace (ℕ → A)] {μ : Measure (ℕ → A)}
     {x₀ : H → ℝ} (hsm : Measurable (shift : (ℕ → A) → (ℕ → A))) (hZ : Measurable (Zlim g e x₀))

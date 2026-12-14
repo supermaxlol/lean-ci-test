@@ -54,7 +54,7 @@ theorem gpath_cont {c : Ξ → Sx → Prop} {ξ : ℕ → Ξ} {σ : ℕ → Sx} 
     by_cases h : c (ξ n) (σ n)
     · have e : (fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ (n + 1)) =
           fun p0 => gnext Step (gpath Step (fun _ a b => c a b) p0 ξ σ n) (ξ n) (σ n) := by
-        funext p0; rw [gpath_succ]; exact if_pos h
+        funext p0; rw [gpath_succ]; exact ite_eq_left h
       refine ⟨?_, fun p0 hp => ?_⟩
       · rw [e]; exact (hT (ξ n) (σ n)).comp hc (fun p0 hp => hm p0 hp)
       · have h' := congrFun e p0
@@ -62,7 +62,7 @@ theorem gpath_cont {c : Ξ → Sx → Prop} {ξ : ℕ → Ξ} {σ : ℕ → Sx} 
         rw [h']; exact hU _ (hm p0 hp) _ _
     · have e : (fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ (n + 1)) =
           fun p0 => gpath Step (fun _ a b => c a b) p0 ξ σ n := by
-        funext p0; rw [gpath_succ]; exact if_neg h
+        funext p0; rw [gpath_succ]; exact ite_eq_right h
       refine ⟨?_, fun p0 hp => ?_⟩
       · rw [e]; exact hc
       · have h' := congrFun e p0
@@ -77,6 +77,7 @@ open OverlapUniqueness OverlapHeteroExistence IncomeMultiplier ReserveLoop Reser
 variable {Sx J Hh Ξ : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 variable {r : Rules Sx J Hh Ξ} {Av : (J → ℝ) → Finset J} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype Sx] [Fintype J] in
 /-- (ii) Upper bound on the next fund before the tranche dividend. -/
 theorem fund_upper (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) (ξ : Ξ) (s : Sx) (Wv : Hh → ℝ) (V : J → ℝ) :
     nB r p ξ s Wv V ≤ (1 - (1 - r.τ) * r.ρ) * p.2 + r.τ * ∑ h, r.Inc p ξ s Wv V h := by
@@ -85,9 +86,10 @@ theorem fund_upper (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) (ξ : Ξ) (s : Sx) 
   have h1 : 0 ≤ 1 - r.τ := by linarith [hr.hτ1]
   nlinarith [mul_nonneg h1 hc]
 
+omit [Fintype Sx] in
 /-- (iii) The tranche dividend is bounded by capacity. -/
 theorem div_le {A : Finset J} {gv : J → ℝ} {R : Sx → A → ℝ} {u : Hh → A → ℝ} {K : A → ℝ} {gb Rb Kb : ℝ}
-    (hgb : 0 ≤ gb) (hRb : 0 ≤ Rb) (hKb : 0 ≤ Kb) (hg0 : ∀ j, 0 ≤ gv j) (hg : ∀ j, gv j ≤ gb)
+    (hgb : 0 ≤ gb) (hRb : 0 ≤ Rb) (hKb : 0 ≤ Kb) (_hg0 : ∀ j, 0 ≤ gv j) (hg : ∀ j, gv j ≤ gb)
     (hR0 : ∀ s i, 0 ≤ R s i) (hR : ∀ s i, R s i ≤ Rb) (hu : Feas K u) (hK : ∀ i, K i ≤ Kb) (s : Sx) :
     FundedReturn.div gv R s u ≤ Fintype.card J * (gb * Rb * Kb) := by
   have hc : 0 ≤ gb * Rb * Kb := mul_nonneg (mul_nonneg hgb hRb) hKb

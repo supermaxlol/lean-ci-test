@@ -31,7 +31,7 @@ open OverlapUniqueness OverlapHeteroExistence EndogenousCycle ControlCycle Claim
   InstalledCapital JointLoop PooledLoop Reserves OperatingCost
 
 /-- (i) Owner + supplier = the unit's payoff. -/
-theorem split {n f : ℝ} (hn : 0 ≤ n) : max (n - f) 0 + min n f = n := by
+theorem split {n f : ℝ} (_hn : 0 ≤ n) : max (n - f) 0 + min n f = n := by
   rcases le_total n f with h | h
   · rw [max_eq_right (by linarith), min_eq_left h]; ring
   · rw [max_eq_left (by linarith), min_eq_right h]; ring
@@ -44,7 +44,7 @@ theorem shortfall_eq (n f : ℝ) : min n f + max (f - n) 0 = f := by
 
 theorem shortfall_pos_iff (n f : ℝ) : 0 < max (f - n) 0 ↔ n < f := by
   constructor
-  · intro h; by_contra h'; push_neg at h'; rw [max_eq_right (by linarith)] at h; exact lt_irrefl _ h
+  · intro h; by_contra h'; push Not at h'; rw [max_eq_right (by linarith)] at h; exact lt_irrefl _ h
   · intro h; rw [max_eq_left (by linarith)]; linarith
 
 variable {Sx : Type*} [Fintype Sx]
@@ -63,7 +63,7 @@ theorem fair_fee {π n : Sx → ℝ} (hπ : ∀ s, 0 ≤ π s) (hn : ∀ s, 0 �
     set M := ∑ s, n s
     have hM : 0 ≤ M := sum_nonneg fun s _ => hn s
     have hcont : ContinuousOn (recv π n) (Icc 0 M) :=
-      (continuous_finset_sum _ fun s _ => continuous_const.mul
+      (continuous_finsetSum _ fun s _ => continuous_const.mul
         (continuous_const.min continuous_id)).continuousOn
     have h0 : recv π n 0 ≤ c := by
       unfold recv

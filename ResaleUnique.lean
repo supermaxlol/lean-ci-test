@@ -30,7 +30,7 @@ lemma share_anti {u : ℝ → ℝ} {b : ℝ} {g : ℝ → ℝ} (hg : ∀ p, g p 
   have a := hmax p (g p') (hg p')
   have c := hmax p' (g p) (hg p)
   by_contra hc
-  push_neg at hc
+  push Not at hc
   have : 0 < (p' - p) * (b * g p' - b * g p) := mul_pos (by linarith) (by linarith)
   nlinarith
 

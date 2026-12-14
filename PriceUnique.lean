@@ -39,6 +39,7 @@ def StrictQC (M : ι → (J → ℝ) → ℝ) : Prop :=
   ∀ k (z w : J → ℝ), z ∈ C → w ∈ C → 0 < M k z → M k z = M k w → z ≠ w →
     M k z < M k ((1 / 2 : ℝ) • z + (1 / 2 : ℝ) • w)
 
+omit [DecidableEq J] [Nonempty ι] in
 /-- (i) Holdings are unique. -/
 theorem holdings_unique (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t • z) = t * M k z)
     (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hsq : StrictQC M) (hB : ∀ k, 0 < B k)
@@ -83,6 +84,7 @@ lemma deriv_eq_of_le {φ : ℝ → ℝ} {D c : ℝ} (hd : HasDerivAt φ D 0)
   have := hmin.hasDerivAt_eq_zero hd2
   linarith
 
+omit [Nonempty ι] in
 /-- (iii) The price of an issue is any holder's weighted marginal value. -/
 theorem price_formula (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t • z) = t * M k z)
     (hB : ∀ k, 0 < B k) {D : ι → (J → ℝ) → J → ℝ}
@@ -122,6 +124,7 @@ theorem price_formula (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t �
   rw [hDe]
   field_simp
 
+omit [Nonempty ι] in
 /-- (iv) Equilibrium prices are unique. -/
 theorem prices_unique (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t • z) = t * M k z)
     (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hsq : StrictQC M) (hB : ∀ k, 0 < B k)

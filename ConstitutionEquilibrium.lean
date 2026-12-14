@@ -113,4 +113,10 @@ theorem enterprise_joins {S D E T B₀ v : ℝ} (hT : 0 < T) (hE : 0 < E) (hEI :
   have hf := fund_hat (I := S + D) hT hEI hE
   exact TrancheContract.trade_exists (I := S) (d := D) hk.1 hk.2 hr.1.le hr.2.le (by rw [hf]; linarith)
 
+#print axioms ConstitutionEquilibrium.pay_add_cap
+#print axioms ConstitutionEquilibrium.payout_bound
+#print axioms ConstitutionEquilibrium.constitution_exists
+#print axioms ConstitutionEquilibrium.constitution_ic
+#print axioms ConstitutionEquilibrium.enterprise_joins
+
 end ConstitutionEquilibrium

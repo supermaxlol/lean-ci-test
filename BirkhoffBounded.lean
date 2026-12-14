@@ -37,6 +37,7 @@ def M (T : Ω → Ω) (φ : Ω → ℝ) : ℕ → Ω → ℝ
 
 variable {φ : Ω → ℝ}
 
+omit [MeasurableSpace Ω] in
 theorem S_le_M : ∀ n k, k ≤ n → ∀ x, S T φ k x ≤ M T φ n x := by
   intro n
   induction n with
@@ -47,6 +48,7 @@ theorem S_le_M : ∀ n k, k ≤ n → ∀ x, S T φ k x ≤ M T φ n x := by
     · exact (ih k (by omega) x).trans (le_max_left _ _)
     · rw [show k = n + 1 by omega]; exact le_max_right _ _
 
+omit [MeasurableSpace Ω] in
 theorem M_eq_S : ∀ n x, ∃ k ≤ n, M T φ n x = S T φ k x := by
   intro n
   induction n with
@@ -58,10 +60,12 @@ theorem M_eq_S : ∀ n x, ∃ k ≤ n, M T φ n x = S T φ k x := by
     · exact ⟨n + 1, le_rfl, max_eq_right h⟩
     · exact ⟨k, by omega, (max_eq_left h).trans e⟩
 
+omit [MeasurableSpace Ω] in
 theorem M_nonneg (n : ℕ) (x : Ω) : 0 ≤ M T φ n x := by
   have := S_le_M (T := T) (φ := φ) n 0 (Nat.zero_le _) x
   simpa [S, birkhoffSum_zero_apply] using this
 
+omit [MeasurableSpace Ω] in
 /-- The pointwise step of Garsia's lemma. -/
 theorem M_step (n : ℕ) (x : Ω) (hx : 0 < M T φ n x) : M T φ n x ≤ φ x + M T φ n (T x) := by
   obtain ⟨k, hk, e⟩ := M_eq_S (T := T) (φ := φ) n x
@@ -73,15 +77,18 @@ theorem M_step (n : ℕ) (x : Ω) (hx : 0 < M T φ n x) : M T φ n x ≤ φ x + 
     have := S_le_M (T := T) (φ := φ) n j (by omega) (T x)
     linarith
 
+omit [MeasurableSpace Ω] in
 theorem abs_S_le {C : ℝ} (hC : ∀ x, |φ x| ≤ C) (n : ℕ) (x : Ω) : |S T φ n x| ≤ n * C := by
   show |∑ k ∈ range n, φ (T^[k] x)| ≤ n * C
   calc |∑ k ∈ range n, φ (T^[k] x)| ≤ ∑ k ∈ range n, |φ (T^[k] x)| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ _k ∈ range n, C := sum_le_sum fun k _ => hC _
     _ = n * C := by simp
 
+omit [MeasurableSpace Ω] in
 theorem C_nonneg {C : ℝ} (hC : ∀ x, |φ x| ≤ C) [Nonempty Ω] : 0 ≤ C :=
   (abs_nonneg _).trans (hC (Classical.arbitrary Ω))
 
+omit [MeasurableSpace Ω] in
 theorem M_le {C : ℝ} (hC : ∀ x, |φ x| ≤ C) (n : ℕ) (x : Ω) : |M T φ n x| ≤ n * C := by
   obtain ⟨k, hk, e⟩ := M_eq_S (T := T) (φ := φ) n x
   rw [e]
@@ -104,6 +111,7 @@ theorem intb {f : Ω → ℝ} (hf : Measurable f) {B : ℝ} (hb : ∀ x, |f x| �
   Integrable.of_bound hf.aestronglyMeasurable B (Eventually.of_forall fun x => by
     rw [Real.norm_eq_abs]; exact hb x)
 
+omit [IsFiniteMeasure μ] in
 theorem integral_comp_T (hT : MeasurePreserving T μ μ) {f : Ω → ℝ} (hf : Measurable f) :
     ∫ x, f (T x) ∂μ = ∫ x, f x ∂μ := by
   rw [← integral_map hT.measurable.aemeasurable hf.aestronglyMeasurable, hT.map_eq]
@@ -128,7 +136,7 @@ theorem maximal (hT : MeasurePreserving T μ μ) (hφ : Measurable φ) {C : ℝ}
   have h3 : ∫ x in E, M T φ n x ∂μ = ∫ x, M T φ n x ∂μ :=
     setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by
       have h0 := M_nonneg (T := T) (φ := φ) n x
-      simp only [E, Set.mem_setOf_eq, not_lt] at hx
+      simp only [E, Set.mem_ofPred_eq, not_lt] at hx
       linarith
   have h4 : ∫ x in E, M T φ n (T x) ∂μ ≤ ∫ x, M T φ n (T x) ∂μ :=
     setIntegral_le_integral hMTi (Eventually.of_forall fun x => M_nonneg n (T x))
@@ -144,9 +152,10 @@ theorem Unb_measurable (hT : Measurable T) (hφ : Measurable φ) : MeasurableSet
   exact MeasurableSet.iInter fun R => MeasurableSet.iUnion fun n =>
     measurableSet_lt measurable_const (S_measurable hT hφ n)
 
+omit [MeasurableSpace Ω] in
 theorem Unb_invariant {C : ℝ} (hC : ∀ x, |φ x| ≤ C) : T ⁻¹' Unb T φ = Unb T φ := by
   ext x
-  simp only [Set.mem_preimage, Unb, Set.mem_setOf_eq]
+  simp only [Set.mem_preimage, Unb, Set.mem_ofPred_eq]
   have hb := abs_le.1 (hC x)
   have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC x)
   constructor
@@ -187,7 +196,7 @@ theorem bdd_above_ae [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) 
       (Filter.EventuallyEq.of_eq hinv) with h0 | h1
   · -- unbounded on a null set: bounded almost surely
     refine (measure_eq_zero_iff_ae_notMem.1 h0).mono fun x hx => ?_
-    simp only [Unb, Set.mem_setOf_eq, not_forall, not_exists, not_lt] at hx
+    simp only [Unb, Set.mem_ofPred_eq, not_forall, not_exists, not_lt] at hx
     obtain ⟨R, hR⟩ := hx
     exact ⟨R, hR⟩
   · -- unbounded almost surely contradicts `∫ ψ < 0`

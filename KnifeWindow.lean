@@ -44,7 +44,7 @@ theorem small_sum {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hinc : ∀ m n : ℕ, (
   have hξ : 0 < (k : ℝ) * (p / q) := mul_pos hkpos (div_pos hp hq)
   have hj0 : 0 ≤ j := by
     by_contra hneg
-    push_neg at hneg
+    push Not at hneg
     have hj1 : (j : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hneg
     have := (abs_le.1 (hjk.trans hhalf)).2
     linarith
@@ -102,7 +102,7 @@ theorem approx {p q : ℝ} (hp : 0 < p) (hq : 0 < q) (hinc : ∀ m n : ℕ, (m :
 theorem pigeon {J : ℕ} {P : ℕ → ℕ → Prop} (h : ∀ m, ∃ n, m ≤ n ∧ ∃ j, j ≤ J ∧ P j n) :
     ∃ j, ∀ m, ∃ n, m ≤ n ∧ P j n := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   choose M hM using hno
   obtain ⟨n, hn, j, hjJ, hP⟩ := h (∑ i ∈ range (J + 1), M i)
   have hMj : M j ≤ ∑ i ∈ range (J + 1), M i :=
@@ -117,10 +117,11 @@ variable {β : Type*} [MeasurableSpace β] [MeasurableSingletonClass β] {X : �
 /-- The past before time `n`. -/
 def past (X : ℕ → Ω → β) (hXm : ∀ i, Measurable (X i)) : Filtration ℕ m0 where
   seq n := ⨆ j ∈ {j : ℕ | j < n}, MeasurableSpace.comap (X j) inferInstance
-  mono' := fun a b hab => biSup_mono fun j hj => lt_of_lt_of_le hj hab
+  mono' := fun _a _b hab => biSup_mono fun _j hj => lt_of_lt_of_le hj hab
   le' := fun _ => iSup₂_le fun j _ => (hXm j).comap_le
 
 /-- The future from time `t`. -/
+@[instance_reducible]
 def future (X : ℕ → Ω → β) (t : ℕ) : MeasurableSpace Ω :=
   ⨆ j ∈ {j : ℕ | t ≤ j}, MeasurableSpace.comap (X j) inferInstance
 
@@ -131,12 +132,14 @@ def S (f : β → ℝ) (X : ℕ → Ω → β) (n : ℕ) (ω : Ω) : ℝ := ∑ 
 def word (X : ℕ → Ω → β) (L : ℕ) (w : ℕ → β) (t : ℕ) : Set Ω :=
   ⋂ i ∈ range L, X (t + i) ⁻¹' {w i}
 
+omit [IsProbabilityMeasure μ] [MeasurableSingletonClass β] in
 theorem future_indep (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ) (t : ℕ) :
     Indep (future X t) (past (m0 := m0) X hXm t) μ := by
   have hI := (iIndepFun_iff_iIndep (fun _ => (inferInstance : MeasurableSpace β)) X μ).1 hX
   exact indep_iSup_of_disjoint (fun j => (hXm j).comap_le) hI
     (Set.disjoint_left.2 fun j h1 h2 => absurd (show j < t from h2) (not_lt.2 (show t ≤ j from h1)))
 
+omit [MeasurableSingletonClass β] in
 theorem future_le (hXm : ∀ i, Measurable (X i)) (t : ℕ) : future X t ≤ m0 :=
   iSup₂_le fun j _ => (hXm j).comap_le
 
@@ -152,6 +155,7 @@ theorem word_past (hXm : ∀ i, Measurable (X i)) (L : ℕ) (w : ℕ → β) (t 
   exact (le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | j < t + L}) => MeasurableSpace.comap (X j) inferInstance)
     (t + i) hlt) _ ⟨{w i}, measurableSet_singleton _, rfl⟩
 
+omit [MeasurableSingletonClass β] in
 /-- The walk at time `t` is known at time `t`. -/
 theorem S_past {f : β → ℝ} (hf : Measurable f) (hXm : ∀ i, Measurable (X i)) (t : ℕ) {A : Set ℝ}
     (hA : MeasurableSet A) : MeasurableSet[past (m0 := m0) X hXm t] {ω | S f X t ω ∈ A} := by
@@ -162,6 +166,7 @@ theorem S_past {f : β → ℝ} (hf : Measurable f) (hXm : ∀ i, Measurable (X 
   have hS : Measurable[past (m0 := m0) X hXm t] (S f X t) := Finset.measurable_sum (range t) hmi
   exact hS hA
 
+omit [IsProbabilityMeasure μ] in
 /-- A word has the same probability at every time. -/
 theorem word_prob (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (L : ℕ) (w : ℕ → β)
     (t : ℕ) : μ.real (word X L w t) = ∏ i ∈ range L, μ.real (X 0 ⁻¹' {w i}) := by
@@ -173,6 +178,7 @@ theorem word_prob (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) �
   refine prod_congr rfl fun i _ => ?_
   rw [measureReal_def, (hid (t + i)).measure_mem_eq (measurableSet_singleton _)]
 
+omit [MeasurableSpace β] [MeasurableSingletonClass β] in
 /-- Following the word adds its move sizes. -/
 theorem S_word {f : β → ℝ} {L : ℕ} {w : ℕ → β} {t : ℕ} {ω : Ω} (hω : ω ∈ word X L w t) :
     S f X (t + L) ω = S f X t ω + ∑ i ∈ range L, f (w i) := by
@@ -183,14 +189,15 @@ theorem S_word {f : β → ℝ} {L : ℕ} {w : ℕ → β} {t : ℕ} {ω : Ω} (
   have := Set.mem_iInter₂.1 hω i hi
   rw [show X (t + i) ω = w i by simpa using this]
 
+omit [MeasurableSpace β] [MeasurableSingletonClass β] in
 /-- `m` up-moves then `n` down-moves. -/
 theorem word_sum (f : β → ℝ) (a b : β) (m n : ℕ) :
     ∑ i ∈ range (m + n), f (if i < m then a else b) = m * f a + n * f b := by
   rw [sum_range_add]
   have h1 : ∑ i ∈ range m, f (if i < m then a else b) = ∑ _i ∈ range m, f a :=
-    sum_congr rfl fun i hi => by rw [if_pos (mem_range.1 hi)]
+    sum_congr rfl fun i hi => by rw [ite_eq_left (mem_range.1 hi)]
   have h2 : ∑ i ∈ range n, f (if m + i < m then a else b) = ∑ _i ∈ range n, f b :=
-    sum_congr rfl fun i _ => by rw [if_neg (by omega)]
+    sum_congr rfl fun i _ => by rw [ite_eq_right (by omega)]
   rw [h1, h2, sum_const, sum_const, card_range, card_range, nsmul_eq_mul, nsmul_eq_mul]
 
 /-- (iv) Arbitrarily small windows, almost surely. -/

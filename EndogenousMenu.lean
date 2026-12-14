@@ -50,6 +50,7 @@ def EStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Setup Sx (Av X
 
 variable {Av : (J → ℝ) → Finset J}
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem estep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Setup Sx (Av X) Hh) (d : J → ℝ)
     {p : (Hh → ℝ) × (Hh → J → ℝ)} (hS : ∀ h, 0 < p.1 h) (s : Sx) :
@@ -58,6 +59,7 @@ theorem estep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Setup Sx (Av X) Hh) (
     (p := (p.1, res (Av (Xc p.2)) p.2)) hS s
   exact ⟨(a, fun h => ext (Av (Xc p.2)) (b h)), b, hab, rfl⟩
 
+omit [Fintype J] in
 /-- (i) Positivity is preserved. -/
 theorem estep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d : J → ℝ}
     (hd1 : ∀ j, d j ≤ 1) {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {s : Sx} (hH : ∀ h j, 0 ≤ p.2 h j)
@@ -72,6 +74,7 @@ theorem estep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d :
   · exact b h ⟨j, hj⟩
   · exact le_rfl
 
+omit [Fintype J] in
 /-- (i) The next state is unique. -/
 theorem estep_unique {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d : J → ℝ}
     {p : (Hh → ℝ) × (Hh → J → ℝ)} (hS : ∀ h, 0 < p.1 h) {s : Sx}
@@ -83,6 +86,7 @@ theorem estep_unique {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d : J → ℝ}
   simp only [Prod.mk.injEq] at h
   exact Prod.ext h.1 (by rw [b1, b2, h.2])
 
+omit [Fintype J] in
 /-- (i) Exactly one path for every sequence of states. -/
 theorem epath_exists_unique [Nonempty Hh] {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d : J → ℝ}
     (hd1 : ∀ j, d j ≤ 1)
@@ -105,6 +109,7 @@ theorem epath_exists_unique [Nonempty Hh] {P : ∀ X : J → ℝ, Setup Sx (Av X
       rw [ih] at h1
       exact estep_unique (g n).2.1 h1 (hstep n)
 
+omit [Fintype J] in
 /-- (ii) Closed projects carry no installed units forward. -/
 theorem exit_writeoff {P : ∀ X : J → ℝ, Setup Sx (Av X) Hh} {d : J → ℝ}
     {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {s : Sx} (hs : EStep Av P d p s p') {j : J}

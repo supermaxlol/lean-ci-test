@@ -98,4 +98,9 @@ theorem unfair_loses {τ θ : H → ℝ} {κ ρ : ℝ} (hS : 0 < ∑ k, τ k) (h
   obtain ⟨h, hh⟩ := hne
   exact hh (sub_eq_zero.1 (hz h (mem_univ _)))
 
+#print axioms FairShares.pass_through
+#print axioms FairShares.fair_recv
+#print axioms FairShares.fair_voluntary
+#print axioms FairShares.unfair_loses
+
 end FairShares

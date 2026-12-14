@@ -41,12 +41,14 @@ theorem empty_ok (h : I) : COk1 (empty h) :=
 def start (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 : ℝ) (X0 m0 : J → ℝ) : CSt I J :=
   (seed Pl E a s L τ0 X0 m0, empty)
 
+omit [Fintype J] in
 theorem start_ok [Nonempty I] (Pl : Plan) (E : Economy I S) {q : ℝ} {a : I → ℝ} (he : Equilibrium Pl E q a)
     (s : S) {L : ℝ} (hL : max (L - Pl.buffer) 0 ≤ supply Pl * E.output s) {τ0 : ℝ} (hτ0 : 0 < τ0)
     (hτ1 : τ0 < 1) {X0 m0 : J → ℝ} (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) :
     COk (start Pl E a s L τ0 X0 m0) :=
   ⟨seed_ok Pl E he s hL hτ0 hτ1 hX hm, empty_ok⟩
 
+omit [Fintype J] in
 /-- (ii) From a formation equilibrium: one gated path of the whole system, with due process at every date. -/
 theorem formed_dispute [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) I) {r : Rules Sx J I Ξ} (hr : Ok r)
@@ -88,6 +90,7 @@ theorem formed_dispute [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X
   · exact rejected_stays hAv P hr hg cert h0 ξ σ hrej k
   · exact rejected_never_paid hAv P hr hg cert h0 ξ σ hrej k e
 
+omit [Fintype J] in
 /-- (iii) From primitives: formation exists and starts the whole system on a unique, admissible gated path. -/
 theorem formation_dispute [Nonempty I] {Av : (J → ℝ) → Finset J} (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) I) {r : Rules Sx J I Ξ} (hr : Ok r)

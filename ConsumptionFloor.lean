@@ -2,9 +2,9 @@ import FixedPointTheorems.brouwer
 import Mathlib
 
 /-!
-# Stage 390 (part B1, draft): a price-free consumption floor and a price bound on an event tree
+# Stage 390: sequential incomplete-markets equilibrium on an event tree (CRRA, γ > 1)
 
-The existence proof for sequential incomplete markets (`EventTreeClearing.lean`, part A) needs
+The existence proof for sequential incomplete markets on an event tree needs
 a bound on asset prices. Bounding prices through first-order conditions needs a floor under
 consumption, and in stage 382 the available floor depended on the price set, which made the
 argument circular. This file removes the circularity for curvature `γ > 1`.

@@ -136,7 +136,7 @@ theorem ustar_ge (x : X) :
       rw [e]
       nlinarith [mul_nonneg hc this]
     have e : rs β ε (Lr p ρ) y (1 / 2) = rt β ε y (1 / 2) + β / (1 - β) * Lr p ρ := rfl
-    unfold obj at h1; rw [e] at h1
+    rw [e] at h1
     linarith
   have : Nonempty X := ⟨one⟩
   have hi : Rh β + β / (1 - β) * Lr p ρ + β * i ≤ i := le_ciInf step
@@ -188,7 +188,6 @@ theorem bell_all (S : Shock p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Small β
       unfold Ev fs
       refine Finset.sum_congr rfl fun s _ => ?_
       congr 3; rw [clamp_id hA]
-    unfold obj at this
     rw [e1, e2] at this; exact this
   · have hE : ∑ s, p s * vstar Hy ⟨ρ s * g x.1 κ, next_mem S x.2 hκ s⟩ ≤
         β / (1 - β) * Real.log 2 / (1 - β) := by
@@ -358,7 +357,7 @@ theorem policy_optimal (S : Shock p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Sm
   exact le_of_tendsto_of_tendsto' hU hlim hb
 
 /-- Transformed value of a policy that follows a stationary rule `σ` agrees with 739's `J`. -/
-lemma JU_eq_J (S : Shock p ρ) (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hε0 : 0 < ε) (hε : ε ≤ 1 / 2)
+lemma JU_eq_J (S : Shock p ρ) (_hβ0 : 0 ≤ β) (_hβ1 : β < 1) (hε0 : 0 < ε) (hε : ε ≤ 1 / 2)
     {σ : X → ℝ} (hσ : ∀ x, σ x ∈ Icc ε (1 - ε)) (n : ℕ) :
     ∀ τ : List Sx → ℝ → ℝ, (∀ h (x : X), τ h x.1 = σ x) → ∀ x : X,
       JU β (Lr p ρ) p ρ n τ x.1 = J (rs β ε (Lr p ρ)) (fs S hε0 hε) p β n (fun _ => σ) x := by
@@ -425,9 +424,9 @@ theorem greedy_value (S : Shock p ρ) (hβ0 : 0 < β) (hβ1 : β < 1) (hS : Smal
   obtain ⟨σ, hσ⟩ := greedy Hy
   let τ : List Sx → ℝ → ℝ := fun _ W => if h : W ∈ Ioc (0 : ℝ) 1 then σ ⟨W, h⟩ else 1 / 2
   have hτI : ∀ h W, W ∈ Ioc (0 : ℝ) 1 → τ h W ∈ Icc ε (1 - ε) := fun h W hW => by
-    simp only [τ, dif_pos hW]; exact (hσ _).1
+    simp only [τ, dite_eq_left hW]; exact (hσ _).1
   have hτA : Adm τ := fun h W hW => Icc_sub hS.pos (hτI h W hW)
-  have hτσ : ∀ h (x : X), τ h x.1 = σ x := fun h x => by simp only [τ, dif_pos x.2]
+  have hτσ : ∀ h (x : X), τ h x.1 = σ x := fun h x => by simp only [τ, dite_eq_left x.2]
   refine ⟨τ, hτA, hτI, ?_⟩
   have h1 : Tendsto (fun n => JU β (Lr p ρ) p ρ n τ W0.1) atTop (𝓝 (vstar Hy W0)) :=
     (greedy_tendsto Hy hσ W0).congr fun n =>

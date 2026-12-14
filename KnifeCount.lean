@@ -47,7 +47,7 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
   have hFdisj : Pairwise (Function.onFun Disjoint Fst) := by
     intro i j hij
     refine Set.disjoint_left.2 fun ω hi hj => ?_
-    simp only [Fst, Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_iInter, mem_range, Set.mem_compl_iff]
+    simp only [Fst, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter, mem_range, Set.mem_compl_iff]
       at hi hj
     rcases lt_or_gt_of_ne hij with h | h
     · exact hj.2 i h hi.1
@@ -63,7 +63,7 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     have hj : S (Nat.find hex) ω ∈ I := Nat.find_spec hex
     have hjn : Nat.find hex ≤ n := Nat.find_min' hex h
     refine Set.mem_iUnion.2 ⟨Nat.find hex, ⟨hj, ?_⟩, hjn, ?_⟩
-    · simp only [Set.mem_iInter, mem_range, Set.mem_setOf_eq, Set.mem_compl_iff]
+    · simp only [Set.mem_iInter, mem_range, Set.mem_ofPred_eq, Set.mem_compl_iff]
       exact fun i hi => Nat.find_min hex hi
     · have h1 : S n ω ∈ I := h
       obtain ⟨h1a, h1b⟩ : a ≤ S n ω ∧ S n ω < a + ε := by rw [← Set.mem_Ico, ← hIdef]; exact h1
@@ -78,7 +78,7 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     intro j
     have hzero : ∀ n, n < j → B j n = ∅ := fun n hn => by
       ext ω
-      simp only [B, Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_and]
+      simp only [B, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
       intro _ hjn
       omega
     have hsupp : Function.support (fun n => μ (B j n)) ⊆ Set.range (j + ·) := by
@@ -93,7 +93,7 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       intro m
       have e : B j (j + m) = shift X j ⁻¹' {x | |W m x| < ε} ∩ Fst j := by
         ext ω
-        simp only [B, Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_preimage]
+        simp only [B, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage]
         rw [S_sub]
         constructor
         · rintro ⟨h1, -, h2⟩; exact ⟨h2, h1⟩
@@ -104,7 +104,7 @@ theorem cell (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
         rw [shift_prob hXm hX hid j (hDm m)]
         congr 1
         ext ω
-        simp only [Set.mem_preimage, Set.mem_setOf_eq]
+        simp only [Set.mem_preimage, Set.mem_ofPred_eq]
         rw [S_eq]
       rw [e, hi, hlaw, mul_comm]
     simp_rw [hterm]
@@ -134,7 +134,7 @@ theorem count (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       rw [div_lt_iff₀ hε]
       push_cast
       linarith
-    · simp only [Set.mem_setOf_eq, Set.mem_Ico, hz]
+    · simp only [Set.mem_ofPred_eq, Set.mem_Ico, hz]
       constructor
       · have := (le_div_iff₀ hε).1 (Nat.floor_le hx0)
         linarith

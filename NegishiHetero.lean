@@ -119,7 +119,7 @@ theorem a3_hetero [Nonempty Hh] [Nonempty J] {θ K c : J → ℝ} (hθ : ∀ j, 
           linarith [le_abs_self (c j0)]
       have : T * (1 / 2) ≤ T * M := mul_le_mul_of_nonneg_left (le_max_left _ _) hT0.le
       linarith
-    · push_neg at hX
+    · push Not at hX
       obtain ⟨k, hk⟩ := big_holder hX
       have hkpos : 0 < u k j0 := lt_of_lt_of_le ha hk
       have hq := hqeq k j0 hkpos

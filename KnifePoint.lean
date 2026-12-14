@@ -50,11 +50,11 @@ theorem hits_zero {S : ℕ → ℝ} {h : ℝ} (hh : 0 < h) (h0 : S 0 = 0)
     by_cases hSb : S b ≤ 0
     · obtain ⟨n, h1, h2, h3⟩ := ih hSb
       exact ⟨n, h1, by omega, h3⟩
-    · push_neg at hSb
+    · push Not at hSb
       obtain ⟨z, hz⟩ := hlat b
       have hzpos : (0 : ℤ) < z := by
         by_contra hc
-        push_neg at hc
+        push Not at hc
         have : (z : ℝ) ≤ 0 := by exact_mod_cast hc
         nlinarith
       have hz1 : (1 : ℝ) ≤ z := by exact_mod_cast (show (1 : ℤ) ≤ z by omega)
@@ -84,6 +84,7 @@ theorem ae_point (f : Sx → ℝ) {ω : ℕ → Ω → Sx} (hm : ∀ i, Measurab
   obtain ⟨n, han, -, hn⟩ := hits_zero (S := fun n => psum f ω n x) hh hS0 hstep ha b hba hb.le
   exact ⟨n, by omega, hn⟩
 
+omit [MeasurableSpace Sx] [MeasurableSingletonClass Sx] in
 /-- (ii) Incommensurate moves: no exact return after date zero, on any path. -/
 theorem no_return {f : Sx → ℝ} (hinc : ∀ N : Sx → ℕ, ∑ t, (N t : ℝ) * f t = 0 → ∀ t, N t = 0)
     (ω : ℕ → Sx) {n : ℕ} (hn : 0 < n) : ∑ i ∈ range n, f (ω i) ≠ 0 := by
@@ -112,7 +113,7 @@ theorem sqrt_two_mean :
 /-- (iii) Moves `1` and `−√2` are incommensurate. -/
 theorem sqrt_two_example (N : Bool → ℕ)
     (h : ∑ t, (N t : ℝ) * (fun b : Bool => if b then (1 : ℝ) else -Real.sqrt 2) t = 0) : ∀ t, N t = 0 := by
-  simp only [Fintype.sum_bool, if_true, if_false, Bool.false_eq_true, mul_one] at h
+  simp only [Fintype.sum_bool, ite_true, ite_false, Bool.false_eq_true, mul_one] at h
   have hf : N false = 0 := by
     by_contra hne
     have hpos : (0 : ℝ) < N false := by exact_mod_cast Nat.pos_of_ne_zero hne

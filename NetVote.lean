@@ -76,6 +76,7 @@ theorem netNW_pos (e : Eqm (eco Q) S q u) (h : Hh) (s : Sx) : 0 < W (netN Q oc �
   tilt_wealth_pos (eco Q).hR (altNet_nonneg Q) (altNet_pos Q) nvotes_mem
     (e.kelly h).nonneg ((e.kelly h).wpos s)
 
+omit [Fintype Sx] [Fintype Hh] in
 theorem ncash_nonneg (hH : ∀ h j, 0 ≤ H h j) (R : Sx → J → ℝ) (h : Hh) (s : Sx) :
     0 ≤ ncash oc ω H R h s :=
   Finset.sum_nonneg fun j _ => mul_nonneg (le_max_right _ _) (cut_nonneg ω hH h j)

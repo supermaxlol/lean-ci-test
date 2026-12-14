@@ -50,12 +50,13 @@ theorem shift_meas (hXm : ∀ i, Measurable (X i)) (m : ℕ) : Measurable (shift
 
 /-- (i) The shifted sequence is measurable for the future after `m`. -/
 theorem shift_future (m : ℕ) : Measurable[KnifeWindow.future X m] (shift X m) := by
-  letI := KnifeWindow.future X m
+  let := KnifeWindow.future X m
   refine measurable_pi_iff.2 fun i => ?_
   exact (comap_measurable (X (m + i))).mono
     (le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | m ≤ j}) => MeasurableSpace.comap (X j) inferInstance)
       (m + i) (Nat.le_add_right m i)) le_rfl
 
+omit [IsProbabilityMeasure μ] in
 /-- (i) The shifted sequence has the law of the original one. -/
 theorem shift_law (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (m : ℕ) :
@@ -67,6 +68,7 @@ theorem shift_law (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
   unfold shift
   rw [h, e]
 
+omit [IsProbabilityMeasure μ] in
 theorem shift_prob (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (m : ℕ) {C : Set (ℕ → ℝ)} (hC : MeasurableSet C) :
     μ (shift X m ⁻¹' C) = μ (shift X 0 ⁻¹' C) := by
@@ -117,7 +119,7 @@ theorem io_of_sum (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
           rw [mem_Ico]
           refine ⟨F.min'_le m hm, ?_⟩
           by_contra hlt
-          push_neg at hlt
+          push Not at hlt
           exact absurd (mem_filter.1 hm).2.1 (not_lt.2 (hm0.2 m hlt))
         have hc := card_le_card hsub
         rw [Nat.card_Ico, Nat.add_sub_cancel_left] at hc
@@ -166,7 +168,7 @@ theorem io_of_sum (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
     ae_all_iff.2 fun k => measure_eq_zero_iff_ae_notMem.1 (hβ k)
   filter_upwards [hall] with ω hω m
   have h := hω m
-  simp only [C, Set.mem_setOf_eq, not_forall, not_le, exists_prop] at h
+  simp only [C, Set.mem_ofPred_eq, not_forall, not_le, exists_prop] at h
   obtain ⟨n, hn, hlt⟩ := h
   exact ⟨n, hn, by rw [S_eq]; exact hlt⟩
 

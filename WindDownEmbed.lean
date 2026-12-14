@@ -103,6 +103,7 @@ variable {Sx J : Type*} [Fintype Sx] [Fintype J]
 def Rf (F : Sx → J → Prop) (ρ a : Sx → J → ℝ) (c : Sx → J → I → ℝ) (s : Sx) (j : J) : ℝ :=
   if F s j then windR (a s j) (c s j) else ρ s j
 
+omit [Fintype Sx] [Fintype J] in
 lemma Rf_nonneg {F : Sx → J → Prop} {ρ a : Sx → J → ℝ} (hρ : ∀ s j, 0 ≤ ρ s j) (c : Sx → J → I → ℝ)
     (s : Sx) (j : J) : 0 ≤ Rf F ρ a c s j := by
   unfold Rf; split_ifs
@@ -110,11 +111,12 @@ lemma Rf_nonneg {F : Sx → J → Prop} {ρ a : Sx → J → ℝ} (hρ : ∀ s j
   · exact hρ s j
 
 /-- The branch that occurs for project `j` in state `s`: settle on success, wind on failure. -/
-def branch (F : Sx → J → Prop) (ρ a : Sx → J → ℝ) (c : Sx → J → I → ℝ) (v : H → ℝ) (s : Sx) (j : J)
+def branch (F : Sx → J → Prop) (ρ _a : Sx → J → ℝ) (c : Sx → J → I → ℝ) (v : H → ℝ) (s : Sx) (j : J)
     (st : St H) : St H :=
   if F s j then wind (fun i => (∑ k, v k) * c s j i) (hold v) st
   else settle (hold v) ((∑ k, v k) * ρ s j - st.f) st
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iv) Whichever branch occurs, each holder is credited exactly `R s j · v h`. -/
 theorem branch_delivers {F : Sx → J → Prop} {ρ a : Sx → J → ℝ} {c : Sx → J → I → ℝ} {v : H → ℝ}
     (hv : 0 < ∑ k, v k) (s : Sx) (j : J) (st : St H) (hf : F s j → st.f = (∑ k, v k) * a s j)

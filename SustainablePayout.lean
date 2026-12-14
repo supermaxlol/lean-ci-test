@@ -173,4 +173,14 @@ theorem unanimous {Hh : Type*} (ω : Hh → ℝ) (hκ0 : 0 < κ) (hκ1 : κ < 1)
     lt_of_le_of_ne (hle ρ h0 h1 hf) (fun he => hne (huniq ρ h0 h1 hf he))
   exact mul_lt_mul_of_pos_left hlt hω
 
+#print axioms SustainablePayout.fund_fixed
+#print axioms SustainablePayout.fund_unique
+#print axioms SustainablePayout.path_gap
+#print axioms SustainablePayout.path_tendsto
+#print axioms SustainablePayout.fund_anti
+#print axioms SustainablePayout.pay_mono
+#print axioms SustainablePayout.feasible_iff
+#print axioms SustainablePayout.best_payout
+#print axioms SustainablePayout.unanimous
+
 end SustainablePayout

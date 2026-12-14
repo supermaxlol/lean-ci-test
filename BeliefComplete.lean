@@ -55,7 +55,7 @@ theorem demand_optimal {π q x : S → ℝ} {w : ℝ} (hπ : ∀ s, 0 < π s) (h
     have hl := Real.log_le_sub_one_of_pos (div_pos (hx s) (hxs s))
     rw [Real.log_div (hx s).ne' (hxs s).ne'] at hl
     have e : π s * (x s / xstar π w q s - 1) = q s * x s / w - π s := by
-      unfold xstar; have := (hπ s).ne'; have := (hq s).ne'; field_simp <;> ring
+      unfold xstar; have := (hπ s).ne'; have := (hq s).ne'; field_simp
     nlinarith [mul_le_mul_of_nonneg_left hl (hπ s).le]
   have hsum := sum_le_sum fun s (_ : s ∈ (univ : Finset S)) => hterm s
   have hR : ∑ s, (q s * x s / w - π s) = (∑ s, q s * x s) / w - 1 := by
@@ -66,6 +66,7 @@ theorem demand_optimal {π q x : S → ℝ} {w : ℝ} (hπ : ∀ s, 0 < π s) (h
   have : (∑ s, q s * x s) / w ≤ 1 := (div_le_one hw).mpr hb
   linarith
 
+omit [Fintype S] in
 theorem pibar_pos {θ : I → ℝ} {π : I → S → ℝ} [Nonempty I] (hθ : ∀ i, 0 < θ i) (hπ : ∀ i s, 0 < π i s)
     (s : S) : 0 < pibar θ π s :=
   sum_pos (fun i _ => mul_pos (hθ i) (hπ i s)) univ_nonempty
@@ -85,6 +86,7 @@ theorem value_one {θ : I → ℝ} {π : I → S → ℝ} {Y : S → ℝ} (hY : 
     have := (hY s).ne'; field_simp
   rw [sum_congr rfl fun s _ => e s, pibar_sum hθ1 hπ1]
 
+omit [Fintype S] in
 /-- (iii) Markets clear in every state. -/
 theorem clears {θ : I → ℝ} {π : I → S → ℝ} {Y : S → ℝ} [Nonempty I] (hθ : ∀ i, 0 < θ i)
     (hπ : ∀ i s, 0 < π i s) (hY : ∀ s, 0 < Y s) (s : S) :
@@ -96,6 +98,7 @@ theorem clears {θ : I → ℝ} {π : I → S → ℝ} {Y : S → ℝ} [Nonempty
   change pibar θ π s / (pibar θ π s / Y s) = Y s
   field_simp
 
+omit [Fintype S] in
 /-- (v) The same prices come from one log household with belief `π̄` holding all wealth. -/
 theorem representative {θ : I → ℝ} {π : I → S → ℝ} {Y : S → ℝ} [Nonempty I] (hθ : ∀ i, 0 < θ i)
     (hπ : ∀ i s, 0 < π i s) (hY : ∀ s, 0 < Y s) (s : S) :

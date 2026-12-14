@@ -61,7 +61,7 @@ theorem sav_cont {y γ ρ : ℝ} (hγ : 0 < γ) : ContinuousOn (sav y γ ρ) (Io
     fun m hm => (by linarith [kap_pos (ρ := ρ) hγ (show (0 : ℝ) < m from hm)] : (1 : ℝ) + kap γ ρ m ≠ 0)
 
 /-- `kap` at `μ / lo` for `ρ < 0`. -/
-lemma kap_at {γ ρ μ lo : ℝ} (hγ : 0 < γ) (hμ : 0 < μ) (hlo : 0 < lo) (hρ1 : ρ < 1) :
+lemma kap_at {γ ρ μ lo : ℝ} (hγ : 0 < γ) (hμ : 0 < μ) (hlo : 0 < lo) (_hρ1 : ρ < 1) :
     kap γ ρ (μ / lo) = (γ * μ ^ ρ) ^ (1 / (1 - ρ)) * lo ^ (-ρ / (1 - ρ)) := by
   unfold kap
   have hA : 0 < γ * μ ^ ρ := mul_pos hγ (Real.rpow_pos_of_pos hμ ρ)

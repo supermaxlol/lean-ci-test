@@ -26,6 +26,7 @@ variable {Sx J Hh Ξ : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 /-- The primitives of a date setup. -/
 def prm {A : Finset J} (Q : RSetup Sx A Hh) : ReducedJoint.Pm Sx A Hh := (Q.θ, Q.K, Q.c, Q.π, Q.R)
 
+omit [Fintype J] in
 theorem prm_ok {A : Finset J} (Q : RSetup Sx A Hh) : ReducedJoint.POk (prm Q) :=
   ⟨Q.hθ, Q.hK, Q.hπ, Q.hπ1, Q.hR, Q.hpay⟩
 
@@ -45,6 +46,7 @@ def Fx (A : Finset J) (P : (J → ℝ) → Ξ → (J → ℝ) → RSetup Sx A Hh
 
 variable {A : Finset J} {P : (J → ℝ) → Ξ → (J → ℝ) → RSetup Sx A Hh} {r : Rules Sx J Hh Ξ} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype J] in
 /-- (ii) The gated next state is `Fx`. -/
 theorem gnext_eq [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r) {p : FSt Hh J} (hp : FOk p) (a : Ξ) (b : Sx) :
     GatedPath.gnext (RStep (fun _ => A) (P) r g) p a b = Fx A P r g p a b := by
@@ -57,6 +59,7 @@ theorem gnext_eq [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r) {p : FSt Hh J} (hp 
   rw [← hz]
   rfl
 
+omit [Fintype J] in
 /-- (iii) `Fx` is continuous on admissible states. -/
 theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     (hP : ∀ a, ContinuousOn (fun p : FSt Hh J => prm (P p.1.2.1 a p.1.2.2)) {p | FOk p})
@@ -67,7 +70,7 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
       ({p | FOk p} ×ˢ univ))
     (hg : ∀ a j, ContinuousOn (fun p => g p a j) {p | FOk p}) (a : Ξ) (b : Sx) :
     ContinuousOn (fun p => Fx A P r g p a b) {p | FOk p} := by
-  haveI : Nonempty A := hA.to_subtype
+  have : Nonempty A := hA.to_subtype
   set S := {p : FSt Hh J | FOk p}
   have hz : ContinuousOn (fun p => zr A P r p a) S := by
     have hm : ContinuousOn (fun p : FSt Hh J =>
@@ -85,8 +88,8 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
   have hvol : ContinuousOn (fun p => volV A (zr A P r p a).2.2) S := by
     refine continuousOn_pi.2 fun j => ?_
     by_cases hj : j ∈ A
-    · simp only [volV, dif_pos hj]; exact hV _
-    · simp only [volV, dif_neg hj]; exact continuousOn_const
+    · simp only [volV, dite_eq_left hj]; exact hV _
+    · simp only [volV, dite_eq_right hj]; exact continuousOn_const
   have hmap : ContinuousOn (fun p => (p, (fun k => (zr A P r p a).2.1 k b), volV A (zr A P r p a).2.2)) S :=
     continuousOn_id.prodMk (hWv.prodMk hvol)
   have hmt : MapsTo (fun p => (p, (fun k => (zr A P r p a).2.1 k b), volV A (zr A P r p a).2.2)) S
@@ -111,15 +114,15 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
   have hcarry : ContinuousOn (fun p => carry r.F r.dS b (zr A P r p a).2.2) S := by
     refine continuousOn_pi.2 fun j => ?_
     by_cases hj : j ∈ A
-    · simp only [carry, dif_pos hj]; exact continuousOn_const.mul (hV _)
-    · simp only [carry, dif_neg hj]; exact continuousOn_const
+    · simp only [carry, dite_eq_left hj]; exact continuousOn_const.mul (hV _)
+    · simp only [carry, dite_eq_right hj]; exact continuousOn_const
   have hupd : ContinuousOn (fun p : FSt Hh J =>
       fun j => EffortLearning.upd r.lr p.1.2.2 (MasterLoop.obs (P p.1.2.1 a p.1.2.2).R p.1.2.2 b) j) S := by
     refine continuousOn_pi.2 fun j => ?_
     by_cases hj : j ∈ A
-    · simp only [EffortLearning.upd, MasterLoop.obs, dif_pos hj]
+    · simp only [EffortLearning.upd, MasterLoop.obs, dite_eq_left hj]
       exact (Continuous.continuousOn (by fun_prop)).add (continuousOn_const.mul (hRc b ⟨j, hj⟩))
-    · simp only [EffortLearning.upd, MasterLoop.obs, dif_neg hj]
+    · simp only [EffortLearning.upd, MasterLoop.obs, dite_eq_right hj]
       exact Continuous.continuousOn (by fun_prop)
   have hnB : ContinuousOn (fun p => nB r p a b (fun k => (zr A P r p a).2.1 k b)
       (volV A (zr A P r p a).2.2)) S :=
@@ -130,6 +133,7 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     continuousOn_finsetSum _ fun i _ => ((hg a i).mul (hRc b i)).mul (hV i)
   exact (hnS.prodMk (hcarry.prodMk hupd)).prodMk (hnB.add hdiv)
 
+omit [Fintype J] in
 /-- (iv) The date map is continuous on admissible states: 799's `hT`. -/
 theorem date_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     (hP : ∀ a, ContinuousOn (fun p : FSt Hh J => prm (P p.1.2.1 a p.1.2.2)) {p | FOk p})

@@ -30,12 +30,13 @@ variable {S : Type*} [Fintype S] [DecidableEq S]
 /-- The `ε`-interior of the price cap. -/
 def Pε (ε : ℝ) : Set (S → ℝ) := {p | p ∈ (Cap : Set (S → ℝ)) ∧ ∀ s, ε ≤ p s}
 
+omit [DecidableEq S] in
 /-- (i) The `ε`-interior is compact. -/
 theorem Pε_compact {ε : ℝ} (hε : 0 < ε) : IsCompact (Pε (S := S) ε) := by
   have hcl : IsClosed (Pε (S := S) ε) := by
     have e : Pε (S := S) ε = {p | dot p p = 1} ∩ ⋂ s, {p | ε ≤ p s} := by
       ext p
-      simp only [Pε, Cap, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_iInter]
+      simp only [Pε, Cap, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
       constructor
       · rintro ⟨⟨h1, _⟩, h2⟩; exact ⟨h1, h2⟩
       · rintro ⟨h1, h2⟩; exact ⟨⟨h1, fun s => lt_of_lt_of_le hε (h2 s)⟩, h2⟩
@@ -54,6 +55,7 @@ theorem Pε_compact {ε : ℝ} (hε : 0 < ε) : IsCompact (Pε (S := S) ε) := b
 def infc (P : Set (S → ℝ)) (f : (S → ℝ) → ℝ) (L : ℝ) (p : S → ℝ) : ℝ :=
   ⨅ q : P, (f q + L * dist p (q : S → ℝ))
 
+omit [DecidableEq S] in
 theorem infc_bdd {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {L M : ℝ} (hL : 0 ≤ L) (hf : ∀ q ∈ P, -M ≤ f q)
     (p : S → ℝ) : BddBelow (Set.range fun q : P => f q + L * dist p (q : S → ℝ)) := by
   refine ⟨-M, ?_⟩
@@ -63,6 +65,7 @@ theorem infc_bdd {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {L M : ℝ} (hL
   show -M ≤ f q + L * dist p (q : S → ℝ)
   linarith
 
+omit [DecidableEq S] in
 theorem infc_le {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {L M : ℝ} (hL : 0 ≤ L) (hf : ∀ q ∈ P, -M ≤ f q)
     {p : S → ℝ} (hp : p ∈ P) : infc P f L p ≤ f p := by
   have h := ciInf_le (infc_bdd hL hf p) ⟨p, hp⟩
@@ -70,6 +73,7 @@ theorem infc_le {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {L M : ℝ} (hL 
   unfold infc
   exact h.trans_eq e
 
+omit [DecidableEq S] in
 theorem infc_ge_neg {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ} {L M : ℝ} (hL : 0 ≤ L)
     (hf : ∀ q ∈ P, -M ≤ f q) (p : S → ℝ) : -M ≤ infc P f L p :=
   le_ciInf fun q => by
@@ -77,10 +81,11 @@ theorem infc_ge_neg {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ}
     have h2 : 0 ≤ L * dist p (q : S → ℝ) := mul_nonneg hL dist_nonneg
     linarith
 
+omit [DecidableEq S] in
 theorem infc_ge {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {M η δ : ℝ} (hη : 0 < η) (hδ : 0 < δ)
     (hM : ∀ q ∈ P, |f q| ≤ M) (hu : ∀ p ∈ P, ∀ q ∈ P, dist p q < η → |f p - f q| < δ)
     {p : S → ℝ} (hp : p ∈ P) : f p - δ ≤ infc P f (2 * M / η) p := by
-  haveI : Nonempty P := ⟨⟨p, hp⟩⟩
+  have : Nonempty P := ⟨⟨p, hp⟩⟩
   have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM p hp)
   refine le_ciInf fun q => ?_
   have hq := hM q q.2
@@ -96,6 +101,7 @@ theorem infc_ge {P : Set (S → ℝ)} {f : (S → ℝ) → ℝ} {M η δ : ℝ} 
     rw [abs_le] at hq hpM
     linarith
 
+omit [DecidableEq S] in
 theorem infc_lip {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ} {L M : ℝ} (hL : 0 ≤ L)
     (hf : ∀ q ∈ P, -M ≤ f q) (p p' : S → ℝ) : infc P f L p ≤ infc P f L p' + L * dist p p' := by
   have h : infc P f L p - L * dist p p' ≤ infc P f L p' := le_ciInf fun q => by
@@ -104,6 +110,7 @@ theorem infc_lip {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ} {L
     linarith
   linarith
 
+omit [DecidableEq S] in
 theorem infc_abs_lip {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ} {L M : ℝ} (hL : 0 ≤ L)
     (hf : ∀ q ∈ P, -M ≤ f q) (p p' : S → ℝ) : |infc P f L p - infc P f L p'| ≤ L * dist p p' := by
   have h1 := infc_lip hL hf p p'
@@ -111,6 +118,7 @@ theorem infc_abs_lip {P : Set (S → ℝ)} [Nonempty P] {f : (S → ℝ) → ℝ
   rw [dist_comm p' p] at h2
   rw [abs_le]; constructor <;> linarith
 
+omit [DecidableEq S] in
 theorem dist_le_sqrt (p q : S → ℝ) : dist p q ≤ √(dist2 p q) := by
   refine (dist_pi_le_iff (Real.sqrt_nonneg _)).2 fun s => ?_
   rw [Real.dist_eq]
@@ -119,6 +127,7 @@ theorem dist_le_sqrt (p q : S → ℝ) : dist p q ≤ √(dist2 p q) := by
   unfold dist2
   nlinarith [this]
 
+omit [DecidableEq S] in
 theorem coord_dist (p q : S → ℝ) (s : S) : |p s - q s| ≤ dist p q := by
   have := dist_le_pi_dist p q s
   rwa [Real.dist_eq] at this
@@ -126,6 +135,7 @@ theorem coord_dist (p q : S → ℝ) (s : S) : |p s - q s| ≤ dist p q := by
 /-- The corrected approximant. -/
 def corr (g : (S → ℝ) → S → ℝ) (p : S → ℝ) (k : S) : ℝ := g p k - dot p (g p) * p k
 
+omit [DecidableEq S] in
 theorem corr_walras {g : (S → ℝ) → S → ℝ} {p : S → ℝ} (hp : dot p p = 1) : dot p (corr g p) = 0 := by
   have e : dot p (corr g p) = dot p (g p) - dot p (g p) * dot p p := by
     simp only [dot, corr, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
@@ -133,6 +143,7 @@ theorem corr_walras {g : (S → ℝ) → S → ℝ} {p : S → ℝ} (hp : dot p 
     exact Finset.sum_congr rfl fun s _ => by ring
   rw [e, hp]; ring
 
+omit [DecidableEq S] in
 theorem dot_abs_le {p y : S → ℝ} (hp : ∀ s, 0 ≤ p s ∧ p s ≤ 1) {B : ℝ} (hy : ∀ s, |y s| ≤ B) :
     |dot p y| ≤ (Fintype.card S : ℝ) * B := by
   unfold dot
@@ -144,6 +155,7 @@ theorem dot_abs_le {p y : S → ℝ} (hp : ∀ s, 0 ≤ p s ∧ p s ≤ 1) {B : 
         nlinarith [(hp s).2, (hp s).1]
     _ = (Fintype.card S : ℝ) * B := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
+omit [DecidableEq S] in
 theorem dot_lip {p q a b : S → ℝ} (hp : ∀ s, 0 ≤ p s ∧ p s ≤ 1) {M L d : ℝ}
     (hb : ∀ s, |b s| ≤ M) (hab : ∀ s, |a s - b s| ≤ L * d) (hpq : ∀ s, |p s - q s| ≤ d) :
     |dot p a - dot q b| ≤ (Fintype.card S : ℝ) * ((L + M) * d) := by
@@ -165,9 +177,11 @@ theorem dot_lip {p q a b : S → ℝ} (hp : ∀ s, 0 ≤ p s ∧ p s ≤ 1) {M L
           _ ≤ (L + M) * d := by linarith
     _ = (Fintype.card S : ℝ) * ((L + M) * d) := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
+omit [DecidableEq S] in
 theorem P_coord {ε : ℝ} {p : S → ℝ} (hp : p ∈ Pε (S := S) ε) (s : S) : 0 ≤ p s ∧ p s ≤ 1 :=
   ⟨(hp.1.2 s).le, RevealedUtility.coord_le_one hp.1 s⟩
 
+omit [DecidableEq S] in
 /-- (iii) A Lipschitz approximant satisfying Walras' law. -/
 theorem approx (z : (S → ℝ) → S → ℝ) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) (hne : (Pε (S := S) ε).Nonempty)
     (hW : ∀ p ∈ Pε (S := S) ε, dot p (z p) = 0)
@@ -197,7 +211,7 @@ theorem approx (z : (S → ℝ) → S → ℝ) {ε δ : ℝ} (hε : 0 < ε) (hδ
     have h1 := lt_of_le_of_lt (dist_le_pi_dist _ _ k) (hη' p hp q hq h)
     rwa [Real.dist_eq] at h1
   obtain ⟨p0, hp0⟩ := hne
-  haveI : Nonempty P := ⟨⟨p0, hp0⟩⟩
+  have : Nonempty P := ⟨⟨p0, hp0⟩⟩
   set L0 := 2 * M / η with hL0
   have hL00 : 0 ≤ L0 := by positivity
   have hfM : ∀ k, ∀ q ∈ P, -M ≤ z q k := fun k q hq => (abs_le.1 (hzM k q hq)).1

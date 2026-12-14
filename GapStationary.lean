@@ -50,6 +50,7 @@ variable {gW eW : B → ℕ → H → ℝ} {gmin G ε Dt : ℝ} {L : ℕ}
 
 /-! (i) Steps never increase the ratio bound. -/
 
+omit [Fintype H] [Nonempty H] in
 theorem weak_core {r a : H → ℝ} {R : ℝ} (ha : ∀ i, 0 < a i) (hr : ∀ i, 0 < r i)
     (hlo : ∀ i, r i ≤ 1 → r i ≤ a i ∧ a i ≤ 1) (hhi : ∀ i, 1 ≤ r i → 1 ≤ a i ∧ a i ≤ r i)
     {k₁ k₂ : H} (h₁ : 1 ≤ r k₁) (h₂ : r k₂ ≤ 1) (hR : ∀ i j, r i / r j ≤ R) : ∀ i j, a i / a j ≤ R := by
@@ -82,23 +83,24 @@ theorem weak_core {r a : H → ℝ} {R : ℝ} (ha : ∀ i, 0 < a i) (hr : ∀ i,
 theorem exists_ge {x z : H → ℝ} (hz : ∀ h, 0 < z h) (hx1 : ∑ k, x k = 1) (hz1 : ∑ k, z k = 1) :
     ∃ k, 1 ≤ x k / z k := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   have hlt : ∀ k ∈ univ, x k < z k := fun k _ => by
     have := hno k
     rwa [div_lt_one (hz k)] at this
   have := Finset.sum_lt_sum_of_nonempty univ_nonempty hlt
   linarith
 
-theorem exists_le {x z : H → ℝ} (hx : ∀ h, 0 < x h) (hz : ∀ h, 0 < z h) (hx1 : ∑ k, x k = 1)
+theorem exists_le {x z : H → ℝ} (_hx : ∀ h, 0 < x h) (hz : ∀ h, 0 < z h) (hx1 : ∑ k, x k = 1)
     (hz1 : ∑ k, z k = 1) : ∃ k, x k / z k ≤ 1 := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   have hlt : ∀ k ∈ univ, z k < x k := fun k _ => by
     have := hno k
     rwa [one_lt_div (hz k)] at this
   have := Finset.sum_lt_sum_of_nonempty univ_nonempty hlt
   linarith
 
+omit [Fintype H] [Nonempty H] in
 theorem raw_pos {x g e : H → ℝ} (hx : ∀ h, 0 < x h) (hg : ∀ h, 0 < g h) (he : ∀ h, 0 ≤ e h) (h : H) :
     0 < raw x g e h := by
   unfold raw; nlinarith [mul_pos (hx h) (hg h), he h]
@@ -153,6 +155,7 @@ theorem step_weak {x z g e : H → ℝ} (hx : ∀ h, 0 < x h) (hz : ∀ h, 0 < z
 
 /-! Simplex and positivity along windows of any kind. -/
 
+omit [Nonempty H] in
 theorem step_simplex (gb : GBounds gW eW gmin G Dt) (b : B) (s : ℕ) {x : H → ℝ} (hx : x ∈ Sx) :
     next x (gW b s) (eW b s) ∈ Sx := by
   have hpos := raw_sum_pos hx.1 hx.2 (gb.he b s) gb.hgmin (gb.hg b s)
@@ -160,6 +163,7 @@ theorem step_simplex (gb : GBounds gW eW gmin G Dt) (b : B) (s : ℕ) {x : H →
   unfold next raw
   exact div_nonneg (by nlinarith [hx.1 h, gb.hgmin.le.trans (gb.hg b s h), gb.he b s h]) hpos.le
 
+omit [Nonempty H] in
 theorem run_simplex (gb : GBounds gW eW gmin G Dt) (b : B) {x : H → ℝ} (hx : x ∈ Sx) :
     ∀ s, run gW eW b s x ∈ Sx := by
   intro s
@@ -186,33 +190,37 @@ theorem run_weak (gb : GBounds gW eW gmin G Dt) (b : B) {x z : H → ℝ} (hx : 
     exact step_weak (run_pos gb b hxp s) (run_pos gb b hzp s) (run_simplex gb b hx s).2
       (run_simplex gb b (hz hx) s).2 (fun h => gb.hgmin.trans_le (gb.hg b s h)) (gb.he b s) ih
 
+omit [Nonempty H] in
 theorem next_contOn (gb : GBounds gW eW gmin G Dt) (b : B) (s : ℕ) :
     ContinuousOn (fun x : H → ℝ => next x (gW b s) (eW b s)) Sx := by
   have hraw : ∀ h, Continuous fun x : H → ℝ => raw x (gW b s) (eW b s) h := fun h => by
     unfold raw
     exact ((continuous_apply h).mul continuous_const).add continuous_const
   have hsum : Continuous fun x : H → ℝ => ∑ k, raw x (gW b s) (eW b s) k :=
-    continuous_finset_sum _ fun k _ => hraw k
+    continuous_finsetSum _ fun k _ => hraw k
   refine continuousOn_pi.2 fun h => ?_
   exact (hraw h).continuousOn.div hsum.continuousOn fun x hx =>
     (raw_sum_pos hx.1 hx.2 (gb.he b s) gb.hgmin (gb.hg b s)).ne'
 
+omit [Nonempty H] in
 theorem run_contOn (gb : GBounds gW eW gmin G Dt) (b : B) : ∀ s, ContinuousOn (run gW eW b s) Sx := by
   intro s
   induction s with
   | zero => exact continuousOn_id
   | succ s ih => exact (next_contOn gb b s).comp ih fun x hx => run_simplex gb b hx s
 
+omit [Nonempty H] in
 theorem Sx_closed : IsClosed (Sx (H := H)) := by
   have h1 : IsClosed {x : H → ℝ | ∀ h, 0 ≤ x h} := by
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun h => isClosed_le continuous_const (continuous_apply h)
   have h2 : IsClosed {x : H → ℝ | ∑ k, x k = 1} :=
-    isClosed_eq (continuous_finset_sum _ fun k _ => continuous_apply k) continuous_const
+    isClosed_eq (continuous_finsetSum _ fun k _ => continuous_apply k) continuous_const
   exact h1.inter h2
 
 /-! Splitting a good window into halves. -/
 
+omit [Nonempty H] in
 theorem run_sub {B' : Type*} (π : B' → B) (b : B') (x : H → ℝ) :
     ∀ s, run (fun b s => gW (π b) s) (fun b s => eW (π b) s) b s x = run gW eW (π b) s x := by
   intro s
@@ -223,6 +231,7 @@ theorem run_sub {B' : Type*} (π : B' → B) (b : B') (x : H → ℝ) :
       = next (run gW eW (π b) s x) (gW (π b) s) (eW (π b) s)
     rw [ih]
 
+omit [Nonempty H] in
 theorem run_add (b : B) (x : H → ℝ) :
     ∀ s, run gW eW b (L + s) x = run (fun b s => gW b (L + s)) (fun b s => eW b (L + s)) b s (run gW eW b L x) := by
   intro s
@@ -242,6 +251,7 @@ def Good (eW : B → ℕ → H → ℝ) (L : ℕ) (ε : ℝ) : Prop :=
 
 variable {Gd}
 
+omit [Nonempty H] in
 theorem wb₁ (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW L ε) :
     WBounds (fun (b : Gd) s => gW b.1 s) (fun (b : Gd) s => eW b.1 s) L gmin G ε Dt where
   hgmin := gb.hgmin
@@ -252,16 +262,18 @@ theorem wb₁ (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW 
   hε := hε
   hwin := fun b h => (hgood b.1 b.2 h).1
 
+omit [Nonempty H] in
 theorem wb₂ (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW L ε) :
     WBounds (fun (b : Gd) s => gW b.1 (L + s)) (fun (b : Gd) s => eW b.1 (L + s)) L gmin G ε Dt where
   hgmin := gb.hgmin
-  hg := fun b s h => gb.hg b.1 _ h
-  hgG := fun b s h => gb.hgG b.1 _ h
-  he := fun b s h => gb.he b.1 _ h
-  hD := fun b s => gb.hD b.1 _
+  hg := fun b _s h => gb.hg b.1 _ h
+  hgG := fun b _s h => gb.hgG b.1 _ h
+  he := fun b _s h => gb.he b.1 _ h
+  hD := fun b _s => gb.hD b.1 _
   hε := hε
   hwin := fun b h => (hgood b.1 b.2 h).2
 
+omit [Nonempty H] in
 /-- A good window is its first half followed by its second half. -/
 theorem good_split (b : Gd) (x : H → ℝ) :
     Tw gW eW (L + L) b.1 x
@@ -277,7 +289,7 @@ theorem good_window (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good 
     Tw gW eW (L + L) b x ∈ Kset (φK gmin ε Dt L) ∧ Tw gW eW (L + L) b z ∈ Kset (φK gmin ε Dt L) ∧
       ((∀ h, 0 < x h) → (∀ h, 0 < z h) → ∀ R, Rb x z R →
         Rb (Tw gW eW (L + L) b x) (Tw gW eW (L + L) b z) (1 + κ gmin G ε Dt L * (R - 1))) := by
-  haveI : Nonempty Gd := ⟨⟨b, hb⟩⟩
+  have : Nonempty Gd := ⟨⟨b, hb⟩⟩
   have w1 := wb₁ gb hε hgood
   have w2 := wb₂ gb hε hgood
   set b' : Gd := ⟨b, hb⟩
@@ -324,11 +336,12 @@ theorem cnt_mono (ω : ℕ → B) : Monotone fun n => cnt Gd n ω := by
 
 theorem cnt_good {ω : ℕ → B} {k : ℕ} (hk : ω k ∈ Gd) : cnt Gd k ω + 1 ≤ cnt Gd (k + 1) ω := by
   classical
-  rw [cnt_succ', if_pos hk]
+  rw [cnt_succ', ite_eq_left hk]
 
 /-- The constant of the reset bound. -/
 def C0 (gmin ε Dt : ℝ) (L : ℕ) : ℝ := 1 / φK gmin ε Dt L ^ 2 - 1
 
+omit [Nonempty H] in
 theorem Zb_simplex (gb : GBounds gW eW gmin G Dt) {x : H → ℝ} (hx : x ∈ Sx) :
     ∀ n ω, Zb (Tw gW eW (L + L)) n ω x ∈ Sx := by
   intro n
@@ -357,9 +370,9 @@ theorem back_bound (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good G
     have hcs : cnt Gd (n + 1) ω = (if ω 0 ∈ Gd then 1 else 0) + cnt Gd n (shift ω) := rfl
     rw [ex, ez]
     by_cases h0 : ω 0 ∈ Gd
-    · rw [if_pos h0] at hcs
+    · rw [ite_eq_left h0] at hcs
       obtain ⟨hKx, hKz, hcon⟩ := good_window gb hε hgood h0 hx' hz'
-      haveI : Nonempty Gd := ⟨⟨ω 0, h0⟩⟩
+      have : Nonempty Gd := ⟨⟨ω 0, h0⟩⟩
       have hφ := WindowStationary.φK_pos (wb₁ gb hε hgood)
       have hpx : ∀ h, 0 < Tw gW eW (L + L) (ω 0) x' h := fun h => hφ.trans_le (hKx.1 h)
       have hpz : ∀ h, 0 < Tw gW eW (L + L) (ω 0) z' h := fun h => hφ.trans_le (hKz.1 h)
@@ -378,7 +391,7 @@ theorem back_bound (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good G
           ring
         rw [e] at hR'
         exact hR'
-    · rw [if_neg h0, Nat.zero_add] at hcs
+    · rw [ite_eq_right h0, Nat.zero_add] at hcs
       have hc' : 1 ≤ cnt Gd n (shift ω) := hcs ▸ hc
       obtain ⟨hpx', hpz', hR⟩ := ih (shift ω) x z hx hz hc'
       have hw := run_weak gb (ω 0) hx' (fun _ => hz') hpx' hpz' hR (L + L)
@@ -401,6 +414,7 @@ theorem back_dist (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd
   rw [Real.dist_eq]
   linarith [hcl h]
 
+omit [Nonempty H] in
 /-- Later backward compositions are earlier ones applied to another share vector. -/
 theorem Zb_later (gb : GBounds gW eW gmin G Dt) (n : ℕ) (ω : ℕ → B) :
     ∀ j, ∀ x ∈ Sx, ∃ y ∈ Sx, Zb (Tw gW eW (L + L)) (n + j) ω x = Zb (Tw gW eW (L + L)) n ω y := by
@@ -450,7 +464,7 @@ theorem cnt_tendsto {ω : ℕ → B} (hω : ω ∈ Ω₀ Gd) : Tendsto (fun n =>
 
 theorem κC_tendsto (gb : GBounds gW eW gmin G Dt) (hε : 0 < ε) (hgood : Good Gd eW L ε) (hne : Gd.Nonempty) :
     Tendsto (fun k : ℕ => κ gmin G ε Dt L ^ k * C0 gmin ε Dt L) atTop (𝓝 0) := by
-  haveI : Nonempty Gd := hne.to_subtype
+  have : Nonempty Gd := hne.to_subtype
   obtain ⟨h0, h1⟩ := WindowStationary.κ_bounds (wb₁ gb hε hgood)
   simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one h0 h1).mul_const (C0 gmin ε Dt L)
 
@@ -510,6 +524,7 @@ theorem full (hGd : MeasurableSet Gd) (hp : ν Gd ≠ 0) : ∀ᵐ ω ∂(μ∞),
 
 /-! (v) Stationary law, uniqueness, convergence in law. -/
 
+omit [Nonempty H] in
 theorem T_measurable
     (hΦ : ∀ s, Measurable fun p : B × (H → ℝ) => next p.2 (gW p.1 s) (eW p.1 s)) :
     Measurable (Ψ (Tw gW eW (L + L))) :=

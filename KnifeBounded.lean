@@ -34,10 +34,12 @@ def S (X : ℕ → Ω → ℝ) (n : ℕ) (x : Ω) : ℝ := ∑ i ∈ range n, X 
 /-- The walk started after the first move. -/
 def M (X : ℕ → Ω → ℝ) (n : ℕ) (x : Ω) : ℝ := ∑ i ∈ range n, X (i + 1) x
 
+omit mΩ in
 theorem S_succ (n : ℕ) (x : Ω) : S X (n + 1) x = X 0 x + M X n x := by
   simp only [S, M, sum_range_succ']
   ring
 
+omit mΩ in
 theorem M_step (n : ℕ) : M X (n + 1) - M X n = X (n + 1) := by
   funext x
   simp only [Pi.sub_apply, M, sum_range_succ, add_sub_cancel_left]
@@ -67,7 +69,7 @@ theorem mart (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
   have hz : ∀ i, ∫ x, X i x ∂μ = 0 := fun i => by rw [(hid i).integral_eq, h0]
   refine martingale_of_condExp_sub_eq_zero_nat (adapted hXm) (fun n => ?_) (fun n => ?_)
   · show Integrable (fun x => ∑ i ∈ range n, X (i + 1) x) μ
-    exact integrable_finset_sum _ fun i _ => hint (i + 1)
+    exact integrable_finsetSum _ fun i _ => hint (i + 1)
   · rw [M_step]
     filter_upwards [hX.condExp_natural_ae_eq_of_lt (fun i => (hXm i).stronglyMeasurable)
       (Nat.lt_succ_self n)] with x hx
@@ -77,11 +79,12 @@ theorem mart (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ)
 
 end Mart
 
+omit [IsProbabilityMeasure μ] in
 /-- (ii) A threshold `η > 0` exceeded with positive probability. -/
 theorem exists_eta (hne : 0 < μ {x | X 0 x ≠ 0}) :
     ∃ η : ℝ, 0 < η ∧ 0 < μ {x | η < |X 0 x|} := by
   by_contra h
-  push_neg at h
+  push Not at h
   have hsub : {x | X 0 x ≠ 0} ⊆ ⋃ k : ℕ, {x | 1 / ((k : ℝ) + 1) < |X 0 x|} := fun x hx => by
     obtain ⟨k, hk⟩ := exists_nat_one_div_lt (abs_pos.2 hx)
     exact Set.mem_iUnion.2 ⟨k, hk⟩

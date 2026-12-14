@@ -1,7 +1,7 @@
 import PathUniquenessSpread
 
 /-!
-# Stage 394 (draft): path uniqueness, heterogeneous patience, sharp constant `tanh(Δ/4)`
+# Stage 394: path uniqueness, heterogeneous patience, sharp constant `tanh(Δ/4)`
 
 Stage 393 (`PathUniquenessSpread.lean`) proved uniqueness of the no-issuance (`g = 0`) path
 for heterogeneous patience under `(γ - 1) · tanh(Δ/2) < 1`, `Δ = N log(bU/bL)`. This file
@@ -26,7 +26,7 @@ formalises the sharp Birkhoff–Hopf constant: the condition becomes
 
 * `g = 0` only; issuance with heterogeneous patience remains open.
 * Sufficient condition only. For large `γ` with a large patience spread the fixed-point map is
-  numerically not a contraction in this metric (`open_problems/NOTES_2026-11-21.md`, finding 25),
+  numerically not a contraction in this metric (see `docs/stages/394_PathUniquenessSharp.md`),
   so this method cannot reach every `γ`; the remaining region needs a different argument.
 * `Nonempty H`, `0 < bL`, positive returns of both equilibria. Uniqueness only.
 -/
@@ -362,7 +362,7 @@ end abstract
 
 /-! ## The model -/
 
-/-- **Stage 394 (draft).** No issuance, patience in `[bL, bU]`, `0 < bL`, and
+/-- **Stage 394.** No issuance, patience in `[bL, bU]`, `0 < bL`, and
 `(γ - 1)(1 - e) < 1 + e` with `e = √((bL/bU)^N)`, i.e. `(γ - 1) tanh(Δ/4) < 1`: any two
 equilibria with positive returns coincide at every date. -/
 theorem unique_noissuance_sharp [Nonempty H] (σ c γ bL bU : ℝ) (b x0 : H → ℝ)

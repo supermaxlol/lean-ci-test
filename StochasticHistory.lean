@@ -48,6 +48,7 @@ theorem history_le (H : Hyp A r f p β Rb) (n : ℕ) :
     rw [pow_succ]
     nlinarith
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 /-- (iii) Markov policies are the history-dependent policies that read only the length of the history. -/
 theorem markov_eq (n : ℕ) :
     ∀ (τ : ℕ → X → Act) (x : X), JH r f p β n (fun h => τ h.length) x = J r f p β n τ x := by

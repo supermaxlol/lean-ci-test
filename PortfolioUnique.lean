@@ -42,13 +42,14 @@ theorem rpow_strict_neg {p : ℝ} (hp : p < 0) : StrictConvexOn ℝ (Ioi 0) fun 
         have := convexOn_exp.2 (mem_univ (Real.log x * p)) (mem_univ (Real.log y * p)) ha.le hb.le hab
         simpa [smul_eq_mul] using this
 
+omit [Nonempty Sx] in
 /-- `S` is strictly monotone in the right direction at a nontrivial mix. -/
-lemma S_mix {ρ : ℝ} (hρ : ρ ≠ 0) (hρ1 : ρ < 1) {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) {w₁ w₂ : Sx → ℝ}
+lemma S_mix {ρ : ℝ} (_hρ : ρ ≠ 0) (hρ1 : ρ < 1) {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) {w₁ w₂ : Sx → ℝ}
     (h₁ : w₁ ∈ P) (h₂ : w₂ ∈ P) (hne : w₁ ≠ w₂) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     (ρ < 0 → S ρ π (a • w₁ + b • w₂) < a * S ρ π w₁ + b * S ρ π w₂) ∧
       (0 < ρ → a * S ρ π w₁ + b * S ρ π w₂ < S ρ π (a • w₁ + b • w₂)) := by
   obtain ⟨s₀, hs₀⟩ : ∃ s, w₁ s ≠ w₂ s := by
-    by_contra h; push_neg at h; exact hne (funext h)
+    by_contra h; push Not at h; exact hne (funext h)
   constructor
   · intro hn
     have hc := rpow_strict_neg hn
@@ -111,12 +112,13 @@ theorem L_strict {ρ : ℝ} (hρ : ρ ≠ 0) (hρ1 : ρ < 1) {π : Sx → ℝ} (
     simp only [smul_eq_mul] at hlog
     exact hlog.trans_le (Real.log_le_log (by nlinarith) hMc)
 
+omit [Nonempty Sx] in
 /-- (ii) The log case is strictly concave. -/
 theorem Llog_strict {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) :
     StrictConcaveOn ℝ P (fun w : Sx → ℝ => ∑ s, π s * Real.log (w s)) := by
   refine ⟨P_convex, fun w₁ h₁ w₂ h₂ hne a b ha hb hab => ?_⟩
   obtain ⟨s₀, hs₀⟩ : ∃ s, w₁ s ≠ w₂ s := by
-    by_contra h; push_neg at h; exact hne (funext h)
+    by_contra h; push Not at h; exact hne (funext h)
   simp only [smul_eq_mul, Pi.add_apply, Pi.smul_apply, mul_sum, ← sum_add_distrib]
   refine sum_lt_sum (fun s _ => ?_) ⟨s₀, mem_univ _, ?_⟩
   · have := (strictConcaveOn_log_Ioi.concaveOn).2 (mem_Ioi.2 (h₁ s)) (mem_Ioi.2 (h₂ s)) ha.le hb.le hab
@@ -128,6 +130,7 @@ theorem Llog_strict {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) :
 
 variable {Lf : (Sx → ℝ) → ℝ} {γ y : ℝ} {q : J → ℝ} {R : Sx → J → ℝ} {τ : Sx → ℝ}
 
+omit [Fintype Sx] [Nonempty Sx] in
 lemma Wt_mid (z₁ z₂ : J → ℝ) :
     Wt R τ ((1 / 2 : ℝ) • z₁ + (1 / 2 : ℝ) • z₂) = (1 / 2 : ℝ) • Wt R τ z₁ + (1 / 2 : ℝ) • Wt R τ z₂ := by
   funext s
@@ -137,6 +140,7 @@ lemma Wt_mid (z₁ z₂ : J → ℝ) :
   simp only [*]
   ring
 
+omit [Nonempty Sx] in
 /-- (iii) All optimal portfolios give the same state wealth. -/
 theorem wealth_unique (hLs : StrictConcaveOn ℝ P Lf) (hγ : 0 < γ) (hR : ∀ s j, 0 ≤ R s j) (hτ : ∀ s, 0 < τ s)
     {z₁ z₂ : J → ℝ} (h₁ : Fz y q z₁) (h₂ : Fz y q z₂)
@@ -167,6 +171,7 @@ theorem wealth_unique (hLs : StrictConcaveOn ℝ P Lf) (hγ : 0 < γ) (hR : ∀ 
   rw [hsave] at hv₁ hv₂ hvm
   nlinarith [mul_lt_mul_of_pos_left hW hγ]
 
+omit [Nonempty Sx] in
 /-- (iv) Without redundant issues the portfolio is unique. -/
 theorem portfolio_unique (hLs : StrictConcaveOn ℝ P Lf) (hγ : 0 < γ) (hR : ∀ s j, 0 ≤ R s j)
     (hτ : ∀ s, 0 < τ s) (hinj : ∀ z z' : J → ℝ, (∀ s, ∑ j, R s j * z j = ∑ j, R s j * z' j) → z = z')

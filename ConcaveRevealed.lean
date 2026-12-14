@@ -48,7 +48,7 @@ lemma sq_le_exp {x : ℝ} (hx : -2 ≤ x) : (1 + x / 2) ^ 2 ≤ Real.exp x := by
 
 set_option maxHeartbeats 2000000 in
 /-- (i) The scalar inequality behind every Afriat inequality. -/
-lemma core {K ε W A a b c r δ : ℝ} (hK : 0 < K) (hε : 0 < ε) (hW : ε ≤ W) (hA : 0 ≤ A)
+lemma core {K ε W A a b c r δ : ℝ} (hK : 0 < K) (hε : 0 < ε) (hW : ε ≤ W) (_hA : 0 ≤ A)
     (hKA : 8 * A ^ 2 * W ≤ K * ε ^ 2) (hb : ε ≤ b) (hδ : 0 ≤ δ) (hδc : δ ^ 2 = 2 * (1 - c))
     (hrW : ε ≤ r * W) (hr1 : |r - 1| ≤ A * δ) :
     1 - K * (r * (a - b * c)) ≤ Real.exp (K * (b - a)) := by
@@ -225,6 +225,7 @@ lemma neg_dot_le {p : S → ℝ} (hp : p ∈ (Cap : Set (S → ℝ))) (y : S →
   rw [abs_mul, abs_of_pos (hp.2 s)] at h2
   nlinarith [abs_nonneg (y s)]
 
+omit [DecidableEq S] in
 lemma G_le {K ε : ℝ} (hK : 0 < K) (hε : 0 < ε) (w : (S → ℝ) → ℝ) (k : S) (y : S → ℝ)
     {p : S → ℝ} (hp : p ∈ (Cap : Set (S → ℝ))) (hw : ε ≤ w p) :
     G K w k y p ≤ Real.exp K / K + Real.exp K / ε * ∑ s, |y s| := by
@@ -246,6 +247,7 @@ lemma G_le {K ε : ℝ} (hK : 0 < K) (hε : 0 < ε) (w : (S → ℝ) → ℝ) (k
   unfold G
   linarith
 
+omit [DecidableEq S] in
 lemma G_bdd {P : Set (S → ℝ)} (hP : P ⊆ Cap) {K ε : ℝ} (hK : 0 < K) (hε : 0 < ε)
     (w : (S → ℝ) → ℝ) (hw : ∀ q ∈ P, ε ≤ w q) (k : S) (y : S → ℝ) :
     BddAbove (G K w k y '' P) :=
@@ -284,6 +286,7 @@ theorem rational {P : Set (S → ℝ)} (hP : P ⊆ Cap) (w : (S → ℝ) → ℝ
     mul_nonpos_of_nonneg_of_nonpos (by positivity) hy
   linarith
 
+omit [DecidableEq S] in
 /-- (iv) Monotone. -/
 theorem mono {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) (w : (S → ℝ) → ℝ) (k : S)
     {ε K : ℝ} (hε : 0 < ε) (hK : 0 < K) (hwε : ∀ q ∈ P, ε ≤ w q) {y y' : S → ℝ}
@@ -310,6 +313,7 @@ lemma dot_comb (p y y' : S → ℝ) (a b : ℝ) :
   rw [mul_sum, mul_sum, ← sum_add_distrib]
   exact sum_congr rfl fun s _ => by ring
 
+omit [DecidableEq S] in
 /-- (iv') Concave. -/
 theorem concave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) (w : (S → ℝ) → ℝ) (k : S)
     {ε K : ℝ} (hε : 0 < ε) (hK : 0 < K) (hwε : ∀ q ∈ P, ε ≤ w q) :
@@ -336,6 +340,7 @@ theorem concave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) (w : (
     linarith
   linarith
 
+omit [DecidableEq S] in
 /-- (iv'') Continuous (a finite concave function on `ℝ^S`). -/
 theorem continuous {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) (w : (S → ℝ) → ℝ)
     (k : S) {ε K : ℝ} (hε : 0 < ε) (hK : 0 < K) (hwε : ∀ q ∈ P, ε ≤ w q) :

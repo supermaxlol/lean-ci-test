@@ -68,7 +68,7 @@ theorem resale_regimes {ι : Type*} [Fintype ι] {u : ι → ℝ → ℝ} (hu : 
       (fun k p => (hg k p).2) hsm
     exact ⟨p, hp, hE, fun p' hp' hE' =>
       ResalePrice.clearing_unique (hanti.strictAntiOn _) hp' hp hE' hE⟩
-  · right; push_neg at hq'; exact hq'
+  · right; push Not at hq'; exact hq'
 
 end ResaleBoundary
 

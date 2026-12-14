@@ -54,7 +54,7 @@ theorem effort_equilibrium {X : Type*} [TopologicalSpace X] {Eq : (J → ℝ) �
   exact effort_fixed hlh (hV.comp (continuous_id.prodMk hx)).continuousOn hmap
 
 /-- (iii) Under a contraction the consistent value is unique. -/
-theorem effort_unique {Φ : (J → ℝ) → (J → ℝ)} {L : ℝ} (hL0 : 0 ≤ L) (hL : L < 1)
+theorem effort_unique {Φ : (J → ℝ) → (J → ℝ)} {L : ℝ} (_hL0 : 0 ≤ L) (hL : L < 1)
     (hlip : ∀ m m', ‖Φ m - Φ m'‖ ≤ L * ‖m - m'‖) {m m' : J → ℝ} (hm : Φ m = m) (hm' : Φ m' = m') :
     m = m' := by
   have h := hlip m m'

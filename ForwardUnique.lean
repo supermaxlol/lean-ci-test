@@ -1,6 +1,6 @@
 import ForwardFormation
 
-/-! Stage 837 (draft): uniqueness of the forward-looking equilibrium without a contraction.
+/-! Stage 837: uniqueness of the forward-looking equilibrium without a contraction.
 
 795 proves the forward-looking equilibrium unique when `V ↦ C(holdings(V))` is a contraction. Here two conditions
 of a different kind each give uniqueness; neither needs a Lipschitz constant below one.
@@ -97,5 +97,10 @@ theorem forward_unique_anti [Subsingleton S] {Pl : Plan} {E : Economy I S} {M : 
   have hVW : V = W := fixed_unique_anti (Φ := fun V => C (hold Pl E M V)) hanti hVf hWf
   subst hVW
   exact ⟨rfl, hp.trans hq.symm, ha.trans hb.symm⟩
+
+#print axioms ForwardUnique.fixed_unique_concave
+#print axioms ForwardUnique.fixed_unique_anti
+#print axioms ForwardUnique.forward_unique_concave
+#print axioms ForwardUnique.forward_unique_anti
 
 end ForwardUnique

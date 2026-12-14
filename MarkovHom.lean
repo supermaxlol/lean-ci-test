@@ -28,24 +28,26 @@ variable {M : E → (E → ℝ) → ℝ} (hM : ∀ e (f g : E → ℝ), f ≤ g 
   (hH : ∀ e (f : E → ℝ) (c : ℝ), 0 ≤ c → M e (fun x => c * f x) = c * M e f)
 include hM hH
 
+omit [Fintype E] hM in
 lemma M_zero (e : E) : M e (fun _ => 0) = 0 := by
   have := hH e (fun _ => 0) 0 le_rfl
   simpa using this
 
+omit [Fintype E] in
 lemma M_nonneg (e : E) {f : E → ℝ} (hf : 0 ≤ f) : 0 ≤ M e f := by
   have := hM e (fun _ => 0) f hf
-  rwa [M_zero hM hH] at this
+  rwa [M_zero hH] at this
 
 /-- (i) Comparison of nonnegative fixed points. -/
 theorem fixed_le {B B' : E → ℝ} (hB : ∀ e, B e = 1 + M e B) (hB' : ∀ e, B' e = 1 + M e B')
     (h0' : 0 ≤ B') (e : E) : B e ≤ B' e := by
   have hpos : ∀ x, 0 < B' x := fun x => by
     rw [hB' x]; linarith [M_nonneg hM hH x h0']
-  haveI : Nonempty E := ⟨e⟩
+  have : Nonempty E := ⟨e⟩
   obtain ⟨e0, he0⟩ := Finite.exists_max fun x => B x / B' x
   set t := B e0 / B' e0 with ht
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have ht1 : 1 < t := by
     have := he0 e
     exact lt_of_lt_of_le ((one_lt_div (hpos e)).2 hlt) this
@@ -64,6 +66,7 @@ theorem fixed_unique {B B' : E → ℝ} (hB : ∀ e, B e = 1 + M e B) (hB' : ∀
     (h0 : 0 ≤ B) (h0' : 0 ≤ B') : B = B' :=
   funext fun e => le_antisymm (fixed_le hM hH hB hB' h0' e) (fixed_le hM hH hB' hB h0 e)
 
+omit [Fintype E] in
 /-- (ii) The root coefficients increase. -/
 lemma Bm_mono : ∀ n e, Bm M n e ≤ Bm M (n + 1) e := by
   intro n

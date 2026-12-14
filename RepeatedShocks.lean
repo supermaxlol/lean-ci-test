@@ -1,6 +1,6 @@
 import LossReserve
 
-/-! Stage 826 (draft): the reserve under repeated shocks, path by path.
+/-! Stage 826 : the reserve under repeated shocks, path by path.
 
 818 covers one date's shock to a full buffer. Here claims arrive every date. At date `t` accepted claims are `L t`,
 the regular capacity is `C`, and `x t = L t − C`. Unused capacity refills the buffer up to the target `T`; claims above
@@ -107,5 +107,12 @@ theorem least_dynamic_reserve (x : ℕ → ℝ) (N : ℕ) {T : ℝ} (hT : 0 ≤ 
     have h2 := h t (by omega)
     change max 0 (d x t + x t) ≤ T at h1
     exact max_le (by linarith [le_max_right 0 (d x t + x t)]) (by linarith [d_nonneg x t])
+
+#print axioms RepeatedShocks.d_nonneg
+#print axioms RepeatedShocks.window_le
+#print axioms RepeatedShocks.d_form
+#print axioms RepeatedShocks.all_paid_iff
+#print axioms RepeatedShocks.one_date_needed
+#print axioms RepeatedShocks.least_dynamic_reserve
 
 end RepeatedShocks

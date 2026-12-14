@@ -54,12 +54,16 @@ def claimsS (C : Claims Sx J Hh) : Claims Sx (Option J) Hh where
 /-- Benchmark payoffs with storage paying one. -/
 def BS (B : Sx → J → ℝ) : Sx → Option J → ℝ := fun s o => o.elim 1 (B s)
 
+omit [Fintype J] in
 theorem κS_pos {κ : J → ℝ} (hκ : ∀ j, 0 < κ j) : ∀ o, 0 < κS κ o := fun o => by
   cases o with | none => exact one_pos | some j => exact hκ j
 
+omit [Fintype J] in
 theorem mS_pos {m : J → ℝ} (hm : ∀ j, 0 < m j) : ∀ o, 0 < mS m o := fun o => by
   cases o with | none => norm_num [mS] | some j => exact hm j
 
+omit [Fintype Sx] in
+omit [Fintype J] in
 /-- Owners receive the whole storage payoff. -/
 theorem owners_none {κ m : J → ℝ} (hκ : ∀ j, 0 < κ j) (r : Sx → Option J → ℝ) (s : Sx) :
     owners (κS κ) (mS m) r s none = r s none := by
@@ -133,7 +137,7 @@ theorem no_excess_x {Jx : Type*} [Fintype Jx] (P : Setup Sx Jx Hh) {δ S : Hh �
   rw [e.clears j] at hj
   unfold supplyC at hj
   by_contra hle
-  push_neg at hle
+  push Not at hle
   rw [max_eq_right (by linarith : q j - (eco P).c j ≤ 0), mul_zero] at hj
   linarith [min_le_left (0 : ℝ) ((eco P).K j)]
 

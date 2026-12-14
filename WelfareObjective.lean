@@ -1,7 +1,7 @@
 import ChosenContributions
 import EvidenceMechanism
 
-/-! Stage 822 (draft): the welfare objective, and the test that maximises it.
+/-! Stage 822 : the welfare objective, and the test that maximises it.
 
 Before this stage no welfare objective was specified. Here it is stated: the utilitarian sum of members' lifetime
 utilities `Σ_h U_h` (819), where the fund's gross return is `R(σ) = 1 + n(σ) / S*`, `S*` the chosen total contribution
@@ -75,5 +75,11 @@ theorem welfare_equilibrium [Nonempty H] {δ wv : H → ℝ} (hδ : ∀ h, 0 < �
   have he := evidence_equilibrium (π := π) (d := d) (w := w) (b := b) (m := 0) ha hB hk
   refine ⟨he.2.2.1, fun σ h0 h1 => welfare_max hδ hw hS h0 h1 (hR σ h0 h1), fun h τ h0 h1 => ?_⟩
   exact (join_beats_storage (hδ h) (hw h) hS hn h0 h1).1
+
+#print axioms WelfareObjective.utility_mono
+#print axioms WelfareObjective.R_mono
+#print axioms WelfareObjective.every_member_prefers
+#print axioms WelfareObjective.welfare_max
+#print axioms WelfareObjective.welfare_equilibrium
 
 end WelfareObjective

@@ -37,6 +37,7 @@ def gaug (gT : X → ℝ) : X × ℝ → ℝ := fun y => y.2 * gT y.1
 
 variable {c : X → Act → ℝ} {gT : X → ℝ} {f : X → Act → X}
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 /-- (i) The augmented total is the running product. -/
 lemma tot_aug (n : ℕ) : ∀ (x : X) (π : ℝ) (p : ℕ → Act),
     tot raug (faug c f) (gaug gT) n (x, π) p = π * prodc c gT f n x p := by
@@ -49,12 +50,14 @@ lemma tot_aug (n : ℕ) : ∀ (x : X) (π : ℝ) (p : ℕ → Act),
     simp only [prodc]
     ring
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 lemma prodc_nonneg (hc0 : ∀ x a, 0 ≤ c x a) (hg0 : ∀ x, 0 ≤ gT x) (n : ℕ) :
     ∀ x p, 0 ≤ prodc c gT f n x p := by
   induction n with
   | zero => intro x p; exact hg0 x
   | succ n ih => intro x p; exact mul_nonneg (hc0 _ _) (ih _ _)
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 /-- (ii) Log of a positive product is the log sum. -/
 lemma log_eq (hc0 : ∀ x a, 0 ≤ c x a) (hg0 : ∀ x, 0 ≤ gT x) (n : ℕ) :
     ∀ x p, 0 < prodc c gT f n x p → lsum c gT f n x p = Real.log (prodc c gT f n x p) := by

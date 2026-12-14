@@ -30,6 +30,7 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 /-- Share of units kept: all if the unit runs, `1 − ρ` if it stands idle. -/
 def keep (ρ : J → ℝ) (m c : ℝ) (j : J) : ℝ := if c ≤ m then 1 else 1 - ρ j
 
+omit [Fintype J] in
 /-- (i) The kept share lies in `[0, 1]`. -/
 theorem keep_mem {ρ : J → ℝ} (hρ0 : ∀ j, 0 ≤ ρ j) (hρ1 : ∀ j, ρ j ≤ 1) (m c : ℝ) (j : J) :
     0 ≤ keep ρ m c j ∧ keep ρ m c j ≤ 1 := by
@@ -57,6 +58,7 @@ theorem sstep_zero (P : (J → ℝ) → Setup Sx J Hh) (oc : (J → ℝ) → Sx 
   unfold SStep OStep
   simp only [hk, mul_one]
 
+omit [Fintype J] in
 /-- (i) Scrapping never carries more units forward than 690. -/
 theorem scrap_le {ρ d : J → ℝ} (hρ0 : ∀ j, 0 ≤ ρ j) (hρ1 : ∀ j, ρ j ≤ 1) (hd1 : ∀ j, d j ≤ 1)
     {x : ℝ} (hx : 0 ≤ x) (m c : ℝ) (j : J) : (1 - d j) * keep ρ m c j * x ≤ (1 - d j) * x := by
@@ -65,11 +67,12 @@ theorem scrap_le {ρ d : J → ℝ} (hρ0 : ∀ j, 0 ≤ ρ j) (hρ1 : ∀ j, ρ
   have : (1 - d j) * keep ρ m c j ≤ (1 - d j) * 1 := mul_le_mul_of_nonneg_left hk.2 h1
   nlinarith
 
+omit [Fintype J] in
 /-- (ii) With full scrapping an idle project carries nothing forward. -/
 theorem idle_scrapped {d : J → ℝ} {m c : ℝ} (hidle : m < c) (j : J) (x : ℝ) :
     (1 - d j) * keep (fun _ => (1 : ℝ)) m c j * x = 0 := by
   unfold keep
-  rw [if_neg (not_le.2 hidle)]
+  rw [ite_eq_right (not_le.2 hidle)]
   ring
 
 /-- (iii) A next state exists. -/

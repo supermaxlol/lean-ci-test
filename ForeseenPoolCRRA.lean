@@ -48,7 +48,7 @@ theorem foreseen_pool {ι Sx : Type*} [Fintype ι] [DecidableEq ι] [Fintype Sx]
   have hB : ∀ k τ s, 0 < (f τ).2.1 k s := fun k τ s => by
     rw [hmean]
     have hc : (0 : ℝ) < Fintype.card ι := by
-      haveI : Nonempty ι := ⟨k⟩
+      have : Nonempty ι := ⟨k⟩
       exact_mod_cast Fintype.card_pos
     exact div_pos (Finset.sum_pos (fun i _ => hA i τ s) ⟨k, Finset.mem_univ _⟩) hc
   obtain ⟨fav, hfav, τ, hτ, h1, h2⟩ := EquilibriumContinuity.foreseen_vote_unique hδ hπ hE hU hK hfK hA hB hdiff

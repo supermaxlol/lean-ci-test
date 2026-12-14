@@ -31,6 +31,7 @@ def arrow (R : Matrix Sx Sx ℝ) (s : Sx) : Sx → ℝ := R⁻¹ *ᵥ Pi.single 
 /-- State prices implied by share prices. -/
 def sp (R : Matrix Sx Sx ℝ) (q : Sx → ℝ) : Sx → ℝ := q ᵥ* R⁻¹
 
+omit [DecidableEq Sx] in
 theorem pay_eq (R : Matrix Sx Sx ℝ) (v : Sx → ℝ) : pay R v = R *ᵥ v := by
   ext s; simp [pay, mulVec, dotProduct]
 
@@ -66,9 +67,10 @@ theorem prices_pos {R : Matrix Sx Sx ℝ} (hR : IsUnit R.det) {q : Sx → ℝ} (
   · rw [arrow_pay hR]
     by_cases h : s' = s
     · subst h; simp
-    · simp [Pi.single_apply, h]
+    · simp [h]
   · rw [arrow_pay hR]; simp
 
+omit [DecidableEq Sx] in
 /-- (iv) A household optimum with strictly increasing preferences rules out arbitrage. -/
 theorem optimum_no_arb {R : Matrix Sx Sx ℝ} {q : Sx → ℝ} {U : (Sx → ℝ) → ℝ}
     (hU : ∀ x y : Sx → ℝ, (∀ s, x s ≤ y s) → (∃ s, x s < y s) → U x < U y)

@@ -33,6 +33,7 @@ variable {ν : Measure (ℕ → Sx)} [IsProbabilityMeasure ν]
 /-- The left shift on state paths. -/
 def shift (y : ℕ → Sx) : ℕ → Sx := fun i => y (i + 1)
 
+omit [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] in
 lemma shift_iter (i : ℕ) (y : ℕ → Sx) : shift^[i] y 0 = y i := by
   induction i generalizing y with
   | zero => rfl
@@ -46,6 +47,7 @@ lemma integrable_state (φ : Sx → ℝ) : Integrable (fun y : ℕ → Sx => φ 
   have h0 : Measurable (fun y : ℕ → Sx => y 0) := measurable_pi_apply 0
   exact (integrable_map_measure hφ.aestronglyMeasurable h0.aemeasurable).1 Integrable.of_finite
 
+omit [Fintype Hh] in
 /-- The mean log return ratio is the difference of long-run log returns. -/
 lemma mean_d (g : Hh → Sx → ℝ) (h k : Hh) :
     ∫ y, RandomShares.d g h k (y 0) ∂ν =
@@ -54,6 +56,7 @@ lemma mean_d (g : Hh → Sx → ℝ) (h k : Hh) :
   exact integral_sub (integrable_state (fun s => Real.log (g h s)))
     (integrable_state (fun s => Real.log (g k s)))
 
+omit [Fintype Hh] in
 /-- (i) The summed log return ratio diverges along a.e. path. -/
 theorem log_sum_atTop (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} {h k : Hh}
     (hgap : ∫ y, Real.log (g k (y 0)) ∂ν < ∫ y, Real.log (g h (y 0)) ∂ν) :
@@ -65,6 +68,7 @@ theorem log_sum_atTop (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} {h k : Hh
   congr 1
   exact sum_congr rfl fun i _ => by rw [shift_iter]
 
+omit [Fintype Hh] in
 /-- (ii) No contributions: the lower long-run log return vanishes relative to the higher, a.s. -/
 theorem ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {h k : Hh}
     (hgap : ∫ y, Real.log (g k (y 0)) ∂ν < ∫ y, Real.log (g h (y 0)) ∂ν)
@@ -101,11 +105,11 @@ theorem share_one_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (hg : ∀ 
     refine tendsto_finsetSum _ fun k _ => ?_
     by_cases hk : k = h
     · subst hk
-      simp only [if_pos rfl]
+      simp only
       exact tendsto_const_nhds.congr fun n => (div_self (hx y n k).ne').symm
-    · simp only [if_neg hk]
+    · simp only [ite_eq_right hk]
       exact hy k hk
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true] at hlim
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hlim
   have := (tendsto_inv₀ (one_ne_zero (α := ℝ))).comp hlim
   rw [inv_one] at this
   refine this.congr fun n => ?_
@@ -136,14 +140,14 @@ theorem contrib_ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (
       have h1 := hc y t h
       have h2 := hc y t k
       simp only [c, RandomContrib.cmp] at h1 h2
-      field_simp [(hg k (y t)).ne'] <;> ring
+      field_simp [(hg k (y t)).ne']
   have hlim := ratio_zero_ae hν hg hgap hc hcstep
   filter_upwards [hlim] with y hy
   have hle : ∀ n, x y n k / x y n h ≤ c y n k / c y n h := by
     intro n
     induction n with
     | zero =>
-      simp only [c, RandomContrib.cmp, range_zero, prod_empty, mul_one, true_or, or_true, if_true]
+      simp only [c, RandomContrib.cmp, range_zero, prod_empty, mul_one, true_or, or_true, ite_true]
       exact le_refl _
     | succ n ih =>
       rw [hnext y n]
@@ -154,7 +158,7 @@ theorem contrib_ratio_zero_ae (hν : Ergodic shift ν) {g : Hh → Sx → ℝ} (
         have h1 := hc y n h
         have h2 := hc y n k
         simp only [c, RandomContrib.cmp] at h1 h2
-        field_simp [(hg h (y n)).ne'] <;> ring
+        field_simp [(hg h (y n)).ne']
       rw [hstep']
       exact mul_le_mul_of_nonneg_right ih (div_nonneg (hg k _).le (hg h _).le)
   have hnn : ∀ n, 0 ≤ x y n k / x y n h := fun n => div_nonneg (hx y n k) (hxh y n).le

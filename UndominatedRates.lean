@@ -54,7 +54,7 @@ theorem undominated_nonempty {W κ : ℝ} (hW : 0 < W) (hκ : κ ∈ Ioo (max 0 
   rwa [one_div_mul_cancel hW.ne'] at this
 
 /-- (iii) On undominated rates the range `(0, R]` is invariant for every `R ≥ 1`. -/
-theorem invariant {R W κ ρ : ℝ} (hR : 1 ≤ R) (hW : W ∈ Ioc (0 : ℝ) R) (hκ : κ ∈ Ioo (0 : ℝ) 1)
+theorem invariant {R W κ ρ : ℝ} (_hR : 1 ≤ R) (hW : W ∈ Ioc (0 : ℝ) R) (hκ : κ ∈ Ioo (0 : ℝ) 1)
     (hz : (1 - κ) * W ≤ 1) (hρ : ρ ∈ Ioc (0 : ℝ) R) :
     0 < g W κ ∧ ρ * g W κ ∈ Ioc (0 : ℝ) R := by
   have hz0 : 0 < (1 - κ) * W := mul_pos (by linarith [hκ.2]) hW.1

@@ -50,7 +50,7 @@ theorem pos_neg (f : Sx → ℝ) (hm : Measurable (ω 0)) (h0 : ∫ x, f (ω 0 x
   have hnn : ∀ t, 0 ≤ μ.real (ω 0 ⁻¹' {t}) := fun t => measureReal_nonneg
   constructor
   · by_contra hno
-    push_neg at hno
+    push Not at hno
     have hle : ∀ t, μ.real (ω 0 ⁻¹' {t}) * f t ≤ 0 := fun t => by
       by_cases hp : 0 < μ.real (ω 0 ⁻¹' {t})
       · exact mul_nonpos_of_nonneg_of_nonpos (hnn t) (not_lt.1 fun h => absurd hp (not_lt.2 (hno t h)))
@@ -60,7 +60,7 @@ theorem pos_neg (f : Sx → ℝ) (hm : Measurable (ω 0)) (h0 : ∫ x, f (ω 0 x
     · linarith
     · exact hfs h
   · by_contra hno
-    push_neg at hno
+    push Not at hno
     have hge : ∀ t, 0 ≤ μ.real (ω 0 ⁻¹' {t}) * f t := fun t => by
       by_cases hp : 0 < μ.real (ω 0 ⁻¹' {t})
       · exact mul_nonneg (hnn t) (not_lt.1 fun h => absurd hp (not_lt.2 (hno t h)))
@@ -74,19 +74,20 @@ theorem pos_neg (f : Sx → ℝ) (hm : Measurable (ω 0)) (h0 : ∫ x, f (ω 0 x
 def supp (μ : Measure Ω) (ω : ℕ → Ω → Sx) : Set Sx := {t | 0 < μ.real (ω 0 ⁻¹' {t})}
 
 /-- (iii) Almost surely every period lands in the support. -/
-theorem support_ae (hm : ∀ i, Measurable (ω i)) (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) :
+theorem support_ae (_hm : ∀ i, Measurable (ω i)) (hid : ∀ i, IdentDistrib (ω i) (ω 0) μ μ) :
     ∀ᵐ x ∂μ, ∀ i, ω i x ∈ supp μ ω := by
   refine ae_all_iff.2 fun i => ?_
   have hN : μ (ω 0 ⁻¹' (supp μ ω)ᶜ) = 0 := by
     have : ω 0 ⁻¹' (supp μ ω)ᶜ = ⋃ t ∈ (supp μ ω)ᶜ, ω 0 ⁻¹' {t} := by ext x; simp
     rw [this, measure_biUnion_null_iff (Set.to_countable _)]
     intro t ht
-    simp only [supp, Set.mem_compl_iff, Set.mem_setOf_eq, not_lt] at ht
+    simp only [supp, Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at ht
     exact (measureReal_eq_zero_iff).1 (le_antisymm ht measureReal_nonneg)
   have hi : μ (ω i ⁻¹' (supp μ ω)ᶜ) = 0 := by
     rw [(hid i).measure_mem_eq (MeasurableSet.of_discrete)]; exact hN
   exact (measure_eq_zero_iff_ae_notMem.1 hi).mono fun x hx => by simpa using hx
 
+omit [Fintype Sx] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] [IsProbabilityMeasure μ] in
 /-- (ii) No incommensurate pair: every supported move is a rational multiple `k/d` of one positive move. -/
 theorem rational_multiple (f : Sx → ℝ) {a0 b0 : Sx} (ha0 : 0 < f a0) (hb0 : f b0 < 0)
     (hcomm : ∀ a b, 0 < f a → f b < 0 → a ∈ supp μ ω → b ∈ supp μ ω →
@@ -145,7 +146,7 @@ theorem recurrence (f : Sx → ℝ) (hm : ∀ i, Measurable (ω i)) (hind : iInd
     obtain ⟨a, b, ha, hb, hsa, hsb, hab⟩ := hinc
     exact KnifeWindow.ae_all_windows (X := ω) (meas_any f) hm hind hid ha hb hsa hsb hab hwin
   · -- lattice case: stages 604 + 609
-    push_neg at hinc
+    push Not at hinc
     have hcomm : ∀ a b, 0 < f a → f b < 0 → a ∈ supp μ ω → b ∈ supp μ ω →
         ∃ m n : ℕ, m ≠ 0 ∧ (m : ℝ) * f a = n * (-f b) := fun a b ha hb hsa hsb => by
       obtain ⟨m, n, e, hm0⟩ := hinc a b ha hb hsa hsb
@@ -177,12 +178,12 @@ theorem recurrence (f : Sx → ℝ) (hm : ∀ i, Measurable (ω i)) (hind : iInd
     have hza : 0 < z a0 := by
       have := hfz a0 hpa0
       have : (0 : ℝ) < z a0 := by
-        by_contra hle; push_neg at hle; nlinarith
+        by_contra hle; push Not at hle; nlinarith
       exact_mod_cast this
     have hzb : z b0 < 0 := by
       have := hfz b0 hpb0
       have : (z b0 : ℝ) < 0 := by
-        by_contra hle; push_neg at hle; nlinarith
+        by_contra hle; push Not at hle; nlinarith
       exact_mod_cast this
     have hS : ∀ᵐ x ∂μ, ∀ n, psum f ω n x = (KnifeLevy.S X n x : ℝ) * h := by
       filter_upwards [support_ae hm hid] with x hx n

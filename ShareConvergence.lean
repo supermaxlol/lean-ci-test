@@ -1,138 +1,121 @@
-import StationaryUnique
+import GovernanceWelfare
 
-/-! Stage 615 (draft): from every start above the floor, the forward share chain converges in law to the stationary
-law `π` of stages 612–614.
+/-! Stage 435 (draft): long-run ownership dynamics under mixed distribution rules.
 
-Forward chain: `X 0 ω x = x`, `X (n+1) ω x = X n (shift ω) (Φ (ω 0, x))`. By `X_succ'`,
-`X (n+1) ω x = Φ (ω n, X n ω x)`: this is the share path `x_{t+1} = next x_t (g (ω t)) (e (ω t))` of stage 531.
+Each period new ownership units equal to a fraction `γ t > 0` of outstanding units are issued
+from reinvested payouts. A fraction `lam` of the new units is allocated pro rata to existing
+holdings (ownership-rights rule) and `1 − lam` equally across the `n` households (equalizing
+rule, stage 432). A household's share then moves as
 
-(i)   `g_iter`: the backward average is `gₙ F = Pⁿ F` (614 `g_succ`).
-(ii)  `h_succ`, `h_iter`: the forward average `hₙ F x = ∫⁻ F (X n ω x) dμ` satisfies `hₙ₊₁ F = P (hₙ F)`, so
-      `hₙ F = Pⁿ F` as well. Forward and backward compositions have the same law at every `n`; no time reversal of
-      the state sequence is needed.
-(iii) `converge`: for every bounded continuous `f ≥ 0`, `∫⁻ f (X n ω x) dμ → ∫⁻ f dπ`. That is convergence in law
-      from every start above the floor (and every positive start reaches the floor in one step, 612 `next_floor`).
-Status: PROVED ON PAPER, Lean draft not yet compiled. With 612–614, the all-contribute share chain with i.i.d.
-states has a unique stationary law and converges to it in law from every start. -/
+  `x' = (x + γ (lam x + (1 − lam)/n)) / (1 + γ)`.
+
+The issuance rate `γ t` may depend on the realized shock path (good years more, bad years less);
+only a positive lower bound `g0` is assumed.
+
+(i) `step_dev`: the deviation from the equal share contracts by `ρ(γ) = (1 + γ lam)/(1 + γ)`.
+(ii) `step_sum`: shares still sum to 1.
+(iii) `path_dev_bound`: on EVERY issuance path with `γ t ≥ g0`, `|x_t − 1/n| ≤ ρ(g0)^t |x_0 − 1/n|`.
+(iv) `converges`: if `lam < 1`, every household's share converges to `1/n` (no permanent
+     concentration or exclusion), geometrically.
+(v) `pro_rata_fixed`: if `lam = 1` (pure ownership rights), shares never move: the initial
+    distribution, however concentrated, persists forever.
+(vi) `entry`: with `lam < 1` a household holding nothing gains a positive share after one period.
+
+Trade-off with stage 432: a smaller `lam` gives faster convergence but a weaker reward for stake.
+Not modeled: households changing contributions in response to `lam`. -/
 noncomputable section
-open scoped BigOperators ENNReal NNReal Topology
-open MeasureTheory ProbabilityTheory Filter
+open scoped BigOperators
+open Filter Topology
 
 namespace ShareConvergence
-open OwnershipDynamics StationaryShares StationaryLaw StationaryUnique
 
-variable {H : Type*} [Fintype H] [Nonempty H] {A : Type*} [MeasurableSpace A]
-variable (ν : Measure A) [IsProbabilityMeasure ν]
-variable {g e : A → H → ℝ}
+def step (γ lam n x : ℝ) : ℝ := (x + γ * (lam * x + (1 - lam) / n)) / (1 + γ)
 
-local notation "μ∞" => Measure.infinitePi fun _ : ℕ => ν
+def rho (γ lam : ℝ) : ℝ := (1 + γ * lam) / (1 + γ)
 
-variable (g e) in
-/-- Forward share chain. -/
-def X : ℕ → (ℕ → A) → (H → ℝ) → (H → ℝ)
-  | 0, _, x => x
-  | n + 1, ω, x => X n (shift ω) (Φ g e (ω 0, x))
+theorem step_dev {γ lam n x : ℝ} (hγ : 0 ≤ γ) (hn : n ≠ 0) :
+    step γ lam n x - 1 / n = rho γ lam * (x - 1 / n) := by
+  have : (1 + γ) ≠ 0 := by linarith
+  unfold step rho; field_simp; ring
 
-/-- The forward chain applies the states in time order. -/
-theorem X_succ' (n : ℕ) (ω : ℕ → A) (x : H → ℝ) :
-    X g e (n + 1) ω x = Φ g e (ω n, X g e n ω x) := by
-  induction n generalizing ω x with
-  | zero => rfl
-  | succ n ih =>
-    change X g e (n + 1) (shift ω) (Φ g e (ω 0, x)) = _
-    rw [ih (shift ω)]
-    rfl
+theorem step_sum {H : Type*} [Fintype H] [Nonempty H] {γ lam : ℝ} (hγ : 0 ≤ γ)
+    (x : H → ℝ) (hx : ∑ i, x i = 1) :
+    ∑ i, step γ lam (Fintype.card H) (x i) = 1 := by
+  have hn : (0 : ℝ) < Fintype.card H := Nat.cast_pos.2 Fintype.card_pos
+  have h1 : (1 + γ) ≠ 0 := by linarith
+  unfold step
+  rw [← Finset.sum_div, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_add_distrib,
+    ← Finset.mul_sum, hx, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  field_simp
+  ring
 
-theorem X_measurable₂ (hΦ : Measurable (Φ g e)) :
-    ∀ n, Measurable fun p : (ℕ → A) × (H → ℝ) => X g e n p.1 p.2 := by
-  intro n
-  induction n with
-  | zero => exact measurable_snd
-  | succ n ih =>
-    have : (fun p : (ℕ → A) × (H → ℝ) => X g e (n + 1) p.1 p.2)
-        = (fun p : (ℕ → A) × (H → ℝ) => X g e n p.1 p.2) ∘
-          fun p => (shift p.1, Φ g e (p.1 0, p.2)) := rfl
-    rw [this]
-    exact ih.comp ((measurable_shift.comp measurable_fst).prodMk
-      (hΦ.comp (((measurable_pi_apply 0).comp measurable_fst).prodMk measurable_snd)))
+theorem rho_nonneg {γ lam : ℝ} (hγ : 0 ≤ γ) (hl : 0 ≤ lam) : 0 ≤ rho γ lam :=
+  div_nonneg (by nlinarith) (by linarith)
 
-/-- Forward average. -/
-def hn (g e : A → H → ℝ) (n : ℕ) (F : (H → ℝ) → ℝ≥0∞) (x : H → ℝ) : ℝ≥0∞ :=
-  ∫⁻ ω, F (X g e n ω x) ∂(μ∞)
+theorem rho_lt_one {γ lam : ℝ} (hγ : 0 < γ) (hl : lam < 1) : rho γ lam < 1 := by
+  unfold rho; rw [div_lt_one (by linarith)]; nlinarith
 
-/-- (ii) One more forward step = averaging the next state first. -/
-theorem h_succ (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF : Measurable F) (n : ℕ)
-    (x : H → ℝ) : hn ν g e (n + 1) F x = P ν g e (hn ν g e n F) x := by
-  have hG : Measurable fun q : A × (ℕ → A) => F (X g e n q.2 (Φ g e (q.1, x))) :=
-    hF.comp ((X_measurable₂ hΦ n).comp (measurable_snd.prodMk
-      (hΦ.comp (measurable_fst.prodMk measurable_const))))
-  have hpair : Measurable fun ω : ℕ → A => (ω 0, shift ω) :=
-    (measurable_pi_apply 0).prodMk measurable_shift
-  unfold hn P
-  calc ∫⁻ ω, F (X g e (n + 1) ω x) ∂(μ∞)
-      = ∫⁻ ω, (fun q : A × (ℕ → A) => F (X g e n q.2 (Φ g e (q.1, x)))) (ω 0, shift ω) ∂(μ∞) := rfl
-    _ = ∫⁻ q, F (X g e n q.2 (Φ g e (q.1, x))) ∂((μ∞).map fun ω : ℕ → A => (ω 0, shift ω)) :=
-        (lintegral_map hG hpair).symm
-    _ = ∫⁻ q, F (X g e n q.2 (Φ g e (q.1, x))) ∂(ν.prod (μ∞)) := by rw [head_shift_law ν]
-    _ = ∫⁻ a, ∫⁻ ω', F (X g e n ω' (Φ g e (a, x))) ∂(μ∞) ∂ν :=
-        lintegral_prod _ hG.aemeasurable
+theorem rho_anti {γ g0 lam : ℝ} (hg0 : 0 ≤ g0) (hγ : g0 ≤ γ) (hl : lam ≤ 1) :
+    rho γ lam ≤ rho g0 lam := by
+  unfold rho
+  rw [div_le_div_iff₀ (by linarith) (by linarith)]
+  nlinarith
 
-/-- (i) Backward average = `n`-fold averaging. -/
-theorem g_iter (hΦ : Measurable (Φ g e)) :
-    ∀ n (F : (H → ℝ) → ℝ≥0∞), Measurable F → gn ν g e n F = (P ν g e)^[n] F := by
-  intro n
-  induction n with
-  | zero =>
-    intro F _
-    funext y
-    simp [gn, Z, lintegral_const, measure_univ]
-  | succ n ih =>
-    intro F hF
-    funext y
-    rw [g_succ ν hΦ hF n y, ih _ (P_measurable ν hΦ hF), Function.iterate_succ_apply]
+/-- Share path under an issuance-rate path `γ`. -/
+def path (γ : ℕ → ℝ) (lam n x0 : ℝ) : ℕ → ℝ
+  | 0 => x0
+  | t + 1 => step (γ t) lam n (path γ lam n x0 t)
 
-/-- (ii) Forward average = `n`-fold averaging. -/
-theorem h_iter (hΦ : Measurable (Φ g e)) :
-    ∀ n (F : (H → ℝ) → ℝ≥0∞), Measurable F → hn ν g e n F = (P ν g e)^[n] F := by
-  intro n
-  induction n with
-  | zero =>
-    intro F _
-    funext y
-    simp [hn, X, lintegral_const, measure_univ]
-  | succ n ih =>
-    intro F hF
-    funext y
-    rw [h_succ ν hΦ hF n y, ih F hF, Function.iterate_succ_apply']
+theorem path_dev_bound (γ : ℕ → ℝ) {g0 lam n x0 : ℝ} (hg0 : 0 < g0) (hγ : ∀ t, g0 ≤ γ t)
+    (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1) (hn : n ≠ 0) :
+    ∀ t, |path γ lam n x0 t - 1 / n| ≤ rho g0 lam ^ t * |x0 - 1 / n|
+  | 0 => by simp [path]
+  | t + 1 => by
+    have ih := path_dev_bound γ (x0 := x0) hg0 hγ hl0 hl1 hn t
+    have hγt : 0 ≤ γ t := hg0.le.trans (hγ t)
+    show |step (γ t) lam n (path γ lam n x0 t) - 1 / n| ≤ _
+    rw [step_dev hγt hn, abs_mul, abs_of_nonneg (rho_nonneg hγt hl0), pow_succ]
+    have hr := rho_anti hg0.le (hγ t) hl1
+    have hr0 := rho_nonneg hg0.le hl0
+    calc rho (γ t) lam * |path γ lam n x0 t - 1 / n|
+        ≤ rho g0 lam * (rho g0 lam ^ t * |x0 - 1 / n|) :=
+          mul_le_mul hr ih (abs_nonneg _) hr0
+      _ = _ := by ring
 
-/-- (iii) Convergence in law from every start above the floor. -/
-theorem converge {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] (hΦ : Measurable (Φ g e))
-    {x₀ : H → ℝ} (hxφ : ∀ h, ε / D ≤ x₀ h) (hx1 : ∑ k, x₀ k = 1)
-    {x : H → ℝ} (hφ : ∀ h, ε / D ≤ x h) (h1 : ∑ k, x k = 1) (f : (H → ℝ) →ᵇ ℝ≥0) :
-    Tendsto (fun n => ∫⁻ ω, (f (X g e n ω x) : ℝ≥0∞) ∂(μ∞)) atTop
-      (𝓝 (∫⁻ z, (f z : ℝ≥0∞) ∂((μ∞).map (Zlim g e x₀)))) := by
-  set F : (H → ℝ) → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
-  have hF : Measurable F := ENNReal.measurable_coe_nnreal_ennreal.comp f.continuous.measurable
-  have hZ : Measurable (Zlim g e x₀) := Zlim_measurable hb hxφ hx1 (Z_measurable hΦ x₀)
-  have hfb : ∀ n, hn ν g e n F x = gn ν g e n F x := fun n => by
-    rw [h_iter ν hΦ n F hF, g_iter ν hΦ n F hF]
-  have hseq : (fun n => ∫⁻ ω, F (X g e n ω x) ∂(μ∞)) = fun n => gn ν g e n F x :=
-    funext fun n => hfb n
-  rw [hseq, lintegral_map hF hZ]
-  unfold gn
-  refine tendsto_lintegral_of_dominated_convergence (fun _ => (nndist f 0 : ℝ≥0∞))
-    (fun n => hF.comp (Z_measurable hΦ x n))
-    (fun n => Eventually.of_forall fun ω =>
-      ENNReal.coe_le_coe.2 (BoundedContinuousFunction.NNReal.upper_bound f _))
-    (by simp [lintegral_const, measure_univ]) (Eventually.of_forall fun ω => ?_)
-  have ht := Z_tendsto hb hφ h1 ω
-  rw [Zlim_indep hb hφ hxφ h1 hx1 ω] at ht
-  exact (ENNReal.continuous_coe.comp f.continuous).continuousAt.tendsto.comp ht
+theorem converges (γ : ℕ → ℝ) {g0 lam n x0 : ℝ} (hg0 : 0 < g0) (hγ : ∀ t, g0 ≤ γ t)
+    (hl0 : 0 ≤ lam) (hl1 : lam < 1) (hn : n ≠ 0) :
+    Tendsto (path γ lam n x0) atTop (𝓝 (1 / n)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have hlim : Tendsto (fun t : ℕ => rho g0 lam ^ t * |x0 - 1 / n|) atTop (𝓝 0) := by
+    have := tendsto_pow_atTop_nhds_zero_of_lt_one (rho_nonneg hg0.le hl0) (rho_lt_one hg0 hl1)
+    simpa using this.mul_const |x0 - 1 / n|
+  refine squeeze_zero (fun t => norm_nonneg _) (fun t => ?_) hlim
+  rw [Real.norm_eq_abs]
+  exact path_dev_bound γ hg0 hγ hl0 hl1.le hn t
+
+theorem pro_rata_fixed (γ : ℕ → ℝ) (hγ : ∀ t, 0 ≤ γ t) (n x0 : ℝ) :
+    ∀ t, path γ 1 n x0 t = x0
+  | 0 => rfl
+  | t + 1 => by
+    show step (γ t) 1 n (path γ 1 n x0 t) = x0
+    rw [pro_rata_fixed γ hγ n x0 t]
+    have : (1 + γ t) ≠ 0 := by linarith [hγ t]
+    unfold step; field_simp; ring
+
+theorem entry {γ lam n : ℝ} (hγ : 0 < γ) (hl : lam < 1) (hn : 0 < n) :
+    0 < step γ lam n 0 := by
+  unfold step
+  apply div_pos _ (by linarith)
+  have : 0 < (1 - lam) / n := div_pos (by linarith) hn
+  nlinarith
 
 end ShareConvergence
 
-end
-
-#print axioms ShareConvergence.X_succ'
-#print axioms ShareConvergence.h_iter
-#print axioms ShareConvergence.converge
+#print axioms ShareConvergence.step_dev
+#print axioms ShareConvergence.step_sum
+#print axioms ShareConvergence.rho_lt_one
+#print axioms ShareConvergence.rho_anti
+#print axioms ShareConvergence.path_dev_bound
+#print axioms ShareConvergence.converges
+#print axioms ShareConvergence.pro_rata_fixed
+#print axioms ShareConvergence.entry

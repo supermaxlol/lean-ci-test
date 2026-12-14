@@ -41,6 +41,7 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 /-- Depreciation in state `s`: failed projects are wound down entirely. -/
 def Dd (F : Sx → J → Prop) (dS : Sx → J → ℝ) (s : Sx) (j : J) : ℝ := if F s j then 1 else dS s j
 
+omit [Fintype Sx] [Fintype J] in
 lemma Dd_le {F : Sx → J → Prop} {dS : Sx → J → ℝ} (hd1 : ∀ s j, dS s j ≤ 1) (s : Sx) (j : J) :
     Dd F dS s j ≤ 1 := by
   unfold Dd
@@ -99,12 +100,13 @@ theorem rebuild {P : (J → ℝ) → Setup Sx J Hh} {F : Sx → J → Prop} {dS 
   refine ⟨q, u, e, ?_⟩
   rw [capacity_law hm j, h0, zero_add]
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iv) With 649's failure technology, a failed project's per-unit payoff is its wind-down value. -/
 theorem Rf_fail {I : Type*} [Fintype I] {F : Sx → J → Prop} {ρ a : Sx → J → ℝ}
     {c : Sx → J → I → ℝ} {s : Sx} {j : J} (hF : F s j) :
     WindDownEmbed.Rf F ρ a c s j = WindDownEmbed.windR (a s j) (c s j) := by
   unfold WindDownEmbed.Rf
-  rw [if_pos hF]
+  rw [ite_eq_left hF]
 
 end FailureLoop
 

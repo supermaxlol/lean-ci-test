@@ -116,6 +116,7 @@ theorem joint_consistent {q : ℝ} {a : I → ℝ} {path : S → ℕ → FSt I J
     future ((antEconomy Pl E Lm hτ1 hL).buyers i) s (a i) = (path s 0).1.1 i := by
   rw [hj.start s]; exact future_eq Pl E Lm hτ1 hL a X0 m0 i s
 
+omit [Fintype J] in
 /-- Each joint path is the gated path from its seed (788 uniqueness). -/
 theorem joint_path [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
     (hτ0 : 0 < τ0) (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) {q : ℝ} {a : I → ℝ}
@@ -127,6 +128,7 @@ theorem joint_path [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg :
     (fun p a b p1 p2 hp h1 h2 => rstep_unique hr hp h1 h2) h0
   exact h3 (path s) (hj.start s) (hj.cycle s)
 
+omit [Fintype J] in
 /-- (ii) Every state of every joint path is admissible. -/
 theorem joint_admissible [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
     (hτ0 : 0 < τ0) (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) {q : ℝ} {a : I → ℝ}
@@ -138,6 +140,7 @@ theorem joint_admissible [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r)
     (fun p a b p1 p2 hp h1 h2 => rstep_unique hr hp h1 h2) h0
   rw [joint_path hAv hr hg hτ0 hX hm hj s]; exact h1 t
 
+omit [Fintype J] in
 /-- (iii) At most one joint equilibrium. -/
 theorem joint_unique [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
     (hτ0 : 0 < τ0) (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) {q q' : ℝ} {a a' : I → ℝ}
@@ -148,6 +151,7 @@ theorem joint_unique [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg
   refine ⟨hq, ha, funext fun s => ?_⟩
   rw [joint_path hAv hr hg hτ0 hX hm hj s, joint_path hAv hr hg hτ0 hX hm hj' s, ha]
 
+omit [Fintype J] in
 /-- (iv) Existence from the cost-demand condition of the anticipating economy. -/
 theorem joint_exists [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
     (hτ0 : 0 < τ0) (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j)
@@ -162,6 +166,7 @@ theorem joint_exists [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg
     (fun p a b p1 p2 hp h1 h2 => rstep_unique hr hp h1 h2) h0
   exact h2
 
+omit [Fintype J] in
 /-- (iv) A joint equilibrium exists iff the anticipating economy's cost-demand condition holds. -/
 theorem joint_iff [Nonempty I] (hAv : ∀ X, (Av X).Nonempty) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
     (hτ0 : 0 < τ0) (hX : ∀ j, 0 ≤ X0 j) (hm : ∀ j, 0 < m0 j) :

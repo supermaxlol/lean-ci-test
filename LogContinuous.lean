@@ -76,6 +76,7 @@ lemma obj_hom (H : Hyp β R μ) (A : ℝ) {W s : ℝ} (hW : 0 < W) (hs0 : 0 < s)
   field_simp
   ring
 
+omit [IsProbabilityMeasure μ] in
 /-- (ii) The one-dimensional bound, attained at `s = β`. -/
 lemma bound (H : Hyp β R μ) {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     Real.log (1 - s) + β / (1 - β) * Real.log s ≤ Real.log (1 - β) + β / (1 - β) * Real.log β := by
@@ -111,6 +112,7 @@ lemma T_hom_eq (H : Hyp β R μ) (A : ℝ) {W : ℝ} (hW : 0 < W) :
     T β R μ (lhom β A) W = lhom β (next β R μ A) W :=
   (T_hom H A hW).csSup_eq
 
+omit [IsProbabilityMeasure μ] in
 lemma next_Astar (H : Hyp β R μ) : next β R μ (Astar β R μ) = Astar β R μ := by
   have hb : (1 - β) ≠ 0 := (sub_pos.2 H.hβ1).ne'
   unfold next Astar; field_simp; ring
@@ -142,6 +144,7 @@ theorem iterate_hom (H : Hyp β R μ) (A0 : ℝ) :
     unfold coef
     rw [Function.iterate_succ_apply']
 
+omit [IsProbabilityMeasure μ] in
 /-- (iv) The coefficient error contracts by `β` each step. -/
 lemma coef_sub (H : Hyp β R μ) (A0 : ℝ) (n : ℕ) :
     coef β R μ A0 n - Astar β R μ = β ^ n * (A0 - Astar β R μ) := by

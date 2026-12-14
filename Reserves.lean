@@ -108,6 +108,7 @@ theorem final3_pos [Nonempty Hh] (e : Eqm (eco Q) S q u) (hH : ∀ h j, 0 ≤ H 
 
 end pos
 
+omit [Fintype Sx] in
 /-- The voted income pool only redistributes. -/
 lemma after_sum [Nonempty Hh] (x : Hh → Sx → ℝ) (ρ : ℝ) (s : Sx) :
     ∑ h, PoolVote.after (x h) (PoolVote.mean x) ρ s = ∑ h, x h s := by
@@ -137,7 +138,7 @@ theorem reserve_covers (Q : Setup Sx J Hh) (H : Hh → J → ℝ) (q : J → ℝ
     frac (fund3 Q H q u r s) (∑ k, fallowed2 Q H q u k s) * fallowed2 Q H q u h s =
       fallowed2 Q H q u h s := by
   unfold frac fund3
-  rw [if_pos hsolv, one_mul]
+  rw [ite_eq_left hsolv, one_mul]
 
 /-- (v) The reserve's law of motion. -/
 theorem reserve_le {Q : Setup Sx J Hh} {S : Hh → ℝ} {H : Hh → J → ℝ} {q : J → ℝ} {u : Hh → J → ℝ}

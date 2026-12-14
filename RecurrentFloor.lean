@@ -73,12 +73,14 @@ theorem seq_floor {B : ℕ → ℝ} {c d : ℝ} {k : ℕ} (hk : 0 < k) (hc0 : 0 
 variable {Sx J Hh Ξ : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 variable {r : Rules Sx J Hh Ξ} {Av : (J → ℝ) → Finset J} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype Sx] [Fintype J] in
 theorem c_bounds (hr : Ok r) : 0 < (1 - r.ρ) * (1 - r.κ) ∧ (1 - r.ρ) * (1 - r.κ) ≤ 1 := by
   refine ⟨factor_pos hr, ?_⟩
   have h4 : 0 < 1 - r.κ := by linarith [hr.hκ1]
   have h2 : 1 - r.κ ≤ 1 := by linarith [hr.hκ0]
   nlinarith [hr.hρ0, hr.hρ1]
 
+omit [Fintype J] in
 /-- (ii) The fund floor when productive dates recur, with joint failure allowed in between. -/
 theorem recurrent_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
@@ -136,6 +138,7 @@ theorem recurrent_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   exact seq_floor (B := fun n => (GatedPath.gpath (RStep Av P r g) cert p0 ξ σ n).2) hk0 hc0.le hc1 hd
     (fun n => (hok n).2.le) hkeep hhit t
 
+omit [Fintype J] in
 /-- (iii) Reserve income keeps a positive floor that does not decay, with joint failure allowed. -/
 theorem recurrent_income_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
@@ -169,10 +172,12 @@ open PrimaryCRRA VoluntaryPrimaryMarket PrimaryCRRAFormation FormedCycle
 
 variable {I S J : Type*} [Fintype I] [Fintype S] [Fintype J]
 
+omit [Fintype S] [Fintype J] in
 /-- The seed fund as a function of the contribution. -/
 theorem seed_fund (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 : ℝ) (X0 m0 : J → ℝ) :
     (seed Pl E a s L τ0 X0 m0).2 = max (Pl.buffer - L) 0 + τ0 * ∑ i, resources Pl E a s L i := rfl
 
+omit [Fintype S] [Fintype J] in
 /-- (iv) The seed fund rises strictly with `τ₀`. -/
 theorem seed_fund_mono (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L : ℝ) (X0 m0 : J → ℝ)
     (hR : 0 < ∑ i, resources Pl E a s L i) {τ0 τ1 : ℝ} (h : τ0 < τ1) :
@@ -181,6 +186,7 @@ theorem seed_fund_mono (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L 
   have := mul_lt_mul_of_pos_right h hR
   linarith
 
+omit [Fintype S] [Fintype J] in
 /-- (iv) Buyers' total date-1 savings fall strictly with `τ₀`, one for one with the fund. -/
 theorem seed_savings_anti (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L : ℝ) (X0 m0 : J → ℝ)
     (hR : 0 < ∑ i, resources Pl E a s L i) {τ0 τ1 : ℝ} (h : τ0 < τ1) :
@@ -193,6 +199,7 @@ theorem seed_savings_anti (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) 
   have := mul_lt_mul_of_pos_right h hR
   constructor <;> nlinarith
 
+omit [Fintype S] [Fintype J] in
 /-- (v) The seed fund reaches a target `T` exactly from the threshold contribution on. -/
 theorem least_seed (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 T : ℝ) (X0 m0 : J → ℝ)
     (hR : 0 < ∑ i, resources Pl E a s L i) :
@@ -201,6 +208,7 @@ theorem least_seed (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 
   rw [seed_fund, div_le_iff₀ hR]
   constructor <;> intro h <;> linarith
 
+omit [Fintype S] [Fintype J] in
 /-- (v) The guaranteed floor `min(B₀, T)` is at its maximum `T` exactly from the threshold on, and strictly
 below it before; above the threshold a larger `τ₀` changes nothing in the floor and only lowers savings. -/
 theorem least_seed_floor (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L τ0 T : ℝ) (X0 m0 : J → ℝ)

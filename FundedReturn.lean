@@ -70,7 +70,7 @@ theorem gpath_succ (n : ℕ) : gpath Step cert p0 ξ σ (n + 1) =
       then gnext Step (gpath Step cert p0 ξ σ n) (ξ n) (σ n) else gpath Step cert p0 ξ σ n := rfl
 
 theorem gnext_spec {p : St} {a : Ξ} {b : Sx} (hex : ∃ p', Step p a b p') : Step p a b (gnext Step p a b) := by
-  unfold gnext; rw [dif_pos hex]; exact Classical.choose_spec hex
+  unfold gnext; rw [dite_eq_left hex]; exact Classical.choose_spec hex
 
 /-- Exactly one gated path; every state admissible. -/
 theorem gated_path (Ok : St → Prop) (hex : ∀ p, Ok p → ∀ a b, ∃ p', Step p a b p')
@@ -93,8 +93,8 @@ theorem gated_path (Ok : St → Prop) (hex : ∀ p, Ok p → ∀ a b, ∃ p', St
     intro t
     rw [gpath_succ]
     by_cases hc : cert (gpath Step cert p0 ξ σ t) (ξ t) (σ t)
-    · left; refine ⟨hc, ?_⟩; rw [if_pos hc]; exact gnext_spec (hex _ (hok t) _ _)
-    · right; refine ⟨hc, ?_⟩; rw [if_neg hc]
+    · left; refine ⟨hc, ?_⟩; rw [ite_eq_left hc]; exact gnext_spec (hex _ (hok t) _ _)
+    · right; refine ⟨hc, ?_⟩; rw [ite_eq_right hc]
   refine ⟨hok, hst, fun Qa h0 hQ => ?_⟩
   funext t
   induction t with
@@ -112,7 +112,7 @@ theorem gated_path (Ok : St → Prop) (hex : ∀ p, Ok p → ∀ a b, ∃ p', St
 theorem executed_certified (n : ℕ) (hne : gpath Step cert p0 ξ σ (n + 1) ≠ gpath Step cert p0 ξ σ n) :
     cert (gpath Step cert p0 ξ σ n) (ξ n) (σ n) := by
   by_contra hc
-  exact hne (by rw [gpath_succ, if_neg hc])
+  exact hne (by rw [gpath_succ, ite_eq_right hc])
 
 /-- Every log entry is a certified date. -/
 theorem logs_certified (t : ℕ) :
@@ -180,15 +180,18 @@ def RStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J → 
 variable {r : Rules Sx J Hh Ξ} {g : FSt Hh J → Ξ → J → ℝ} {Av : (J → ℝ) → Finset J}
   {p : FSt Hh J} {ξ : Ξ} {s : Sx}
 
+omit [Fintype Sx] [Fintype J] in
 theorem div_nonneg {A : Finset J} {g : J → ℝ} (hg : ∀ j, 0 ≤ g j) {R : Sx → A → ℝ} (hR : ∀ s i, 0 ≤ R s i)
     {u : Hh → A → ℝ} (hu : ∀ h i, 0 ≤ u h i) (s : Sx) : 0 ≤ div g R s u :=
   sum_nonneg fun i _ => mul_nonneg (mul_nonneg (hg i) (hR s i)) (sum_nonneg fun h _ => hu h i)
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iv) Proved limit: no output, no dividend. -/
 theorem dividend_zero_of_fail {A : Finset J} (g : J → ℝ) {R : Sx → A → ℝ} {s : Sx} (hf : ∀ i, R s i = 0)
     (u : Hh → A → ℝ) : div g R s u = 0 := by
   unfold div; exact sum_eq_zero fun i _ => by rw [hf i, mul_zero, zero_mul]
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem rstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hp : FOk p) (ξ : Ξ) (s : Sx) :
@@ -199,6 +202,7 @@ theorem rstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     NegishiHetero.a3_hetero (c := Q.c) Q.hθ Q.hK Q.hπ Q.hπ1 Q.hR Q.hpay (yF_pos hr hp.2) hp.1.1
   exact ⟨_, (w, q, u), hw, rfl⟩
 
+omit [Fintype J] in
 /-- (iii) One date's fund: the 787 floor plus the dividend, and the dividend is nonnegative. -/
 theorem return_lower {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r)
     (hg : ∀ p ξ j, 0 ≤ g p ξ j) (hp : FOk p) {p' : FSt Hh J} (hs : RStep Av P r g p ξ s p') :
@@ -214,6 +218,7 @@ theorem return_lower {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (A
           (V := vol x.2.2) hr hp.2
        show _ ≤ _ + _; linarith⟩
 
+omit [Fintype J] in
 /-- (i) Admissibility is preserved. -/
 theorem rstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r)
     (hg : ∀ p ξ j, 0 ≤ g p ξ j) {p' : FSt Hh J} (hp : FOk p) (hs : RStep Av P r g p ξ s p') : FOk p' := by
@@ -235,6 +240,7 @@ theorem rstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X
     have h5 := mul_nonneg (hr.hr0 j) h3
     linarith
 
+omit [Fintype J] in
 /-- (i) The next state is unique. -/
 theorem rstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) (hp : FOk p)
     {p1 p2 : FSt Hh J} (h1 : RStep Av P r g p ξ s p1) (h2 : RStep Av P r g p ξ s p2) : p1 = p2 := by
@@ -253,6 +259,7 @@ theorem rstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (A
     unfold div; exact sum_congr rfl fun i _ => by rw [m.2.2.2 i]
   rw [hD, hW, hV, hC]
 
+omit [Fintype J] in
 /-- (ii) Accounts: the dividend is the only new resource. -/
 theorem return_accounts {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r)
     {p' : FSt Hh J} (hs : RStep Av P r g p ξ s p') :
@@ -268,10 +275,11 @@ theorem return_accounts {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx
       (V := vol x.2.2) (p := p) hr
     show _ + _ - _ = _; linarith
 
+omit [Fintype J] in
 /-- (v) The fund's long-run floor when the tranche earns at least `d` in every equilibrium. -/
 theorem long_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
-    {d : ℝ} (hd : 0 ≤ d)
+    {d : ℝ} (_hd : 0 ≤ d)
     (hdiv : ∀ (p : FSt Hh J) (ξ : Ξ) (s : Sx) (x : (Hh → ℝ) × (Av p.1.2.1 → ℝ) × (Hh → Av p.1.2.1 → ℝ)),
       IsEq (P p.1.2.1 ξ p.1.2.2).θ (P p.1.2.1 ξ p.1.2.2).K (P p.1.2.1 ξ p.1.2.2).c (P p.1.2.1 ξ p.1.2.2).π
         (P p.1.2.1 ξ p.1.2.2).R (yF r p.2) p.1.1 x → d ≤ div (g p ξ) (P p.1.2.1 ξ p.1.2.2).R s x.2.2)
@@ -305,6 +313,7 @@ theorem long_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         linarith
       · rw [he]; exact ih
 
+omit [Fintype J] in
 /-- (v) Reserve income keeps a non-decaying floor. -/
 theorem long_income_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)

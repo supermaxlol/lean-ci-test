@@ -94,6 +94,7 @@ theorem ivotes_mem (Q : Setup Sx J Hh) (H : Hh → J → ℝ) (q : J → ℝ) (u
     ivotes Q H q u j ∈ Icc (0 : ℝ) 1 :=
   sel_mem _ _ _ _
 
+omit [Fintype J] [Fintype Hh] in
 /-- (ii) Installed holders vote even when they buy no new units. -/
 theorem installed_votes {H : Hh → J → ℝ} {u : Hh → J → ℝ} {h : Hh} {j : J} (hH : 0 < H h j)
     (hu : 0 ≤ u h j) : 0 < H h j + u h j := by linarith

@@ -144,7 +144,7 @@ theorem close {x y : H → ℝ} (hx : ∀ h, 0 < x h) (hy : ∀ h, 0 < y h) (hx1
     have := mul_le_mul_of_nonneg_left hlo (hy h).le
     rw [mul_one] at this
     calc y h ≤ y h * (R * (x h / y h)) := this
-      _ = R * x h := by field_simp [(hy h).ne'] <;> ring
+      _ = R * x h := by field_simp [(hy h).ne']
   rw [abs_le]
   constructor
   · nlinarith [mul_le_mul_of_nonneg_left hxh1 (by linarith : (0 : ℝ) ≤ R - 1)]

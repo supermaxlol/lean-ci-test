@@ -44,21 +44,25 @@ def xhi [Nonempty J] (θ K c : J → ℝ) (π : Hh → Sx → ℝ) (R : Sx → J
     (Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ) :=
   (fun h => Qb θ K c hi.2 * (∑ s, Wb R K s + hi.1 h) / rmin π R h, qhi θ K c hi.2, fun _ => K)
 
+omit [Fintype J] [Fintype Hh] in
 theorem pay_pos {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j)
     (hpay : ∀ j, ∃ s, 0 < R s j) (h : Hh) (j : J) : 0 < ∑ s, π h s * R s j := by
   obtain ⟨s0, hs0⟩ := hpay j
   exact Finset.sum_pos' (fun s _ => mul_nonneg (hπ h s).le (hR s j)) ⟨s0, mem_univ _, mul_pos (hπ h s0) hs0⟩
 
+omit [Fintype Hh] in
 theorem rmin_pos [Nonempty J] {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {R : Sx → J → ℝ}
     (hR : ∀ s j, 0 ≤ R s j) (hpay : ∀ j, ∃ s, 0 < R s j) (h : Hh) : 0 < rmin π R h := by
   unfold rmin
   rw [Finset.lt_inf'_iff]
   exact fun j _ => pay_pos hπ hR hpay h j
 
+omit [Fintype Hh] in
 theorem rmin_le [Nonempty J] (π : Hh → Sx → ℝ) (R : Sx → J → ℝ) (h : Hh) (j : J) :
     rmin π R h ≤ ∑ s, π h s * R s j :=
   Finset.inf'_le _ (mem_univ j)
 
+omit [Fintype Sx] in
 theorem Wb_nonneg {K : J → ℝ} (hK : ∀ j, 0 ≤ K j) {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j) (s : Sx) :
     0 ≤ Wb R K s := by
   unfold Wb
@@ -71,6 +75,7 @@ theorem le_Qb (θ K c : J → ℝ) (Sh : Hh → ℝ) (j : J) : qhi θ K c Sh j �
   (le_max_left _ 0).trans
     (single_le_sum (f := fun j => max (qhi θ K c Sh j) 0) (fun _ _ => le_max_right _ _) (mem_univ j))
 
+omit [Fintype Hh] in
 theorem qlo_pos [Nonempty Hh] {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {R : Sx → J → ℝ}
     (hR : ∀ s j, 0 ≤ R s j) (hpay : ∀ j, ∃ s, 0 < R s j) {K : J → ℝ} (hK : ∀ j, 0 < K j)
     {lo hi : (Hh → ℝ) × (Hh → ℝ)} (hlo2 : ∀ h, 0 < lo.2 h) (hhi : ∀ h, 0 < hi.1 h) (j : J) :
@@ -174,31 +179,30 @@ theorem Eb_compact [Nonempty Hh] [Nonempty J] (θ K c : J → ℝ) (π : Hh → 
   have c3 := closed_on hs (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (i : Hh × J) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
       p.2.2.1 i.2 - resvY (π i.1) R (p.2.1 i.1) (p.1.1 i.1) (p.2.2.2 i.1) i.2)
-    (fun i => by beta_reduce; exact ContinuousOn.sub (by fun_prop) (resv_contOn hR pos i.1 i.2))
+    (fun i => by exact ContinuousOn.sub (by fun_prop) (resv_contOn hR pos i.1 i.2))
   have c4 := closed_on c3 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (i : Hh × J) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
       p.2.2.2 i.1 i.2 * (p.2.2.1 i.2 - resvY (π i.1) R (p.2.1 i.1) (p.1.1 i.1) (p.2.2.2 i.1) i.2))
     (fun i => by
-      beta_reduce
       exact ContinuousOn.mul (by fun_prop)
         (ContinuousOn.sub (by fun_prop) (resv_contOn hR (fun p hp => pos p hp.1) i.1 i.2)))
   have c1 := closed_on c4 (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (i : Hh × J) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
-      p.2.2.2 i.1 i.2) (fun i => by beta_reduce; fun_prop)
+      p.2.2.2 i.1 i.2) (fun i => by fun_prop)
   have c2 := closed_on c1 (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (j : J) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
-      K j - ∑ h, p.2.2.2 h j) (fun j => by beta_reduce; fun_prop)
+      K j - ∑ h, p.2.2.2 h j) (fun j => by fun_prop)
   have c5 := closed_on c2 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (j : J) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
       ∑ h, p.2.2.2 h j - supplyC (θ j) (K j) (c j) (p.2.2.1 j))
-    (fun j => by beta_reduce; unfold supplyC; fun_prop)
+    (fun j => by unfold supplyC; fun_prop)
   have c6 := closed_on c5 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (h : Hh) (p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ))) =>
-      ∑ j, p.2.2.1 j * p.2.2.2 h j - p.1.2 h) (fun h => by beta_reduce; fun_prop)
+      ∑ j, p.2.2.1 j * p.2.2.2 h j - p.1.2 h) (fun h => by fun_prop)
   have hc : IsClosed (Eb θ K c π R lo hi) := by
     convert c6 using 1
     ext p
-    simp only [Eb, Cond, Set.mem_inter_iff, Set.mem_setOf_eq]
+    simp only [Eb, Cond, Set.mem_inter_iff, Set.mem_ofPred_eq]
     tauto
   exact (isCompact_Icc : IsCompact (Bx θ K c π R lo hi)).of_isClosed_subset hc fun p hp => hp.1
 
@@ -231,7 +235,7 @@ theorem red_contOn_box [Nonempty Sx] [Nonempty J] [Nonempty Hh] {θ K c : J → 
           ((fun p : ((Hh → ℝ) × (Hh → ℝ)) × ((Hh → ℝ) × (J → ℝ) × (Hh → J → ℝ)) =>
             (p.1, Red R p.2)) '' Eb θ K c π R lo hi) := by
         ext ⟨τ, z⟩
-        simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_image, Prod.mk.injEq]
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_image, Prod.mk.injEq]
         constructor
         · rintro ⟨x, hx, hr⟩
           exact ⟨((τ : (Hh → ℝ) × (Hh → ℝ)), x), hx, rfl, hr⟩
@@ -257,7 +261,7 @@ theorem red_contOn_box [Nonempty Sx] [Nonempty J] [Nonempty Hh] {θ K c : J → 
     · intro τ
       obtain ⟨x, hxb, hx⟩ := exists_box hθ hK hπ hπ1 hR hpay hlo1 hlo2 τ.2
       exact ⟨x, hxb, red_spec hθ hπ hR (hy τ) (hS τ) hx⟩
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   exact key
 
 /-- (iv) G1: the reduced date equilibrium is continuous in reserve income and savings on `{y > 0, S > 0}`. -/

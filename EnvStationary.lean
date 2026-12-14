@@ -72,8 +72,9 @@ theorem pst_head (n : ℕ) (ω : ℤ → A) : pst (θn (n + 1) ω) 0 = ω n := b
 theorem pst_θ (ω : ℤ → A) : pst (θ ω) 0 = ω 0 ∧ shift (pst (θ ω)) = pst ω := by
   refine ⟨by simp [pst, θ], funext fun k => ?_⟩
   simp only [shift, pst, θ]
-  congr 1 <;> (try push_cast) <;> (try ring)
+  congr 1
 
+omit [MetricSpace Y] in
 /-- (ii) The forward chain is the backward composition over the past of the shifted path. -/
 theorem Xf_eq (T : A → Y → Y) (x : Y) : ∀ n ω, Xf T n ω x = Zb T n (pst (θn n ω)) x := by
   intro n
@@ -104,14 +105,15 @@ variable [CompleteSpace Y] [Nonempty Y]
 variable [MeasurableSpace A] (μ : Measure (ℤ → A)) [IsProbabilityMeasure μ]
 
 theorem measurable_pst : Measurable (pst : (ℤ → A) → ℕ → A) :=
-  measurable_pi_iff.2 fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun _k => measurable_pi_apply _
 
 theorem measurable_θ : Measurable (θ : (ℤ → A) → ℤ → A) :=
-  measurable_pi_iff.2 fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun _k => measurable_pi_apply _
 
 theorem measurable_θ' : Measurable (θ' : (ℤ → A) → ℤ → A) :=
-  measurable_pi_iff.2 fun k => measurable_pi_apply _
+  measurable_pi_iff.2 fun _k => measurable_pi_apply _
 
+omit [IsProbabilityMeasure μ] in
 theorem θ'_preserves (hθ : MeasurePreserving θ μ μ) : MeasurePreserving θ' μ μ := by
   refine ⟨measurable_θ', ?_⟩
   conv_lhs => rw [← hθ.map_eq]
@@ -119,6 +121,7 @@ theorem θ'_preserves (hθ : MeasurePreserving θ μ μ) : MeasurePreserving θ'
   have : (θ' ∘ θ : (ℤ → A) → ℤ → A) = id := funext θ'θ
   rw [this, Measure.map_id]
 
+omit [IsProbabilityMeasure μ] in
 theorem θn_preserves (hθ : MeasurePreserving θ μ μ) : ∀ n, MeasurePreserving (θn n) μ μ := by
   intro n
   induction n with
@@ -131,6 +134,7 @@ theorem θn_preserves (hθ : MeasurePreserving θ μ μ) : ∀ n, MeasurePreserv
 
 variable [MeasurableSpace Y] [BorelSpace Y]
 
+omit [IsProbabilityMeasure μ] [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 /-- (ii) Forward chain and backward composition have the same law. -/
 theorem law_eq (hθ : MeasurePreserving θ μ μ) (hT : Measurable (Ψ T)) (x : Y) (n : ℕ) {F : Y → ℝ≥0∞}
     (hF : Measurable F) : ∫⁻ ω, F (Xf T n ω x) ∂μ = ∫⁻ ω, F (Zb T n (pst ω) x) ∂μ := by
@@ -157,6 +161,7 @@ theorem converge (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀) (hθ
     (by simp [lintegral_const, measure_univ]) (hfull.mono fun ω hω => ?_)
   exact (ENNReal.continuous_coe.comp f.continuous).continuousAt.tendsto.comp (Zb_tendsto hc hx₀ hx hω)
 
+omit [IsProbabilityMeasure μ] [MeasurableSpace Y] [BorelSpace Y] in
 /-- (iv) The backward limit is a stationary solution driven by the environment. -/
 theorem Zp_shift (hc : AeContracting T K Ω₀) (hθ : MeasurePreserving θ μ μ)
     (hfull : ∀ᵐ ω ∂μ, pst ω ∈ Ω₀) {x₀ : Y} (hx₀ : x₀ ∈ K) :
@@ -167,6 +172,8 @@ theorem Zp_shift (hc : AeContracting T K Ω₀) (hθ : MeasurePreserving θ μ �
   unfold Zp
   rw [Zl_fixed hc hx₀ hω, h0, hs]
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [MeasurableSpace Y] [BorelSpace Y] in
+omit [IsProbabilityMeasure μ] in
 /-- One step back: `Z' ω = T (ω (−1)) (Z' (θ' ω))`. -/
 theorem back_step {Z' : (ℤ → A) → Y} (hθ : MeasurePreserving θ μ μ)
     (hZ' : ∀ᵐ ω ∂μ, Z' (θ ω) = T (ω 0) (Z' ω)) : ∀ᵐ ω ∂μ, Z' ω = T (ω (-1)) (Z' (θ' ω)) := by
@@ -175,6 +182,7 @@ theorem back_step {Z' : (ℤ → A) → Y} (hθ : MeasurePreserving θ μ μ)
   rw [hω]
   rfl
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [MeasurableSpace Y] [BorelSpace Y] [IsProbabilityMeasure μ] in
 /-- Unrolling a solution over the past. -/
 theorem unroll {Z' : (ℤ → A) → Y} (hθ : MeasurePreserving θ μ μ)
     (hZ' : ∀ᵐ ω ∂μ, Z' (θ ω) = T (ω 0) (Z' ω)) :
@@ -188,10 +196,11 @@ theorem unroll {Z' : (ℤ → A) → Y} (hθ : MeasurePreserving θ μ μ)
     have e0 : pst ω 0 = ω (-1) := by simp [pst]
     have e1 : shift (pst ω) = pst (θ' ω) := funext fun k => by
       simp only [shift, pst, θ']
-      congr 1 <;> (try push_cast) <;> (try ring)
+      congr 1
     show Z' ω = T (pst ω 0) (Zb T n (shift (pst ω)) (Z' ((θ')^[n + 1] ω)))
     rw [e0, e1, Function.iterate_succ_apply, ← h2, ← h1]
 
+omit [MeasurableSpace Y] [BorelSpace Y] [IsProbabilityMeasure μ] in
 /-- (v) Uniqueness of the stationary solution. -/
 theorem unique (hc : AeContracting T K Ω₀) (hu : UMerge T K Ω₀) (hθ : MeasurePreserving θ μ μ)
     (hfull : ∀ᵐ ω ∂μ, pst ω ∈ Ω₀) {x₀ : Y} (hx₀ : x₀ ∈ K) {Z' : (ℤ → A) → Y}
@@ -297,7 +306,7 @@ theorem ergodic_full (hGd : MeasurableSet Gd) (hθ : MeasurePreserving θ μ μ)
       (hθ'.iterate n).measurable hs
   have hinv : θ' ⁻¹' E = E := by
     ext ω
-    simp only [E, Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [E, Set.mem_preimage, Set.mem_ofPred_eq]
     constructor
     · intro h
       exact (frequently_atTop.2 fun a => by

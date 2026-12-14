@@ -37,12 +37,15 @@ variable {M : ι → (J → ℝ) → ℝ}
 /-- State payoffs of holdings `z`. -/
 def pay (R : Sx → J → ℝ) (z : J → ℝ) : Sx → ℝ := fun s => ∑ j, R s j * z j
 
+omit [DecidableEq J] [Fintype Sx] in
 lemma pay_mid (R : Sx → J → ℝ) (z w : J → ℝ) :
     pay R ((1 / 2 : ℝ) • z + (1 / 2 : ℝ) • w) = (1 / 2 : ℝ) • pay R z + (1 / 2 : ℝ) • pay R w := by
   funext s
   simp only [pay, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, sum_add_distrib, mul_sum]
   congr 1 <;> exact sum_congr rfl fun j _ => by ring
 
+omit [Fintype ι] [Nonempty ι] in
+omit [DecidableEq J] [Fintype Sx] in
 /-- (i) Certainty equivalents of strictly concave indices are strictly quasi-concave. -/
 theorem strictQC_of_ce {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R z = pay R w → z = w)
     {D : Set (Sx → ℝ)} (hD : ∀ a ∈ D, ∀ b ∈ D, (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b ∈ D)
@@ -70,7 +73,7 @@ theorem strictQC_of_ce {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R
   rw [← hpm, ← hUe] at hlt
   obtain ⟨hm0, hmφ⟩ := hce k _ hmC hDm
   by_contra hle
-  push_neg at hle
+  push Not at hle
   have h := hφ k _ _ hm0 hle
   rw [hmφ, (hce k z hz hDz).2] at h
   linarith
@@ -84,7 +87,7 @@ theorem EU_mid {δ : ℝ} (hδ : -1 < δ) {π : Sx → ℝ} (hπ : ∀ s, 0 < π
     (EU δ π a + EU δ π b) / 2 < EU δ π ((1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b) := by
   obtain ⟨s, hs⟩ : ∃ s, a s ≠ b s := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hab (funext h)
   have hk : ∀ t, a t ≠ b t →
       (ut δ (a t) + ut δ (b t)) / 2 < ut δ ((1 / 2 : ℝ) * a t + (1 / 2 : ℝ) * b t) := fun t h => by
@@ -108,6 +111,7 @@ theorem EU_mid {δ : ℝ} (hδ : -1 < δ) {π : Sx → ℝ} (hπ : ∀ s, 0 < π
         unfold EU
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
 
+omit [Fintype ι] [Nonempty ι] [DecidableEq J] in
 /-- (iii) CRRA certainty equivalents satisfy `StrictQC`. -/
 theorem crra_strictQC {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R z = pay R w → z = w)
     {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k) {π : ι → Sx → ℝ} (hπ : ∀ k s, 0 < π k s)
@@ -124,6 +128,7 @@ theorem crra_strictQC {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R 
     (fun k a ha b hb hab => EU_mid (hδ k) (hπ k) ha hb hab)
     hpos hce
 
+omit [Nonempty ι] in
 /-- (iv) CRRA Fisher markets with independent payoffs: unique holdings and unique prices. -/
 theorem crra_prices_unique {B : ι → ℝ} {R : Sx → J → ℝ}
     (hinj : ∀ z w : J → ℝ, pay R z = pay R w → z = w)

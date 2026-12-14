@@ -1,6 +1,6 @@
 import ShockIncidence
 
-/-! Stage 813 (draft): the project's net foreign-exchange contribution under ownership and under debt.
+/-! Stage 813 : the project's net foreign-exchange contribution under ownership and under debt.
 
 Per state `s` (probability `π s`), all in foreign units: export receipts `FXR s`, imported running inputs `FXI s`,
 and the foreign earnings forgone by not using the same resources otherwise, `FXO s ≥ 0` (zero for genuinely stranded
@@ -74,5 +74,17 @@ theorem min_share_least {Q M β : ℝ} (hM : 0 < M) (h : Q ≤ β * M) : Q / M �
 
 theorem retention {Q M : ℝ} (hM : 0 < M) : (1 - Q / M) * M = M - Q := by
   field_simp
+
+#print axioms NetFX.nfx_own_eq
+#print axioms NetFX.nfx_own_nonneg_iff
+#print axioms NetFX.stranded_own
+#print axioms NetFX.stranded_debt_neg_iff
+#print axioms NetFX.own_minus_debt
+#print axioms NetFX.low_state_better
+#print axioms NetFX.high_state_worse
+#print axioms NetFX.equal_expected
+#print axioms NetFX.min_share
+#print axioms NetFX.min_share_least
+#print axioms NetFX.retention
 
 end NetFX

@@ -77,7 +77,7 @@ lemma birkhoffMax_succ : birkhoffMax f φ n.succ x = φ x + 0 ⊔ birkhoffMax f 
   nth_rw 1 [birkhoffMax, this, add_partialSups]
   simp only [Pi.add_apply, add_right_inj]
   rw [show n.succ = n + 1 from rfl, partialSups_add_one']
-  simp only [birkhoffSum_zero, Pi.zero_comp, Pi.sup_apply, Pi.zero_apply]
+  simp only [Pi.sup_apply]
   simp_rw [Pi.partialSups_apply, Function.comp_apply, ← Pi.partialSups_apply]; rfl
 
 abbrev birkhoffMaxDiff (f : α → α) (φ : α → ℝ) (n : ℕ) (x : α) :=
@@ -92,7 +92,6 @@ lemma birkhoffMaxDiff_antitone : Antitone (birkhoffMaxDiff f φ) := by
   apply sub_le_sub_left
   exact inf_le_inf_left 0 ((birkhoffMax f φ).monotone' h (f x))
 
-@[measurability]
 lemma birkhoffSum_measurable [MeasurableSpace α]
     {f : α → α} (hf : Measurable f)
     {φ : α → ℝ} (hφ : Measurable φ) :
@@ -100,7 +99,6 @@ lemma birkhoffSum_measurable [MeasurableSpace α]
   apply Finset.measurable_sum
   measurability
 
-@[measurability]
 lemma birkhoffMax_measurable [MeasurableSpace α]
     {f : α → α} (hf : Measurable f)
     {φ : α → ℝ} (hφ : Measurable φ) :
@@ -198,7 +196,7 @@ lemma birkhoffAverage_tendsto_nonpos_of_not_mem_divergentSet
     (hx : x ∉ divergentSet f φ) :
     Tendsto (birkhoffAverage ℝ f φ · x) atTop nonneg := by
   /- it suffices to show there are upper bounds ≤ ε for all ε > 0 -/
-  simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop, ge_iff_le]
+  simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop]
   intro ε hε
 
   /- from `hx` hypothesis, the birkhoff sums are bounded above -/
@@ -366,8 +364,7 @@ theorem birkhoffErgodicTheorem_aux {ε : ℝ} (hε : 0 < ε) (hf : MeasurePreser
   refine limsup_nonpos.mono fun x hx => ?_
 
   suffices ∀ (n : ℕ), 0 < n → birkhoffAverage ℝ f ψ n x = birkhoffAverage ℝ f φ n x - (invCondexp μ f φ x + ε) by
-    simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop,
-      ge_iff_le] at hx ⊢
+    simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop] at hx ⊢
     intro r hr
     cases' hx r hr with n hn
     use n + 1
@@ -395,8 +392,7 @@ theorem birkhoffErgodicTheorem (hf : MeasurePreserving f μ μ) (hφ : Integrabl
     have p₂ := birkhoffErgodicTheorem_aux μ hδ hf hφ.neg hφ'.neg
     have : invCondexp μ f (-φ) =ᵐ[μ] -invCondexp μ f φ := condExp_neg _ _
     refine ((p₁.and p₂).and this).mono fun x ⟨⟨hx₁, hx₂⟩, hx₃⟩ => ?_
-    simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop,
-      ge_iff_le] at hx₁ hx₂ ⊢
+    simp only [tendsto_iInf, gt_iff_lt, tendsto_principal, Set.mem_Iio, eventually_atTop] at hx₁ hx₂ ⊢
     cases' hx₁ δ hδ with n₁ hn₁
     cases' hx₂ δ hδ with n₂ hn₂
     simp_rw [δ] at hn₁ hn₂ ⊢
@@ -415,7 +411,7 @@ theorem birkhoffErgodicTheorem (hf : MeasurePreserving f μ μ) (hφ : Integrabl
   cases' Archimedean.arch 1 hε with k hk
   have hk' : 1 < (k + 1) • ε
   · exact hk.trans_lt $ smul_lt_smul_of_pos_right (lt_add_one k) hε
-  simp only [eventually_atTop, ge_iff_le, Subtype.forall, gt_iff_lt] at hx
+  simp only [eventually_atTop, Subtype.forall, gt_iff_lt] at hx
   cases' hx k.succ (Nat.zero_lt_succ k) with N hN
   use N
   intro n hn

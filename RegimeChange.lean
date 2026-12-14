@@ -1,7 +1,7 @@
 import UnifiedConstitution
 import ConstitutionTransition
 
-/-! Stage 838 (draft): a change of regime. The economy runs under old primitives until date `t0` and under new
+/-! Stage 838: a change of regime. The economy runs under old primitives until date `t0` and under new
 primitives from then on. Does the constitution carry its obligations across the change and reach a new one?
 
 Old regime: claims bound `L0`, capacity `L0`, reserve `T`, an investor holding a foreign share `β0` of the energy

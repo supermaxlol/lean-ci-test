@@ -1,6 +1,6 @@
 import ShockIncidence
 
-/-! Stage 809 (draft): a shock passes down a debt chain; ownership claims carry no default downstream.
+/-! Stage 809 : a shock passes down a debt chain; ownership claims carry no default downstream.
 
 Enterprises `0, 1, 2, …` form a supply chain. Enterprise `k` has its own revenue `Y k ≥ 0` and receives `p k` from
 enterprise `k − 1` (`p 0 = 0`).
@@ -68,5 +68,12 @@ theorem own_mono {Y Y' a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) (h : ∀ k, Y' k
   | k + 1 => by
     simp only [pO]
     exact mul_le_mul_of_nonneg_left (add_le_add (h k) (own_mono ha h k)) (ha k)
+
+#print axioms DebtCascade.contagion_iff
+#print axioms DebtCascade.debt_mono
+#print axioms DebtCascade.default_passes
+#print axioms DebtCascade.own_nonneg
+#print axioms DebtCascade.own_never_defaults
+#print axioms DebtCascade.own_mono
 
 end DebtCascade

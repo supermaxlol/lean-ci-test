@@ -106,7 +106,7 @@ theorem no_excess {Jx : Type*} [Fintype Jx] {E : Economy Sx Jx Hh} {S : Hh → �
   rw [e.clears j] at hj
   unfold supplyC at hj
   by_contra hle
-  push_neg at hle
+  push Not at hle
   rw [max_eq_right (by linarith : q j - E.c j ≤ 0), mul_zero] at hj
   linarith [min_le_left (0 : ℝ) (E.K j)]
 

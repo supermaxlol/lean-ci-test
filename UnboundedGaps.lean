@@ -59,7 +59,7 @@ theorem halve {x : Fin 2 → ℝ} (hx1 : ∑ k, x k = 1) {c : ℝ} (hc : c = 0) 
     next x (fun _ => 1) (fun j => if j = 0 then c else 1) 0 = x 0 / 2 := by
   have hs : x 0 + x 1 = 1 := by simpa [Fin.sum_univ_two] using hx1
   unfold next raw
-  simp only [Fin.sum_univ_two, mul_one, hc, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), ite_true, if_true]
+  simp only [Fin.sum_univ_two, mul_one, hc, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true]
   rw [show x 0 + 0 + (x 1 + 1) = 2 by linarith, add_zero]
 
 /-- After `G` idle periods the share is at most `2^(−G)`. -/
@@ -95,7 +95,7 @@ theorem restore {x : Fin 2 → ℝ} (hx : ∀ h, 0 ≤ x h) (hx1 : ∑ k, x k = 
     ε / (2 + ε) ≤ next x (fun _ => 1) (fun j => if j = 0 then ε else 1) 0 := by
   have hs : x 0 + x 1 = 1 := by simpa [Fin.sum_univ_two] using hx1
   unfold next raw
-  simp only [Fin.sum_univ_two, mul_one, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0), ite_true, if_true]
+  simp only [Fin.sum_univ_two, mul_one, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true]
   rw [show x 0 + ε + (x 1 + 1) = 2 + ε by linarith]
   exact div_le_div_of_nonneg_right (by linarith [hx 0]) (by linarith)
 

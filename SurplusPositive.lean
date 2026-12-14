@@ -37,7 +37,7 @@ theorem V_deriv {γ : ℝ} {π a c : T → ℝ} {y x : ℝ} (hx : x < y) (hpos :
   exact h1.add (h2.const_mul γ)
 
 /-- (ii) A positive marginal value at zero forces positive saving. -/
-theorem opt_pos {γ : ℝ} {π a c : T → ℝ} (ha : ∀ t, 0 < a t) (hc : ∀ t, 0 < c t) {y : ℝ} (hy : 0 < y)
+theorem opt_pos {γ : ℝ} {π a c : T → ℝ} (_ha : ∀ t, 0 < a t) (hc : ∀ t, 0 < c t) {y : ℝ} (hy : 0 < y)
     (hmarg : 1 / y < γ * ∑ t, π t * (a t / c t)) {x : ℝ} (hx : x ∈ Ico (0 : ℝ) y)
     (hmax : ∀ x' ∈ Ico (0 : ℝ) y, V γ π a c y x' ≤ V γ π a c y x) : 0 < x := by
   rcases hx.1.lt_or_eq with h | h

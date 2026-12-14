@@ -112,9 +112,8 @@ omit [DecidableEq S] in
 /-- (iv) The utility is quasi-concave: preferences are convex. -/
 theorem quasiconcave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (k : S) :
     QuasiconcaveOn ℝ Set.univ (U P k) := by
-  intro r
-  intro y hy y' hy' a b ha hb hab
-  simp only [Set.mem_setOf_eq, Set.mem_univ, true_and] at hy hy' ⊢
+  intro r y hy y' hy' a b ha hb hab
+  simp only [Set.mem_ofPred_eq, Set.mem_univ, true_and] at hy hy' ⊢
   rw [le_U_iff hP] at hy hy' ⊢
   refine ⟨hy.1, fun p hp hz => ?_⟩
   have hlin : dot p (a • y + b • y') = a * dot p y + b * dot p y' := by
@@ -124,11 +123,11 @@ theorem quasiconcave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (k : S) :
   rw [hlin] at hz
   by_cases h1 : dot p y ≤ 0
   · exact hy.2 p hp h1
-  · push_neg at h1
+  · push Not at h1
     by_contra hc
     have h2 : 0 < dot p y' := by
       by_contra h2
-      push_neg at h2
+      push Not at h2
       exact hc (hy'.2 p hp h2)
     rcases ha.eq_or_lt with rfl | ha'
     · rw [zero_add] at hab; subst hab; linarith

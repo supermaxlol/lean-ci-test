@@ -34,6 +34,7 @@ variable {Sx J : Type*} [Fintype Sx] [Fintype J]
 /-- Net cash paid to sell `x` units of `j` at `(1 − f) q_j` and buy `x` units of `k` at `q_k`. -/
 def cashOut (q : J → ℝ) (f : ℝ) (j k : J) (x : ℝ) : ℝ := q k * x - (1 - f) * q j * x
 
+omit [Fintype Sx] in
 /-- (i) Churning keeps state wealth and costs `f q x`. -/
 theorem churn_cost [DecidableEq J] {R : Sx → J → ℝ} {q u : J → ℝ} {j k : J}
     (hjk : ∀ s, R s j = R s k) (hq : q j = q k) (f x : ℝ) :
@@ -41,6 +42,7 @@ theorem churn_cost [DecidableEq J] {R : Sx → J → ℝ} {q u : J → ℝ} {j k
   refine ⟨(seller_neutral hjk hq x).1, ?_⟩
   unfold cashOut; rw [← hq]; ring
 
+omit [Fintype J] in
 /-- (i) The cost is strictly positive. -/
 theorem churn_strict {q : J → ℝ} {f x : ℝ} {j k : J} (hq : q j = q k) (hf : 0 < f) (hq0 : 0 < q j)
     (hx : 0 < x) : 0 < cashOut q f j k x := by
@@ -58,14 +60,14 @@ theorem band_iff {r q f : ℝ} : (∀ x, gain r q f x ≤ 0) ↔ (1 - f) * q ≤
     have h1 := h 1
     have h2 := h (-1)
     unfold gain at h1 h2
-    rw [if_pos zero_le_one] at h1
-    rw [if_neg (by norm_num)] at h2
+    rw [ite_eq_left zero_le_one] at h1
+    rw [ite_eq_right (by norm_num)] at h2
     constructor <;> linarith
   · rintro ⟨h1, h2⟩ x
     unfold gain
     split_ifs with hx
     · nlinarith
-    · push_neg at hx; nlinarith
+    · push Not at hx; nlinarith
 
 /-- (iii) Without frictions the band is the no-arbitrage point of 701. -/
 theorem band_collapse {r q : ℝ} : (∀ x, gain r q 0 x ≤ 0) ↔ r = q := by

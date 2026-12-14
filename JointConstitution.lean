@@ -4,7 +4,7 @@ import IncomeFixedPoint
 import ReserveChoice
 import LossReserve
 
-/-! Stage 830 (draft): the companions of 823 inside one theorem.
+/-! Stage 830: the companions of 823 inside one theorem.
 
 823 derives the constitution with one fund patience, a linear test family, no other second-date income and one
 shock. 824–827 and 829 relax each of these separately. Here they hold together for one economy:

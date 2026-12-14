@@ -39,14 +39,14 @@ theorem bounds_one {x y : H → ℝ} (hy : ∀ h, 0 < y h) (hx1 : ∑ h, x h = 1
     {m M : ℝ} (hm : ∀ h, m ≤ x h / y h) (hM : ∀ h, x h / y h ≤ M) [Nonempty H] : m ≤ 1 ∧ 1 ≤ M := by
   constructor
   · by_contra hc
-    push_neg at hc
+    push Not at hc
     have : ∀ h, y h < x h := fun h => by
       have := lt_of_lt_of_le hc (hm h)
       rwa [one_lt_div (hy h)] at this
     have := sum_lt_sum_of_nonempty univ_nonempty fun h _ => this h
     linarith
   · by_contra hc
-    push_neg at hc
+    push Not at hc
     have : ∀ h, x h < y h := fun h => by
       have := lt_of_le_of_lt (hM h) hc
       rwa [div_lt_one (hy h)] at this

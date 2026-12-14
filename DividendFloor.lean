@@ -105,6 +105,7 @@ theorem dividend_primitive {A : Finset J} {θ K c : A → ℝ} {π : Hh → Sx �
 
 variable {r : Rules Sx J Hh Ξ} {Av : (J → ℝ) → Finset J} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype Sx] [Fintype J] in
 /-- One executed date keeps every household's savings at least `m`. -/
 theorem nS_lower (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) {ξ : Ξ} {s : Sx} {Wv : Hh → ℝ} {V : J → ℝ}
     {ι lam0 : ℝ} (hι : 0 ≤ ι) (hlam : 0 ≤ lam0) (hInc : ∀ p ξ s Wv V h, ι ≤ r.Inc p ξ s Wv V h)
@@ -119,6 +120,7 @@ theorem nS_lower (hr : Ok r) {p : FSt Hh J} (hB : 0 < p.2) {ξ : Ξ} {s : Sx} {W
     mul_le_mul_of_nonneg_left hres h1
   exact mul_le_mul (hLam p ξ s) h2 (mul_nonneg h1 hι) ((hlam).trans (hLam p ξ s))
 
+omit [Fintype J] in
 /-- (iii) Savings floor along the gated path. -/
 theorem savings_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hg : ∀ p ξ j, 0 ≤ g p ξ j)
@@ -139,6 +141,7 @@ theorem savings_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         exact hm.trans (nS_lower hr (hok n).2 hι hlam hInc hLam h)
       · rw [he]; exact ih h
 
+omit [Fintype J] in
 /-- (iv) The fund floor with a dividend derived from primitives. -/
 theorem primitive_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)

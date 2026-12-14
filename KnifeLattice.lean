@@ -30,7 +30,7 @@ namespace KnifeLattice
 theorem visited_io {S : ℕ → ℝ} {h c : ℝ} (hh : 0 < h) (hlat : ∀ n, ∃ z : ℤ, S n = z * h)
     (hret : ∀ m, ∃ n, m ≤ n ∧ |S n| ≤ c) : ∃ z : ℤ, ∀ m, ∃ n, m ≤ n ∧ S n = z * h := by
   by_contra hno
-  push_neg at hno
+  push Not at hno
   choose M hM using hno
   set N : ℕ := ⌈c / h⌉₊ with hN
   set B : ℕ := (Icc (-(N : ℤ)) N).sup fun z => M z with hB

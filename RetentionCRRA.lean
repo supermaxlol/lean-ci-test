@@ -22,6 +22,7 @@ open RetentionVote RetentionIdeal CombinedCycle
 
 variable {Sx ι : Type*} [Fintype Sx] [Fintype ι]
 
+omit [Fintype ι] in
 /-- (i) Ideal rates exist. -/
 theorem crra_ideals (δ : ι → ℝ) {π a Y : ι → Sx → ℝ} (ha : ∀ k s, 0 < a k s) (hY : ∀ k s, 0 < Y k s) :
     ∃ tk : ι → ℝ, ∀ k, tk k ∈ Icc (0 : ℝ) 1 ∧

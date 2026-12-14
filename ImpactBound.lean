@@ -36,7 +36,7 @@ theorem rate_band {W κ : ℝ} (hW0 : 0 < W) (hW1 : W ≤ 1) (hκ : κ ∈ Icc (
   have hW2 : 0 < W ^ 2 := by positivity
   constructor
   · by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     rcases eq_or_lt_of_le h0 with h | h
     · have a := hopt (1 / 2) ⟨by norm_num, by norm_num⟩
       rw [obj_eq, obj_eq, ← h] at a
@@ -51,7 +51,7 @@ theorem rate_band {W κ : ℝ} (hW0 : 0 < W) (hW1 : W ≤ 1) (hκ : κ ∈ Icc (
       have : 0 < W ^ 3 * (κ * (1 - κ) * (1 - 2 * κ)) := mul_pos (by positivity) hp
       linarith
   · by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     obtain ⟨k0, hk0⟩ : ∃ k0 : ℝ, k0 = 1 / 2 + W / 8 := ⟨_, rfl⟩
     rw [← hk0] at hlt
     have a := hopt k0 ⟨by rw [hk0]; positivity, by rw [hk0]; linarith⟩

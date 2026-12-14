@@ -96,6 +96,7 @@ lemma Uinv_mono {x y : ℝ} (hρ0 : ρ ≠ 0) (hx : 0 < ρ * x) (hy : 0 < ρ * y
 
 lemma Uinv_pos {x : ℝ} (hx : 0 < ρ * x) : 0 < Uinv ρ x := Real.rpow_pos_of_pos hx _
 
+omit [Fintype S] in
 lemma Co_pos {β : ℝ} (hβ : 0 < β) {m : ℕ → List S → ℝ} (hm : ∀ n h, 0 < m n h) (n : ℕ)
     (h : List S) : 0 < Co ρ β m n h := by
   cases n with
@@ -110,11 +111,12 @@ section main
 variable {ρ β : ℝ} {G : List S → (S → ℝ) → ℝ} {R : List S → S → J → ℝ} {q : List S → J → ℝ}
   {m : ℕ → List S → ℝ}
 
+omit [Fintype S] in
 /-- (i) Every feasible policy is bounded by `Co · U W`, at every history. -/
 theorem plan_bound (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0 < β)
     (hGmono : ∀ h (v w : S → ℝ), (∀ s, 0 ≤ v s) → (∀ s, v s ≤ w s) → G h v ≤ G h w)
     (hGpos : ∀ h (v : S → ℝ), (∀ s, 0 < v s) → 0 < G h v)
-    (hR : ∀ h s j, 0 ≤ R h s j) (hm : ∀ n h, 0 < m n h)
+    (_hR : ∀ h s j, 0 ≤ R h s j) (hm : ∀ n h, 0 < m n h)
     (hbound : ∀ n h (z : J → ℝ), (∀ j, 0 ≤ z j) →
       Mt (G h) (wt ρ β m n h) (R h) z ≤ m n h * ∑ j, q h j * z j)
     (cp : ℕ → List S → ℝ → ℝ) (zp : ℕ → List S → ℝ → J → ℝ) :
@@ -173,6 +175,7 @@ lemma c0_lt {β μ W : ℝ} (hβ : 0 < β) (hμ : 0 < μ) (hW : 0 < W) :
   rw [div_lt_iff₀ (by linarith)]
   nlinarith
 
+omit [Fintype S] in
 /-- (ii) The explicit policy reaches the bound at every history. -/
 theorem plan_attained (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0 < β)
     (hG : ∀ h (v : S → ℝ) (t : ℝ), (∀ s, 0 ≤ v s) → 0 < t → G h (t • v) = t * G h v)
@@ -210,6 +213,7 @@ theorem plan_attained (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0 < β)
     rw [← hatt, mul_one]
     rfl
 
+omit [Fintype S] in
 /-- (iii) The explicit policy is feasible. -/
 theorem explicit_feasible (hβ : 0 < β) (hm : ∀ n h, 0 < m n h)
     {zs : ℕ → List S → J → ℝ} (hzs : ∀ n h j, 0 ≤ zs n h j) (hq : ∀ n h, ∑ j, q h j * zs n h j = 1)

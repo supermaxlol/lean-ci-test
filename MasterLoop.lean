@@ -71,6 +71,7 @@ def MOk (p : MSt Hh J) : Prop :=
 
 variable {Av : (J → ℝ) → Finset J}
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem mstep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh)
     (oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ) (ω : J → Icc (0 : ℝ) 1) (F : Sx → J → Prop)
@@ -82,12 +83,14 @@ theorem mstep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Ξ → (J → ℝ) �
     fun j => EffortLearning.upd lr p.2.2.2 (obs (P (Xc p.2.1) ξ p.2.2.2).E.R p.2.2.2 s) j),
     b, hk, rfl, fun _ => rfl⟩
 
+omit [Fintype Sx] [Fintype J] in
 lemma obs_nonneg {A : Finset J} {R : Sx → A → ℝ} (hR : ∀ s i, 0 ≤ R s i) {m : J → ℝ}
     (hm : ∀ j, 0 < m j) (s : Sx) (j : J) : 0 ≤ obs R m s j := by
   unfold obs; split_ifs
   · exact hR s _
   · exact (hm j).le
 
+omit [Fintype J] in
 /-- (i) Admissibility is preserved. -/
 theorem mstep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -109,6 +112,7 @@ theorem mstep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → S
     have h5 := mul_nonneg (hr0 j) h3
     linarith
 
+omit [Fintype J] in
 /-- (i) The next state is unique. -/
 theorem mstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -127,6 +131,7 @@ theorem mstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av
   simp only [Prod.mk.injEq]
   exact ⟨hx, hy, hr, hm⟩
 
+omit [Fintype J] in
 /-- (i) Exactly one path for every sequence of shocks and states. -/
 theorem mpath_exists_unique [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -157,6 +162,7 @@ theorem master_accounts [Nonempty Hh] {K : Type*} [Fintype K] (Q : Setup Sx K Hh
     ∑ h, finalK Q c ω H q u lam r h s + rsvK Q c ω H q u lam r s = ∑ h, fincK Q c ω H q u h s + r :=
   balanceK Q c ω H q u lam r s
 
+omit [Fintype J] in
 /-- (iii) A failed project carries no units forward. -/
 theorem master_failed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -168,6 +174,7 @@ theorem master_failed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (A
   · have hmj := hm h ⟨j, hj⟩; simp only at hmj; rw [hmj]; simp [Dd, hF]
   · rfl
 
+omit [Fintype J] in
 /-- (iii) A project off the menu carries no units forward. -/
 theorem master_closed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -177,6 +184,7 @@ theorem master_closed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (A
   obtain ⟨HA, _, hH, _⟩ := hs
   rw [hH]; simp [EndogenousMenu.ext, hj]
 
+omit [Fintype Sx] in
 /-- (iv) A storage asset on the menu gives the covering condition, whatever the projects do. -/
 theorem storage_cov {K : Type*} {R : Sx → K → ℝ} (k : K) (hk : ∀ s, R s k = 1) :
     ∀ s, ∃ i, 0 < R s i :=

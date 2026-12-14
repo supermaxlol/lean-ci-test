@@ -28,7 +28,7 @@ theorem clear_iff {π W X q : ℝ} (hq : 0 < q) (hXq : q < X) :
 
 /-- (ii) Higher success probability, higher clearing price. -/
 theorem price_rises {π π' W X q q' : ℝ} (hW : 0 < W) (hX : 0 < X) (hππ : π < π')
-    (hq : 0 < q) (hqπ : q < π * X) (hq' : 0 < q') (hqπ' : q' < π' * X)
+    (hq : 0 < q) (hqπ : q < π * X) (_hq' : 0 < q') (hqπ' : q' < π' * X)
     (h : gap π W X q = 0) (h' : gap π' W X q' = 0) (hπ' : π' < 1) : q < q' := by
   by_contra hle
   push Not at hle

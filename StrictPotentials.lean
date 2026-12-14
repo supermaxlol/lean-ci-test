@@ -3,7 +3,7 @@ import DebreuAssembly
 import StrictRationalisation
 
 /-!
-# Stage 392 (draft): strict potentials for Debreu's consumers (problem 2, limit (i))
+# Stage 395: strict potentials for Debreu's consumers (problem 2, limit (i))
 
 `StrictRationalisation.strict_rationalisation` turns continuous Afriat potentials `U, λ` with
 **strict slack** (`U p < U p' + λ p' · p' · (x p − x p')` whenever `x p ≠ x p'`) into a strictly

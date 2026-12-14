@@ -1,7 +1,7 @@
 import PathUniquenessNoIssuance
 
 /-!
-# Stage 393 (draft): path uniqueness, heterogeneous patience, every `γ > 1` with bounded spread
+# Stage 393: path uniqueness, heterogeneous patience, every `γ > 1` with bounded spread
 
 Stage 389 proved uniqueness of the no-issuance (`g = 0`) equilibrium path for heterogeneous
 patience only when `1 < γ < 2`, and for every `γ > 1` only with common patience. This file
@@ -33,8 +33,7 @@ always holds; for `bL = bU` (common patience) `ε = 1` and it holds for every `�
 
 * `g = 0` only. Issuance with heterogeneous patience remains open.
 * The contraction factor here is `tanh(Δ/2)`; the sharp Birkhoff–Hopf factor `tanh(Δ/4)`
-  (paper argument, `open_problems/NOTES_2026-11-21.md`, finding 24) would give a larger region
-  but is not formalised. Neither closes all of `γ ≥ 2`: numerically the underlying map is not a
+  is formalised in stage 394 (`PathUniquenessSharp.lean`) and gives a larger region. Neither closes all of `γ ≥ 2`: numerically the underlying map is not a
   contraction for large `γ` (finding 25), so the remaining region needs a different (degree)
   argument.
 * At least one household (`Nonempty H`), positive returns assumed of both equilibria, and
@@ -367,7 +366,7 @@ theorem pow_ratio (bL bU : ℝ) (hL : 0 < bL) (hLU : bL ≤ bU) (b : H → ℝ)
       _ ≤ b h' ^ d * (b h' ^ k * b h ^ k) := mul_le_mul_of_nonneg_right this q
       _ = b h ^ k * b h' ^ (k + d) := by ring
 
-/-- **Stage 393 (draft).** No issuance (`g = 0`), heterogeneous patience in `[bL, bU]`,
+/-- **Stage 393.** No issuance (`g = 0`), heterogeneous patience in `[bL, bU]`,
 `0 < bL`, and `(γ - 1)(1 - ε) < 1 + ε` with `ε = (bL/bU)^N`: any two equilibria with positive
 returns coincide at every date. Contains stage 389's `γ < 2` case (any spread) and its
 common-patience case (`ε = 1`, any `γ > 1`). -/

@@ -84,4 +84,12 @@ theorem kstar_lt_one {I ρ E : ℝ} (hρ1 : ρ < 1) (hEI : E < I) :
   rw [div_lt_one hd]
   constructor <;> intro h <;> nlinarith [h]
 
+#print axioms ClaimsIncentive.ic_iff
+#print axioms ClaimsIncentive.least_penalty
+#print axioms ClaimsIncentive.dishonest_excess
+#print axioms ClaimsIncentive.cap_mono
+#print axioms ClaimsIncentive.cap_lt
+#print axioms ClaimsIncentive.cover_iff
+#print axioms ClaimsIncentive.kstar_lt_one
+
 end ClaimsIncentive

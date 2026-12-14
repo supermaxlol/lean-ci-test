@@ -28,13 +28,15 @@ open OverlapUniqueness OverlapHeteroExistence EndogenousCycle ControlCycle Claim
 
 variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 
+omit [Fintype Sx] in
 /-- (i) Pooling leaves at least `τ` times the mean. -/
-theorem after_ge {a Y : Sx → ℝ} {τ : ℝ} {s : Sx} (ha : 0 ≤ a s) (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
+theorem after_ge {a Y : Sx → ℝ} {τ : ℝ} {s : Sx} (ha : 0 ≤ a s) (_hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
     τ * Y s ≤ PoolVote.after a Y τ s := by
   unfold PoolVote.after
   have := mul_nonneg (sub_nonneg.2 hτ1) ha
   linarith
 
+omit [Fintype Sx] in
 /-- (ii) The income pool only redistributes. -/
 theorem sum_after [Nonempty Hh] (y : Hh → Sx → ℝ) (τ : ℝ) (s : Sx) :
     ∑ h, PoolVote.after (y h) (PoolVote.mean y) τ s = ∑ h, y h s := by

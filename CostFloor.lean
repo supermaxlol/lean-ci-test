@@ -60,7 +60,7 @@ theorem cap_floor {Q : Setup Sx J Hh} {S : Hh → ℝ} {q : J → ℝ} {u : Hh �
   by_cases hcap : ∃ j, (eco Q).K j ≤ ∑ h, u h j
   · obtain ⟨j, hj⟩ := hcap
     exact (min_le_right _ _).trans ((min_le_right _ _).trans ((hK j).trans (hj.trans (hle j))))
-  · push_neg at hcap
+  · push Not at hcap
     have hj : ∀ j, q j * ∑ h, u h j ≤ cm * ∑ h, u h j + (∑ h, u h j) * T / θ0 := fun j => by
       have a := qX_le ((eco Q).hθ j) (e.clears j) (hcap j)
       have b := mul_le_mul_of_nonneg_right (hc j) (hX0 j)
@@ -76,7 +76,7 @@ theorem cap_floor {Q : Setup Sx J Hh} {S : Hh → ℝ} {q : J → ℝ} {u : Hh �
         _ = cm * T + T * T / θ0 := by
             rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_div, ← Finset.sum_mul]
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have h1 : T < 1 / (2 * cm) * ∑ h, S h := lt_of_lt_of_le hlt (min_le_left _ _)
     have h2 : T < θ0 * cm := lt_of_lt_of_le hlt ((min_le_right _ _).trans (min_le_left _ _))
     have hT0 : 0 ≤ T := Finset.sum_nonneg fun j _ => hX0 j

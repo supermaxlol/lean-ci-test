@@ -44,7 +44,7 @@ def wd (p δ E c : ℝ) : ℝ :=
 
 theorem wu_mid (h1 : δ ≤ c) (h2 : c ≤ E) : wu p δ E c = c ^ p / p := by
   unfold wu
-  split_ifs with h3 h4
+  split_ifs with h3
   · have : c = δ := le_antisymm h3 h1
     subst this
     simp
@@ -76,7 +76,7 @@ theorem pw {x : ℝ} (hx : 0 < x) : x ^ (p + 1) * (x ^ 2)⁻¹ = x ^ (p - 1) := 
     _ = x ^ (p - 1) := by
         rw [mul_inv_cancel₀ hx.ne', mul_one, Real.rpow_sub_one hx.ne', div_eq_mul_inv]
 
-theorem dA (hδ : 0 < δ) {x : ℝ} (hx : 0 < x) :
+theorem dA (_hδ : 0 < δ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun y => δ ^ p / p + δ ^ p * (Real.log y - Real.log δ)) (δ ^ p * x⁻¹) x :=
   (((Real.hasDerivAt_log hx.ne').sub_const (Real.log δ)).const_mul (δ ^ p)).const_add (δ ^ p / p)
 
@@ -149,7 +149,7 @@ theorem wd_pos (hδ : 0 < δ) (hδE : δ < E) (hc : 0 < c) : 0 < wd p δ E c := 
 
 theorem wd_ge (hp : 0 < p) (hc : 0 < c) (hcE : c ≤ E) : c ^ (p - 1) ≤ wd p δ E c := by
   unfold wd
-  split_ifs with h1 h2
+  split_ifs with h1
   · rw [Real.rpow_sub_one hc.ne', div_eq_mul_inv]
     exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hc.le h1 hp.le) (inv_nonneg.2 hc.le)
   · exact le_rfl
@@ -287,6 +287,7 @@ variable {Nd J I : Type*} [Fintype Nd] [Fintype J] [Fintype I] [DecidableEq Nd] 
 
 /-! ## (2)–(3) The first-order floor -/
 
+omit [DecidableEq Nd] [DecidableEq J] in
 /-- **FOC along the step to the endowment.** -/
 theorem foc (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → ℝ) (tr : Nd → J → Bool)
     (V : Util) (π e : Nd → ℝ) (hπ : ∀ n, 0 < π n) (he : ∀ n, 0 < e n) (θ : Nd → J → ℝ)
@@ -324,6 +325,7 @@ theorem foc (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → �
   have := mul_neg_of_pos_of_neg ht0 hneg
   linarith
 
+omit [DecidableEq Nd] in
 /-- **The floor bound.** If `ũ'(z)·z ≤ B`, then `(1 − t) π_n ũ'(z_n) e_n ≤ B ∑ π`. -/
 theorem floor_bound (V : Util) (B : ℝ) (hB : ∀ z, 0 < z → V.d z * z ≤ B) (π e c : Nd → ℝ)
     (hπ : ∀ n, 0 < π n) (he : ∀ n, 0 < e n) (hc : ∀ n, 0 < c n) {t : ℝ} (ht0 : 0 < t)
@@ -363,11 +365,14 @@ theorem floor_bound (V : Util) (B : ℝ) (hB : ∀ z, 0 < z → V.d z * z ≤ B)
 
 /-! ## (4) The lift on `[a, E]` and one household with `γ < 1` -/
 
+omit [DecidableEq Nd] in
 theorem U_eq_W2 (V : Util) (w : ℝ → ℝ) {a E : ℝ} (hVw : ∀ c, a ≤ c → c ≤ E → V.u c = w c)
     (π c : Nd → ℝ) (h1 : ∀ n, a ≤ c n) (h2 : ∀ n, c n ≤ E) : U V π c = W w π c := by
   unfold U W
   exact Finset.sum_congr rfl fun n _ => by rw [hVw _ (h1 n) (h2 n)]
 
+omit [DecidableEq J] in
+omit [DecidableEq Nd] in
 /-- Stage 577's lift when the objectives agree only on `[a, E]` and the plan lies in `(a, E)`. -/
 theorem lift2 (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → ℝ) (tr : Nd → J → Bool)
     (V : Util) (w : ℝ → ℝ) (hw : Conc w) {a E : ℝ} (hVw : ∀ c, a ≤ c → c ≤ E → V.u c = w c)
@@ -414,6 +419,7 @@ theorem lift2 (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → 
     nlinarith [mul_lt_mul_of_pos_left hcon ht0]
   linarith
 
+omit [DecidableEq J] [DecidableEq Nd] in
 /-- **One household with `γ < 1`.** If its plan is optimal for `lowU p δ E`, stays below `E`, and
 `δ` is small (`3δ ≤ E`, `(3δ)^{p−1}` above the explicit constants), then the plan stays above `2δ`
 and is optimal for `u c = c^p / p` itself. -/
@@ -490,18 +496,20 @@ def Vg (g : I → ℝ) (hg : ∀ i, 0 < g i) (δ : I → ℝ) (hδ : ∀ i, 0 < 
   else if h' : g i = 1 then logCap E hE
   else crra (g i) (lt_of_le_of_ne (not_lt.1 h) (Ne.symm h'))
 
+omit [Fintype I] in
 theorem Vg_low (g : I → ℝ) (hg : ∀ i, 0 < g i) (δ : I → ℝ) (hδ : ∀ i, 0 < δ i) (E : ℝ)
     (hE : 0 < E) (hδE : ∀ i, δ i < E) (i : I) (h : g i < 1) :
     Vg g hg δ hδ E hE hδE i =
       lowU (1 - g i) (δ i) E (by linarith) (by linarith [hg i]) (hδ i) (hδE i) := by
-  unfold Vg; rw [dif_pos h]
+  unfold Vg; rw [dite_eq_left h]
 
+omit [Fintype I] in
 theorem Vg_u_hi (g : I → ℝ) (hg : ∀ i, 0 < g i) (δ : I → ℝ) (hδ : ∀ i, 0 < δ i) {E : ℝ}
     (hE : 0 < E) (hδE : ∀ i, δ i < E) (i : I) (h : ¬ g i < 1) :
     ∀ c, 0 < c → c ≤ E → (Vg g hg δ hδ E hE hδE i).u c = mu (g i) c := by
   intro c _ hc
   unfold Vg mu
-  rw [dif_neg h]
+  rw [dite_eq_right h]
   split_ifs with h'
   · exact logCap_u_eq hE hc
   · rfl

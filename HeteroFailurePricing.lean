@@ -100,6 +100,7 @@ theorem M_anti {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) (hπ1 : ∑ s, π s = 1
   have h2 := mul_le_mul_of_nonneg_left this hS.le
   exact div_le_div_of_nonneg_right h2 hG.le
 
+omit [Fintype Sx] in
 /-- (iii) A state where every project pays least is the worst state of every nonnegative holding. -/
 theorem worst_of_le {R : Sx → J → ℝ} {u : J → ℝ} (hu : ∀ j, 0 ≤ u j) {s0 : Sx} (h : ∀ s j, R s0 j ≤ R s j)
     (s : Sx) : W R u s0 ≤ W R u s :=

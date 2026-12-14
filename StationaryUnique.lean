@@ -34,6 +34,7 @@ theorem head_shift_law : (μ∞).map (fun ω : ℕ → A => (ω 0, shift ω)) = 
   rw [(head_indep_shift ν).map_prod_eq_prod_map_map (measurable_pi_apply 0).aemeasurable
     measurable_shift.aemeasurable, Measure.infinitePi_map_eval (fun _ : ℕ => ν) 0, shift_preserves ν]
 
+omit [Nonempty H] in
 /-- The backward iterates are jointly measurable in (states, start). -/
 theorem Z_measurable₂ (hΦ : Measurable (Φ g e)) :
     ∀ n, Measurable fun p : (ℕ → A) × (H → ℝ) => Z g e n p.1 p.2 := by
@@ -54,12 +55,14 @@ def P (g e : A → H → ℝ) (F : (H → ℝ) → ℝ≥0∞) (y : H → ℝ) :
 def gn (g e : A → H → ℝ) (n : ℕ) (F : (H → ℝ) → ℝ≥0∞) (y : H → ℝ) : ℝ≥0∞ :=
   ∫⁻ ω, F (Z g e n ω y) ∂(μ∞)
 
+omit [Nonempty H] in
 theorem P_measurable (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF : Measurable F) :
     Measurable (P ν g e F) := by
   have : Measurable fun p : (H → ℝ) × A => F (Φ g e (p.2, p.1)) :=
     hF.comp (hΦ.comp (measurable_snd.prodMk measurable_fst))
   exact this.lintegral_prod_right'
 
+omit [Nonempty H] in
 /-- (ii) One more backward step = one more averaging inside. -/
 theorem g_succ (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF : Measurable F) (n : ℕ)
     (y : H → ℝ) : gn ν g e (n + 1) F y = gn ν g e n (P ν g e F) y := by
@@ -77,6 +80,7 @@ theorem g_succ (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF 
     _ = ∫⁻ ω', ∫⁻ a, F (Φ g e (a, Z g e n ω' y)) ∂ν ∂(μ∞) :=
         lintegral_prod_symm _ hG.aemeasurable
 
+omit [Nonempty H] in
 /-- (iii) A stationary law is preserved by `n` backward steps, in the averaged sense. -/
 theorem stat_iter (hΦ : Measurable (Φ g e)) {π' : Measure (H → ℝ)} [IsProbabilityMeasure π']
     (hst : π' = (ν.prod π').map (Φ g e)) :
@@ -107,7 +111,7 @@ theorem unique {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] (hΦ : Measu
     (hsupp : ∀ᵐ y ∂π', (∀ h, ε / D ≤ y h) ∧ ∑ k, y k = 1) :
     π' = (μ∞).map (Zlim g e x₀) := by
   have hZ : Measurable (Zlim g e x₀) := Zlim_measurable hb hxφ hx1 (Z_measurable hΦ x₀)
-  haveI : IsProbabilityMeasure ((μ∞).map (Zlim g e x₀)) := inferInstance
+  have : IsProbabilityMeasure ((μ∞).map (Zlim g e x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : (H → ℝ) → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
   have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable

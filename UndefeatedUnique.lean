@@ -72,6 +72,7 @@ theorem strict_down {V : ℝ → ℝ} (hV : StrictConcaveOn ℝ (Icc (0 : ℝ) 1
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- (ii) Every undefeated choice is a weighted median (strict concavity). -/
 theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι → ℝ → ℝ}
     (hV : ∀ k, StrictConcaveOn ℝ (Icc (0 : ℝ) 1) (V k)) (ht : ∀ k, t k ∈ Icc (0 : ℝ) 1)
@@ -81,7 +82,7 @@ theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
     ∑ k, w k ≤ 2 * ∑ k ∈ univ.filter (fun k => m ≤ t k), w k := by
   constructor
   · by_contra hlo
-    push_neg at hlo
+    push Not at hlo
     set U := univ.filter (fun k => m < t k)
     have hsplit : ∑ k, w k = ∑ k ∈ univ.filter (fun k => t k ≤ m), w k + ∑ k ∈ U, w k := by
       rw [← sum_filter_add_sum_filter_not univ (fun k => t k ≤ m)]
@@ -97,14 +98,14 @@ theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
       intro k hk
       simp only [mem_filter, Finset.mem_univ, true_and] at hk ⊢
       by_contra hkm
-      push_neg at hkm
+      push Not at hkm
       have := strict_up (hV k) (ht k) hm (hpk k) hmi (himin k (mem_filter.2 ⟨Finset.mem_univ _, hkm⟩))
       linarith
     have := hund (t i) (ht i)
     have h2 := sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => hw k)
     linarith
   · by_contra hhi
-    push_neg at hhi
+    push Not at hhi
     set U := univ.filter (fun k => t k < m)
     have hsplit : ∑ k, w k = ∑ k ∈ univ.filter (fun k => m ≤ t k), w k + ∑ k ∈ U, w k := by
       rw [← sum_filter_add_sum_filter_not univ (fun k => m ≤ t k)]
@@ -120,7 +121,7 @@ theorem undefeated_median {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
       intro k hk
       simp only [mem_filter, Finset.mem_univ, true_and] at hk ⊢
       by_contra hkm
-      push_neg at hkm
+      push Not at hkm
       have := strict_down (hV k) (ht k) hm (hpk k) hmi (himax k (mem_filter.2 ⟨Finset.mem_univ _, hkm⟩))
       linarith
     have := hund (t i) (ht i)

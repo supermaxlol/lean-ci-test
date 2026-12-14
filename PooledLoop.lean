@@ -208,7 +208,7 @@ theorem installed_claims_covered (Q : Setup Sx J Hh) (H : Hh → J → ℝ) (q :
     frac (ffund2 Q H q u s) (∑ k, fallowed2 Q H q u k s) * fallowed2 Q H q u h s =
       fallowed2 Q H q u h s := by
   unfold frac
-  rw [if_pos hsolv, one_mul]
+  rw [ite_eq_left hsolv, one_mul]
 
 end PooledLoop
 

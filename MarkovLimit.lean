@@ -30,6 +30,7 @@ variable {E : Type*} [Fintype E]
 
 def T (M : E → (E → ℝ) → ℝ) (B : E → ℝ) : E → ℝ := fun e => 1 + M e B
 
+omit [Fintype E] in
 /-- (i) The root coefficients are value iterates from the constant 1. -/
 lemma Bm_iterate (M : E → (E → ℝ) → ℝ) (n : ℕ) : Bm M n = (T M)^[n] (fun _ => 1) := by
   induction n with
@@ -50,6 +51,7 @@ theorem coeff_limit {M : E → (E → ℝ) → ℝ} (hM : ∀ e (f g : E → ℝ
   simp only [Bm_iterate]
   exact hT _
 
+omit [Fintype E] in
 /-- (iii) The limit lies between the two deterministic closed forms. -/
 theorem coeff_limit_bounds {M : E → (E → ℝ) → ℝ} (hM : ∀ e (f g : E → ℝ), f ≤ g → M e f ≤ M e g)
     {alo ahi : ℝ} (h0 : 0 ≤ alo) (hle : alo ≤ ahi) (h1 : ahi < 1)

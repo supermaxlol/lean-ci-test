@@ -66,6 +66,7 @@ def pay (R : S → J → ℝ) (z : J → ℝ) : S → ℝ := fun s => ∑ j, R s
 def Mt (G : (S → ℝ) → ℝ) (a : S → ℝ) (R : S → J → ℝ) (z : J → ℝ) : ℝ :=
   G (fun s => a s * pay R z s)
 
+omit [Fintype S] in
 /-- (ii) It is homogeneous of degree one in the portfolio. -/
 theorem Mt_hom {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ}
     (hG : ∀ (v : S → ℝ) (t : ℝ), (∀ s, 0 ≤ v s) → 0 < t → G (t • v) = t * G v)
@@ -83,6 +84,7 @@ theorem Mt_hom {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ}
     rw [mul_sum]; exact sum_congr rfl fun j _ => by ring]
   ring
 
+omit [Fintype S] in
 /-- (iii) The Bellman bound at any history. -/
 theorem hist_step {ρ β A y m : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0 < β) (hA : 0 < A)
     (hm : 0 < m) (hy : 0 < y) {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ} {q : J → ℝ}
@@ -92,6 +94,7 @@ theorem hist_step {ρ β A y m : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0
     U ρ c + β * A * U ρ (Mt G a R z) ≤ nextA ρ β m A * U ρ y :=
   bellman_step hρ1 hρ0 hβ hA hm hy hbound hc hz hbud hMz
 
+omit [Fintype S] in
 /-- (iii) The explicit plan reaches it. -/
 theorem hist_attained {ρ β A y m : ℝ} (hρ1 : ρ < 1) (hβ : 0 < β) (hA : 0 < A) (hm : 0 < m)
     (hy : 0 < y) {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ} {q : J → ℝ}

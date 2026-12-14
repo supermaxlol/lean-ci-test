@@ -41,7 +41,7 @@ lemma low_anti {w t t' : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {m : ℝ} (htt : �
     fun k _ _ => hw k
 
 /-- (i) The lower condition holds at a favourite value at or below `m`. -/
-lemma low_val {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {m : ℝ} (h : Low w t m)
+lemma low_val {w t : ι → ℝ} (_hw : ∀ k, 0 ≤ w k) {m : ℝ} (h : Low w t m)
     (hpos : 0 < ∑ k, w k) : ∃ k, t k ≤ m ∧ Low w t (t k) := by
   set A := univ.filter (fun k => t k ≤ m) with hA
   have hAne : A.Nonempty := by
@@ -76,7 +76,7 @@ lemma low_inf {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {M : Set ℝ} (hM : M.N
       obtain ⟨k, hkm, hk⟩ := low_val hw (hlow m hm) hpos
       exact (hmin k (Finset.mem_filter.2 ⟨Finset.mem_univ _, hk⟩)).trans hkm
     exact low_mono hw hk0' hlb
-  · push_neg at hpos
+  · push Not at hpos
     unfold Low
     have : 0 ≤ ∑ k ∈ univ.filter (fun k => t k ≤ sInf M), w k := sum_nonneg fun k _ => hw k
     linarith
@@ -85,7 +85,7 @@ lemma low_inf {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {M : Set ℝ} (hM : M.N
 lemma low_of_not_high {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (ht : ∀ k, 0 ≤ t k) {m : ℝ}
     (h : ¬ High w t m) : ∃ m', 0 ≤ m' ∧ m' < m ∧ Low w t m' := by
   unfold High at h
-  push_neg at h
+  push Not at h
   set A := univ.filter (fun k => ¬ m ≤ t k) with hA
   have hsplit := sum_filter_add_sum_filter_not univ (fun k => m ≤ t k) w
   have hB0 : 0 ≤ ∑ k ∈ univ.filter (fun k => m ≤ t k), w k := sum_nonneg fun k _ => hw k
@@ -96,7 +96,7 @@ lemma low_of_not_high {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (ht : ∀ k, 0 
     linarith
   obtain ⟨k, hk, hmax⟩ := A.exists_max_image t hAne
   have hkm : t k < m := by
-    have := (mem_filter.1 hk).2; push_neg at this; exact this
+    have := (mem_filter.1 hk).2; push Not at this; exact this
   refine ⟨t k, ht k, hkm, ?_⟩
   unfold Low
   have hsub : A ⊆ univ.filter (fun i => t i ≤ t k) := fun i hi => by

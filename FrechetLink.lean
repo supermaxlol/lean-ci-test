@@ -57,10 +57,10 @@ theorem T_line (b : ℝ) (f g : ℕ → ℝ) (s : ℝ) (t : ℕ) :
 theorem cd_ext (k : ℕ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun q : (Fin (N + 1) → ℝ) × ℝ => ext q.1 k) := by
   by_cases hk : k < N + 1
-  · simp only [ext, hk, dif_pos]
+  · simp only [ext, hk, dite_eq_left]
     exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (N + 1) => ℝ)
       (⟨k, hk⟩ : Fin (N + 1))).contDiff.comp contDiff_fst
-  · simp only [ext, hk, dif_neg, not_false_eq_true]
+  · simp only [ext, hk, dite_eq_right, not_false_eq_true]
     exact contDiff_const
 
 theorem cd_T (b : ℝ) (t : ℕ) {n : WithTop ℕ∞} :
@@ -84,10 +84,10 @@ theorem cd_Φ {B π w : ℕ → ℝ} {p : ℝ} (hB : ∀ j < m, 0 < B j) {ρ : F
   refine contDiffAt_pi' fun i => ?_
   have hiN : (i : ℕ) ≤ N := Nat.lt_succ_iff.1 i.2
   by_cases hi : (i : ℕ) = 0
-  · simp only [Φ, hi, if_true]
+  · simp only [Φ, hi, ite_true]
     exact (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (N + 1) => ℝ) i).contDiff.comp
       contDiff_fst).sub contDiff_const).contDiffAt
-  · simp only [Φ, hi, if_false]
+  · simp only [Φ, hi, ite_false]
     have hpow : ∀ k ≤ N, ContDiffAt ℝ 1 (fun q : (Fin (N + 1) → ℝ) × ℝ => ext q.1 k ^ p)
         (ρ, e0) := fun k hk =>
       (cd_ext k).contDiffAt.rpow_const_of_ne (by
@@ -104,7 +104,7 @@ theorem cd_Φ {B π w : ℕ → ℝ} {p : ℝ} (hB : ∀ j < m, 0 < B j) {ρ : F
       exact (hpow l hl').mul (ContDiffAt.sum fun j hj => contDiffAt_const.mul (hq j hj _ l hl'))
 
 /-- The derivative along a line, component `t ≥ 1`, at `e = 0`. -/
-theorem deriv_formula {B π w : ℕ → ℝ} {p : ℝ} (hp : 1 < p) (hB : ∀ j < m, 0 < B j)
+theorem deriv_formula {B π w : ℕ → ℝ} {p : ℝ} (_hp : 1 < p) (hB : ∀ j < m, 0 < B j)
     {ρ : Fin (N + 1) → ℝ} (hρ : ∀ i, 0 < ρ i) (v : Fin (N + 1) → ℝ) (i : Fin (N + 1))
     (hi : (i : ℕ) ≠ 0) :
     HasDerivAt (fun s : ℝ => Φ N m B π w p (ρ + s • v, 0) i)
@@ -117,7 +117,7 @@ theorem deriv_formula {B π w : ℕ → ℝ} {p : ℝ} (hp : 1 < p) (hB : ∀ j 
         ((T N (B j) (ext ρ) i + s * T N (B j) (ext v) i)
           / (T N (B j) (ext ρ) 0 + s * T N (B j) (ext v) 0)) := by
     funext s
-    simp only [Φ, hi, if_false, zero_mul, add_zero]
+    simp only [Φ, hi, ite_false, zero_mul, add_zero]
     have he : ext (ρ + s • v) = fun k => ext ρ k + s * ext v k := funext (ext_line ρ v s)
     rw [he]
     beta_reduce

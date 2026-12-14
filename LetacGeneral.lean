@@ -54,6 +54,7 @@ theorem Zb_mem (hc : Contracting T K C κ) {x : Y} (hx : x ∈ K) : ∀ n ω, Zb
   | zero => intro ω; exact hx
   | succ n ih => intro ω; exact hc.maps _ _ (ih (shift ω))
 
+omit [MetricSpace Y] in
 /-- Backward composition, peeling off the last map. -/
 theorem Zb_succ' (T : A → Y → Y) (n : ℕ) (ω : ℕ → A) (x : Y) :
     Zb T (n + 1) ω x = Zb T n ω (T (ω n) x) := by
@@ -104,6 +105,7 @@ theorem Zlim_fixed (hc : Contracting T K C κ) {x₀ : Y} (hx : x₀ ∈ K) (ω 
 
 variable [MeasurableSpace A] [MeasurableSpace Y] [BorelSpace Y]
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem Zb_measurable₂ (hT : Measurable (Ψ T)) :
     ∀ n, Measurable fun p : (ℕ → A) × Y => Zb T n p.1 p.2 := by
   intro n
@@ -116,6 +118,7 @@ theorem Zb_measurable₂ (hT : Measurable (Ψ T)) :
     exact hT.comp (((measurable_pi_apply 0).comp measurable_fst).prodMk
       (ih.comp ((measurable_shift.comp measurable_fst).prodMk measurable_snd)))
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem Zb_measurable (hT : Measurable (Ψ T)) (x : Y) (n : ℕ) :
     Measurable fun ω : ℕ → A => Zb T n ω x :=
   (Zb_measurable₂ hT n).comp (measurable_id.prodMk measurable_const)
@@ -158,12 +161,14 @@ def P (T : A → Y → Y) (F : Y → ℝ≥0∞) (y : Y) : ℝ≥0∞ := ∫⁻ 
 /-- `n`-step backward average. -/
 def gn (T : A → Y → Y) (n : ℕ) (F : Y → ℝ≥0∞) (y : Y) : ℝ≥0∞ := ∫⁻ ω, F (Zb T n ω y) ∂(μ∞)
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem P_measurable (hT : Measurable (Ψ T)) {F : Y → ℝ≥0∞} (hF : Measurable F) :
     Measurable (P ν T F) := by
   have : Measurable fun p : Y × A => F (Ψ T (p.2, p.1)) :=
     hF.comp (hT.comp (measurable_snd.prodMk measurable_fst))
   exact this.lintegral_prod_right'
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem g_succ (hT : Measurable (Ψ T)) {F : Y → ℝ≥0∞} (hF : Measurable F) (n : ℕ) (y : Y) :
     gn ν T (n + 1) F y = gn ν T n (P ν T F) y := by
   have hZ : Measurable fun ω : ℕ → A => Zb T n ω y := Zb_measurable hT y n
@@ -180,6 +185,7 @@ theorem g_succ (hT : Measurable (Ψ T)) {F : Y → ℝ≥0∞} (hF : Measurable 
     _ = ∫⁻ ω', ∫⁻ a, F (Ψ T (a, Zb T n ω' y)) ∂ν ∂(μ∞) :=
         lintegral_prod_symm _ hG.aemeasurable
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem stat_iter (hT : Measurable (Ψ T)) {π' : Measure Y} [IsProbabilityMeasure π']
     (hst : π' = (ν.prod π').map (Ψ T)) :
     ∀ n (F : Y → ℝ≥0∞), Measurable F → ∫⁻ y, gn ν T n F y ∂π' = ∫⁻ y, F y ∂π' := by
@@ -207,7 +213,7 @@ theorem unique (hc : Contracting T K C κ) (hT : Measurable (Ψ T)) {x₀ : Y} (
     {π' : Measure Y} [IsProbabilityMeasure π'] (hst : π' = (ν.prod π').map (Ψ T))
     (hsupp : ∀ᵐ y ∂π', y ∈ K) : π' = (μ∞).map (Zlim T x₀) := by
   have hZ : Measurable (Zlim T x₀) := Zlim_measurable hc hT hx
-  haveI : IsProbabilityMeasure ((μ∞).map (Zlim T x₀)) := inferInstance
+  have : IsProbabilityMeasure ((μ∞).map (Zlim T x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
   have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable
@@ -248,12 +254,14 @@ def X (T : A → Y → Y) : ℕ → (ℕ → A) → Y → Y
   | 0, _, x => x
   | n + 1, ω, x => X T n (shift ω) (T (ω 0) x)
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [MeasurableSpace A] [MeasurableSpace Y] [BorelSpace Y] in
 /-- The forward chain applies the states in time order. -/
 theorem X_succ' (n : ℕ) (ω : ℕ → A) (x : Y) : X T (n + 1) ω x = T (ω n) (X T n ω x) := by
   induction n generalizing ω x with
   | zero => rfl
   | succ n ih => exact ih (shift ω) (T (ω 0) x)
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem X_measurable₂ (hT : Measurable (Ψ T)) :
     ∀ n, Measurable fun p : (ℕ → A) × Y => X T n p.1 p.2 := by
   intro n
@@ -269,6 +277,7 @@ theorem X_measurable₂ (hT : Measurable (Ψ T)) :
 /-- Forward average. -/
 def hn (T : A → Y → Y) (n : ℕ) (F : Y → ℝ≥0∞) (x : Y) : ℝ≥0∞ := ∫⁻ ω, F (X T n ω x) ∂(μ∞)
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem h_succ (hT : Measurable (Ψ T)) {F : Y → ℝ≥0∞} (hF : Measurable F) (n : ℕ) (x : Y) :
     hn ν T (n + 1) F x = P ν T (hn ν T n F) x := by
   have hG : Measurable fun q : A × (ℕ → A) => F (X T n q.2 (Ψ T (q.1, x))) :=
@@ -284,6 +293,7 @@ theorem h_succ (hT : Measurable (Ψ T)) {F : Y → ℝ≥0∞} (hF : Measurable 
     _ = ∫⁻ q, F (X T n q.2 (Ψ T (q.1, x))) ∂(ν.prod (μ∞)) := by rw [head_shift_law ν]
     _ = ∫⁻ a, ∫⁻ ω', F (X T n ω' (Ψ T (a, x))) ∂(μ∞) ∂ν := lintegral_prod _ hG.aemeasurable
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem g_iter (hT : Measurable (Ψ T)) :
     ∀ n (F : Y → ℝ≥0∞), Measurable F → gn ν T n F = (P ν T)^[n] F := by
   intro n
@@ -297,6 +307,7 @@ theorem g_iter (hT : Measurable (Ψ T)) :
     funext y
     rw [g_succ ν hT hF n y, ih _ (P_measurable ν hT hF), Function.iterate_succ_apply]
 
+omit [MetricSpace Y] [CompleteSpace Y] [Nonempty Y] [BorelSpace Y] in
 theorem h_iter (hT : Measurable (Ψ T)) :
     ∀ n (F : Y → ℝ≥0∞), Measurable F → hn ν T n F = (P ν T)^[n] F := by
   intro n

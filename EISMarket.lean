@@ -42,7 +42,7 @@ def FEq (M : K → (J → ℝ) → ℝ) (B : K → ℝ) (x : K → J → ℝ) (q
 /-- A real `a` with `t a ≤ b` for all `t ∈ (0,1)` is at most `b`. -/
 lemma le_of_forall_lt_one {a b : ℝ} (h : ∀ t : ℝ, 0 < t → t < 1 → t * a ≤ b) : a ≤ b := by
   by_contra hab
-  push_neg at hab
+  push Not at hab
   have ha : 0 < a := by
     have := h (1 / 2) (by norm_num) (by norm_num)
     linarith
@@ -67,7 +67,7 @@ theorem feq_closed {M : K → (J → ℝ) → ℝ} (hM : ∀ k, Continuous (M k)
       (⋂ k, ⋂ z : J → ℝ, ⋂ (_ : ∀ j, 0 ≤ z j),
         ({p | p.1 k ≤ ∑ j, p.2.2 j * z j} ∪ {p | M k z ≤ M k (p.2.1 k)})) := by
     ext p
-    simp only [FEq, mem_setOf_eq, mem_inter_iff, mem_iInter, mem_union]
+    simp only [FEq, mem_ofPred_eq, mem_inter_iff, mem_iInter, mem_union]
     constructor
     · rintro ⟨h1, h2, h3, h4, h5⟩
       refine ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, fun k z hz => ?_⟩
@@ -114,6 +114,7 @@ lemma value_upper (hmono : ∀ k (z z' : J → ℝ), (∀ j, 0 ≤ z j) → (∀
     M k (x k) ≤ M k (fun _ => 1) :=
   hmono k _ _ (h.1 k) (x_le_one h k)
 
+omit [Fintype J] in
 lemma smul_one_nonneg {t : ℝ} (ht : 0 ≤ t) : ∀ j : J, 0 ≤ (t • fun _ : J => (1 : ℝ)) j := fun j => by
   simp only [Pi.smul_apply, smul_eq_mul, mul_one]; exact ht
 
@@ -162,7 +163,7 @@ theorem bang_per_buck (hhom : ∀ k (z : J → ℝ) (t : ℝ), (∀ j, 0 ≤ z j
     exact mul_le_mul_of_nonneg_right this hc.le
   · rw [← hc, mul_zero]
     by_contra hpos
-    push_neg at hpos
+    push Not at hpos
     set s := (|M k (x k)| + 1) / M k z
     have hs : 0 < s := div_pos (by positivity) hpos
     have hcost : ∑ j, q j * (s • z) j < B k := by rw [hcs, ← hc, mul_zero]; exact hBk
@@ -175,7 +176,7 @@ theorem bang_per_buck (hhom : ∀ k (z : J → ℝ) (t : ℝ), (∀ j, 0 ≤ z j
 /-- Projection along a compact factor preserves closedness. -/
 lemma proj_closed {T W : Type*} [TopologicalSpace T] [TopologicalSpace W] {C : Set (T × W)}
     (hC : IsClosed C) {Kw : Set W} (hK : IsCompact Kw) : IsClosed {t | ∃ w ∈ Kw, (t, w) ∈ C} := by
-  haveI : CompactSpace Kw := isCompact_iff_compactSpace.1 hK
+  have : CompactSpace Kw := isCompact_iff_compactSpace.1 hK
   have hc : Continuous fun p : T × Kw => (p.1, (p.2 : W)) :=
     continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
   have hC' : IsClosed ((fun p : T × Kw => (p.1, (p.2 : W))) ⁻¹' C) := hC.preimage hc

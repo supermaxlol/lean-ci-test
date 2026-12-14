@@ -162,7 +162,7 @@ lemma vbdd : BddAbove (range fun x => vstar (HS S hβ0 hβ1 hε0 hε) x) ∧
     ⟨-‖v‖, by rintro _ ⟨x, rfl⟩; linarith [neg_abs_le (v x), hb x]⟩⟩
 
 /-- Upper constant. -/
-def Uc (β R L : ℝ) : ℝ := (β / (1 - β) * Real.log 2 + β / (1 - β) * L) / (1 - β)
+def Uc (β _R L : ℝ) : ℝ := (β / (1 - β) * Real.log 2 + β / (1 - β) * L) / (1 - β)
 
 /-- (ii) Upper bound on `u*`, independent of `ε`. -/
 theorem ustar_le (x : X R) : vstar (HS S hβ0 hβ1 hε0 hε) x ≤ Uc β R (Lr p ρ) := by

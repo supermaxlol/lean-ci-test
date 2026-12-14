@@ -33,6 +33,7 @@ def X : ℕ → (ℕ → A) → (H → ℝ) → (H → ℝ)
   | 0, _, x => x
   | n + 1, ω, x => X n (shift ω) (Φ g e (ω 0, x))
 
+omit [Nonempty H] [MeasurableSpace A] in
 /-- The forward chain applies the states in time order. -/
 theorem X_succ' (n : ℕ) (ω : ℕ → A) (x : H → ℝ) :
     X g e (n + 1) ω x = Φ g e (ω n, X g e n ω x) := by
@@ -43,6 +44,7 @@ theorem X_succ' (n : ℕ) (ω : ℕ → A) (x : H → ℝ) :
     rw [ih (shift ω)]
     rfl
 
+omit [Nonempty H] in
 theorem X_measurable₂ (hΦ : Measurable (Φ g e)) :
     ∀ n, Measurable fun p : (ℕ → A) × (H → ℝ) => X g e n p.1 p.2 := by
   intro n
@@ -60,6 +62,7 @@ theorem X_measurable₂ (hΦ : Measurable (Φ g e)) :
 def hn (g e : A → H → ℝ) (n : ℕ) (F : (H → ℝ) → ℝ≥0∞) (x : H → ℝ) : ℝ≥0∞ :=
   ∫⁻ ω, F (X g e n ω x) ∂(μ∞)
 
+omit [Nonempty H] in
 /-- (ii) One more forward step = averaging the next state first. -/
 theorem h_succ (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF : Measurable F) (n : ℕ)
     (x : H → ℝ) : hn ν g e (n + 1) F x = P ν g e (hn ν g e n F) x := by
@@ -77,6 +80,7 @@ theorem h_succ (hΦ : Measurable (Φ g e)) {F : (H → ℝ) → ℝ≥0∞} (hF 
     _ = ∫⁻ a, ∫⁻ ω', F (X g e n ω' (Φ g e (a, x))) ∂(μ∞) ∂ν :=
         lintegral_prod _ hG.aemeasurable
 
+omit [Nonempty H] in
 /-- (i) Backward average = `n`-fold averaging. -/
 theorem g_iter (hΦ : Measurable (Φ g e)) :
     ∀ n (F : (H → ℝ) → ℝ≥0∞), Measurable F → gn ν g e n F = (P ν g e)^[n] F := by
@@ -91,6 +95,7 @@ theorem g_iter (hΦ : Measurable (Φ g e)) :
     funext y
     rw [g_succ ν hΦ hF n y, ih _ (P_measurable ν hΦ hF), Function.iterate_succ_apply]
 
+omit [Nonempty H] in
 /-- (ii) Forward average = `n`-fold averaging. -/
 theorem h_iter (hΦ : Measurable (Φ g e)) :
     ∀ n (F : (H → ℝ) → ℝ≥0∞), Measurable F → hn ν g e n F = (P ν g e)^[n] F := by

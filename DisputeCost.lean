@@ -59,6 +59,7 @@ def DStep (P : (J → ℝ) → Setup Sx J Hh) (φ : Hh → Sx → ℝ) (d : J �
     (∀ h, p'.1 h = (P (Xc p.2)).γ h * finalD (P (Xc p.2)) φ p.2 q u h s / (1 + (P (Xc p.2)).γ h)) ∧
     ∀ h j, p'.2 h j = (1 - d j) * (p.2 h j + u h j)
 
+omit [Fintype Sx] in
 /-- The income pool only redistributes. -/
 theorem sum_after [Nonempty Hh] (y : Hh → Sx → ℝ) (τ : ℝ) (s : Sx) :
     ∑ h, PoolVote.after (y h) (PoolVote.mean y) τ s = ∑ h, y h s := by
@@ -104,7 +105,7 @@ theorem costD_nonneg (e : Eqm (eco Q) S q u) (hH : ∀ h j, 0 ≤ H h j) (hφ0 :
     (mul_nonneg (frac_nonneg (ffund2_nonneg e hH s)) (fallowed2_nonneg e hH h s))
 
 /-- (i) The dispute cost never exceeds the claims fund. -/
-theorem costD_le_fund (e : Eqm (eco Q) S q u) (hH : ∀ h j, 0 ≤ H h j) (hφ0 : ∀ h s, 0 ≤ φ h s)
+theorem costD_le_fund (e : Eqm (eco Q) S q u) (hH : ∀ h j, 0 ≤ H h j) (_hφ0 : ∀ h s, 0 ≤ φ h s)
     (hφ1 : ∀ h s, φ h s ≤ 1) (s : Sx) : costD Q φ H q u s ≤ ffund2 Q H q u s := by
   have hP := ffund2_nonneg e hH s
   calc costD Q φ H q u s

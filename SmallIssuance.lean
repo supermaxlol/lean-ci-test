@@ -47,6 +47,7 @@ theorem local_unique {Φ : E × ℝ → F} {Φ' : E × ℝ →L[ℝ] F} {ρ : E}
   have h3 : ‖x - y‖ = 0 := by nlinarith [norm_nonneg (x - y)]
   exact sub_eq_zero.1 (norm_eq_zero.1 h3)
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 /-- (ii) Compactness turns local uniqueness at `e = 0` into uniqueness for all small `e`. -/
 theorem small_unique {Φ : E × ℝ → F} (hc : Continuous Φ) {K : Set E} (hK : IsCompact K) {ρ : E}
     (hsol : ∀ x e, e ∈ Icc (0 : ℝ) 1 → Φ (x, e) = 0 → x ∈ K) (h0 : ∀ x, Φ (x, 0) = 0 → x = ρ)
@@ -92,6 +93,7 @@ theorem unique_small_issuance {Φ : E × ℝ → F} {Φ' : E × ℝ →L[ℝ] F}
   obtain ⟨δ, hδ, hloc⟩ := local_unique hΦ hc0 hA
   exact small_unique hc hK hsol h0 hδ hloc
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 /-- (ii') As (ii), but `Φ` need only be continuous on `K × [0,1]` (stage 572). This is the form used for the
 cohort model: `K` is the closed box of stage 569, inside the open positive region where `Φ` is smooth, so the
 `x / 0 = 0` convention never enters. -/
@@ -144,6 +146,7 @@ theorem unique_small_issuance_on {Φ : E × ℝ → F} {Φ' : E × ℝ →L[ℝ]
   obtain ⟨δ, hδ, hloc⟩ := local_unique hΦ hc0 hA
   exact small_unique_on hK hc hsol h0 hδ hloc
 
+omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 /-- Uniqueness inside `K` for small issuance: no claim about zeros outside `K`. The caller shows that the
 solutions it cares about (for the model: positive paths) lie in `K`. -/
 theorem small_unique_in {Φ : E × ℝ → F} {K : Set E} (hK : IsCompact K)

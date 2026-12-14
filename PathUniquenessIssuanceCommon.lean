@@ -1,7 +1,7 @@
 import PathUniquenessNoIssuance
 
 /-!
-# Stage 392 (draft): path uniqueness with issuance, common patience, every `γ > 1`
+# Stage 392: path uniqueness with issuance, common patience, every `γ > 1`
 
 Stage 389 (`PathUniquenessNoIssuance.lean`) proved uniqueness of the equilibrium path of the
 stage 364 model at every horizon for `g = 0` (no issuance), either with common patience (every
@@ -30,7 +30,7 @@ open. This file settles the **common-patience** case with issuance.
 
 * Common patience only (this includes one household). Heterogeneous patience with `g > 0` stays
   open for every `γ > 1`. Numerically the stage 389 bound used for `1 < γ < 2` fails once
-  `g > 0`: the price ratio can exceed `max φ / min φ` by about 5% (`open_problems/ratio.py`).
+  `g > 0`: the price ratio can exceed `max φ / min φ` by about 5% (numerical check, not part of the proof).
 * Uniqueness only; existence is stage 364.
 * Positive returns are assumed of both equilibria (`Q t > 0` for `t < N`), as in stages 383,
   387 and 389. No sign conditions on `g`, `σ`, `c` or `x0` are needed beyond that.
@@ -311,7 +311,7 @@ theorem from_rhoG (g σ c γ : ℝ) (b x0 : H → ℝ) (hγ0 : 0 < γ) (hγ1 : �
         simp only [rr]; rw [hQQ j (by omega)])]
     rw [(he.2 t (by omega)).1, (he'.2 t (by omega)).1, hs, ih (by omega)]
 
-/-- **Stage 392 (draft).** Issuance allowed (any `g`, `σ`, `c`), every `γ > 1`, any number of
+/-- **Stage 392.** Issuance allowed (any `g`, `σ`, `c`), every `γ > 1`, any number of
 households sharing one patience level `β ≥ 0` (in particular one household): any two equilibria
 with positive returns coincide at every horizon `N`. -/
 theorem unique_issuance_common (g σ c γ β : ℝ) (b x0 : H → ℝ) (hγ1 : 1 < γ)

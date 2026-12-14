@@ -54,11 +54,12 @@ theorem paid_pay (C : Claims Sx J Hh) {R : Sx → J → ℝ} (hR : ∀ s j, 0 �
   rw [paid_claims (hR s j) (bucket_nonneg C s j), C_bucket]; rfl
 
 /-- (ii) Failure: gross payoff below claims, owners receive nothing, claimants all of it. -/
-theorem failure_zero (C : Claims Sx J Hh) {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j) {s : Sx} {j : J}
+theorem failure_zero (C : Claims Sx J Hh) {R : Sx → J → ℝ} (_hR : ∀ s j, 0 ≤ R s j) {s : Sx} {j : J}
     (hf : R s j ≤ C.φ s j * C.D s j) : net C R s j = 0 ∧ paid C R s j = R s j := by
   unfold net paid
   exact ⟨max_eq_right (by linarith), min_eq_left hf⟩
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iii) The tilted payoff splits into the two divisions' residuals. -/
 theorem tilt_split (R B : Sx → J → ℝ) (a : J → ℝ) (s : Sx) (j : J) (x : ℝ) :
     (1 - a j) * x * R s j + a j * x * B s j = tilt R B a s j * x := by

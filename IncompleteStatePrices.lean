@@ -44,6 +44,7 @@ def EU (π : Sx → ℝ) (u : ℝ → ℝ) (R : Sx → J → ℝ) (v : J → ℝ
 def m (π : Sx → ℝ) (u' : ℝ → ℝ) (R : Sx → J → ℝ) (v : J → ℝ) (j : J) : ℝ :=
   ∑ s, π s * u' (pay R v s) * R s j
 
+omit [Fintype Sx] [DecidableEq J] in
 lemma pay_lin (R : Sx → J → ℝ) (v d : J → ℝ) (t : ℝ) (s : Sx) :
     pay R (fun j => v j + t * d j) s = pay R v s + t * pay R d s := by
   unfold pay
@@ -60,6 +61,7 @@ structure Optimum (π : Sx → ℝ) (u : ℝ → ℝ) (R : Sx → J → ℝ) (q 
 
 variable {π : Sx → ℝ} {u u' : ℝ → ℝ} {R : Sx → J → ℝ} {q : J → ℝ} {w : ℝ} {Adm : Set (J → ℝ)} {v : J → ℝ}
 
+omit [DecidableEq J] in
 /-- (i) First-order condition along budget-neutral directions. -/
 theorem foc_dir (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (ho : Optimum π u R q w Adm v) {d : J → ℝ}
     (hd : ∑ j, q j * d j = 0) : ∑ j, m π u' R v j * d j = 0 := by
@@ -114,6 +116,7 @@ theorem m_prop (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (ho : Optimum π u 
   have h2 : m π u' R v j = q j / q j₀ * m π u' R v j₀ := by linarith
   rw [h2]; ring
 
+omit [DecidableEq J] in
 /-- (iii) The multiplier is positive. -/
 theorem mv_pos (hu' : ∀ c, 0 < c → 0 < u' c) (hπ : ∀ s, 0 < π s) [Nonempty Sx] (ho : Optimum π u R q w Adm v) :
     0 < ∑ j, m π u' R v j * v j := by
@@ -132,7 +135,7 @@ theorem state_prices (hu : ∀ c, 0 < c → HasDerivAt u (u' c) c) (hu' : ∀ c,
     ∃ p : Sx → ℝ, (∀ s, 0 < p s) ∧ ∀ j, q j = ∑ s, p s * R s j := by
   have hq : ∃ j₀, q j₀ ≠ 0 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have := ho.budget
     simp [hc] at this
     linarith

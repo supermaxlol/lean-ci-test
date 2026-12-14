@@ -1,6 +1,6 @@
 import TrancheFromProduction
 
-/-! Stage 825 (draft): the fund's valuation from its members, without a representative patience.
+/-! Stage 825 : the fund's valuation from its members, without a representative patience.
 
 820 values the dividend stream for the fund at one patience `δ_f`. Here members have their own per-date patience
 `δ_h ∈ [0, 1)` and fund shares `s_h ≥ 0` (fair shares, `Σ s_h = 1`). Buying the tranche at price `P` costs member `h`
@@ -32,7 +32,7 @@ theorem dmin_mem (δ : H → ℝ) : ∃ h, dmin δ = δ h := by
   exact ⟨h, hh⟩
 
 /-- (i) A member gains exactly when the price is at most its own valuation. -/
-theorem member_gain {s δ D P : ℝ} (hs : 0 < s) (hδ : δ < 1) : 0 ≤ s * TrancheFromProduction.val δ D - s * P ↔ P ≤ TrancheFromProduction.val δ D := by
+theorem member_gain {s δ D P : ℝ} (hs : 0 < s) (_hδ : δ < 1) : 0 ≤ s * TrancheFromProduction.val δ D - s * P ↔ P ≤ TrancheFromProduction.val δ D := by
   constructor
   · intro h; nlinarith
   · intro h; nlinarith
@@ -66,5 +66,12 @@ theorem unanimous_trade {δ : H → ℝ} (h1 : ∀ h, δ h < 1) {s : H → ℝ} 
   refine ⟨tr.2.2.2.2.1, tr.2.2.2.2.2.1.trans (min_le_right _ _), fun h => ?_⟩
   have := mul_le_mul_of_nonneg_left (hall h) (hs h)
   linarith
+
+#print axioms UnanimousTranche.dmin_le
+#print axioms UnanimousTranche.dmin_mem
+#print axioms UnanimousTranche.member_gain
+#print axioms UnanimousTranche.val_mono
+#print axioms UnanimousTranche.unanimous_iff
+#print axioms UnanimousTranche.unanimous_trade
 
 end UnanimousTranche

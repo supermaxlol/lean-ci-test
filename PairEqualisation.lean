@@ -40,7 +40,7 @@ open HoldingsFeedback MixedGeneralLimit
 
 /-! ### (i)–(ii) The Möbius bound -/
 
-theorem deriv_formula {lam y : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1) (hy : 0 < y) :
+theorem deriv_formula {lam y : ℝ} (hl0 : 0 ≤ lam) (_hl1 : lam ≤ 1) (hy : 0 < y) :
     (1 - lam) / (1 + lam) * y⁻¹ - 1 / (lam + y) + lam * 1 / (1 + lam * y)
       = (1 - lam) * lam * (y - 1) ^ 2 / ((1 + lam) * y * (lam + y) * (1 + lam * y)) := by
   have h1 : 0 < 1 + lam := by linarith
@@ -453,7 +453,7 @@ theorem power_share_tendsto {b r : ℝ} (hb : 0 < b) (hr : 0 ≤ r) (hl0 : 0 < l
 /-! ### (v) Power costs above the boundary -/
 
 /-- (v) Above the boundary some ratio `ρ > 1` is amplified: `ρ ≤ ((lam + ρ)/(1 + lam ρ))^r`. -/
-theorem exists_trap_ratio {r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam < 1)
+theorem exists_trap_ratio {r : ℝ} (hl0 : 0 ≤ lam) (_hl1 : lam < 1)
     (hcond : 1 + lam < r * (1 - lam)) :
     ∃ ρ, 1 < ρ ∧ ρ ≤ ((lam + ρ) / (1 + lam * ρ)) ^ r := by
   set f : ℝ → ℝ := fun z => r * (Real.log (lam + z) - Real.log (1 + lam * z)) - Real.log z
@@ -469,7 +469,7 @@ theorem exists_trap_ratio {r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam < 1)
     have : (0 : ℝ) < 1 + lam := by linarith
     have : (0 : ℝ) < lam + 1 := by linarith
     have e : D = (r * (1 - lam) - (1 + lam)) / (1 + lam) := by
-      rw [hDdef, mul_one, add_comm lam 1]; field_simp <;> ring
+      rw [hDdef, mul_one, add_comm lam 1]; field_simp
     rw [e]; exact div_pos (by linarith) (by linarith)
   have h1 := hfd.tendsto_slope_zero_right
   have h2 : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < t⁻¹ • (f (1 + t) - f 1) :=

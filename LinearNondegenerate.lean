@@ -1,126 +1,184 @@
 import PathUniquenessGeneral
 
-/-! Stage 566 (draft): the no-issuance system is nondegenerate (open-problems finding 52 (i)).
+/-!
+# Stage 398 (draft): nondegeneracy of the no-issuance fixed point
 
-At `e = 0` the cohort system of stage 565 is `ρ t ^ p = ∑_j π j T_j(t)/T_j(0)` (`t = 1..N`), where
-`T_j(t) = ∑_{t ≤ k ≤ N} B_j^k ρ k`, after merging households of equal patience into classes `j < m` with patience
-`B_0 < … < B_{m-1}`. A direction `X` (with `X 0 = 0`, the normalisation) solves the *linearised* system if
+Gap B (issuance with heterogeneous patience), step (i) of the small-issuance argument
+(NOTES finding 52). At the unique fixed point `ρ` of the stage-364 system with no issuance,
+the linearised fixed-point equation has only the zero solution (with `X 0 = 0`).
 
-  `p ρ t^(p-1) X t = ∑_j π j (D_j(t)/T_j(0) − T_j(t) D_j(0)/T_j(0)^2)`,  `D_j(t) = ∑_{t ≤ k ≤ N} B_j^k X k`,
+`dG` is the directional derivative of `G` at `ρ` in direction `X` (computed by hand: `Tc` is
+linear in `ρ`, and `d(T/Y) = dT/Y − T·dY/Y²`). The fixed-point equation `ρ_t^p = G_t(ρ)`,
+`p = 1/κ`, linearises to `p ρ_t^{p−1} X_t = dG_t(X)`; we state it multiplied by `ρ_t`.
 
-which is the directional derivative of both sides at `ρ` in the direction `X`.
+Method: the derivative obeys the same backward recursion as the secant difference of
+Stage 397, `dG_t = W_t X_t + ρ_t u_t + dG_{t+1}` with `u_t = Σ_h −(π_h/Y_h²) D(b_h) b_h^t`,
+and `sign(dG_t − W_t X_t) = sign X_t` strictly because `W_t ρ_t ≤ ρ_t^p < p ρ_t^p`.
+So `core_general` applies.
 
-`nondegenerate`: the only solution is `X = 0`. Proof: differencing in `t` gives the secant recursion of stage 397
-with `E t = p ρ t^(p-1) X t`, `r t = ρ t`, and forcing `u t = ∑_j −(π_j/T_j(0)^2 · D_j(0)) B_j^t`. The fixed-point
-equation gives weights `W t ≤ ρ t^(p-1) < p ρ t^(p-1)`, so the signs of `X` propagate strictly (`RecS`). Stage 397's
-`core_general` then gives `X = 0`.
+Not in this file: that `dG` is the Fréchet derivative (stated as a definition here), the
+implicit-function step, and the compactness step. Those complete finding 52 on paper only.
+-/
 
-Status: PROVED (linear-algebraic form). That this formula is the Fréchet derivative of the system, and the lower
-bound `c ‖X‖ ≤ ‖Φ' X‖` that stage 564 needs, are stage 570 (`FrechetLink`). Gap B for all issuance levels stays
-OPEN. -/
-noncomputable section
-open Finset
+open Finset PathUniquenessNoIssuance PathUniquenessTwoClass Laguerre PathUniquenessGeneral
 
 namespace LinearNondegenerate
 
-/-- Tail sums. -/
-def T (N : ℕ) (b : ℝ) (ρ : ℕ → ℝ) (t : ℕ) : ℝ := ∑ k ∈ Ico t (N + 1), b ^ k * ρ k
+variable {H : Type*} [Fintype H]
 
-theorem T_succ (N : ℕ) (b : ℝ) (ρ : ℕ → ℝ) {t : ℕ} (ht : t ≤ N) :
-    T N b ρ t = b ^ t * ρ t + T N b ρ (t + 1) := by
-  unfold T; rw [sum_eq_sum_Ico_succ_bot (by omega : t < N + 1)]
+/-- The linearisation of `G` at `ρ` in direction `X`. -/
+noncomputable def dG (N : ℕ) (π b : H → ℝ) (ρ X : ℕ → ℝ) (t : ℕ) : ℝ :=
+  ∑ h, π h * (Tc N (fun k => b h ^ k) X t / Tc N (fun k => b h ^ k) ρ 0
+    - Tc N (fun k => b h ^ k) ρ t * Tc N (fun k => b h ^ k) X 0
+        / Tc N (fun k => b h ^ k) ρ 0 ^ 2)
 
-theorem T_end (N : ℕ) (b : ℝ) (ρ : ℕ → ℝ) : T N b ρ (N + 1) = 0 := by simp [T]
-
-theorem T_nonneg {N : ℕ} {b : ℝ} {ρ : ℕ → ℝ} (hb : 0 < b) (hρ : ∀ k ≤ N, 0 < ρ k) (t : ℕ) :
-    0 ≤ T N b ρ t :=
-  sum_nonneg fun k hk => mul_nonneg (pow_pos hb k).le
-    (hρ k (Nat.lt_succ_iff.1 (mem_Ico.1 hk).2)).le
-
-/-- Linearisation at `e = 0` is injective. -/
-theorem nondegenerate {N m : ℕ} {B π : ℕ → ℝ} {ρ X : ℕ → ℝ} {p : ℝ} (hp : 1 < p)
-    (hB : ∀ j < m, 0 < B j) (hBm : ∀ i j, i < j → j < m → B i < B j) (hπ : ∀ j < m, 0 ≤ π j)
-    (hρ : ∀ k ≤ N, 0 < ρ k)
-    (hfix : ∀ t, 1 ≤ t → t ≤ N →
-      ρ t ^ p = ∑ j ∈ range m, π j * (T N (B j) ρ t / T N (B j) ρ 0))
-    (hX0 : X 0 = 0)
-    (hlin : ∀ t, 1 ≤ t → t ≤ N →
-      p * ρ t ^ (p - 1) * X t = ∑ j ∈ range m, π j *
-        (T N (B j) X t / T N (B j) ρ 0 - T N (B j) ρ t * T N (B j) X 0 / T N (B j) ρ 0 ^ 2)) :
-    ∀ t, 1 ≤ t → t ≤ N → X t = 0 := by
+/-- **Stage 398 (draft).** The linearised no-issuance system is nonsingular: any direction
+`X` with `X 0 = 0` solving `p ρ_t^p X_t = ρ_t · dG_t(X)` for `1 ≤ t ≤ N` is zero. -/
+theorem lin_kernel_zero (N : ℕ) (π b : H → ℝ) (hbpos : ∀ h, 0 < b h) (hπ : ∀ h, 0 ≤ π h)
+    (κ : ℝ) (hκ0 : 0 < κ) (hκ1 : κ < 1)
+    (ρ : ℕ → ℝ) (hf : IsFix N π (fun h k => b h ^ k) κ ρ)
+    (X : ℕ → ℝ) (hX0 : X 0 = 0)
+    (hlin : ∀ t, 1 ≤ t → t ≤ N → κ⁻¹ * ρ t ^ κ⁻¹ * X t = ρ t * dG N π b ρ X t) :
+    ∀ t ≤ N, X t = 0 := by
   classical
-  -- level functions
-  set G : ℕ → ℝ := fun t => ∑ j ∈ range m, π j * (T N (B j) ρ t / T N (B j) ρ 0) with hG
-  set L : ℕ → ℝ := fun t => ∑ j ∈ range m, π j *
-    (T N (B j) X t / T N (B j) ρ 0 - T N (B j) ρ t * T N (B j) X 0 / T N (B j) ρ 0 ^ 2) with hL
-  set W : ℕ → ℝ := fun t => ∑ j ∈ range m, π j * B j ^ t / T N (B j) ρ 0 with hW
-  set Q : ℕ → ℝ := fun j => π j / T N (B j) ρ 0 ^ 2 with hQ
-  set u : ℕ → ℝ := fun t =>
-    ∑ j ∈ range m, -(Q j * ∑ k ∈ range (N + 1), B j ^ k * X k) * B j ^ t with hu
-  set a : ℕ → ℝ := fun t => p * ρ t ^ (p - 1) with ha
-  set E : ℕ → ℝ := fun t => if t ≤ N then a t * X t else 0 with hE
-  have hDX0 : ∀ j, T N (B j) X 0 = ∑ k ∈ range (N + 1), B j ^ k * X k := fun j => by
-    unfold T; rw [range_eq_Ico]
-  -- differencing identities
-  have hGd : ∀ t ≤ N, G t - G (t + 1) = W t * ρ t := fun t ht => by
-    simp only [hG, hW, ← sum_sub_distrib, sum_mul]
-    refine sum_congr rfl fun j _ => ?_
-    rw [T_succ N (B j) ρ ht]; ring
-  have hLd : ∀ t ≤ N, L t - L (t + 1) = W t * X t + ρ t * u t := fun t ht => by
-    simp only [hL, hW, hu, hQ, ← sum_sub_distrib, sum_mul, mul_sum, ← sum_add_distrib]
-    refine sum_congr rfl fun j _ => ?_
-    rw [T_succ N (B j) ρ ht, T_succ N (B j) X ht, hDX0 j, ← mul_sum]; ring
-  have hGend : G (N + 1) = 0 := by simp [hG, T_end]
-  have hLend : L (N + 1) = 0 := by simp [hL, T_end]
-  have hGnn : ∀ t, 0 ≤ G t := fun t => sum_nonneg fun j hj => mul_nonneg (hπ j (mem_range.1 hj))
-    (div_nonneg (T_nonneg (hB j (mem_range.1 hj)) hρ t) (T_nonneg (hB j (mem_range.1 hj)) hρ 0))
-  -- weights below the marginal coefficient
-  have hWlt : ∀ t, 1 ≤ t → t ≤ N → W t < a t := fun t h1 hN => by
-    have hρt := hρ t hN
-    have h1' : W t * ρ t ≤ ρ t ^ p := by
-      have := hGd t hN; have := hGnn (t + 1); have := hfix t h1 hN; simp only [hG] at *; linarith
-    have h2 : W t ≤ ρ t ^ (p - 1) := by
-      rw [Real.rpow_sub_one hρt.ne', le_div_iff₀ hρt]; exact h1'
-    have h3 : 0 < ρ t ^ (p - 1) := Real.rpow_pos_of_pos hρt _
-    simp only [ha]; nlinarith
-  have hapos : ∀ t, t ≤ N → 0 < a t := fun t hN =>
-    mul_pos (by linarith) (Real.rpow_pos_of_pos (hρ t hN) _)
-  -- the recursion E t = E (t+1) + W t X t + ρ t u t
-  have hEL : ∀ t, 1 ≤ t → t ≤ N + 1 → E t = L t := fun t h1 hN => by
-    rcases Nat.lt_or_ge t (N + 1) with h | h
-    · have htN : t ≤ N := by omega
-      simp only [hE, if_pos htN]; exact hlin t h1 htN
-    · have : t = N + 1 := by omega
-      subst this; simp [hE, hLend]
-  have hrec : ∀ t, 1 ≤ t → t ≤ N → E (t + 1) + ρ t * u t = (a t - W t) * X t := fun t h1 hN => by
-    have e1 := hEL t h1 (by omega)
-    have e2 := hEL (t + 1) (by omega) (by omega)
-    have e3 := hLd t hN
-    have e4 : E t = a t * X t := by simp [hE, hN]
-    linarith [show (a t - W t) * X t = a t * X t - W t * X t by ring]
-  have hrs : PathUniquenessGeneral.RecS N X E u ρ := by
-    refine ⟨⟨fun t _ hN => hρ t hN, by simp [hE], ?_, ?_, ?_, ?_⟩, ?_⟩
-    · intro t _ hN
-      have : E t = a t * X t := by simp [hE, hN]
-      rw [this]; exact ⟨fun h => mul_nonneg (hapos t hN).le h,
-        fun h => (mul_nonneg_iff_of_pos_left (hapos t hN)).1 h⟩
-    · intro t _ hN
-      have : E t = a t * X t := by simp [hE, hN]
-      rw [this]; exact ⟨fun h => mul_nonpos_of_nonneg_of_nonpos (hapos t hN).le h,
-        fun h => by nlinarith [hapos t hN]⟩
-    · intro t h1 hN h
-      rw [hrec t h1 hN] at h
-      exact (mul_nonneg_iff_of_pos_left (sub_pos.2 (hWlt t h1 hN))).1 h
-    · intro t h1 hN h
-      rw [hrec t h1 hN] at h
-      nlinarith [sub_pos.2 (hWlt t h1 hN)]
-    · intro t h1 hN hx
-      rw [hrec t h1 hN, hx, mul_zero]
-  have hQnn : ∀ j < m, 0 ≤ Q j := fun j hj => div_nonneg (hπ j hj) (sq_nonneg _)
-  exact PathUniquenessGeneral.core_general hrs hX0 hB hBm hQnn (fun t => rfl)
+  obtain ⟨_, hρ, hfix⟩ := hf
+  have hc : ∀ h k, 0 ≤ (fun h k => b h ^ k) h k := fun h k => pow_nonneg (hbpos h).le k
+  have hc0 : ∀ h, 0 < (fun h (k : ℕ) => b h ^ k) h 0 := fun h => by simp
+  obtain ⟨Y, hYd⟩ : ∃ Y : H → ℝ, Y = fun h => Tc N (fun k => b h ^ k) ρ 0 := ⟨_, rfl⟩
+  have hY : ∀ h, 0 < Y h := fun h => by rw [hYd]; exact Tc_pos (hc h) (hc0 h) ρ hρ
+  obtain ⟨W, hWd⟩ : ∃ W : ℕ → ℝ, W = fun t => ∑ h, π h / Y h * b h ^ t := ⟨_, rfl⟩
+  set p := κ⁻¹ with hpd
+  have hp : 1 < p := (one_lt_inv₀ hκ0).mpr hκ1
+  have hP : ∀ t, 1 ≤ t → t ≤ N → ρ t ^ p = G N π (fun h k => b h ^ k) ρ t := by
+    intro t h1 h2
+    rw [hfix t h1 h2]
+    exact Real.rpow_rpow_inv (G_nonneg hπ hc ρ hρ t) hκ0.ne'
+  have hG1 : ∀ t ≤ N, G N π (fun h k => b h ^ k) ρ t
+      = W t * ρ t + G N π (fun h k => b h ^ k) ρ (t + 1) := by
+    intro t ht
+    unfold G
+    rw [hWd, hYd]
+    simp only
+    rw [sum_mul, ← sum_add_distrib]
+    refine sum_congr rfl fun h _ => ?_
+    rw [Tc_step N _ ρ ht]
+    ring
+  have hw : ∀ t, 1 ≤ t → t ≤ N → W t * ρ t ≤ ρ t ^ p := by
+    intro t h1 h2
+    rw [hP t h1 h2, hG1 t h2]
+    linarith [G_nonneg hπ hc ρ hρ (t + 1)]
+  set D : ℝ → ℝ := fun β => ∑ k ∈ range (N + 1), β ^ k * X k with hD
+  have hDT : ∀ h, Tc N (fun k => b h ^ k) X 0 = D (b h) := by
+    intro h
+    simp only [hD, Tc, range_eq_Ico]
+  set q : H → ℝ := fun h => π h / Y h ^ 2 with hq
+  have hqnn : ∀ h, 0 ≤ q h := fun h => div_nonneg (hπ h) (pow_nonneg (hY h).le 2)
+  set E : ℕ → ℝ := fun t => dG N π b ρ X t with hE
+  set u : ℕ → ℝ := fun t => ∑ h, -(q h * D (b h)) * b h ^ t with hu
+  have hstep : ∀ t ≤ N, E t = W t * X t + ρ t * u t + E (t + 1) := by
+    intro t ht
+    simp only [hE, hu, hWd, dG]
+    rw [mul_sum, sum_mul, ← sum_add_distrib, ← sum_add_distrib]
+    refine sum_congr rfl fun h _ => ?_
+    rw [Tc_step N _ X ht, Tc_step N _ ρ ht, hDT h]
+    have hYh : Tc N (fun k => b h ^ k) ρ 0 = Y h := by rw [hYd]
+    simp only [hq]
+    rw [hYh]
+    have := (hY h).ne'
+    field_simp
+    ring
+  have hEend : E (N + 1) = 0 := by simp [hE, dG, Tc_end]
+  have hρp : ∀ t, 1 ≤ t → t ≤ N → 0 < ρ t ^ p := fun t _ h2 => Real.rpow_pos_of_pos (hρ t h2) p
+  -- E_t has the sign of X_t
+  have hEX : ∀ t, 1 ≤ t → t ≤ N → ρ t * E t = p * ρ t ^ p * X t := fun t h1 h2 =>
+    (hlin t h1 h2).symm
+  have hF : ∀ t, 1 ≤ t → t ≤ N →
+      ρ t * (E (t + 1) + ρ t * u t) = (p * ρ t ^ p - W t * ρ t) * X t := by
+    intro t h1 h2
+    have := hstep t h2
+    have h3 := hEX t h1 h2
+    have : E (t + 1) + ρ t * u t = E t - W t * X t := by linarith
+    rw [this]
+    linear_combination h3
+  have hcoef : ∀ t, 1 ≤ t → t ≤ N → 0 < p * ρ t ^ p - W t * ρ t := by
+    intro t h1 h2
+    have := hw t h1 h2
+    have := hρp t h1 h2
+    nlinarith
+  have hapos : ∀ t, 1 ≤ t → t ≤ N → 0 < p * ρ t ^ p := fun t h1 h2 =>
+    mul_pos (by linarith) (hρp t h1 h2)
+  -- sign transfer lemma: ρ * Z = a * X with ρ, a > 0
+  have sgn : ∀ {r a Z x : ℝ}, 0 < r → 0 < a → r * Z = a * x → ((0 ≤ x ↔ 0 ≤ Z) ∧ (x ≤ 0 ↔ Z ≤ 0)) := by
+    intro r a Z x hr ha e
+    constructor
+    · constructor
+      · intro hx; by_contra hz; push Not at hz; nlinarith [mul_nonneg ha.le hx, mul_neg_of_pos_of_neg hr hz]
+      · intro hz; by_contra hx; push Not at hx; nlinarith [mul_nonneg hr.le hz, mul_neg_of_pos_of_neg ha hx]
+    · constructor
+      · intro hx; by_contra hz; push Not at hz; nlinarith [mul_nonpos_of_nonneg_of_nonpos ha.le hx, mul_pos hr hz]
+      · intro hz; by_contra hx; push Not at hx; nlinarith [mul_nonpos_of_nonneg_of_nonpos hr.le hz, mul_pos ha hx]
+  have hrec : RecS N X E u ρ := by
+    refine ⟨⟨fun t _ h2 => hρ t h2, hEend, ?_, ?_, ?_, ?_⟩, ?_⟩
+    · intro t h1 h2; exact (sgn (hρ t h2) (hapos t h1 h2) (hEX t h1 h2)).1
+    · intro t h1 h2; exact (sgn (hρ t h2) (hapos t h1 h2) (hEX t h1 h2)).2
+    · intro t h1 h2 hf
+      exact (sgn (hρ t h2) (hcoef t h1 h2) (hF t h1 h2)).1.2 hf
+    · intro t h1 h2 hf
+      exact (sgn (hρ t h2) (hcoef t h1 h2) (hF t h1 h2)).2.2 hf
+    · intro t h1 h2 hx
+      have h := hF t h1 h2
+      rw [hx, mul_zero] at h
+      rcases mul_eq_zero.mp h with h' | h'
+      · exact absurd h' (hρ t h2).ne'
+      · exact h'
+  -- group households by patience value (as in `unique_fix_general`)
+  obtain ⟨S, hS⟩ : ∃ S : Finset ℝ, S = univ.image b := ⟨_, rfl⟩
+  obtain ⟨B, hBd⟩ : ∃ B : ℕ → ℝ,
+      B = fun j => if hj : j < S.card then S.orderEmbOfFin rfl ⟨j, hj⟩ else 1 := ⟨_, rfl⟩
+  have hBval : ∀ j (hj : j < S.card), B j = S.orderEmbOfFin rfl ⟨j, hj⟩ := fun j hj => by
+    rw [hBd]
+    dsimp only
+    rw [dite_eq_left hj]
+  have hBpos : ∀ j < S.card, 0 < B j := fun j hj => by
+    have hmem : B j ∈ S := by rw [hBval j hj]; exact S.orderEmbOfFin_mem rfl _
+    rw [hS] at hmem
+    obtain ⟨h, _, e⟩ := mem_image.mp hmem
+    rw [← e]
+    exact hbpos h
+  have hBm : ∀ i j, i < j → j < S.card → B i < B j := fun i j hij hj => by
+    rw [hBval i (by omega), hBval j hj]
+    exact (S.orderEmbOfFin rfl).strictMono (Fin.mk_lt_mk.mpr hij)
+  have hre : ∀ g : ℝ → ℝ, ∑ v ∈ S, g v = ∑ j ∈ range S.card, g (B j) := by
+    intro g
+    have e1 : ∑ v ∈ S, g v = ∑ i : Fin S.card, g (S.orderEmbOfFin rfl i) := by
+      conv_lhs => rw [← S.map_orderEmbOfFin_univ rfl]
+      rw [sum_map]
+      rfl
+    rw [e1, ← Fin.sum_univ_eq_sum_range]
+    refine sum_congr rfl fun i _ => ?_
+    rw [hBval i i.2]
+  have hgroup : ∀ t : ℕ, ∑ h, -(q h * D (b h)) * b h ^ t
+      = ∑ v ∈ S, -((∑ h ∈ univ.filter (fun h => b h = v), q h) * D v) * v ^ t := by
+    intro t
+    rw [← sum_fiberwise_of_maps_to (s := univ) (t := S) (g := b)
+      (fun h _ => by rw [hS]; exact mem_image_of_mem b (mem_univ h))]
+    refine sum_congr rfl fun v _ => ?_
+    rw [show ∑ h ∈ univ.filter (fun h => b h = v), -(q h * D (b h)) * b h ^ t
+        = ∑ h ∈ univ.filter (fun h => b h = v), q h * (-(D v) * v ^ t) from
+      sum_congr rfl fun h hh => by rw [(mem_filter.mp hh).2]; ring, ← sum_mul]
+    ring
+  have hu' : ∀ t, u t = ∑ j ∈ range S.card,
+      -((∑ h ∈ univ.filter (fun h => b h = B j), q h) *
+        ∑ k ∈ range (N + 1), B j ^ k * X k) * B j ^ t := by
+    intro t
+    rw [show u t = ∑ h, -(q h * D (b h)) * b h ^ t from rfl, hgroup t, hre]
+  have hcore := core_general (B := B) (Q := fun j => ∑ h ∈ univ.filter (fun h => b h = B j), q h)
+    hrec hX0 hBpos hBm (fun j _ => sum_nonneg fun h _ => hqnn h) hu'
+  intro k hk
+  rcases Nat.eq_zero_or_pos k with hk0 | hk0
+  · rw [hk0, hX0]
+  · exact hcore k hk0 hk
+
+#print axioms LinearNondegenerate.lin_kernel_zero
 
 end LinearNondegenerate
-
-end
-
-#print axioms LinearNondegenerate.nondegenerate

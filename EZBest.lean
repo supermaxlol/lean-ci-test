@@ -25,6 +25,7 @@ variable {J S : Type*} [Fintype J] [DecidableEq J] [Fintype S]
 /-- The budget set at unit spending. -/
 def Bud (q : J → ℝ) : Set (J → ℝ) := {z | (∀ j, 0 ≤ z j) ∧ ∑ j, q j * z j = 1}
 
+omit [DecidableEq J] in
 /-- (i) The budget set is compact. -/
 theorem budget_compact {q : J → ℝ} (hq : ∀ j, 0 < q j) : IsCompact (Bud q) := by
   have hsub : Bud q ⊆ Icc (0 : J → ℝ) (fun j => 1 / q j) := by
@@ -40,10 +41,11 @@ theorem budget_compact {q : J → ℝ} (hq : ∀ j, 0 < q j) : IsCompact (Bud q)
       ext z; simp [Bud]
     rw [this]
     refine IsClosed.inter (isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)) ?_
-    exact isClosed_eq (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j))
+    exact isClosed_eq (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j))
       continuous_const
   exact (isCompact_Icc).of_isClosed_subset hcl hsub
 
+omit [Fintype J] [DecidableEq J] in
 /-- A homogeneous function vanishes at zero. -/
 lemma hom_zero {M : (J → ℝ) → ℝ}
     (hhom : ∀ (z : J → ℝ) (t : ℝ), (∀ j, 0 ≤ z j) → 0 < t → M (t • z) = t * M z) : M 0 = 0 := by
@@ -51,6 +53,7 @@ lemma hom_zero {M : (J → ℝ) → ℝ}
   rw [smul_zero] at h
   linarith
 
+omit [DecidableEq J] in
 /-- (ii) A best portfolio exists and bounds every portfolio. -/
 theorem best_exists {M : (J → ℝ) → ℝ} {q : J → ℝ} (hq : ∀ j, 0 < q j)
     (hcont : ContinuousOn M {z | ∀ j, 0 ≤ z j})
@@ -89,6 +92,7 @@ theorem best_exists {M : (J → ℝ) → ℝ} {q : J → ℝ} (hq : ∀ j, 0 < q
     rw [heq, mul_comm (M zs)]
     exact mul_le_mul_of_nonneg_left hle ht0
 
+omit [Fintype S] in
 /-- (iii) The weighted certainty equivalent of 677 qualifies. -/
 theorem best_weighted {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ} {q : J → ℝ}
     (hq : ∀ j, 0 < q j) (hGc : ContinuousOn G {v | ∀ s, 0 ≤ v s})
@@ -99,7 +103,7 @@ theorem best_weighted {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J →
       ∀ z : J → ℝ, (∀ j, 0 ≤ z j) → Mt G a R z ≤ Mt G a R zs * ∑ j, q j * z j := by
   have hlin : Continuous fun z : J → ℝ => fun s => a s * pay R z s :=
     continuous_pi fun s => continuous_const.mul
-      (continuous_finset_sum _ fun j _ => continuous_const.mul (continuous_apply j))
+      (continuous_finsetSum _ fun j _ => continuous_const.mul (continuous_apply j))
   have hcont : ContinuousOn (Mt G a R) {z | ∀ j, 0 ≤ z j} := by
     unfold Mt
     refine hGc.comp hlin.continuousOn fun z hz s => ?_
@@ -113,18 +117,19 @@ theorem best_weighted {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J →
       · exact (one_div_pos.2 (hq j0)).le
       · exact le_rfl
     · show ∑ j, q j * (if j = j0 then 1 / q j0 else 0) = 1
-      rw [sum_eq_single j0 (fun j _ hj => by rw [if_neg hj, mul_zero]) (fun h => absurd (Finset.mem_univ _) h),
-        if_pos rfl]
+      rw [sum_eq_single j0 (fun j _ hj => by rw [ite_eq_right hj, mul_zero]) (fun h => absurd (Finset.mem_univ _) h),
+        ite_eq_left rfl]
       field_simp [(hq j0).ne']
   have hM0 : 0 < Mt G a R z0 := by
     unfold Mt
     refine hGpos _ fun s => mul_pos (ha s) ?_
     show 0 < ∑ j, R s j * z0 j
     rw [sum_eq_single j0 (fun j _ hj => by simp [z0, hj]) (fun h => absurd (Finset.mem_univ _) h)]
-    simp only [z0, if_pos rfl]
+    simp only [z0, ite_eq_left rfl]
     exact mul_pos (hj0 s) (one_div_pos.2 (hq j0))
   exact best_exists hq hcont (Mt_hom hG (fun s => (ha s).le) hR) ⟨z0, hz0, hM0⟩
 
+omit [Fintype S] in
 /-- (iii) 677's step with the best value derived, not assumed. -/
 theorem hist_value {ρ β A y : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hβ : 0 < β) (hA : 0 < A) (hy : 0 < y)
     {G : (S → ℝ) → ℝ} {a : S → ℝ} {R : S → J → ℝ} {q : J → ℝ}

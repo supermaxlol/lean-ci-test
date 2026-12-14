@@ -225,7 +225,7 @@ theorem foc_sell (V : Util) (π : Nd → ℝ) (par : Nd → Option Nd) (d : J �
 /-- **Price bound with no price in the constant.** -/
 theorem price_bound (V : Util) (π : Nd → ℝ) (hπ : ∀ n, 0 < π n)
     (par : Nd → Option Nd) (d : J → Nd → ℝ) (hd : ∀ k n, 0 ≤ d k n)
-    (q : Nd → J → ℝ) (e : Nd → ℝ) (he : ∀ n, 0 < e n) (θ : Nd → J → ℝ) (m : Nd) (j : J)
+    (q : Nd → J → ℝ) (e : Nd → ℝ) (_he : ∀ n, 0 < e n) (θ : Nd → J → ℝ) (m : Nd) (j : J)
     (hc : ∀ n, 0 < cons par d q e θ n)
     (hU : U V π e ≤ U V π (cons par d q e θ))
     (hopt : ∀ᶠ t in 𝓝[>] (0 : ℝ),
@@ -781,7 +781,7 @@ theorem Fobj_cont (V : Util) (ε : ℝ) (hε : 0 < ε) (π : Nd → ℝ) (par : 
 omit [DecidableEq Nd] [DecidableEq J] in
 /-- A maximiser of the extended objective over the masked box lies above the floor. -/
 theorem max_floor (V : Util) (π e : Nd → ℝ) (hπ : ∀ n, 0 < π n)
-    (he : ∀ n, 0 < e n) (ε : ℝ) (hε : 0 < ε) (hεδ : ∀ n, ε < δ V π e n)
+    (_he : ∀ n, 0 < e n) (ε : ℝ) (hε : 0 < ε) (hεδ : ∀ n, ε < δ V π e n)
     (hεe : ∀ n, ε ≤ e n) (par : Nd → Option Nd) (d : J → Nd → ℝ) (q : Nd → J → ℝ)
     (tr : Nd → J → Bool) (K : ℝ) (hK : 0 ≤ K) (θ : Nd → J → ℝ)
     (hmax : ∀ θ' ∈ Sb tr K, Fobj V ε π par d e (q, θ') ≤ Fobj V ε π par d e (q, θ))

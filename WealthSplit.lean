@@ -22,6 +22,7 @@ open CorrelatedFailure
 
 variable {S J I : Type*} [Fintype S] [Fintype J] [Fintype I]
 
+omit [Fintype S] in
 /-- (i) Wealth scaling. -/
 theorem scale {W w : ℝ} (hW : 0 < W) (hw : 0 < w) (q : J → ℝ) (X : J → S → ℝ) (b : J → ℝ) (s : S) :
     wealth w q X b s = (w / W) * wealth W q X (fun j => b j / (w / W)) s := by
@@ -30,9 +31,9 @@ theorem scale {W w : ℝ} (hW : 0 < W) (hw : 0 < w) (q : J → ℝ) (X : J → S
   unfold wealth
   have e1 : w / W * W = w := by field_simp
   have e2 : ∑ j, w / W * (q j * (b j / (w / W))) = ∑ j, q j * b j :=
-    sum_congr rfl fun j _ => by field_simp <;> ring
+    sum_congr rfl fun j _ => by field_simp
   have e3 : ∑ j, w / W * (b j / (w / W) * X j s) = ∑ j, b j * X j s :=
-    sum_congr rfl fun j _ => by field_simp <;> ring
+    sum_congr rfl fun j _ => by field_simp
   rw [mul_add, mul_sub, mul_sum, mul_sum, e1, e2, e3]
 
 /-- (ii) Holding the wealth share of every project is optimal. -/

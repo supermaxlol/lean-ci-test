@@ -52,10 +52,12 @@ def v (h : Hh) (τ : ℝ) : Sx → ℝ := (Rm τ)⁻¹ *ᵥ c Rm X0 S π h τ
 
 variable {Rm X0 S π}
 
+omit [DecidableEq Hh] [Nonempty Hh] in
 theorem pay_v (hdet : ∀ τ, IsUnit (Rm τ).det) (h : Hh) (τ : ℝ) :
     pay (Rm τ) (v Rm X0 S π h τ) = c Rm X0 S π h τ := by
   rw [StatePrices.pay_eq, v, mulVec_mulVec, mul_nonsing_inv _ (hdet τ), one_mulVec]
 
+omit [DecidableEq Hh] in
 theorem budget (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : ∀ h s, 0 < π h s)
     (hπ1 : ∀ h, ∑ s, π h s = 1) (hRt : ∀ τ s, 0 < Rt Rm X0 S τ s) (h : Hh) (τ : ℝ) :
     ∑ j, q Rm X0 S π τ j * v Rm X0 S π h τ j = S h := by
@@ -63,6 +65,7 @@ theorem budget (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : 
     pay_v hdet, c, LogPortfolio.market_rule hS hπ (hRt τ) h]
   exact LogPortfolio.opt_budget (fun s => div_pos (BeliefGrowth.P_pos hS hπ s) (hRt τ s)) (hπ1 h)
 
+omit [DecidableEq Hh] in
 theorem optimal (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : ∀ h s, 0 < π h s)
     (hπ1 : ∀ h, ∑ s, π h s = 1) (hRt : ∀ τ s, 0 < Rt Rm X0 S τ s) (h : Hh) (τ : ℝ) {v' : Sx → ℝ}
     (hv' : ∀ s, 0 < pay (Rm τ) v' s) (hb : ∑ j, q Rm X0 S π τ j * v' j = S h) :
@@ -71,6 +74,7 @@ theorem optimal (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ :
   exact SpannedPortfolio.shares_optimal (fun j => rfl) (hS h) (hπ h) (hπ1 h)
     (fun s => div_pos (BeliefGrowth.P_pos hS hπ s) (hRt τ s)) hv' hb
 
+omit [DecidableEq Hh] in
 theorem clears (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : ∀ h s, 0 < π h s) (τ : ℝ) :
     ∑ h, v Rm X0 S π h τ = X0 := by
   have hA : 0 < ∑ h, S h := sum_pos (fun h _ => hS h) univ_nonempty
@@ -86,11 +90,13 @@ theorem clears (hdet : ∀ τ, IsUnit (Rm τ).det) (hS : ∀ h, 0 < S h) (hπ : 
     rw [Finset.sum_comm]
   rw [e, hc, mulVec_mulVec, nonsing_inv_mul _ (hdet τ), one_mulVec]
 
+omit [DecidableEq Sx] [DecidableEq Hh] [Nonempty Hh] in
 theorem c_cont (hRm : ∀ s j, Continuous fun τ => Rm τ s j) (h : Hh) (s : Sx) :
     Continuous fun τ => c Rm X0 S π h τ s := by
   unfold c BeliefGrowth.W Rt pay
   fun_prop
 
+omit [DecidableEq Hh] [Nonempty Hh] in
 theorem v_cont (hRm : ∀ s j, Continuous fun τ => Rm τ s j) (hdet : ∀ τ, IsUnit (Rm τ).det) (h : Hh)
     (j : Sx) : Continuous fun τ => v Rm X0 S π h τ j := by
   have hM : Continuous Rm := continuous_pi fun s => continuous_pi fun j => hRm s j
@@ -105,12 +111,13 @@ theorem v_cont (hRm : ∀ s j, Continuous fun τ => Rm τ s j) (hdet : ∀ τ, I
     exact (hd.inv₀ hdne).mul ((continuous_apply b).comp ((continuous_apply a).comp hadj))
   unfold v
   simp only [mulVec, dotProduct]
-  exact continuous_finset_sum _ fun s _ => (hinv j s).mul (c_cont hRm h s)
+  exact continuous_finsetSum _ fun s _ => (hinv j s).mul (c_cont hRm h s)
 
 /-- Income of holder `h` under design payoff `D` for the voted firm `j0`, with the holdings formed at `τ`. -/
 def inc (j0 : Sx) (D : Sx → ℝ) (h : Hh) (τ : ℝ) (s : Sx) : ℝ :=
   c Rm X0 S π h τ s + v Rm X0 S π h τ j0 * (D s - Rm τ s j0)
 
+omit [DecidableEq Hh] [Nonempty Hh] in
 /-- (iv) A foreseen holding-weighted majority design, with a full equilibrium at it. -/
 theorem foreseen_equilibrium (hRm : ∀ s j, Continuous fun τ => Rm τ s j) (hdet : ∀ τ, IsUnit (Rm τ).det)
     (hπ : ∀ h s, 0 < π h s) {j0 : Sx} {D0 D1 : Sx → ℝ}

@@ -1,6 +1,6 @@
 import ConstitutionEquilibrium
 
-/-! Stage 818 (draft): the reserve target `T` and the claims level come from the loss law.
+/-! Stage 818 : the reserve target `T` and the claims level come from the loss law.
 
 806 takes the expected honest claims `E` and the reserve target `T` as primitives. Here a date's honest claims are a
 random variable `L ω ≥ 0` on finitely many states with weights `π ω ≥ 0`. The 806 constitution is run with a regular
@@ -128,5 +128,14 @@ theorem loss_constitution [Nonempty Ω] {π L : Ω → ℝ} (hπ : ∀ ω, 0 ≤
     linarith
   refine ⟨fund_hat hT hCI hC, hc, hp, retained hT hCI hC, fun ω => sub_nonneg.2 (full_iff.2 hTs ω),
     chebyshev hπ hmC, by rw [hp]; ring⟩
+
+#print axioms LossReserve.retained
+#print axioms LossReserve.tstar_nonneg
+#print axioms LossReserve.full_iff
+#print axioms LossReserve.short_iff
+#print axioms LossReserve.paid_mean
+#print axioms LossReserve.chebyshev
+#print axioms LossReserve.cover_eps
+#print axioms LossReserve.loss_constitution
 
 end LossReserve

@@ -97,4 +97,9 @@ theorem tradeoff (π d w α β a b : ℝ) :
   unfold num
   constructor <;> intro h <;> nlinarith [h]
 
+#print axioms DerivedReliability.exp_floor_net
+#print axioms DerivedReliability.derived_rates
+#print axioms DerivedReliability.derived_floor
+#print axioms DerivedReliability.tradeoff
+
 end DerivedReliability

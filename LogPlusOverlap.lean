@@ -92,12 +92,14 @@ theorem costs_nonneg' {θ c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 : ∀ j, 0
     add_nonneg (mul_nonneg (hc0 j) (Finset.sum_nonneg fun h _ => hu h j))
       (div_nonneg (sq_nonneg _) (by linarith [hθ j]))
 
+omit [Fintype J] in
 theorem ev_feas [Nonempty Hh] {K : J → ℝ} (hK : ∀ j, 0 < K j) : Feas K (ev (Hh := Hh) K) := by
   have hc : (0 : ℝ) < Fintype.card Hh := by exact_mod_cast Fintype.card_pos
   refine ⟨fun h j => div_nonneg (hK j).le hc.le, fun j => le_of_eq ?_⟩
   simp only [ev, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   field_simp
 
+omit [Fintype Sx] in
 theorem ev_pos [Nonempty Hh] {K : J → ℝ} (hK : ∀ j, 0 < K j) {R : Sx → J → ℝ}
     (hR : ∀ s j, 0 ≤ R s j) (hcov : ∀ s, ∃ j, 0 < R s j) (h : Hh) (s : Sx) :
     0 < W R (ev (Hh := Hh) K h) s := by
@@ -175,7 +177,7 @@ theorem floor_g [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (hc0 
   set ε := eps D m with hε
   have hlop : ∀ h, 0 < lo h := fun h => by
     have a1 := hlo h s; have a2 := hπ h s
-    by_contra hc; push_neg at hc
+    by_contra hc; push Not at hc
     nlinarith
   have hwp : ∀ h, 0 < w h := fun h => (hlop h).trans_le (hw1 h)
   have hD0 : 0 ≤ D := add_nonneg
@@ -344,7 +346,7 @@ theorem prof_unique {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → Sx
     nlinarith
   by_contra hne
   obtain ⟨h0, s0, hd⟩ : ∃ h s, W R (u h) s ≠ W R (u' h) s := by
-    by_contra hc; push_neg at hc; exact hne (funext fun h => funext fun s => hc h s)
+    by_contra hc; push Not at hc; exact hne (funext fun h => funext fun s => hc h s)
   have hstrict : ((Real.log (W R (u h0) s0) + g h0 (W R (u h0) s0))
       + (Real.log (W R (u' h0) s0) + g h0 (W R (u' h0) s0))) / 2
       < Real.log (W R (m h0) s0) + g h0 (W R (m h0) s0) := by
@@ -524,7 +526,7 @@ theorem house_optimal {π : Sx → ℝ} (hπ : ∀ s, 0 < π s) {R : Sx → J �
   have hneg : w * ∑ s, π s * mu g' (W R u s) * (W R v s - W R u s) ≤ 0 := by
     rw [hdot]; linarith
   have : ∑ s, π s * mu g' (W R u s) * (W R v s - W R u s) ≤ 0 := by
-    by_contra hc; push_neg at hc; nlinarith
+    by_contra hc; push Not at hc; nlinarith
   linarith
 
 /-! ## (v) Existence -/
@@ -540,6 +542,7 @@ structure GEq (θ K c : J → ℝ) (π : Hh → Sx → ℝ) (R : Sx → J → �
     V (π h) R (g h) v ≤ V (π h) R (g h) (u h)
   clears : ∀ j, ∑ h, u h j = supplyC (θ j) (K j) (c j) (q j)
 
+omit [Fintype Hh] in
 theorem box_bounds {S : Hh → ℝ} {φ : ℝ} {w : Hh → ℝ} (hw : w ∈ NegishiIncome.box S φ) (h : Hh) :
     S h ≤ w h ∧ w h ≤ S h / φ :=
   hw h (mem_univ h)
@@ -574,9 +577,9 @@ theorem logplus_exists [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j
   let Fp : ↥bx × (Hh → J → ℝ) → ℝ := fun pr => Fg θ c π R g ε (pr.1.1, pr.2)
   have hFg : Continuous fun pr : (Hh → ℝ) × (Hh → J → ℝ) => Fg θ c π R g ε pr := by
     unfold Fg
-    refine Continuous.sub (continuous_finset_sum _ fun h _ => ?_) ?_
+    refine Continuous.sub (continuous_finsetSum _ fun h _ => ?_) ?_
     · refine ((continuous_apply h).comp continuous_fst).mul
-        (continuous_finset_sum _ fun s _ => continuous_const.mul ?_)
+        (continuous_finsetSum _ fun s _ => continuous_const.mul ?_)
       have hW : Continuous fun pr : (Hh → ℝ) × (Hh → J → ℝ) => W R (pr.2 h) s :=
         (W_cont R h s).comp continuous_snd
       exact ((hW.max continuous_const).log fun pr =>
@@ -604,7 +607,7 @@ theorem logplus_exists [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j
   set Φ : ↥bx → Hh → ℝ := fun p h => spendG (π h) (g' h) (fun s => W R (sel p h) s) with hΦ
   have hΦc : ∀ h, Continuous fun p => Φ p h := fun h => by
     simp only [hΦ, spendG]
-    refine continuous_finset_sum _ fun s _ => continuous_const.mul ?_
+    refine continuous_finsetSum _ fun s _ => continuous_const.mul ?_
     have hc : Continuous fun p => W R (sel p h) s :=
       (continuous_apply s).comp ((continuous_apply h).comp hPc)
     have hf : ContinuousOn (fun x : ℝ => 1 + x * g' h x) (Ioi 0) :=
@@ -615,7 +618,7 @@ theorem logplus_exists [Nonempty Hh] {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j
   set Φt : Hh → (Hh → ℝ) → ℝ := fun h w => (if hw : w ∈ bx then Φ ⟨w, hw⟩ h else Bp) / Bp
     with hΦt
   have hcont : ∀ h, ContinuousOn (Φt h) bx := fun h => by
-    rw [continuousOn_iff_continuous_restrict]
+    rw [continuousOn_iff_continuous_domRestrict]
     show Continuous fun p : ↥bx => Φt h p.1
     have e : (fun p : ↥bx => Φt h p.1) = fun p : ↥bx => Φ p h / Bp := funext fun p => by
       simp only [hΦt, p.2, ↓reduceDIte]

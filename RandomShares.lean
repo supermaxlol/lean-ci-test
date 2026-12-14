@@ -31,6 +31,7 @@ variable {Hh Sx : Type*} [Fintype Hh] [Fintype Sx]
 /-- Log return ratio. -/
 def d (g : Hh → Sx → ℝ) (h k : Hh) (s : Sx) : ℝ := Real.log (g h s) - Real.log (g k s)
 
+omit [Fintype Hh] [Fintype Sx] in
 /-- (i) The log share ratio along a path. -/
 theorem log_ratio_sum {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : ℕ → Hh → ℝ}
     (hx : ∀ t h, 0 < x t h) {ω : ℕ → Sx} {h k : Hh}
@@ -44,6 +45,7 @@ theorem log_ratio_sum {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : ℕ
     unfold d
     ring
 
+omit [Fintype Sx] in
 /-- Stage 531's share step gives the ratio step used here. -/
 theorem step_of_next {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : Hh → ℝ} (hx : ∀ h, 0 < x h)
     [Nonempty Hh] (s : Sx) (h k : Hh) :
@@ -59,6 +61,7 @@ theorem step_of_next {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {x : Hh �
 variable [MeasurableSpace Sx] [MeasurableSingletonClass Sx]
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
+omit [Fintype Hh] in
 /-- (ii) The household with lower expected log return vanishes relative to the other, almost surely. -/
 theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 < g h s) {h k : Hh}
     (hgap : ∑ s, q s * Real.log (g k s) < ∑ s, q s * Real.log (g h s))
@@ -118,17 +121,18 @@ theorem share_one_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 <
     refine tendsto_finsetSum _ fun k _ => ?_
     by_cases hk : k = h
     · subst hk
-      simp only [if_pos rfl]
+      simp only
       exact tendsto_const_nhds.congr fun n => (div_self (hx y n k).ne').symm
-    · simp only [if_neg hk]
+    · simp only [ite_eq_right hk]
       exact hy k hk
-  simp only [Finset.sum_ite_eq', Finset.mem_univ, if_true] at hlim
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true] at hlim
   have := (tendsto_inv₀ (one_ne_zero (α := ℝ))).comp hlim
   rw [inv_one] at this
   refine this.congr fun n => ?_
   simp only [Function.comp]
   rw [← Finset.sum_div, inv_div]
 
+omit [Fintype Hh] [MeasurableSpace Sx] [MeasurableSingletonClass Sx] in
 /-- (iv) With equal expected log returns the log share ratio has mean-zero steps: the knife edge. -/
 theorem tie {q : Sx → ℝ} {g : Hh → Sx → ℝ} {h k : Hh}
     (heq : ∑ s, q s * Real.log (g k s) = ∑ s, q s * Real.log (g h s)) :

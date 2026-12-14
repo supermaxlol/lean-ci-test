@@ -26,11 +26,13 @@ open BirkhoffBounded
 
 variable {Ω : Type*} [MeasurableSpace Ω] {T : Ω → Ω} {φ : Ω → ℝ}
 
+omit [MeasurableSpace Ω] in
 theorem S_sub_const (ψ : Ω → ℝ) (b : ℝ) (n : ℕ) (x : Ω) :
     S T (fun y => ψ y - b) n x = S T ψ n x - n * b := by
   show ∑ k ∈ range n, (ψ (T^[k] x) - b) = ∑ k ∈ range n, ψ (T^[k] x) - n * b
   rw [sum_sub_distrib]; simp
 
+omit [MeasurableSpace Ω] in
 theorem S_const_sub (ψ : Ω → ℝ) (a : ℝ) (n : ℕ) (x : Ω) :
     S T (fun y => a - ψ y) n x = n * a - S T ψ n x := by
   show ∑ k ∈ range n, (a - ψ (T^[k] x)) = n * a - ∑ k ∈ range n, ψ (T^[k] x)
@@ -91,6 +93,7 @@ theorem D_null {μ : Measure Ω} [IsFiniteMeasure μ] (hT : MeasurePreserving T 
   · exact h
   · exact absurd h (measure_ne_top _ _)
 
+omit [MeasurableSpace Ω] in
 /-- Pointwise: outside every bad set, averages converge. -/
 theorem conv_of_not_D {C : ℝ} (hC : ∀ x, |φ x| ≤ C) (x : Ω)
     (hx : ∀ a b : ℚ, a < b → x ∉ D T φ a b) :
@@ -170,6 +173,7 @@ theorem converges_lim {μ : Measure Ω} [IsFiniteMeasure μ] (hT : MeasurePreser
   filter_upwards [converges hT hφ hC] with x ⟨c, hc⟩
   rwa [show lim T φ x = c from hc.limsup_eq]
 
+omit [MeasurableSpace Ω] in
 /-- (iii) The limit is invariant along convergent orbits. -/
 theorem lim_T {x : Ω} {l : ℝ} (hx : Tendsto (fun n : ℕ => S T φ n x / n) atTop (𝓝 l)) :
     Tendsto (fun n : ℕ => S T φ n (T x) / n) atTop (𝓝 l) := by
@@ -190,6 +194,7 @@ theorem lim_T {x : Ω} {l : ℝ} (hx : Tendsto (fun n : ℕ => S T φ n x / n) a
   field_simp
   ring
 
+omit [MeasurableSpace Ω] in
 theorem lim_T_eq {x : Ω} {l : ℝ} (hx : Tendsto (fun n : ℕ => S T φ n x / n) atTop (𝓝 l)) :
     lim T φ (T x) = lim T φ x := by
   unfold lim
@@ -241,11 +246,13 @@ open PathwiseShares
 
 variable {H : Type*} [Fintype H] [Nonempty H] {μ : Measure Ω} [IsFiniteMeasure μ]
 
+omit [MeasurableSpace Ω] [Fintype H] [Nonempty H] in
 /-- The gap along an orbit is the Birkhoff sum of the log-return difference. -/
 theorem gap_eq (G : Ω → H → ℝ) (h k : H) (ω : Ω) (n : ℕ) :
     gap (fun t => G (T^[t] ω)) h k n
       = S T (fun ω => Real.log (G ω k) - Real.log (G ω h)) n ω := rfl
 
+omit [MeasurableSpace Ω] [Fintype H] [Nonempty H] in
 theorem log_bound {G : Ω → H → ℝ} {gmin Gmax : ℝ} (hgmin : 0 < gmin)
     (hGb : ∀ ω h, gmin ≤ G ω h ∧ G ω h ≤ Gmax) (h k : H) :
     ∀ ω, |Real.log (G ω k) - Real.log (G ω h)| ≤ 2 * (|Real.log gmin| + |Real.log Gmax|) := by

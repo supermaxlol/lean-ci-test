@@ -84,6 +84,7 @@ section main
 variable {ρ β : ℝ} {G : E → (S → ℝ) → ℝ} {R : E → S → J → ℝ} {q : E → J → ℝ}
   {T : E → ℝ → (J → ℝ) → S → E}
 
+omit [Fintype S] in
 /-- (i) Rescaling a policy rescales its value by `t^ρ`. -/
 theorem scale_val (hρ0 : ρ ≠ 0) (hβ : 0 < β)
     (hG : ∀ e (v : S → ℝ) (t : ℝ), (∀ s, 0 ≤ v s) → 0 < t → G e (t • v) = t * G e v)
@@ -155,6 +156,7 @@ def Best (ρ β : ℝ) (G : E → (S → ℝ) → ℝ) (R : E → S → J → �
   Feas R q T p n e W ∧ ∀ p' : Pol J E, Feas R q T p' n e W →
     Val ρ β G R T p' n e W ≤ Val ρ β G R T p n e W
 
+omit [Fintype S] in
 /-- (ii) Optimal policies rescale: the optimal rate and shares do not depend on wealth. -/
 theorem best_scale (hρ0 : ρ ≠ 0) (hβ : 0 < β)
     (hG : ∀ e (v : S → ℝ) (t : ℝ), (∀ s, 0 ≤ v s) → 0 < t → G e (t • v) = t * G e v)

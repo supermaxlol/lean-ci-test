@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 811 (draft): hardware obsolescence against a debt schedule.
+/-! Stage 811 : hardware obsolescence against a debt schedule.
 
 Hardware worth `V0 > 0` loses value at rate `δ ∈ [0, 1)` per period (obsolescence plus wear): `V t = V0 (1 − δ)^t`.
 It is financed with debt `D0 ∈ [0, V0]` repaid on a fixed schedule that removes a share `m ∈ [0, 1)` of the
@@ -62,5 +62,11 @@ theorem own_no_gap {V0 δ β : ℝ} (hV0 : 0 ≤ V0) (hδ : δ ≤ 1) (hβ1 : β
 theorem example_gap :
     D 8 0.2 1 ≤ V 10 0.3 1 ∧ V 10 0.3 2 < D 8 0.2 2 := by
   unfold V D; norm_num
+
+#print axioms ObsolescenceGap.gap_never
+#print axioms ObsolescenceGap.gap_opens
+#print axioms ObsolescenceGap.gap_persists
+#print axioms ObsolescenceGap.own_no_gap
+#print axioms ObsolescenceGap.example_gap
 
 end ObsolescenceGap

@@ -33,6 +33,7 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 def withClaims (ω : J → Icc (0 : ℝ) 1) (σ : J → Hh → ℝ) (H : Hh → J → ℝ) : Hh → J → ℝ :=
   fun h j => (1 - (ω j : ℝ)) * H h j + (ω j : ℝ) * σ j h * ∑ k, H k j
 
+omit [Fintype J] in
 /-- (i) Stakes are nonnegative. -/
 theorem withClaims_nonneg (ω : J → Icc (0 : ℝ) 1) {σ : J → Hh → ℝ} (hσ : ∀ j h, 0 ≤ σ j h)
     {H : Hh → J → ℝ} (hH : ∀ h j, 0 ≤ H h j) (h : Hh) (j : J) : 0 ≤ withClaims ω σ H h j := by
@@ -43,6 +44,7 @@ theorem withClaims_nonneg (ω : J → Icc (0 : ℝ) 1) {σ : J → Hh → ℝ} (
   have h4 := mul_nonneg h1 (hH h j)
   linarith
 
+omit [Fintype J] in
 /-- (i) Each project's stakes add up to its installed units. -/
 theorem col_sum (ω : J → Icc (0 : ℝ) 1) {σ : J → Hh → ℝ} (hσ1 : ∀ j, ∑ h, σ j h = 1)
     (H : Hh → J → ℝ) (j : J) : ∑ h, withClaims ω σ H h j = ∑ h, H h j := by

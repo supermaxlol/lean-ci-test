@@ -57,14 +57,14 @@ variable [CompleteSpace Y]
 theorem Zl_tendsto (hc : AeContracting T K Ω₀) {x₀ : Y} (hx : x₀ ∈ K) {ω : ℕ → A} (hω : ω ∈ Ω₀) :
     Tendsto (fun n => Zb T n ω x₀) atTop (𝓝 (Zl T Ω₀ x₀ ω)) := by
   have hZ : Zl T Ω₀ x₀ ω = limUnder atTop (fun n => Zb T n ω x₀) := by
-    unfold Zl; rw [if_pos hω]
+    unfold Zl; rw [ite_eq_left hω]
   rw [hZ]
   exact (hc.cauchy ω hω x₀ hx).tendsto_limUnder
 
 theorem Zl_mem (hc : AeContracting T K Ω₀) {x₀ : Y} (hx : x₀ ∈ K) (ω : ℕ → A) : Zl T Ω₀ x₀ ω ∈ K := by
   by_cases hω : ω ∈ Ω₀
   · exact hc.closed.mem_of_tendsto (Zl_tendsto hc hx hω) (Eventually.of_forall fun n => Zb_mem hc hx n ω)
-  · unfold Zl; rw [if_neg hω]; exact hx
+  · unfold Zl; rw [ite_eq_right hω]; exact hx
 
 /-- (i) On `Ω₀` the limit does not depend on the start. -/
 theorem Zl_indep (hc : AeContracting T K Ω₀) {x y : Y} (hx : x ∈ K) (hy : y ∈ K) {ω : ℕ → A} (hω : ω ∈ Ω₀) :
@@ -100,10 +100,10 @@ theorem Zl_measurable (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀)
   refine measurable_of_tendsto_metrizable (f := fun n ω => if ω ∈ Ω₀ then Zb T n ω x₀ else x₀)
     (fun n => Measurable.ite hΩ (Zb_measurable hT x₀ n) measurable_const) (tendsto_pi_nhds.2 fun ω => ?_)
   by_cases hω : ω ∈ Ω₀
-  · simp only [if_pos hω]
+  · simp only [ite_eq_left hω]
     exact Zl_tendsto hc hx hω
-  · simp only [if_neg hω]
-    unfold Zl; rw [if_neg hω]
+  · simp only [ite_eq_right hω]
+    unfold Zl; rw [ite_eq_right hω]
     exact tendsto_const_nhds
 
 variable (ν : Measure A) [IsProbabilityMeasure ν]
@@ -139,7 +139,7 @@ theorem unique (hc : AeContracting T K Ω₀) (hΩ : MeasurableSet Ω₀) (hfull
     {π' : Measure Y} [IsProbabilityMeasure π'] (hst : π' = (ν.prod π').map (Ψ T))
     (hsupp : ∀ᵐ y ∂π', y ∈ K) : π' = (μ∞).map (Zl T Ω₀ x₀) := by
   have hZ : Measurable (Zl T Ω₀ x₀) := Zl_measurable hc hΩ hT hx
-  haveI : IsProbabilityMeasure ((μ∞).map (Zl T Ω₀ x₀)) := inferInstance
+  have : IsProbabilityMeasure ((μ∞).map (Zl T Ω₀ x₀)) := inferInstance
   refine ext_of_forall_lintegral_eq_of_IsFiniteMeasure fun f => ?_
   set F : Y → ℝ≥0∞ := fun z => (f z : ℝ≥0∞) with hFdef
   have hF : Measurable F := measurable_coe_nnreal_ennreal.comp f.continuous.measurable

@@ -29,6 +29,7 @@ open ForeseenFixed UndefeatedUnique
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
+omit [Nonempty ι] in
 /-- (i) The lower median is at or below every rate that half the weight weakly undercuts. -/
 theorem lmed_least {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (hW : 0 < ∑ k, w k) {m : ℝ}
     (hm : ∑ k, w k ≤ 2 * ∑ k ∈ univ.filter (fun k => t k ≤ m), w k) : lmed w t ≤ m := by
@@ -36,7 +37,7 @@ theorem lmed_least {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (hW : 0 < ∑ k, w
   have hS : S ∈ big w := mem_insert_of_mem (mem_filter.2 ⟨mem_univ _, hm⟩)
   have hne := big_ne hw hW hS
   have hle : lmed w t ≤ top t S := inf'_le (top t) hS
-  rw [top, dif_pos hne] at hle
+  rw [top, dite_eq_left hne] at hle
   exact hle.trans (sup'_le hne t fun k hk => (mem_filter.1 hk).2)
 
 /-- The anticipation-free tie rule: the lowest undefeated rate. -/
@@ -45,6 +46,7 @@ def cselLow {Sx : Type*} [Fintype Sx] (δ : ι → ℝ) (π y y' : ι → Sx →
 
 variable {Sx : Type*} [Fintype Sx]
 
+omit [Nonempty ι] in
 /-- (ii) The least undefeated rate is the lower weighted median, ties included. -/
 theorem lowest_undefeated {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)
     {π y y' : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s) (hy : ∀ k s, 0 < y k s) (hy' : ∀ k s, 0 < y' k s)
@@ -63,6 +65,7 @@ theorem lowest_undefeated {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)
     (fun k => BeliefVote.holder_strict (hδ k) (hπ k) (hy k) (hy' k) (hdiff k)) hfav hpk hm.1 hm.2
   exact lmed_least hw hW hmed.1
 
+omit [Nonempty ι] in
 /-- (iii) The tie rule returns the lower median. -/
 theorem cselLow_eq {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)
     {π y y' : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s) (hy : ∀ k s, 0 < y k s) (hy' : ∀ k s, 0 < y' k s)
@@ -74,6 +77,7 @@ theorem cselLow_eq {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)
     cselLow δ π y y' w = lmed w fav :=
   (lowest_undefeated hδ hπ hy hy' hdiff hw hW hfav hpk).csInf_eq
 
+omit [Nonempty ι] in
 /-- (iv) The fixed tie rule returns a foreseen rate, ties included. Incomes `Y τ`, `Y' τ` and favourites `f k τ`
 are those induced by the anticipated rate `τ`. -/
 theorem foreseen_low {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k) {π : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s)

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Stage 391 (draft): strictly convex, strictly monotone rationalisation from Afriat potentials
+# Stage 391: strictly convex, strictly monotone rationalisation from Afriat potentials
 
 Stage 379 rationalised continuous excess demand with continuous, weakly monotone, quasi-concave
 utilities. Its level sets are cones with apex at the endowment (every budget hyperplane passes

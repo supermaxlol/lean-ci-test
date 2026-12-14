@@ -59,6 +59,7 @@ theorem exp_floor {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabi
 variable {Sx J Hh Ξ : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 variable {r : Rules Sx J Hh Ξ} {Av : (J → ℝ) → Finset J} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype J] in
 /-- (ii) One date of a gated path: keep the share `c`, add `d` on productive certified dates. -/
 theorem path_step [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
@@ -99,9 +100,10 @@ theorem path_step [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
           (le_min hk00 (div_nonneg hm0 hQ.le)) (mul_nonneg hg0 (hr0 (σ n)))
       linarith
     · linarith
-  · rw [if_neg (fun h => hnc h.2), he, add_zero]
+  · rw [ite_eq_right (fun h => hnc h.2), he, add_zero]
     exact mul_le_of_le_one_left (hok n).2.le hc1
 
+omit [Fintype J] in
 /-- (iii) The expected fund floor under any shock law. -/
 theorem expected_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r)
@@ -133,7 +135,7 @@ theorem expected_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   have := path_step (rbar := rbar) hAv P hr hk00 hQ hg0 hr0 hι hlam hk hQb hRf hgf hInc hLam hm0 hm cert hp0
     hS0 (ξ ω) (σ ω) n
   rw [Set.indicator_apply]
-  simpa only [Set.mem_setOf_eq] using this
+  simpa only [Set.mem_ofPred_eq] using this
 
 #print axioms ExpectedFloor.exp_floor
 #print axioms ExpectedFloor.path_step

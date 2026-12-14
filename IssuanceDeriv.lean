@@ -57,7 +57,7 @@ theorem deriv_formula_e {B π w : ℕ → ℝ} {p : ℝ} (hB : ∀ j < m, 0 < B 
           ∑ j ∈ range m, w j * ((T N (B j) (ext ρ) i + s * T N (B j) (ext v) i)
             / (T N (B j) (ext ρ) l + s * T N (B j) (ext v) l))) := by
     funext s
-    simp only [Φ, hi, if_false]
+    simp only [Φ, hi, ite_false]
     have he : ext (ρ + s • v) = fun k => ext ρ k + s * ext v k := funext (ext_line ρ v s)
     rw [he]
     simp only [T_line]

@@ -139,9 +139,11 @@ def FStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J → 
 
 variable {r : Rules Sx J Hh Ξ}
 
+omit [Fintype Sx] [Fintype J] in
 theorem yF_pos (hr : Ok r) {B : ℝ} (hB : 0 < B) : ∀ h, 0 < yF r B h :=
   fun h => mul_pos (hr.hω h) (mul_pos hr.hρ0 hB)
 
+omit [Fintype Sx] [Fintype J] in
 theorem cap_nonneg (hr : Ok r) {B : ℝ} (hB : 0 < B) : 0 ≤ cap r B :=
   mul_nonneg hr.hκ0 (mul_nonneg (by linarith [hr.hρ1]) hB.le)
 
@@ -173,12 +175,15 @@ theorem paid_attested {att : Hh → Prop} {L : Hh → ℝ} {c : ℝ} {h : Hh}
 
 variable {p : FSt Hh J} {ξ : Ξ} {s : Sx} {Wv : Hh → ℝ} {V : J → ℝ}
 
+omit [Fintype Sx] [Fintype J] in
 theorem cl_nonneg (hr : Ok r) (hB : 0 < p.2) (h : Hh) : 0 ≤ cl r p ξ s Wv V h :=
   pay_nonneg (hr.hA p ξ s Wv V) (cap_nonneg hr hB) h
 
+omit [Fintype Sx] [Fintype J] in
 theorem cl_sum (hr : Ok r) (hB : 0 < p.2) : ∑ h, cl r p ξ s Wv V h ≤ cap r p.2 :=
   claims_capped (hr.hA p ξ s Wv V) (cap_nonneg hr hB)
 
+omit [Fintype Sx] [Fintype J] in
 theorem res_pos (hr : Ok r) (hB : 0 < p.2) (h : Hh) : 0 < res r p ξ s Wv V h := by
   unfold res
   have := hr.hI p ξ s Wv V h
@@ -186,12 +191,15 @@ theorem res_pos (hr : Ok r) (hB : 0 < p.2) (h : Hh) : 0 < res r p ξ s Wv V h :=
   have := cl_nonneg (ξ := ξ) (s := s) (Wv := Wv) (V := V) hr hB h
   linarith
 
+omit [Fintype Sx] [Fintype J] in
 theorem nS_pos (hr : Ok r) (hB : 0 < p.2) (h : Hh) : 0 < nS r p ξ s Wv V h :=
   mul_pos (hr.hL0 p ξ s) (mul_pos (by linarith [hr.hτ1]) (res_pos hr hB h))
 
+omit [Fintype Sx] [Fintype J] in
 theorem cons_nonneg (hr : Ok r) (hB : 0 < p.2) (h : Hh) : 0 ≤ cons r p ξ s Wv V h :=
   mul_nonneg (by linarith [hr.hL1 p ξ s]) (mul_nonneg (by linarith [hr.hτ1]) (res_pos hr hB h).le)
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iii) The fund keeps at least the share `(1 − ρ)(1 − κ)` of its balance. -/
 theorem fund_lower (hr : Ok r) (hB : 0 < p.2) :
     (1 - r.ρ) * (1 - r.κ) * p.2 ≤ nB r p ξ s Wv V := by
@@ -203,23 +211,28 @@ theorem fund_lower (hr : Ok r) (hB : 0 < p.2) :
   have e : (1 - r.ρ) * (1 - r.κ) * p.2 = (1 - r.ρ) * p.2 - r.κ * ((1 - r.ρ) * p.2) := by ring
   rw [e]; linarith
 
+omit [Fintype Sx] [Fintype J] in
 theorem factor_pos (hr : Ok r) : 0 < (1 - r.ρ) * (1 - r.κ) :=
   mul_pos (by linarith [hr.hρ1]) (by linarith [hr.hκ1])
 
+omit [Fintype Sx] [Fintype J] in
 theorem factor_le (hr : Ok r) : (1 - r.ρ) * (1 - r.κ) ≤ 1 := by
   have h1 : 0 ≤ 1 - r.κ := by linarith [hr.hκ1]
   have h2 : 1 - r.κ ≤ 1 := by linarith [hr.hκ0]
   have h3 : 1 - r.ρ ≤ 1 := by linarith [hr.hρ0]
   nlinarith [mul_le_mul h3 h2 h1 zero_le_one]
 
+omit [Fintype Sx] [Fintype J] in
 theorem nB_pos (hr : Ok r) (hB : 0 < p.2) : 0 < nB r p ξ s Wv V :=
   lt_of_lt_of_le (mul_pos (factor_pos hr) hB) (fund_lower hr hB)
 
+omit [Fintype Sx] [Fintype J] in
 theorem sum_res (hr : Ok r) :
     ∑ h, res r p ξ s Wv V h = ∑ h, r.Inc p ξ s Wv V h + r.ρ * p.2 + ∑ h, cl r p ξ s Wv V h := by
   unfold res yF
   rw [sum_add_distrib, sum_add_distrib, ← sum_mul, hr.hω1, one_mul]
 
+omit [Fintype Sx] [Fintype J] in
 /-- (ii) Nothing is created: savings + consumption + next fund = net income + fund. -/
 theorem funded_accounts (hr : Ok r) :
     ∑ h, nS r p ξ s Wv V h + ∑ h, cons r p ξ s Wv V h + nB r p ξ s Wv V
@@ -229,12 +242,14 @@ theorem funded_accounts (hr : Ok r) :
     exact sum_congr rfl fun h _ => by unfold nS cons; ring
   rw [e]; unfold nB; rw [sum_res hr]; ring
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iii) The fund's change: contributions minus payout and claims. -/
 theorem fund_change (hr : Ok r) :
     nB r p ξ s Wv V - p.2
       = r.τ * ∑ h, r.Inc p ξ s Wv V h - (1 - r.τ) * (r.ρ * p.2 + ∑ h, cl r p ξ s Wv V h) := by
   unfold nB; rw [sum_res hr]; ring
 
+omit [Fintype Sx] [Fintype J] in
 /-- (iii) The fund does not fall exactly when contributions cover payout and claims. -/
 theorem fund_grows_iff (hr : Ok r) :
     p.2 ≤ nB r p ξ s Wv V ↔
@@ -244,6 +259,7 @@ theorem fund_grows_iff (hr : Ok r) :
 
 variable {Av : (J → ℝ) → Finset J}
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem fstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hp : FOk p) (ξ : Ξ) (s : Sx) :
@@ -254,6 +270,7 @@ theorem fstep_exists [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     NegishiHetero.a3_hetero (c := Q.c) Q.hθ Q.hK Q.hπ Q.hπ1 Q.hR Q.hpay (yF_pos hr hp.2) hp.1.1
   exact ⟨_, (w, q, u), hw, rfl⟩
 
+omit [Fintype J] in
 /-- (i) Admissibility, including a positive fund, is preserved, whatever the projects pay. -/
 theorem fstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) {p' : FSt Hh J}
     (hp : FOk p) (hs : FStep Av P r p ξ s p') : FOk p' := by
@@ -273,6 +290,7 @@ theorem fstep_pos {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X
     have h5 := mul_nonneg (hr.hr0 j) h3
     linarith
 
+omit [Fintype J] in
 /-- (i) The next state is unique, for any number of issues. -/
 theorem fstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) (hp : FOk p)
     {p1 p2 : FSt Hh J} (h1 : FStep Av P r p ξ s p1) (h2 : FStep Av P r p ξ s p2) : p1 = p2 := by
@@ -289,12 +307,14 @@ theorem fstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (A
   have hC : (fun i => ∑ h, x1.2.2 h i) = fun i => ∑ h, x2.2.2 h i := funext fun i => m.2.2.2 i
   rw [hW, hV, hC]
 
+omit [Fintype J] in
 /-- One date's fund keeps the share `(1 − ρ)(1 − κ)`. -/
 theorem fstep_fund {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) (hp : FOk p)
     {p' : FSt Hh J} (hs : FStep Av P r p ξ s p') : (1 - r.ρ) * (1 - r.κ) * p.2 ≤ p'.2 := by
   obtain ⟨x, -, rfl⟩ := hs
   exact fund_lower hr hp.2
 
+omit [Fintype J] in
 /-- (ii) One date's accounts: the realised flows exist and nothing is created. -/
 theorem fstep_accounts {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r) (hp : FOk p)
     {p' : FSt Hh J} (hs : FStep Av P r p ξ s p') :
@@ -333,12 +353,14 @@ def logs (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J → �
   | n + 1 => if cert (path Av P r cert p0 ξ σ n) (ξ n) (σ n)
       then logs Av P r cert p0 ξ σ n ++ [(ξ n, σ n)] else logs Av P r cert p0 ξ σ n
 
+omit [Fintype J] in
 theorem nxt_spec [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (hp : FOk p) :
     FStep Av P r p ξ s (nxt Av P r p ξ s) := by
   have hex := fstep_exists hAv P hr hp ξ s
-  unfold nxt; rw [dif_pos hex]; exact Classical.choose_spec hex
+  unfold nxt; rw [dite_eq_left hex]; exact Classical.choose_spec hex
 
+omit [Fintype J] in
 theorem gstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh} (hr : Ok r)
     {cert : FSt Hh J → Ξ → Sx → Prop} (hp : FOk p) {p1 p2 : FSt Hh J}
     (h1 : GStep Av P r cert p ξ s p1) (h2 : GStep Av P r cert p ξ s p2) : p1 = p2 := by
@@ -348,6 +370,7 @@ theorem gstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (A
   · exact absurd c2 c1
   · rw [s1, s2]
 
+omit [Fintype J] in
 /-- (v) Exactly one gated path; every state admissible. -/
 theorem gpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (cert : FSt Hh J → Ξ → Sx → Prop)
@@ -365,10 +388,10 @@ theorem gpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         by_cases hc : cert p0 (ξ 0) (σ 0)
         · left; refine ⟨hc, ?_⟩
           show FStep Av P r p0 (ξ 0) (σ 0) (if cert p0 (ξ 0) (σ 0) then nxt Av P r p0 (ξ 0) (σ 0) else p0)
-          rw [if_pos hc]; exact nxt_spec hAv P hr hp0
+          rw [ite_eq_left hc]; exact nxt_spec hAv P hr hp0
         · right; refine ⟨hc, ?_⟩
           show (if cert p0 (ξ 0) (σ 0) then nxt Av P r p0 (ξ 0) (σ 0) else p0) = p0
-          rw [if_neg hc]
+          rw [ite_eq_right hc]
     | succ n ih =>
         have hn : FOk (path Av P r cert p0 ξ σ (n + 1)) := by
           rcases ih.2 with ⟨-, hs⟩ | ⟨-, he⟩
@@ -380,10 +403,10 @@ theorem gpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
         · left; refine ⟨hc, ?_⟩
           show FStep Av P r q (ξ (n + 1)) (σ (n + 1))
             (if cert q (ξ (n + 1)) (σ (n + 1)) then nxt Av P r q (ξ (n + 1)) (σ (n + 1)) else q)
-          rw [if_pos hc]; exact nxt_spec hAv P hr hn
+          rw [ite_eq_left hc]; exact nxt_spec hAv P hr hn
         · right; refine ⟨hc, ?_⟩
           show (if cert q (ξ (n + 1)) (σ (n + 1)) then nxt Av P r q (ξ (n + 1)) (σ (n + 1)) else q) = q
-          rw [if_neg hc]
+          rw [ite_eq_right hc]
   refine ⟨fun t => (hok t).1, fun t => (hok t).2, fun Qa h0 hQ => ?_⟩
   funext t
   induction t with
@@ -393,6 +416,7 @@ theorem gpath_exists_unique [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
       rw [ih] at h1
       exact gstep_unique hr (hok n).1 h1 (hok n).2
 
+omit [Fintype J] in
 /-- (v) The fund stays above a positive geometric floor at every date. -/
 theorem fund_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (cert : FSt Hh J → Ξ → Sx → Prop)
@@ -418,6 +442,7 @@ theorem fund_floor [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
           _ ≤ 1 * (((1 - r.ρ) * (1 - r.κ)) ^ n * p0.2) := mul_le_mul_of_nonneg_right hc1 hfl
           _ ≤ _ := by rw [one_mul]; exact ih
 
+omit [Fintype J] in
 /-- (v) Reserve income is positive at every date, with an explicit floor: derived, not assumed. -/
 theorem reserve_income_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
     (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh) (hr : Ok r) (cert : FSt Hh J → Ξ → Sx → Prop)
@@ -430,6 +455,7 @@ theorem reserve_income_lower [Nonempty Hh] (hAv : ∀ X, (Av X).Nonempty)
   exact mul_le_mul_of_nonneg_left
     (mul_le_mul_of_nonneg_left (fund_floor hAv P hr cert hp0 ξ σ t) hr.hρ0.le) (hr.hω h).le
 
+omit [Fintype J] in
 /-- (vi) Every executed date was certified. -/
 theorem executed_certified (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh)
     (cert : FSt Hh J → Ξ → Sx → Prop) (p0 : FSt Hh J) (ξ : ℕ → Ξ) (σ : ℕ → Sx) (n : ℕ)
@@ -439,8 +465,9 @@ theorem executed_certified (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup
   apply hne
   show (if cert (path Av P r cert p0 ξ σ n) (ξ n) (σ n)
       then nxt Av P r (path Av P r cert p0 ξ σ n) (ξ n) (σ n) else path Av P r cert p0 ξ σ n) = _
-  rw [if_neg hc]
+  rw [ite_eq_right hc]
 
+omit [Fintype J] in
 /-- (vi) Every entry of the log is a certified date. -/
 theorem logs_certified (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh)
     (cert : FSt Hh J → Ξ → Sx → Prop) (p0 : FSt Hh J) (ξ : ℕ → Ξ) (σ : ℕ → Sx) (t : ℕ) :
@@ -459,6 +486,7 @@ theorem logs_certified (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx 
       · obtain ⟨i, hi, hci, rfl⟩ := ih e he
         exact ⟨i, by omega, hci, rfl⟩
 
+omit [Fintype J] in
 /-- (vi) The log only grows: the record at `t` is a prefix of the record at every later date. -/
 theorem logs_prefix (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh)
     (cert : FSt Hh J → Ξ → Sx → Prop) (p0 : FSt Hh J) (ξ : ℕ → Ξ) (σ : ℕ → Sx) (t k : ℕ) :
@@ -473,6 +501,7 @@ theorem logs_prefix (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av
       · exact List.prefix_append _ _
       · exact List.prefix_refl _
 
+omit [Fintype J] in
 /-- (vi) Replay: the initial state and the log determine the current state exactly. -/
 theorem replay (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → RSetup Sx (Av X) Hh)
     (cert : FSt Hh J → Ξ → Sx → Prop) (p0 : FSt Hh J) (ξ : ℕ → Ξ) (σ : ℕ → Sx) (t : ℕ) :

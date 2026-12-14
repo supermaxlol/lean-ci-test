@@ -43,12 +43,12 @@ theorem V_cont (hA : IsCompact A) (hr : Continuous (Function.uncurry r))
   | succ n ih =>
     show Continuous fun x => sSup ((fun a => r x a + ∑ s, p s * V A r f p g n (f x a s)) '' A)
     exact hA.continuous_sSup (f := fun x a => r x a + ∑ s, p s * V A r f p g n (f x a s))
-      (hr.add (continuous_finset_sum _ fun s _ => continuous_const.mul (ih.comp (hf s))))
+      (hr.add (continuous_finsetSum _ fun s _ => continuous_const.mul (ih.comp (hf s))))
 
 lemma objc (hA : IsCompact A) (hr : Continuous (Function.uncurry r))
     (hf : ∀ s, Continuous fun xa : X × Act => f xa.1 xa.2 s) (hg : Continuous g) (n : ℕ) (x : X) :
     ContinuousOn (fun a => r x a + ∑ s, p s * V A r f p g n (f x a s)) A :=
-  ((hr.comp (Continuous.prodMk_right x)).add (continuous_finset_sum _ fun s _ =>
+  ((hr.comp (Continuous.prodMk_right x)).add (continuous_finsetSum _ fun s _ =>
     continuous_const.mul ((V_cont hA hr hf hg n).comp ((hf s).comp (Continuous.prodMk_right x))))).continuousOn
 
 /-- (iii) No feasible policy beats the value. -/

@@ -103,7 +103,7 @@ theorem saving_pos {γ : ℝ} (hγ : 0 ≤ γ) {π a c : T → ℝ} (hπ : ∀ t
   have hcont : ContinuousAt (b γ π a c y) 0 := by
     unfold b
     refine ((continuousAt_const.div (continuousAt_const.sub continuousAt_id) (by simpa using hy.ne')).neg).add
-      (continuousAt_const.mul (tendsto_finset_sum _ fun t _ => continuousAt_const.mul
+      (continuousAt_const.mul (tendsto_finsetSum _ fun t _ => continuousAt_const.mul
         (continuousAt_const.div (continuousAt_const.mul continuousAt_id |>.add continuousAt_const)
           (by simpa using (hc t).ne'))))
   have hb0 : 0 < b γ π a c y 0 := by

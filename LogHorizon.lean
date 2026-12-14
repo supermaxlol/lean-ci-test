@@ -91,6 +91,7 @@ theorem step_bound
   have h4 : γ * L π R z ≤ γ * ℓ + γ * Real.log (W - c) := by nlinarith
   unfold K; linarith
 
+omit [Fintype S] in
 lemma ret_smul (t : ℝ) (z : J → ℝ) (s : S) : ret R (t • z) s = t * ret R z s := by
   unfold ret; rw [mul_sum]; exact sum_congr rfl fun j _ => by simp [Pi.smul_apply, smul_eq_mul]; ring
 
@@ -215,7 +216,7 @@ theorem policy_value (hπ1 : ∑ s, π s = 1) {zs : J → ℝ} (hzs : ∀ j, 0 �
         β * ∑ s, π s * val π R β (pol β zs) n (s :: h)
           (ret R ((β * a β n * W / (1 + β * a β n)) • zs) s) = _
       rw [sum_congr rfl fun s _ => by rw [ih _ _ (h4 s)], exp_affine hπ1, a_succ]
-      simp only [b, pol] at h6 ⊢
+      simp only [b] at h6 ⊢
       linarith
 
 /-- (iv) The consumption rate tends to `1 − β`. -/

@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 812 (draft): the retention rule that keeps productive capacity against obsolescence, and the debt spiral.
+/-! Stage 812 : the retention rule that keeps productive capacity against obsolescence, and the debt spiral.
 
 A productive asset of value `K t` yields cash `y K t` per period (`y > 0`) and loses a share `δ t ∈ [0, δ̄]` of its
 value to obsolescence and wear (any path below the bound `δ̄ < 1`).
@@ -118,5 +118,15 @@ theorem debt_exhausts {y D δb K0 : ℝ} (hyδ : δb ≤ y) (hgap : (y - δb) * 
   refine ⟨n, lt_of_le_of_lt (hlin n) ?_⟩
   rw [div_lt_iff₀ hgpos] at hn
   linarith
+
+#print axioms ObsolescenceReserve.own_mono
+#print axioms ObsolescenceReserve.own_floor
+#print axioms ObsolescenceReserve.own_sharp
+#print axioms ObsolescenceReserve.rstar_feasible
+#print axioms ObsolescenceReserve.rstar_protects
+#print axioms ObsolescenceReserve.payout_at_rstar
+#print axioms ObsolescenceReserve.jump_covered
+#print axioms ObsolescenceReserve.debt_spiral
+#print axioms ObsolescenceReserve.debt_exhausts
 
 end ObsolescenceReserve

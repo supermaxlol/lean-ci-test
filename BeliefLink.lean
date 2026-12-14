@@ -40,7 +40,7 @@ theorem log_price {π : Sx → ℝ} {R : Sx → J → ℝ} {q : J → ℝ} {w : 
   have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log c⁻¹ c := fun c hc => Real.hasDerivAt_log hc.ne'
   have hq : ∃ j₀, q j₀ ≠ 0 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have := ho.budget
     simp [hc] at this
     linarith
@@ -70,6 +70,7 @@ theorem log_price {π : Sx → ℝ} {R : Sx → J → ℝ} {q : J → ℝ} {w : 
   rw [mul_sum]
   exact sum_congr rfl fun s _ => by rw [div_eq_mul_inv]; ring
 
+omit [DecidableEq J] in
 /-- (ii) Under spanning, state prices representing share prices are unique. -/
 theorem span_inj {R : Sx → J → ℝ} (hspan : ∀ x : Sx → ℝ, ∃ v, pay R v = x) {z : Sx → ℝ}
     (hz : ∀ j, ∑ s, z s * R s j = 0) : z = 0 := by
@@ -89,6 +90,7 @@ theorem span_inj {R : Sx → J → ℝ} (hspan : ∀ x : Sx → ℝ, ∃ v, pay 
 variable {π : Hh → Sx → ℝ} {R : Sx → J → ℝ} {q : J → ℝ} {S : Hh → ℝ} {Adm : Hh → Set (J → ℝ)}
   {v : Hh → J → ℝ}
 
+omit [Fintype Hh] in
 /-- (iii) With spanning, all households share one set of state prices. -/
 theorem common (hspan : ∀ x : Sx → ℝ, ∃ v, pay R v = x) (hπ1 : ∀ h, ∑ s, π h s = 1) (hS : ∀ h, 0 < S h)
     (ho : ∀ h, Optimum (π h) Real.log R q (S h) (Adm h) (v h)) (h k : Hh) (s : Sx) :
@@ -127,7 +129,7 @@ theorem wealth_eq [Nonempty Hh] (hspan : ∀ x : Sx → ℝ, ∃ v, pay R v = x)
 theorem price_eq [Nonempty Hh] (hspan : ∀ x : Sx → ℝ, ∃ v, pay R v = x) (hπ : ∀ h s, 0 < π h s)
     (hπ1 : ∀ h, ∑ s, π h s = 1) (hS : ∀ h, 0 < S h)
     (ho : ∀ h, Optimum (π h) Real.log R q (S h) (Adm h) (v h)) {Rt : Sx → ℝ}
-    (hclear : ∀ s, ∑ h, pay R (v h) s = Rt s * ∑ h, S h) (h : Hh) (s : Sx) (j : J) :
+    (hclear : ∀ s, ∑ h, pay R (v h) s = Rt s * ∑ h, S h) (h : Hh) (_s : Sx) (j : J) :
     q j = ∑ t, BeliefGrowth.P S π t / Rt t * R t j := by
   rw [log_price (hπ1 h) (hS h) (ho h) j]
   refine sum_congr rfl fun t _ => ?_

@@ -64,6 +64,7 @@ lemma log_loss {t : ℝ} (ht0 : 0 < t) (ht : t < 1 / 2) : -(2 * t) ≤ Real.log 
   rw [one_div] at h2
   linarith
 
+omit [Nonempty ι] in
 /-- (i) Every Eisenberg–Gale maximiser lies in the smooth region. -/
 theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} (hx : Feas x)
     (hu : ∀ k, 0 < M k (x k)) (hopt : ∀ y, Feas y → (∀ k, 0 < M k (y k)) → F B M y ≤ F B M x) :
@@ -118,7 +119,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
         by_cases hm : m = j
         · have hu1 : u j m = 1 := by simp [u, hm]
           rw [hu1, mul_one, hm]; linarith [ht.2]
-        · simp only [u, if_neg hm, mul_zero, add_zero]; exact hx.2 m
+        · simp only [u, ite_eq_right hm, mul_zero, add_zero]; exact hx.2 m
     obtain ⟨t, hF, hg⟩ := (hfe.and hgain).exists
     have hpos : ∀ l, 0 < M l ((x + t • d) l) := fun l => by
       by_cases hl : l = k
@@ -138,17 +139,17 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
   · -- no spare supply: take from a holder `i` of `j`
     obtain ⟨i, hi⟩ : ∃ i, 0 < x i j := by
       by_contra hno
-      push_neg at hno
+      push Not at hno
       have : ∑ l, x l j ≤ 0 := sum_nonpos fun l _ => hno l
       linarith
     have hik : i ≠ k := fun h => by rw [h] at hi; linarith
     set a := x i j with ha
     set d : ι → J → ℝ := fun l m => if l = k then a * u j m else if l = i then -(a * u j m) else 0
     have hyk : ∀ t : ℝ, (x + t • d) k = x k + (t * a) • u j := fun t => by
-      funext m; simp only [d, eq_self_iff_true, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
+      funext m; simp only [d, ite_true, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; ring
     have hyi : ∀ t : ℝ, (x + t • d) i = (1 - t) • x i + t • (x i - a • u j) := fun t => by
       funext m
-      simp only [d, if_neg hik, eq_self_iff_true, ite_true, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
+      simp only [d, ite_eq_right hik, ite_true, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
       ring
     have hyl : ∀ t : ℝ, ∀ l, l ≠ k → l ≠ i → (x + t • d) l = x l := fun t l h1 h2 => by
       funext m; simp [d, h1, h2]
@@ -206,7 +207,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     have hMk0 : 0 < Mk' := (hu k).trans hMk
     -- gain of `k`
     have hKt : K * (t * a) / U = 2 * B i * t / B k := by
-      simp only [K]; field_simp [hi.ne', (hB k).ne', hU0.ne']; try ring
+      simp only [K]; field_simp [hi.ne', (hB k).ne', hU0.ne']
     have hgainK : 2 * B i * t < B k * (Real.log Mk' - Real.log (M k (x k))) := by
       have h1 : K * (t * a) / Mk' < (Mk' - M k (x k)) / Mk' := div_lt_div_of_pos_right hS' hMk0
       have h2 : K * (t * a) / U < K * (t * a) / Mk' := div_lt_div_of_pos_left (mul_pos hK0 hta0) hMk0 hUt
@@ -242,6 +243,7 @@ theorem max_inP (hM : CEI M g P) {B : ι → ℝ} (hB : ∀ k, 0 < B k) {x : ι 
     rw [hyk] at hdiff
     linarith
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- Euler's identity in the smooth region. -/
 theorem euler_loc (hM : CEI M g P) {k : ι} {z : J → ℝ} (hzP : z ∈ P k) :
     ∑ j, g k z j * z j = M k z := by
@@ -257,8 +259,9 @@ theorem euler_loc (hM : CEI M g P) {k : ι} {z : J → ℝ} (hzP : z ∈ P k) :
 
 variable {B : ι → ℝ} {x : ι → J → ℝ}
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- The objective along a direction moves only through the households whose holdings move. -/
-lemma line_deriv (hM : CEI M g P) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin : ∀ k, x k ∈ P k) (d : ι → J → ℝ) :
+lemma line_deriv (hM : CEI M g P) (_hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin : ∀ k, x k ∈ P k) (d : ι → J → ℝ) :
     HasDerivAt (fun ε : ℝ => F B M (x + ε • d)) (∑ k, B k * ((∑ j, g k (x k) j * d k j) / M k (x k))) 0 := by
   unfold F
   refine HasDerivAt.fun_sum fun k _ => ?_
@@ -267,8 +270,9 @@ lemma line_deriv (hM : CEI M g P) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin
     simpa [Pi.add_apply, Pi.smul_apply] using hM.deriv k (x k) (hin k) (d k)
   simpa [div_eq_mul_inv] using (h'.log (by simpa using (hu k).ne')).const_mul (B k)
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- Values stay positive for small steps. -/
-lemma pos_near (hM : CEI M g P) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin : ∀ k, x k ∈ P k) (d : ι → J → ℝ) :
+lemma pos_near (hM : CEI M g P) (_hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin : ∀ k, x k ∈ P k) (d : ι → J → ℝ) :
     ∀ᶠ ε in 𝓝 (0 : ℝ), ∀ k, 0 < M k ((x + ε • d) k) := by
   refine eventually_all.2 fun k => ?_
   have hc := (hM.deriv k (x k) (hin k) (d k)).continuousAt
@@ -276,8 +280,9 @@ lemma pos_near (hM : CEI M g P) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (hin :
     hc.eventually (lt_mem_nhds (by simpa using hu k))
   simpa [Pi.add_apply, Pi.smul_apply] using this
 
+omit [Nonempty ι] in
 /-- (iii a) A holder of `j` has the highest weighted marginal value of `j`. -/
-theorem transfer (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
+theorem transfer (hM : CEI M g P) (_hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
     (hin : ∀ k, x k ∈ P k)
     (hopt : ∀ y, Feas y → (∀ k, 0 < M k (y k)) → F B M y ≤ F B M x) {k k' : ι} {j : J}
     (hkj : 0 < x k j) : B k' * g k' (x k') j / M k' (x k') ≤ B k * g k (x k) j / M k (x k) := by
@@ -292,9 +297,9 @@ theorem transfer (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ 
       unfold e
       by_cases h1 : i = k' ∧ l = j <;> by_cases h2 : i = k ∧ l = j
       · exact absurd (h1.1.symm.trans h2.1) hkk
-      · rw [if_pos h1, if_neg h2]; nlinarith [hx.1 i l]
-      · rw [if_neg h1, if_pos h2]; obtain ⟨rfl, rfl⟩ := h2; linarith [hε.2]
-      · rw [if_neg h1, if_neg h2]; nlinarith [hx.1 i l]
+      · rw [ite_eq_left h1, ite_eq_right h2]; nlinarith [hx.1 i l]
+      · rw [ite_eq_right h1, ite_eq_left h2]; obtain ⟨rfl, rfl⟩ := h2; linarith [hε.2]
+      · rw [ite_eq_right h1, ite_eq_right h2]; nlinarith [hx.1 i l]
     · have : ∑ i, (x + ε • d) i l = ∑ i, x i l := by
         simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,
           sum_sub_distrib]
@@ -321,6 +326,7 @@ theorem transfer (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ 
   rw [hsum] at h
   linarith
 
+omit [Nonempty ι] in
 /-- (iii b) An issue with spare supply has zero marginal value for everyone. -/
 theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
     (hin : ∀ k, x k ∈ P k)
@@ -333,9 +339,9 @@ theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k,
       split_ifs <;> nlinarith [hx.1 i l, hε.1]
     · simp only [e, Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib]
       by_cases hl : l = j
-      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
+      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, ite_true]
         linarith [hε.2]
-      · simp only [hl, and_false, if_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
+      · simp only [hl, and_false, ite_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
   have h := deriv_nonpos (line_deriv (B := B) hM hx hu hin (e k j)) (by
     filter_upwards [hfe, nhdsWithin_le_nhds (pos_near hM hx hu hin (e k j))] with ε h1 h2
     simpa using hopt _ h1 h2)
@@ -343,7 +349,7 @@ theorem unsold (hM : CEI M g P) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k,
     by_cases hi : i = k
     · subst hi; simp [e]
     · simp [e, hi]
-  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', Finset.mem_univ, if_true] at h
+  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', Finset.mem_univ, ite_true] at h
   have h0 : 0 ≤ B k * (g k (x k) j / M k (x k)) :=
     mul_nonneg (hB k).le (div_nonneg (hM.gnn k _ j (hin k)) (hu k).le)
   have : B k * (g k (x k) j / M k (x k)) = 0 := le_antisymm (by simpa [mul_div_assoc] using h) h0

@@ -154,6 +154,7 @@ theorem lpath_exists_unique [Nonempty Hh] {E : (J → ℝ) → Economy Sx J Hh} 
       rw [ih] at h1
       exact lstep_unique hinj (g n).2.1 h1 (hstep n)
 
+omit [Fintype J] in
 /-- (iv) Law of motion of installed capacity. -/
 theorem capacity_law {d : J → ℝ}
     {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {u : Hh → J → ℝ}

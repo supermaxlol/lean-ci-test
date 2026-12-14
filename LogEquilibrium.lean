@@ -32,11 +32,13 @@ variable {Nd J I : Type*} [Fintype Nd] [Fintype J] [Fintype I] [DecidableEq Nd] 
 /-- Expected log utility. -/
 def Ulog (π c : Nd → ℝ) : ℝ := ∑ n, π n * Real.log (c n)
 
+omit [DecidableEq Nd] in
 theorem U_logCap_eq {E : ℝ} (hE : 0 < E) (π c : Nd → ℝ) (h : ∀ n, c n ≤ E) :
     U (logCap E hE) π c = Ulog π c := by
   unfold U Ulog
   exact Finset.sum_congr rfl fun n _ => by rw [logCap_u_eq hE (h n)]
 
+omit [DecidableEq Nd] in
 theorem Ulog_comb (π c c' : Nd → ℝ) (hπ : ∀ n, 0 < π n) (hc : ∀ n, 0 < c n)
     (hc' : ∀ n, 0 < c' n) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     (1 - t) * Ulog π c + t * Ulog π c' ≤ Ulog π (fun n => (1 - t) * c n + t * c' n) := by

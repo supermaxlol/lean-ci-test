@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 815 (draft): allocating scarce energy between competing uses; the bottleneck and the shadow price.
+/-! Stage 815 : allocating scarce energy between competing uses; the bottleneck and the shadow price.
 
 (a) Bottleneck. Useful computation is `Q = min H (min (Eg / e) (min C (min N Dm)))` (paper §3.2): hardware, energy
 per unit `e > 0`, cooling, network, demand. `q_le`: `Q` is at most each input; `more_H_useless`,
@@ -136,5 +136,12 @@ theorem exchange [DecidableEq ι] {cap v x : ι → ℝ} {E : ℝ} (hx : feasibl
   have := hopt y hy
   rw [hval] at this
   nlinarith
+
+#print axioms EnergyAllocation.q_le
+#print axioms EnergyAllocation.more_H_useless
+#print axioms EnergyAllocation.more_energy_useless
+#print axioms EnergyAllocation.opt_exists
+#print axioms EnergyAllocation.shadow_optimal
+#print axioms EnergyAllocation.exchange
 
 end EnergyAllocation

@@ -30,6 +30,7 @@ section Compact
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
 
+omit [NormedSpace ℝ E] in
 theorem no_zero_near {Φ : E × ℝ → F} {K : Set E} (hK : IsCompact K)
     (hc : ContinuousOn Φ (K ×ˢ Set.Icc (0 : ℝ) 1)) (h0 : ∀ x ∈ K, Φ (x, 0) ≠ 0) :
     ∃ ε > 0, ∀ e, 0 ≤ e → e < ε → ∀ x ∈ K, Φ (x, e) ≠ 0 := by
@@ -91,7 +92,7 @@ theorem idx_lt (h : H) : idx bh h < mc bh :=
 
 theorem Bc_idx (h : H) : Bc bh (idx bh h) = bh h := by
   unfold Bc
-  rw [dif_pos (idx_lt bh h)]
+  rw [dite_eq_left (idx_lt bh h)]
   have : (⟨idx bh h, idx_lt bh h⟩ : Fin (mc bh))
       = (iso bh).symm ⟨bh h, mem_image_of_mem bh (mem_univ h)⟩ := Fin.ext rfl
   rw [this, OrderIso.apply_symm_apply]
@@ -99,18 +100,18 @@ theorem Bc_idx (h : H) : Bc bh (idx bh h) = bh h := by
 theorem Bc_strict (i j : ℕ) (hij : i < j) (hj : j < mc bh) : Bc bh i < Bc bh j := by
   have hi : i < mc bh := lt_trans hij hj
   unfold Bc
-  rw [dif_pos hi, dif_pos hj]
+  rw [dite_eq_left hi, dite_eq_left hj]
   exact Subtype.coe_lt_coe.2 ((iso bh).strictMono (show (⟨i, hi⟩ : Fin (mc bh)) < ⟨j, hj⟩ from hij))
 
 theorem Bc_mem {j : ℕ} (hj : j < mc bh) : ∃ h, bh h = Bc bh j := by
   obtain ⟨h, -, hh⟩ := mem_image.1 (iso bh ⟨j, hj⟩).2
-  exact ⟨h, by unfold Bc; rw [dif_pos hj]; exact hh⟩
+  exact ⟨h, by unfold Bc; rw [dite_eq_left hj]; exact hh⟩
 
 theorem idx_of {h : H} {j : ℕ} (hj : j < mc bh) (hh : bh h = Bc bh j) : idx bh h = j := by
   have h1 : (⟨bh h, mem_image_of_mem bh (mem_univ h)⟩ : Sv bh) = iso bh ⟨j, hj⟩ := by
     apply Subtype.ext
     show bh h = (iso bh ⟨j, hj⟩).1
-    rw [hh]; unfold Bc; rw [dif_pos hj]
+    rw [hh]; unfold Bc; rw [dite_eq_left hj]
   unfold idx
   rw [h1, OrderIso.symm_apply_apply]
 

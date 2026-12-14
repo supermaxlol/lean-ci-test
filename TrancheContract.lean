@@ -84,4 +84,11 @@ theorem trade_exists (hκ0 : 0 < κ) (hκ1 : κ < 1) (hρ0 : 0 ≤ ρ) (hρ1 : �
   · intro h
     exact ⟨v, le_rfl, reserve_safe hκ0 hκ1 hρ0 hρ1 h hF⟩
 
+#print axioms TrancheContract.path_between
+#print axioms TrancheContract.reserve_safe
+#print axioms TrancheContract.reserve_sharp
+#print axioms TrancheContract.receipts_gain
+#print axioms TrancheContract.payback
+#print axioms TrancheContract.trade_exists
+
 end TrancheContract

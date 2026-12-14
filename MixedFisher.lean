@@ -43,6 +43,7 @@ structure CE (M : ι → (J → ℝ) → ℝ) (g : ι → (J → ℝ) → J → 
 
 variable {M : ι → (J → ℝ) → ℝ} {g : ι → (J → ℝ) → J → ℝ}
 
+omit [Fintype ι] [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 /-- (i) Euler's identity. -/
 theorem euler (hM : CE M g) {k : ι} {z : J → ℝ} (hz : z ∈ C) (hpos : 0 < M k z) :
     ∑ j, g k z j * z j = M k z := by
@@ -61,9 +62,11 @@ def Feas (x : ι → J → ℝ) : Prop := (∀ k, x k ∈ C) ∧ ∀ j, ∑ k, x
 /-- Eisenberg–Gale objective. -/
 def F (B : ι → ℝ) (M : ι → (J → ℝ) → ℝ) (x : ι → J → ℝ) : ℝ := ∑ k, B k * Real.log (M k (x k))
 
+omit [Fintype J] [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 lemma feas_le {x : ι → J → ℝ} (hx : Feas x) (k : ι) (j : J) : x k j ≤ 1 :=
   (single_le_sum (f := fun i => x i j) (fun i _ => hx.1 i j) (Finset.mem_univ k)).trans (hx.2 j)
 
+omit [Fintype J] [DecidableEq J] in
 /-- (ii) An Eisenberg–Gale maximiser with positive values exists (uses only continuity, homogeneity and `M k 1 > 0`). -/
 theorem eg_exists_of (hcont : ∀ k, ContinuousOn (M k) C)
     (hhom : ∀ k z (t : ℝ), z ∈ C → 0 < t → M k (t • z) = t * M k z) (hone : ∀ k, 0 < M k (fun _ => 1))
@@ -141,11 +144,11 @@ theorem eg_exists_of (hcont : ∀ k, ContinuousOn (M k) C)
       isClosed_iInter fun k => (hMc k).preimage_isClosed_of_isClosed hKf.isClosed isClosed_Ici
     have heq : K = ⋂ k, Kf ∩ (fun y : ι → J → ℝ => M k (y k)) ⁻¹' Ici η := by
       ext y
-      simp only [K, mem_inter_iff, mem_iInter, Set.mem_preimage, Set.mem_Ici, Set.mem_setOf_eq]
+      simp only [K, mem_inter_iff, mem_iInter, Set.mem_preimage, Set.mem_Ici, Set.mem_ofPred_eq]
       exact ⟨fun h k => ⟨h.1, h.2 k⟩, fun h => ⟨(h (Classical.arbitrary ι)).1, fun k => (h k).2⟩⟩
     rw [heq]; exact hcl
   have hFc : ContinuousOn (F B M) K := by
-    refine continuousOn_finset_sum _ fun k _ => continuousOn_const.mul ?_
+    refine continuousOn_finsetSum _ fun k _ => continuousOn_const.mul ?_
     exact ((hMc k).mono inter_subset_left).log fun y hy =>
       (hη.trans_le (mem_iInter.1 hy.2 k)).ne'
   have hx₀K : x₀ ∈ K := ⟨hx₀, mem_iInter.2 hηu⟩
@@ -153,10 +156,11 @@ theorem eg_exists_of (hcont : ∀ k, ContinuousOn (M k) C)
   refine ⟨x, hxK.1, fun k => hη.trans_le (mem_iInter.1 hxK.2 k), fun y hy hpos => ?_⟩
   by_cases hyK : ∀ k, η ≤ M k (y k)
   · exact hmax ⟨hy, mem_iInter.2 hyK⟩
-  · push_neg at hyK
+  · push Not at hyK
     obtain ⟨k, hk⟩ := hyK
     exact (hlow y hy hpos k hk).le.trans (hmax hx₀K)
 
+omit [DecidableEq J] in
 /-- (ii) for the `CE` structure. -/
 theorem eg_exists (hM : CE M g) {B : ι → ℝ} (hB : ∀ k, 0 < B k) :
     ∃ x, Feas x ∧ (∀ k, 0 < M k (x k)) ∧ ∀ y, Feas y → (∀ k, 0 < M k (y k)) → F B M y ≤ F B M x :=
@@ -166,7 +170,7 @@ theorem eg_exists (hM : CE M g) {B : ι → ℝ} (hB : ∀ k, 0 < B k) :
 lemma deriv_nonpos {φ : ℝ → ℝ} {D : ℝ} (hd : HasDerivAt φ D 0) (hmax : ∀ᶠ ε in 𝓝[>] 0, φ ε ≤ φ 0) :
     D ≤ 0 := by
   by_contra hD
-  push_neg at hD
+  push Not at hD
   have hsl := (hasDerivWithinAt_iff_tendsto_slope' (s := Ioi (0 : ℝ)) (by simp)).1 hd.hasDerivWithinAt
   obtain ⟨z, hz, hzm, hzp⟩ := ((hsl.eventually (lt_mem_nhds hD)).and
     (hmax.and self_mem_nhdsWithin)).exists
@@ -176,6 +180,7 @@ lemma deriv_nonpos {φ : ℝ → ℝ} {D : ℝ} (hd : HasDerivAt φ D 0) (hmax :
 
 variable {B : ι → ℝ} {x : ι → J → ℝ}
 
+omit [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 /-- The objective along a direction moves only through the households whose holdings move. -/
 lemma line_deriv (hM : CE M g) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (d : ι → J → ℝ) :
     HasDerivAt (fun ε : ℝ => F B M (x + ε • d)) (∑ k, B k * ((∑ j, g k (x k) j * d k j) / M k (x k))) 0 := by
@@ -186,6 +191,7 @@ lemma line_deriv (hM : CE M g) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (d : ι
     simpa [Pi.add_apply, Pi.smul_apply] using hM.deriv k (x k) (hx.1 k) (hu k) (d k)
   simpa [div_eq_mul_inv] using (h'.log (by simpa using (hu k).ne')).const_mul (B k)
 
+omit [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 /-- Values stay positive for small steps. -/
 lemma pos_near (hM : CE M g) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (d : ι → J → ℝ) :
     ∀ᶠ ε in 𝓝 (0 : ℝ), ∀ k, 0 < M k ((x + ε • d) k) := by
@@ -198,8 +204,9 @@ lemma pos_near (hM : CE M g) (hx : Feas x) (hu : ∀ k, 0 < M k (x k)) (d : ι �
 /-- Unit allocation. -/
 def e (k : ι) (j : J) : ι → J → ℝ := fun i l => if i = k ∧ l = j then 1 else 0
 
+omit [Nonempty ι] in
 /-- (iii a) A holder of `j` has the highest weighted marginal value of `j`. -/
-theorem transfer (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
+theorem transfer (hM : CE M g) (_hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
     (hopt : ∀ y, Feas y → (∀ k, 0 < M k (y k)) → F B M y ≤ F B M x) {k k' : ι} {j : J}
     (hkj : 0 < x k j) : B k' * g k' (x k') j / M k' (x k') ≤ B k * g k (x k) j / M k (x k) := by
   by_cases hkk : k' = k
@@ -213,9 +220,9 @@ theorem transfer (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 
       unfold e
       by_cases h1 : i = k' ∧ l = j <;> by_cases h2 : i = k ∧ l = j
       · exact absurd (h1.1.symm.trans h2.1) hkk
-      · rw [if_pos h1, if_neg h2]; nlinarith [hx.1 i l]
-      · rw [if_neg h1, if_pos h2]; obtain ⟨rfl, rfl⟩ := h2; linarith [hε.2]
-      · rw [if_neg h1, if_neg h2]; nlinarith [hx.1 i l]
+      · rw [ite_eq_left h1, ite_eq_right h2]; nlinarith [hx.1 i l]
+      · rw [ite_eq_right h1, ite_eq_left h2]; obtain ⟨rfl, rfl⟩ := h2; linarith [hε.2]
+      · rw [ite_eq_right h1, ite_eq_right h2]; nlinarith [hx.1 i l]
     · have : ∑ i, (x + ε • d) i l = ∑ i, x i l := by
         simp only [d, e, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,
           sum_sub_distrib]
@@ -242,6 +249,7 @@ theorem transfer (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 
   rw [hsum] at h
   linarith
 
+omit [Nonempty ι] in
 /-- (iii b) An issue with spare supply has zero marginal value for everyone. -/
 theorem unsold (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 < M k (x k))
     (hopt : ∀ y, Feas y → (∀ k, 0 < M k (y k)) → F B M y ≤ F B M x) {j : J} (hj : ∑ k, x k j < 1)
@@ -253,9 +261,9 @@ theorem unsold (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 
       split_ifs <;> nlinarith [hx.1 i l, hε.1]
     · simp only [e, Pi.add_apply, Pi.smul_apply, smul_eq_mul, sum_add_distrib]
       by_cases hl : l = j
-      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
+      · subst hl; simp only [and_true, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, ite_true]
         linarith [hε.2]
-      · simp only [hl, and_false, if_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
+      · simp only [hl, and_false, ite_false, mul_zero, sum_const_zero, add_zero]; exact hx.2 l
   have h := deriv_nonpos (line_deriv (B := B) hM hx hu (e k j)) (by
     filter_upwards [hfe, nhdsWithin_le_nhds (pos_near hM hx hu (e k j))] with ε h1 h2
     simpa using hopt _ h1 h2)
@@ -263,7 +271,7 @@ theorem unsold (hM : CE M g) (hB : ∀ k, 0 < B k) (hx : Feas x) (hu : ∀ k, 0 
     by_cases hi : i = k
     · subst hi; simp [e]
     · simp [e, hi]
-  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', Finset.mem_univ, if_true] at h
+  simp only [hdk, mul_ite, mul_zero, ite_div, zero_div, sum_ite_eq', Finset.mem_univ, ite_true] at h
   have h0 : 0 ≤ B k * (g k (x k) j / M k (x k)) :=
     mul_nonneg (hB k).le (div_nonneg (hM.gnn k _ j (hx.1 k) (hu k)) (hu k).le)
   have : B k * (g k (x k) j / M k (x k)) = 0 := le_antisymm (by simpa [mul_div_assoc] using h) h0

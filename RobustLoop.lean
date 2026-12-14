@@ -44,6 +44,7 @@ def RStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → Setup S
     (p' : (Hh → ℝ) × (Hh → J → ℝ)) : Prop :=
   EStep Av (fun X => P X ξ) (Dd F dS s) p s p'
 
+omit [Fintype J] in
 /-- (i) Exactly one path for every sequence of shocks and states. -/
 theorem rpath_exists_unique [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → Setup Sx (Av X) Hh}
     {F : Sx → J → Prop} {dS : Sx → J → ℝ} (hd1 : ∀ s j, dS s j ≤ 1)
@@ -82,6 +83,7 @@ theorem branch_accounts {K : Type*} [Fintype K] [Nonempty Hh] {Q : Setup Sx K Hh
     fun h => mul_le_of_le_one_left (fallowed2_nonneg e hH h s) (frac_le_one (ffund2_nonneg e hH s)),
     pay_le_pool (ffund2_nonneg e hH s)⟩
 
+omit [Fintype J] in
 /-- (iii) A failed project carries no installed units forward. -/
 theorem rfailed_removed {P : ∀ X : J → ℝ, Ξ → Setup Sx (Av X) Hh} {F : Sx → J → Prop}
     {dS : Sx → J → ℝ} {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {ξ : Ξ} {s : Sx}
@@ -92,6 +94,7 @@ theorem rfailed_removed {P : ∀ X : J → ℝ, Ξ → Setup Sx (Av X) Hh} {F : 
   · exact (hm h ⟨j, hj⟩).trans (by simp [Dd, hF])
   · rfl
 
+omit [Fintype J] in
 /-- (iv) A closed project carries no installed units forward. -/
 theorem rexit {P : ∀ X : J → ℝ, Ξ → Setup Sx (Av X) Hh} {F : Sx → J → Prop}
     {dS : Sx → J → ℝ} {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {ξ : Ξ} {s : Sx}

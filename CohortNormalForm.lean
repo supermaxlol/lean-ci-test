@@ -56,7 +56,7 @@ theorem to_normal (g σ c γ : ℝ) (b x0 : H → ℝ) (hb : ∀ h, 0 < b h) (hg
     unfold CohortBox.T Tm Tc
     refine sum_congr rfl fun k _ => ?_
     rw [mul_pow]
-    field_simp [(pow_pos hα k).ne'] <;> ring
+    field_simp [(pow_pos hα k).ne']
   -- powers of the rescaled path
   have hpow : ∀ t ≤ N, (rho (rr γ Q) t / α ^ t) ^ κ⁻¹ = PP t / a ^ t := by
     intro t ht

@@ -147,6 +147,7 @@ def path (f : X → Act → X) (x0 : X) (p : ℕ → Act) : ℕ → X
 def disc (r : X → Act → ℝ) (f : X → Act → X) (β : ℝ) (x0 : X) (p : ℕ → Act) (n : ℕ) : ℝ :=
   ∑ t ∈ range n, β ^ t * r (path f x0 p t) (p t)
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 lemma disc_succ (x0 : X) (p : ℕ → Act) (n : ℕ) :
     disc r f β x0 p (n + 1) = disc r f β x0 p n + β ^ n * r (path f x0 p n) (p n) := by
   simp only [disc, Finset.sum_range_succ]
@@ -179,6 +180,7 @@ def gpath (f : X → Act → X) (σ : X → Act) (x0 : X) : ℕ → X
   | 0 => x0
   | n + 1 => f (gpath f σ x0 n) (σ (gpath f σ x0 n))
 
+omit [TopologicalSpace X] [TopologicalSpace Act] in
 lemma path_greedy (σ : X → Act) (x0 : X) (n : ℕ) :
     path f x0 (fun t => σ (gpath f σ x0 t)) n = gpath f σ x0 n := by
   induction n with

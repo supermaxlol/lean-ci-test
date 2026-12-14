@@ -36,6 +36,7 @@ theorem concave_between {V : ℝ → ℝ} (hV : ConcaveOn ℝ (Icc (0 : ℝ) 1) 
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- (ii) Every weighted median of favourites is undefeated under concave values. -/
 theorem median_undefeated {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι → ℝ → ℝ}
     (hV : ∀ k, ConcaveOn ℝ (Icc (0 : ℝ) 1) (V k)) (ht : ∀ k, t k ∈ Icc (0 : ℝ) 1)
@@ -56,6 +57,7 @@ theorem median_undefeated {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {V : ι →
   · refine hhi.trans (mul_le_mul_of_nonneg_left (mono _ fun k hk => ?_) zero_le_two)
     exact concave_between (hV k) (ht k) hx (hpk k x hx) (Set.mem_uIcc.2 (Or.inr ⟨hxm, hk⟩))
 
+omit [DecidableEq ι] in
 /-- (iii) The foreseen rate is undefeated in 524's pool vote at the incomes it induces. -/
 theorem foreseen_cundef {Sx : Type*} [Fintype Sx] {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k)
     {π y y' : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s) (hy : ∀ k s, 0 < y k s) (hy' : ∀ k s, 0 < y' k s)

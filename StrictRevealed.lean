@@ -71,7 +71,6 @@ lemma ψ_cont : Continuous (ψ ε W) := by
   unfold ψ
   refine continuous_if_le continuous_const continuous_id (continuous_id.div_const _).continuousOn
     (continuous_id.div_const _).continuousOn fun t ht => ?_
-  try simp only [id] at ht
   rw [← ht]; simp
 
 variable {h : ℝ → ℝ}
@@ -82,21 +81,24 @@ lemma phi_le (hsl : ∀ a b, a < b → h b - h a < b - a) {u v : ℝ} (huv : u �
   · rw [e]
   · linarith [hsl u v l]
 
+omit [DecidableEq S] in
 lemma I_eq (a q y : S → ℝ) : I h a q y = dot q y - dot q a - ∑ s, q s * h (y s - a s) := by
   unfold I dot
   rw [← sum_sub_distrib, ← sum_sub_distrib]
   exact sum_congr rfl fun s _ => by ring
 
+omit [DecidableEq S] in
 /-- The score at the anchor is zero. -/
 lemma I_self (h0 : h 0 = 0) (a q : S → ℝ) : I h a q a = 0 := by
   unfold I; simp [h0]
 
+omit [DecidableEq S] in
 /-- (ii) helper: off the anchor, inside the budget, the score is negative. -/
 lemma I_neg (h0 : h 0 = 0) (hpos : ∀ t, t ≠ 0 → 0 < h t) {p a y : S → ℝ} (hp : ∀ s, 0 < p s) (ha : dot p a = 0)
     (hy : dot p y ≤ 0) (hne : y ≠ a) : I h a p y < 0 := by
   rw [I_eq, ha]
   obtain ⟨s0, hs0⟩ : ∃ s, y s ≠ a s := by
-    by_contra hc; push_neg at hc; exact hne (funext hc)
+    by_contra hc; push Not at hc; exact hne (funext hc)
   have hh : ∀ s, 0 ≤ p s * h (y s - a s) := fun s => by
     by_cases e : y s - a s = 0
     · rw [e, h0, mul_zero]
@@ -125,18 +127,18 @@ lemma G_ge (hε : 0 < ε) (hW : 0 < W) {P : Set (S → ℝ)} (hP : P ⊆ Cap) (h
   · have hJ : ε * D ≤ J := le_trans (mul_le_mul_of_nonneg_right (hwε p hp) hD) hI
     have hJ0 : 0 ≤ J := le_trans (mul_nonneg hε.le hD) hJ
     have : D ≤ J / ε := by rw [le_div_iff₀ hε]; linarith
-    unfold ψ; rw [if_pos hJ0]
+    unfold ψ; rw [ite_eq_left hJ0]
     linarith
   · rcases le_or_gt 0 J with hJ0 | hJ0
     · have : 0 ≤ ψ ε W J := by rw [← ψ_zero (ε := ε) (W := W)]; exact ψ_le hε hW hJ0
       linarith
     · have hJW : W * D ≤ J := le_trans (mul_le_mul_of_nonpos_right (hwW p hp) hD.le) hI
       have : D ≤ J / W := by rw [le_div_iff₀ hW]; linarith
-      unfold ψ; rw [if_neg (not_le.2 hJ0)]
+      unfold ψ; rw [ite_eq_right (not_le.2 hJ0)]
       linarith
 
 /-- Continuity of the per-price utility, jointly in the bundle and the (subtype) price. -/
-lemma G_joint (hε : 0 < ε) (hW : 0 < W) {P : Set (S → ℝ)} {w : (S → ℝ) → ℝ} (hw : ContinuousOn w P)
+lemma G_joint (_hε : 0 < ε) (_hW : 0 < W) {P : Set (S → ℝ)} {w : (S → ℝ) → ℝ} (hw : ContinuousOn w P)
     (hh : Continuous h) (k : S) :
     Continuous (fun r : (S → ℝ) × P => G ε W h k w r.2.1 r.1) := by
   have hq : Continuous fun r : (S → ℝ) × P => r.2.1 := continuous_subtype_val.comp continuous_snd
@@ -147,7 +149,7 @@ lemma G_joint (hε : 0 < ε) (hW : 0 < W) {P : Set (S → ℝ)} {w : (S → ℝ)
     exact hwc.mul (continuous_const.sub (((continuous_apply k).comp hq).mul ((continuous_apply s).comp hq)))
   have hI : Continuous fun r : (S → ℝ) × P => I h (trade w k r.2.1) r.2.1 r.1 := by
     unfold I
-    refine continuous_finset_sum _ fun s _ => ((continuous_apply s).comp hq).mul ?_
+    refine continuous_finsetSum _ fun s _ => ((continuous_apply s).comp hq).mul ?_
     have hd := ((continuous_apply s).comp continuous_fst).sub (hx s)
     exact hd.sub (hh.comp hd)
   unfold G
@@ -157,7 +159,7 @@ variable {P : Set (S → ℝ)} {w : (S → ℝ) → ℝ}
 
 lemma G_contOn (hε : 0 < ε) (hW : 0 < W) (hw : ContinuousOn w P) (hh : Continuous h) (k : S) (y : S → ℝ) :
     ContinuousOn (fun q => G ε W h k w q y) P := by
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   exact (G_joint hε hW hw hh k).comp (Continuous.prodMk continuous_const continuous_id)
 
 lemma bdd (hε : 0 < ε) (hW : 0 < W) (hPc : IsCompact P) (hw : ContinuousOn w P) (hh : Continuous h)
@@ -220,7 +222,7 @@ lemma I_strict (F : Flat P ε W h k w) {q a b : S → ℝ} (hq : ∀ s, 0 < q s)
     {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1) :
     t * I h c q a + (1 - t) * I h c q b < I h c q (t • a + (1 - t) • b) := by
   obtain ⟨s0, hs0⟩ : ∃ s, a s ≠ b s := by
-    by_contra hc; push_neg at hc; exact hab (funext hc)
+    by_contra hc; push Not at hc; exact hab (funext hc)
   unfold I
   rw [mul_sum, mul_sum, ← sum_add_distrib]
   have e : ∀ s, (t • a + (1 - t) • b) s - c s = t * (a s - c s) + (1 - t) * (b s - c s) := fun s => by
@@ -262,7 +264,7 @@ theorem strict_mono (F : Flat P ε W h k w) {y y' : S → ℝ} (hle : ∀ s, y s
   obtain ⟨q, hq, hU⟩ := attained F.hε F.hW F.hPc F.hne F.hw F.hh k y'
   rw [hU]
   obtain ⟨s0, hs0⟩ : ∃ s, y s ≠ y' s := by
-    by_contra hc; push_neg at hc; exact hne (funext hc)
+    by_contra hc; push Not at hc; exact hne (funext hc)
   have hI : I h (trade w k q) q y < I h (trade w k q) q y' := by
     unfold I
     refine sum_lt_sum (fun s _ => mul_le_mul_of_nonneg_left

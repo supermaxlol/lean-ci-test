@@ -62,7 +62,7 @@ theorem loop_exists {ρ : ℝ} {γ W : H → ℝ} {m : ℝ → ℝ} (hγ : ∀ h
   have hc : ContinuousOn (fun S => agg ρ γ W m S - S) (Icc 0 Wt) := by
     refine ContinuousOn.sub ?_ continuousOn_id
     unfold agg
-    refine continuousOn_finset_sum _ fun h _ => ContinuousOn.mul ?_ continuousOn_const
+    refine continuousOn_finsetSum _ fun h _ => ContinuousOn.mul ?_ continuousOn_const
     unfold sr
     have hk := kap_cont (ρ := ρ) (hγ h) hm hpos
     exact hk.div (continuousOn_const.add hk) fun x hx =>

@@ -48,7 +48,7 @@ theorem saving_anti {γ : ℝ} (hγ : 0 ≤ γ) {π a a' c c' : T → ℝ} (hπ 
     (hx : x ∈ Ico (0 : ℝ) y) (hm : ∀ z ∈ Ico (0 : ℝ) y, V γ π a c y z ≤ V γ π a c y x)
     (hx' : x' ∈ Ico (0 : ℝ) y) (hm' : ∀ z ∈ Ico (0 : ℝ) y, V γ π a' c' y z ≤ V γ π a' c' y x') : x' ≤ x := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have ha : ∀ t, 0 < a t := fun t => (ha' t).trans_le (haa t)
   -- under (a, c), x' does at least as well as x
   have hgain : V γ π a' c' y x' - V γ π a' c' y x ≤ V γ π a c y x' - V γ π a c y x := by

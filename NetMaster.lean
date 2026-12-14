@@ -46,6 +46,7 @@ def NMStep (Av : (J → ℝ) → Finset J) (P : ∀ X : J → ℝ, Ξ → (J →
 
 variable {Av : (J → ℝ) → Finset J}
 
+omit [Fintype J] in
 /-- (i) A next state exists. -/
 theorem nmstep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh)
     (oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ) (ω : J → Icc (0 : ℝ) 1) (F : Sx → J → Prop)
@@ -57,6 +58,7 @@ theorem nmstep_exists [Nonempty Hh] (P : ∀ X : J → ℝ, Ξ → (J → ℝ) �
     fun j => EffortLearning.upd lr p.2.2.2 (obs (P (Xc p.2.1) ξ p.2.2.2).E.R p.2.2.2 s) j),
     b, hk, rfl, fun _ => rfl⟩
 
+omit [Fintype J] in
 /-- (i) Admissibility is preserved. -/
 theorem nmstep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -78,6 +80,7 @@ theorem nmstep_pos [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → 
     have h5 := mul_nonneg (hr0 j) h3
     linarith
 
+omit [Fintype J] in
 /-- (i) The next state is unique. -/
 theorem nmstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -96,6 +99,7 @@ theorem nmstep_unique {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (A
   simp only [Prod.mk.injEq]
   exact ⟨hx, hy, hr, hm⟩
 
+omit [Fintype J] in
 /-- (i) Exactly one path for every sequence of shocks and states. -/
 theorem nmpath_exists_unique [Nonempty Hh] {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -126,6 +130,7 @@ theorem net_master_accounts [Nonempty Hh] {K : Type*} [Fintype K] (Q : Setup Sx 
     ∑ h, finalN Q c ω H q u lam r h s + rsvN Q c ω H q u lam r s = ∑ h, fincN Q c ω H q u h s + r :=
   balanceN Q c ω H q u lam r s
 
+omit [Fintype J] in
 /-- (iii) A failed project carries no units forward. -/
 theorem net_master_failed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}
@@ -137,6 +142,7 @@ theorem net_master_failed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup S
   · have hmj := hm h ⟨j, hj⟩; simp only at hmj; rw [hmj]; simp [Dd, hF]
   · rfl
 
+omit [Fintype J] in
 /-- (iii) A project off the menu carries no units forward. -/
 theorem net_master_closed {P : ∀ X : J → ℝ, Ξ → (J → ℝ) → Setup Sx (Av X) Hh}
     {oc : ∀ X : J → ℝ, Ξ → Sx → Av X → ℝ} {ω : J → Icc (0 : ℝ) 1} {F : Sx → J → Prop}

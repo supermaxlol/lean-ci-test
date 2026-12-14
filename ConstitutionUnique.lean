@@ -1,6 +1,6 @@
 import UnifiedConstitution
 
-/-! Stage 833 (draft): the numbers of the unified constitution are unique.
+/-! Stage 833: the numbers of the unified constitution are unique.
 
 832 proves that a unified constitution exists but not that it is unique. Here:
 
@@ -103,5 +103,10 @@ theorem test_not_unique (πp D wf : ℝ) (σ σ' : ℝ) :
     GeneralEvidence.flg πp D wf (fun _ => 0) (fun _ => 0) σ =
       GeneralEvidence.flg πp D wf (fun _ => 0) (fun _ => 0) σ' := by
   simp [GeneralEvidence.flg]
+
+#print axioms ConstitutionUnique.return_unique
+#print axioms ConstitutionUnique.numbers_unique
+#print axioms ConstitutionUnique.alloc_not_unique
+#print axioms ConstitutionUnique.test_not_unique
 
 end ConstitutionUnique

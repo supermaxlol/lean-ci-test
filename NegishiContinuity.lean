@@ -42,7 +42,7 @@ theorem argmax_image_continuous {P X Y : Type*} [TopologicalSpace P] [FirstCount
   have hA : IsClosed {pr : P × X | pr.2 ∈ argmax F (fun _ => B) pr.1} :=
     argmax_closedGraph F hF (fun _ => B) (hBc.preimage continuous_snd)
       (fun p y hy q _ => ⟨fun _ => y, fun _ => hy, tendsto_const_nhds⟩)
-  haveI : CompactSpace B := isCompact_iff_compactSpace.1 hB
+  have : CompactSpace B := isCompact_iff_compactSpace.1 hB
   let m : P × B → P × Y := Prod.map id (fun b : B => g b)
   have hm : IsClosedMap m :=
     (isProperMap_id.prodMap ((hg.comp continuous_subtype_val).isProperMap)).isClosedMap
@@ -81,23 +81,25 @@ def F (θ c : J → ℝ) (π : Hh → Sx → ℝ) (R : Sx → J → ℝ) (y : Hh
 /-- Wealth profile of an allocation. -/
 def prof (R : Sx → J → ℝ) (u : Hh → J → ℝ) : Hh → Sx → ℝ := fun h s => W R (u h) s
 
+omit [Fintype Sx] [Fintype Hh] in
 lemma W_cont (R : Sx → J → ℝ) (h : Hh) (s : Sx) : Continuous fun u : Hh → J → ℝ => W R (u h) s := by
   unfold W; fun_prop
 
 lemma F_cont {θ c : J → ℝ} {π : Hh → Sx → ℝ} {R : Sx → J → ℝ} {y : Hh → ℝ} (hy : ∀ h, 0 < y h) :
     Continuous (F θ c π R y) := by
   unfold F costs
-  refine Continuous.sub (continuous_finset_sum _ fun h _ => ?_) (by fun_prop)
+  refine Continuous.sub (continuous_finsetSum _ fun h _ => ?_) (by fun_prop)
   refine ((continuous_apply h).comp (continuous_subtype_val.comp continuous_fst)).mul
-    (continuous_finset_sum _ fun s _ => continuous_const.mul ?_)
+    (continuous_finsetSum _ fun s _ => continuous_const.mul ?_)
   refine Continuous.log ?_ fun pr => ?_
   · exact (((W_cont R h s).comp continuous_snd).add continuous_const).max continuous_const
   · exact (lt_of_lt_of_le (half_pos (hy h)) (le_max_right _ _)).ne'
 
+omit [Fintype J] in
 lemma feas_closed (K : J → ℝ) : IsClosed {u : Hh → J → ℝ | Feas K u} := by
   have e : {u : Hh → J → ℝ | Feas K u} =
       (⋂ h, ⋂ j, {u : Hh → J → ℝ | 0 ≤ u h j}) ∩ ⋂ j, {u : Hh → J → ℝ | ∑ h, u h j ≤ K j} := by
-    ext u; simp only [Feas, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_iInter]
+    ext u; simp only [Feas, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
   rw [e]
   exact (isClosed_iInter fun h => isClosed_iInter fun j =>
       isClosed_le continuous_const
@@ -105,10 +107,12 @@ lemma feas_closed (K : J → ℝ) : IsClosed {u : Hh → J → ℝ | Feas K u} :
     (isClosed_iInter fun j => isClosed_le (show Continuous fun u : Hh → J → ℝ => ∑ h, u h j by fun_prop)
       continuous_const)
 
+omit [Fintype J] in
 lemma feas_compact (K : J → ℝ) : IsCompact {u : Hh → J → ℝ | Feas K u} := by
   refine (isCompact_univ_pi fun _ => isCompact_univ_pi fun j => isCompact_Icc (a := 0) (b := K j)).of_isClosed_subset
     (feas_closed K) fun u hu h _ j _ => ⟨hu.1 h j, unit_le hu h j⟩
 
+omit [Fintype J] in
 lemma feas_mid {K : J → ℝ} {u v : Hh → J → ℝ} (hu : Feas K u) (hv : Feas K v) :
     Feas K (fun h j => (u h j + v h j) / 2) := by
   refine ⟨fun h j => by have := hu.1 h j; have := hv.1 h j; positivity, fun j => ?_⟩
@@ -116,6 +120,7 @@ lemma feas_mid {K : J → ℝ} {u v : Hh → J → ℝ} (hu : Feas K u) (hv : Fe
     rw [← Finset.sum_div, Finset.sum_add_distrib]
   rw [e]; linarith [hu.2 j, hv.2 j]
 
+omit [Fintype Sx] in
 lemma W_mid (R : Sx → J → ℝ) (u v : J → ℝ) (s : Sx) :
     W R (fun j => (u j + v j) / 2) s = (W R u s + W R v s) / 2 := by
   unfold W; rw [← Finset.sum_add_distrib, Finset.sum_div]
@@ -170,7 +175,7 @@ theorem wealth_unique {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → 
     nlinarith
   by_contra hne
   obtain ⟨h0, s0, hd⟩ : ∃ h s, W R (u h) s ≠ W R (u' h) s := by
-    by_contra hc; push_neg at hc; exact hne (funext fun h => funext fun s => hc h s)
+    by_contra hc; push Not at hc; exact hne (funext fun h => funext fun s => hc h s)
   have hstrict : (Real.log (W R (u h0) s0 + y h0) + Real.log (W R (u' h0) s0 + y h0)) / 2 <
       Real.log (W R (m h0) s0 + y h0) := by
     have := (log_mid (a := W R (u h0) s0 + y h0) (b := W R (u' h0) s0 + y h0)
@@ -227,7 +232,7 @@ theorem negishi_shares_continuous {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) (
       (fun w x x' hx hx' => wealth_unique hθ hπ hR hy w hx hx') sel hsel
   refine ⟨sel, hsel, hP, fun h => ?_⟩
   unfold share
-  refine continuous_finset_sum _ fun s _ => continuous_const.mul ?_
+  refine continuous_finsetSum _ fun s _ => continuous_const.mul ?_
   have hc : Continuous fun w => prof R (sel w) h s := (continuous_apply s).comp ((continuous_apply h).comp hP)
   refine hc.div (hc.add continuous_const) fun w => ?_
   have := wealth_nonneg hR ((hsel w).1.1 h) (s := s)

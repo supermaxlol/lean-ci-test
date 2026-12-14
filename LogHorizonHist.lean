@@ -42,7 +42,7 @@ def Feasible (q : List S → J → ℝ) (R : List S → S → J → ℝ) (P : Pl
   ∀ n h W, 0 < W → 0 < (P n h W).1 ∧ (∀ j, 0 ≤ (P n h W).2 j) ∧ 0 < cost (q h) (P n h W).2 ∧
     (∀ s, 0 < ret (R h) (P n h W).2 s) ∧ (P n h W).1 + cost (q h) (P n h W).2 ≤ W
 
-lemma exp_affine {π : S → ℝ} {R : S → J → ℝ} (hπ1 : ∑ s, π s = 1) (A : ℝ) (B : S → ℝ) (z : J → ℝ) :
+lemma exp_affine {π : S → ℝ} {R : S → J → ℝ} (_hπ1 : ∑ s, π s = 1) (A : ℝ) (B : S → ℝ) (z : J → ℝ) :
     ∑ s, π s * (A * Real.log (ret R z s) + B s) = A * L π R z + ∑ s, π s * B s := by
   unfold L
   have : ∀ s, π s * (A * Real.log (ret R z s) + B s) = A * (π s * Real.log (ret R z s)) + π s * B s :=

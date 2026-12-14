@@ -1,6 +1,6 @@
 import ArrowDebreuGeneral
 
-/-! Stage 839 (draft): a general dynamic economy, with every price derived.
+/-! Stage 839: a general dynamic economy, with every price derived.
 
 Commodities are pairs `(d, g)`: a date-event `d` in any finite set `D` (dates, or nodes of an event tree, so
 uncertainty with contingent goods is included) and a good `g` in any finite set `G` (consumption goods, energy,

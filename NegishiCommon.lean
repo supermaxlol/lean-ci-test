@@ -35,13 +35,14 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 lemma big_holder [Nonempty Hh] {x : Hh → ℝ} {K : ℝ} (hK : K ≤ ∑ h, x h) :
     ∃ k, K / (Fintype.card Hh : ℝ) ≤ x k := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   have hn : (Fintype.card Hh : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
   have h1 : ∑ h, x h < ∑ _h : Hh, K / (Fintype.card Hh : ℝ) :=
     Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun h _ => hne h
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_div_cancel₀ _ hn] at h1
   linarith
 
+omit [Fintype Sx] in
 lemma W_ge {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j) {v : J → ℝ} (hv : ∀ j, 0 ≤ v j) (s : Sx) (j : J) :
     R s j * v j ≤ W R v s := by
   unfold W
@@ -145,7 +146,7 @@ theorem a3_common [Nonempty Hh] [Nonempty J] {θ K c : J → ℝ} (hθ : ∀ j, 
           linarith [le_abs_self (c j0)]
       have : T * (E / 2) ≤ T * M := mul_le_mul_of_nonneg_left (le_max_left _ _) hT0.le
       linarith
-    · push_neg at hX
+    · push Not at hX
       obtain ⟨k, hk⟩ := big_holder hX
       have hkpos : 0 < u k j0 := lt_of_lt_of_le ha hk
       have hq := hqeq k j0 hkpos

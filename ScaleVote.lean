@@ -63,6 +63,7 @@ theorem vote_undefeated {I : Set ℝ} {A B : ι → ℝ → ℝ} (hA : ∀ k, An
     exact Finset.mem_filter.2 ⟨Finset.mem_univ _,
       hh k (peak_right (hA k) (hB k) (ht k) (hmax k) hσ (ht i) hki hs)⟩
 
+omit [Fintype ι] [Nonempty ι] in
 /-- (iii) Shared beliefs: every owner weakly prefers the growth-maximising share. -/
 theorem shared_unanimous {I : Set ℝ} {A B : ℝ → ℝ} {t : ℝ}
     (hmax : ∀ σ ∈ I, min (A σ) (B σ) ≤ min (A t) (B t)) {h : ι → ℝ → ℝ}

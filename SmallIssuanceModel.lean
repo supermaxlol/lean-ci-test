@@ -50,7 +50,7 @@ theorem zero_isFix {B π : ℕ → ℝ} {n : ℕ → ℕ} (hn : ∀ j < m, 0 < n
     congrFun hz i
   refine ⟨?_, fun k hk => by rw [ext_lt x (by omega)]; exact hx _, ?_⟩
   · have h0 := hc 0
-    simp only [Φ, Fin.val_zero, if_true] at h0
+    simp only [Φ, Fin.val_zero, ite_true] at h0
     rw [ext_lt x (Nat.succ_pos N)]
     have : (⟨0, Nat.succ_pos N⟩ : Fin (N + 1)) = 0 := rfl
     rw [this]; linarith

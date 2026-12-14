@@ -1,7 +1,7 @@
 import IncomeFixedPoint
 import EffortFixedPoint
 
-/-! Stage 834 (draft): several funds, contributions chosen jointly, returns fulfilled in every fund at once.
+/-! Stage 834: several funds, contributions chosen jointly, returns fulfilled in every fund at once.
 
 827 has one fund. Here there are finitely many funds `f ∈ F`. Household `h` has wealth `w_h > 0` now and, later,
 other income `y_hf > 0` in each fund's payout good (for example the output of the enterprise fund `f` finances).
@@ -199,5 +199,15 @@ theorem multi_fund {δ y : H → F → ℝ} {w : H → ℝ} (hδ : ∀ h f, 0 < 
   refine ⟨hm, R, fun f => ⟨hR1 f, hRb.2 f⟩, hfix, fun f => by linarith [hfix f], fun h f => ?_,
     fun h τ h0 hs => tau_opt (hδ h) (hy h) (hw h) hR1 h0 hs⟩
   exact (hpos h f).trans_le (tau_ge (hδ h) (hy h) hR1 f)
+
+#print axioms MultiFund.w_sub_tot
+#print axioms MultiFund.w_sub_tot_ge
+#print axioms MultiFund.sum_tau
+#print axioms MultiFund.key
+#print axioms MultiFund.tau_ge
+#print axioms MultiFund.tau_opt
+#print axioms MultiFund.cross
+#print axioms MultiFund.tau_cont
+#print axioms MultiFund.multi_fund
 
 end MultiFund

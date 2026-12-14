@@ -35,6 +35,7 @@ def obj (π : Sx → ℝ) (R : Sx → J → ℝ) (y : ℝ) (u : J → ℝ) : ℝ
 
 def Bud (q : J → ℝ) (S : ℝ) : Set (J → ℝ) := {u | (∀ j, 0 ≤ u j) ∧ ∑ j, q j * u j = S}
 
+omit [Fintype Sx] in
 /-- (i) State wealth is positive in every state. -/
 theorem wealth_pos {R : Sx → J → ℝ} (hR : ∀ s j, 0 ≤ R s j) {y : ℝ} (hy : 0 < y) {u : J → ℝ}
     (hu : ∀ j, 0 ≤ u j) (s : Sx) : 0 < wealth R u y s := by
@@ -47,7 +48,7 @@ lemma bud_compact {q : J → ℝ} (hq : ∀ j, 0 < q j) {S : ℝ} : IsCompact (B
     ?_ fun u hu j _ => ⟨hu.1 j, ?_⟩
   · show IsClosed ({u : J → ℝ | ∀ j, 0 ≤ u j} ∩ {u | ∑ j, q j * u j = S})
     refine IsClosed.inter ?_ (isClosed_eq (by fun_prop) continuous_const)
-    rw [Set.setOf_forall]
+    rw [Set.ofPred_forall]
     exact isClosed_iInter fun j => isClosed_le continuous_const (continuous_apply j)
   · rw [le_div_iff₀ (hq j), mul_comm]
     rw [← hu.2]
@@ -68,7 +69,7 @@ theorem opt_exists [Nonempty J] {π : Sx → ℝ} {R : Sx → J → ℝ} (hR : �
     ∃ u ∈ Bud q S, ∀ v ∈ Bud q S, obj π R y v ≤ obj π R y u := by
   have hcont : ContinuousOn (obj π R y) (Bud q S) := by
     unfold obj
-    refine continuousOn_finset_sum _ fun s _ => ContinuousOn.mul continuousOn_const ?_
+    refine continuousOn_finsetSum _ fun s _ => ContinuousOn.mul continuousOn_const ?_
     refine ContinuousOn.log (Continuous.continuousOn (by unfold wealth; fun_prop)) fun u hu =>
       (wealth_pos hR hy hu.1 s).ne'
   obtain ⟨u, hu, hmax⟩ := (bud_compact hq).exists_isMaxOn (bud_nonempty hq hS) hcont

@@ -60,10 +60,11 @@ def XH (θl Kl Kh ch Rh rl yh Sh : ℝ) : Xo J Hh :=
   (fun _ => Qh Hh θl Kl Kh ch Sh * (Fintype.card Sx * (Fintype.card J * (Rh * Kh)) + yh) / rl,
     fun _ => Qh Hh θl Kl Kh ch Sh, fun _ _ => Kh)
 
+omit [Fintype J] [Fintype Hh] in
 theorem pay_of_pos {π : Hh → Sx → ℝ} (hπ : ∀ h s, 0 < π h s) {R : Sx → J → ℝ} {h : Hh} {j : J}
     (hp : 0 < ∑ s, π h s * R s j) : ∃ s, 0 < R s j := by
   by_contra hn
-  push_neg at hn
+  push Not at hn
   have : ∑ s, π h s * R s j ≤ 0 := sum_nonpos fun s _ => mul_nonpos_of_nonneg_of_nonpos (hπ h s).le (hn s)
   linarith
 
@@ -160,31 +161,31 @@ theorem closedJ {N : Set (Zp Sx J Hh)} (hN : IsClosed N) (lo hi : Xo J Hh) (hlo 
   have c3 := closed_on hs (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (i : Hh × J) (w : Zp Sx J Hh × Xo J Hh) =>
       w.2.2.1 i.2 - resvY (w.1.1.2.2.2.1 i.1) w.1.1.2.2.2.2 (w.2.1 i.1) (w.1.2.1 i.1) (w.2.2.2 i.1) i.2)
-    (fun i => by beta_reduce; exact ContinuousOn.sub (by fun_prop) (rc i))
+    (fun i => by exact ContinuousOn.sub (by fun_prop) (rc i))
   have c4 := closed_on c3 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (i : Hh × J) (w : Zp Sx J Hh × Xo J Hh) =>
       w.2.2.2 i.1 i.2 * (w.2.2.1 i.2 -
         resvY (w.1.1.2.2.2.1 i.1) w.1.1.2.2.2.2 (w.2.1 i.1) (w.1.2.1 i.1) (w.2.2.2 i.1) i.2))
     (fun i => by
-      beta_reduce
       exact ContinuousOn.mul (by fun_prop) (ContinuousOn.sub (by fun_prop) ((rc i).mono fun w hw => hw.1)))
   have c1 := closed_on c4 (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
-    (f := fun (i : Hh × J) (w : Zp Sx J Hh × Xo J Hh) => w.2.2.2 i.1 i.2) (fun i => by beta_reduce; fun_prop)
+    (f := fun (i : Hh × J) (w : Zp Sx J Hh × Xo J Hh) => w.2.2.2 i.1 i.2) (fun i => by fun_prop)
   have c2 := closed_on c1 (isClosed_Ici : IsClosed (Ici (0 : ℝ)))
     (f := fun (j : J) (w : Zp Sx J Hh × Xo J Hh) => w.1.1.2.1 j - ∑ h, w.2.2.2 h j)
-    (fun j => by beta_reduce; fun_prop)
+    (fun j => by fun_prop)
   have c5 := closed_on c2 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (j : J) (w : Zp Sx J Hh × Xo J Hh) =>
       ∑ h, w.2.2.2 h j - supplyC (w.1.1.1 j) (w.1.1.2.1 j) (w.1.1.2.2.1 j) (w.2.2.1 j))
-    (fun j => by beta_reduce; unfold supplyC; fun_prop)
+    (fun j => by unfold supplyC; fun_prop)
   have c6 := closed_on c5 (isClosed_singleton : IsClosed ({0} : Set ℝ))
     (f := fun (h : Hh) (w : Zp Sx J Hh × Xo J Hh) => ∑ j, w.2.2.1 j * w.2.2.2 h j - w.1.2.2 h)
-    (fun h => by beta_reduce; fun_prop)
+    (fun h => by fun_prop)
   convert c6 using 1
   ext w
-  simp only [CondJ, Cond, Set.mem_inter_iff, Set.mem_setOf_eq]
+  simp only [CondJ, Cond, Set.mem_inter_iff, Set.mem_ofPred_eq]
   tauto
 
+omit [Fintype Sx] in
 theorem red_jcont : Continuous fun q : (Sx → J → ℝ) × Xo J Hh => Red q.1 q.2 := by
   unfold Red W
   fun_prop
@@ -248,7 +249,7 @@ theorem contOn_compact [Nonempty Sx] [Nonempty J] [Nonempty Hh] {N : Set (Zp Sx 
           (fun p : N × ((Hh → ℝ) × (Hh → Sx → ℝ) × (J → ℝ)) => ((p.1 : Zp Sx J Hh), p.2)) ⁻¹'
           ((fun w : Zp Sx J Hh × Xo J Hh => (w.1, Red w.1.1.2.2.2.2 w.2)) '' E) := by
         ext ⟨z, v⟩
-        simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_image, Prod.mk.injEq]
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_image, Prod.mk.injEq]
         constructor
         · rintro ⟨x, hx, hr⟩
           exact ⟨((z : Zp Sx J Hh), x), hx, rfl, hr⟩
@@ -272,7 +273,7 @@ theorem contOn_compact [Nonempty Sx] [Nonempty J] [Nonempty Hh] {N : Set (Zp Sx 
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hN z z.2
       refine ⟨((z : Zp Sx J Hh).1.2.2.2.2, x), ⟨?_, inbox z z.2 x hx⟩, spec z z.2 x hx⟩
       exact ⟨fun s j => (h6 s j).1, fun s j => (h6 s j).2⟩
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   exact key
 
 theorem ex_lower {ι : Type*} [Finite ι] {f : ι → ℝ} (hf : ∀ i, 0 < f i) : ∃ a, 0 < a ∧ ∀ i, a < f i := by
@@ -341,7 +342,7 @@ theorem joint_cont [Nonempty Sx] [Nonempty J] [Nonempty Hh] :
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 ev
   set Dc := {z : Zp Sx J Hh | (∀ h, ∑ s, z.1.2.2.2.1 h s = 1) ∧ ∀ s j, 0 ≤ z.1.2.2.2.2 s j}
   have hDc : IsClosed Dc := by
-    simp only [Dc, Set.setOf_and, Set.setOf_forall]
+    simp only [Dc, Set.ofPred_and, Set.ofPred_forall]
     exact (isClosed_iInter fun h => isClosed_eq (by fun_prop) continuous_const).inter
       (isClosed_iInter fun s => isClosed_iInter fun j => isClosed_le continuous_const (by fun_prop))
   set N := Metric.closedBall z0 (ε / 2) ∩ Dc

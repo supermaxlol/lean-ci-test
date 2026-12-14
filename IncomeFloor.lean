@@ -80,6 +80,7 @@ lemma realCost_le (e : Eqm (eco Q) S q u) (j : J) :
       = (eco Q).c j * ∑ h, u h j + (eco Q).K j * (∑ h, u h j) / (2 * (eco Q).θ j) := by ring
   linarith
 
+omit [Fintype Sx] [Fintype J] in
 lemma tilt_ge_min {R B : Sx → J → ℝ} {a : J → ℝ} (ha : ∀ j, a j ∈ Icc (0 : ℝ) 1) (s : Sx) (j : J) :
     min (R s j) (B s j) ≤ tilt R B a s j := by
   have h1 := min_le_left (R s j) (B s j)
@@ -100,7 +101,7 @@ lemma cinc_le_finc2 (e : Eqm (eco Q) S q u) {H : Hh → J → ℝ} (hH : ∀ h j
 
 /-- (ii) The income floor from primitives. -/
 theorem agg_income_floor (e : Eqm (eco Q) S q u) {H : Hh → J → ℝ} (hH : ∀ h j, 0 ≤ H h j) (s : Sx)
-    {z0 μ : ℝ} (hz0 : 0 ≤ z0) (hz : ∀ h, z0 ≤ Q.C.z h s)
+    {z0 μ : ℝ} (_hz0 : 0 ≤ z0) (hz : ∀ h, z0 ≤ Q.C.z h s)
     (hProf : ∀ j, (eco Q).c j + (eco Q).K j / (2 * (eco Q).θ j) + μ ≤
       z0 * min ((eco Q).R s j) (altNet Q s j)) :
     ∑ h, S h + μ * ∑ j, ∑ h, u h j ≤ ∑ h, finc2 Q H q u h s := by
@@ -145,7 +146,7 @@ theorem agg_income_floor (e : Eqm (eco Q) S q u) {H : Hh → J → ℝ} (hH : �
 
 /-- (iii) Every price is at least `κ S_h`. -/
 theorem price_floor (e : Eqm (eco Q) S q u) {Rm Kt κ : ℝ} (hRm : ∀ s k, (eco Q).R s k ≤ Rm)
-    (hKt : ∑ k, (eco Q).K k ≤ Kt) (hκ0 : 0 ≤ κ) (h : Hh) (hS : 0 < S h) (j : J)
+    (hKt : ∑ k, (eco Q).K k ≤ Kt) (_hκ0 : 0 ≤ κ) (h : Hh) (hS : 0 < S h) (j : J)
     (hκ : κ * (Rm * Kt) ≤ ∑ s, (eco Q).π h s * (eco Q).R s j) : κ * S h ≤ q j := by
   have hk := e.kelly h
   -- wealth is bounded by `Rm · Kt`

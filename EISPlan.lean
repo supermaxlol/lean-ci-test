@@ -105,7 +105,7 @@ theorem plan_optimal {ρ γ y m : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (hγ : 
     U ρ c + γ * U ρ (M z) ≤ U ρ c₀ + γ * U ρ (m * (y - c₀)) := by
   have hb := hbound z hz
   have hs : 0 < ∑ j, q j * z j := by
-    by_contra h; push_neg at h; nlinarith
+    by_contra h; push Not at h; nlinarith
   have hcy : 0 < y - c := by linarith
   have h1 : U ρ (M z) ≤ U ρ (m * (y - c)) := U_mono hρ0 hMz (by nlinarith)
   have t1 := tangent hρ1 hρ0 hc0 hc
@@ -126,7 +126,7 @@ theorem consumption_unique {ρ γ y m : ℝ} (hρ1 : ρ < 1) (hρ0 : ρ ≠ 0) (
   by_contra hne
   have hb := hbound z hz
   have hs : 0 < ∑ j, q j * z j := by
-    by_contra h; push_neg at h; nlinarith
+    by_contra h; push Not at h; nlinarith
   have hcy : 0 < y - c := by linarith
   have h1 : U ρ (M z) ≤ U ρ (m * (y - c)) := U_mono hρ0 hMz (by nlinarith)
   have t1 := tangent_strict hρ1 hρ0 hc0 hc hne

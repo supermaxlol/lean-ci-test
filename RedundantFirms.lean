@@ -28,6 +28,7 @@ def Rb (R : Sx → J → ℝ) (b : Sx → J) : Matrix Sx Sx ℝ := fun s s' => R
 /-- Replicating weights for firm `j`. -/
 def weights (R : Sx → J → ℝ) (b : Sx → J) (j : J) : Sx → ℝ := (Rb R b)⁻¹ *ᵥ fun s => R s j
 
+omit [Fintype J] in
 /-- (i) Basis firms replicate every firm. -/
 theorem replicates {R : Sx → J → ℝ} {b : Sx → J} (hR : IsUnit (Rb R b).det) (j : J) (s : Sx) :
     R s j = ∑ s', R s (b s') * weights R b j s' := by
@@ -37,6 +38,7 @@ theorem replicates {R : Sx → J → ℝ} {b : Sx → J} (hR : IsUnit (Rb R b).d
   rw [← this]
   simp [mulVec, dotProduct, Rb]
 
+omit [Fintype J] in
 /-- (ii) Under the law of one price, every firm is priced by the basis state prices. -/
 theorem prices_all {R : Sx → J → ℝ} {b : Sx → J} (hR : IsUnit (Rb R b).det) {q : J → ℝ}
     (hlop : ∀ j (c : Sx → ℝ), (∀ s, R s j = ∑ s', R s (b s') * c s') → q j = ∑ s', q (b s') * c s')
@@ -46,6 +48,7 @@ theorem prices_all {R : Sx → J → ℝ} {b : Sx → J} (hR : IsUnit (Rb R b).d
   rw [e1, weights, dotProduct_mulVec]
   simp [sp, dotProduct, mul_comm]
 
+omit [Fintype J] in
 /-- (iii) With no arbitrage among the basis firms, the state prices are positive. -/
 theorem state_prices_all {R : Sx → J → ℝ} {b : Sx → J} (hR : IsUnit (Rb R b).det) {q : J → ℝ}
     (hlop : ∀ j (c : Sx → ℝ), (∀ s, R s j = ∑ s', R s (b s') * c s') → q j = ∑ s', q (b s') * c s')

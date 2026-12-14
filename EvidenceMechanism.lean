@@ -1,7 +1,7 @@
 import DerivedReliability
 import ClaimsIncentive
 
-/-! Stage 821 (draft): one evidence test sets verification, the penalty, accepted claims and reliability.
+/-! Stage 821 : one evidence test sets verification, the penalty, accepted claims and reliability.
 
 804 takes the error rates `α`, `β` of the production test as given; 805 takes the verification probability `v` and the
 penalty `k` as given; 806 takes the expected claims `E` as given. Here one test of strictness `σ ∈ [0, 1]` is used for
@@ -108,5 +108,14 @@ theorem evidence_equilibrium {π d w a b B k m : ℝ} (ha : 0 < a) (hB : 0 ≤ B
   have hb := best_test (π := π) (d := d) (w := w) (a := a) (b := b) (le_refl (s0 a B k)) (s0_le_one ha hB hk)
   exact ⟨hb.1, hb.2.1, ic_of_strict ha hB hk hb.1,
     fun σ h0 h1 => (best_test (π := π) (d := d) (w := w) (a := a) (b := b) h0 h1).2.2, rfl⟩
+
+#print axioms EvidenceMechanism.rates
+#print axioms EvidenceMechanism.s0_le_one
+#print axioms EvidenceMechanism.ic_of_strict
+#print axioms EvidenceMechanism.least_penalty_eq
+#print axioms EvidenceMechanism.accepted_claims
+#print axioms EvidenceMechanism.fl_linear
+#print axioms EvidenceMechanism.best_test
+#print axioms EvidenceMechanism.evidence_equilibrium
 
 end EvidenceMechanism

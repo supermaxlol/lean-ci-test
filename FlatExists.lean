@@ -138,7 +138,7 @@ lemma K_strict {u v t : ℝ} (huv : u ≠ v) (hmax : 0 < max u v) (ht0 : 0 < t) 
     have hu' : 0 < u := by
       rcases lt_or_eq_of_le hu with h | h
       · exact h
-      · exfalso; rw [← h] at hmax; simp [max_eq_left hv.le] at hmax <;> linarith
+      · exfalso; rw [← h] at hmax; simp [max_eq_left hv.le] at hmax
     rw [K_nonpos hv.le, mul_zero, add_zero]
     have hlt : max (t * u + (1 - t) * v) 0 < t * u := by
       refine max_lt (by nlinarith) (by positivity)
@@ -151,7 +151,7 @@ lemma K_strict {u v t : ℝ} (huv : u ≠ v) (hmax : 0 < max u v) (ht0 : 0 < t) 
   · have hv' : 0 < v := by
       rcases lt_or_eq_of_le hv with h | h
       · exact h
-      · exfalso; rw [← h] at hmax; simp [max_eq_right hu.le] at hmax <;> linarith
+      · exfalso; rw [← h] at hmax; simp [max_eq_right hu.le] at hmax
     rw [K_nonpos hu.le, mul_zero, zero_add]
     have hlt : max (t * u + (1 - t) * v) 0 < (1 - t) * v := by
       refine max_lt (by nlinarith) (by nlinarith)
@@ -174,7 +174,7 @@ lemma T_zero_of {ρ σ : ℝ} (h : |σ| ≤ ρ) : T ρ σ = 0 := by
 
 lemma T_zero {ρ : ℝ} (hρ : 0 ≤ ρ) : T ρ 0 = 0 := T_zero_of (by simpa using hρ)
 
-lemma T_pos {ρ σ : ℝ} (hρ : 0 ≤ ρ) (h : ρ < |σ|) : 0 < T ρ σ := by
+lemma T_pos {ρ σ : ℝ} (_hρ : 0 ≤ ρ) (h : ρ < |σ|) : 0 < T ρ σ := by
   unfold T
   rcases le_total 0 σ with hs | hs
   · rw [abs_of_nonneg hs] at h
@@ -225,7 +225,7 @@ lemma T_strict {ρ u v t : ℝ} (huv : u ≠ v) (hreach : ρ < max |u| |v|) (ht0
   · have := K_strict (u := u - ρ) (v := v - ρ) (by intro e; exact huv (by linarith)) hA ht0 ht1
     linarith
   · have hB : 0 < max (-u - ρ) (-v - ρ) := by
-      push_neg at hA
+      push Not at hA
       have hu := (le_max_left _ _).trans hA
       have hv := (le_max_right _ _).trans hA
       rcases lt_max_iff.1 hreach with h | h
@@ -269,7 +269,7 @@ lemma summ_a (ha : Coef a) : Summable a :=
 lemma tsum_a_le (ha : Coef a) : ∑' n, a n ≤ 1 / 2 :=
   (Summable.tsum_le_tsum ha.le (summ_a ha) geom_sum.summable).trans_eq geom_sum.tsum_eq
 
-lemma flat_zero (ha : Coef a) : flat a 0 = 0 := by
+lemma flat_zero (_ha : Coef a) : flat a 0 = 0 := by
   unfold flat; simp [T_zero (ρ_pos _).le]
 
 lemma flat_pos (ha : Coef a) {σ : ℝ} (hσ : σ ≠ 0) : 0 < flat a σ := by
@@ -340,13 +340,14 @@ lemma dmin_pos {δ : ℕ → ℝ} (h : ∀ n, 0 < δ n) : ∀ n, 0 < dmin δ n
 
 lemma dmin_le (δ : ℕ → ℝ) : ∀ n, dmin δ n ≤ δ n
   | 0 => le_rfl
-  | n + 1 => min_le_right _ _
+  | _n + 1 => min_le_right _ _
 
 lemma dmin_anti (δ : ℕ → ℝ) : Antitone (dmin δ) :=
-  antitone_nat_of_succ_le fun n => min_le_left _ _
+  antitone_nat_of_succ_le fun _n => min_le_left _ _
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
 
+omit [DecidableEq S] in
 lemma dist_sq_le {p q : S → ℝ} (hp : dot p p = 1) (hq : dot q q = 1) :
     dist p q ^ 2 ≤ 2 - 2 * dot p q := by
   have hs := sq_dist p q hp hq
@@ -360,6 +361,7 @@ lemma dist_sq_le {p q : S → ℝ} (hp : dot p p = 1) (hq : dot q q = 1) :
   calc dist p q ^ 2 ≤ Real.sqrt (2 - 2 * dot p q) ^ 2 := pow_le_pow_left₀ dist_nonneg hd 2
     _ = 2 - 2 * dot p q := Real.sq_sqrt h0
 
+omit [DecidableEq S] in
 lemma coord_le_one {q : S → ℝ} (hq : q ∈ (Cap : Set (S → ℝ))) (s : S) : q s ≤ 1 := by
   have h := single_le_sum (f := fun s => q s * q s) (fun s _ => mul_self_nonneg _) (mem_univ s)
   have h1 : q s * q s ≤ 1 := by have := hq.1; unfold dot at this; linarith
@@ -465,11 +467,12 @@ theorem flat_exists {P : Set (S → ℝ)} {ε W : ℝ} {w : (S → ℝ) → ℝ}
 /-- The `ε`-interior of the unit price set. -/
 def E (ε : ℝ) : Set (S → ℝ) := {p | p ∈ (Cap : Set (S → ℝ)) ∧ ∀ s, ε ≤ p s}
 
+omit [DecidableEq S] in
 /-- The `ε`-interior is compact. -/
 lemma E_compact {ε : ℝ} (hε : 0 < ε) : IsCompact (E (S := S) ε) := by
   have he : E (S := S) ε = {p | dot p p = 1} ∩ ⋂ s, {p : S → ℝ | ε ≤ p s} := by
     ext p
-    simp only [E, Cap, mem_setOf_eq, mem_inter_iff, mem_iInter]
+    simp only [E, Cap, mem_ofPred_eq, mem_inter_iff, mem_iInter]
     constructor
     · rintro ⟨⟨h1, _⟩, h2⟩; exact ⟨h1, h2⟩
     · rintro ⟨h1, h2⟩; exact ⟨⟨h1, fun s => hε.trans_le (h2 s)⟩, h2⟩

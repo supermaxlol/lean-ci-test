@@ -99,7 +99,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
     have h1 := hc y t h
     have h2 := hc y t k
     simp only [c, cmp] at h1 h2
-    field_simp [(hg k (ω t y)).ne'] <;> ring
+    field_simp [(hg k (ω t y)).ne']
   have hlim := RandomShares.ratio_zero_ae hg hgap hm hind hid hlaw hc hcstep
   filter_upwards [hlim] with y hy
   -- squeeze: 0 ≤ x k / x h ≤ c k / c h
@@ -107,7 +107,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
     intro n
     induction n with
     | zero =>
-      simp only [c, cmp, range_zero, prod_empty, mul_one, true_or, or_true, if_true]
+      simp only [c, cmp, range_zero, prod_empty, mul_one, true_or, or_true, ite_true]
       exact le_refl _
     | succ n ih =>
       rw [hnext y n]
@@ -117,7 +117,7 @@ theorem ratio_zero_ae {q : Sx → ℝ} {g : Hh → Sx → ℝ} (hg : ∀ h s, 0 
         have h1 := hc y n h
         have h2 := hc y n k
         simp only [c, cmp] at h1 h2
-        field_simp [(hg h (ω n y)).ne'] <;> ring
+        field_simp [(hg h (ω n y)).ne']
       rw [hstep']
       exact mul_le_mul_of_nonneg_right ih (div_nonneg (hg k _).le (hg h _).le)
   have hnn : ∀ n, 0 ≤ x y n k / x y n h := fun n => div_nonneg (hx y n k) (hxh y n).le

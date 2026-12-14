@@ -37,6 +37,7 @@ namespace BeliefVote
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+omit [DecidableEq ι] in
 /-- (i) A weighted median fixed point with weights that move with the anticipated rate. -/
 theorem median_fixed {f w : ι → ℝ → ℝ} (hf : ∀ k, Continuous (f k)) (hw : ∀ k, Continuous (w k))
     (hw0 : ∀ k τ, 0 ≤ w k τ) (hI : ∀ k, ∀ τ ∈ Icc (0 : ℝ) 1, f k τ ∈ Icc (0 : ℝ) 1) :
@@ -47,16 +48,16 @@ theorem median_fixed {f w : ι → ℝ → ℝ} (hf : ∀ k, Continuous (f k)) (
     with hLo
   set Hi : Set ℝ := ⋃ S : Finset ι, ({τ | ∀ k ∈ S, τ ≤ f k τ} ∩ {τ | ∑ k, w k τ ≤ 2 * ∑ k ∈ S, w k τ})
     with hHi
-  have hsumc : Continuous fun τ => ∑ k, w k τ := continuous_finset_sum _ fun k _ => hw k
+  have hsumc : Continuous fun τ => ∑ k, w k τ := continuous_finsetSum _ fun k _ => hw k
   have hSc : ∀ S : Finset ι, IsClosed {τ : ℝ | ∑ k, w k τ ≤ 2 * ∑ k ∈ S, w k τ} := fun S =>
-    isClosed_le hsumc (continuous_const.mul (continuous_finset_sum _ fun k _ => hw k))
+    isClosed_le hsumc (continuous_const.mul (continuous_finsetSum _ fun k _ => hw k))
   have hLoc : IsClosed Lo := by
     refine isClosed_iUnion_of_finite fun S => IsClosed.inter ?_ (hSc S)
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun k => isClosed_iInter fun _ => isClosed_le (hf k) continuous_id
   have hHic : IsClosed Hi := by
     refine isClosed_iUnion_of_finite fun S => IsClosed.inter ?_ (hSc S)
-    simp only [Set.setOf_forall]
+    simp only [Set.ofPred_forall]
     exact isClosed_iInter fun k => isClosed_iInter fun _ => isClosed_le continuous_id (hf k)
   have hcover : Icc (0 : ℝ) 1 ⊆ Lo ∪ Hi := by
     intro τ _
@@ -65,7 +66,7 @@ theorem median_fixed {f w : ι → ℝ → ℝ} (hf : ∀ k, Continuous (f k)) (
     have hsplit := sum_filter_add_sum_filter_not univ (fun k => f k τ ≤ τ) (fun k => w k τ)
     have hnot : ∑ k ∈ univ.filter (fun k => ¬ f k τ ≤ τ), w k τ ≤ ∑ k ∈ S2, w k τ := by
       refine sum_le_sum_of_subset_of_nonneg (fun k hk => ?_) fun k _ _ => hw0 k τ
-      simp only [mem_filter, mem_univ, true_and, not_le] at hk ⊢
+      simp only [mem_filter, not_le] at hk ⊢
       exact mem_filter.2 ⟨mem_univ _, hk.2.le⟩
     by_cases h1 : ∑ k, w k τ ≤ 2 * ∑ k ∈ S1, w k τ
     · left
@@ -132,7 +133,7 @@ lemma V_cont {δ : ℝ} {π : Sx → ℝ} {A B : ℝ → Sx → ℝ} (hAc : ∀ 
     (hBc : ∀ s, Continuous fun τ => B τ s) (hA : ∀ τ s, 0 < A τ s) (hB : ∀ τ s, 0 < B τ s) :
     Continuous (V δ π A B) := by
   unfold V CombinedCycle.VC
-  refine continuous_finset_sum _ fun s _ => continuous_const.mul ?_
+  refine continuous_finsetSum _ fun s _ => continuous_const.mul ?_
   refine (ut_contOn δ).comp_continuous ?_ fun p => ?_
   · unfold PoolVote.after
     have h1 := (hAc s).comp (cl_cont.comp (continuous_fst : Continuous fun p : ℝ × ℝ => p.1))
@@ -146,6 +147,7 @@ lemma V_cont {δ : ℝ} {π : Sx → ℝ} {A B : ℝ → Sx → ℝ} (hAc : ∀ 
     · rw [← h]; simpa using hA (cl p.1) s
     · exact add_pos_of_nonneg_of_pos (mul_nonneg (by linarith [hm.2]) (hA _ s).le) (mul_pos h (hB _ s))
 
+omit [DecidableEq ι] in
 /-- (iii) A foreseen holding-weighted majority design exists when owners disagree. -/
 theorem foreseen_vote {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k) {π : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s)
     {A B : ι → ℝ → Sx → ℝ} (hAc : ∀ k s, Continuous fun τ => A k τ s)

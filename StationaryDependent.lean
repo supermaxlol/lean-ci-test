@@ -41,6 +41,7 @@ def T (ω : ℤ → A) : ℤ → A := fun i => ω (i + 1)
 /-- The stationary share process. -/
 def X (g e : A → H → ℝ) (x₀ : H → ℝ) (ω : ℤ → A) (t : ℤ) : H → ℝ := Zlim g e x₀ (past ω t)
 
+omit [Nonempty A] in
 lemma shift_past (ω : ℤ → A) (t : ℤ) : StationaryShares.shift (past ω t) = past ω (t - 1) := by
   funext i
   show ω (t - 1 - ((i + 1 : ℕ) : ℤ)) = ω (t - 1 - 1 - (i : ℤ))
@@ -48,10 +49,12 @@ lemma shift_past (ω : ℤ → A) (t : ℤ) : StationaryShares.shift (past ω t)
   push_cast
   ring
 
+omit [Nonempty A] in
 lemma past_zero (ω : ℤ → A) (t : ℤ) : past ω t 0 = ω (t - 1) := by
   show ω (t - 1 - ((0 : ℕ) : ℤ)) = ω (t - 1)
   simp
 
+omit [Nonempty A] in
 lemma past_T (ω : ℤ → A) (t : ℤ) : past (T ω) t = past ω (t + 1) := by
   funext i
   show ω (t - 1 - (i : ℤ) + 1) = ω (t + 1 - 1 - (i : ℤ))
@@ -103,6 +106,8 @@ theorem forward_tendsto (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ 
   refine squeeze_zero_norm (fun n => ?_) hg0
   simpa [Real.norm_eq_abs] using forward_close hb hxφ hx1 ω hy0φ hy01 hxs n h
 
+omit [Nonempty H] in
+omit [Nonempty A] in
 /-- Any two-sided solution is the backward composition of its own earlier values. -/
 lemma Z_back (ω : ℤ → A) {Y : ℤ → H → ℝ} (hYs : ∀ t, Y (t + 1) = next (Y t) (g (ω t)) (e (ω t))) :
     ∀ (n : ℕ) (t : ℤ), Z g e n (past ω t) (Y (t - n)) = Y t := by
@@ -137,6 +142,8 @@ theorem unique (hb : Bounds g e G ε D) {x₀ : H → ℝ} (hxφ : ∀ h, ε / D
   have h0 : |Y t h - X g e x₀ ω t h| ≤ 0 := ge_of_tendsto' hg0 hle
   exact sub_eq_zero.1 (abs_nonpos_iff.1 h0)
 
+omit [Nonempty H] in
+omit [Nonempty A] in
 /-- (iv) Stationary dependent states give a stationary share process. -/
 theorem law_shift [MeasurableSpace A] {μ : Measure (ℤ → A)} {x₀ : H → ℝ}
     (hT : Measurable (T : (ℤ → A) → (ℤ → A))) (hXm : Measurable fun ω => X g e x₀ ω)

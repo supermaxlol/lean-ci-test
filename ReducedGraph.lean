@@ -54,7 +54,7 @@ theorem red_spec {θ K c : J → ℝ} (hθ : ∀ j, 0 < θ j) {π : Hh → Sx �
     Red R x = red θ K c π R τ := by
   have he : ∃ x, IsEq θ K c π R τ.1 τ.2 x := ⟨x, hx⟩
   unfold red
-  rw [dif_pos he]
+  rw [dite_eq_left he]
   exact red_eq hθ hπ hR hy hS hx (Classical.choose_spec he)
 
 /-- The equilibrium conditions without the strict positivity parts, each as `∀ i, f_i ∈ closed set`. -/
@@ -88,7 +88,7 @@ theorem closed_on {Z ι : Type*} [TopologicalSpace Z] [Finite ι] {s : Set Z} (h
     IsClosed (s ∩ {p | ∀ i, f i p ∈ t}) := by
   have e : s ∩ {p | ∀ i, f i p ∈ t} = s ∩ ⋂ i, (s ∩ f i ⁻¹' t) := by
     ext p
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Set.mem_iInter, Set.mem_preimage]
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage]
     constructor
     · rintro ⟨hp, h⟩; exact ⟨hp, fun i => ⟨hp, h i⟩⟩
     · rintro ⟨hp, h⟩; exact ⟨hp, fun i => (h i).2⟩

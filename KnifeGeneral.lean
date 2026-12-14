@@ -69,7 +69,7 @@ theorem neg_mem_cl {a b : ℝ} (ha : a ∈ V) (ha0 : 0 < a) (hb : b ∈ V) (hb0 
         push_cast
         linarith
       rwa [heq] at hmem
-    · push_neg at hc
+    · push Not at hc
       have hinc : ∀ m n : ℕ, (m : ℝ) * a = n * (-v) → m = 0 := fun m n e => by
         by_contra hm; exact hc m n hm e
       refine mem_Mcl_of_approx fun ε hε => ?_
@@ -93,7 +93,7 @@ theorem neg_mem_cl {a b : ℝ} (ha : a ∈ V) (ha0 : 0 < a) (hb : b ∈ V) (hb0 
         push_cast
         linarith
       rwa [heq] at hmem
-    · push_neg at hc
+    · push Not at hc
       have hinc : ∀ m n : ℕ, (m : ℝ) * v = n * (-b) → m = 0 := fun m n e => by
         by_contra hm; exact hc m n hm e
       refine mem_Mcl_of_approx fun ε hε => ?_
@@ -147,10 +147,11 @@ variable {X : ℕ → Ω → ℝ}
 /-- Support of the law of one move. -/
 def supp (μ : Measure Ω) (X : ℕ → Ω → ℝ) : Set ℝ := {v | ∀ η > 0, 0 < μ (X 0 ⁻¹' Metric.ball v η)}
 
+omit [IsProbabilityMeasure μ] in
 theorem supp_closed : IsClosed (supp μ X) := by
   rw [← isOpen_compl_iff, Metric.isOpen_iff]
   intro v hv
-  simp only [supp, Set.mem_compl_iff, Set.mem_setOf_eq, not_forall, not_lt, exists_prop] at hv
+  simp only [supp, Set.mem_compl_iff, Set.mem_ofPred_eq, not_forall, not_lt, exists_prop] at hv
   obtain ⟨η, hη, h0⟩ := hv
   refine ⟨η / 2, half_pos hη, fun w hw hwV => ?_⟩
   have hpos := hwV (η / 2) (half_pos hη)
@@ -159,16 +160,18 @@ theorem supp_closed : IsClosed (supp μ X) := by
   have := measure_mono (μ := μ) (Set.preimage_mono (f := X 0) hsub)
   exact absurd (lt_of_lt_of_le hpos (this.trans h0)) (lt_irrefl 0)
 
+omit [IsProbabilityMeasure μ] in
 /-- Almost every move of period `0` lies in the support. -/
 theorem supp_null (hXm : ∀ i, Measurable (X i)) : μ (X 0 ⁻¹' (supp μ X)ᶜ) = 0 := by
   refine le_antisymm ((Measure.le_map_apply (hXm 0).aemeasurable _).trans (le_of_eq ?_)) zero_le
   refine measure_null_of_locally_null _ fun v hv => ?_
-  simp only [supp, Set.mem_compl_iff, Set.mem_setOf_eq, not_forall, not_lt, exists_prop] at hv
+  simp only [supp, Set.mem_compl_iff, Set.mem_ofPred_eq, not_forall, not_lt, exists_prop] at hv
   obtain ⟨η, hη, h0⟩ := hv
   refine ⟨Metric.ball v η, mem_nhdsWithin_of_mem_nhds (Metric.ball_mem_nhds v hη), ?_⟩
   rw [Measure.map_apply (hXm 0) measurableSet_ball]
   exact le_antisymm h0 zero_le
 
+omit [IsProbabilityMeasure μ] in
 /-- (iv) Almost surely every move lies in the support. -/
 theorem ae_supp (hXm : ∀ i, Measurable (X i)) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) :
     ∀ᵐ x ∂μ, ∀ i, X i x ∈ supp μ X := by
@@ -188,27 +191,27 @@ theorem pos_neg (hXm : ∀ i, Measurable (X i)) {c : ℝ} (hc : ∀ i x, |X i x|
   have hnull := supp_null (μ := μ) hXm
   constructor
   · by_contra hno
-    push_neg at hno
+    push Not at hno
     -- then `X 0 ≤ 0` almost surely, and the mean forces `X 0 = 0`
     have hle : ∀ᵐ x ∂μ, X 0 x ≤ 0 := by
       refine (measure_eq_zero_iff_ae_notMem.1 hnull).mono fun x hx => ?_
       by_contra hpos
-      push_neg at hpos
+      push Not at hpos
       exact hx fun hs => absurd (hno _ hs) (not_le.2 hpos)
     have hz : (fun x => -X 0 x) =ᵐ[μ] 0 :=
       (integral_eq_zero_iff_of_nonneg_ae (hle.mono fun x hx => by simp; linarith) hint.neg).1
         (by simp only [Pi.neg_apply, integral_neg, h0, neg_zero])
     have : μ {x | X 0 x ≠ 0} = 0 := by
       refine measure_mono_null (fun x hx => ?_) (ae_iff.1 hz)
-      simp only [Set.mem_setOf_eq, Pi.zero_apply, neg_eq_zero] at hx ⊢
+      simp only [Set.mem_ofPred_eq, Pi.zero_apply, neg_eq_zero] at hx ⊢
       exact hx
     exact hne.ne' this
   · by_contra hno
-    push_neg at hno
+    push Not at hno
     have hge : ∀ᵐ x ∂μ, 0 ≤ X 0 x := by
       refine (measure_eq_zero_iff_ae_notMem.1 hnull).mono fun x hx => ?_
       by_contra hneg
-      push_neg at hneg
+      push Not at hneg
       exact hx fun hs => absurd (hno _ hs) (not_le.2 hneg)
     have hz : X 0 =ᵐ[μ] 0 := (integral_eq_zero_iff_of_nonneg_ae hge hint).1 h0
     have : μ {x | X 0 x ≠ 0} = 0 := by
@@ -225,6 +228,7 @@ theorem ball_pos {v : ℝ} (hv : v ∈ supp μ X) {η : ℝ} (hη : 0 < η) :
 def bword (X : ℕ → Ω → ℝ) (L : ℕ) (w : ℕ → ℝ) (θ : ℝ) (t : ℕ) : Set Ω :=
   ⋂ i ∈ range L, X (t + i) ⁻¹' Metric.ball (w i) θ
 
+omit mΩ in
 theorem bword_future (L : ℕ) (w : ℕ → ℝ) (θ : ℝ) (t : ℕ) :
     MeasurableSet[KnifeWindow.future X t] (bword X L w θ t) := by
   refine Finset.measurableSet_biInter (range L) fun i _ => ?_
@@ -238,6 +242,7 @@ theorem bword_past (hXm : ∀ i, Measurable (X i)) (L : ℕ) (w : ℕ → ℝ) (
   exact (le_iSup₂ (f := fun j (_ : j ∈ {j : ℕ | j < t + L}) => MeasurableSpace.comap (X j) inferInstance)
     (t + i) hlt) _ ⟨Metric.ball (w i) θ, measurableSet_ball, rfl⟩
 
+omit [IsProbabilityMeasure μ] in
 theorem bword_prob (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) μ μ) (L : ℕ) (w : ℕ → ℝ)
     (θ : ℝ) (t : ℕ) :
     μ.real (bword X L w θ t) = ∏ i ∈ range L, μ.real (X 0 ⁻¹' Metric.ball (w i) θ) := by
@@ -249,6 +254,7 @@ theorem bword_prob (hX : iIndepFun X μ) (hid : ∀ i, IdentDistrib (X i) (X 0) 
   refine prod_congr rfl fun i _ => ?_
   rw [measureReal_def, (hid (t + i)).measure_mem_eq measurableSet_ball]
 
+omit mΩ in
 /-- Following an approximate word moves the walk by the word's sum, up to `L θ`. -/
 theorem S_bword {L : ℕ} {w : ℕ → ℝ} {θ : ℝ} {t : ℕ} {ω : Ω} (hω : ω ∈ bword X L w θ t) :
     |KnifeWindow.S id X (t + L) ω - (KnifeWindow.S id X t ω + ∑ i ∈ range L, w i)| ≤ L * θ := by
@@ -287,7 +293,7 @@ theorem window_return (hXm : ∀ i, Measurable (X i)) (hX : iIndepFun X μ)
       calc |y + l.sum| = |(y - g) + (g + l.sum)| := by ring_nf
         _ ≤ |y - g| + |g + l.sum| := abs_add_le _ _
         _ < 2 * η := by linarith
-    · push_neg at hg
+    · push Not at hg
       exact ⟨[], by simp, fun y hy hyc => absurd hyc (hg y hy)⟩
   choose l hlV hl using hw
   have hcell : ∀ j : ℕ, ∀ᵐ ω ∂μ, (∀ n, KnifeWindow.S id X n ω ∈ G) →

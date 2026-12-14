@@ -1,7 +1,7 @@
 import JointConstitution
 import EnergyConstitution
 
-/-! Stage 832 (draft): 830 and 831 in one theorem, with the cash yield and the foreign share derived.
+/-! Stage 832: 830 and 831 in one theorem, with the cash yield and the foreign share derived.
 
 831 took the energy project's cash yield `y`, the foreign share `β` and the members' contributions `S` as given, and
 830 did not contain the energy project. Here one statement has:

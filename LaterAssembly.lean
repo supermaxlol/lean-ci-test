@@ -70,6 +70,7 @@ def Fx (A : Finset J) (Q : Ξ → RSetup Sx A Hh) (r : Rules Sx J Hh Ξ) (g : FS
 
 variable {A : Finset J} {Q : Ξ → RSetup Sx A Hh} {r : Rules Sx J Hh Ξ} {g : FSt Hh J → Ξ → J → ℝ}
 
+omit [Fintype J] in
 /-- (ii) The gated next state is `Fx`. -/
 theorem gnext_eq [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r) {p : FSt Hh J} (hp : FOk p) (a : Ξ) (b : Sx) :
     GatedPath.gnext (RStep (fun _ => A) (fun _ ξ _ => Q ξ) r g) p a b = Fx A Q r g p a b := by
@@ -82,6 +83,7 @@ theorem gnext_eq [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r) {p : FSt Hh J} (hp 
   rw [← hz]
   rfl
 
+omit [Fintype J] in
 /-- (iii) `Fx` is continuous on admissible states. -/
 theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     (hLam : ∀ a b, ContinuousOn (fun p => r.Lam p a b) {p | FOk p})
@@ -91,7 +93,7 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
       ({p | FOk p} ×ˢ univ))
     (hg : ∀ a j, ContinuousOn (fun p => g p a j) {p | FOk p}) (a : Ξ) (b : Sx) :
     ContinuousOn (fun p => Fx A Q r g p a b) {p | FOk p} := by
-  haveI : Nonempty A := hA.to_subtype
+  have : Nonempty A := hA.to_subtype
   set S := {p : FSt Hh J | FOk p}
   have hz : ContinuousOn (fun p => zr A Q r p a) S :=
     (ReducedBox.reduced_cont (c := (Q a).c) (Q a).hθ (Q a).hK (Q a).hπ (Q a).hπ1 (Q a).hR (Q a).hpay).comp
@@ -105,8 +107,8 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
   have hvol : ContinuousOn (fun p => volV A (zr A Q r p a).2.2) S := by
     refine continuousOn_pi.2 fun j => ?_
     by_cases hj : j ∈ A
-    · simp only [volV, dif_pos hj]; exact hV _
-    · simp only [volV, dif_neg hj]; exact continuousOn_const
+    · simp only [volV, dite_eq_left hj]; exact hV _
+    · simp only [volV, dite_eq_right hj]; exact continuousOn_const
   have hmap : ContinuousOn (fun p => (p, (fun k => (zr A Q r p a).2.1 k b), volV A (zr A Q r p a).2.2)) S :=
     continuousOn_id.prodMk (hWv.prodMk hvol)
   have hmt : MapsTo (fun p => (p, (fun k => (zr A Q r p a).2.1 k b), volV A (zr A Q r p a).2.2)) S
@@ -131,14 +133,14 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
   have hcarry : ContinuousOn (fun p => carry r.F r.dS b (zr A Q r p a).2.2) S := by
     refine continuousOn_pi.2 fun j => ?_
     by_cases hj : j ∈ A
-    · simp only [carry, dif_pos hj]; exact continuousOn_const.mul (hV _)
-    · simp only [carry, dif_neg hj]; exact continuousOn_const
+    · simp only [carry, dite_eq_left hj]; exact continuousOn_const.mul (hV _)
+    · simp only [carry, dite_eq_right hj]; exact continuousOn_const
   have hupd : ContinuousOn (fun p : FSt Hh J =>
       fun j => EffortLearning.upd r.lr p.1.2.2 (MasterLoop.obs (Q a).R p.1.2.2 b) j) S := by
     refine continuousOn_pi.2 fun j => Continuous.continuousOn ?_
     by_cases hj : j ∈ A
-    · simp only [EffortLearning.upd, MasterLoop.obs, dif_pos hj]; fun_prop
-    · simp only [EffortLearning.upd, MasterLoop.obs, dif_neg hj]; fun_prop
+    · simp only [EffortLearning.upd, MasterLoop.obs, dite_eq_left hj]; fun_prop
+    · simp only [EffortLearning.upd, MasterLoop.obs, dite_eq_right hj]; fun_prop
   have hnB : ContinuousOn (fun p => nB r p a b (fun k => (zr A Q r p a).2.1 k b)
       (volV A (zr A Q r p a).2.2)) S :=
     ((continuousOn_const.mul (Continuous.continuousOn (by fun_prop))).sub
@@ -148,6 +150,7 @@ theorem Fx_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     continuousOn_finsetSum _ fun i _ => ((hg a i).mul continuousOn_const).mul (hV i)
   exact (hnS.prodMk (hcarry.prodMk hupd)).prodMk (hnB.add hdiv)
 
+omit [Fintype J] in
 /-- (iv) The date map is continuous on admissible states: 799's `hT`. -/
 theorem date_cont [Nonempty Sx] [Nonempty Hh] (hA : A.Nonempty) (hr : Ok r)
     (hLam : ∀ a b, ContinuousOn (fun p => r.Lam p a b) {p | FOk p})

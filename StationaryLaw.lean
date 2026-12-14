@@ -45,7 +45,7 @@ theorem head_indep_shift :
   have hd : Disjoint ({0} : Set ℕ) {n | 0 < n} :=
     Set.disjoint_left.2 fun n hn hn' => by
       simp only [Set.mem_singleton_iff] at hn
-      simp only [Set.mem_setOf_eq] at hn'
+      simp only [Set.mem_ofPred_eq] at hn'
       omega
   have hset := hi.indepFun_set {0} {n | 0 < n} hd fun i => measurable_pi_apply i
   have hφ : Measurable fun v : ({0} : Set ℕ) → A => v ⟨0, rfl⟩ := measurable_pi_apply _
@@ -58,6 +58,7 @@ variable {g e : A → H → ℝ}
 /-- One share step as a map of (state, shares). -/
 def Φ (g e : A → H → ℝ) (p : A × (H → ℝ)) : H → ℝ := next p.2 (g p.1) (e p.1)
 
+omit [Nonempty H] in
 /-- (iii) The backward iterates are measurable in the state sequence. -/
 theorem Z_measurable (hΦ : Measurable (Φ g e)) (x₀ : H → ℝ) :
     ∀ n, Measurable fun ω : ℕ → A => Z g e n ω x₀ := by

@@ -69,7 +69,7 @@ theorem T_step {γ : ℝ} {b : H → ℝ} {N : ℕ} {Q : ℕ → ℝ} (hb : ∀ 
 
 /-- The exact reduction. -/
 theorem eq_to_forward (g σ c γ : ℝ) (b x0 : H → ℝ) (hb : ∀ h, 0 < b h) (hg : 1 + g ≠ 0)
-    (hγ0 : 0 < γ) (N : ℕ) (x : ℕ → H → ℝ) (Q : ℕ → ℝ) (he : IsEqN g σ c γ b x0 N x Q)
+    (_hγ0 : 0 < γ) (N : ℕ) (x : ℕ → H → ℝ) (Q : ℕ → ℝ) (he : IsEqN g σ c γ b x0 N x Q)
     (hQ : ∀ t < N, 0 < Q t) :
     (∀ h, v γ b N Q x h 0 = x0 h / Tm γ b N Q h 0) ∧
     (∀ t < N, P γ b N Q x (t + 1) = ∑ h, v γ b N Q x h t * Tm γ b N Q h (t + 1)) ∧

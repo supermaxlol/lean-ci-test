@@ -28,8 +28,9 @@ open OverlapUniqueness OverlapHeteroExistence
 
 variable {Sx J : Type*} [Fintype Sx] [Fintype J]
 
+omit [Fintype J] in
 /-- (i) Guarded first-order condition ⇔ complementary slackness. -/
-lemma foc_iff {u q r : J → ℝ} (hu : ∀ j, 0 ≤ u j) (hle : ∀ j, r j ≤ q j) :
+lemma foc_iff {u q r : J → ℝ} (hu : ∀ j, 0 ≤ u j) (_hle : ∀ j, r j ≤ q j) :
     (∀ j, 0 < u j → r j = q j) ↔ ∀ j, u j * (q j - r j) = 0 := by
   constructor
   · intro h j
@@ -64,7 +65,7 @@ theorem kelly_closed {ε : ℝ} (hε : 0 < ε) {πf : T → Sx → ℝ} {Rf : T 
       resvE ε (πf p.1) (Rf p.1) (Sf p.1) p.2.2 j := by
     intro j
     unfold resvE W
-    refine Continuous.mul (by fun_prop) (continuous_finset_sum _ fun s _ => ?_)
+    refine Continuous.mul (by fun_prop) (continuous_finsetSum _ fun s _ => ?_)
     refine Continuous.div (by fun_prop) (Continuous.max (by fun_prop) continuous_const) fun p => ?_
     exact (lt_of_lt_of_le hε (le_max_right _ _)).ne'
   have hq : ∀ j, Continuous fun p : T × (J → ℝ) × (J → ℝ) => p.2.1 j := fun j =>
@@ -79,7 +80,7 @@ theorem kelly_closed {ε : ℝ} (hε : 0 < ε) {πf : T → Sx → ℝ} {Rf : T 
       {p | ∀ j, p.2.2 j * (p.2.1 j - resvE ε (πf p.1) (Rf p.1) (Sf p.1) p.2.2 j) = 0} ∩
       {p | ∀ j, ε ≤ p.2.1 j} := by
     ext p
-    simp only [mem_setOf_eq, mem_inter_iff]
+    simp only [mem_ofPred_eq, mem_inter_iff]
     constructor
     · rintro ⟨k, hqf, hW⟩
       have hr := resvE_eq (π := πf p.1) (S := Sf p.1) hW
@@ -93,17 +94,17 @@ theorem kelly_closed {ε : ℝ} (hε : 0 < ε) {πf : T → Sx → ℝ} {Rf : T 
       exact (foc_iff hn hle').2 fun j => by rw [← hr j]; exact hcs j
   rw [e]
   refine IsClosed.inter (IsClosed.inter (IsClosed.inter (IsClosed.inter (IsClosed.inter ?_ ?_) ?_) ?_) ?_) ?_
-  · rw [setOf_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hu j)
-  · exact isClosed_eq (continuous_finset_sum _ fun j _ => (hq j).mul (hu j)) (by fun_prop)
-  · rw [setOf_forall]
+  · rw [ofPred_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hu j)
+  · exact isClosed_eq (continuous_finsetSum _ fun j _ => (hq j).mul (hu j)) (by fun_prop)
+  · rw [ofPred_forall]
     refine isClosed_iInter fun s => isClosed_le continuous_const ?_
     unfold W
-    exact continuous_finset_sum _ fun j _ => (by fun_prop : Continuous fun p : T × (J → ℝ) × (J → ℝ) =>
+    exact continuous_finsetSum _ fun j _ => (by fun_prop : Continuous fun p : T × (J → ℝ) × (J → ℝ) =>
       Rf p.1 s j).mul (hu j)
-  · rw [setOf_forall]; exact isClosed_iInter fun j => isClosed_le (hres j) (hq j)
-  · rw [setOf_forall]
+  · rw [ofPred_forall]; exact isClosed_iInter fun j => isClosed_le (hres j) (hq j)
+  · rw [ofPred_forall]
     exact isClosed_iInter fun j => isClosed_eq ((hu j).mul ((hq j).sub (hres j))) continuous_const
-  · rw [setOf_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hq j)
+  · rw [ofPred_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hq j)
 
 /-- (iv) The floored period equilibrium set is closed. -/
 theorem seleq_closed {Hh : Type*} [Fintype Hh] {ε : ℝ} (hε : 0 < ε) {θ K c : J → ℝ}
@@ -125,7 +126,7 @@ theorem seleq_closed {Hh : Type*} [Fintype Hh] {ε : ℝ} (hε : 0 < ε) {θ K c
           (∀ j, ε ≤ p.2.1 j) ∧ ∀ s, ε ≤ W (Rf p.1) p.2.2 s}) ∩
       {p | ∀ j, ∑ h, p.2.2 h j = supplyC (θ j) (K j) (c j) (p.2.1 j)} ∩ {p | ∀ j, ε ≤ p.2.1 j} := by
     ext p
-    simp only [mem_setOf_eq, mem_inter_iff, mem_iInter, mem_preimage]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_iInter, mem_preimage]
     constructor
     · rintro ⟨eq, hqf, hW⟩
       exact ⟨⟨fun h => ⟨eq.kelly h, hqf, hW h⟩, eq.clears⟩, hqf⟩
@@ -133,11 +134,11 @@ theorem seleq_closed {Hh : Type*} [Fintype Hh] {ε : ℝ} (hε : 0 < ε) {θ K c
       exact ⟨⟨fun j => lt_of_lt_of_le hε (hqf j), fun h => (hk h).1, hcl⟩, hqf, fun h => (hk h).2.2⟩
   rw [e]
   refine IsClosed.inter (IsClosed.inter (isClosed_iInter fun h => (hK h).preimage (hm h)) ?_) ?_
-  · rw [setOf_forall]
+  · rw [ofPred_forall]
     refine isClosed_iInter fun j => isClosed_eq (by fun_prop) ?_
     unfold supplyC
     exact (continuous_const.mul (((hq j).sub continuous_const).max continuous_const)).min continuous_const
-  · rw [setOf_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hq j)
+  · rw [ofPred_forall]; exact isClosed_iInter fun j => isClosed_le continuous_const (hq j)
 
 end KellyClosed
 

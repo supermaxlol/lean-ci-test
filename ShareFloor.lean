@@ -37,6 +37,7 @@ variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]
 /-- The surplus floor as a function of total savings. -/
 def sig (n cm θm A : ℝ) : ℝ := min (A / n / 4) ((A / n) ^ 2 / (8 * cm ^ 2 * θm))
 
+omit [Fintype Sx] in
 /-- (i) Pooling at any rate keeps at least `1/N` of own resources. -/
 theorem after_ge_own [Nonempty Hh] {y : Hh → Sx → ℝ} (hy : ∀ k t, 0 < y k t) {τ : ℝ} (hτ0 : 0 ≤ τ)
     (hτ1 : τ ≤ 1) (h : Hh) (s : Sx) :

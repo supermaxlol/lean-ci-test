@@ -34,9 +34,9 @@ lemma low_mono_set {w t t' : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {m m' : ℝ}
   have := sum_le_sum_of_subset_of_nonneg hs fun k _ _ => hw k
   linarith
 
-lemma rmed_le {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (ht : ∀ k, t k ∈ Icc (0 : ℝ) 1) {m : ℝ}
+lemma rmed_le {w t : ι → ℝ} (_hw : ∀ k, 0 ≤ w k) (_ht : ∀ k, t k ∈ Icc (0 : ℝ) 1) {m : ℝ}
     (hm : m ∈ Icc (0 : ℝ) 1) (hl : Low w t m) : rmed w t ≤ m :=
-  csInf_le (bdd hw ht) ⟨hm, hl⟩
+  csInf_le (bdd (w := w) (t := t)) ⟨hm, hl⟩
 
 /-- (i) Misreporting never helps under single-peaked preferences. -/
 theorem rmed_strategyproof {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (ht : ∀ k, t k ∈ Icc (0 : ℝ) 1)

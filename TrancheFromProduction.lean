@@ -1,6 +1,6 @@
 import TrancheContract
 
-/-! Stage 820 (draft): the dividend `D`, the seller's valuation `v_s` and the tranche price from production.
+/-! Stage 820 : the dividend `D`, the seller's valuation `v_s` and the tranche price from production.
 
 803 takes the tranche dividend `d` and the seller's valuation `v_s` as given, and shows that the acceptable prices
 form the interval `[v_s, B₀ − T]`. Here:
@@ -70,7 +70,7 @@ def nash (a b P : ℝ) : ℝ := (P - a) * (b - P)
 def pstar (a b cap : ℝ) : ℝ := min ((a + b) / 2) cap
 
 /-- (v) The capped midpoint maximises the Nash product on `[a, min b cap]`. -/
-theorem nash_price {a b cap P : ℝ} (hab : a ≤ b) (hcap : a ≤ cap) (hP0 : a ≤ P) (hP1 : P ≤ min b cap) :
+theorem nash_price {a b cap P : ℝ} (hab : a ≤ b) (hcap : a ≤ cap) (_hP0 : a ≤ P) (hP1 : P ≤ min b cap) :
     a ≤ pstar a b cap ∧ pstar a b cap ≤ min b cap ∧ nash a b P ≤ nash a b (pstar a b cap) := by
   have hPb : P ≤ b := hP1.trans (min_le_left _ _)
   have hPc : P ≤ cap := hP1.trans (min_le_right _ _)
@@ -100,5 +100,13 @@ theorem tranche_from_production {g A c δs δf cap : ℝ} (hg : 0 < g) (hAc : c 
   have hn := nash_price (P := val δs (D g A c)) hlt.le hcap le_rfl (le_min hlt.le hcap)
   exact ⟨hD, fun x => (profit_max A c x).2.2, seller_value hs0 (hsf.trans hf1), hlt, hn.1, hn.2.1,
     fun P h0 h1 => (nash_price hlt.le hcap h0 h1).2.2⟩
+
+#print axioms TrancheFromProduction.profit_max
+#print axioms TrancheFromProduction.D_pos
+#print axioms TrancheFromProduction.seller_value
+#print axioms TrancheFromProduction.fund_value
+#print axioms TrancheFromProduction.gains_iff
+#print axioms TrancheFromProduction.nash_price
+#print axioms TrancheFromProduction.tranche_from_production
 
 end TrancheFromProduction

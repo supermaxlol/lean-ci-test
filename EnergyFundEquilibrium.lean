@@ -3,7 +3,7 @@ import NetFX
 import AllocationVote
 import CurrencyMismatch
 
-/-! Stage 817 (draft): capstone. An energy-to-compute fund financed by ownership, with every v2.12 condition at once.
+/-! Stage 817 : capstone. An energy-to-compute fund financed by ownership, with every v2.12 condition at once.
 
 Data: an energy budget split among uses (815), a capacity path with obsolescence bounded by `δ̄` and cash yield `y`
 (812), a foreign investor who requires expected receipts `Q` out of an expected distributable foreign surplus `M`
@@ -49,5 +49,8 @@ theorem fund_equilibrium {ι H : Type*} [Fintype ι]
 theorem debt_contrast {y D δb K0 : ℝ} (hyδ : δb ≤ y) (hgap : (y - δb) * K0 < D) :
     ∃ t, ObsolescenceReserve.Kdebt y D (fun _ => δb) K0 t < 0 :=
   ObsolescenceReserve.debt_exhausts hyδ hgap
+
+#print axioms EnergyFundEquilibrium.fund_equilibrium
+#print axioms EnergyFundEquilibrium.debt_contrast
 
 end EnergyFundEquilibrium

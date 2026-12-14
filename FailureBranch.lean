@@ -34,23 +34,23 @@ theorem period_total (good : Bool) {c : I → ℝ} (hc : ∀ i, 0 ≤ c i) {σ :
     (d : H → ℝ) (q r : ℝ) (s : St H) (hf : 0 ≤ (spend q (release true (deposit d s))).f) :
     total (period good c σ d q r s) = total s + (if good then r else 0) := by
   cases good
-  · simp only [period, Bool.false_eq_true, if_false, add_zero]
+  · simp only [period, Bool.false_eq_true, ite_false, add_zero]
     exact fail_total hc hσ d hf
-  · simp only [period, if_true]
+  · simp only [period, ite_true]
     exact success_total hσ d q r s
 
 /-- (ii) Failure keeps balances nonnegative. -/
 theorem period_ok {c : I → ℝ} (hc : ∀ i, 0 ≤ c i) {σ : H → ℝ} (hσ : ∀ i, 0 ≤ σ i)
     {d : H → ℝ} {q r : ℝ} {s : St H} (hs : Ok (spend q (release true (deposit d s)))) :
     Ok (period false c σ d q r s) := by
-  simp only [period, Bool.false_eq_true, if_false]
+  simp only [period, Bool.false_eq_true, ite_false]
   exact wind_ok hc hσ hs
 
 /-- (iii) Owners absorb a shortfall first. -/
 theorem owners_absorb {c : I → ℝ} {σ : H → ℝ} {d : H → ℝ} {q r : ℝ} {s : St H}
     (h : (spend q (release true (deposit d s))).f < C c) (i : H) :
     (period false c σ d q r s).h i = (spend q (release true (deposit d s))).h i := by
-  simp only [period, Bool.false_eq_true, if_false]
+  simp only [period, Bool.false_eq_true, ite_false]
   exact owners_last h i
 
 variable {Sx J Hh : Type*} [Fintype Sx] [Fintype J] [Fintype Hh]

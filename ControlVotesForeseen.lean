@@ -33,6 +33,7 @@ def Low (w t : ι → ℝ) (m : ℝ) : Prop := ∑ k, w k ≤ 2 * ∑ k ∈ univ
 /-- At least half the weight has favourite at least `m`. -/
 def High (w t : ι → ℝ) (m : ℝ) : Prop := ∑ k, w k ≤ 2 * ∑ k ∈ univ.filter (fun k => m ≤ t k), w k
 
+omit [DecidableEq ι] in
 lemma low_iff {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (m : ℝ) :
     Low w t m ↔ ∃ S : Finset ι, (∀ k ∈ S, t k ≤ m) ∧ ∑ k, w k ≤ 2 * ∑ k ∈ S, w k := by
   constructor
@@ -42,6 +43,7 @@ lemma low_iff {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (m : ℝ) :
       (fun k _ _ => hw k)) zero_le_two)
     exact mem_filter.2 ⟨mem_univ _, hS k hk⟩
 
+omit [DecidableEq ι] in
 lemma high_iff {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (m : ℝ) :
     High w t m ↔ ∃ S : Finset ι, (∀ k ∈ S, m ≤ t k) ∧ ∑ k, w k ≤ 2 * ∑ k ∈ S, w k := by
   constructor
@@ -51,10 +53,12 @@ lemma high_iff {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) (m : ℝ) :
       (fun k _ _ => hw k)) zero_le_two)
     exact mem_filter.2 ⟨mem_univ _, hS k hk⟩
 
+omit [DecidableEq ι] in
 lemma low_mono {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {m m' : ℝ} (h : Low w t m) (hm : m ≤ m') : Low w t m' := by
   obtain ⟨S, hS, hW⟩ := (low_iff hw m).1 h
   exact (low_iff hw m').2 ⟨S, fun k hk => (hS k hk).trans hm, hW⟩
 
+omit [DecidableEq ι] in
 lemma high_mono {w t : ι → ℝ} (hw : ∀ k, 0 ≤ w k) {m m' : ℝ} (h : High w t m) (hm : m' ≤ m) :
     High w t m' := by
   obtain ⟨S, hS, hW⟩ := (high_iff hw m).1 h
@@ -70,6 +74,7 @@ def Φ (fav w : J → ι → (J → ℝ) → ℝ) (x : cube J) : Set (J → ℝ)
   {m | m ∈ cube J ∧ ∀ j, Low (fun k => w j k x) (fun k => fav j k x) (m j) ∧
     High (fun k => w j k x) (fun k => fav j k x) (m j)}
 
+omit [DecidableEq ι] in
 /-- A foreseen profile of control votes. -/
 theorem foreseen_profile [Nonempty ι]
     (hfav : ∀ j k, Continuous (fav j k)) (hw : ∀ j k, Continuous (w j k))
@@ -88,7 +93,7 @@ theorem foreseen_profile [Nonempty ι]
           {z : cube J × (J → ℝ) | ∃ S : Finset ι, (∀ k ∈ S, z.2 j ≤ fav j k z.1) ∧
             ∑ k, w j k z.1 ≤ 2 * ∑ k ∈ S, w j k z.1}) := by
       ext z
-      simp only [Φ, mem_setOf_eq, mem_inter_iff, mem_iInter]
+      simp only [Φ, mem_ofPred_eq, mem_inter_iff, mem_iInter]
       constructor
       · rintro ⟨hc, h⟩
         exact ⟨hc, fun j => ⟨(low_iff (hw0 j · _) _).1 (h j).1, (high_iff (hw0 j · _) _).1 (h j).2⟩⟩
@@ -102,22 +107,22 @@ theorem foreseen_profile [Nonempty ι]
           ∑ k, w j k z.1 ≤ 2 * ∑ k ∈ S, w j k z.1} = ⋃ S : Finset ι,
           ((⋂ k ∈ S, {z : cube J × (J → ℝ) | fav j k z.1 ≤ z.2 j}) ∩
             {z | ∑ k, w j k z.1 ≤ 2 * ∑ k ∈ S, w j k z.1}) := by
-        ext z; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_iInter]
+        ext z; simp only [mem_ofPred_eq, mem_iUnion, mem_inter_iff, mem_iInter]
       rw [this]
       refine isClosed_iUnion_of_finite fun S => (isClosed_biInter fun k _ => isClosed_le
         ((hfav j k).comp hc1) ((continuous_apply j).comp continuous_snd)).inter (isClosed_le ?_ ?_)
-      · exact continuous_finset_sum _ fun k _ => (hw j k).comp hc1
-      · exact continuous_const.mul (continuous_finset_sum _ fun k _ => (hw j k).comp hc1)
+      · exact continuous_finsetSum _ fun k _ => (hw j k).comp hc1
+      · exact continuous_const.mul (continuous_finsetSum _ fun k _ => (hw j k).comp hc1)
     · have : {z : cube J × (J → ℝ) | ∃ S : Finset ι, (∀ k ∈ S, z.2 j ≤ fav j k z.1) ∧
           ∑ k, w j k z.1 ≤ 2 * ∑ k ∈ S, w j k z.1} = ⋃ S : Finset ι,
           ((⋂ k ∈ S, {z : cube J × (J → ℝ) | z.2 j ≤ fav j k z.1}) ∩
             {z | ∑ k, w j k z.1 ≤ 2 * ∑ k ∈ S, w j k z.1}) := by
-        ext z; simp only [mem_setOf_eq, mem_iUnion, mem_inter_iff, mem_iInter]
+        ext z; simp only [mem_ofPred_eq, mem_iUnion, mem_inter_iff, mem_iInter]
       rw [this]
       refine isClosed_iUnion_of_finite fun S => (isClosed_biInter fun k _ => isClosed_le
         ((continuous_apply j).comp continuous_snd) ((hfav j k).comp hc1)).inter (isClosed_le ?_ ?_)
-      · exact continuous_finset_sum _ fun k _ => (hw j k).comp hc1
-      · exact continuous_const.mul (continuous_finset_sum _ fun k _ => (hw j k).comp hc1)
+      · exact continuous_finsetSum _ fun k _ => (hw j k).comp hc1
+      · exact continuous_const.mul (continuous_finsetSum _ fun k _ => (hw j k).comp hc1)
   -- values: inside the cube, convex, nonempty
   have hval : ∀ x, Φ fav w x ⊆ cube J ∧ Convex ℝ (Φ fav w x) ∧ (Φ fav w x).Nonempty := by
     intro x

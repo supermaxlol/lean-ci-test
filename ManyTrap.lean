@@ -45,7 +45,7 @@ theorem mm_nonneg (L : H) : 0 ≤ mm H := by
 
 /-! ### (i) A trap ratio exists above the local value -/
 
-theorem exists_trap_ratio {m r : ℝ} (hl0 : 0 ≤ lam) (hl1 : lam < 1) (hm : 0 ≤ m)
+theorem exists_trap_ratio {m r : ℝ} (hl0 : 0 ≤ lam) (_hl1 : lam < 1) (hm : 0 ≤ m)
     (hcond : 1 + m * lam < r * (1 - lam)) :
     ∃ ρ, 1 < ρ ∧ ρ ≤ ((ρ + lam * m) / (1 + lam * (m - 1) + lam * ρ)) ^ r := by
   have hA : 0 < 1 + lam * m := by nlinarith

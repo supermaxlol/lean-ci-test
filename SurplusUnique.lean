@@ -66,7 +66,7 @@ theorem saving_antitone {γ : ℝ} (hγ : 0 ≤ γ) {π : T → ℝ} (hπ : ∀ 
     (hr : ∀ t, Monotone fun A => c A t / a A t) {y A B xA xB : ℝ} (hAB : A ≤ B)
     (hA : Opt γ π a c y A xA) (hB : Opt γ π a c y B xB) : xB ≤ xA := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hd := diff_mono hγ hπ ha hc hr (y := y) hA.1.1 hlt hAB
   have h1 := hA.2 xB hB.1
   have hAopt : Opt γ π a c y B xA := ⟨hA.1, fun x' hx' => (hB.2 x' hx').trans (by linarith)⟩

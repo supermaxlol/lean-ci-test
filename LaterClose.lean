@@ -21,14 +21,14 @@ open OverlapUniqueness OverlapHeteroExistence IncomeMultiplier ReserveLoop Reser
 
 /-- (i) A locally constant menu on admissible capacities is constant. -/
 theorem menu_const {J α : Type*} [Fintype J] (Av : (J → ℝ) → α)
-    (hloc : IsLocallyConstant (Set.restrict {X : J → ℝ | ∀ j, 0 ≤ X j} Av)) :
+    (hloc : IsLocallyConstant (Set.domRestrict {X : J → ℝ | ∀ j, 0 ≤ X j} Av)) :
     ∃ A, ∀ X : J → ℝ, (∀ j, 0 ≤ X j) → Av X = A := by
   have hconv : Convex ℝ {X : J → ℝ | ∀ j, 0 ≤ X j} := by
     intro x hx y hy a b ha hb _ j
     simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     exact add_nonneg (mul_nonneg ha (hx j)) (mul_nonneg hb (hy j))
-  haveI : PreconnectedSpace {X : J → ℝ | ∀ j, 0 ≤ X j} := Subtype.preconnectedSpace hconv.isPreconnected
-  haveI : Nonempty α := ⟨Av 0⟩
+  have : PreconnectedSpace {X : J → ℝ | ∀ j, 0 ≤ X j} := Subtype.preconnectedSpace hconv.isPreconnected
+  have : Nonempty α := ⟨Av 0⟩
   obtain ⟨A, hA⟩ := hloc.exists_eq_const
   exact ⟨A, fun X hX => congrFun hA ⟨X, hX⟩⟩
 
@@ -71,6 +71,7 @@ def udiv {A : Finset J} (P : (J → ℝ) → Ξ → (J → ℝ) → RSetup Sx A 
   g p a i * (P p.1.2.1 a p.1.2.2).R b i
 
 open PrimaryCRRA VoluntaryPrimaryMarket PrimaryCRRAFormation in
+omit [Fintype J] in
 /-- (iii) A one-unit issue claim is priced forward with state-dependent primitives. -/
 theorem unit_forward [Nonempty Sx] [Nonempty Hh] {I S : Type*} [Fintype I] [Fintype S]
     {Pl : Plan} {E : Economy I S} {A : Finset J} {P : (J → ℝ) → Ξ → (J → ℝ) → RSetup Sx A Hh}

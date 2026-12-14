@@ -52,7 +52,7 @@ lemma t_mem (k : Fin 2) : t k ∈ Icc (0 : ℝ) 1 := by
 /-- (ii) Every rate between the two favourites is undefeated. -/
 theorem interval_undefeated {m : ℝ} (hm1 : 1 / 4 ≤ m) (hm2 : m ≤ 3 / 4) :
     ∀ x ∈ Icc (0 : ℝ) 1,
-      ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ k ∈ univ.filter (fun k => V k x ≤ V k m), (1 : ℝ) := by
+      ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ _k ∈ univ.filter (fun k => V k x ≤ V k m), (1 : ℝ) := by
   intro x _
   have hcard : ∀ s : Finset (Fin 2), ∑ _k ∈ s, (1 : ℝ) = s.card := fun s => by simp
   rw [hcard, hcard, card_univ, Fintype.card_fin]
@@ -73,9 +73,9 @@ theorem interval_undefeated {m : ℝ} (hm1 : 1 / 4 ≤ m) (hm2 : m ≤ 3 / 4) :
 theorem tie_needed :
     ∃ m m' : ℝ, m ≠ m' ∧ m ∈ Icc (0 : ℝ) 1 ∧ m' ∈ Icc (0 : ℝ) 1 ∧
       (∀ x ∈ Icc (0 : ℝ) 1,
-        ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ k ∈ univ.filter (fun k => V k x ≤ V k m), (1 : ℝ)) ∧
+        ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ _k ∈ univ.filter (fun k => V k x ≤ V k m), (1 : ℝ)) ∧
       (∀ x ∈ Icc (0 : ℝ) 1,
-        ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ k ∈ univ.filter (fun k => V k x ≤ V k m'), (1 : ℝ)) :=
+        ∑ _k : Fin 2, (1 : ℝ) ≤ 2 * ∑ _k ∈ univ.filter (fun k => V k x ≤ V k m'), (1 : ℝ)) :=
   ⟨1 / 4, 3 / 4, by norm_num, ⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩,
     interval_undefeated (by norm_num) (by norm_num), interval_undefeated (by norm_num) (by norm_num)⟩
 

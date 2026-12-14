@@ -47,6 +47,7 @@ def claim (Pl : Plan) (E : Economy I S) (L : S → ℝ) (ρ τ0 : ℝ) (A : ℝ)
 def fund1 (Pl : Plan) (E : Economy I S) (L : S → ℝ) (τ0 : ℝ) (a : I → ℝ) (s : S) : ℝ :=
   max (Pl.buffer - L s) 0 + τ0 * ∑ i, FormedCycle.resources Pl E a s (L s) i
 
+omit [Fintype S] in
 /-- (i) Resources sum to total income plus total holdings times net output. -/
 theorem seed_total (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L : ℝ) :
     ∑ i, FormedCycle.resources Pl E a s L i
@@ -54,12 +55,14 @@ theorem seed_total (Pl : Plan) (E : Economy I S) (a : I → ℝ) (s : S) (L : �
   unfold FormedCycle.resources
   rw [sum_add_distrib, sum_mul]
 
+omit [Fintype S] in
 /-- (ii) With pro-rata fund shares the first payout is a per-unit claim on total holdings. -/
 theorem prorata_income (Pl : Plan) (E : Economy I S) (L : S → ℝ) (ρ τ0 : ℝ) (a : I → ℝ) (i : I) (s : S) :
     a i / (∑ i, a i) * (ρ * fund1 Pl E L τ0 a s) = a i * claim Pl E L ρ τ0 (∑ i, a i) s := by
   unfold fund1 claim
   rw [seed_total, div_mul_eq_mul_div, mul_div_assoc]
 
+omit [Fintype S] in
 /-- (iii) The claim is nonnegative under 791's loss bound. -/
 theorem claim_nonneg (Pl : Plan) (E : Economy I S) {L : S → ℝ} {ρ τ0 : ℝ} (hρ : 0 ≤ ρ) (hτ : 0 ≤ τ0)
     (hL : ∀ s, max (L s - Pl.buffer) 0 ≤ supply Pl * E.output s) (s : S) :

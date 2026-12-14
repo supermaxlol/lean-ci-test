@@ -1,6 +1,6 @@
 import EnergyAllocation
 
-/-! Stage 816 (draft): fund members agree on the energy allocation; a levered owner may not.
+/-! Stage 816 : fund members agree on the energy allocation; a levered owner may not.
 
 In the 801 fund, member `h` holds a share `w h > 0` of the payout, and the payout is a share `ρ > 0` of the fund's
 value, so member `h` receives `w h ρ V` when the allocation is worth `V`.
@@ -37,5 +37,10 @@ theorem risk_shift_example :
     (1 / 2 : ℝ) * max (0 - 10) 0 + 1 / 2 * max (18 - 10) 0 = 4 ∧
     (1 / 2 : ℝ) * 0 + 1 / 2 * 18 < 1 / 2 * 10 + 1 / 2 * 10 := by
   norm_num
+
+#print axioms AllocationVote.same_ranking
+#print axioms AllocationVote.unanimous_opt
+#print axioms AllocationVote.state_dominance
+#print axioms AllocationVote.risk_shift_example
 
 end AllocationVote

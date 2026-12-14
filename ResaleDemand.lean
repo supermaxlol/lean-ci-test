@@ -34,7 +34,7 @@ theorem resale_clears {ι : Type*} [Fintype ι] {V : ι → ℝ × ℝ → ℝ} 
   choose g hgc hg using fun k => FavouriteContinuity.favourite_continuous (hV k) (hsc k)
   refine ⟨g, hgc, hg, fun h0 hq' => ?_⟩
   have hc : Continuous fun p => ∑ k, Xb k * g k p - sup p :=
-    (continuous_finset_sum _ fun k _ => continuous_const.mul (hgc k)).sub hs
+    (continuous_finsetSum _ fun k _ => continuous_const.mul (hgc k)).sub hs
   exact ResalePrice.clearing_exists (E := fun p => ∑ k, Xb k * g k p - sup p) hq hc.continuousOn h0 hq'
 
 end ResaleDemand

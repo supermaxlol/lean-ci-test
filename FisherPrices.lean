@@ -24,6 +24,7 @@ open MixedFisher FisherUnique
 variable {ι J : Type*} [Fintype ι] [Fintype J] [DecidableEq J] [Nonempty ι]
 variable {B : ι → ℝ} {M : ι → (J → ℝ) → ℝ} {g : ι → (J → ℝ) → J → ℝ}
 
+omit [DecidableEq J] [Nonempty ι] in
 /-- (i) Equilibrium prices support every equilibrium allocation. -/
 theorem swap (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB : ∀ k, 0 < B k)
     {x x' : ι → J → ℝ} {q q' : J → ℝ} (he : Eqm B M x q) (he' : Eqm B M x' q') : Eqm B M x' q := by
@@ -62,13 +63,14 @@ theorem swap (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB : ∀ k, 0
   refine ⟨he'.1, hq, hclear, hspend, he'.2.2.2.2.1, fun k z hz hbud => ?_⟩
   rw [← hu k]; exact he.2.2.2.2.2 k z hz hbud
 
+omit [Nonempty ι] in
 /-- (ii) A holder of `j` pins its price. -/
 theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q : J → ℝ} (he : Eqm B M x q)
     {k : ι} {j : J} (hkj : 0 < x k j) : q j = B k * g k (x k) j / M k (x k) := by
   obtain ⟨hx, hq, -, hsp, hu, hopt⟩ := he
   set d : J → ℝ := fun l => (if l = j then 1 else 0) - q j / B k * x k l
   have hd : ∑ l, q l * d l = 0 := by
-    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, ite_true]
     have : ∑ l, q l * (q j / B k * x k l) = q j / B k * B k := by
       rw [← hsp k, mul_sum]; exact sum_congr rfl fun l _ => by ring
     rw [this, div_mul_cancel₀ _ (hB k).ne', sub_self]
@@ -88,8 +90,8 @@ theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q 
     intro l
     simp only [d, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     by_cases hl : l = j
-    · subst hl; simp only [if_true]; nlinarith
-    · simp only [hl, if_false, zero_sub]; nlinarith [hx.1 k l, mul_nonneg (hx.1 k l) h1.le]
+    · subst hl; simp only [ite_true]; nlinarith
+    · simp only [hl, ite_false, zero_sub]; nlinarith [hx.1 k l, mul_nonneg (hx.1 k l) h1.le]
   have hmax : IsLocalMax (fun ε : ℝ => M k (x k + ε • d)) 0 := by
     filter_upwards [hnear] with ε hε
     simpa using hopt k _ hε (hcost ε).le
@@ -97,7 +99,7 @@ theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q 
   classical
   have heul := euler hM (hx.1 k) (hu k)
   have : ∑ l, g k (x k) l * d l = g k (x k) j - q j / B k * M k (x k) := by
-    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, if_true]
+    simp only [d, mul_sub, sum_sub_distrib, mul_ite, mul_one, mul_zero, sum_ite_eq', Finset.mem_univ, ite_true]
     rw [← heul, mul_sum]; congr 1; exact sum_congr rfl fun l _ => by ring
   rw [this] at hzero
   have hBk := hB k
@@ -105,6 +107,7 @@ theorem price_pin (hM : CE M g) (hB : ∀ k, 0 < B k) {x : ι → J → ℝ} {q 
   field_simp at hzero
   linarith
 
+omit [Nonempty ι] in
 /-- (iii) Equilibrium prices are unique. -/
 theorem prices_unique (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB : ∀ k, 0 < B k)
     {x x' : ι → J → ℝ} {q q' : J → ℝ} (he : Eqm B M x q) (he' : Eqm B M x' q') : q = q' := by
@@ -112,7 +115,7 @@ theorem prices_unique (hM : CE M g) (hconc : ∀ k, ConcaveOn ℝ C (M k)) (hB :
   funext j
   obtain ⟨k, hk⟩ : ∃ k, 0 < x' k j := by
     by_contra h
-    push_neg at h
+    push Not at h
     linarith [he'.2.2.1 j, sum_nonpos fun k (_ : k ∈ Finset.univ) => h k]
   rw [price_pin hM hB hs hk, price_pin hM hB he' hk]
 

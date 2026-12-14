@@ -1,6 +1,6 @@
 import ShockIncidence
 
-/-! Stage 810 (draft): foreign-currency debt against domestic revenue.
+/-! Stage 810 : foreign-currency debt against domestic revenue.
 
 Revenue `R s ≥ 0` is earned in domestic units; debt is owed in foreign units, face `Dx ≥ 0`, and `e s > 0` is the
 price of one foreign unit in domestic units in state `s` (a rise in `e` is a depreciation). Debt service costs
@@ -51,5 +51,12 @@ theorem own_fx_free {α : ℝ} {R : S → ℝ} (hα1 : α ≤ 1) (hR : ∀ s, 0 
 theorem investor_fx_risk {α r e e' : ℝ} (hα : 0 ≤ α) (hr : 0 ≤ r) (he : 0 < e) (h : e ≤ e') :
     α * r / e' ≤ α * r / e :=
   div_le_div_of_nonneg_left (mul_nonneg hα hr) he h
+
+#print axioms CurrencyMismatch.fx_default_iff
+#print axioms CurrencyMismatch.critical_rate
+#print axioms CurrencyMismatch.depreciation_mono
+#print axioms CurrencyMismatch.depreciation_cost
+#print axioms CurrencyMismatch.own_fx_free
+#print axioms CurrencyMismatch.investor_fx_risk
 
 end CurrencyMismatch

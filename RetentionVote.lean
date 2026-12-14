@@ -45,22 +45,23 @@ lemma one_mem : (1 : ℝ) ∈ {m | m ∈ Icc (0 : ℝ) 1 ∧ Low w t m} := by
   have : 0 ≤ ∑ k, w k := sum_nonneg fun k _ => hw k
   linarith
 
-lemma bdd : BddBelow {m | m ∈ Icc (0 : ℝ) 1 ∧ Low w t m} := ⟨0, fun m hm => hm.1.1⟩
+omit hw ht in
+lemma bdd : BddBelow {m | m ∈ Icc (0 : ℝ) 1 ∧ Low w t m} := ⟨0, fun _m hm => hm.1.1⟩
 
 /-- (i) The median rate lies in `[0, 1]`. -/
 theorem rmed_mem : rmed w t ∈ Icc (0 : ℝ) 1 :=
-  ⟨le_csInf ⟨1, one_mem hw ht⟩ fun m hm => hm.1.1, csInf_le (bdd hw ht) (one_mem hw ht)⟩
+  ⟨le_csInf ⟨1, one_mem hw ht⟩ fun _m hm => hm.1.1, csInf_le (bdd (w := w) (t := t)) (one_mem hw ht)⟩
 
 /-- (ii) At least half the weight is at or below it. -/
 theorem rmed_low : Low w t (rmed w t) :=
-  low_inf hw ⟨1, one_mem hw ht⟩ fun m hm => hm.2
+  low_inf hw ⟨1, one_mem hw ht⟩ fun _m hm => hm.2
 
 /-- (ii) At least half the weight is at or above it. -/
 theorem rmed_high : High w t (rmed w t) := by
   by_contra hH
   obtain ⟨m', hm0, hlt, hl⟩ := low_of_not_high hw (fun k => (ht k).1) hH
   have hm1 : m' ≤ 1 := hlt.le.trans (rmed_mem hw ht).2
-  have := csInf_le (bdd hw ht) (show m' ∈ {m | m ∈ Icc (0 : ℝ) 1 ∧ Low w t m} from ⟨⟨hm0, hm1⟩, hl⟩)
+  have := csInf_le (bdd (w := w) (t := t)) (show m' ∈ {m | m ∈ Icc (0 : ℝ) 1 ∧ Low w t m} from ⟨⟨hm0, hm1⟩, hl⟩)
   exact absurd hlt (not_lt.2 this)
 
 /-- (iii) No alternative rate is preferred by a strict majority of the weight. -/

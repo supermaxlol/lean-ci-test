@@ -153,7 +153,7 @@ omit [DecidableEq S] in
 theorem quasiconcave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) {L : ℝ} (hL : 0 < L)
     (k : S) : QuasiconcaveOn ℝ Set.univ (V P L k) := by
   intro r y hy y' hy' a b ha hb hab
-  simp only [Set.mem_setOf_eq, Set.mem_univ, true_and] at hy hy' ⊢
+  simp only [Set.mem_ofPred_eq, Set.mem_univ, true_and] at hy hy' ⊢
   rw [le_V_iff hP hne hL.le] at hy hy' ⊢
   intro q hq
   have h1 := hy q hq
@@ -169,14 +169,14 @@ theorem quasiconcave {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) {
     linarith
   · -- both scores force `q · y, q · y' ≥ (q_k + r)/L > 0`
     have g1 : q k + r ≤ L * dot q y := by
-      by_contra hn; push_neg at hn
+      by_contra hn; push Not at hn
       have : L * max (dot q y) 0 < q k + r := by
         rcases le_or_gt (dot q y) 0 with hd | hd
         · rw [max_eq_right hd, mul_zero]; exact hc
         · rw [max_eq_left hd.le]; exact hn
       linarith
     have g2 : q k + r ≤ L * dot q y' := by
-      by_contra hn; push_neg at hn
+      by_contra hn; push Not at hn
       have : L * max (dot q y') 0 < q k + r := by
         rcases le_or_gt (dot q y') 0 with hd | hd
         · rw [max_eq_right hd, mul_zero]; exact hc
@@ -242,6 +242,7 @@ theorem continuous {P : Set (S → ℝ)} (hP : P ⊆ Cap) (hne : P.Nonempty) {L 
   exact (LipschitzWith.of_dist_le_mul (K := ⟨L * Fintype.card S, hc⟩)
     fun y y' => lipschitz hP hne hL k y y').continuous
 
+omit [Fintype S] [DecidableEq S] in
 /-- The 606 weights are at least `ε`. -/
 lemma weight_ge (z : (S → ℝ) → S → ℝ) (k : S) {ε M : ℝ} (hε : 0 < ε) (hM : 0 ≤ M) {q : S → ℝ}
     (hz : |z q k| ≤ M) (hq : ε ≤ q k) : ε ≤ (M / ε + 1) * q k + z q k := by

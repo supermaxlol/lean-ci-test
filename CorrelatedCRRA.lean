@@ -68,7 +68,7 @@ theorem term_le {m W d e : ℝ} (hm : 0 < m) (hmW : m ≤ W) (hd : 0 ≤ d) (he1
       _ = d ^ e := by field_simp
 
 /-- (i) A clearing cash level exists in `(0, W)`. -/
-theorem root_exists {pr : S → ℝ} {W e : ℝ} {X : J → S → ℝ} (hp : ∀ s, 0 ≤ pr s) (hp1 : ∑ s, pr s = 1)
+theorem root_exists {pr : S → ℝ} {W e : ℝ} {X : J → S → ℝ} (hp : ∀ s, 0 ≤ pr s) (_hp1 : ∑ s, pr s = 1)
     (hW : 0 < W) (hX : ∀ j s, 0 ≤ X j s) (he1 : e < 1) (he0 : e ≠ 0) {s0 s1 : S} (h0p : 0 < pr s0)
     (h0 : D X s0 = 0) (h1p : 0 < pr s1) (h1 : 0 < D X s1) :
     ∃ m ∈ Ioo 0 W, psi pr W X e m = 0 := by
@@ -131,6 +131,7 @@ theorem root_exists {pr : S → ℝ} {W e : ℝ} {X : J → S → ℝ} (hp : ∀
   obtain ⟨m, hm, hm0⟩ := intermediate_value_Ioo hm1W.le hc ⟨hlow, hhigh⟩
   exact ⟨m, ⟨by linarith [hm.1], hm.2⟩, hm0⟩
 
+omit [Fintype S] in
 theorem g_pos {X : J → S → ℝ} {e m : ℝ} {s : S} (hc : 0 < m + D X s) : 0 < g X e m s :=
   Real.rpow_pos_of_pos hc _
 
@@ -216,7 +217,7 @@ theorem optimal {pr : S → ℝ} {W e m : ℝ} {X : J → S → ℝ} (hp : ∀ s
   exact hsum
 
 /-- (iv) Price = expected payoff + covariance with marginal utility over mean marginal utility. -/
-theorem price_cov {pr : S → ℝ} {X : J → S → ℝ} {e m : ℝ} (hp : ∀ s, 0 ≤ pr s) (hp1 : ∑ s, pr s = 1)
+theorem price_cov {pr : S → ℝ} {X : J → S → ℝ} {e m : ℝ} (hp : ∀ s, 0 ≤ pr s) (_hp1 : ∑ s, pr s = 1)
     (hc : ∀ s, 0 < m + D X s) {s0 : S} (h0p : 0 < pr s0) (j : J) :
     priceC pr X e m j = ∑ s, pr s * X j s
       + (∑ s, pr s * (X j s * g X e m s) - (∑ s, pr s * X j s) * ∑ s, pr s * g X e m s)

@@ -1,7 +1,7 @@
 import ForeseenSurplus
 import StepSlope
 
-/-! Stage 836 (draft): uniqueness of the foreseen-surplus step with several states and increasing returns.
+/-! Stage 836: uniqueness of the foreseen-surplus step with several states and increasing returns.
 
 785 settled the one-state case: the step is unique when `Σ_h k_h/(1+γ_h) < 1`, where `k_h` bounds how fast the
 ratio `c/a` falls as the anticipated aggregate `A` rises, and the bound is sharp. With several states the optimum
@@ -161,5 +161,14 @@ theorem isOpt_of_V {γ : ℝ} {π a c : T → ℝ} (ha : ∀ t, 0 < a t) (hc : �
   have := hopt x' hx'
   rw [V_eq γ π ha hc y hx'.1, V_eq γ π ha hc y hx.1] at this
   linarith
+
+#print axioms StepMultiState.V_eq
+#print axioms StepMultiState.tang
+#print axioms StepMultiState.phi_above
+#print axioms StepMultiState.phi_below
+#print axioms StepMultiState.shift_lt
+#print axioms StepMultiState.shift
+#print axioms StepMultiState.step_unique_multi
+#print axioms StepMultiState.isOpt_of_V
 
 end StepMultiState

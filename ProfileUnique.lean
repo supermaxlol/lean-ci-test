@@ -52,7 +52,7 @@ def Generic (w : ι → ℝ) : Prop := ∀ A : Finset ι, 2 * ∑ k ∈ A, w k �
 lemma med_lip {w t t' : ι → ℝ} {m m' ε : ℝ} (hw : ∀ k, 0 ≤ w k) (hgen : Generic w)
     (hlo : Low w t m) (hhi : High w t' m') (ht : ∀ k, t' k ≤ t k + ε) : m' ≤ m + ε := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   set A := univ.filter (fun k => t k ≤ m)
   set B := univ.filter (fun k => m' ≤ t' k)
   have hdisj : Disjoint A B := by

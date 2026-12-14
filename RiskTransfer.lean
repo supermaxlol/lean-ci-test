@@ -1,6 +1,6 @@
 import ShockIncidence
 
-/-! Stage 808 (draft): ownership moves revenue risk to the investor; it does not remove it.
+/-! Stage 808 : ownership moves revenue risk to the investor; it does not remove it.
 
 The honest counterpart of 807. Debt with face `D ≥ 0` pays the investor `min D r`; ownership with share
 `α ∈ (0, 1]` pays `α r`. With `t = D / α`:
@@ -51,5 +51,13 @@ theorem investor_total (α D r : ℝ) :
 
 theorem zero_state {α D : ℝ} (hD : 0 ≤ D) : min D 0 = 0 ∧ α * 0 = 0 :=
   ⟨min_eq_right hD, mul_zero α⟩
+
+#print axioms RiskTransfer.low_states
+#print axioms RiskTransfer.high_states
+#print axioms RiskTransfer.low_strict
+#print axioms RiskTransfer.owner_low
+#print axioms RiskTransfer.owner_floor
+#print axioms RiskTransfer.investor_total
+#print axioms RiskTransfer.zero_state
 
 end RiskTransfer

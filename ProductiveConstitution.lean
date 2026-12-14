@@ -2,7 +2,7 @@ import LossReserve
 import TrancheFromProduction
 import WelfareObjective
 
-/-! Stage 823 (draft): one productive-finance constitution, derived from primitives in one theorem.
+/-! Stage 823 : one productive-finance constitution, derived from primitives in one theorem.
 
 Primitives (nothing else is given):
 * households `h`: endowment `w_h > 0`, patience `δ_h > 0` (819);
@@ -128,5 +128,8 @@ theorem constitution_from_primitives
       - EvidenceMechanism.al a σs * (1 - πp) * wf := rfl
   rw [hnum]
   exact DerivedReliability.derived_floor μ hc0 hc1 tr.1.le hwf hβ1 hα0 hint hPr hA hstep hπ' hpass hfalse t
+
+#print axioms ProductiveConstitution.consistent_E
+#print axioms ProductiveConstitution.constitution_from_primitives
 
 end ProductiveConstitution

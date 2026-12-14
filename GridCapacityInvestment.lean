@@ -1,0 +1,133 @@
+/-
+Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Shehzad Ahmed
+-/
+import EnergySupplyInvestment
+
+/-!
+# Grid, cooling and network capacity: who earns the bottleneck rent (Stage 1135)
+
+Stage 1134 priced energy. Compute also needs grid connection, cooling and network capacity, each
+held by its own owners. Here every input is a capacity with its own price, and the markets for
+all of them clear together.
+
+Setting: inputs `k` (hardware, energy, grid, cooling, network, measured so that a unit of
+compute needs one unit of each) with capacities `X k > 0` fixed for the period. Input prices
+`w k ≥ 0`. Compute firms have constant returns and buy one unit of each input per unit of
+output. Buyers spend `M > 0`, so they buy `M / p` units. Input markets clear in the usual way:
+use is at most capacity, and an input with unused capacity has price zero.
+
+* `zero_profit`: the price of compute is the sum of input prices.
+* `bottleneck`: output equals the smallest capacity, and some input's capacity binds.
+* `slack_free` (NEGATIVE): an input with unused capacity has price zero, so its owners earn
+  nothing. Adding capacity where it does not bind has no return.
+* `unique_bottleneck`: when one input has strictly the smallest capacity, its owners receive all
+  of buyers' spending `M`, every other input earns nothing, and the price of compute is
+  `M / X k0`.
+* `exists_equilibrium`: that allocation is an equilibrium.
+* `bottleneck_pays_iff`: adding capacity to the bottleneck pays exactly when `M / X k0` beats
+  the input's holding cost.
+
+**Built on.** Stage 1134 (`long_run_general`, the energy market), Stage 1133 (demand `M / p`),
+Stage 1125 (`hardware_optimal`, the binding capacity), Stage 205 (the compute enterprise
+`min(hardware, energy / e, cooling, network, demand)`).
+
+**Status: PARTIAL.** Short run with given capacities; capacities are chosen in the long run in
+Stage 1136. With ties between bottlenecks the split of the rent among them is not pinned.
+
+**Not claimed.** Any number about real grids, cooling or networks.
+-/
+
+namespace GridCapacityInvestment
+
+open scoped BigOperators
+open Finset
+
+variable {ι : Type*} [Fintype ι]
+
+/-- Clearing of compute and of every input market. -/
+structure ShortRun (X : ι → ℝ) (M p Q : ℝ) (w : ι → ℝ) : Prop where
+  p_pos : 0 < p
+  Q_nonneg : 0 ≤ Q
+  w_nonneg : ∀ k, 0 ≤ w k
+  within : ∀ k, Q ≤ X k
+  slack : ∀ k, Q < X k → w k = 0
+  firm : ∀ Q', 0 ≤ Q' → (p - ∑ k, w k) * Q' ≤ (p - ∑ k, w k) * Q
+  demand : Q = M / p
+
+variable {X : ι → ℝ} {M p Q : ℝ} {w : ι → ℝ}
+
+/-- **The price of compute is the sum of input prices.** -/
+theorem zero_profit (hM : 0 < M) (E : ShortRun X M p Q w) : p = ∑ k, w k := by
+  have hQ : 0 < Q := by rw [E.demand]; exact div_pos hM E.p_pos
+  rcases lt_trichotomy p (∑ k, w k) with h | h | h
+  · have := E.firm 0 le_rfl; nlinarith
+  · exact h
+  · have := E.firm (Q + 1) (by linarith); nlinarith
+
+/-- **NEGATIVE: an input with unused capacity earns nothing.** -/
+theorem slack_free (E : ShortRun X M p Q w) {k : ι} (hk : Q < X k) :
+    w k = 0 ∧ w k * X k = 0 := by
+  have := E.slack k hk; exact ⟨this, by rw [this, zero_mul]⟩
+
+/-- **Some capacity binds, and output is the smallest capacity.** -/
+theorem bottleneck (hM : 0 < M) (E : ShortRun X M p Q w) :
+    ∃ k, Q = X k ∧ ∀ j, Q ≤ X j := by
+  by_contra hno
+  push Not at hno
+  have hall : ∀ k, w k = 0 := fun k => E.slack k (lt_of_le_of_ne (E.within k) (fun h => by
+    obtain ⟨j, hj⟩ := hno k h; linarith [E.within j]))
+  have := zero_profit hM E
+  simp [hall] at this
+  exact E.p_pos.ne' this
+
+/-- **One strict bottleneck takes all spending.** -/
+theorem unique_bottleneck (hM : 0 < M) (E : ShortRun X M p Q w) {k0 : ι}
+    (hk0 : ∀ j, j ≠ k0 → X k0 < X j) :
+    Q = X k0 ∧ (∀ j, j ≠ k0 → w j = 0) ∧ w k0 = p ∧ p = M / X k0 ∧ w k0 * X k0 = M := by
+  classical
+  obtain ⟨k, hk, -⟩ := bottleneck hM E
+  have hQ : Q = X k0 := by
+    by_contra hne
+    have hlt : Q < X k0 := lt_of_le_of_ne (E.within k0) hne
+    by_cases hkk : k = k0
+    · exact hne (hkk ▸ hk)
+    · have := hk0 k hkk; rw [← hk] at this; linarith
+  have hothers : ∀ j, j ≠ k0 → w j = 0 := fun j hj => E.slack j (hQ ▸ hk0 j hj)
+  have hsum : ∑ k, w k = w k0 := by
+    rw [← sum_erase_add _ _ (mem_univ k0), sum_eq_zero, zero_add]
+    intro j hj; exact hothers j (ne_of_mem_erase hj)
+  have hw : w k0 = p := by rw [← hsum]; exact (zero_profit hM E).symm
+  have hX : 0 < X k0 := by rw [← hQ, E.demand]; exact div_pos hM E.p_pos
+  have hp : p = M / X k0 := by
+    have := E.demand; rw [hQ, eq_div_iff E.p_pos.ne'] at this
+    rw [eq_div_iff hX.ne']; linarith
+  refine ⟨hQ, hothers, hw, hp, ?_⟩
+  rw [hw, hp]; field_simp
+
+/-- **The bottleneck allocation is an equilibrium.** -/
+theorem exists_equilibrium [DecidableEq ι] (hM : 0 < M) {k0 : ι} (hX : ∀ k, 0 < X k)
+    (hk0 : ∀ j, j ≠ k0 → X k0 < X j) :
+    ShortRun X M (M / X k0) (X k0) (fun k => if k = k0 then M / X k0 else 0) := by
+  have hp : 0 < M / X k0 := div_pos hM (hX k0)
+  have hsum : ∑ k, (if k = k0 then M / X k0 else 0) = M / X k0 := by simp
+  refine ⟨hp, (hX k0).le, fun k => by split_ifs <;> [exact hp.le; exact le_rfl], fun k => ?_,
+    fun k hk => ?_, fun Q' _ => by rw [hsum]; simp, by field_simp⟩
+  · by_cases h : k = k0
+    · rw [h]
+    · exact (hk0 k h).le
+  · simp only [ite_eq_right_iff]; rintro rfl; exact absurd hk (lt_irrefl _)
+
+/-- **Adding bottleneck capacity pays exactly when its price beats the holding cost.** -/
+theorem bottleneck_pays_iff {M Xk u : ℝ} (hX : 0 < Xk) : u < M / Xk ↔ u * Xk < M := by
+  rw [lt_div_iff₀ hX]
+
+end GridCapacityInvestment
+
+#print axioms GridCapacityInvestment.zero_profit
+#print axioms GridCapacityInvestment.slack_free
+#print axioms GridCapacityInvestment.bottleneck
+#print axioms GridCapacityInvestment.unique_bottleneck
+#print axioms GridCapacityInvestment.exists_equilibrium
+#print axioms GridCapacityInvestment.bottleneck_pays_iff

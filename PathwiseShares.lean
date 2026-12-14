@@ -76,6 +76,7 @@ theorem ratio_bound (hx0 : ∀ h, 0 < x0 h) (hg : ∀ t h, 0 < g t h) (he : ∀ 
 /-- The cumulative log-return gap. -/
 def gap (g : ℕ → H → ℝ) (h k : H) (n : ℕ) : ℝ := ∑ t ∈ range n, (Real.log (g t k) - Real.log (g t h))
 
+omit [Fintype H] [Nonempty H] in
 theorem prod_eq_exp (hg : ∀ t h, 0 < g t h) (h k : H) (n : ℕ) :
     ∏ t ∈ range n, (g t k / g t h) = Real.exp (gap g h k n) := by
   unfold gap
@@ -93,6 +94,7 @@ theorem ratio_zero (hx0 : ∀ h, 0 < x0 h) (hg : ∀ t h, 0 < g t h) (he : ∀ t
   rw [← prod_eq_exp hg h k n]
   exact ratio_bound hx0 hg he hek n
 
+omit [Fintype H] [Nonempty H] in
 /-- (iv) A law of large numbers for log returns with `ℓ k < ℓ h` makes the gap tend to `−∞`. -/
 theorem gap_of_avg {h k : H} {c : ℝ} (hc : c < 0)
     (havg : Tendsto (fun n : ℕ => gap g h k n / n) atTop (𝓝 c)) : Tendsto (gap g h k) atTop atBot := by
@@ -118,7 +120,7 @@ theorem share_one (hx0 : ∀ h, 0 < x0 h) (hg : ∀ t h, 0 < g t h) (he : ∀ t 
       rw [← add_sum_erase _ _ (mem_univ h), div_self (pos hx0 hg he n h).ne']
     rw [show S = (fun n => 1 + ∑ k ∈ univ.erase h, xs x0 g e n k / xs x0 g e n h) from funext hsplit]
     have : Tendsto (fun n => ∑ k ∈ univ.erase h, xs x0 g e n k / xs x0 g e n h) atTop (𝓝 0) := by
-      have := tendsto_finset_sum (univ.erase h) fun k hk =>
+      have := tendsto_finsetSum (univ.erase h) fun k hk =>
         ratio_zero hx0 hg he (hek k (ne_of_mem_erase hk)) (hgap k (ne_of_mem_erase hk))
       simpa using this
     simpa using this.const_add 1

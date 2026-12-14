@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 814 (draft): imported hardware, replaced as it becomes obsolete, and the foreign-exchange balance.
+/-! Stage 814 : imported hardware, replaced as it becomes obsolete, and the foreign-exchange balance.
 
 Per unit of installed capacity and per period, in foreign units: export receipts `p`, imported running inputs `o`,
 hardware bought abroad at cost `c > 0` per unit and replaced at the obsolescence rate `δ ∈ [0, 1]` (Stage 812:
@@ -54,5 +54,13 @@ theorem example_site :
     m 1 0.2 0.3 1.5 = 0.35 ∧ 1.5 / 5 / m 1 0.2 0.3 1.5 = 6 / 7 ∧ m 1 0.2 0.3 1.5 - 1.5 / 5 = 0.05 ∧
       m 1 0.2 0.4 1.5 < 1.5 / 5 := by
   unfold m; norm_num
+
+#print axioms ImportedCapital.surplus_anti
+#print axioms ImportedCapital.share_star
+#print axioms ImportedCapital.share_least
+#print axioms ImportedCapital.share_mono_delta
+#print axioms ImportedCapital.home_retained
+#print axioms ImportedCapital.nfx_pos_iff
+#print axioms ImportedCapital.example_site
 
 end ImportedCapital

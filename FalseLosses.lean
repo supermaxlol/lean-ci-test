@@ -117,7 +117,7 @@ theorem coalition_sum (G : Finset Hh) {P N T : ℝ} (m l d : Hh → ℝ) :
   have e2 : T - ∑ h ∈ G, (l h + d h) + ∑ h ∈ G, l h + ∑ h ∈ G, d h = T := by
     rw [Finset.sum_add_distrib]; ring
   unfold res
-  simp only [e1, e2, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
+  simp only [e1, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul]
   rw [div_div_eq_mul_div]
   ring
 

@@ -1,6 +1,6 @@
 import FairShares
 
-/-! Stage 819 (draft): members choose their own contributions.
+/-! Stage 819 : members choose their own contributions.
 
 802 takes the contributions `τ_h` as given. Here household `h` has endowment `w_h > 0` and patience `δ_h > 0`, and
 lives two dates (or, in the steady state, one date's saving decision). It consumes `w_h − τ_h` now and `R τ_h` later,
@@ -135,5 +135,14 @@ theorem chosen_equilibrium [Nonempty H] {δ w : H → ℝ} (hδ : ∀ h, 0 < δ 
   have hR : 0 < 1 + D / S δ w := by have := div_nonneg hD hS.le; linarith
   exact ⟨hS, fun h τ h0 h1 => optimal (hδ h) (hw h) hR h0 h1, fair_return hδ hw hκ0 hκ1 hρ,
     fun h τ h0 h1 => (join_beats_storage (hδ h) (hw h) hS hD h0 h1).1⟩
+
+#print axioms ChosenContributions.tstar_mem
+#print axioms ChosenContributions.optimal
+#print axioms ChosenContributions.optimal_unique
+#print axioms ChosenContributions.patient_save_more
+#print axioms ChosenContributions.S_pos
+#print axioms ChosenContributions.fair_return
+#print axioms ChosenContributions.join_beats_storage
+#print axioms ChosenContributions.chosen_equilibrium
 
 end ChosenContributions

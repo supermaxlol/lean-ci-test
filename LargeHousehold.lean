@@ -34,7 +34,7 @@ lemma obj_one (κ : ℝ) : obj 1 κ = κ - κ ^ 3 := by unfold obj; ring
 lemma obj_tenth (κ : ℝ) : obj (1 / 10) κ = κ * (1 - κ) * (19 + κ) / 1000 := by unfold obj; ring
 
 /-- The investment return stays positive. -/
-lemma ret_pos {W κ : ℝ} (hW : W ≤ 1) (hW0 : 0 ≤ W) (hκ : κ ∈ Icc (0 : ℝ) 1) : 0 < 2 - (1 - κ) * W := by
+lemma ret_pos {W κ : ℝ} (hW : W ≤ 1) (_hW0 : 0 ≤ W) (hκ : κ ∈ Icc (0 : ℝ) 1) : 0 < 2 - (1 - κ) * W := by
   have : (1 - κ) * W ≤ 1 := by nlinarith [hκ.1, hκ.2]
   linarith
 

@@ -36,6 +36,7 @@ def outR (Q : Setup Sx J Hh) (oc : Sx → J → ℝ) (ω : J → Icc (0 : ℝ) 1
     (u : Hh → J → ℝ) (h : Hh) (s : Sx) : ℝ :=
   ∑ j, max (netT Q q u s j - oc s j) 0 * ((ω j : ℝ) * H h j)
 
+omit [Fintype J] [Fintype Hh] in
 lemma cut_nonneg (ω : J → Icc (0 : ℝ) 1) {H : Hh → J → ℝ} (hH : ∀ h j, 0 ≤ H h j) (h : Hh) (j : J) :
     0 ≤ cut ω H h j :=
   mul_nonneg (sub_nonneg.2 (ω j).2.2) (hH h j)
@@ -57,6 +58,7 @@ theorem owners_le (Q : Setup Sx J Hh) (oc : Sx → J → ℝ) (ω : J → Icc (0
     Finset.sum_nonneg fun j _ => mul_nonneg (le_max_right _ _) (mul_nonneg (ω j).2.1 (hH h j))
   linarith
 
+omit [Fintype J] [Fintype Hh] in
 /-- (ii) With no outside claims owners keep everything. -/
 theorem zero_claims (H : Hh → J → ℝ) : cut (fun _ : J => (⟨0, le_rfl, zero_le_one⟩ : Icc (0 : ℝ) 1)) H = H := by
   funext h j; simp [cut]

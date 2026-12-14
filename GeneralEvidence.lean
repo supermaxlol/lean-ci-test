@@ -1,6 +1,6 @@
 import WelfareObjective
 
-/-! Stage 824 (draft): the best test exists for any continuous evidence technology.
+/-! Stage 824 : the best test exists for any continuous evidence technology.
 
 821 uses the linear family `α(σ) = a (1 − σ)`, `β(σ) = b σ`. Here `α` and `β` are any continuous functions of the
 strictness `σ ∈ [0, 1]` (no monotonicity needed). The claimant's stake `k > 0` and the claim benefit `B ≥ 0` are as in
@@ -71,5 +71,11 @@ theorem general_equilibrium [Nonempty H] {δ wv : H → ℝ} (hδ : ∀ h, 0 < �
         ≤ U (δ h) (wv h) (R (S δ wv) (flg π d w al be σs)) (tstar (δ h) (wv h)) :=
     fun σ hσ h => utility_mono (hδ h) (hw h) (hR σ hσ) (R_mono hS (hmax σ hσ))
   exact ⟨σs, hm, ic_on.2 hm.2, each, fun σ hσ => sum_le_sum (fun h _ => each σ hσ h), by ring⟩
+
+#print axioms GeneralEvidence.ic_on
+#print axioms GeneralEvidence.feasible_compact
+#print axioms GeneralEvidence.one_mem
+#print axioms GeneralEvidence.best_exists
+#print axioms GeneralEvidence.general_equilibrium
 
 end GeneralEvidence

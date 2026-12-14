@@ -47,14 +47,14 @@ theorem closed_graph_cont [CompactSpace X] {f : T → X} (hG : IsClosed {p : T �
 theorem cont_of_unique {Eq : T → X → Prop} (hE : IsClosed {p : T × X | Eq p.1 p.2}) {f : T → X}
     (hU : ∀ τ x, Eq τ x ↔ x = f τ) {K : Set X} (hK : IsCompact K) (hfK : ∀ τ, f τ ∈ K) :
     Continuous f := by
-  haveI : CompactSpace K := isCompact_iff_compactSpace.1 hK
+  have : CompactSpace K := isCompact_iff_compactSpace.1 hK
   let g : T → K := fun τ => ⟨f τ, hfK τ⟩
   have hG : IsClosed {p : T × K | p.2 = g p.1} := by
     have hc : Continuous fun p : T × K => (p.1, (p.2 : X)) :=
       continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)
     have : {p : T × K | p.2 = g p.1} = (fun p : T × K => (p.1, (p.2 : X))) ⁻¹' {p : T × X | Eq p.1 p.2} := by
       ext ⟨τ, x⟩
-      simp only [mem_setOf_eq, mem_preimage, hU]
+      simp only [mem_ofPred_eq, mem_preimage, hU]
       constructor
       · intro h; rw [h]
       · intro h; exact Subtype.ext h

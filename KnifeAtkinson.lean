@@ -40,11 +40,13 @@ lemma A_meas (hf : Measurable f) (hφ : Measurable φ) (ε : ℝ) : MeasurableSe
       (continuous_abs.measurable.comp (KnifeBirkhoff.birkhoffSum_measurable (n := n) hf hφ))
   · simp [hn]
 
+omit [MeasurableSpace α] in
 /-- Increments of the walk are walks from the shifted point. -/
 lemma incr (x : α) (j i : ℕ) :
     birkhoffSum f φ (j + i) x - birkhoffSum f φ j x = birkhoffSum f φ i (f^[j] x) := by
   rw [birkhoffSum_add_right_apply]; ring
 
+omit [MeasurableSpace α] in
 /-- (i) Separation at visits. -/
 lemma sep {ε : ℝ} {x : α} {j k : ℕ} (hjk : j < k) (hj : f^[j] x ∈ A f φ ε) :
     ε ≤ |birkhoffSum f φ k x - birkhoffSum f φ j x| := by
@@ -184,7 +186,7 @@ theorem recurrent (hf : Ergodic f μ) (hφm : Measurable φ) (hφ : Integrable �
     intro η hη m
     obtain ⟨j, hj⟩ := exists_nat_one_div_lt hη
     have h := hx j m
-    simp only [A, Set.mem_setOf_eq, not_forall, not_le, exists_prop] at h
+    simp only [A, Set.mem_ofPred_eq, not_forall, not_le, exists_prop] at h
     obtain ⟨i, hi, hlt⟩ := h
     exact ⟨i, hi, hlt.trans hj⟩
   have hchain : ∀ k : ℕ, ∃ n, k ≤ n ∧ |birkhoffSum f φ n x| ≤ δ * (1 - (1 / 2 : ℝ) ^ k) := by

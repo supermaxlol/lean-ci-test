@@ -82,6 +82,7 @@ lemma cl_of_mem {x : ℝ} (h : x ∈ Icc (0 : ℝ) 1) : cl x = x := by
 
 variable {ι : Type*} [Fintype ι]
 
+omit [Fintype ι] in
 /-- (iii) Clamped concave values are single-peaked in 712's sense. -/
 theorem sp_of_concave {Vk : ι → ℝ → ℝ} {tk : ι → ℝ} (hV : ∀ k, ConcaveOn ℝ (Icc 0 1) (Vk k))
     (ht : ∀ k, tk k ∈ Icc (0 : ℝ) 1) (hmax : ∀ k, ∀ x ∈ Icc (0 : ℝ) 1, Vk k x ≤ Vk k (tk k)) :

@@ -39,7 +39,7 @@ def Feas (x : ι → J → ℝ) : Prop := (∀ k j, 0 ≤ x k j) ∧ ∀ j, ∑ 
 lemma deriv_nonpos {g : ℝ → ℝ} {D ε₀ : ℝ} (hε₀ : 0 < ε₀) (hd : HasDerivAt g D 0)
     (hmax : ∀ ε ∈ Ioo (0 : ℝ) ε₀, g ε ≤ g 0) : D ≤ 0 := by
   by_contra hD
-  push_neg at hD
+  push Not at hD
   have hsl := hd.tendsto_slope_zero_right
   obtain ⟨z, hz, hzI⟩ := ((hsl.eventually (lt_mem_nhds hD)).and (Ioo_mem_nhdsGT hε₀)).exists
   simp only [zero_add, smul_eq_mul] at hz
@@ -47,6 +47,7 @@ lemma deriv_nonpos {g : ℝ → ℝ} {D ε₀ : ℝ} (hε₀ : 0 < ε₀) (hd : 
   have : z⁻¹ * (g z - g 0) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.2 hzI.1.le) (by linarith)
   linarith
 
+omit [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 /-- The objective along a direction `d`. -/
 lemma line_deriv (B : ι → ℝ) (v : ι → J → ℝ) {x d : ι → J → ℝ} (hu : ∀ k, 0 < u v x k) :
     HasDerivAt (fun ε : ℝ => F B v (x + ε • d)) (∑ k, B k * (u v d k / u v x k)) 0 := by
@@ -61,9 +62,11 @@ lemma line_deriv (B : ι → ℝ) (v : ι → J → ℝ) {x d : ι → J → ℝ
     (by simpa using (hu k).ne')
   simpa [div_eq_mul_inv] using h.const_mul (B k)
 
+omit [Fintype ι] [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 lemma u_cont (v : ι → J → ℝ) (k : ι) : Continuous fun y : ι → J → ℝ => u v y k :=
-  continuous_finset_sum _ fun j _ => continuous_const.mul ((continuous_apply j).comp (continuous_apply k))
+  continuous_finsetSum _ fun j _ => continuous_const.mul ((continuous_apply j).comp (continuous_apply k))
 
+omit [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 lemma u_le {v : ι → J → ℝ} (hv : ∀ k j, 0 ≤ v k j) {y : ι → J → ℝ} (hy : Feas y) (k : ι) :
     u v y k ≤ 1 + ∑ k, ∑ j, v k j := by
   have : u v y k ≤ ∑ j, v k j := sum_le_sum fun j _ => by
@@ -74,6 +77,7 @@ lemma u_le {v : ι → J → ℝ} (hv : ∀ k j, 0 ≤ v k j) {y : ι → J → 
     single_le_sum (f := fun k => ∑ j, v k j) (fun k _ => sum_nonneg fun j _ => hv k j) (mem_univ k)
   linarith
 
+omit [DecidableEq J] in
 /-- (i) An Eisenberg–Gale maximiser with positive expected wealth exists. -/
 theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} (hv : ∀ k j, 0 ≤ v k j)
     (hval : ∀ k, ∃ j, 0 < v k j) :
@@ -130,7 +134,7 @@ theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} 
   set K : Set (ι → J → ℝ) := (⋂ k, ⋂ j, {y | 0 ≤ y k j}) ∩ (⋂ j, {y | ∑ k, y k j ≤ 1}) ∩
     ⋂ k, {y | η ≤ u v y k}
   have hKmem : ∀ y, y ∈ K ↔ Feas y ∧ ∀ k, η ≤ u v y k := fun y => by
-    simp only [K, mem_inter_iff, mem_iInter, mem_setOf_eq, Feas]
+    simp only [K, mem_inter_iff, mem_iInter, mem_ofPred_eq, Feas]
   have hKc : IsCompact K := by
     have hsub : K ⊆ Set.pi Set.univ fun _ => Set.pi Set.univ fun _ => Icc (0 : ℝ) 1 := fun y hy k _ j _ => by
       have hy' := ((hKmem y).1 hy).1
@@ -143,20 +147,21 @@ theorem eg_exists {B : ι → ℝ} (hB : ∀ k, 0 < B k) {v : ι → J → ℝ} 
       (continuous_finsetSum _ fun k _ => hc1 k j) continuous_const)).inter
       (isClosed_iInter fun k => isClosed_le continuous_const (u_cont v k))
   have hFc : ContinuousOn (F B v) K := by
-    refine continuousOn_finset_sum _ fun k _ => continuousOn_const.mul ?_
+    refine continuousOn_finsetSum _ fun k _ => continuousOn_const.mul ?_
     exact (u_cont v k).continuousOn.log fun y hy => (hη.trans_le (((hKmem y).1 hy).2 k)).ne'
   obtain ⟨x, hxK, hmax⟩ := hKc.exists_isMaxOn ⟨x₀, (hKmem x₀).2 ⟨hx₀, hηu⟩⟩ hFc
   have hxK' := (hKmem x).1 hxK
   refine ⟨x, hxK'.1, fun k => hη.trans_le (hxK'.2 k), fun y hy hpos => ?_⟩
   by_cases hyK : ∀ k, η ≤ u v y k
   · exact hmax ((hKmem y).2 ⟨hy, hyK⟩)
-  · push_neg at hyK
+  · push Not at hyK
     obtain ⟨k, hk⟩ := hyK
     exact (hlow y hy hpos k hk).le.trans (hmax ((hKmem x₀).2 ⟨hx₀, hηu⟩))
 
 /-- Unit allocation of issue `j` to household `k`. -/
 def e (k : ι) (j : J) : ι → J → ℝ := fun i l => if i = k ∧ l = j then 1 else 0
 
+omit [Fintype ι] [Nonempty ι] in
 lemma u_e (v : ι → J → ℝ) (k : ι) (j : J) (i : ι) : u v (e k j) i = if i = k then v k j else 0 := by
   unfold u e
   by_cases hi : i = k
@@ -165,6 +170,7 @@ lemma u_e (v : ι → J → ℝ) (k : ι) (j : J) (i : ι) : u v (e k j) i = if 
 
 variable {B : ι → ℝ} {v : ι → J → ℝ} {x : ι → J → ℝ}
 
+omit [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 /-- Maximality of `x` along a feasible direction for small steps. -/
 lemma along {d : ι → J → ℝ} {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hu : ∀ k, 0 < u v x k)
     (hopt : ∀ y, Feas y → (∀ k, 0 < u v y k) → F B v y ≤ F B v x)
@@ -174,13 +180,14 @@ lemma along {d : ι → J → ℝ} {ε₀ : ℝ} (hε₀ : 0 < ε₀) (hu : ∀ 
   simp only [zero_smul, add_zero]
   exact hopt _ (hfeas ε hε).1 (hfeas ε hε).2
 
+omit [Fintype ι] [DecidableEq ι] [DecidableEq J] [Nonempty ι] in
 lemma u_add (v : ι → J → ℝ) (x d : ι → J → ℝ) (ε : ℝ) (k : ι) :
     u v (x + ε • d) k = u v x k + ε * u v d k := by
   simp only [u, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, sum_add_distrib, mul_sum]
   congr 1; exact sum_congr rfl fun j _ => by ring
 
 /-- (ii a) Transfers: a holder of `j` has the highest weighted marginal value of `j`. -/
-theorem transfer (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x) (hu : ∀ k, 0 < u v x k)
+theorem transfer (_hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x) (hu : ∀ k, 0 < u v x k)
     (hopt : ∀ y, Feas y → (∀ k, 0 < u v y k) → F B v y ≤ F B v x) {k k' : ι} {j : J}
     (hkj : 0 < x k j) : B k' * v k' j / u v x k' ≤ B k * v k j / u v x k := by
   by_cases hkk : k' = k
@@ -216,15 +223,16 @@ theorem transfer (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x)
         rwa [lt_div_iff₀ (by linarith [hv k j])] at this
       split_ifs <;> nlinarith [hv k' j, hv k j, hu i, hε.1]
   rw [sum_eq_add_of_mem k' k (mem_univ _) (mem_univ _) hkk fun i _ hi => by
-    rw [hud, if_neg hi.1, if_neg hi.2]; simp] at h
+    rw [hud, ite_eq_right hi.1, ite_eq_right hi.2]; simp] at h
   rw [hud, hud] at h
-  simp only [if_pos rfl, if_neg hkk, if_neg (Ne.symm hkk), sub_zero, zero_sub, ite_true] at h
+  simp only [ite_eq_right hkk, ite_eq_right (Ne.symm hkk), sub_zero, zero_sub, ite_true] at h
   rw [neg_div, mul_neg] at h
   have e1 : B k' * v k' j / u v x k' = B k' * (v k' j / u v x k') := by ring
   have e2 : B k * v k j / u v x k = B k * (v k j / u v x k) := by ring
   have e3 : B k * (-v k j / u v x k) = -(B k * (v k j / u v x k)) := by ring
   rw [e1, e2]; linarith
 
+omit [Nonempty ι] in
 /-- (ii b) Unsold units: an issue with spare supply is valued by nobody. -/
 theorem unsold (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x) (hu : ∀ k, 0 < u v x k)
     (hopt : ∀ y, Feas y → (∀ k, 0 < u v y k) → F B v y ≤ F B v x) {j : J} (hj : ∑ k, x k j < 1)
@@ -243,7 +251,7 @@ theorem unsold (hB : ∀ k, 0 < B k) (hv : ∀ k j, 0 ≤ v k j) (hx : Feas x) (
     · rw [u_add, u_e]; split_ifs <;> nlinarith [hv k j, hu i, hε.1]
   simp only [u_e] at h
   rw [sum_eq_single k (fun i _ hi => by simp [hi]) (by simp)] at h
-  simp only [if_pos rfl] at h
+  simp only at h
   have : 0 ≤ B k * (v k j / u v x k) := mul_nonneg (hB k).le (div_nonneg (hv k j) (hu k).le)
   have h0 : B k * (v k j / u v x k) = 0 := le_antisymm h this
   rcases mul_eq_zero.1 h0 with h1 | h1

@@ -62,7 +62,7 @@ theorem EU0_mid {δ : ℝ} (hδ1 : -1 < δ) (hδ0 : δ < 0) {π : Sx → ℝ} (h
     (EU0 δ π a + EU0 δ π b) / 2 < EU0 δ π ((1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b) := by
   obtain ⟨s, hs⟩ : ∃ s, a s ≠ b s := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hab (funext h)
   have hk : ∀ t, a t ≠ b t →
       (u0 δ (a t) + u0 δ (b t)) / 2 < u0 δ ((1 / 2 : ℝ) * a t + (1 / 2 : ℝ) * b t) := fun t h => by
@@ -90,6 +90,7 @@ theorem EU0_mid {δ : ℝ} (hδ1 : -1 < δ) (hδ0 : δ < 0) {π : Sx → ℝ} (h
 /-- Nonnegative payoff vectors that are not identically zero. -/
 def D0 : Set (Sx → ℝ) := {a | (∀ s, 0 ≤ a s) ∧ ∃ s, 0 < a s}
 
+omit [Fintype Sx] in
 lemma D0_mid : ∀ a ∈ (D0 : Set (Sx → ℝ)), ∀ b ∈ (D0 : Set (Sx → ℝ)),
     (1 / 2 : ℝ) • a + (1 / 2 : ℝ) • b ∈ (D0 : Set (Sx → ℝ)) := by
   rintro a ⟨ha, s, hs⟩ b ⟨hb, -⟩
@@ -99,6 +100,7 @@ lemma D0_mid : ∀ a ∈ (D0 : Set (Sx → ℝ)), ∀ b ∈ (D0 : Set (Sx → �
   · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     linarith [hb s]
 
+omit [Fintype ι] [Nonempty ι] [DecidableEq J] in
 /-- (iv) CRRA certainty equivalents with relative risk aversion in `(0, 1)` satisfy `StrictQC`,
 zero-payoff states allowed. -/
 theorem crra_strictQC0 {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R z = pay R w → z = w)
@@ -109,9 +111,10 @@ theorem crra_strictQC0 {R : Sx → J → ℝ} (hinj : ∀ z w : J → ℝ, pay R
     StrictQC M :=
   strictQC_of_ce (D := D0) (φ := fun k => u0 (δ k)) (U := fun k => EU0 (δ k) (π k)) hinj D0_mid
     (fun k _ _ hx hxy => u0_mono (hδ0 k) hx.le hxy)
-    (fun k a ha b hb hab => EU0_mid (hδ1 k) (hδ0 k) (hπ k) ha.1 hb.1 hab)
+    (fun k _a ha _b hb hab => EU0_mid (hδ1 k) (hδ0 k) (hπ k) ha.1 hb.1 hab)
     hRD hce
 
+omit [Nonempty ι] in
 /-- (v) Unique holdings and prices for CRRA Fisher markets with relative risk aversion in `(0, 1)` and
 zero-payoff states allowed. -/
 theorem crra_prices_unique0 {B : ι → ℝ} {R : Sx → J → ℝ}
