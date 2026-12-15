@@ -152,7 +152,8 @@ structure LinkedBudgetPath where
   par : ComputeEquilibriumParams I κ J
   menu : GovernanceFeedbackAndAmendment.GovernanceMenu I
   b : InvariantDomainAndTruncation.DomainBounds
-  eq : FiniteToInfinite.InfiniteEndogenousEquilibrium par menu b
+  eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
+    par menu b
   ψ : ℕ → ℝ
   q : ℕ → ESCBookBudgetDynamics.ClearingQuantities J
   stocks_step : ∀ t : ℕ, (eq.state (t + 1)).stocks
@@ -170,7 +171,7 @@ theorem linked_of_infinite
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) :
     ∃ L : LinkedBudgetPath (I := I) (κ := κ) (J := J) (P := P),
       L.par = par ∧ L.menu = menu ∧ L.b = b ∧ L.eq = eq := by
@@ -562,7 +563,7 @@ theorem budget_identity_not_tvc {β : ℝ} (hβ0 : 0 < β)
     linarith
   · intro hlim
     have hone : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 0) :=
-      Tendsto.congr (fun t : ℕ => (hdisc t).symm) hlim
+      Tendsto.congr (fun t : ℕ => hdisc t) hlim
     exact one_ne_zero
       (tendsto_nhds_unique hone tendsto_const_nhds)
 

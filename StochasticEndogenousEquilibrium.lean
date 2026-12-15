@@ -648,7 +648,7 @@ theorem deterministic_regression [DecidableEq S]
             (fun s s' : S => if s = s' then (1 : ℝ) else 0)
             f s = f s)
       ∧ (∀ (c : ℝ) (s : S), 0 < c →
-          E.returns s = fun _ => c → nextShares E s = E.shares)
+          (E.returns s = fun _ => c) → nextShares E s = E.shares)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1)
               (Fin 1))
             (V : ParamsValid par)
@@ -669,8 +669,8 @@ theorem deterministic_regression [DecidableEq S]
             ∧ DerivedRegime par b s0 sel
             ∧ EndogenousFiniteHorizonExistence.Step' par sel s0 s0
             ∧ (∀ T : ℕ, ∃ eq :
-                EndogenousFiniteHorizonExistence
-                  .EndogenousEquilibrium par menu b T,
+                EndogenousFiniteHorizonExistence.EndogenousEquilibrium
+                  par menu b T,
                 eq.state 0 = s0)
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1) :=
