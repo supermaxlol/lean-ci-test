@@ -274,6 +274,7 @@ theorem aggregates_unique_splits_free :
         hC' hbill' hKeq'
     exact ⟨h1.trans h3.symm, h2.trans h4.symm⟩
   · intro c₀ u₀ M δc a X E E' hact hact'
+    classical
     obtain ⟨hp, hsum⟩ :=
       LongRunComputeIndustryEquilibrium.long_run_aggregate_unique
         (a := a) (X := X) (M := M) (δc := δc) E hact

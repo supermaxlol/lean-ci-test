@@ -181,7 +181,7 @@ theorem call_clears_iff_liquid (c : CapitalCall ι)
     · intro hclear i
       have hsum : ∑ i, min (c.share i * c.need) (c.liquid i)
           = ∑ i, c.share i * c.need := by
-        rw [← hpaid_sum, ← hsumneed]
+        rw [← hpaid_sum, hsumneed]
         exact hclear
       by_contra hgt
       push_neg at hgt
@@ -193,8 +193,10 @@ theorem call_clears_iff_liquid (c : CapitalCall ι)
       linarith
     · intro hliq
       unfold CallClears
-      rw [hpaid_sum, ← hsumneed]
-      exact Finset.sum_congr rfl fun i _ => min_eq_left (hliq i)
+      have hmin : (∑ i, min (c.share i * c.need) (c.liquid i))
+          = ∑ i, c.share i * c.need :=
+        Finset.sum_congr rfl fun i _ => min_eq_left (hliq i)
+      rw [hpaid_sum, hmin, hsumneed]
   · have hterm : ∀ i : ι, c.share i * c.need
         - min (c.share i * c.need) (c.liquid i)
         = max (c.share i * c.need - c.liquid i) 0 := by

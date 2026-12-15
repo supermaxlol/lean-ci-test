@@ -735,10 +735,10 @@ theorem existence_not_uniqueness :
     norm_num at h00
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · by
-          show (0 : ℝ) ≤ (if s = i then (4 : ℝ) else 0)
-            ∧ (if s = i then (4 : ℝ) else 0) ≤ 5
-          split <;> norm_num
+    · intro s
+      show (0 : ℝ) ≤ (if s = i then (4 : ℝ) else 0)
+        ∧ (if s = i then (4 : ℝ) else 0) ≤ 5
+      split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (4 : ℝ) else 0)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
@@ -765,10 +765,10 @@ theorem existence_not_uniqueness :
       exact hU
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · by
-          show (0 : ℝ) ≤ (if s = i then (0 : ℝ) else 4)
-            ∧ (if s = i then (0 : ℝ) else 4) ≤ 5
-          split <;> norm_num
+    · intro s
+      show (0 : ℝ) ≤ (if s = i then (0 : ℝ) else 4)
+        ∧ (if s = i then (0 : ℝ) else 4) ≤ 5
+      split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (0 : ℝ) else 4)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
