@@ -102,7 +102,7 @@ open Real
 `1/2`, type B income `2p` from owning `2` units. Demand per type is
 Stage 1178's derived `computeDemand` summed:
 `share * (1/2) / p + share * (2p) / p = share * (1/(2p) + 2)`. -/
-def exhibitExcess (p : ℝ) : ℝ :=
+noncomputable def exhibitExcess (p : ℝ) : ℝ :=
   CRRAComputeHouseholds.share 2 (1 / 2) p * (1 / (2 * p) + 2) - 3 / 2
 
 #print axioms CRRAMultiplicity.exhibitExcess
@@ -112,18 +112,17 @@ def exhibitExcess (p : ℝ) : ℝ :=
 theorem share_two_half {p : ℝ} (hp : 0 < p) :
     CRRAComputeHouseholds.share 2 (1 / 2) p
       = Real.sqrt p / (1 + Real.sqrt p) := by
-  have h1 : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
   have hsqrt : ∀ x : ℝ, 0 ≤ x → x ^ ((1 : ℝ) / 2) = Real.sqrt x := by
     intro x hx
     rw [Real.sqrt_eq_rpow]
   unfold CRRAComputeHouseholds.share CRRAComputeHouseholds.denom
-  rw [show (1 : ℝ) / 2 = 1 / 2 from rfl, h1,
-    show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num,
-    hsqrt (1 / 2) (by norm_num), hsqrt p hp.le]
+  rw [hsqrt (1 / 2) (by norm_num), hsqrt p hp.le]
   have hpos : (0 : ℝ) < Real.sqrt (1 / 2) :=
     Real.sqrt_pos.mpr (by norm_num)
+  have h1p : (1 : ℝ) + Real.sqrt p ≠ 0 := by
+    have hnn := Real.sqrt_nonneg p
+    positivity
   field_simp
-  ring
 
 #print axioms CRRAMultiplicity.share_two_half
 
@@ -190,7 +189,7 @@ theorem clearing_iff {p : ℝ} (hp : 0 < p) :
 /-- Goods-market excess demand against the stated endowments
 (A: goods `1/2`; B: compute `2`, goods `0`): goods demand
 `(1 - share) * (1/2 + 2p)` minus goods supply `1/2`. -/
-def goodsExcess (p : ℝ) : ℝ :=
+noncomputable def goodsExcess (p : ℝ) : ℝ :=
   (1 - CRRAComputeHouseholds.share 2 (1 / 2) p) * (1 / 2 + 2 * p) - 1 / 2
 
 #print axioms CRRAMultiplicity.goodsExcess
@@ -218,7 +217,7 @@ theorem walras_gap {p : ℝ} (hp : 0 < p) (h : exhibitExcess p = 0) :
     rw [hfactor, hshare]
     ring
   unfold goodsExcess
-  constructor
+  refine ⟨?_, ?_⟩
   · linarith [hscaled]
   · linarith [hscaled, hp]
 
@@ -226,7 +225,7 @@ theorem walras_gap {p : ℝ} (hp : 0 < p) (h : exhibitExcess p = 0) :
 
 /-- State-price vector for a scalar compute price `p` (goods price
 normalised): `(1/(1+p), p/(1+p))` on `Fin 2`. -/
-def statePrices (p : ℝ) : Fin 2 → ℝ :=
+noncomputable def statePrices (p : ℝ) : Fin 2 → ℝ :=
   ![1 / (1 + p), p / (1 + p)]
 
 #print axioms CRRAMultiplicity.statePrices
@@ -256,11 +255,13 @@ theorem multiplicity_exhibit :
   have hp₂ : (0 : ℝ) < (7 + 3 * Real.sqrt 5) / 2 := by linarith
   have hne : (7 - 3 * Real.sqrt 5) / 2 ≠ (7 + 3 * Real.sqrt 5) / 2 := by
     intro h; linarith
-  have hdom : ∀ p : ℝ, 0 < p → p < 49 →
+  have h5lt' : Real.sqrt 5 < 23 / 10 := by
+    rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have hdom : ∀ p : ℝ, 0 < p → 1 < 49 * p → p < 49 →
       statePrices p
           ∈ StochasticFiniteCRRA.StatePriceDomain (S := Fin 2) (1 / 50)
         ∧ ∀ s, (1 : ℝ) / 50 < statePrices p s := by
-    intro p hp hp49
+    intro p hp hlow hp49
     have h1p : (0 : ℝ) < 1 + p := by linarith
     have hcoord : ∀ s : Fin 2, (1 : ℝ) / 50 < statePrices p s := by
       intro s
@@ -268,20 +269,21 @@ theorem multiplicity_exhibit :
       · show (1 : ℝ) / 50 < 1 / (1 + p)
         rw [div_lt_div_iff₀ (by norm_num) h1p]; nlinarith
       · show (1 : ℝ) / 50 < p / (1 + p)
-        rw [div_lt_div_iff₀ (by norm_num) h1p]; nlinarith
+        rw [div_lt_div_iff₀ (by norm_num) h1p]; linarith
     refine ⟨⟨⟨fun s => (hcoord s).le.trans' (by norm_num), ?_⟩,
       fun s => (hcoord s).le⟩, hcoord⟩
     rw [Fin.sum_univ_two]
     show 1 / (1 + p) + p / (1 + p) = 1
     field_simp
-  obtain ⟨hd₁, hf₁⟩ := hdom _ hp₁ (by linarith)
-  obtain ⟨hd₂, hf₂⟩ := hdom _ hp₂ (by nlinarith [h5lt])
+  obtain ⟨hd₁, hf₁⟩ := hdom _ hp₁ (by linarith) (by linarith)
+  obtain ⟨hd₂, hf₂⟩ := hdom _ hp₂ (by linarith) (by nlinarith [h5lt])
   refine ⟨(7 - 3 * Real.sqrt 5) / 2, (7 + 3 * Real.sqrt 5) / 2, hp₁, hp₂, hne,
     (clearing_iff hp₁).mpr (Or.inl rfl),
     (clearing_iff hp₂).mpr (Or.inr rfl), ?_, hd₁, hd₂, hf₁, hf₂⟩
   intro h
   have hcoord := congrFun h 1
-  simp only [statePrices, Matrix.cons_val_one, Matrix.head_cons] at hcoord
+  simp only [statePrices, Matrix.cons_val_one,
+    Matrix.cons_val_zero] at hcoord
   rw [div_eq_div_iff (by linarith) (by linarith)] at hcoord
   nlinarith [hcoord, h5pos]
 
@@ -362,7 +364,9 @@ theorem multiplicity_not_identification_failure :
   refine ⟨p₁, p₂, hne, h₁, h₂, ?_, ?_⟩
   · ext p
     simp [ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet]
-  · simp [ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet, hne]
+  · simp only [ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet,
+      Set.mem_ofPred_eq]
+    exact fun h => hne h.symm
 
 #print axioms CRRAMultiplicity.multiplicity_not_identification_failure
 
