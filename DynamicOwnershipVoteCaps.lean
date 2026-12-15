@@ -499,7 +499,7 @@ theorem cap_distortion_priced :
         ![3 / 5, 1 / 5, 1 / 5]
       have htot' := htot
       unfold VotingPower.weight at htot' ⊢
-      linarith
+      exact h.trans htot'
     have h0 : VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0} = 3 / 5 := by
       norm_num [VotingPower.weight]
     unfold VotingPower.Decisive

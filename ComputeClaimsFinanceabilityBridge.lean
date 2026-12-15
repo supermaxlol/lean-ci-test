@@ -338,7 +338,7 @@ theorem par_accounting_overstates :
         (hd : lines.distributions t
           ≤ (EscFinancedProject.escBudget b lines).freeCash t
             - FormationLedgerCore.bufferNeeded xs) =>
-      EscReplacementAndDistribution.distributions_only_free
+      EscReplacementAndDistribution.distributions_only_free.{u_3, u_4}
         (P := P) (b := b) (lines := lines) (H := H)
         α hα hsum t xs hd0 hd⟩
   refine ⟨⟨1, 0, 0, [-2, 2], 2⟩, by norm_num, ?_,
