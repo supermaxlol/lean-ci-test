@@ -391,7 +391,6 @@ theorem stationary_regression {β d : ℝ} (hβ0 : 0 < β)
     have hβ' : β ≠ 0 := hβ0.ne'
     have h1β : (1 : ℝ) - β ≠ 0 := (sub_pos.mpr hβ1).ne'
     field_simp
-    ring
   constructor
   · intro h
     exact ⟨(FiatNoBubble.constant_service hβ0 hβ1 p).1 h,

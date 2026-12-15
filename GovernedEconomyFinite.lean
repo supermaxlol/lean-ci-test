@@ -1250,8 +1250,7 @@ theorem governed_witness :
       exact ⟨rfl, rfl⟩
     · refine ⟨by rw [hpath1 t ht0]; exact hdom1,
         by rw [hpath1 t ht0]; exact hr1,
-        (by rw [hpath1 t ht0, hpath1 (t + 1) (by omega)];
-          exact hstep11),
+        by rw [hpath1 t ht0, hpath1 (t + 1) (by omega)]; exact hstep11,
         fun ht => ?_⟩
       have ht1 : t = 1 := by
         have hlt : t < 2 := ht
