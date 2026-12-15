@@ -463,7 +463,7 @@ theorem benchmark_comparison (s : ValidationSystem) :
     unfold benchmarkOutputError outputError errorOf differenceOf at hequal
     linarith
   · intro extra
-    unfold errorOf differenceOf outputError
+    unfold outputError errorOf differenceOf
     ring
 
 #print axioms OutOfSampleEconomicValidation.benchmark_comparison

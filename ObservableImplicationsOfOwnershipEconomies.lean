@@ -656,7 +656,7 @@ theorem measurement_revision_implication (s : ObservableSystem) :
       residualOf observed predicted = -residualOf predicted observed) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro revision
-    unfold residualOf predictionResidual
+    unfold predictionResidual residualOf
     ring
   · intro revision hclose
     unfold predictionResidual residualOf at hclose
@@ -665,7 +665,7 @@ theorem measurement_revision_implication (s : ObservableSystem) :
     unfold residualOf
     ring
   · intro revision
-    unfold residualOf predictionResidual
+    unfold predictionResidual residualOf
     ring
   · unfold residualOf
     ring
@@ -778,7 +778,7 @@ theorem scale_and_units_implication (s : ObservableSystem) :
   · intro hpopulation
     exact (comparative_implication s).2.2.2.2.2.1 hpopulation
   · intro factor
-    unfold shareOf broadIncome
+    unfold broadIncome shareOf
     ring
   · intro houtput
     left

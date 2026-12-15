@@ -434,7 +434,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
   have hdisp := OperatorBestResponseCorrespondence.dispatchBR_properties
     (c := s.1) (cap := par.capacities) (a := par.requirements)
     (X := par.inputCapacities) (D := par.dispatchDemand)
-    (hcap := h.capacities_nonneg)
+    (_hcap := h.capacities_nonneg)
     (hne := h.dispatch_attainable_supplied)
   have hdisp_compact : IsCompact
       (OperatorBestResponseCorrespondence.dispatchBR s.1
@@ -598,7 +598,7 @@ theorem economicBR_domain_closedGraph
         (c := fun _ => (0 : ℝ)) (cap := par.capacities)
         (a := par.requirements) (X := par.inputCapacities)
         (D := par.dispatchDemand)
-        (hcap := h.capacities_nonneg)
+        (_hcap := h.capacities_nonneg)
         (hne := h.dispatch_attainable_supplied)).2.2.1
   have hsup : closedGraph
       (fun s : SignalDomain (J := J) trunc =>
@@ -1165,7 +1165,7 @@ theorem witness_regular :
       (a := witnessPar.requirements)
       (X := witnessPar.inputCapacities)
       (D := witnessPar.dispatchDemand)
-      (hcap := witness_supplied.capacities_nonneg)
+      (_hcap := witness_supplied.capacities_nonneg)
       (hne := witness_supplied.dispatch_attainable_supplied)).1
   obtain ⟨sup, hsup⟩ :=
     (OperatorBestResponseCorrespondence.supplyBR_properties
