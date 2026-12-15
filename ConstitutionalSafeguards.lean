@@ -374,7 +374,8 @@ theorem safeguard_amendment_needs_unanimity
     (Finset.ssubset_univ_iff.mpr hne)
   exact hstab i (VotingPower.decisive_mono hx
     (fun j hj => Finset.mem_sdiff.mpr
-      ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩) hdecfloor)
+      ⟨Finset.mem_univ j, fun hji => hi (by
+        rw [← Finset.mem_singleton.mp hji]; exact hj)⟩) hdecfloor)
 
 #print axioms ConstitutionalSafeguards.safeguard_amendment_needs_unanimity
 
@@ -453,8 +454,8 @@ theorem appeal_overturns_exclusion
     (∀ y : I,
       ¬ ComputeConstitutionalAmendments.Amends x c am {y}) := by
   have hsep := sg.separated
-  have hblock := SeparationOfComputePowers
-    .separation_blocks_single_actor (A := I) sg.powers hsep x c am
+  have hblock := SeparationOfComputePowers.separation_blocks_single_actor
+    (A := I) sg.powers hsep x c am
     hent hnodict
   have herr := ComputeGovernanceAppeals.appeal_error_governance
     a p v hv h1 h0 h2 hdelay
@@ -505,8 +506,8 @@ theorem safeguards_amendable :
     fun e au ap he hau hap => by
       unfold SeparationOfComputePowers.briberyCost
       exact ⟨by linarith, by linarith, by linarith, rfl⟩⟩
-  exact ((ComputeConstitutionalAmendments
-    .entrenchment_not_protection (ι := I)).1 x c
+  exact ((ComputeConstitutionalAmendments.entrenchment_not_protection
+    (ι := I)).1 x c
     ⟨fun c' => { c' with amendQuota := q' }, 0, true⟩ S rfl).mpr
     hdec
 
@@ -558,7 +559,7 @@ theorem safeguards_regressions :
 
 /-- Witness constitution: amendment quota `3 / 4`, at the
 safeguard floor. -/
-def witnessConstitution :
+noncomputable def witnessConstitution :
     ComputeConstitutionalAmendments.Constitution where
   lo := 0
   quota := 1 / 2
@@ -572,7 +573,7 @@ def witnessConstitution :
 #print axioms ConstitutionalSafeguards.witnessConstitution
 
 /-- Witness open regime: everyone authorised and subscribed. -/
-def witnessOpen :
+noncomputable def witnessOpen :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 4) where
   auth := Finset.univ
   subscribers := Finset.univ
@@ -583,7 +584,7 @@ def witnessOpen :
 
 /-- Witness closed regime: incumbents `{0, 1}` only, excluding
 the entry-floor holder `2`. -/
-def witnessClosed :
+noncomputable def witnessClosed :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 4) where
   auth := {0, 1}
   subscribers := {0, 1}
@@ -593,7 +594,7 @@ def witnessClosed :
 #print axioms ConstitutionalSafeguards.witnessClosed
 
 /-- Witness menu: agenda always proposes closure. -/
-def witnessMenu :
+noncomputable def witnessMenu :
     GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 4) where
   constitutions := {witnessConstitution}
   accessRegimes := {witnessOpen, witnessClosed}
@@ -610,7 +611,7 @@ def witnessMenu :
 `3 / 4`, separated powers with nonempty evidence `{3}` and
 payment, audit, appeal held by `0`, `1`, `2`. A fourth holder
 is what makes evidence nonempty under separation. -/
-def witnessSafeguards : Safeguards (Fin 4) where
+noncomputable def witnessSafeguards : Safeguards (Fin 4) where
   entryFloor := {2}
   appealThreshold := 1 / 4
   amendFloor := 3 / 4
@@ -627,7 +628,7 @@ def witnessSafeguards : Safeguards (Fin 4) where
 #print axioms ConstitutionalSafeguards.witnessSafeguards
 
 /-- Witness shares: equal quarters. -/
-def witnessShares : Fin 4 → ℝ := fun _ => 1 / 4
+noncomputable def witnessShares : Fin 4 → ℝ := fun _ => 1 / 4
 
 #print axioms ConstitutionalSafeguards.witnessShares
 
@@ -735,10 +736,8 @@ theorem constitutional_safeguards_witness :
     intro i hdec
     have hweight : VotingPower.weight witnessShares
         (Finset.univ \ {i}) = 3 / 4 := by
-      have h := Finset.sum_sdiff
-        (s := ({i} : Finset (Fin 4))) (t := Finset.univ)
+      have h := Finset.sum_sdiff (Finset.subset_univ {i})
         (f := witnessShares)
-        (Finset.singleton_subset_iff.mpr (Finset.mem_univ i))
       unfold VotingPower.weight
       rw [Finset.sum_singleton] at h
       have htot : ∑ j, witnessShares j = 1 := hsum

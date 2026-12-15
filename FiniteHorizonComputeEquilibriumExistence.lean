@@ -303,8 +303,7 @@ theorem per_date_clearing_exists
       sel.lamUsed = par.lam ∧
       s'.constitution = s.constitution ∧
       s'.access = s.access := by
-  have hfirm := OperatorBestResponseCorrespondence.
-    firmDemandBR_singleton_continuous par.A par.α par.γ s.K
+  have hfirm := OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous par.A par.α par.γ s.K
       ctx.labour 0 0 tr.pmin tr.pmax V.toValid.hA hK
       hc.labour_pos V.hγ V.hγ1 hpmin
   have hcont : ContinuousOn
@@ -335,8 +334,8 @@ theorem per_date_clearing_exists
     linarith [h]
   obtain ⟨x, alloc, invC, hx, hxsum, halloc, hgoods, hfund,
     hinvC0, hinvC, -⟩ := hc.attainable p hpbox hcompute
-  have hhouse := HouseholdBestResponseCorrespondence.
-    householdDemandBR_singleton_continuous hθ0 hθ1 hpmin
+  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
+    (θ := par.θ) (pmin := tr.pmin) (pmax := tr.pmax) hθ0 hθ1 hpmin
   have hgc : (HouseholdComputeDemand.goodsDemand par.θ
         ctx.expenditure,
       HouseholdComputeDemand.computeDemand par.θ p
@@ -363,9 +362,9 @@ theorem per_date_clearing_exists
         ctx.labour p,
       x, alloc, hgc, Set.mem_singleton _, hx, halloc, ?_⟩
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
-      dsimp only [HouseholdComputeDemand.goodsDemand,
+      try dsimp only [HouseholdComputeDemand.goodsDemand,
         HouseholdComputeDemand.computeDemand]
-    · exact hgoods
+    · exact hgoods.symm
     · linarith [hcompute]
     · linarith [hxsum]
     · linarith [hfund]
@@ -408,7 +407,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
         I P,
       s ∈ ComputeFeasibleStateInvariant.FeasibleStates par tr →
       Terminal s) :
-    ∃ eq : FiniteHorizonEquilibrium par tr T Terminal,
+    ∃ eq : FiniteHorizonEquilibrium (ι := ι) par tr T Terminal,
       eq.state 0 = s0 ∧ eq.ctx = ctx := by
   have key : ∀ (t : ℕ)
       (s : DynamicComputeEquilibriumState.DynamicState I P),
@@ -439,15 +438,15 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
           s'.constitution s'.access := by
         rw [hconst', hacc']
         exact hs.2.2.2.2.2.2.2.1
-      have hfeas' := (ComputeFeasibleStateInvariant.
-        feasible_invariant par V tr s s' hs sel hstep hγi
+      have hfeas' := (ComputeFeasibleStateInvariant.feasible_invariant
+        par V tr s s' hs sel hstep hγi
           hinvG0 hinvG hinvC0 hinvC hgov).1
       exact ⟨p, s', fun _ _ _ =>
         ⟨hpbox, hclear, ⟨sel, hstep⟩, hfeas',
           by rw [hconst', hconst], by rw [hacc', hacc]⟩⟩
     · exact ⟨tr.pmin, s, fun hs hconst hacc =>
         absurd ⟨hs, hconst, hacc⟩ h⟩
-  choose P F hF using key
+  choose priceOf F hF using key
   have hinv : ∀ t,
       (Nat.rec (motive := fun _ =>
           DynamicComputeEquilibriumState.DynamicState I P)
@@ -469,7 +468,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
   refine ⟨⟨fun t => Nat.rec (motive := fun _ =>
         DynamicComputeEquilibriumState.DynamicState I P)
         s0 (fun t st => F t st) t,
-      fun t => P t (Nat.rec (motive := fun _ =>
+      fun t => priceOf t (Nat.rec (motive := fun _ =>
         DynamicComputeEquilibriumState.DynamicState I P)
         s0 (fun t st => F t st) t),
       ctx,
@@ -480,7 +479,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
         (hinv t).2.2).2.1,
       fun t _ => (hF t _ (hinv t).1 (hinv t).2.1
         (hinv t).2.2).2.2.1,
-      fun t _ => ⟨by rw [(hinv t).2.1], by rw [(hinv t).2.2]⟩,
+      fun t _ => ⟨(hinv t).2.1, (hinv t).2.2⟩,
       hterm _ (hinv T).1⟩, rfl, rfl⟩
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_exists
@@ -501,7 +500,7 @@ theorem equilibrium_identification
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonEquilibrium par tr T Terminal)
+    (eq : FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
     (hpmin : 0 < tr.pmin) :
     (∀ t < T,
       eq.price t
@@ -523,8 +522,8 @@ theorem equilibrium_identification
             eq.price t = lam)) →
       eq.price t ∈ ComputeFeasibleStateInvariant.PriceBox tr ∧
       ∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc w r : ℝ),
-        gc ∈ HouseholdBestResponseCorrespondence.
-            householdDemandBR par.θ (eq.price t)
+        gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR
+            par.θ (eq.price t)
               (eq.ctx t).expenditure ∧
         alloc ∈ HouseholdBestResponseCorrespondence.portfolioBR
           (eq.ctx t).Rg (eq.ctx t).Rc (eq.ctx t).funds ∧
@@ -610,9 +609,9 @@ theorem stationary_regression
     (hclear : ComputeMarketClearingMap.ClearingSelection par tr
       ctx s p)
     (hterm : Terminal s) :
-    (∀ T : ℕ, ∃ eq : FiniteHorizonEquilibrium par tr T Terminal,
-      eq.state = fun _ => s ∧ eq.price = fun _ => p ∧
-      eq.ctx = fun _ => ctx) ∧
+    (∀ T : ℕ, ∃ eq : FiniteHorizonEquilibrium (ι := ι) par tr T Terminal,
+      eq.state = (fun _ => s) ∧ eq.price = (fun _ => p) ∧
+      eq.ctx = (fun _ => ctx)) ∧
     (∀ (A α β γ uc K C : ℝ), 0 < A → 0 < α → 0 < β →
       0 < γ → γ < 1 → α + γ < 1 → 0 < uc → 0 < K → 0 < C →
       uc * C
@@ -649,10 +648,10 @@ theorem existence_scope
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop) :
-    (∀ (eq : FiniteHorizonEquilibrium par tr T Terminal)
+    (∀ (eq : FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
         (T' : ℕ), T' ≤ T →
         (∀ t ≤ T, Terminal (eq.state t)) →
-        ∃ eq' : FiniteHorizonEquilibrium par tr T' Terminal,
+        ∃ eq' : FiniteHorizonEquilibrium (ι := ι) par tr T' Terminal,
           eq'.state = eq.state ∧ eq'.price = eq.price ∧
           eq'.ctx = eq.ctx) ∧
     (∀ (ctx : ComputeMarketClearingMap.ClearingContext J ι)
@@ -698,15 +697,15 @@ theorem existence_scope
           ∀ z ∈ ComputeMarketClearingMap.excessDemand par ctx
               s p,
             (∀ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc : ℝ),
-              gc ∈ HouseholdBestResponseCorrespondence.
-                  householdDemandBR par.θ p ctx.expenditure →
-              C ∈ OperatorBestResponseCorrespondence.
-                  firmDemandBR par.A par.α par.γ s.K ctx.labour
+              gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR
+                  par.θ p ctx.expenditure →
+              C ∈ OperatorBestResponseCorrespondence.firmDemandBR
+                  par.A par.α par.γ s.K ctx.labour
                     p →
               x ∈ OperatorBestResponseCorrespondence.supplyBR
                 ctx.inputPrice ctx.req ctx.cap p →
-              alloc ∈ HouseholdBestResponseCorrespondence.
-                  portfolioBR ctx.Rg ctx.Rc ctx.funds →
+              alloc ∈ HouseholdBestResponseCorrespondence.portfolioBR
+                  ctx.Rg ctx.Rc ctx.funds →
               ComputeBudgetWalrasConsistency.BudgetConsistent
                 par ctx s t p C x alloc) →
             ComputeBudgetWalrasConsistency.walrasValue p z
@@ -775,8 +774,8 @@ theorem existence_not_uniqueness
       ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
         GridCapacityInvestment.ShortRun X M (M / Q₀) Q₀
           (fun k => t * w₁ k + (1 - t) * w₂ k)) := by
-  refine ⟨(DynamicComputeEquilibriumState.
-      step_determinacy_boundary par).2.2.2,
+  refine ⟨(DynamicComputeEquilibriumState.step_determinacy_boundary
+      par).2.2.2,
     fun X hM hQ hmin hk₁ hk₂ hne =>
       TiedBottleneckRentAllocation.tied_split_not_pinned
         (X := X) hM hQ hmin hk₁ hk₂ hne⟩
@@ -797,7 +796,7 @@ theorem existence_not_viability
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonEquilibrium par tr T Terminal) :
+    (eq : FiniteHorizonEquilibrium (ι := ι) par tr T Terminal) :
     (∀ t < T, ComputeMarketClearingMap.ClearingSelection par tr
         (eq.ctx t) (eq.state t) (eq.price t)) ∧
     (∀ (b : ComputeFirmBudgetPath.Budget)
