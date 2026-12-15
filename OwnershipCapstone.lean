@@ -265,7 +265,7 @@ theorem ownership_capstone (A : OwnershipAssumptions (I := I)
     exact (UnequalPatienceLimit.no_floor_no_interior A.par γ hγ
       A.patience_pos).1 hne
   · intro γi hγi w i hi t
-    exact (ZeroCapitalExit.zero_absorbing_no_grant γi hγi w
+    exact (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi w
       A.x0 i hi).1 t
   · intro γi lam hγi hl0 hl1 i
     have h := ZeroCapitalExit.grant_exit_shares γi lam hγi hl0
@@ -411,7 +411,7 @@ theorem boundaries_m2 :
     exact ConcentrationBounds.cap_breaks_joined par γ hγ hβ x0
       hx0 i hi hmax hq
   · intro γi hγi w x0 i hi t
-    exact (ZeroCapitalExit.zero_absorbing_no_grant γi hγi w x0
+    exact (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi w x0
       i hi).1 t
   · have h := ConcentrationBounds.cap_bounds_vote_not_shares
     exact ⟨h.2.1, h.2.2.1, (h.1 0).2⟩
@@ -515,10 +515,10 @@ theorem worked_example_ownership :
   · exact hsuccval
   · intro i
     have h := hfloor i
-    norm_num at h ⊢
+    norm_num [Fintype.card_fin] at h ⊢
     exact h
   · have h := hexit
-    norm_num at h ⊢
+    norm_num [Fintype.card_fin] at h ⊢
     exact h
 
 #print axioms OwnershipCapstone.worked_example_ownership

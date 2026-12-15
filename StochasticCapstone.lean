@@ -328,8 +328,7 @@ theorem acceptance_tests_m6 :
           (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
             (Fin 1))
           (b : InvariantDomainAndTruncation.DomainBounds)
-          (sd : StochasticContextFromChoices
-            .StochasticDerivedSelection (Fin 2) (Fin 1) Unit
+          (sd : StochasticContextFromChoices.StochasticDerivedSelection (Fin 2) (Fin 1) Unit
             (Fin 1)),
           StochasticFiniteCRRA.Valid
               StochasticFiniteCRRA.witnessEconomy
@@ -511,11 +510,9 @@ theorem boundaries_m6 :
     StochasticCRRAInfinite.limit_not_stationary,
     fun E hα hα1 hβ hK0 h h' hi hℓ t hagree hdiff hbelow hhtm
         hmove =>
-      StochasticWorkerOwnerGEPartialDepreciation
-        .ownership_does_not_insure_wage_risk E hα hα1 hβ hK0 h h'
+      StochasticWorkerOwnerGEPartialDepreciation.ownership_does_not_insure_wage_risk E hα hα1 hβ hK0 h h'
         hi hℓ t hagree hdiff hbelow hhtm hmove,
-    (StochasticProductiveComputeGE
-      .no_complete_stochastic_economy_claim 0 (by norm_num)).1,
+    (StochasticProductiveComputeGE.no_complete_stochastic_economy_claim 0 (by norm_num)).1,
     StochasticFiniteCRRA.zero_price_no_extension (θ := 1 / 4)
       (e := 2) (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num)⟩
@@ -556,8 +553,7 @@ theorem deterministic_regression :
             ∧ DerivedRegime par b s0 sel
             ∧ EndogenousFiniteHorizonExistence.Step' par sel s0 s0
             ∧ (∀ T : ℕ, ∃ eq :
-                EndogenousFiniteHorizonExistence
-                  .EndogenousEquilibrium par menu b T,
+                EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := Unit) par menu b T,
                 eq.state 0 = s0)
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1)
@@ -570,7 +566,7 @@ theorem deterministic_regression :
           0 < b.Kmin ∧ 0 ≤ b.Kcmin
             ∧ GovernedEconomyFinite.GovernedCompatibility par b game
                 s0
-            ∧ ∃ ge : GovernedEconomyFinite.GovernedEquilibrium par
+            ∧ ∃ ge : GovernedEconomyFinite.GovernedEquilibrium (P := Unit) par
                 b game,
               ge.eq.state 0 = s0
                 ∧ (ge.eq.state 0).constitution
@@ -721,8 +717,7 @@ theorem no_complete_stochastic_claim :
                 (ESCBookBudgetDynamics.stepStocks
                   (ESCBookBudgetDynamics.recognitionFraction g)
                   { q with distributions := D } st).cash < 0) :=
-  ⟨(StochasticProductiveComputeGE
-      .no_complete_stochastic_economy_claim 0 (by norm_num)).1,
+  ⟨(StochasticProductiveComputeGE.no_complete_stochastic_economy_claim 0 (by norm_num)).1,
     StochasticContextFromChoices.expected_context_not_pathwise_context,
     ComputeCapitalInvariantLaw.refinement_boundary,
     CRRAMultiplicity.selection_not_canonical,
