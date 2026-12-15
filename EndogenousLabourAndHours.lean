@@ -256,7 +256,7 @@ theorem labourMap_continuousOn_bounds (par : ComputeEquilibriumParams I κ J)
       apply Continuous.sub continuous_const
       apply Continuous.div_const
       exact continuous_const.mul continuous_id
-    exact hcont'.congr (fun L hL => (hform L hL).symm)
+    exact hcont'.congr (fun L hL => hform L hL)
   have hbound : ∀ L : ℝ, 0 < L → 0 ≤ labourMap par s C L ∧
       labourMap par s C L ≤ ∑ i, par.μ i / (1 + par.φ i) := by
     intro L hL

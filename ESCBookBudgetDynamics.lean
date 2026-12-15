@@ -378,13 +378,13 @@ theorem recognitionFraction_bounds (g : GateParams)
   · rintro (h | h | h)
     · calc g.quality * g.audit * g.attest
           ≤ g.quality * 1 * 1 :=
-          mul_le_mul (mul_le_mul_of_nonneg_left ha1 hq0) le_rfl ht0
+          mul_le_mul (mul_le_mul_of_nonneg_left ha1 hq0) ht1 ht0
             (mul_nonneg hq0 zero_le_one)
         _ = g.quality := by ring
         _ < 1 := h
     · calc g.quality * g.audit * g.attest
           ≤ 1 * g.audit * 1 :=
-          mul_le_mul (mul_le_mul_of_nonneg_right hq1 ha0) le_rfl ht0
+          mul_le_mul (mul_le_mul_of_nonneg_right hq1 ha0) ht1 ht0
             (mul_nonneg zero_le_one ha0)
         _ = g.audit := by ring
         _ < 1 := h
