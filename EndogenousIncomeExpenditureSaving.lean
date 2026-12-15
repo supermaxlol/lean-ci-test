@@ -318,7 +318,7 @@ theorem savings_nonneg_identity (par : ComputeEquilibriumParams I κ J)
     ring
   · intro i hW hle
     have hcw := NoBorrowingComputeEquilibrium.constraint_wedge
-      (H := PUnit) (par.βi i) Rg (V.hβi i) hRg
+      (H := PUnit.{1}) (par.βi i) Rg (V.hβi i) hRg
       (fun _ => incomeOf par s L C D i) (fun _ => incomeOf par s L C D i)
       (fun _ => hW) (fun _ => hW)
     have hcond : par.βi i * Rg * incomeOf par s L C D i

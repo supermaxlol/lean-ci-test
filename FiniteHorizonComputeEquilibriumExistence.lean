@@ -438,7 +438,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
           s'.constitution s'.access := by
         rw [hconst', hacc']
         exact hs.2.2.2.2.2.2.2.1
-      have hfeas' := (ComputeFeasibleStateInvariant.feasible_invariant
+      have hfeas' := (ComputeFeasibleStateInvariant.feasible_invariant.{_, _, _, _, 0}
         par V tr s s' hs sel hstep hγi
           hinvG0 hinvG hinvC0 hinvC hgov).1
       exact ⟨p, s', fun _ _ _ =>
@@ -774,11 +774,11 @@ theorem existence_not_uniqueness
       ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
         GridCapacityInvestment.ShortRun X M (M / Q₀) Q₀
           (fun k => t * w₁ k + (1 - t) * w₂ k)) := by
-  refine ⟨(DynamicComputeEquilibriumState.step_determinacy_boundary
-      par).2.2.2,
-    fun X hM hQ hmin hk₁ hk₂ hne =>
-      TiedBottleneckRentAllocation.tied_split_not_pinned
-        (X := X) hM hQ hmin hk₁ hk₂ hne⟩
+  refine ⟨(DynamicComputeEquilibriumState.step_determinacy_boundary.{_, _, _, _, 0}
+      par).2.2.2, ?_⟩
+  intro ι' _instF _instD X M Q₀ k₁ k₂ hM hQ hmin hk₁ hk₂ hne
+  exact TiedBottleneckRentAllocation.tied_split_not_pinned
+    (X := X) hM hQ hmin hk₁ hk₂ hne
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.existence_not_uniqueness
 

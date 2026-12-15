@@ -277,7 +277,8 @@ theorem stationary_value_exists_unique (prop : G → G) (pay : G → I → ℝ)
         = W x.1 x.2
       unfold valueOp at h
       rw [← h]
-    have h := huniq _ hWT
+    have h : (fun x => W x.1 x.2) = v :=
+      huniq (fun x => W x.1 x.2) hWT
     funext c i
     exact congrFun h (c, i)
   · intro V0
@@ -297,8 +298,13 @@ theorem stationary_value_exists_unique (prop : G → G) (pay : G → I → ℝ)
           β * ((1 - p c) * (T^[n] (fun x => V0 x.1 x.2)) (c, i) +
             p c * (T^[n] (fun x => V0 x.1 x.2)) (prop c, i))
         = valueOp prop pay β p ((valueOp prop pay β p)^[n] V0) c i
-      unfold valueOp
-      rw [← ih]
+      show pay c i +
+          β * ((1 - p c) * (T^[n] (fun x => V0 x.1 x.2)) (c, i) +
+            p c * (T^[n] (fun x => V0 x.1 x.2)) (prop c, i))
+        = pay c i +
+          β * ((1 - p c) * ((valueOp prop pay β p)^[n] V0) c i +
+            p c * ((valueOp prop pay β p)^[n] V0) (prop c) i)
+      rw [congrFun (congrFun ih c) i, congrFun (congrFun ih (prop c)) i]
 
 #print axioms MarkovGovernance.stationary_value_exists_unique
 
@@ -341,13 +347,13 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   have hcmpct : IsCompact s := by
     have h1 : IsCompact (Set.Icc (fun _ => (0 : ℝ)) (fun _ => 1) :
         Set (G → ℝ)) := by
-      rw [← pi_univ_Icc]
+      rw [← Set.pi_univ_Icc]
       exact isCompact_univ_pi fun _ => isCompact_Icc
     have h2 : IsCompact (Set.Icc (fun _ _ => -M) (fun _ _ => M) :
         Set (G → I → ℝ)) := by
-      rw [← pi_univ_Icc]
+      rw [← Set.pi_univ_Icc]
       refine isCompact_univ_pi fun _ => ?_
-      rw [← pi_univ_Icc]
+      rw [← Set.pi_univ_Icc]
       exact isCompact_univ_pi fun _ => isCompact_Icc
     exact h1.prod h2
   have hne : s.Nonempty :=
@@ -370,14 +376,14 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
         unfold valueOp
         calc |pay c i + β * ((1 - p c) * V c i + p c * V (prop c) i)|
             ≤ B + β * M := by
-              refine le_trans (abs_add _ _) ?_
+              refine le_trans (abs_add_le _ _) ?_
               have h1 : |β * ((1 - p c) * V c i + p c * V (prop c) i)|
                   ≤ β * M := by
                 rw [abs_mul, abs_of_nonneg hβ]
                 refine mul_le_mul_of_nonneg_left ?_ hβ
                 calc |(1 - p c) * V c i + p c * V (prop c) i|
                     ≤ (1 - p c) * M + p c * M := by
-                      refine le_trans (abs_add _ _) ?_
+                      refine le_trans (abs_add_le _ _) ?_
                       have ha : 0 ≤ 1 - p c := by
                         have := (hp' c).2; linarith
                       have hb : 0 ≤ p c := (hp' c).1
@@ -404,7 +410,8 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
         have e1 : r c = 1 := hadopt hbeat
         have e2 : r' c = 1 := hadopt' hbeat
         show (a • r + b • r') c = 1
-        simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul, e1, e2, ← hab]
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, e1, e2, mul_one]
+        exact hab
       · intro hbeat
         have e1 : r c = 0 := hreject hbeat
         have e2 : r' c = 0 := hreject' hbeat
@@ -426,9 +433,11 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
     intro u l hu hl
     obtain ⟨⟨p, V⟩, r, W⟩ := l
     have hplim : Tendsto (fun n => (u n).1.1.1) atTop (𝓝 p) :=
-      ((continuous_fst.comp continuous_subtype_val).tendsto _).comp hl
+      ((continuous_fst.comp
+        (continuous_subtype_val.comp continuous_fst)).tendsto _).comp hl
     have hVlim : Tendsto (fun n => (u n).1.1.2) atTop (𝓝 V) :=
-      ((continuous_snd.comp continuous_subtype_val).tendsto _).comp hl
+      ((continuous_snd.comp
+        (continuous_subtype_val.comp continuous_fst)).tendsto _).comp hl
     have hrlim : Tendsto (fun n => (u n).2.1) atTop (𝓝 r) :=
       ((continuous_fst.comp continuous_snd).tendsto _).comp hl
     have hWlim : Tendsto (fun n => (u n).2.2) atTop (𝓝 W) :=
@@ -495,7 +504,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   obtain ⟨x, hx⟩ := kakutani_fixed_point s hcvx hcmpct hne f hcg hval
   obtain ⟨⟨p, V⟩, hp, hV⟩ := x
   obtain ⟨hbr, hW⟩ := hx
-  exact ⟨⟨p, V, fun c => (hbr c).1, hW.symm,
+  exact ⟨⟨p, V, fun c => (hbr c).1, hW,
     fun c => (hbr c).2.1, fun c => (hbr c).2.2⟩⟩
 
 #print axioms MarkovGovernance.mixed_stationary_equilibrium_exists
@@ -515,7 +524,7 @@ theorem invariant_law_of_equilibrium {w : G → I → ℝ} {q : G → ℝ}
     have h1 : 0 ≤ eq.p c := (eq.p_mem c).1
     have h2 : 0 ≤ 1 - eq.p c := by
       have := (eq.p_mem c).2; linarith
-    split_ifs <;> simp_all
+    split_ifs <;> linarith
   · intro c
     unfold kernelOf
     rw [Finset.sum_add_distrib]
@@ -573,12 +582,16 @@ both `p = 0` and `p = 1` are equilibria. The agenda selects the
 path, not preferences. -/
 theorem equilibrium_not_unique :
     ∃ eq₀ eq₁ : MixedStationaryVotingEquilibrium
-        (fun _ _ => (1 : ℝ)) (fun _ => 1 / 2)
-        (fun c : Fin 2 => 1 - c) (fun _ _ => 0) (1 / 2),
+        ((fun _ _ => (1 : ℝ)) : Fin 2 → Fin 2 → ℝ)
+        ((fun _ => 1 / 2) : Fin 2 → ℝ)
+        (fun c : Fin 2 => 1 - c)
+        ((fun _ _ => 0) : Fin 2 → Fin 2 → ℝ) (1 / 2),
       (∀ c, eq₀.p c = 0) ∧ (∀ c, eq₁.p c = 1) := by
   have hmk : ∀ k : ℝ, k ∈ Set.Icc (0 : ℝ) 1 →
-      MixedStationaryVotingEquilibrium (fun _ _ => (1 : ℝ))
-        (fun _ => 1 / 2) (fun c : Fin 2 => 1 - c) (fun _ _ => 0)
+      MixedStationaryVotingEquilibrium
+        ((fun _ _ => (1 : ℝ)) : Fin 2 → Fin 2 → ℝ)
+        ((fun _ => 1 / 2) : Fin 2 → ℝ) (fun c : Fin 2 => 1 - c)
+        ((fun _ _ => 0) : Fin 2 → Fin 2 → ℝ)
         (1 / 2) := by
     intro k hk
     refine ⟨fun _ => k, fun _ _ => 0, fun c => hk, ?_, ?_, ?_⟩
@@ -607,8 +620,9 @@ theorem invariant_law_not_equilibrium :
     InvariantLaws.Stationary
       (kernelOf (fun c : Fin 2 => 1 - c) (fun _ => 0))
       (fun _ => (1 : ℝ) / 2) ∧
-    BeatsG (fun _ _ => (1 : ℝ)) (fun _ => 1 / 2)
-      (fun c _ => if c = 0 then 0 else 1) 1 0 := by
+    BeatsG ((fun _ _ => (1 : ℝ)) : Fin 2 → Fin 1 → ℝ)
+      ((fun _ => 1 / 2) : Fin 2 → ℝ)
+      ((fun c _ => if c = 0 then 0 else 1) : Fin 2 → Fin 1 → ℝ) 1 0 := by
   classical
   refine ⟨⟨fun _ => by norm_num, by norm_num [Fin.sum_univ_two]⟩,
     ?_, ?_⟩
@@ -653,8 +667,8 @@ equilibrium with the computed values, and the status-quo rule
 `p ≡ 0` is not an equilibrium on the same data — patience does not
 break the cycle, and neither does refusing to move. -/
 theorem markov_governance_witness :
-    (∀ c i, 0 ≤ (fun _ _ => (1 : ℝ) / 3) c i) ∧
-    (∀ c, 1 / 2 ≤ (fun _ => (1 : ℝ) / 2) c) ∧
+    (∀ c i : Fin 3, 0 ≤ (fun _ _ => (1 : ℝ) / 3) c i) ∧
+    (∀ c : Fin 3, 1 / 2 ≤ (fun _ => (1 : ℝ) / 2) c) ∧
     (0 : ℝ) ≤ 1 / 2 ∧ (1 : ℝ) / 2 < 1 ∧
     (∀ c i, |cyclePayG c i| ≤ 2) ∧
     ∃ eq : MixedStationaryVotingEquilibrium (fun _ _ => (1 : ℝ) / 3)
