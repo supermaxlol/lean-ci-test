@@ -220,7 +220,7 @@ def ViableEquilibrium
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
     (B : ℝ) : Prop :=
-  ∃ (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal)
+  ∃ (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
       (inv : ℕ → ℝ),
     (∀ t < T, (eq.state (t + 1)).Kc
       = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -245,7 +245,7 @@ theorem equilibrium_paths
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal) :
+    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal) :
     ∃ inv : ℕ → ℝ,
       (∀ t < T, (eq.state (t + 1)).Kc
         = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -299,7 +299,7 @@ theorem viable_equilibrium_exists_iff_cumulative
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal)
+    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
     (inv : ℕ → ℝ)
     (hinv : ∀ t < T, (eq.state (t + 1)).Kc
       = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -658,19 +658,22 @@ theorem governance_decision_preserves_viability
   · intro b spend t
     exact (ComputeConstitutionalAmendments.amendment_cost_incidence (ι := Fin 1)).2.2.2 b spend t
   · intro I' P' K' _ c L lines t dV
-    have h := ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV
-    exact ⟨h.1, h.2.1⟩
+    exact ⟨(ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).1,
+      (ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).2.1⟩
   · intro ι' _ m lines t fee delay hfee hdelay hF hg hc hex
-    have h := ComputeGovernanceAppeals.appeal_financing
-      (I := PUnit) m lines t fee delay hfee hdelay hF hg hc
-      hex
-    exact ⟨h.1, h.2.1, h.2.2.1⟩
+    exact ⟨(ComputeGovernanceAppeals.appeal_financing
+        (I := PUnit) m lines t fee delay hfee hdelay hF hg hc hex).1,
+      (ComputeGovernanceAppeals.appeal_financing
+        (I := PUnit) m lines t fee delay hfee hdelay hF hg hc hex).2.1,
+      (ComputeGovernanceAppeals.appeal_financing
+        (I := PUnit) m lines t fee delay hfee hdelay hF hg hc hex).2.2.1⟩
   · intro ι' _ m hF hg hc
     have h := ComputeAuditBudgetEquilibrium.deterrence_budget_exact m hF hg hc
     exact ⟨h.1, h.2.1⟩
   · intro par σ hstep hcons T
-    have h := ComputeBudgetWalrasConsistency.budget_consistency_telescope par σ hstep hcons T
-    exact ⟨h.1, h.2.1, h.2.2.2.1⟩
+    exact ⟨(ComputeBudgetWalrasConsistency.budget_consistency_telescope par σ hstep hcons T).1,
+      (ComputeBudgetWalrasConsistency.budget_consistency_telescope par σ hstep hcons T).2.1,
+      (ComputeBudgetWalrasConsistency.budget_consistency_telescope par σ hstep hcons T).2.2.2.1⟩
 
 #print axioms ComputeEquilibriumViability.governance_decision_preserves_viability
 
@@ -1022,8 +1025,7 @@ theorem worked_example_viable_equilibrium :
     by rw [hslack 2]; norm_num, ?_, ?_, by norm_num, by norm_num,
     by norm_num, ?_⟩
   · obtain ⟨econ, hK, -, hKc, hcons, hsave, -⟩ :=
-      EndogenousReproducingEconomy.worked_example_wave4.
-        2.2.2.2.2.2
+      EndogenousReproducingEconomy.worked_example_wave4.2.2.2.2.2.2
     exact ⟨econ, hK, hKc, hcons, hsave⟩
   · intro T
     have h := (governance_decision_preserves_viability
@@ -1263,7 +1265,7 @@ theorem acceptance_tests_wave10 :
       Convex ℝ (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
         ×ˢ ComputeFeasibleStateInvariant.shareSet I
         ×ˢ ComputeFeasibleStateInvariant.PriceBox tr) ∧
-      (∀ s ∈ ComputeFeasibleStateInvariant.FeasibleStates
+      (∀ s ∈ ComputeFeasibleStateInvariant.FeasibleStates (P := P)
             par tr,
         ∀ p ∈ ComputeFeasibleStateInvariant.PriceBox tr,
           (s.K, s.Kc, s.x, p) ∈ Set.Icc 0 tr.Kmax
@@ -1517,7 +1519,7 @@ theorem acceptance_tests_wave10 :
         s ∈ ComputeFeasibleStateInvariant.FeasibleStates par
             tr →
         Terminal s) →
-      ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal,
+      ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal,
         eq.state 0 = s0 ∧ eq.ctx = ctx) ∧
     (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
@@ -1534,7 +1536,7 @@ theorem acceptance_tests_wave10 :
           s p →
       Terminal s →
       (∀ T : ℕ,
-        ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal,
+        ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal,
           eq.state = (fun _ => s) ∧ eq.price = (fun _ => p) ∧
           eq.ctx = (fun _ => ctx)) ∧
       ∀ (A α β γ uc K C : ℝ), 0 < A → 0 < α → 0 < β →
@@ -1623,9 +1625,9 @@ theorem acceptance_tests_wave10 :
       hcap hF
     exact ComputeMarketClearingMap.excessDemand_nonempty_convex_closed par tr ctx s hA hα
       hγ hγ1 hK hL hθ0 hθ1 hpmin he hcap hF
-  · intro par tr ctx s p hp hprice hinv hsav hret hcost
-      hdispatch
-    exact ComputeMarketClearingMap.clearing_identification
+  · exact fun par tr ctx s p hp hprice hinv hsav hret hcost
+      hdispatch =>
+    ComputeMarketClearingMap.clearing_identification
       par tr ctx s p hp hprice hinv hsav hret hcost
       hdispatch
   · intro par tr ctx s t hA hK hL hγ hγ1 hpmin p hp hunit z
@@ -1645,12 +1647,12 @@ theorem acceptance_tests_wave10 :
     exact ComputeEquilibriumMultiplicityBoundaries.fibre_characterisation obs f a p₀
   · intro A α β γ uc K C K' C' hA hα hβ hγ hγ1 hαγ huc hK
       hC hK' hC' h1 h2 h3 h4
-    exact (ComputeEquilibriumMultiplicityBoundaries.aggregates_unique_splits_free (ι := ι) (J := J)
-      (S := PUnit) (I := I)).1 A α β γ uc K C K' C' hA hα
+    exact ComputeEquilibriumMultiplicityBoundaries.aggregates_unique_splits_free.1
+      A α β γ uc K C K' C' hA hα
       hβ hγ hγ1 hαγ huc hK hC hK' hC' h1 h2 h3 h4
   · intro S' J' _ _ d ψ
-    exact (ComputeEquilibriumMultiplicityBoundaries.state_price_identified_set (ι := ι) (J := J')
-      (S := S') (I := I)).1 d ψ
+    exact (ComputeEquilibriumMultiplicityBoundaries.state_price_identified_set (J := J')
+      (S := S')).1 d ψ
 
 #print axioms ComputeEquilibriumViability.acceptance_tests_wave10
 
@@ -1865,7 +1867,7 @@ theorem boundaries_wave10 :
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (T : ℕ)
         (Terminal : DynamicComputeEquilibriumState.DynamicState I P → Prop)
-        (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal),
+        (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal),
       (∀ t < T, ComputeMarketClearingMap.ClearingSelection
           par tr (eq.ctx t) (eq.state t) (eq.price t)) ∧
       ∀ (b : ComputeFirmBudgetPath.Budget)

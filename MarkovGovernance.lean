@@ -436,7 +436,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   have hcg : closedGraph f := by
     apply IsSeqClosed.isClosed
     intro u l hu hl
-    obtain ⟨⟨⟨p, V⟩, -⟩, r, W⟩ := l
+    obtain ⟨⟨⟨p, V⟩, hmem⟩, r, W⟩ := l
     have hplim : Tendsto (fun n => (u n).1.1.1) atTop (𝓝 p) :=
       ((continuous_fst.comp
         (continuous_subtype_val.comp continuous_fst)).tendsto _).comp hl
