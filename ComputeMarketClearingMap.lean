@@ -287,19 +287,43 @@ theorem excessDemand_nonempty_convex_closed
         = a * ∑ j, x1 j + b * ∑ j, x2 j := by
       simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
         Finset.sum_add_distrib, Finset.mul_sum]
-    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
-      simp only [Prod.fst_add, Prod.snd_add, Prod.fst_smul,
-        Prod.snd_smul, smul_eq_mul]
-    · linear_combination
+    have h1 : a * (gc1.1 + ctx.invGoods
+          + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
+          - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+              ctx.labour C1)
+        + b * (gc1.1 + ctx.invGoods
+          + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
+          - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+              ctx.labour C1)
+        = gc1.1 + ctx.invGoods
+          + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
+          - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+              ctx.labour C1 := by
+      linear_combination
         (gc1.1 + ctx.invGoods
           + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
           - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
               ctx.labour C1) * hab
-    · linear_combination (gc1.2 - C1) * hab
-    · rw [hsum]
+    have h2 : a * (gc1.2 - C1) + b * (gc1.2 - C1) = gc1.2 - C1 := by
+      linear_combination (gc1.2 - C1) * hab
+    have h3 : a * (C1 - ∑ j, x1 j) + b * (C1 - ∑ j, x2 j)
+        = C1 - ∑ j, (a • x1 + b • x2) j := by
+      rw [hsum]
       linear_combination C1 * hab
-    · linear_combination
+    have h4 : a * (ctx.invGoods + (ctx.funds - al1)
+          - (ctx.savings + ctx.retained))
+        + b * (ctx.invGoods + (ctx.funds - al2)
+          - (ctx.savings + ctx.retained))
+        = ctx.invGoods + (ctx.funds - (a • al1 + b • al2))
+          - (ctx.savings + ctx.retained) := by
+      simp only [smul_eq_mul]
+      linear_combination
         (ctx.invGoods + ctx.funds - (ctx.savings + ctx.retained)) * hab
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
+    · exact h1
+    · exact h2
+    · exact h3
+    · exact h4
   · intro u p z z0 hu hp hz hulim hzlim
     have hex : ∀ n, ∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc : ℝ),
         gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR
@@ -900,8 +924,8 @@ theorem clearing_map_regressions
         (fun p => FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
           ctx.labour p)
         (ComputeFeasibleStateInvariant.PriceBox tr) := hfirm.2.1
-    refine ContinuousOn.prod_mk ?_ (ContinuousOn.prod_mk ?_
-      (ContinuousOn.prod_mk ?_ continuousOn_const))
+    refine ContinuousOn.prodMk ?_ (ContinuousOn.prodMk ?_
+      (ContinuousOn.prodMk ?_ continuousOn_const))
     · have hY : ContinuousOn
           (fun p => ComputeAugmentedProduction.Y par.A par.α par.γ s.K
             ctx.labour
