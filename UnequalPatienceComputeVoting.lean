@@ -280,6 +280,7 @@ theorem concentration_under_retaken_vote [Nonempty I] (p : PatienceVote I)
           = ConstrainedShares.pathK p.γ 1 (fun _ => p.β)
             (RepeatedComputeIssuanceVoting.votePath (toRepeated p) T) (t + 1)
         rw [ConstrainedShares.pathK_succ]
+        rfl
     obtain ⟨hmono, hvanish, hlim⟩ :=
       UnequalPatienceComputeGE.patient_concentration (γ := p.γ)
         (β := p.β)
@@ -326,7 +327,11 @@ theorem concentration_under_retaken_vote [Nonempty I] (p : PatienceVote I)
       have h1 := (RepeatedComputeIssuanceVoting.vote_path_simplex
         (toRepeated p) i hγ hlo0 hlo1 (fun _ k => (hβ k).le)
         (fun _ => hβ i) hx0 hi0 t).2.2.2.1 j
-      refine le_trans ?_ h1
+      have h1' : (1 - RepeatedComputeIssuanceVoting.lamAt (toRepeated p) t)
+            * p.γ / (Fintype.card I : ℝ) / (1 + p.γ) ≤
+          RepeatedComputeIssuanceVoting.votePath (toRepeated p) (t + 1) j :=
+        h1
+      refine le_trans ?_ h1'
       rw [div_le_div_iff_of_pos_right (by linarith : (0 : ℝ) < 1 + p.γ),
         div_le_div_iff_of_pos_right
           (VotedOwnership.card_pos_real (I := I))]
@@ -387,6 +392,7 @@ theorem eventual_rule_capture [Nonempty I] (p : PatienceVote I)
     unfold VotedOwnership.votedRule
     rw [if_neg]
     set x := RepeatedComputeIssuanceVoting.votePath (toRepeated p) t with hx
+    classical
     have hsum_le : VotedOwnership.below x x + VotedOwnership.above x x
         ≤ 1 := by
       have hdisj : Disjoint
@@ -532,7 +538,7 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
   set n : ℝ := (Fintype.card I : ℝ) with hn_def
   set x : ℕ → I → ℝ :=
     RepeatedComputeIssuanceVoting.votePath (toRepeated p) with hx_def
-  have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hcard
+  have hn3 : (3 : ℝ) ≤ n := by rw [hn_def]; exact_mod_cast hcard
   have hn : 0 < n := by linarith
   have hn0 : n ≠ 0 := hn.ne'
   have hγ1 : (1 + p.γ) ≠ 0 := by linarith
@@ -559,7 +565,6 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
     have h2 : (n - 1) * ((1 - p.lo) * p.γ / n / (1 + p.γ))
         = ((n - 1) * ((1 - p.lo) * p.γ)) / (n * (1 + p.γ)) := by
       field_simp
-      ring
     rw [h2, lt_div_iff₀ (mul_pos hn (by linarith : (0 : ℝ) < 1 + p.γ))]
     exact h1
   have habove_mean : ∀ t, (∀ j, j ≠ i → x t j < 1 / n) → 1 / n < x t i := by
@@ -584,13 +589,13 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
               Nat.cast_sub (by omega : 1 ≤ Fintype.card I), Nat.cast_one,
               ← hn_def]
             field_simp
-            ring
     have hxi : x t i = 1 - ∑ j ∈ Finset.univ.erase i, x t j := by
       have h := Finset.add_sum_erase Finset.univ (x t) (Finset.mem_univ i)
       rw [(hsimplex t).2] at h
       linarith
     have hmean : (1 : ℝ) - (n - 1) / n = 1 / n := by
       field_simp
+      ring
     rw [hxi]
     linarith
   have hvote : ∀ t, (∀ j, j ≠ i → x t j < 1 / n) → x t i < 1 / 2 →
@@ -686,7 +691,7 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
             (fun _ => hβ i) hx0 (by
               have h1 : (0 : ℝ) < 1 / n := by positivity
               have h2 : 1 / n < p.x0 i := habove_mean 0 hregion0.1
-              linarith) t).2.2.2.1 j
+              exact lt_trans h1 h2) t).2.2.2.1 j
           rwa [hlam] at h1
         have hsum_erase : (n - 1) * ((1 - p.lo) * p.γ / n / (1 + p.γ))
             ≤ ∑ j ∈ Finset.univ.erase i, x (t + 1) j := by
@@ -716,7 +721,7 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
       (fun _ => hβ i) hx0 (by
         have h1 : (0 : ℝ) < 1 / n := by positivity
         have h2 : 1 / n < p.x0 i := habove_mean 0 hregion0.1
-        linarith) t).2.2.2.1 j
+        exact lt_trans h1 h2) t).2.2.2.1 j
     rwa [hvote t (hregion t).1 (hregion t).2] at h1
   · obtain ⟨T, hT⟩ := hT
     have h1 := hT T le_rfl
@@ -971,6 +976,7 @@ theorem equal_patience_regression [Nonempty I] (p : PatienceVote I)
   · rw [hlameq t, hpath t]
     exact hvote t
   · rw [hpath t, hβfun]
+    rfl
   · ext i
     simp [patientSet, hβeq]
   · have hlam0 : RepeatedComputeIssuanceVoting.lamAt
@@ -993,14 +999,16 @@ theorem equal_patience_regression [Nonempty I] (p : PatienceVote I)
       funext k
       fin_cases k <;>
         simp [ConstrainedShares.saveStep, Fin.sum_univ_two] <;> norm_num
+    have hsimp2 : VotedOwnership.Simplex ![1 / 2, 1 / 2] := by
+      constructor
+      · intro i
+        fin_cases i <;> norm_num
+      · norm_num [Fin.sum_univ_two]
     have hcap := (eventual_rule_capture
       (⟨1, 0, ![1 / 2, 5 / 6], ![1 / 2, 1 / 2]⟩ : PatienceVote (Fin 2))
       (by norm_num) (by norm_num) (by norm_num)
       (fun i => by fin_cases i <;> norm_num)
-      (by constructor
-        · intro i
-          fin_cases i <;> norm_num
-        · norm_num [Fin.sum_univ_two])
+      hsimp2
       (i := 1) (by norm_num)
       (fun j hj => by
         fin_cases j
@@ -1067,7 +1075,8 @@ theorem captured_rule_incidence [Nonempty I] (p : PatienceVote I)
       ComputeGovernance.grant_vote_transfers (V0 := V0) (γ := p.γ)
         (lam := RepeatedComputeIssuanceVoting.lamAt (toRepeated p) t)
         hV0 hγpos hlt, ?_, fun hmean => ?_⟩
-  · have hterm : ∀ j, Tendsto (fun t => p.β j *
+  · classical
+    have hterm : ∀ j, Tendsto (fun t => p.β j *
         RepeatedComputeIssuanceVoting.votePath (toRepeated p) t j)
         atTop (𝓝 (p.β j * (if j = i then 1 else 0))) := by
       intro j
@@ -1153,14 +1162,16 @@ theorem patience_captures_rule :
         ![3 / 10, 3 / 10, 2 / 5] = 0 from hflip, hsave]
     funext k
     fin_cases k <;> simp [VotedOwnership.issue] <;> norm_num
+  have hsimp3 : VotedOwnership.Simplex ![3 / 10, 3 / 10, 2 / 5] := by
+    constructor
+    · intro i
+      fin_cases i <;> norm_num
+    · norm_num [Fin.sum_univ_three]
   have hcap := (eventual_rule_capture
     (⟨1, 0, ![1, 1, 3], ![3 / 10, 3 / 10, 2 / 5]⟩ : PatienceVote (Fin 3))
     (by norm_num) (by norm_num) (by norm_num)
     (fun i => by fin_cases i <;> norm_num)
-    (by constructor
-      · intro i
-        fin_cases i <;> norm_num
-      · norm_num [Fin.sum_univ_three])
+    hsimp3
     (i := 2) (by norm_num)
     (fun j hj => by
       fin_cases j
@@ -1171,10 +1182,7 @@ theorem patience_captures_rule :
       (⟨1, 0, ![1, 1, 3], ![3 / 10, 3 / 10, 2 / 5]⟩ : PatienceVote (Fin 3))
       (by norm_num) (by norm_num) (by norm_num)
       (fun i => by fin_cases i <;> norm_num)
-      (by constructor
-        · intro i
-          fin_cases i <;> norm_num
-        · norm_num [Fin.sum_univ_three])
+      hsimp3
     have hlam1 : RepeatedComputeIssuanceVoting.lamAt
         (toRepeated ⟨1, 0, ![1, 1, 3], ![3 / 10, 3 / 10, 2 / 5]⟩) 1 = 1 := by
       rw [hveq]
@@ -1212,10 +1220,7 @@ theorem patience_captures_rule :
       (⟨1, 0, ![1, 1, 3], ![3 / 10, 3 / 10, 2 / 5]⟩ : PatienceVote (Fin 3))
       (by norm_num) (by norm_num) (by norm_num)
       (fun i => by fin_cases i <;> norm_num)
-      (by constructor
-        · intro i
-          fin_cases i <;> norm_num
-        · norm_num [Fin.sum_univ_three])).2.2.1 t
+      hsimp3).2.2.1 t
 
 /-- **NEGATIVE: no interior governance steady state outside the
 floor regime.** Constant interior shares under a constant voted rule
@@ -1289,7 +1294,7 @@ theorem no_interior_governance_steady_state [Nonempty I]
             (RepeatedComputeIssuanceVoting.votePath (toRepeated p) 0)) :=
       hstep 0
     rw [hpath 1, hpath 0] at h1
-    exact h1
+    exact h1.symm
   have hlam0 : RepeatedComputeIssuanceVoting.lamAt (toRepeated p) 0
       = VotedOwnership.votedRule p.lo x x := by
     rw [hlameq 0, hpath 0]

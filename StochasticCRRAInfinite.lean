@@ -181,7 +181,7 @@ theorem stochastic_infinite_exists
   · have hbox := (StochasticFiniteCRRA.excessDemand_values
       (hV t)).2.2.1 ⟨eq.q t, eq.simplex t⟩ (eq.excess t)
     rw [StochasticFiniteCRRA.excessBox, Set.mem_univ_pi] at hbox
-    have hIcc := hbox s (Set.mem_univ s)
+    have hIcc := hbox s
     have hsumω : ∑ i, (E t).ω i s ≤ (Fintype.card I : ℝ) * B := by
       have h := Finset.sum_le_card_nsmul Finset.univ
         (fun i => (E t).ω i s) B (fun i _ => (hB t).2 i s)
