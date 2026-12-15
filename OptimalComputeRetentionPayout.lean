@@ -172,7 +172,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
       (∀ r : ℝ, 0 ≤ r → r < pol.r → r ≤ 1 →
         SustainablePayout.fund κ I (1 - r) < T) ∧
       (∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
-        (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
+        ((∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
             HouseholdPortfolioComputeEquilibrium.portfolioValue
                 (PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C)
                 (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
@@ -182,7 +182,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
                 (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
                 F x)
           ↔ PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C
-              = HouseholdPortfolioComputeEquilibrium.computeReturn δc p q) := by
+              = HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)) := by
   obtain ⟨hbest0, hbest1⟩ :=
     SustainablePayout.best_mem (κ := κ) (I := I) (T := T) hκ1 hT hTI
   obtain ⟨htarget, hpay, huniq, hmiss⟩ :=
@@ -196,7 +196,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
     rw [hpolr]
     ring
   have hport : ∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
-      (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
+      ((∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
           HouseholdPortfolioComputeEquilibrium.portfolioValue
               (PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C)
               (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
@@ -206,7 +206,7 @@ theorem optimal_retention_exists {κ I T : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
               (HouseholdPortfolioComputeEquilibrium.computeReturn δc p q)
               F x)
         ↔ PartialDepreciationHouseholdSaving.grossReturn A α γ δ K L C
-            = HouseholdPortfolioComputeEquilibrium.computeReturn δc p q :=
+            = HouseholdPortfolioComputeEquilibrium.computeReturn δc p q) :=
     fun A α γ δ K L C δc p q F hF =>
       HouseholdPortfolioComputeEquilibrium.portfolio_optimal
         A α γ δ K L C δc p q F hF

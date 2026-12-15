@@ -328,7 +328,7 @@ theorem span_characterisation (d : J → Claim S) (τ : Claim S) :
             (fun _ _ => (1 : ℝ) : Fin 1 → Claim (Fin 1)) (fun _ => 1) s := by
       funext s
       simp [IncompleteNegishi.pay, Fin.sum_univ_one]
-    nth_rewrite 1 [heq]
+    nth_rewrite 2 [heq]
     exact hmem
   · intro h
     have h0 := h 0
