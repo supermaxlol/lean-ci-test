@@ -136,8 +136,10 @@ theorem secondary_clearing (v p : ℝ) (cash share : ι → ℝ)
     ((∃ z, SecondaryTrading.Clears v p cash share z) ↔ p = v) ∧
       (∑ i, postShare m i) = ∑ i, share i := by
   refine ⟨SecondaryTrading.clearing_iff v p cash share hp hcash hshare hC hS, ?_⟩
-  simp only [postShare, ← Finset.sum_add_distrib, hmtrade, add_zero,
-    hmshare]
+  calc (∑ i, postShare m i) = ∑ i, (share i + m.trade i) :=
+        Finset.sum_congr rfl fun i _ => by simp only [postShare, hmshare]
+    _ = (∑ i, share i) + ∑ i, m.trade i := Finset.sum_add_distrib
+    _ = ∑ i, share i := by rw [hmtrade, add_zero]
 
 /-- **The register is conserved under transfer.** Post-trade shares
 summing to one still exhaust the Stage 1148 register book value, and
