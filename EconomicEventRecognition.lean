@@ -392,7 +392,7 @@ theorem package_recognised_job_done {auth : Finset A}
     (htruth : ∀ a ∈ auth, honest a → r a = decide done)
     (hfew : (auth.filter (fun a : A => ¬ honest a)).card < k)
     (h : EvidenceAdmission.Admits auth k w r t e) : done :=
-  recognised_job_done (P := P) (A := A) (auth := auth) (k := k)
+  recognised_job_done (A := A) (auth := auth) (k := k)
     (w := w) (t := t) (r := r) (e := e) (done := done) honest htruth
     hfew h
 
@@ -769,7 +769,7 @@ def witnessHist : List (Event JobKind) :=
 /-- The witness package: buyer `0`, operator `1`, price `5`,
 penalty `2`, constant history/record, one-half quality gates,
 clearing price `8`, quantity `2`, no false leg, coherent stocks. -/
-def witnessPackage : RecognitionPackage (Fin 2) (Fin 1) where
+noncomputable def witnessPackage : RecognitionPackage (Fin 2) (Fin 1) where
   book :=
     { buyer := 0
       op := 1
@@ -871,7 +871,7 @@ theorem witness :
         < salesOf witnessPackage := by
   have hhyp : RecognitionHypotheses witnessPackage 0
       (fun _i : ℕ => True) (fun _i : ℕ => False)
-      (fun _i : ℕ => True) where
+      (fun _i : ℕ => True) := {
     gate_valid := by
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
         norm_num [witnessPackage]
@@ -892,7 +892,7 @@ theorem witness :
         · intro a ha
           simp at ha
     hist_coherent := rfl
-    dispute_coherent := rfl
+    dispute_coherent := rfl }
   have howed : owedAt (ledgerOf witnessPackage) 0 = 7 := by
     rw [package_owed_count]
     simp [witnessPackage, witnessHist, witnessState]

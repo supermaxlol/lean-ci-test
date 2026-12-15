@@ -199,22 +199,22 @@ def generationPopulation (e : DemographicEconomy) (adults : ℝ) (n : ℕ) : ℝ
 #print axioms DemographyAndMigration.generationPopulation
 
 /-- Stationary old per adult: `adultSurvival / (1 - oldSurvival)`. -/
-def stationaryOldPerAdult (e : DemographicEconomy) : ℝ :=
+noncomputable def stationaryOldPerAdult (e : DemographicEconomy) : ℝ :=
   e.adultSurvival / (1 - e.oldSurvival)
 #print axioms DemographyAndMigration.stationaryOldPerAdult
 
 /-- Dependency ratio: children plus old per adult. -/
-def dependencyRatio (children : ℝ) (adults : ℝ) (old : ℝ) : ℝ :=
+noncomputable def dependencyRatio (children : ℝ) (adults : ℝ) (old : ℝ) : ℝ :=
   (children + old) / adults
 #print axioms DemographyAndMigration.dependencyRatio
 
 /-- Support ratio: adults per dependent. -/
-def supportRatio (children : ℝ) (adults : ℝ) (old : ℝ) : ℝ :=
+noncomputable def supportRatio (children : ℝ) (adults : ℝ) (old : ℝ) : ℝ :=
   adults / (children + old)
 #print axioms DemographyAndMigration.supportRatio
 
 /-- Stationary dependency at replacement: children per adult plus old per adult. -/
-def stationaryDependency (e : DemographicEconomy) : ℝ :=
+noncomputable def stationaryDependency (e : DemographicEconomy) : ℝ :=
   e.fertilityRate + stationaryOldPerAdult e
 #print axioms DemographyAndMigration.stationaryDependency
 
@@ -224,12 +224,12 @@ def nextHouseholds (e : DemographicEconomy) (households : ℝ) (adults : ℝ) : 
 #print axioms DemographyAndMigration.nextHouseholds
 
 /-- Steady households: formation inflow divided by the dissolution rate. -/
-def steadyHouseholds (e : DemographicEconomy) (adults : ℝ) : ℝ :=
+noncomputable def steadyHouseholds (e : DemographicEconomy) (adults : ℝ) : ℝ :=
   e.householdFormationRate * adults / e.householdDissolutionRate
 #print axioms DemographyAndMigration.steadyHouseholds
 
 /-- Average household size: population per household. -/
-def averageHouseholdSize (population : ℝ) (households : ℝ) : ℝ :=
+noncomputable def averageHouseholdSize (population : ℝ) (households : ℝ) : ℝ :=
   population / households
 #print axioms DemographyAndMigration.averageHouseholdSize
 
@@ -244,12 +244,12 @@ def migrationGain (e : DemographicEconomy) (homeWage : ℝ) (awayWage : ℝ) : �
 #print axioms DemographyAndMigration.migrationGain
 
 /-- Capital per person at a given capital stock and population. -/
-def capitalPerCapita (capital : ℝ) (population : ℝ) : ℝ :=
+noncomputable def capitalPerCapita (capital : ℝ) (population : ℝ) : ℝ :=
   capital / population
 #print axioms DemographyAndMigration.capitalPerCapita
 
 /-- Ownership shares per person at a given total of shares and population. -/
-def ownershipPerCapita (totalShares : ℝ) (population : ℝ) : ℝ :=
+noncomputable def ownershipPerCapita (totalShares : ℝ) (population : ℝ) : ℝ :=
   totalShares / population
 #print axioms DemographyAndMigration.ownershipPerCapita
 
@@ -385,7 +385,6 @@ theorem replacement_threshold {e : DemographicEconomy}
       nlinarith [mul_lt_mul_of_pos_right hR ha]
   · unfold netReproductionRate
     rw [lt_div_iff₀ hsc]
-    constructor <;> intro h <;> linarith
   · intro f₂ hlt
     show e.fertilityRate * e.childSurvival < f₂ * e.childSurvival
     exact mul_lt_mul_of_pos_right hlt hsc
@@ -521,15 +520,15 @@ theorem dependency_and_support {e : DemographicEconomy} (hcost : 0 < e.childRear
     · field_simp
   · intro c₁ c₂ adults old ha hlt
     unfold dependencyRatio
-    rw [div_lt_div_iff ha ha]
+    rw [div_lt_div_iff₀ ha ha]
     exact mul_lt_mul_of_pos_right (by linarith) ha
   · intro children adults o₁ o₂ ha hlt
     unfold dependencyRatio
-    rw [div_lt_div_iff ha ha]
+    rw [div_lt_div_iff₀ ha ha]
     exact mul_lt_mul_of_pos_right (by linarith) ha
   · intro children old a₁ a₂ hdep ha₁ hlt
     unfold dependencyRatio
-    rw [div_lt_div_iff (by linarith) ha₁]
+    rw [div_lt_div_iff₀ (by linarith) ha₁]
     exact mul_lt_mul_of_pos_left hlt hdep
   · intro adults
     unfold childRearingBurden births
@@ -575,7 +574,7 @@ theorem mortality_improvement {e : DemographicEconomy}
     nlinarith [mul_lt_mul_of_pos_right hlt ha]
   · intro s₂ hlt hs₂
     show e.adultSurvival / (1 - e.oldSurvival) < e.adultSurvival / (1 - s₂)
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     exact mul_lt_mul_of_pos_left (by linarith) hsa
 #print axioms DemographyAndMigration.mortality_improvement
 
@@ -665,23 +664,22 @@ theorem household_formation_dynamics {e : DemographicEconomy}
   · intro h₂ hlt adults ha
     show e.householdFormationRate * adults / e.householdDissolutionRate
       < h₂ * adults / e.householdDissolutionRate
-    rw [div_lt_div_iff hdiss hdiss]
+    rw [div_lt_div_iff₀ hdiss hdiss]
     exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_right hlt ha) hdiss
   · intro d₂ hlt adults ha
     show e.householdFormationRate * adults / d₂
       < e.householdFormationRate * adults / e.householdDissolutionRate
-    rw [div_lt_div_iff (by linarith) hdiss]
+    rw [div_lt_div_iff₀ (by linarith) hdiss]
     exact mul_lt_mul_of_pos_left hlt (mul_pos hform ha)
   · intro population adults ha
     unfold averageHouseholdSize steadyHouseholds
     have hne1 : e.householdDissolutionRate ≠ 0 := ne_of_gt hdiss
     have hne2 : e.householdFormationRate * adults ≠ 0 := ne_of_gt (mul_pos hform ha)
     field_simp
-    ring
   · intro population h₁ h₂ hpop hh₁ hlt
     constructor
     · unfold averageHouseholdSize
-      rw [div_lt_div_iff (by linarith) hh₁]
+      rw [div_lt_div_iff₀ (by linarith) hh₁]
       exact mul_lt_mul_of_pos_left hlt hpop
     · unfold householdFixedCosts
       exact mul_lt_mul_of_pos_left hlt hfixed
@@ -724,9 +722,9 @@ theorem migration_flows {e : DemographicEconomy} :
   · intro capital source destination flow hcap hflow hsource hdest
     unfold capitalPerCapita
     constructor
-    · rw [div_lt_div_iff (by linarith) hdest]
+    · rw [div_lt_div_iff₀ (by linarith) hdest]
       exact mul_lt_mul_of_pos_left (by linarith) hcap
-    · rw [div_lt_div_iff (by linarith) (by linarith)]
+    · rw [div_lt_div_iff₀ (by linarith) (by linarith)]
       exact mul_lt_mul_of_pos_left (by linarith) hcap
   · intro adults ha
     unfold netMigrants nextAdultsOpen nextAdults
@@ -735,7 +733,7 @@ theorem migration_flows {e : DemographicEconomy} :
       exact mul_pos hrate ha
     · intro hrate
       exact mul_neg_of_neg_of_pos hrate ha
-    · ring
+    · rfl
 #print axioms DemographyAndMigration.migration_flows
 
 /-- **The demographic transition.** Start at exact replacement with high fertility `fHigh` and low
@@ -786,18 +784,17 @@ theorem capital_and_ownership_dilution :
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro capital p₁ p₂ hcap hp₁ hlt
     unfold capitalPerCapita
-    rw [div_lt_div_iff (by linarith) hp₁]
+    rw [div_lt_div_iff₀ (by linarith) hp₁]
     exact mul_lt_mul_of_pos_left hlt hcap
   · intro totalShares p₁ p₂ hshares hp₁ hlt
     unfold ownershipPerCapita
-    rw [div_lt_div_iff (by linarith) hp₁]
+    rw [div_lt_div_iff₀ (by linarith) hp₁]
     exact mul_lt_mul_of_pos_left hlt hshares
   · intro capital p₁ p₂ hp₁ hp₂
     unfold capitalPerCapita
     have hne1 : p₁ ≠ 0 := ne_of_gt hp₁
     have hne2 : p₂ ≠ 0 := ne_of_gt hp₂
     field_simp
-    ring
   · intro capital₁ capital₂ p₁ p₂ hp₁ hp₂ h
     unfold capitalPerCapita at h
     have hne1 : p₁ ≠ 0 := ne_of_gt hp₁
@@ -808,7 +805,6 @@ theorem capital_and_ownership_dilution :
     unfold capitalPerCapita
     have hne : population ≠ 0 := ne_of_gt hpop
     field_simp
-    ring
 #print axioms DemographyAndMigration.capital_and_ownership_dilution
 
 /-- **NEGATIVE: replacement fertility does not stop growth at once.** With the net reproduction rate
@@ -889,7 +885,7 @@ theorem longevity_dependency_NEGATIVE {e : DemographicEconomy}
   have hold : stationaryOldPerAdult e
       < stationaryOldPerAdult { e with oldSurvival := s₂ } := by
     show e.adultSurvival / (1 - e.oldSurvival) < e.adultSurvival / (1 - s₂)
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     exact mul_lt_mul_of_pos_left (by linarith) hsa
   have hold_pos : 0 < stationaryOldPerAdult e := by
     unfold stationaryOldPerAdult
@@ -905,7 +901,7 @@ theorem longevity_dependency_NEGATIVE {e : DemographicEconomy}
     have hden2 : 0 < e.fertilityRate * adults
         + stationaryOldPerAdult { e with oldSurvival := s₂ } * adults := by
       nlinarith [hden1, mul_lt_mul_of_pos_right hold ha]
-    rw [div_lt_div_iff hden2 hden1]
+    rw [div_lt_div_iff₀ hden2 hden1]
     exact mul_lt_mul_of_pos_left
       (by nlinarith [mul_lt_mul_of_pos_right hold ha]) ha
 #print axioms DemographyAndMigration.longevity_dependency_NEGATIVE
@@ -957,7 +953,7 @@ theorem cited_demography_legs :
 /-- The witness economy, at exact replacement: fertility `2`, child survival `1 / 2`, adult survival
 `4 / 5`, old survival `1 / 2`, household formation `1 / 10`, dissolution `1 / 20`, net migration
 `1 / 20`, migration cost `1`, child-rearing cost `3`, fixed household cost `2`. -/
-def witnessEconomy : DemographicEconomy where
+noncomputable def witnessEconomy : DemographicEconomy where
   fertilityRate := 2
   childSurvival := 1 / 2
   adultSurvival := 4 / 5

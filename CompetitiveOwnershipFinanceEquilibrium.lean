@@ -215,13 +215,13 @@ def excess (m : CompetitiveMarket) (f : ℝ) (n : ℝ) : ℝ :=
 
 /-- Zero-profit fee at count `n`: marginal cost plus entry costs spread
 over the pool. -/
-def zeroProfitFee (m : CompetitiveMarket) (n : ℝ) : ℝ :=
+noncomputable def zeroProfitFee (m : CompetitiveMarket) (n : ℝ) : ℝ :=
   m.unitCost + n * m.entryCost / m.savingsPool
 
 #print axioms CompetitiveOwnershipFinanceEquilibrium.zeroProfitFee
 
 /-- Zero-profit intermediary count at fee `f`. -/
-def zeroProfitCount (m : CompetitiveMarket) (f : ℝ) : ℝ :=
+noncomputable def zeroProfitCount (m : CompetitiveMarket) (f : ℝ) : ℝ :=
   (f - m.unitCost) * m.savingsPool / m.entryCost
 
 #print axioms CompetitiveOwnershipFinanceEquilibrium.zeroProfitCount
@@ -244,13 +244,13 @@ def entrepreneurResidual (m : CompetitiveMarket) (σ : ℝ) : ℝ :=
 #print axioms CompetitiveOwnershipFinanceEquilibrium.entrepreneurResidual
 
 /-- Ownership-financed projects funded at allocation share `α`. -/
-def ownProjects (m : CompetitiveMarket) (α : ℝ) : ℝ :=
+noncomputable def ownProjects (m : CompetitiveMarket) (α : ℝ) : ℝ :=
   allocOwn m α / m.capitalNeed
 
 #print axioms CompetitiveOwnershipFinanceEquilibrium.ownProjects
 
 /-- Fixed-claim-financed projects funded at allocation share `α`. -/
-def fixedProjects (m : CompetitiveMarket) (α : ℝ) : ℝ :=
+noncomputable def fixedProjects (m : CompetitiveMarket) (α : ℝ) : ℝ :=
   allocFixed m α / m.capitalNeed
 
 #print axioms CompetitiveOwnershipFinanceEquilibrium.fixedProjects
@@ -538,7 +538,7 @@ theorem equilibrium_existence_uniqueness_restricted {m : CompetitiveMarket}
 `3 / 100` and `1 / 100`, default loss `1 / 25`, entry cost `1`, marginal
 cost `1 / 200`, reserve rate `1 / 200`, outside return `1 / 20`, share
 `1 / 4`, payoff `560`, capital need `100`. Ownership is efficient here. -/
-def witnessMarket : CompetitiveMarket where
+noncomputable def witnessMarket : CompetitiveMarket where
   savingsPool := 1000
   projectReturn := 1 / 5
   ownershipReturn := 3 / 25
@@ -560,7 +560,7 @@ def witnessMarket : CompetitiveMarket where
 
 /-- Inferior-region market: ownership cost `1 / 20`, no default loss, so
 the fixed claim is the efficient instrument. -/
-def inferiorMarket : CompetitiveMarket where
+noncomputable def inferiorMarket : CompetitiveMarket where
   savingsPool := 1000
   projectReturn := 1 / 5
   ownershipReturn := 3 / 25
@@ -582,7 +582,7 @@ def inferiorMarket : CompetitiveMarket where
 
 /-- Tie market: fixed gross return `23 / 200`, so both net saver returns
 equal `11 / 100` and every allocation is saver-optimal. -/
-def tieMarket : CompetitiveMarket where
+noncomputable def tieMarket : CompetitiveMarket where
   savingsPool := 1000
   projectReturn := 1 / 5
   ownershipReturn := 3 / 25
@@ -780,11 +780,11 @@ theorem crowding_out_projects {m : CompetitiveMarket}
     unfold ownProjects fixedProjects allocOwn allocFixed
     have hKne : m.capitalNeed ≠ 0 := hK.ne'
     refine ⟨?_, ?_, ?_, ?_⟩
-    · exact (div_lt_div_right hK).mpr (mul_lt_mul_of_pos_right hαβ hS)
-    · exact (div_lt_div_right hK).mpr
+    · exact (div_lt_div_iff_of_pos_right hK).mpr (mul_lt_mul_of_pos_right hαβ hS)
+    · exact (div_lt_div_iff_of_pos_right hK).mpr
         (mul_lt_mul_of_pos_right (by linarith) hS)
     · field_simp; ring
-    · field_simp; ring
+    · field_simp
   · intro D hD α
     rw [halloc α]
     exact ⟨hD, by linarith⟩
@@ -796,6 +796,7 @@ theorem crowding_out_projects {m : CompetitiveMarket}
   · unfold fixedProjects allocFixed
     have hKne : m.capitalNeed ≠ 0 := hK.ne'
     field_simp
+    norm_num
 
 #print axioms CompetitiveOwnershipFinanceEquilibrium.crowding_out_projects
 
@@ -813,7 +814,7 @@ theorem reserve_under_competition {m : CompetitiveMarket} (hS : 0 < m.savingsPoo
       = reserveRequirement m) := by
   have hSne : m.savingsPool ≠ 0 := hS.ne'
   refine ⟨rfl, ?_, ?_, ?_⟩
-  · intro n; unfold excess zeroProfitFee; field_simp; ring
+  · intro n; unfold excess zeroProfitFee; field_simp
   · intro f n
     have h1 : (m.unitCost +
           (n * m.entryCost + reserveRequirement m) / m.savingsPool) *
@@ -1087,7 +1088,7 @@ theorem witness_concrete :
     ownProjects witnessMarket (3 / 5) + fixedProjects witnessMarket (3 / 5) = 10 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     norm_num [witnessMarket, inferiorMarket, tieMarket, netOwn, netFixed,
       allocOwn, allocFixed, portfolioReturn, surplusOwn, surplusFixed, welfare,
       zeroProfitCount, zeroProfitFee, excess, reserveRequirement, sharePayoff,

@@ -386,7 +386,6 @@ theorem homogeneity_neutrality {e : NominalEconomy}
       = e.nominalWage * e.labourInput
         / (e.priceLevel * e.realOutput)
     field_simp
-    ring
   · show (c * e.priceLevel) * e.realOutput
         = c * (e.priceLevel * e.realOutput)
     ring
@@ -415,11 +414,10 @@ theorem relative_prices_and_budgets {e : NominalEconomy}
     field_simp
   · intro p₁ p₂
     unfold nominalPriceOf
-    exact mul_lt_mul_left hP
+    exact mul_lt_mul_iff_of_pos_left hP
   · intro p₁ p₂ x₁ x₂
     unfold realValue nominalPriceOf
     field_simp
-    ring
   · intro p₁ p₂ x₁ x₂ B
     have hcost : nominalPriceOf e p₁ * x₁
           + nominalPriceOf e p₂ * x₂
@@ -459,16 +457,13 @@ theorem quantity_equation_accounting {e : NominalEconomy}
     exact div_pos (mul_pos hP hY) hM
   · unfold realBalances velocity nominalOutput
     field_simp
-    ring
   · unfold impliedPriceLevel velocity nominalOutput
     field_simp
-    ring
   · intro c hc
     show (c * e.moneyStock) * velocity e / e.realOutput
         = c * e.priceLevel
     unfold velocity nominalOutput
     field_simp
-    ring
 
 #print axioms RealAndNominalEconomy.quantity_equation_accounting
 
@@ -493,11 +488,9 @@ theorem wage_share_and_surplus {e : NominalEconomy}
     unfold nominalSurplus realSurplus realWage
       nominalOutput wageBill
     field_simp
-    ring
   refine ⟨?_, hsurplus, ?_, ?_, ?_⟩
   · unfold labourShare realWage wageBill nominalOutput
     field_simp
-    ring
   · rw [hsurplus]
     constructor
     · intro h
@@ -517,7 +510,6 @@ theorem wage_share_and_surplus {e : NominalEconomy}
       = e.nominalWage * e.labourInput
         / (e.priceLevel * e.realOutput)
     field_simp
-    ring
 
 #print axioms RealAndNominalEconomy.wage_share_and_surplus
 
@@ -550,7 +542,7 @@ theorem nominal_versus_indexed_claims {e : NominalEconomy}
   refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · intro P₂ hlt
     unfold realClaimValue
-    rw [div_lt_div_iff (by linarith) hP]
+    rw [div_lt_div_iff₀ (by linarith) hP]
     nlinarith [mul_pos hD (sub_pos.mpr hlt)]
   · intro P₂
     rfl
@@ -607,7 +599,6 @@ theorem inflation_redistribution {e : NominalEconomy}
   refine ⟨rfl, ?_, ?_, hloss, ?_, rfl⟩
   · unfold nextRealClaimValue realClaimValue nextPriceLevel
     field_simp
-    ring
   · have hpos : (0 : ℝ) < claimRealLoss e := by
       rw [hloss]
       exact mul_pos hreal (div_pos hπ h1π)
@@ -646,7 +637,6 @@ theorem seigniorage_and_dilution {e : NominalEconomy}
   · unfold newMoney nextPriceLevel realBalances
     rw [hμ]
     field_simp
-    ring
   · have hPne : e.priceLevel ≠ 0 := ne_of_gt hP
     have h1πne : (1 + e.inflationRate) ≠ 0 := ne_of_gt h1π
     unfold realBalances seigniorageReal newMoney nextPriceLevel

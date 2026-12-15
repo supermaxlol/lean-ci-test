@@ -173,13 +173,13 @@ structure CoalitionMarket where
 
 /-- Symmetric payoff: each of the three members receives a third of
 the grand worth. -/
-def symPayoff (m : CoalitionMarket) : ℝ := m.grandWorth / 3
+noncomputable def symPayoff (m : CoalitionMarket) : ℝ := m.grandWorth / 3
 
 #print axioms CoalitionStabilityAndMarketEntry.symPayoff
 
 /-- Pair payoff: each member of a deviating or incumbent pair receives
 half the pair worth. -/
-def pairPayoff (m : CoalitionMarket) : ℝ := m.pairWorth / 2
+noncomputable def pairPayoff (m : CoalitionMarket) : ℝ := m.pairWorth / 2
 
 #print axioms CoalitionStabilityAndMarketEntry.pairPayoff
 
@@ -213,19 +213,19 @@ def Stable3 (m : CoalitionMarket) : Prop :=
 
 /-- Bargained share of the first bloc: disagreement payoff plus half
 the net surplus over both disagreement payoffs. -/
-def bargainShare (V : ℝ) (d1 : ℝ) (d2 : ℝ) : ℝ := d1 + (V - d1 - d2) / 2
+noncomputable def bargainShare (V : ℝ) (d1 : ℝ) (d2 : ℝ) : ℝ := d1 + (V - d1 - d2) / 2
 
 #print axioms CoalitionStabilityAndMarketEntry.bargainShare
 
 /-- Market price before entry: spending over incumbent capacity. -/
-def priceBefore (m : CoalitionMarket) : ℝ :=
+noncomputable def priceBefore (m : CoalitionMarket) : ℝ :=
   m.marketSpending / m.incumbentCapacity
 
 #print axioms CoalitionStabilityAndMarketEntry.priceBefore
 
 /-- Market price after entry: spending over incumbent plus entrant
 capacity. -/
-def priceAfter (m : CoalitionMarket) : ℝ :=
+noncomputable def priceAfter (m : CoalitionMarket) : ℝ :=
   m.marketSpending / (m.incumbentCapacity + m.entrantCapacity)
 
 #print axioms CoalitionStabilityAndMarketEntry.priceAfter
@@ -248,7 +248,7 @@ theorem stable_iff_no_blocking {ι : Type*} [Fintype ι] [DecidableEq ι]
     unfold StableAlloc Blocks
     constructor
     · intro h
-      exact ⟨h.1, fun S => le_of_not_lt (h.2 S)⟩
+      exact ⟨h.1, fun S => le_of_not_gt (h.2 S)⟩
     · intro h
       exact ⟨h.1, fun S hlt => by
         have hle := h.2 S
@@ -300,9 +300,10 @@ theorem blocking_coalition_can_gain {ι : Type*} [DecidableEq ι]
   · intro h
     obtain ⟨y, hgain, hsum⟩ := h
     unfold Blocks
+    obtain ⟨i0, hi0⟩ := hS
     have hlt : ∑ i ∈ S, x i < ∑ i ∈ S, y i :=
       Finset.sum_lt_sum (fun i hi => (hgain i hi).le)
-        ⟨hS.some, hS.some_mem, hgain hS.some hS.some_mem⟩
+        ⟨i0, hi0, hgain i0 hi0⟩
     linarith
 
 #print axioms CoalitionStabilityAndMarketEntry.blocking_coalition_can_gain

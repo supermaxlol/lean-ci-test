@@ -321,7 +321,7 @@ theorem ownership_feasibility {c : OwnershipContract}
   have hle : c.ownershipShare * x ≤ x := by
     have h := mul_le_mul_of_nonneg_right hσ1 hx
     simpa using h
-  unfold ownershipPayoff residualPayoff
+  unfold residualPayoff ownershipPayoff
   refine ⟨mul_nonneg hσ0 hx, hle, by linarith,
     by ring, by ring⟩
 
@@ -499,7 +499,7 @@ theorem revenue_profit_asset_family
       < assetPayoff c c.highAssetValue := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x
-    unfold revenuePayoff
+    rfl
   · intro x hρ
     unfold revenuePayoff ownershipPayoff
     rw [hρ]
@@ -526,7 +526,7 @@ theorem revenue_profit_asset_family
       simpa using h
     linarith
   · intro a
-    unfold assetPayoff
+    rfl
   · unfold assetPayoff
     exact mul_lt_mul_of_pos_left hA hσ0
 
