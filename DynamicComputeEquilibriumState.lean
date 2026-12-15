@@ -184,8 +184,10 @@ curvature `σ`, the compute service price `uc` and hardware price
 `ph`, patience by type `βi`, input prices `q` and requirements `a`
 (the Stage 1184 form), and the grant ballot low rule `lo`. The
 operator index `J` is carried for the register and dispatch stages;
-no field is decorative. -/
-structure ComputeEquilibriumParams (I κ J : Type*) [Fintype I]
+no field is decorative. The input index is named `κinp`, not `κ`:
+the parent field `κ : I → ℝ` shadows a same-named structure
+parameter inside the field types. -/
+structure ComputeEquilibriumParams (I κinp J : Type*) [Fintype I]
     extends ProductiveOwnershipEconomy I where
   γ : ℝ
   δw : ℝ
@@ -196,8 +198,8 @@ structure ComputeEquilibriumParams (I κ J : Type*) [Fintype I]
   uc : ℝ
   ph : ℝ
   βi : I → ℝ
-  q : κ → ℝ
-  a : κ → ℝ
+  q : κinp → ℝ
+  a : κinp → ℝ
   lo : ℝ
 
 /-- Total compute outflow rate: wear plus retirement plus
@@ -650,7 +652,7 @@ theorem register_budget_book_coherence
   · intro α hα p q c δct hdec
     have h := ComputeAssetRegister.claims_reconcile
       (J := J) (H := I) (r := r) (Kc := fun _ => s.Kc)
-      (I := fun _ => (0 : ℝ)) (δc := fun _ => δct)
+      (δc := fun _ => δct)
       α hα p q c t hdec
     rw [hKreg] at h
     exact h
@@ -716,7 +718,7 @@ theorem governance_fields_live (par : ComputeEquilibriumParams I κ J) :
               auth' subscribers')) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro s s' a S ham hcons
-    have hv := (ComputeConstitutionalAmendments.amendment_validity
+    have hv := (ComputeConstitutionalAmendments.amendment_validity.{_, 0, 0}
       (ι := I)).1 s.constitution a
     exact ⟨by rw [hcons]; exact hv.1, ham⟩
   · intro s s' S auth' subscribers' hadm hacc

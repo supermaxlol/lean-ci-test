@@ -226,7 +226,7 @@ operation leaves the reachable set. Natural fields average by
 natural division; the version is the first constitution's. This is
 not a governance operation — that is the point of
 `no_fake_convexity`. -/
-def midpointConstitution
+noncomputable def midpointConstitution
     (c₁ c₂ : ComputeConstitutionalAmendments.Constitution) :
     ComputeConstitutionalAmendments.Constitution where
   lo := (c₁.lo + c₂.lo) / 2
@@ -375,9 +375,10 @@ theorem governanceBR_finite_closed
   · have hsub : governanceBR menu accessMenu w r ⊆
         (fun a => (ComputeConstitutionalAmendments.applyAmendment
             r.1 a, r.2)) '' ↑menu ∪
-          (fun p => (r.1,
+          (fun p : Finset ι × Finset ι => (r.1,
             ComputeParticipationAccessGovernance.applyAccess r.2
-              p.1 p.2)) '' ↑accessMenu := by
+              p.1 p.2)) '' (↑accessMenu :
+                Set (Finset ι × Finset ι)) := by
       intro r' hr'
       unfold governanceBR at hr'
       rcases hr' with ⟨a, ha, S, -, rfl⟩ | ⟨p, hp, S, -, rfl⟩
@@ -440,8 +441,7 @@ theorem contract_lifecycle_join (w : ι → ℝ)
             ContractLifecycle.Step
               (fun p => consents p ∨ ∃ T : Finset ι,
                 VotingPower.Decisive w cst.quota T ∧ p ∈ T)
-              now l { l with terms := c',
-                version := l.version + 1 }) ∧
+              now l { l with terms := c', version := l.version + 1 }) ∧
     (∀ (consents : ι → Prop) (now : ℕ)
         (l l' : ContractLifecycle.Live ι K),
       ContractLifecycle.Step
@@ -533,8 +533,8 @@ theorem restricted_rule_regressions :
     exact (RepeatedComputeIssuanceVoting.frozen_regressions
       (I := ι) v hc hwt hκ hγ hlo0 hlo1 hx0).1.2
   · intro _ p i hγ hlo0 hlo1 hβ hx0 hi0 hmax T hT t ht
-    exact ((UnequalPatienceComputeVoting.eventual_rule_capture
-      p hγ hlo0 hlo1 hβ hx0 hi0 hmax T hT).1 t ht).1
+    exact (((UnequalPatienceComputeVoting.eventual_rule_capture
+      p hγ hlo0 hlo1 hβ hx0 hi0 hmax).1 T hT).1 t ht).1
 
 #print axioms ContractGovernanceCorrespondence.restricted_rule_regressions
 
@@ -607,7 +607,7 @@ theorem no_fake_convexity :
     norm_num
   · intro hdec
     unfold VotingPower.Decisive at hdec
-    show (2 / 3 : ℝ) * VotingPower.weight ![2, 2, 3] Finset.univ
+    change (2 / 3 : ℝ) * VotingPower.weight ![2, 2, 3] Finset.univ
       < VotingPower.weight ![2, 2, 3] {0, 1} at hdec
     rw [htot, hT] at hdec
     norm_num at hdec
@@ -626,16 +626,19 @@ theorem no_fake_convexity :
         congrArg
           ComputeConstitutionalAmendments.Constitution.quota
           (congrArg Prod.fst hEq)
-      rcases hmenu a ha with h | h <;> rw [h, hmid] at hquota <;>
-        norm_num at hquota
+      rcases hmenu a ha with h | h
+      · rw [h, hmid] at hquota
+        exact (by norm_num : (1 / 2 : ℝ) ≠ 1 / 3) hquota
+      · rw [h, hmid] at hquota
+        exact (by norm_num : (1 / 2 : ℝ) ≠ 2 / 3) hquota
     · have hversion : r.2.version
           = (ComputeParticipationAccessGovernance.applyAccess r.2
               p.1 p.2).version :=
         congrArg
           ComputeParticipationAccessGovernance.AccessRegime.version
           (congrArg Prod.snd hEq)
-      simp [ComputeParticipationAccessGovernance.applyAccess]
-        at hversion
+      have hsucc : r.2.version = r.2.version + 1 := hversion
+      omega
 
 #print axioms ContractGovernanceCorrespondence.no_fake_convexity
 
@@ -660,11 +663,11 @@ theorem governance_not_continuous :
     ⟨fun c => c, 0, false⟩, ?_, ?_, ?_⟩
   · intro i
     fin_cases i
-    · simp only [Matrix.cons_val_zero]
+    · show |(1 / 2 + ε / 4 : ℝ) - (1 / 2 - ε / 4)| < ε
       rw [show (1 / 2 + ε / 4 : ℝ) - (1 / 2 - ε / 4) = ε / 2 by
         ring, abs_of_pos (by linarith)]
       linarith
-    · simp only [Matrix.cons_val_one, Matrix.head_cons]
+    · show |(1 / 2 - ε / 4 : ℝ) - (1 / 2 + ε / 4)| < ε
       rw [show (1 / 2 - ε / 4 : ℝ) - (1 / 2 + ε / 4) = -(ε / 2) by
         ring, abs_neg, abs_of_pos (by linarith)]
       linarith
