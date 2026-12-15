@@ -191,8 +191,7 @@ theorem clearing_price_floor (A α γ K L : ℝ) (q a : κ → ℝ)
     JointComputeFactorChoice.unitCost q a ≤ p := by
   by_contra hlt
   push_neg at hlt
-  have hchar := (OperatorBestResponseCorrespondence.
-    supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
+  have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
     cap p x).mp h.supply_br
   have hx0 : ∀ j : J, x j = 0 := fun j =>
     (hchar.2 j).2 hlt
@@ -225,8 +224,7 @@ theorem clearing_regimes (A α γ K L : ℝ) (q a : κ → ℝ)
         0 < (p - JointComputeFactorChoice.unitCost q a) * C) := by
   have hfloor := clearing_price_floor A α γ K L q a cap w r p C
     cons invG Mh x hA hK hL hγ h
-  have hchar := (OperatorBestResponseCorrespondence.
-    supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
+  have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
     cap p x).mp h.supply_br
   have hCpos : 0 < C := by
     rw [h.firm_optimal]
@@ -319,8 +317,7 @@ theorem no_clearing_below_cost_or_capacity (A α γ K L : ℝ)
     absurd (clearing_price_floor A α γ K L q a cap w r p C cons
       invG Mh x hA hK hL hγ h) (not_le.mpr hlt), ?_⟩
   intro hcap w r p C cons invG Mh x h
-  have hchar := (OperatorBestResponseCorrespondence.
-    supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
+  have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
     cap p x).mp h.supply_br
   have hCpos : 0 < C := by
     rw [h.firm_optimal]
@@ -430,8 +427,7 @@ theorem scarcity_price_exists (A α γ K L : ℝ) (q a : κ → ℝ)
   have hcont : ContinuousOn
       (fun p : ℝ => FirmOptimalComputeDemand.Cstar A α γ K L p)
       (Set.Icc (JointComputeFactorChoice.unitCost q a) b) :=
-    (OperatorBestResponseCorrespondence.
-      firmDemandBR_singleton_continuous (J := J) (ι := κ)
+    (OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous (J := J) (ι := κ)
       A α γ K L 0 0 (JointComputeFactorChoice.unitCost q a) b
       hA hK hL hγ hγ1 huc).2.1
   have hb_lt' : FirmOptimalComputeDemand.Cstar A α γ K L b
@@ -599,8 +595,7 @@ theorem endogenous_clearing_exists (A α γ K L : ℝ) (q a : κ → ℝ)
     have hxbr : x ∈ OperatorBestResponseCorrespondence.supplyBR
         q (fun _ => a) cap
         (JointComputeFactorChoice.unitCost q a) := by
-      refine (OperatorBestResponseCorrespondence.
-        supplyBR_characterisation (J := J) (ι := κ) q
+      refine (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q
         (fun _ => a) cap
         (JointComputeFactorChoice.unitCost q a) x).mpr
         ⟨fun j => ⟨mul_nonneg (hcap j) hratio0, ?_⟩,
@@ -627,8 +622,7 @@ theorem endogenous_clearing_exists (A α γ K L : ℝ) (q a : κ → ℝ)
     have hp : 0 < p := lt_trans huc hp_gt
     have hxbr : cap ∈ OperatorBestResponseCorrespondence.supplyBR
         q (fun _ => a) cap p := by
-      refine (OperatorBestResponseCorrespondence.
-        supplyBR_characterisation (J := J) (ι := κ) q
+      refine (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q
         (fun _ => a) cap p cap).mpr
         ⟨fun j => ⟨hcap j, le_rfl⟩,
           fun j => ⟨fun _ => rfl, fun hlt => ?_⟩⟩
@@ -685,7 +679,7 @@ theorem network_price_not_pinned_by_technology (A : G → G → ℝ)
         = (1 + π) * SelfReproduction.vecMul
             (fun k : G => 2 * p k) A j + (2 * w) * l j) ∧
       (fun k : G => 2 * p k) j0 ≠ p j0 := by
-  refine ⟨fun j => ?_, by dsimp only; intro h; linarith [hj0]⟩
+  refine ⟨fun j => ?_, by dsimp only; intro h; apply hj0; linarith⟩
   have hvec : SelfReproduction.vecMul (fun k : G => 2 * p k) A j
       = 2 * SelfReproduction.vecMul p A j := by
     unfold SelfReproduction.vecMul
@@ -772,8 +766,7 @@ theorem witness_clearing :
   · dsimp only [GoodsComputeResourceConstraint.resourceCostOf]
     rw [witness_unit_cost, hY]
     norm_num
-  · refine (OperatorBestResponseCorrespondence.
-      supplyBR_characterisation (J := Fin 1) (ι := Fin 1)
+  · refine (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := Fin 1) (ι := Fin 1)
       (fun _ : Fin 1 => (1 : ℝ)) (fun _ => fun _ : Fin 1 =>
         (1 : ℝ)) (fun _ : Fin 1 => (1 / 4 : ℝ)) 2
       (fun _ : Fin 1 => (1 / 4 : ℝ))).mpr
