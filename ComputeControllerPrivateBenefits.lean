@@ -287,7 +287,7 @@ theorem extraction_equilibrium {I ι : Type*} [Fintype ι]
   · unfold ComputeAuditBudgetEquilibrium.requiredAudit
     rw [hgain, lt_div_iff₀ hF]
     constructor <;> intro h <;> linarith
-  · exact (ComputeAuditBudgetEquilibrium.audit_allocation_equilibrium
+  · exact (ComputeAuditBudgetEquilibrium.audit_allocation_equilibrium.{u_2, 0}
       (ι := ι) m hF hc).2.1
 
 /-- **Dated fee incidence.** The fee on Stage 1217 ledger receipts,
@@ -347,7 +347,7 @@ theorem fee_incidence_dated {I P K : Type*} [DecidableEq K]
   have hbudget := ComputeFirmBudgetPath.budget_identity (b := lines) t
   refine ⟨by linarith, fun V => by ring,
     fun hφ ρ hρ => ComputeOwnershipDistribution.fee_wedge hφ hρ,
-    fun H α hα hsum xs b d hd0 hd =>
+    fun H _inst α hα hsum xs b d hd0 hd =>
       ⟨(ComputeOwnershipDistribution.dividends_by_share α hα hsum xs
           (b := b) (d := d) hd0 hd).2.1,
         (ComputeOwnershipDistribution.dividends_by_share α hα hsum xs
@@ -400,7 +400,8 @@ theorem controller_selection_dynamics {I : Type*} [Fintype I]
         ∃ a b : I, a ∈ T ∧ b ∈ T ∧ a ≠ b) ∧
     (∀ (v : RepeatedComputeIssuanceVoting.RepeatedVote I)
         (κ q L f0 : ℝ) (i0 : I),
-      v.wt = fun s => DynamicOwnershipVoteCaps.cappedWeights κ s →
+      v.wt = (fun s : I → ℝ =>
+        DynamicOwnershipVoteCaps.cappedWeights κ s) →
       0 < v.γ → 0 ≤ v.lo → v.lo ≤ 1 →
       (∀ t j, 0 ≤ v.saveW t j) → (∀ t, 0 < v.saveW t i0) →
       VotedOwnership.Simplex v.x0 → 0 < v.x0 i0 →
@@ -439,7 +440,7 @@ theorem controller_selection_dynamics {I : Type*} [Fintype I]
   · obtain ⟨hcapture, -⟩ := UnequalPatienceComputeVoting.eventual_rule_capture
       p hγ hlo0 hlo1 hβ hx0 hi0 hmax
     obtain ⟨-, hlim, -⟩ := hcapture T hT
-    have hev := hlim.eventually (gt_mem_nhds hq)
+    have hev := hlim.eventually (Ioi_mem_nhds hq)
     filter_upwards [hev] with t ht
     show q * VotingPower.weight
         (RepeatedComputeIssuanceVoting.votePath
@@ -453,10 +454,9 @@ theorem controller_selection_dynamics {I : Type*} [Fintype I]
   · obtain ⟨T, hTsub, hTmin⟩ :=
       (ComputeGovernanceCoalitions.minimal_winning_exists hw hdec).1
     refine ⟨T, hTsub, hTmin, ?_⟩
-    have htotal : 0 ≤ VotingPower.weight
-        (DynamicOwnershipVoteCaps.cappedWeights κ x) Finset.univ := by
-      unfold VotingPower.weight
-      exact Finset.sum_nonneg fun j _ => hw j
+    have htotal : 0 ≤ ∑ i,
+        DynamicOwnershipVoteCaps.cappedWeights κ x i :=
+      Finset.sum_nonneg fun j _ => hw j
     have hne : T.Nonempty := by
       by_contra hempty
       rw [Finset.not_nonempty_iff_eq_empty] at hempty
@@ -467,20 +467,20 @@ theorem controller_selection_dynamics {I : Type*} [Fintype I]
       nlinarith [mul_nonneg hq htotal]
     obtain ⟨a, ha⟩ := hne
     by_cases htwo : ∃ b ∈ T, b ≠ a
-    · obtain ⟨b, hb, hba⟩ := htwo
-      exact ⟨a, b, ha, hb, fun h => hba h.symm⟩
-    · have hT : T = {a} := by
-        apply Finset.Subset.antisymm
-        · intro b hb
-          rw [Finset.mem_singleton]
-          by_contra hba
-          exact htwo ⟨b, hb, hba⟩
-        · intro b hb
-          rw [Finset.mem_singleton] at hb
-          rw [hb]
-          exact ha
-      rw [hT] at hTmin
-      exact absurd hTmin.1 (hcap κ q x hcapx a)
+      · obtain ⟨b, hb, hba⟩ := htwo
+        exact ⟨a, b, ha, hb, fun h => hba h.symm⟩
+      · have hT : T = {a} := by
+          apply Finset.Subset.antisymm
+          · intro b hb
+            rw [Finset.mem_singleton]
+            by_contra hba
+            exact htwo ⟨b, hb, hba⟩
+          · intro b hb
+            rw [Finset.mem_singleton] at hb
+            rw [hb]
+            exact ha
+        rw [hT] at hTmin
+        exact absurd hTmin.1 (hcap κ q x hcapx a)
   · exact (DynamicOwnershipVoteCaps.cap_holds_along_path v i0 hwt hγ'
       hlo0' hlo1' hsave0 hsave hx0' hi0' hf0 hL hL1 hq hκq).2.2.2.1
 
@@ -541,7 +541,7 @@ theorem perk_choice_regression :
   refine ⟨ControlledProduction.share_voting_chooses_one,
     ControlledProduction.equal_voting_chooses_zero, ⟨⟨?_, ?_⟩, ?_⟩,
     fun T => ?_,
-    fun H M q w s hpos k =>
+    fun H _inst M q w s hpos k =>
       ControlledProduction.unanimity (H := H) M q w s hpos k⟩
   · simp [ControlledProduction.menu]
   · intro k hk
@@ -586,7 +586,7 @@ theorem replacement_deterrence {I : Type*} [Fintype I] [DecidableEq I]
       ¬ VotingPower.Decisive w q ({i}ᶜ : Finset I)) := by
   have hweight : VotingPower.weight w {i} = w i := by
     unfold VotingPower.weight
-    exact Finset.sum_singleton i w
+    exact Finset.sum_singleton _ _
   refine ⟨fun e Δ => ⟨by unfold ControlRights.gain; ring, ?_⟩,
     fun hnb => ?_, ?_, fun h => h⟩
   · unfold ControlRights.gain

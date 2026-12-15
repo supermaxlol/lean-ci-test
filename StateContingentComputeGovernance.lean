@@ -246,9 +246,9 @@ theorem contingent_rule_validity [Nonempty S]
     simpa using hs
   · unfold ComputeConstitutionalAmendments.Amends
     simpa using h
-  · exact (ComputeConstitutionalAmendments.entrenchment_binds
+  · exact ((ComputeConstitutionalAmendments.entrenchment_binds
       (ι := ι) hw).2.1 c0 ⟨fun _ => c.rule s0, 0, true⟩ B hblock
-      rfl (h s0)
+      rfl).1 (h s0)
 
 /-- **The value of contingency.** A statewise-optimal contingent
 constitution weakly dominates every constant constitution at
@@ -310,8 +310,7 @@ theorem value_of_contingency
   have hnn : ∀ (k : ComputeConstitutionalAmendments.Constitution)
       (s : S), 0 ≤ ψ s * (u s (c.rule s) - u s k) :=
     fun k s => mul_nonneg (hψ s) (sub_nonneg.2 (hopt s k))
-  have hinc := StateContingentComputeClaims
-    .state_prices_not_unique_incomplete (S := S) (J := J)
+  have hinc := StateContingentComputeClaims.state_prices_not_unique_incomplete (S := S) (J := J)
   refine ⟨fun k => by
       have hsum : 0 ≤ ∑ s, ψ s * (u s (c.rule s) - u s k) :=
         Finset.sum_nonneg fun s _ => hnn k s
@@ -327,8 +326,7 @@ theorem value_of_contingency
       linarith [hdiff k],
     fun d hspan => ?_, ?_, fun d η hη j => hinc.1 d ψ η hη j,
     hinc.2.2.2.2.2.2.1, hinc.2.2.2.2.2.2.2⟩
-  · obtain ⟨θ, hθ⟩ := (StateContingentComputeClaims
-      .span_characterisation (S := S) (J := J) d
+  · obtain ⟨θ, hθ⟩ := (StateContingentComputeClaims.span_characterisation (S := S) (J := J) d
       (fun s => u s (c.rule s))).1.1 hspan
     refine ⟨θ, hθ, ?_⟩
     have heq : (fun s => u s (c.rule s))
@@ -382,8 +380,7 @@ theorem emergency_powers_form
         ↔ (k : ℝ) * (L1 - L0) ≤ Tv)) := by
   refine ⟨⟨fun h => ⟨h.1, le_of_not_gt h.2⟩,
       fun h => ⟨h.1, not_lt.2 h.2⟩⟩,
-    fun B => (ComputeGovernanceCoalitions
-      .blocking_characterisation (w := w) hw
+    fun B => (ComputeGovernanceCoalitions.blocking_characterisation (w := w) hw
       (q := (c.rule b).quota) (S := B)).1,
     fun hcap => exists_between hcap,
     fun σ hσ t => by rw [datedRule, hσ t]; exact ⟨rfl, rfl⟩,
@@ -405,21 +402,17 @@ per state. -/
 theorem state_declaration_is_evidence
     (c : ContingentConstitution S ι) (w : ι → ℝ) :
     (∀ {A Ω : Type*} [Fintype A] [DecidableEq Ω]
-        (r : ComputeCommonModeAttestationEquilibrium
-          .AttestationRegime A),
+        (r : ComputeCommonModeAttestationEquilibrium.AttestationRegime A),
         r.commonMode ≤ 1 → 0 ≤ r.indepErr → r.indepErr < 1 →
         ∀ (μ : Ω → ℝ), (∀ ω, 0 ≤ μ ω) →
         ∀ {shock wrong : Finset Ω}, shock ⊆ wrong →
         (∀ n : ℕ, r.commonMode
-          ≤ ComputeCommonModeAttestationEquilibrium
-              .jointError r n) ∧
+          ≤ ComputeCommonModeAttestationEquilibrium.jointError r n) ∧
         Tendsto (fun n : ℕ =>
-            ComputeCommonModeAttestationEquilibrium
-              .jointError r n)
+            ComputeCommonModeAttestationEquilibrium.jointError r n)
           atTop (𝓝 r.commonMode)) ∧
     (∀ {A : Type*} [Fintype A]
-        (r : ComputeCommonModeAttestationEquilibrium
-          .AttestationRegime A),
+        (r : ComputeCommonModeAttestationEquilibrium.AttestationRegime A),
         -r.slash < r.reward → ∀ (θ : Bool) (prof : A → Bool),
         (AdversarialEvidenceGE.liars prof θ).card = r.k →
         1 ≤ r.k → 2 ≤ r.k → r.k + 1 ≤ Fintype.card A →
@@ -468,22 +461,19 @@ theorem state_declaration_is_evidence
         (c.rule s).amendQuota (c.declaredBy s)ᶜ) := by
   refine ⟨by
       intro A Ω _ _ r hc1 he0 he1 μ hμ shock wrong hsub
-      have h := ComputeCommonModeAttestationEquilibrium
-        .attestation_floor (A := A) (Ω := Ω) r hc1 he0 he1 μ hμ
+      have h := ComputeCommonModeAttestationEquilibrium.attestation_floor (A := A) (Ω := Ω) r hc1 he0 he1 μ hμ
         hsub
       exact ⟨h.1, h.2.1⟩,
     by
       intro A _ r hRS θ prof hcard hk1 hk2 hkn ρ D_b cst m hnoch
-      have h := ComputeCommonModeAttestationEquilibrium
-        .bribery_bound (A := A) r hRS θ prof hcard hk1 hk2 hkn
+      have h := ComputeCommonModeAttestationEquilibrium.bribery_bound (A := A) r hRS θ prof hcard hk1 hk2 hkn
         ρ D_b cst m hnoch
       exact ⟨h.1, h.2.1⟩,
     fun m hF hg hc =>
       (ComputeAuditBudgetEquilibrium.deterrence_budget_exact
         (ι := ι) m hF hg hc).1,
     fun m hF hc a hplan hshort =>
-      (ComputeAuditBudgetEquilibrium
-        .short_budget_someone_cheats (ι := ι) m hF hc a hplan
+      (ComputeAuditBudgetEquilibrium.short_budget_someone_cheats (ι := ι) m hF hc a hplan
         hshort).1,
     fun s hdec => by
       unfold ComputeGovernanceCoalitions.Blocking
@@ -566,8 +556,7 @@ theorem contingent_capture_avoidance [Nonempty ι]
     by
       intro _ p hγ hlo0 hlo1 hβ hx0 i hcard hspread hthresh
         hregion0
-      exact UnequalPatienceComputeVoting
-        .grant_floor_protects_rule (I := ι) p hγ hlo0 hlo1 hβ
+      exact UnequalPatienceComputeVoting.grant_floor_protects_rule (I := ι) p hγ hlo0 hlo1 hβ
         hx0 hcard hspread hthresh hregion0⟩
 
 /-- **Constant regression.** A constant contingent constitution
@@ -597,21 +586,19 @@ theorem constant_regression
       StateContingentComputeClaims.priceOf
           (fun s => ψ s + η s) x
         = StateContingentComputeClaims.priceOf ψ x) := by
-  refine ⟨fun s => by rw [hconst]; exact ⟨rfl, rfl⟩,
+  refine ⟨fun s => ⟨by rw [hconst], by simp [contingentLam, hconst]⟩,
     fun σ t => by rw [datedRule, hconst],
     fun w a T =>
-      ((ComputeConstitutionalAmendments.amendment_validity
+      ((ComputeConstitutionalAmendments.amendment_validity.{u_2, 0, 0}
         (ι := ι)).2.1 w k a T).1,
     fun c' s => by
       have hs : s = 0 := Subsingleton.elim s 0
       rw [hs],
     fun d x hx ψ η hη => ?_⟩
-  obtain ⟨θ, hθ⟩ := (StateContingentComputeClaims
-    .span_characterisation (S := S) (J := J) d x).1.1 hx
+  obtain ⟨θ, hθ⟩ := (StateContingentComputeClaims.span_characterisation (S := S) (J := J) d x).1.1 hx
   have heq : x = fun s => IncompleteNegishi.pay d θ s :=
     funext hθ
-  have hinc := StateContingentComputeClaims
-    .state_prices_not_unique_incomplete (S := S) (J := J)
+  have hinc := StateContingentComputeClaims.state_prices_not_unique_incomplete (S := S) (J := J)
   rw [heq,
     (StateContingentComputeClaims.span_characterisation
       (S := S) (J := J) d x).2.2.1 (fun s => ψ s + η s) θ,
@@ -702,8 +689,7 @@ theorem unspanned_governance_risk
           StateContingentComputeClaims.Claim (Fin 2)) = 1 / 4 := by
   have h := StateContingentComputeClaims.unspanned_wage_risk
     (S := S) (J := J) β Y w F hY hw₁ hw₂ μ
-  have hinc := StateContingentComputeClaims
-    .state_prices_not_unique_incomplete (S := S) (J := J)
+  have hinc := StateContingentComputeClaims.state_prices_not_unique_incomplete (S := S) (J := J)
   exact ⟨h.1, h.2.1, hinc.2.2.2.2.2.2.1, hinc.2.2.2.2.2.2.2⟩
 
 #print axioms StateContingentComputeGovernance.ContingentConstitution
