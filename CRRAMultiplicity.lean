@@ -116,13 +116,19 @@ theorem share_two_half {p : ℝ} (hp : 0 < p) :
     intro x hx
     rw [Real.sqrt_eq_rpow]
   unfold CRRAComputeHouseholds.share CRRAComputeHouseholds.denom
-  rw [hsqrt (1 / 2) (by norm_num), hsqrt p hp.le]
+  have hexp : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  rw [hexp, hsqrt (1 / 2) (by norm_num), hsqrt p hp.le]
   have hpos : (0 : ℝ) < Real.sqrt (1 / 2) :=
     Real.sqrt_pos.mpr (by norm_num)
   have h1p : (1 : ℝ) + Real.sqrt p ≠ 0 := by
     have hnn := Real.sqrt_nonneg p
     positivity
-  field_simp
+  have hden : Real.sqrt (1 / 2) + Real.sqrt (1 / 2) * Real.sqrt p ≠ 0 := by
+    apply ne_of_gt
+    have hnn := mul_nonneg hpos.le (Real.sqrt_nonneg p)
+    linarith
+  rw [div_eq_div_iff hden h1p]
+  ring
 
 #print axioms CRRAMultiplicity.share_two_half
 
@@ -213,7 +219,6 @@ theorem walras_gap {p : ℝ} (hp : 0 < p) (h : exhibitExcess p = 0) :
         = p * (CRRAComputeHouseholds.share 2 (1 / 2) p
           * (1 / (2 * p) + 2)) := by
       field_simp
-      ring
     rw [hfactor, hshare]
     ring
   unfold goodsExcess
