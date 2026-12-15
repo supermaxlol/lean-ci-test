@@ -283,7 +283,7 @@ theorem separation_blocks_single_actor {A : Type*} [Fintype A]
       (Finset.empty_subset ∅)).1 n
   · intro T cash s hv hphase
     obtain ⟨h1, h2, -, h4, -⟩ :=
-      ComputeEscrowReserveWaterfall.gates_block_release T cash s hv
+      ComputeEscrowReserveWaterfall.gates_block_release.{_, 0} T cash s hv
         hphase
     exact ⟨h1, h2, h4⟩
   · intro ι _ m hF hg hc
@@ -395,7 +395,7 @@ theorem separation_cost_incidence
           ≤ t
             * ESCDerivedComputeFinanceEquilibrium.institutionalCost e) := by
   obtain ⟨h1, h2, h3, -, -, h6, -⟩ :=
-    ESCDerivedComputeFinanceEquilibrium.institutional_cost_share e he
+    ESCDerivedComputeFinanceEquilibrium.institutional_cost_share.{0, 0} e he
   refine ⟨h1, h2, h3, h6, fun s => by ring, fun s t hst hcost => ?_⟩
   exact mul_le_mul_of_nonneg_right hst hcost
 
@@ -455,7 +455,7 @@ theorem acceptance_tests_wave9 :
     (∀ {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
         (v : RepeatedComputeIssuanceVoting.RepeatedVote I)
         {κ q L f0 : ℝ} (i0 : I),
-        v.wt = fun s => DynamicOwnershipVoteCaps.cappedWeights κ s →
+        v.wt = (fun s => DynamicOwnershipVoteCaps.cappedWeights κ s) →
         0 < v.γ → 0 ≤ v.lo → v.lo ≤ 1 →
         (∀ t i, 0 ≤ v.saveW t i) → (∀ t, 0 < v.saveW t i0) →
         VotedOwnership.Simplex v.x0 → 0 < v.x0 i0 →
@@ -528,7 +528,7 @@ theorem acceptance_tests_wave9 :
       (ι := ι) (w := w) (q := q) (S := S) hw hS).1
   · intro c a
     have hvalid :=
-      ComputeConstitutionalAmendments.amendment_validity
+      ComputeConstitutionalAmendments.amendment_validity.{_, 0, 0}
         (ι := Fin 1)
     exact (hvalid.1 c a).1
   · intro I _ _ _ v κ q L f0 i0 hwt hγ hlo0 hlo1 hsave0 hsave hx0
@@ -550,10 +550,10 @@ theorem acceptance_tests_wave9 :
       hx0 hsum n
   · intro I a f b q S
     exact (ComputeGovernanceAppeals.arbiter_incentives_governance
-      (I := I) a f b q S 0).2.1
+      (I := I) a f b q S 0).1
   · intro S ι _ _ _ u c ψ hψ hopt i0 k
     exact (StateContingentComputeGovernance.value_of_contingency
-      (S := S) (ι := ι) u c ψ hψ hopt i0).1 k
+      (S := S) (ι := ι) (J := Fin 1) u c ψ hψ hopt i0).1 k
 
 #print axioms SeparationOfComputePowers.acceptance_tests_wave9
 
@@ -661,7 +661,7 @@ theorem regressions :
     exact ComputeGovernance.fee_capture (s := s) (dV := dV) (b := b)
       (V := V) h
   · intro e he hcost
-    exact (ESCDerivedComputeFinanceEquilibrium.institutional_cost_share
+    exact (ESCDerivedComputeFinanceEquilibrium.institutional_cost_share.{0, 0}
       e he).2.2.2.2.2.1 hcost
   · intro f b q S h
     exact (ArbiterIncentives.honest_iff f b q S).mpr h
@@ -746,8 +746,8 @@ theorem boundaries_wave9 :
   · obtain ⟨c, hstake, -, hextract, -⟩ :=
       ComputeControllerPrivateBenefits.controller_capture_despite_rules
     exact ⟨c, hstake, fun t => (hextract t).1⟩
-  · exact ComputeParticipationAccessGovernance.access_control_is_control.1
-  · exact ComputeParticipationAccessGovernance.access_control_is_control
+  · exact ComputeParticipationAccessGovernance.access_control_is_control.{0, 0}.1
+  · exact ComputeParticipationAccessGovernance.access_control_is_control.{0, 0}
       |>.2.1
   · exact ComputeGovernanceAppeals.appeal_theatre.1
   · exact ComputeGovernanceAppeals.appeal_theatre.2.2.1
@@ -785,15 +785,13 @@ theorem separation_not_stability :
   · obtain ⟨p, -, -, hβ, -, -, -, hlam, -, htend, -⟩ :=
       UnequalPatienceComputeVoting.patience_captures_rule
     exact ⟨p, hβ, hlam, htend⟩
-  · exact (ComputeGovernanceCoalitions.coalition_dynamics
+  · exact (ComputeGovernanceCoalitions.coalition_dynamics.{_, 0}
       (ι := Fin 3) (γ := 1) (β := ![1, 1, 3])
       (x0 := ![3 / 10, 3 / 10, 2 / 5]) (i := 2)
       (by norm_num)
       (fun j => by fin_cases j <;> norm_num)
-      (by constructor
-        · intro j
-          fin_cases j <;> norm_num
-        · norm_num [Fin.sum_univ_three])
+      ⟨fun j => by fin_cases j <;> norm_num,
+        by norm_num [Fin.sum_univ_three]⟩
       (by norm_num)
       (fun j hj => by
         fin_cases j

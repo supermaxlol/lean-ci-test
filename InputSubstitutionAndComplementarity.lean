@@ -767,11 +767,11 @@ theorem cheaper_compute_need_not_raise_labour_NEGATIVE :
       (fun s : Bool => by cases s <;> simp)
       (fun s : Bool => by simp)
       (by decide)
-      (fun s : Bool hs => by
+      (fun (s : Bool) hs => by
         cases s with
         | false => simp
         | true => exact absurd rfl hs)
-      (by simp)).2.1
+      (by simp; norm_num)).2.1
     exact h (by simp [boolSystem])
   · have h := (compute_labour_threshold
       (sys := boolSystem (1 / 2))
@@ -782,11 +782,11 @@ theorem cheaper_compute_need_not_raise_labour_NEGATIVE :
       (fun s : Bool => by cases s <;> simp)
       (fun s : Bool => by simp)
       (by decide)
-      (fun s : Bool hs => by
+      (fun (s : Bool) hs => by
         cases s with
         | false => simp
         | true => exact absurd rfl hs)
-      (by simp)).1
+      (by simp; norm_num)).1
     exact h (by simp [boolSystem]; norm_num)
 
 #print axioms InputSubstitutionAndComplementarity.cheaper_compute_need_not_raise_labour_NEGATIVE
@@ -826,7 +826,7 @@ theorem supermodularity_does_not_pin_gross_sign_NEGATIVE :
       (fun s : Bool => by simp)
       (fun s : Bool => by cases s <;> simp)
       (by decide) hother (by simp)).2.2
-    exact h (by simp [boolSystem]; norm_num)
+    exact h (by simp [boolSystem])
   · have h := (cross_demand_response
       (sys := boolSystem (1 / 2))
       (p := fun _ : Bool => 1)

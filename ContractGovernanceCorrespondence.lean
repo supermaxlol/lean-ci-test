@@ -467,7 +467,7 @@ theorem contract_lifecycle_join (w : ι → ℝ)
         (Or.inr ⟨S, hdec, hpayer⟩) (Or.inr ⟨S, hdec, hpayee⟩)
         hpay hpe,
     ?_, fun a S =>
-      ((ComputeConstitutionalAmendments.amendment_validity
+      ((ComputeConstitutionalAmendments.amendment_validity.{u_1, 0, 0}
         (ι := ι)).2.1 w cst a S).1⟩
   intro consents now l l' h hne hnot
   rcases ContractLifecycle.terms_change_consent h hne with
@@ -525,7 +525,7 @@ theorem restricted_rule_regressions :
           e.time e ∧
         RecognisedReceipts.receipts b 0 = b.price) := by
   refine ⟨fun w r => by ext r'; simp [governanceBR], ?_, ?_, ?_,
-    ComputeSettlementReplayConsistency.replay_not_truth.2.1⟩
+    ComputeSettlementReplayConsistency.replay_not_truth.{0, 0, 0, 0}.2.1⟩
   · intro m hF hc hbudget hthr a hplan
     exact (ComputeAuditBudgetEquilibrium.underfunded_audit_theatre
       m hF hc a hplan (by rw [hbudget]; exact hthr)).1

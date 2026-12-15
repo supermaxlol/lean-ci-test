@@ -400,20 +400,17 @@ theorem accumulation_steady_state {e : DynastyEconomy}
     rw [eq_div_iff (ne_of_gt h1a)]
     linarith
   · intro W
-    have h := hfix
-    rw [nextWealth_eq_affine hk0 W,
-      nextWealth_eq_affine hk0 (steadyWealth e)] at *
-    linarith
+    have hW := nextWealth_eq_affine hk0 W
+    have hS := nextWealth_eq_affine hk0 (steadyWealth e)
+    linarith [hfix]
   · intro ha0 W hW
-    have h := hfix
-    rw [nextWealth_eq_affine hk0 W,
-      nextWealth_eq_affine hk0 (steadyWealth e)] at *
-    nlinarith [mul_le_mul_of_nonneg_left hW.le ha0]
+    have hW := nextWealth_eq_affine hk0 W
+    have hS := nextWealth_eq_affine hk0 (steadyWealth e)
+    nlinarith [hfix, mul_le_mul_of_nonneg_left hW.le ha0]
   · intro ha0 W hW
-    have h := hfix
-    rw [nextWealth_eq_affine hk0 W,
-      nextWealth_eq_affine hk0 (steadyWealth e)] at *
-    nlinarith [mul_le_mul_of_nonneg_left hW.le ha0]
+    have hW := nextWealth_eq_affine hk0 W
+    have hS := nextWealth_eq_affine hk0 (steadyWealth e)
+    nlinarith [hfix, mul_le_mul_of_nonneg_left hW.le ha0]
   · intro hb
     unfold steadyWealth
     exact div_pos hb h1a
@@ -473,3 +470,522 @@ theorem path_closed_form {e : DynastyEconomy}
     exact h2.congr fun n => (hclosed W₀ n).symm
 
 #print axioms IntergenerationalOwnershipReproduction.path_closed_form
+
+/-- **Two dynasties**: mean follows the affine map, absolute
+gap multiplied by exactly `a`, ratio and top share strictly
+compress when `b > 0`. -/
+theorem two_dynasty_distribution {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) :
+    (∀ W : ℝ, ∀ V : ℝ,
+      (nextWealth e W + nextWealth e V) / 2
+        = persistence e * ((W + V) / 2) + intercept e) ∧
+    (∀ W : ℝ, ∀ V : ℝ, nextWealth e W - nextWealth e V
+      = persistence e * (W - V)) ∧
+    (0 < persistence e → 0 < intercept e →
+      ∀ W : ℝ, ∀ V : ℝ, 0 < V → V < W →
+      nextWealth e W / nextWealth e V < W / V) ∧
+    (0 ≤ persistence e → 0 < intercept e →
+      ∀ W : ℝ, ∀ V : ℝ, 0 < V → V < W →
+      topShare (nextWealth e W) (nextWealth e V)
+        < topShare W V) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  refine ⟨?_, fun W V => nextWealth_gap hk0 W V, ?_, ?_⟩
+  · intro W V
+    rw [nextWealth_eq_affine hk0 W, nextWealth_eq_affine hk0 V]
+    ring
+  · intro ha hb W V hV hVW
+    rw [nextWealth_eq_affine hk0 W, nextWealth_eq_affine hk0 V]
+    have hden : (0 : ℝ) < persistence e * V + intercept e := by
+      positivity
+    rw [div_lt_div_iff₀ hden hV]
+    nlinarith [mul_pos hb (sub_pos.mpr hVW), mul_pos ha hV]
+  · intro ha hb W V hV hVW
+    have hsum : (0 : ℝ) < W + V := by linarith
+    have hnext : nextWealth e W + nextWealth e V
+        = persistence e * (W + V) + 2 * intercept e := by
+      rw [nextWealth_eq_affine hk0 W,
+        nextWealth_eq_affine hk0 V]
+      ring
+    have hden : (0 : ℝ) < nextWealth e W + nextWealth e V := by
+      rw [hnext]
+      nlinarith [mul_nonneg ha hsum.le, hb]
+    unfold topShare
+    rw [nextWealth_eq_affine hk0 W, div_lt_div_iff₀ hden hsum,
+      hnext]
+    nlinarith [mul_pos hb (sub_pos.mpr hVW)]
+
+#print axioms IntergenerationalOwnershipReproduction.two_dynasty_distribution
+
+/-- **Concentration dynamics**: Herfindahl excess over
+`1 / 2` is the squared relative gap over two; the index
+lies in `[1 / 2, 1]` and strictly falls when `a > 0`,
+`b > 0` and the dynasties differ. -/
+theorem concentration_dynamics {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) :
+    (∀ W : ℝ, ∀ V : ℝ, W + V ≠ 0 →
+      herfindahlTwo W V - 1 / 2
+        = (W - V) ^ 2 / (2 * (W + V) ^ 2)) ∧
+    (∀ W : ℝ, ∀ V : ℝ, 0 ≤ W → 0 ≤ V → 0 < W + V →
+      1 / 2 ≤ herfindahlTwo W V ∧ herfindahlTwo W V ≤ 1) ∧
+    (0 < persistence e → 0 < intercept e →
+      ∀ W : ℝ, ∀ V : ℝ, 0 < W → 0 < V → W ≠ V →
+      herfindahlTwo (nextWealth e W) (nextWealth e V)
+        < herfindahlTwo W V) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  have hident : ∀ W : ℝ, ∀ V : ℝ, W + V ≠ 0 →
+      herfindahlTwo W V - 1 / 2
+        = (W - V) ^ 2 / (2 * (W + V) ^ 2) := by
+    intro W V hsum
+    unfold herfindahlTwo
+    field_simp
+    ring
+  refine ⟨hident, ?_, ?_⟩
+  · intro W V hW hV hsum
+    have h := hident W V (ne_of_gt hsum)
+    constructor
+    · have hnonneg : (0 : ℝ)
+          ≤ (W - V) ^ 2 / (2 * (W + V) ^ 2) :=
+        div_nonneg (sq_nonneg _) (by positivity)
+      linarith
+    · unfold herfindahlTwo
+      rw [div_le_one (by positivity)]
+      nlinarith [mul_nonneg hW hV]
+  · intro ha hb W V hW hV hne
+    have hsum : (0 : ℝ) < W + V := by linarith
+    have hnextsum : nextWealth e W + nextWealth e V
+        = persistence e * (W + V) + 2 * intercept e := by
+      rw [nextWealth_eq_affine hk0 W,
+        nextWealth_eq_affine hk0 V]
+      ring
+    have hnextpos : (0 : ℝ)
+        < nextWealth e W + nextWealth e V := by
+      rw [hnextsum]
+      nlinarith [mul_pos ha hsum, hb]
+    have h1 := hident (nextWealth e W) (nextWealth e V)
+      (ne_of_gt hnextpos)
+    have h2 := hident W V (ne_of_gt hsum)
+    rw [nextWealth_gap hk0 W V, hnextsum] at h1
+    have hd : (0 : ℝ) < (W - V) ^ 2 :=
+      sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
+    have hkey : (persistence e * (W + V)) ^ 2
+        < (persistence e * (W + V) + 2 * intercept e) ^ 2 := by
+      nlinarith [mul_pos ha hsum, hb]
+    have hfrac : (persistence e * (W - V)) ^ 2
+          / (2 * (persistence e * (W + V)
+              + 2 * intercept e) ^ 2)
+        < (W - V) ^ 2 / (2 * (W + V) ^ 2) := by
+      rw [div_lt_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_lt_mul_of_pos_left hkey hd]
+    linarith [h1, h2, hfrac]
+
+#print axioms IntergenerationalOwnershipReproduction.concentration_dynamics
+
+/-- **Transfer and wage incidence**: exact steady-wealth
+effects of `ΔT` and `Δy`, both amplified by `1 / (1 - a)`;
+wages enter only through the saved, taxed, divided share. -/
+theorem transfer_and_wage_incidence {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) (ha : persistence e < 1) :
+    (∀ ΔT : ℝ, ∀ W : ℝ,
+      nextWealth { e with transfer := e.transfer + ΔT } W
+        = nextWealth e W + ΔT) ∧
+    (∀ ΔT : ℝ,
+      steadyWealth { e with transfer := e.transfer + ΔT }
+        = steadyWealth e + ΔT / (1 - persistence e)) ∧
+    (∀ Δy : ℝ,
+      steadyWealth { e with wageIncome := e.wageIncome + Δy }
+        = steadyWealth e
+          + (1 - e.entrantDilution) * (1 - e.estateTax)
+              * e.savingRate * Δy
+            / (e.heirCount * (1 - persistence e))) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  have ha1 : (1 : ℝ) - persistence e ≠ 0 :=
+    ne_of_gt (by linarith)
+  refine ⟨?_, ?_, ?_⟩
+  · intro ΔT W
+    unfold nextWealth
+    ring
+  · intro ΔT
+    have hp : persistence
+        { e with transfer := e.transfer + ΔT }
+        = persistence e := rfl
+    have hi : intercept
+        { e with transfer := e.transfer + ΔT }
+        = intercept e + ΔT := by
+      unfold intercept
+      ring
+    unfold steadyWealth
+    rw [hp, hi]
+    field_simp
+    ring
+  · intro Δy
+    have hp : persistence
+        { e with wageIncome := e.wageIncome + Δy }
+        = persistence e := rfl
+    have hi : intercept
+        { e with wageIncome := e.wageIncome + Δy }
+        = intercept e
+          + (1 - e.entrantDilution) * (1 - e.estateTax)
+              * e.savingRate * Δy / e.heirCount := by
+      unfold intercept
+      field_simp
+      ring
+    unfold steadyWealth
+    rw [hp, hi]
+    field_simp
+    ring
+
+#print axioms IntergenerationalOwnershipReproduction.transfer_and_wage_incidence
+
+/-- **The estate tax, with and without rebate**: unrebated
+tax lowers next wealth by exactly the rebate amount;
+rebated at the mean it leaves the mean unchanged while
+persistence and the absolute gap strictly fall. -/
+theorem estate_tax_with_rebate {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) (hτ : 0 < e.estateTax)
+    (hcoef : 0 < (1 - e.entrantDilution) * e.savingRate
+      * e.grossReturn)
+    (ha0 : 0 ≤ persistence e) :
+    (∀ W : ℝ, nextWealth { e with estateTax := 0 } W
+      - nextWealth e W = rebatedTransfer e W) ∧
+    (∀ m : ℝ,
+      nextWealth
+          { e with
+            transfer := e.transfer + rebatedTransfer e m } m
+        = nextWealth { e with estateTax := 0 } m) ∧
+    persistence e < persistence { e with estateTax := 0 } ∧
+    (∀ W : ℝ, ∀ V : ℝ, W ≠ V →
+      |nextWealth
+          { e with
+            transfer := e.transfer
+              + rebatedTransfer e ((W + V) / 2) } W
+        - nextWealth
+            { e with
+              transfer := e.transfer
+                + rebatedTransfer e ((W + V) / 2) } V|
+      < |nextWealth { e with estateTax := 0 } W
+        - nextWealth { e with estateTax := 0 } V|) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  have hpless : persistence e
+      < persistence { e with estateTax := 0 } := by
+    unfold persistence
+    rw [div_lt_div_right hk]
+    nlinarith [mul_pos hτ hcoef]
+  refine ⟨?_, ?_, hpless, ?_⟩
+  · intro W
+    unfold nextWealth rebatedTransfer
+    field_simp
+    ring
+  · intro m
+    unfold nextWealth rebatedTransfer
+    field_simp
+    ring
+  · intro W V hne
+    rw [nextWealth_gap hk0 W V, nextWealth_gap hk0 W V]
+    have hp1 : persistence
+        { e with
+          transfer := e.transfer
+            + rebatedTransfer e ((W + V) / 2) }
+        = persistence e := rfl
+    rw [hp1]
+    have hd : (0 : ℝ) < |W - V| :=
+      abs_pos.mpr (sub_ne_zero.mpr hne)
+    have hp0 : (0 : ℝ)
+        ≤ persistence { e with estateTax := 0 } :=
+      le_trans ha0 hpless.le
+    rw [abs_mul, abs_mul, abs_of_nonneg ha0,
+      abs_of_nonneg hp0]
+    exact mul_lt_mul_of_pos_right hpless hd
+
+#print axioms IntergenerationalOwnershipReproduction.estate_tax_with_rebate
+
+/-- **Ownership-share reproduction**: deviation from `1 / N`
+multiplied by `1 - τ - δ`, total preserved, geometric
+closed form, convergence to equality. Levy and dilution
+are perfect substitutes in the share map. -/
+theorem ownership_share_reproduction {e : DynastyEconomy}
+    (hN : e.householdCount ≠ 0) :
+    shareNext e (1 / e.householdCount)
+        = 1 / e.householdCount ∧
+    (∀ x : ℝ, shareNext e x - 1 / e.householdCount
+      = (1 - e.estateTax - e.entrantDilution)
+        * (x - 1 / e.householdCount)) ∧
+    (∀ {ι : Type*} [Fintype ι] (x : ι → ℝ),
+      (∑ i, x i) = 1 →
+      (Fintype.card ι : ℝ) = e.householdCount →
+      (∑ i, shareNext e (x i)) = 1) ∧
+    (∀ x₀ : ℝ, ∀ n : ℕ, sharePath e x₀ n
+      = 1 / e.householdCount
+        + (1 - e.estateTax - e.entrantDilution) ^ n
+          * (x₀ - 1 / e.householdCount)) ∧
+    (0 < e.estateTax + e.entrantDilution →
+      e.estateTax + e.entrantDilution ≤ 1 →
+      ∀ x₀ : ℝ, Tendsto (sharePath e x₀) atTop
+        (𝓝 (1 / e.householdCount))) := by
+  have hdev : ∀ x : ℝ, shareNext e x - 1 / e.householdCount
+      = (1 - e.estateTax - e.entrantDilution)
+        * (x - 1 / e.householdCount) := by
+    intro x
+    unfold shareNext
+    field_simp
+    ring
+  have hclosed : ∀ x₀ : ℝ, ∀ n : ℕ, sharePath e x₀ n
+      = 1 / e.householdCount
+        + (1 - e.estateTax - e.entrantDilution) ^ n
+          * (x₀ - 1 / e.householdCount) := by
+    intro x₀ n
+    induction n with
+    | zero => simp [sharePath]
+    | succ m ih =>
+      have hstep : sharePath e x₀ (m + 1)
+          = shareNext e (sharePath e x₀ m) := rfl
+      rw [hstep]
+      have h := hdev (sharePath e x₀ m)
+      rw [ih] at h
+      rw [pow_succ]
+      linarith [h]
+  refine ⟨?_, hdev, ?_, hclosed, ?_⟩
+  · have h := hdev (1 / e.householdCount)
+    simp at h
+    linarith [h]
+  · intro ι _ x hx hcard
+    unfold shareNext
+    rw [Finset.sum_add_distrib, ← Finset.mul_sum, hx,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
+    field_simp
+    ring
+  · intro hpos hle x₀
+    have hp : Tendsto
+        (fun n : ℕ =>
+          (1 - e.estateTax - e.entrantDilution) ^ n)
+        atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one
+        (by linarith) (by linarith)
+    have h2 : Tendsto
+        (fun n : ℕ => 1 / e.householdCount
+          + (1 - e.estateTax - e.entrantDilution) ^ n
+            * (x₀ - 1 / e.householdCount))
+        atTop (𝓝 (1 / e.householdCount
+          + 0 * (x₀ - 1 / e.householdCount))) :=
+      tendsto_const_nhds.add (hp.mul_const _)
+    rw [zero_mul, add_zero] at h2
+    exact h2.congr fun n => (hclosed x₀ n).symm
+
+#print axioms IntergenerationalOwnershipReproduction.ownership_share_reproduction
+
+/-- **NEGATIVE: equal division alone does not equalise.**
+With zero intercept every dynasty scales by the same
+persistence; ratio and top share are exactly preserved
+however many heirs each estate is split among. -/
+theorem division_alone_NEGATIVE {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) (hy : e.wageIncome = 0)
+    (hT : e.transfer = 0) (ha : persistence e ≠ 0) :
+    intercept e = 0 ∧
+    (∀ W : ℝ, nextWealth e W = persistence e * W) ∧
+    (∀ W : ℝ, ∀ V : ℝ, V ≠ 0 →
+      nextWealth e W / nextWealth e V = W / V) ∧
+    (∀ W : ℝ, ∀ V : ℝ, W + V ≠ 0 →
+      topShare (nextWealth e W) (nextWealth e V)
+        = topShare W V) := by
+  have hb : intercept e = 0 := by
+    unfold intercept
+    rw [hy, hT]
+    ring
+  have hnext : ∀ W : ℝ, nextWealth e W
+      = persistence e * W := by
+    intro W
+    rw [nextWealth_eq_affine (ne_of_gt hk) W, hb, add_zero]
+  refine ⟨hb, hnext, ?_, ?_⟩
+  · intro W V hV
+    rw [hnext W, hnext V]
+    field_simp
+  · intro W V hsum
+    unfold topShare
+    rw [hnext W, hnext V, ← mul_add]
+    field_simp
+
+#print axioms IntergenerationalOwnershipReproduction.division_alone_NEGATIVE
+
+/-- **NEGATIVE: equal lump-sum transfers do not close the
+absolute gap.** Next gap is `a` times current gap at any
+transfer level, while steady wealth strictly rises with
+the transfer. -/
+theorem equal_transfers_NEGATIVE {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) (ha : persistence e < 1) :
+    (∀ T₂ : ℝ, ∀ W : ℝ, ∀ V : ℝ,
+      nextWealth { e with transfer := T₂ } W
+        - nextWealth { e with transfer := T₂ } V
+      = persistence e * (W - V)) ∧
+    (∀ T₂ : ℝ, e.transfer < T₂ →
+      steadyWealth e
+        < steadyWealth { e with transfer := T₂ }) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  refine ⟨?_, ?_⟩
+  · intro T₂ W V
+    rw [nextWealth_gap hk0 W V]
+    congr 1
+  · intro T₂ hT
+    have hp : persistence { e with transfer := T₂ }
+        = persistence e := rfl
+    have hi : intercept { e with transfer := T₂ }
+        = intercept e + (T₂ - e.transfer) := by
+      unfold intercept
+      ring
+    have h1a : (0 : ℝ) < 1 - persistence e := by linarith
+    unfold steadyWealth
+    rw [hp, hi, add_div]
+    have hpos : (0 : ℝ) < (T₂ - e.transfer)
+        / (1 - persistence e) :=
+      div_pos (by linarith) h1a
+    linarith
+
+#print axioms IntergenerationalOwnershipReproduction.equal_transfers_NEGATIVE
+
+/-- **NEGATIVE: at persistence at least one, inherited
+advantage never dies.** The gap never shrinks, wealth never
+falls, and for `a > 1`, `b > 0` the only fixed point is
+negative wealth. -/
+theorem persistence_NEGATIVE {e : DynastyEconomy}
+    (hk : 0 < e.heirCount) (ha : 1 ≤ persistence e) :
+    (∀ W₀ : ℝ, ∀ V₀ : ℝ, ∀ n : ℕ,
+      wealthPath e W₀ n - wealthPath e V₀ n
+        = persistence e ^ n * (W₀ - V₀)) ∧
+    (∀ W₀ : ℝ, ∀ V₀ : ℝ, V₀ ≤ W₀ → ∀ n : ℕ,
+      W₀ - V₀ ≤ wealthPath e W₀ n - wealthPath e V₀ n) ∧
+    (0 ≤ intercept e → ∀ W : ℝ, 0 ≤ W →
+      W ≤ nextWealth e W) ∧
+    (1 < persistence e → 0 < intercept e →
+      ∀ W : ℝ, nextWealth e W = W → W < 0) := by
+  have hk0 : e.heirCount ≠ 0 := ne_of_gt hk
+  have hgap : ∀ W₀ : ℝ, ∀ V₀ : ℝ, ∀ n : ℕ,
+      wealthPath e W₀ n - wealthPath e V₀ n
+        = persistence e ^ n * (W₀ - V₀) := by
+    intro W₀ V₀ n
+    induction n with
+    | zero => simp [wealthPath]
+    | succ m ih =>
+      have hs1 : wealthPath e W₀ (m + 1)
+          = nextWealth e (wealthPath e W₀ m) := rfl
+      have hs2 : wealthPath e V₀ (m + 1)
+          = nextWealth e (wealthPath e V₀ m) := rfl
+      rw [hs1, hs2, nextWealth_gap hk0, pow_succ]
+      nlinarith [ih]
+  refine ⟨hgap, ?_, ?_, ?_⟩
+  · intro W₀ V₀ hVW n
+    rw [hgap W₀ V₀ n]
+    have hpow : (1 : ℝ) ≤ persistence e ^ n :=
+      one_le_pow₀ ha
+    nlinarith [mul_le_mul_of_nonneg_right hpow
+      (sub_nonneg.mpr hVW)]
+  · intro hb W hW
+    rw [nextWealth_eq_affine hk0]
+    nlinarith [mul_nonneg (sub_nonneg.mpr ha) hW, hb]
+  · intro ha1 hb W hW
+    rw [nextWealth_eq_affine hk0] at hW
+    by_contra hcon
+    push_neg at hcon
+    nlinarith [mul_nonneg (sub_nonneg.mpr ha1.le) hcon, hb]
+
+#print axioms IntergenerationalOwnershipReproduction.persistence_NEGATIVE
+
+/-- **The cited legs, whole**: landed division, levy and
+control-inheritance results, cited as proved there. -/
+theorem cited_inheritance_legs :
+    (∀ k : ℝ, 2 ≤ k → ∀ x : ℝ,
+      Tendsto (Inheritance.divide k x) atTop (𝓝 0)) ∧
+    (∀ τ : ℝ, 0 < τ → τ ≤ 1 → ∀ N : ℝ, ∀ x : ℝ,
+      Tendsto (Inheritance.levy τ N x) atTop (𝓝 (1 / N))) ∧
+    (∀ {ι : Type*} [Fintype ι] (x : ι → ℝ),
+      (∑ i, x i) = 1 → ∀ τ : ℝ,
+      (Fintype.card ι : ℝ) ≠ 0 →
+      (∑ i, ((1 - τ) * x i + τ / Fintype.card ι)) = 1) ∧
+    (∀ N : ℝ, ∀ x : ℝ, ∀ n : ℕ,
+      Inheritance.levy 0 N x n = x) ∧
+    (∀ {I : Type*} (s : Finset I) (w : I → ℝ),
+      (∑ i ∈ s, w i) = 1 → ∀ x : ℝ,
+      (∑ i ∈ s, w i * x) = x) ∧
+    (∀ g : ℝ, ∀ σ : ℝ, ∀ c : ℝ, ∀ s0 : ℝ, ∀ m : ℕ,
+      0 < g → 0 < σ → σ ≤ 1 →
+      Tendsto (ControlInheritance.iter g σ ((m : ℝ) * c) s0)
+        atTop (𝓝 ((m : ℝ) * c))) ∧
+    (∀ g : ℝ, ∀ σ : ℝ, ∀ cS : ℝ, ∀ s0 : ℝ,
+      0 < g → 0 < σ → σ ≤ 1 → cS < 1 / 2 →
+      ∀ᶠ n in atTop,
+        ControlInheritance.iter g σ cS s0 n < 1 / 2) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro k hk x
+    exact Inheritance.division_vanishes (k := k) hk x
+  · intro τ hτ0 hτ1 N x
+    exact Inheritance.levy_converges (τ := τ) hτ0 hτ1 N x
+  · intro ι _ x hx τ hN
+    exact Inheritance.levy_total (x := x) hx τ hN
+  · intro N x n
+    exact Inheritance.no_levy_persists N x n
+  · intro I s w hw x
+    exact ControlInheritance.estate_split s w hw x
+  · intro g σ c s0 m hg hσ hσ1
+    exact ControlInheritance.dynasty_converges g σ c s0 m
+      hg hσ hσ1
+  · intro g σ cS s0 hg hσ hσ1 hcS
+    exact ControlInheritance.majority_dissolves g σ cS s0
+      hg hσ hσ1 hcS
+
+#print axioms IntergenerationalOwnershipReproduction.cited_inheritance_legs
+
+/-- Witness economy: return `2`, saving `5 / 6`, tax `1 / 4`,
+two heirs, wage `4`, transfer `1`, dilution `1 / 5`, four
+households; persistence `1 / 2`, intercept `2`, steady
+wealth `4`. -/
+def witnessEconomy : DynastyEconomy where
+  grossReturn := 2
+  savingRate := 5 / 6
+  estateTax := 1 / 4
+  heirCount := 2
+  wageIncome := 4
+  transfer := 1
+  entrantDilution := 1 / 5
+  householdCount := 4
+
+#print axioms IntergenerationalOwnershipReproduction.witnessEconomy
+
+/-- **Non-vacuity witness**: every headline quantity at the
+witness numbers, hypotheses discharged in the statement. -/
+theorem witness_concrete :
+    0 < witnessEconomy.heirCount ∧
+    persistence witnessEconomy = 1 / 2 ∧
+    persistence witnessEconomy < 1 ∧
+    intercept witnessEconomy = 2 ∧
+    steadyWealth witnessEconomy = 4 ∧
+    nextWealth witnessEconomy 4 = 4 ∧
+    nextWealth witnessEconomy 10 = 7 ∧
+    nextWealth witnessEconomy 2 = 3 ∧
+    nextWealth witnessEconomy 10
+        - nextWealth witnessEconomy 2 = 4 ∧
+    (10 : ℝ) / 2 = 5 ∧
+    nextWealth witnessEconomy 10
+        / nextWealth witnessEconomy 2 = 7 / 3 ∧
+    topShare 10 2 = 5 / 6 ∧
+    topShare (nextWealth witnessEconomy 10)
+        (nextWealth witnessEconomy 2) = 7 / 10 ∧
+    herfindahlTwo 10 2 = 13 / 18 ∧
+    herfindahlTwo (nextWealth witnessEconomy 10)
+        (nextWealth witnessEconomy 2) = 29 / 50 ∧
+    wealthPath witnessEconomy 12 2 = 6 ∧
+    shareNext witnessEconomy (1 / 2) = 31 / 80 ∧
+    1 / witnessEconomy.householdCount = 1 / 4 ∧
+    rebatedTransfer witnessEconomy 6 = 4 / 3 ∧
+    steadyWealth { witnessEconomy with transfer := 3 } = 8 ∧
+    nextWealth
+        { witnessEconomy with
+          wageIncome := 0, transfer := 0 } 10
+      / nextWealth
+          { witnessEconomy with
+            wageIncome := 0, transfer := 0 } 2 = 5 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [witnessEconomy, persistence, intercept,
+      steadyWealth, nextWealth, topShare, herfindahlTwo,
+      wealthPath, shareNext, rebatedTransfer]
+
+#print axioms IntergenerationalOwnershipReproduction.witness_concrete
+
+end IntergenerationalOwnershipReproduction
