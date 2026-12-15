@@ -122,19 +122,19 @@ open Finset
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Cycle exhibit, constitution A: `lo = 0`, quotas one half. -/
-def cycleA : ComputeConstitutionalAmendments.Constitution :=
+noncomputable def cycleA : ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
 #print axioms AmendmentCycles.cycleA
 
 /-- Cycle exhibit, constitution B: differs only in `lo = 1`. -/
-def cycleB : ComputeConstitutionalAmendments.Constitution :=
+noncomputable def cycleB : ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
 #print axioms AmendmentCycles.cycleB
 
 /-- Cycle exhibit, constitution C: differs only in `lo = 2`. -/
-def cycleC : ComputeConstitutionalAmendments.Constitution :=
+noncomputable def cycleC : ComputeConstitutionalAmendments.Constitution :=
   ⟨2, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
 #print axioms AmendmentCycles.cycleC
@@ -143,7 +143,7 @@ def cycleC : ComputeConstitutionalAmendments.Constitution :=
 A > B > C, holder `1` ranks B > C > A, holder `2` ranks
 C > A > B. Stated directly as `pay`; see the header for why it
 is not routed through Stage 1253's channels. -/
-def cyclePay :
+noncomputable def cyclePay :
     ComputeConstitutionalAmendments.Constitution → Fin 3 → ℝ :=
   fun c i =>
     if c.lo = 0 then ![2, 0, 1] i
@@ -153,10 +153,11 @@ def cyclePay :
 #print axioms AmendmentCycles.cyclePay
 
 /-- Equal shares: each of three holders holds one third. -/
-def cycleShares : Fin 3 → ℝ := fun _ => 1 / 3
+noncomputable def cycleShares : Fin 3 → ℝ := fun _ => 1 / 3
 
 #print axioms AmendmentCycles.cycleShares
 
+open Classical in
 /-- **NEGATIVE: majority rule cycles.** On the exhibit, A
 majority-beats B (holders `0, 2`), B majority-beats C (holders
 `0, 1`), and C majority-beats A (holders `1, 2`); hence no
@@ -281,7 +282,9 @@ theorem cycle_not_channel_realisable :
     subst hempty
     unfold VotingPower.Decisive VotingPower.weight cycleShares
       at hdec
-    simp [Finset.sum_const, Finset.card_univ] at hdec
+    simp only [Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin] at hdec
+    norm_num at hdec
   obtain ⟨i₁, hi₁⟩ := hne S₁ hdec₁
   obtain ⟨i₂, hi₂⟩ := hne S₂ hdec₂
   obtain ⟨i₃, hi₃⟩ := hne S₃ hdec₃
@@ -322,7 +325,7 @@ theorem supermajority_stable_choice [Nonempty I]
       (Finset.ssubset_univ_iff.mpr hne)
     exact hcond i (VotingPower.decisive_mono hx
       (fun j hj => Finset.mem_sdiff.mpr
-        ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩) hdec)
+        ⟨Finset.mem_univ j, fun hji => hi (by rw [← Finset.mem_singleton.mp hji]; exact hj)⟩) hdec)
   obtain ⟨i₀⟩ := ‹Nonempty I›
   have hsum : (∑ i, pay c i) < ∑ i, pay c' i :=
     Finset.sum_lt_sum
@@ -357,7 +360,7 @@ theorem quota_one_paralysis
     unfold VotingPower.Decisive at hdec
     simp only [one_mul] at hdec
     exact absurd hdec (not_lt_of_ge (htot S))
-  exact ⟨fun ⟨S, hdec, -⟩ => hnone S hdec, hnone⟩
+  exact ⟨fun ⟨S, hdec, _⟩ => hnone S hdec, hnone⟩
 
 #print axioms AmendmentCycles.quota_one_paralysis
 
@@ -377,11 +380,12 @@ theorem median_restores_stability_1d :
         ∑ k, w k ≤ 2 * ∑ k ∈ Finset.univ.filter
           (fun k => U k y ≤ U k m), w k :=
   fun D V _ _ _ _ w hw p U hU =>
-    (GovernanceFeedbackAndAmendment.median_policy_equilibrium
-      (I := Fin 3)).1 D V w hw p U hU
+    GovernanceFeedbackAndAmendment.median_policy_equilibrium.1
+      D V w hw p U hU
 
 #print axioms AmendmentCycles.median_restores_stability_1d
 
+open Classical in
 /-- **NEGATIVE: stability is status-quo bias.** On the cycle
 exhibit at quota `3 / 4`: holders `0, 2` — a strict majority of
 equal holders — strictly prefer A to the status quo B and carry
@@ -427,18 +431,20 @@ theorem stability_is_status_quo_bias :
         (Finset.ssubset_univ_iff.mpr hne)
       have hsub : S ⊆ Finset.univ \ {i} :=
         fun j hj => Finset.mem_sdiff.mpr
-          ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩
+          ⟨Finset.mem_univ j, fun hji => hi (by rw [← Finset.mem_singleton.mp hji]; exact hj)⟩
       have hle : VotingPower.weight cycleShares S
           ≤ VotingPower.weight cycleShares (Finset.univ \ {i}) :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub
           (fun j _ _ => by unfold cycleShares; norm_num)
       have hcard : (Finset.univ \ {i}).card = 2 := by
-        rw [Finset.card_sdiff (Finset.subset_univ {i})]
+        rw [Finset.card_sdiff_of_subset (Finset.subset_univ {i})]
         simp [Finset.card_univ]
-      unfold VotingPower.Decisive at hdec
-      rw [htot] at hdec
+      have hdec' : (3 / 4 : ℝ)
+          * VotingPower.weight cycleShares Finset.univ
+          < VotingPower.weight cycleShares S := hdec
+      rw [htot] at hdec'
       rw [hpair _ hcard] at hle
-      norm_num at hdec
+      norm_num at hdec'
       linarith
     simp only [Finset.mem_insert, Finset.mem_singleton] at hc'
     rcases hc' with rfl | rfl | rfl
@@ -458,6 +464,7 @@ theorem stability_is_status_quo_bias :
 
 #print axioms AmendmentCycles.stability_is_status_quo_bias
 
+open Classical in
 /-- **Non-vacuity witness, computed.** The cycle exhibit itself:
 shares on the simplex; the majority cycle with no unbeaten
 constitution; the quota condition of
@@ -485,7 +492,7 @@ theorem amendment_cycles_witness :
         (Finset.univ \ {i}) := by
     intro i hdec
     have hcard : (Finset.univ \ {i}).card = 2 := by
-      rw [Finset.card_sdiff (Finset.subset_univ {i})]
+      rw [Finset.card_sdiff_of_subset (Finset.subset_univ {i})]
       simp [Finset.card_univ]
     unfold VotingPower.Decisive VotingPower.weight cycleShares
       at hdec

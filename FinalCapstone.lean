@@ -671,6 +671,7 @@ theorem boundaries_final :
                 ⟨fun c' => { c' with amendQuota := q' }, 0,
                   true⟩).version = c.version + 1)
     ∧ (∀ (prop : G → G) (p : G → ℝ),
+          (∀ c, p c ∈ Set.Icc (0 : ℝ) 1) →
           ¬ ∃ V : G → I → ℝ,
             V = MarkovGovernance.valueOp prop
               (fun _ _ => 1) 1 p V) :=
@@ -680,8 +681,8 @@ theorem boundaries_final :
     MarkovGovernance.invariant_law_not_equilibrium,
     Entrenchment.no_floor_fixed_quota_fails,
     Entrenchment.self_entrenchment_impossible (I := I),
-    fun prop p => MarkovGovernance.beta_one_no_value
-      prop p⟩
+    fun prop p hp => MarkovGovernance.beta_one_no_value
+      prop p hp⟩
 
 #print axioms FinalCapstone.boundaries_final
 

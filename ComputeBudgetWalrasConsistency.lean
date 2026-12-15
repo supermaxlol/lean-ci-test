@@ -412,7 +412,7 @@ theorem walras_inequality
     have hpuc : p = JointComputeFactorChoice.unitCost par.q par.a := by
       have h := (mul_eq_zero.mp hrent0).resolve_right hCpos.ne'
       linarith [h]
-    exact ⟨gc, C, x, alloc, hgc, hC, hx, halloc, hz_eq, hinc, habs,
+    exact ⟨gc, C, x, alloc, hgc, hC, hx, halloc, rfl, hinc, habs,
       hpuc⟩
   · rintro ⟨gc', C', x', alloc', hgc', hC', hx', halloc', hz_eq',
       hinc, habs, hpuc⟩
@@ -421,7 +421,10 @@ theorem walras_inequality
       gc' C' x' alloc' hgc' hC' hc'.receipts_eq hc'.retained_eq
       hc'.capex_eq
     rw [hz_eq']
-    linarith [hid', hinc, habs, hpuc]
+    have hrent0 : (p - JointComputeFactorChoice.unitCost par.q par.a)
+        * C' = 0 := by
+      rw [hpuc, sub_self, zero_mul]
+    linarith [hid', hinc, habs, hrent0]
 
 #print axioms ComputeBudgetWalrasConsistency.walras_inequality
 
@@ -529,8 +532,8 @@ theorem budget_consistency_telescope
     ComputeFirmBudgetPath.solvent_iff_cumulative (b := (σ 0).budget) T,
     fun t => ?_,
     fun b lines T' =>
-      ComputeClaimsFinanceabilityBridge.par_accounting_overstates.1
-        b lines T',
+      ComputeClaimsFinanceabilityBridge.par_accounting_overstates.{_, 0,
+        0, 0}.1 b lines T',
     fun b R t => ⟨ComputeSystemViability.sysBudget_cash b R t,
       ComputeSystemViability.sysBudget_reserve b R t⟩,
     fun X hp Th => ?_,
@@ -565,22 +568,32 @@ theorem walras_redundancy_joined (p : ℝ) (hp : 0 < p)
       r = ComputeAugmentedProduction.rentC A α γ K L C →
       ComputeAugmentedProduction.rC A α γ K L C = p' →
       p' * C = GoodsComputeResourceConstraint.resourceCostOf q a C →
-      (cons + invG
+      ((cons + invG
           + GoodsComputeResourceConstraint.resourceCostOf q a C
         = ComputeAugmentedProduction.Y A α γ K L C)
-        ↔ cons + invG = w * L + r * K) ∧
+        ↔ cons + invG = w * L + r * K)) ∧
     (∀ {S : Type*} [Fintype S] (p' z' : S → ℝ),
       (∑ s, p' s * z' s) = 0 → ∀ s0 : S, 0 < p' s0 →
       (∀ s, s ≠ s0 → z' s = 0) → z' s0 = 0) := by
   unfold walrasValue at hval
-  refine ⟨fun h1 h2 h3 => by linarith [hval, h1, h2, h3],
+  refine ⟨fun h1 h2 h3 => by
+      simp only [h1, h2, h3, mul_zero, add_zero, sub_zero] at hval
+      linarith [hval],
     fun h1 h2 h3 => by
-      have h : p * z.2.1 = 0 := by linarith [hval, h1, h2, h3]
+      have h : p * z.2.1 = 0 := by
+        simp only [h1, h2, h3, mul_zero, add_zero, zero_add, sub_zero]
+          at hval
+        linarith [hval]
       exact (mul_eq_zero.mp h).resolve_left hp.ne',
     fun h1 h2 h3 => by
-      have h : p * z.2.2.1 = 0 := by linarith [hval, h1, h2, h3]
+      have h : p * z.2.2.1 = 0 := by
+        simp only [h1, h2, h3, mul_zero, add_zero, zero_add, sub_zero]
+          at hval
+        linarith [hval]
       exact (mul_eq_zero.mp h).resolve_left hp.ne',
-    fun h1 h2 h3 => by linarith [hval, h1, h2, h3],
+    fun h1 h2 h3 => by
+      simp only [h1, h2, h3, mul_zero, add_zero, zero_sub] at hval
+      linarith [hval],
     fun A α γ K L C w r p' cons invG q a hK hL hC hw hr hprice hbill =>
       JointGoodsLabourComputeClearing.walras_redundancy A α γ K L C
         w r p' cons invG q a hK hL hC hw hr hprice hbill,
@@ -811,16 +824,22 @@ theorem par_accounting_breaks_walras
     fun gc C x alloc g hgc hC hreceipts hretained hcapex hinc habs
       hpuc => ?_,
     fun b lines T' =>
-      ComputeClaimsFinanceabilityBridge.par_accounting_overstates.1
-        b lines T',
+      ComputeClaimsFinanceabilityBridge.par_accounting_overstates.{_, 0,
+        0, 0}.1 b lines T',
     ComputeClaimsFinanceabilityBridge.haircut_cannot_be_waived.2.2.1,
     fun T cash st hv hphase hunits a ha lines => ?_⟩
   · have hid := walras_identity par ctx s t p hA hK hL hγ hγ1 hp
       gc C x alloc hgc hC hreceipts hretained hcapex
-    linarith [hid, hinc, habs, hpuc]
+    have hrent0 : (p - JointComputeFactorChoice.unitCost par.q par.a)
+        * C = 0 := by
+      rw [hpuc, sub_self, zero_mul]
+    linarith [hid, hinc, habs, hrent0]
   · have hid := walras_identity par ctx s t p hA hK hL hγ hγ1 hp
       gc C x alloc hgc hC hreceipts hretained hcapex
-    linarith [hid, hinc, habs, hpuc]
+    have hrent0 : (p - JointComputeFactorChoice.unitCost par.q par.a)
+        * C = 0 := by
+      rw [hpuc, sub_self, zero_mul]
+    linarith [hid, hinc, habs, hrent0]
   · have h := ComputeEscrowReserveWaterfall.escrow_not_reserve T cash
       st hv hphase hunits a ha lines
     exact ⟨h.1, h.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩

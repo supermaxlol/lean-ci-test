@@ -336,8 +336,7 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
     ext t
     constructor
     · rintro ⟨x, hx, rfl⟩
-      have hchar := (OperatorBestResponseCorrespondence.
-        supplyBR_characterisation q a cap p' x).mp hx
+      have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation q a cap p' x).mp hx
       refine ⟨?_, ?_⟩
       · have heq : ∑ j ∈ Finset.univ.filter
               (fun j =>
@@ -442,8 +441,7 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
           then cap j
           else if HeterogeneousComputeOperators.unitCostOp q a j = p'
             then r * cap j else 0, ?_, ?_⟩
-      · refine (OperatorBestResponseCorrespondence.
-            supplyBR_characterisation q a cap p' _).mpr
+      · refine (OperatorBestResponseCorrespondence.supplyBR_characterisation q a cap p' _).mpr
           ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
         · dsimp only
           by_cases h1 :
@@ -479,9 +477,9 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
             simp
           · by_cases h2 :
                 HeterogeneousComputeOperators.unitCostOp q a j = p'
-            · rw [if_neg h1, if_pos h2, if_neg h1, if_pos h2]
+            · rw [if_neg h1, if_pos h2]
               simp
-            · rw [if_neg h1, if_neg h2, if_neg h1, if_neg h2]
+            · rw [if_neg h1, if_neg h2]
               simp
         calc ∑ j, (if HeterogeneousComputeOperators.unitCostOp
                 q a j < p' then cap j
@@ -594,12 +592,12 @@ theorem attainability_characterised
           (JointComputeFactorChoice.unitCost par.q par.a)
         = Set.Icc 0 (∑ j, cap j) := by
       have h1 : Finset.univ.filter
-          (fun j => HeterogeneousComputeOperators.unitCostOp par.q
+          (fun j : J => HeterogeneousComputeOperators.unitCostOp par.q
               (fun _ => par.a) j
             < JointComputeFactorChoice.unitCost par.q par.a) = ∅ :=
         Finset.filter_false_of_mem fun j _ => lt_irrefl _
       have h2 : Finset.univ.filter
-          (fun j => HeterogeneousComputeOperators.unitCostOp par.q
+          (fun j : J => HeterogeneousComputeOperators.unitCostOp par.q
               (fun _ => par.a) j
             ≤ JointComputeFactorChoice.unitCost par.q par.a)
           = Finset.univ :=
@@ -656,9 +654,6 @@ theorem crossing_price_unique (A α γ K L θe : ℝ) (hA : 0 < A)
     rw [FirmOptimalComputeDemand.demand_derived A α γ K L p hA hK
       hL hγ hγ1 hp]
     congr 1
-    unfold ComputeAugmentedProduction.Y
-      FirmOptimalComputeDemand.base
-    ring
   have hlow : Tendsto
       (fun p => p * FirmOptimalComputeDemand.Cstar A α γ K L p)
       (𝓝[>] 0) atTop := by
@@ -697,8 +692,7 @@ theorem crossing_price_unique (A α γ K L θe : ℝ) (hA : 0 < A)
       (fun p => p * FirmOptimalComputeDemand.Cstar A α γ K L p)
       (Set.Icc a b) :=
     continuousOn_id.mul
-      (OperatorBestResponseCorrespondence.
-        firmDemandBR_singleton_continuous A α γ K L 0 0 a b hA hK
+      (OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous A α γ K L 0 0 a b hA hK
         hL hγ hγ1 ha_pos).2.1
   obtain ⟨p, hpbox, hp_eq⟩ := intermediate_value_Icc' hb_gt.le
     hcont ⟨hb_lt.le, by linarith⟩
@@ -748,8 +742,7 @@ theorem crossing_price_supply_boundary
       par.γ s.K L pstar ∧
     θe = pstar * ∑ j, cap j := by
   obtain ⟨x, hx, hxsum⟩ := hatt
-  have hchar := (OperatorBestResponseCorrespondence.
-    supplyBR_characterisation par.q (fun _ => par.a) cap pstar
+  have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation par.q (fun _ => par.a) cap pstar
     x).mp hx
   have hCpos : 0 < FirmOptimalComputeDemand.Cstar par.A par.α
       par.γ s.K L pstar :=
@@ -821,7 +814,7 @@ theorem consistency_domain_necessary
       (m := fun _ _ => 1) (A := par.A) (α := par.α) (γ := par.γ)
       (K := 1) (C := 1) (fun _ => one_pos) (fun _ => one_pos)
       V.toValid.hA one_pos one_pos V.hαγ 0
-      (fun _ => by dsimp only; norm_num)).2.1
+      (fun _ => by norm_num)).2.1
   · have h1 : (1 : ℝ) < γ / θ := (one_lt_div hθ).mpr hθγ
     exact mul_neg_of_neg_of_pos (by linarith) hY
 
