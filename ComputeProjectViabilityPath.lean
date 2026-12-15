@@ -126,7 +126,7 @@ capacity stays at or above the floor `B`, the budget is solvent, and the
 reserve stays an earmarking inside cash. No second capital or cash
 recursion is defined: Stage 1147's stock and Stage 1149's cash are the
 only stocks. -/
-def Viable (b : Budget) (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+def Viable (b : Budget) (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
     (B : ℝ) (T : ℕ) : Prop :=
   (∀ t < T, Clearing t) ∧ (∀ t ≤ T, B ≤ Kc t) ∧ b.Solvent T ∧
     ∀ t ≤ T, b.reserve t ≤ b.cash t
@@ -243,15 +243,15 @@ def zeroBudget : Budget where
 not implied by solvency, capacity preservation or clearing separately,
 and no leg of the definition is redundant. -/
 theorem constraints_independent :
-    (∃ (b : Budget) (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+    (∃ (b : Budget) (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ),
       (∀ t < 1, Clearing t) ∧ (∀ t ≤ 1, B ≤ Kc t) ∧
       (∀ t ≤ 1, b.reserve t ≤ b.cash t) ∧ ¬ b.Solvent 1) ∧
-    (∃ (b : Budget) (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+    (∃ (b : Budget) (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ),
       (∀ t < 1, Clearing t) ∧ b.Solvent 1 ∧
       (∀ t ≤ 1, b.reserve t ≤ b.cash t) ∧ ¬ ∀ t ≤ 1, B ≤ Kc t) ∧
-    (∃ (b : Budget) (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+    (∃ (b : Budget) (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ),
       (∀ t ≤ 1, B ≤ Kc t) ∧ b.Solvent 1 ∧
       (∀ t ≤ 1, b.reserve t ≤ b.cash t) ∧ ¬ ∀ t < 1, Clearing t) := by
@@ -306,7 +306,7 @@ theorem failure_date {T : ℕ}
       b.cash t < b.reserve t with hP
   have hex : ∃ t, t ≤ T ∧ P t := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     apply h
     refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_,
       fun t ht => ?_⟩

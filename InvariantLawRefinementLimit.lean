@@ -145,7 +145,7 @@ theorem expect_abs_le {G : Type*} [Fintype G] (μ : S × G → ℝ) (hμ : Marko
   have hpoint : ∀ g : G, |f (grid.point g)| ≤ |f 0| + L * hi := by
     intro g
     have h1 : |f (grid.point g)| ≤ |f 0| + |f (grid.point g) - f 0| := by
-      have h := abs_add (f 0) (f (grid.point g) - f 0)
+      have h := abs_add_le (f 0) (f (grid.point g) - f 0)
       rwa [add_sub_cancel] at h
     have h2 : |f (grid.point g) - f 0| ≤ L * hi := by
       calc |f (grid.point g) - f 0| ≤ L * |grid.point g - 0| := hf (grid.point g) 0
@@ -315,7 +315,7 @@ theorem step_lipschitz (tech : TechShock S) (pol : Policy S) (Lp : ℝ) (hLp : 0
     calc |stepKc tech pol s x - stepKc tech pol s y|
         ≤ |(1 - δcS tech s) * (x - y)| + |pol s x - pol s y| := by
           rw [hdiff]
-          exact abs_add _ _
+          exact abs_add_le _ _
       _ ≤ |x - y| + Lp * |x - y| :=
           add_le_add hcoef (hpol s x y)
       _ = (1 + Lp) * |x - y| := by ring
@@ -385,8 +385,8 @@ structure RefinementData (S : Type*) [Fintype S] where
 laws are then chosen once and for all. Tightness and mesh control are not spent here:
 existence per grid was already Stage 1281. What they buy is the limit behaviour below. -/
 noncomputable def ofGridSequence (Q : GridSequence S) [Nonempty S] : RefinementData S := by
-  have hex : ∀ n : ℕ, ∃ μ : S × Q.G n → ℝ, (letI := Q.finG n MarkovStationary.Law μ) ∧ (letI := Q.finG n
-       letI := Q.decG n
+  have hex : ∀ n : ℕ, ∃ μ : S × Q.G n → ℝ, (letI := Q.finG n; MarkovStationary.Law μ) ∧
+      (letI := Q.finG n; letI := Q.decG n;
        InvariantLaws.Stationary (gridKernel Q.tech Q.pol (Q.grid n)) μ) := by
     intro n
     letI := Q.finG n
@@ -479,9 +479,9 @@ give defect tending to zero for every Lipschitz test function: invariance holds 
 refinement limit at expectation level. -/
 theorem defect_tendsto_zero (R : RefinementData S) (f : ℝ → ℝ) (L : ℝ) (hf : LipschitzBound f L) :
     Tendsto (defectSeq R f) atTop (𝓝 0) := by
-  refine squeeze_zero_norm (fun n => by
-      rw [Real.norm_eq_abs]
-      exact defect_bound_seq R f L hf n) ?_
+  refine tendsto_zero_iff_abs_tendsto_zero.mpr (squeeze_zero
+    (fun n => abs_nonneg _)
+    (fun n => defect_bound_seq R f L hf n) ?_)
   have h := R.seq.eps_tendsto.const_mul L
   simpa using h
 
@@ -603,7 +603,7 @@ theorem invariant_law_refinement_limit (Q : GridSequence S) [Nonempty S] :
 at the witness. -/
 theorem lip_abs_sub_quarter : LipschitzBound (fun x : ℝ => |x - 1 / 4|) 1 := by
   intro x y
-  calc |(fun x : ℝ => |x - 1 / 4|) x - (fun x : ℝ => |x - 1 / 4|) y| = ||x - 1 / 4| - |y - 1 / 4|| := rfl
+  calc |(fun x : ℝ => |x - 1 / 4|) x - (fun x : ℝ => |x - 1 / 4|) y| = | |x - 1 / 4| - |y - 1 / 4| | := rfl
     _ ≤ |(x - 1 / 4) - (y - 1 / 4)| :=
         abs_abs_sub_abs_le_abs_sub _ _
     _ = 1 * |x - y| := by
@@ -667,9 +667,9 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
         witnessLaw ∧ (∀ g : Fin 2, 0 ≤ witnessGrid.point g ∧ witnessGrid.point g ≤ 1) ∧
       LipschitzBound (fun x : ℝ => |x - 1 / 4|) 1 ∧
       |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|| = 1 / 4 ∧ ¬ Tendsto (fun _ : ℕ =>
+          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| | = 1 / 4 ∧ ¬ Tendsto (fun _ : ℕ =>
           |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4||) atTop (𝓝 0) := by
+              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| |) atTop (𝓝 0) := by
   have hpoint : (∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|) = 1 / 2 := by
     simp [witnessLaw, witnessGrid, Fintype.sum_prod_type, Fin.sum_univ_two]
     norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
@@ -679,7 +679,7 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
       Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
   have hdefect : |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1
                 (witnessGrid.point a.2) - 1 / 4|)
-          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|| = 1 / 4 := by
+          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| | = 1 / 4 := by
     rw [hstep, hpoint]
     norm_num
   refine ⟨witnessLaw_law, witnessLaw_stationary,
@@ -691,7 +691,7 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
   have hconst : Tendsto (fun _ : ℕ => (1 / 4 : ℝ)) atTop (𝓝 0) := by
     have hfun : (fun _ : ℕ =>
           |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4||)
+              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| |)
         = fun _ : ℕ => (1 / 4 : ℝ) :=
       funext fun _ => hdefect
     rwa [hfun] at hlim
@@ -797,8 +797,11 @@ noncomputable def witnessGridAt (n : ℕ) : CapitalGrid (Fin 2) where
     have hdpos : 0 < 1 / ((n : ℝ) + 2) := by positivity
     have hdle : 1 / ((n : ℝ) + 2) ≤ 1 / 2 :=
       one_div_le_one_div_of_le (by norm_num) (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
-    fin_cases g <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;> linarith
+    fin_cases g
+    · show (0 : ℝ) ≤ 1 / 2 - 1 / ((n : ℝ) + 2)
+      linarith
+    · show (0 : ℝ) ≤ 1 / 2 + 1 / ((n : ℝ) + 2)
+      linarith
 
 #print axioms InvariantLawRefinementLimit.witnessGridAt
 
@@ -823,6 +826,8 @@ theorem witness_mesh (n : ℕ) (a : Fin 1 × Fin 2) :
           then (0 : Fin 2) else 1) = 0
       rw [if_pos (by linarith)]
     have hpoint : (witnessGridAt n).point 0 = 1 / 2 - 1 / ((n : ℝ) + 2) := rfl
+    show |roundingError witnessTech1 witnessPol1 (witnessGridAt n) (s, 0)|
+      ≤ 1 / ((n : ℝ) + 1)
     unfold roundingError
     rw [hstep, hproj, hpoint,
       show (1 / 2 - 1 / ((n : ℝ) + 2)) - (1 / 2 - (1 / ((n : ℝ) + 2)) / 2)
@@ -837,7 +842,10 @@ theorem witness_mesh (n : ℕ) (a : Fin 1 × Fin 2) :
           then (0 : Fin 2) else 1) = 1
       rw [if_neg (by linarith)]
     have hpoint : (witnessGridAt n).point 1 = 1 / 2 + 1 / ((n : ℝ) + 2) := by
-      simp only [witnessGridAt, Matrix.cons_val_one, Matrix.head_cons]
+      simp only [witnessGridAt, Matrix.cons_val_one, Matrix.head_cons,
+        Matrix.cons_val_zero]
+    show |roundingError witnessTech1 witnessPol1 (witnessGridAt n) (s, 1)|
+      ≤ 1 / ((n : ℝ) + 1)
     unfold roundingError
     rw [hstep, hproj, hpoint,
       show (1 / 2 + 1 / ((n : ℝ) + 2)) - (1 / 2 + (1 / ((n : ℝ) + 2)) / 2)
@@ -868,8 +876,12 @@ noncomputable def witnessGridSeq : GridSequence (Fin 1) where
     have hdpos : 0 < 1 / ((n : ℝ) + 2) := by positivity
     have hdle : 1 / ((n : ℝ) + 2) ≤ 1 / 2 :=
       one_div_le_one_div_of_le (by norm_num) (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
-    fin_cases g <;>
-      simp only [witnessGridAt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
+    fin_cases g
+    · show (0 : ℝ) ≤ 1 / 2 - 1 / ((n : ℝ) + 2) ∧
+        1 / 2 - 1 / ((n : ℝ) + 2) ≤ 2
+      constructor <;> linarith
+    · show (0 : ℝ) ≤ 1 / 2 + 1 / ((n : ℝ) + 2) ∧
+        1 / 2 + 1 / ((n : ℝ) + 2) ≤ 2
       constructor <;> linarith
   mesh_le := fun n a => witness_mesh n a
   eps_nonneg := fun n =>

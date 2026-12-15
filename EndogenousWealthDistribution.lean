@@ -946,14 +946,17 @@ theorem witness_distribution :
       (by norm_num) (by norm_num) (le_refl 1)
       (fun j => by fin_cases j <;> norm_num) hsimplex).2.2 0
     simp only [zero_add] at h
+    have h0 : UnequalPatienceComputeGE.sharePath (1 / 4) 1
+          ![1 / 2, 5 / 6] ![1 / 2, 1 / 2] 0
+        = ![1 / 2, 1 / 2] := rfl
     funext i
-    rw [h i, VotedOwnership.issue_one (1 / 4) _ (by norm_num)]
+    rw [h i, VotedOwnership.issue_one (1 / 4) _ (by norm_num), h0]
     fin_cases i <;>
       norm_num [ConstrainedShares.saveStep, Fin.sum_univ_two]
   have hfloorbound : CaptureConcentration.herf
         (![3 / 4, 1 / 4] : Fin 2 → ℝ) ≤ 3 / 4 := by
     have h := (ConcentrationBounds.floor_bounds_top
-      (I := Fin 2) (κ := Fin 1) (J := Fin 1)
+      (I := Fin 2)
       (x := ![3 / 4, 1 / 4]) (f := (1 / 4 : ℝ))
       (fun i => by fin_cases i <;> norm_num)
       (by norm_num [Fin.sum_univ_two])

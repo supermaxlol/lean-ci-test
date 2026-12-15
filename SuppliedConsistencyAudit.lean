@@ -160,6 +160,7 @@ def supplyInterval {J : Type*} [Fintype J] (c cap : J → ℝ)
 
 #print axioms SuppliedConsistencyAudit.supplyInterval
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **NEGATIVE, headline: the Stage 1244 horizon hypothesis is
 unsatisfiable.** At every feasible initial state, consistency at
 every feasible state with the initial constitution and access —
@@ -257,6 +258,7 @@ theorem spending_strictAntiOn (A α γ K L : ℝ) (hA : 0 < A)
 
 #print axioms SuppliedConsistencyAudit.spending_strictAntiOn
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **NEGATIVE: the boundary signs force a degenerate price
 box.** Stage 1244's `boundary_low` and `boundary_high`, with a
 positive price floor and `pmin ≤ pmax`, imply `pmin = pmax` and
@@ -394,16 +396,16 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
           intro j
           by_cases h1 :
               HeterogeneousComputeOperators.unitCostOp q a j < p'
-          · rw [if_pos h1.le, if_pos h1, if_neg (ne_of_lt h1)]
+          · rw [ite_eq_left h1.le, ite_eq_left h1, ite_eq_right (ne_of_lt h1)]
             simp
           · by_cases h2 :
                 HeterogeneousComputeOperators.unitCostOp q a j = p'
-            · rw [if_pos h2.le, if_neg h1, if_pos h2]
+            · rw [ite_eq_left h2.le, ite_eq_right h1, ite_eq_left h2]
               simp
             · have h3 : ¬ HeterogeneousComputeOperators.unitCostOp
                   q a j ≤ p' :=
                 fun h => h1 (lt_of_le_of_ne h h2)
-              rw [if_neg h3, if_neg h1, if_neg h2]
+              rw [ite_eq_right h3, ite_eq_right h1, ite_eq_right h2]
               simp
         calc hi = ∑ j, (if HeterogeneousComputeOperators.unitCostOp
                 q a j ≤ p' then cap j else 0) := by
@@ -445,19 +447,19 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
           ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
         · by_cases h1 :
               HeterogeneousComputeOperators.unitCostOp q a j < p'
-          · rw [if_pos h1]
+          · rw [ite_eq_left h1]
             exact ⟨hcap j, le_refl _⟩
           · by_cases h2 :
                 HeterogeneousComputeOperators.unitCostOp q a j = p'
-            · rw [if_neg h1, if_pos h2]
+            · rw [ite_eq_right h1, ite_eq_left h2]
               refine ⟨mul_nonneg hr0 (hcap j), ?_⟩
               calc r * cap j ≤ 1 * cap j :=
                     mul_le_mul_of_nonneg_right hr1 (hcap j)
                 _ = cap j := one_mul _
-            · rw [if_neg h1, if_neg h2]
+            · rw [ite_eq_right h1, ite_eq_right h2]
               exact ⟨le_refl 0, hcap j⟩
-        · rw [if_pos hlt]
-        · rw [if_neg (not_lt.mpr hgt.le), if_neg (ne_of_gt hgt)]
+        · rw [ite_eq_left hlt]
+        · rw [ite_eq_right (not_lt.mpr hgt.le), ite_eq_right (ne_of_gt hgt)]
       · have hpoint : ∀ j : J,
             (if HeterogeneousComputeOperators.unitCostOp q a j < p'
                 then cap j
@@ -470,13 +472,13 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
           intro j
           by_cases h1 :
               HeterogeneousComputeOperators.unitCostOp q a j < p'
-          · rw [if_pos h1, if_pos h1, if_neg (ne_of_lt h1)]
+          · rw [ite_eq_left h1, ite_eq_left h1, ite_eq_right (ne_of_lt h1)]
             simp
           · by_cases h2 :
                 HeterogeneousComputeOperators.unitCostOp q a j = p'
-            · rw [if_neg h1, if_pos h2, if_neg h1]
+            · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h1]
               simp
-            · rw [if_neg h1, if_neg h2, if_neg h1]
+            · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h1]
               simp
         calc ∑ j, (if HeterogeneousComputeOperators.unitCostOp
                 q a j < p' then cap j
@@ -525,6 +527,7 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
 
 #print axioms SuppliedConsistencyAudit.supply_aggregate_interval
 
+omit [DecidableEq I] in
 /-- **Attainability is exactly interval membership.** The
 attainable supply leg of Stage 1244 at price `p` — a supply
 best response aggregating to firm demand — holds iff firm
@@ -709,6 +712,7 @@ theorem crossing_price_unique (A α γ K L θe : ℝ) (hA : 0 < A)
 
 #print axioms SuppliedConsistencyAudit.crossing_price_unique
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: the crossing-price route is priced.** At a
 crossing price different from unit cost, identical-technology
 supply attainability forces the price above unit cost and total
@@ -761,6 +765,7 @@ theorem crossing_price_supply_boundary
 
 #print axioms SuppliedConsistencyAudit.crossing_price_supply_boundary
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE bundle: an invariant domain is necessary.**
 Zero compute capital is feasible, while capacity adequacy at
 the slack price fails there whenever goods capital, labour and

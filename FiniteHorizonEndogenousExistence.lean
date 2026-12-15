@@ -236,8 +236,9 @@ kernel clause. -/
 theorem kernelAt_subset_domain (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) :
-    KernelAt par menu b T ⊆
-      InvariantDomainAndTruncation.InvariantStates par menu b := by
+    KernelAt (P := P) par menu b T ⊆
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b := by
   cases T with
   | zero => exact fun (s : ESCBookBudgetDynamics.EndogenousState
       I P J) (hs : s ∈ KernelAt par menu b 0) => hs
@@ -252,7 +253,8 @@ itself viable for `T` dates, by induction on `T`. -/
 theorem kernelAt_succ_subset (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) :
-    KernelAt par menu b (T + 1) ⊆ KernelAt par menu b T := by
+    KernelAt (P := P) par menu b (T + 1) ⊆
+      KernelAt (P := P) par menu b T := by
   induction T with
   | zero =>
     intro (s : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -271,12 +273,14 @@ theorem kernelAt_mono (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) {m n : ℕ}
     (h : m ≤ n) :
-    KernelAt par menu b n ⊆ KernelAt par menu b m := by
+    KernelAt (P := P) par menu b n ⊆
+      KernelAt (P := P) par menu b m := by
   induction h with
   | refl => exact Set.Subset.refl _
   | step _ ih =>
     exact Set.Subset.trans
-      (kernelAt_succ_subset (par := par) (menu := menu) (b := b) _)
+      (kernelAt_succ_subset (P := P) (par := par) (menu := menu)
+        (b := b) _)
       ih
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_mono
@@ -435,8 +439,9 @@ theorem successorClosure1324_iff
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    SuccessorClosure1324 par menu b ↔
-      GoodStates par menu b (ViableForever par menu b) := by
+    SuccessorClosure1324 (P := P) par menu b ↔
+      GoodStates (P := P) par menu b
+        (ViableForever (P := P) par menu b) := by
   constructor
   · intro (h1324 : SuccessorClosure1324 par menu b)
       (s : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -459,10 +464,12 @@ theorem viableForever_greatest_good_of_closure
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (h1324 : SuccessorClosure1324 par menu b) :
-    GoodStates par menu b (ViableForever par menu b) ∧
+    (h1324 : SuccessorClosure1324 (P := P) par menu b) :
+    GoodStates (P := P) par menu b
+        (ViableForever (P := P) par menu b) ∧
     ∀ Good : Set (ESCBookBudgetDynamics.EndogenousState I P J),
-      GoodStates par menu b Good → Good ⊆ ViableForever par menu b :=
+      GoodStates par menu b Good →
+        Good ⊆ ViableForever (P := P) par menu b :=
   ⟨(successorClosure1324_iff (par := par) (menu := menu)
       (b := b)).mp h1324,
     fun (Good : Set (ESCBookBudgetDynamics.EndogenousState I P J))
@@ -490,7 +497,7 @@ theorem endogenous_existence_from_kernel
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (h1324 : SuccessorClosure1324 par menu b)
+    (h1324 : SuccessorClosure1324 (P := P) par menu b)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ ViableForever par menu b)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
@@ -514,7 +521,7 @@ theorem endogenous_existence_from_kernel
           (JointComputeFactorChoice.unitCost par.q par.a) ∧
         Step' par (sel t) (state t) (state (t + 1)) :=
   endogenous_equilibrium_exists (par := par) (V := V) (menu := menu)
-    (b := b) (Good := ViableForever par menu b)
+    (b := b) (Good := ViableForever (P := P) par menu b)
     ((successorClosure1324_iff (par := par) (menu := menu)
       (b := b)).mp h1324)
     s0 hs0 hbK hbKc
@@ -713,8 +720,9 @@ theorem acceptance_tests :
     (∀ (par : ComputeEquilibriumParams I κ J)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
         (b : InvariantDomainAndTruncation.DomainBounds),
-      SuccessorClosure1324 par menu b ↔
-        GoodStates par menu b (ViableForever par menu b)) ∧
+      SuccessorClosure1324 (P := P) par menu b ↔
+        GoodStates (P := P) par menu b
+          (ViableForever (P := P) par menu b)) ∧
     (idleState ∈ InvariantDomainAndTruncation.InvariantStates
         stationaryParams witnessMenu witnessBounds ∧
       idleState ∉ ViableForever stationaryParams witnessMenu
@@ -749,7 +757,8 @@ theorem acceptance_tests :
     fun (par : ComputeEquilibriumParams I κ J)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
       (b : InvariantDomainAndTruncation.DomainBounds) =>
-      successorClosure1324_iff (par := par) (menu := menu) (b := b),
+      successorClosure1324_iff (P := P) (par := par) (menu := menu)
+        (b := b),
     ⟨domain_not_viable.1, domain_not_viable.2.2.1⟩,
     ⟨par, V, menu, b, s0, hviable, heq⟩⟩
 

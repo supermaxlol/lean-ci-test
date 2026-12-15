@@ -718,7 +718,7 @@ theorem missing_card_lt_of_complete {e : ReleaseEvidence}
     have hs_new := hsuper hs_mem
     simp only [missingMilestones, completeMilestone,
       Finset.mem_sdiff, Finset.mem_insert] at hs_new
-    exact hs_new.2 (Or.inl rfl)
+    exact hs_new.2 (Or.inl trivial)
 
 #print axioms
   EndogenousReproducingEconomyRelease.missing_card_lt_of_complete
