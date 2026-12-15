@@ -430,8 +430,8 @@ theorem viable_equilibrium_exists_iff_cumulative
     · rintro ⟨h1, h2, h3⟩
       exact hfin.mpr ⟨fun t ht => eq.clears t ht, h1, h2, h3⟩
   · intro t ht hB
-    exact (ComputeFeasibleStateInvariant.kernel_inside_feasible
-      par tr (eq.state t) (eq.feasible t ht)).1 B T hB
+    exact ⟨hB, (eq.feasible t ht).2.1,
+      fun s _ => (eq.feasible t ht).2.2.2.2.2.2.1 s⟩
   · intro t ht
     exact (eq.feasible t ht).2.2.2.2.2.1
   · intro h
@@ -653,10 +653,10 @@ theorem governance_decision_preserves_viability
       rw [hslack t] at h1
       linarith [le_trans h1 (min_le_right _ _)]
   · intro ι' _ _ m c' hpen hcost hbud alloc halloc
-    exact (ComputeConstitutionalAmendments.amendment_cost_incidence (ι := ι')).1 m c' hpen hcost
+    exact (ComputeConstitutionalAmendments.amendment_cost_incidence.{_, 0} (ι := ι')).1 m c' hpen hcost
       hbud alloc halloc
   · intro b spend t
-    exact (ComputeConstitutionalAmendments.amendment_cost_incidence (ι := Fin 1)).2.2.2 b spend t
+    exact (ComputeConstitutionalAmendments.amendment_cost_incidence.{_, 0} (ι := Fin 1)).2.2.2 b spend t
   · intro I' P' K' _ c L lines t dV
     exact ⟨(ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).1,
       (ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).2.1⟩
@@ -1029,6 +1029,8 @@ theorem worked_example_viable_equilibrium :
     exact ⟨econ, hK, hKc, hcons, hsave⟩
   · intro T
     have h := (governance_decision_preserves_viability
+      (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Fin 1)
+      (ι := Fin 1)
       (StochasticComputeSolvency.budgetOf (fun _ => 1) 3)
       (fun _ => 4) (fun _ => 2) (fun _ => 1 / 2)
       (fun _ => 0) (fun _ => 0) (fun _ => True) 2 T
@@ -1454,7 +1456,7 @@ theorem acceptance_tests_wave10 :
         ∃ lam, CostBasedComputeDispatch.MeritOrder ctx.cost
             ctx.cap x lam ∧
           lam ≤ p ∧ ((∃ j, x j < ctx.cap j) → p = lam)) →
-      ComputeMarketClearingMap.ClearingSelection par tr ctx
+      (ComputeMarketClearingMap.ClearingSelection par tr ctx
           s p ↔
         p ∈ ComputeFeasibleStateInvariant.PriceBox tr ∧
         ∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ)
@@ -1469,7 +1471,7 @@ theorem acceptance_tests_wave10 :
             x ∧
           FirmComputeInvestmentFunding.Funding ctx.savings
             ctx.retained ctx.invGoods
-            (ctx.funds - alloc)) ∧
+            (ctx.funds - alloc))) ∧
     (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
@@ -1586,9 +1588,12 @@ theorem acceptance_tests_wave10 :
     exact (DynamicComputeEquilibriumState.state_projection_1024 par V σ T L w r γi hsel hK hL hℓ
       hhours hwage hrent hissue hsimplex).1
   · intro par β p x ℓ budget constitution access book hshare
-    have h := DynamicComputeEquilibriumState.stationary_state_embedding par budget constitution
-      access book hshare
-    exact ⟨h.1, h.2.1⟩
+    exact ⟨(DynamicComputeEquilibriumState.stationary_state_embedding
+        (β := β) (p := p) (x := x) (ℓ := ℓ) par budget constitution
+        access book hshare).1,
+      (DynamicComputeEquilibriumState.stationary_state_embedding
+        (β := β) (p := p) (x := x) (ℓ := ℓ) par budget constitution
+        access book hshare).2.1⟩
   · intro _ par V tr hKmax hKcmax hpmin hp
     have h := ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex par V tr hKmax hKcmax
       hpmin hp
@@ -1804,12 +1809,12 @@ theorem boundaries_wave10 :
             ctx.inputPrice ctx.req j) →
         ¬ ComputeMarketClearingMap.ClearingSelection par tr
             ctx s p) ∧
-      (∀ j, HeterogeneousComputeOperators.unitCostOp
+      ((∀ j, HeterogeneousComputeOperators.unitCostOp
             ctx.inputPrice ctx.req j < p) →
         ComputeMarketClearingMap.ClearingSelection par tr
             ctx s p →
         FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
-            ctx.labour p = ∑ j, ctx.cap j) ∧
+            ctx.labour p = ∑ j, ctx.cap j)) ∧
     ((∀ p : ℝ, ∃ z : ℝ × ℝ × ℝ × ℝ,
         z ≠ 0 ∧ ComputeBudgetWalrasConsistency.walrasValue
             p z = 0) ∧
@@ -1945,8 +1950,8 @@ theorem boundaries_wave10 :
   · intro par tr T Terminal eq
     exact FiniteHorizonComputeEquilibriumExistence.existence_not_viability par tr T Terminal eq
   · intro _ X M Q₀ k₁ k₂ hM hQ hX hk1 hk2 hkne
-    exact ComputeEquilibriumMultiplicityBoundaries.multiplicity_not_identification_failure (ι := ι)
-      (J := J) (S := PUnit) (I := I) hM hQ hX hk1 hk2 hkne
+    exact ComputeEquilibriumMultiplicityBoundaries.multiplicity_not_identification_failure
+      hM hQ hX hk1 hk2 hkne
   · exact ComputeEquilibriumMultiplicityBoundaries.identification_not_existence
 
 #print axioms ComputeEquilibriumViability.boundaries_wave10
