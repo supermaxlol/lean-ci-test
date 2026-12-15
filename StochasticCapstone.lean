@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FixedPointToolkit
+import FixedPointTheorems.kakutani
 import StochasticFiniteCRRA
 import StochasticContextFromChoices
 import StochasticCRRAInfinite
@@ -112,7 +112,13 @@ distinct in every statement below and never conflated.
   1196's honesty NEGATIVE with the updated list — what Milestone 6
   still does not claim, bundled in landed form.
 
-**Built on.** Stage 1277 `FixedPointToolkit.kakutani_interface /
+**Built on.** Stage 1277 `FixedPointToolkit.kakutani_interface`
+(cited here through its direct dependency
+`FixedPointTheorems.kakutani` as `kakutani_fixed_point`, the exact
+theorem the interface wraps: the toolkit module itself cannot be
+imported here because its `SetValuedGND` lineage duplicates
+`SetValuedGND.priceAdjust` already carried by the
+`ArrowDebreuGeneral` chain) /
 toolkit_witness`; Stage 1278 `stochastic_crra_equilibrium_exists /
 floor_not_binding_of_adequacy / zero_price_no_extension /
 crra_witness / degenerate_kernel_regression`; Stage 1279
@@ -387,8 +393,7 @@ theorem acceptance_tests_m6 :
             ∧ ∀ s : Fin 2, (1 : ℝ) / 50
                 < CRRAMultiplicity.statePrices p₂ s) :=
   ⟨fun s hcvx hcmpct hne f hcg hval =>
-      FixedPointToolkit.kakutani_interface s hcvx hcmpct hne f hcg
-        hval,
+      kakutani_fixed_point s hcvx hcmpct hne f hcg hval,
     fun hV => StochasticFiniteCRRA.stochastic_crra_equilibrium_exists
       hV,
     StochasticContextFromChoices.stochastic_context_witness,
