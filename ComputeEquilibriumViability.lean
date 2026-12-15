@@ -658,8 +658,8 @@ theorem governance_decision_preserves_viability
   · intro b spend t
     exact (ComputeConstitutionalAmendments.amendment_cost_incidence.{_, 0} (ι := Fin 1)).2.2.2 b spend t
   · intro I' P' K' _ c L lines t dV
-    exact ⟨(ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).1,
-      (ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV).2.1⟩
+    exact ⟨(ComputeControllerPrivateBenefits.fee_incidence_dated.{_, _, _, 0} c L lines t dV).1,
+      (ComputeControllerPrivateBenefits.fee_incidence_dated.{_, _, _, 0} c L lines t dV).2.1⟩
   · intro ι' _ m lines t fee delay hfee hdelay hF hg hc hex
     exact ⟨(ComputeGovernanceAppeals.appeal_financing
         (I := PUnit) m lines t fee delay hfee hdelay hF hg hc hex).1,
@@ -1028,7 +1028,7 @@ theorem worked_example_viable_equilibrium :
       EndogenousReproducingEconomy.worked_example_wave4.2.2.2.2.2.2
     exact ⟨econ, hK, hKc, hcons, hsave⟩
   · intro T
-    have h := (governance_decision_preserves_viability
+    have h := (governance_decision_preserves_viability.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
       (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Fin 1)
       (ι := Fin 1)
       (StochasticComputeSolvency.budgetOf (fun _ => 1) 3)
@@ -1595,7 +1595,7 @@ theorem acceptance_tests_wave10 :
         (β := β) (p := p) (x := x) (ℓ := ℓ) par budget constitution
         access book hshare).2.1⟩
   · intro _ par V tr hKmax hKcmax hpmin hp
-    have h := ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex par V tr hKmax hKcmax
+    have h := ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex (P := P) par V tr hKmax hKcmax
       hpmin hp
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.2⟩
   · intro _ par V tr s s' hs sel hstep hγi hinvG0 hinvG
@@ -1939,8 +1939,8 @@ theorem boundaries_wave10 :
   · intro par tr ctx s p hA hK hL hγ hp
     exact ComputeMarketClearingMap.boundary_price_not_clearing par tr ctx s p hA hK hL hγ
       hp
-  · have h := ComputeBudgetWalrasConsistency.walras_not_clearing
-    exact ⟨h.1, h.2.1⟩
+  · exact ⟨ComputeBudgetWalrasConsistency.walras_not_clearing.1,
+      ComputeBudgetWalrasConsistency.walras_not_clearing.2.1⟩
   · intro par ctx s t p hA hK hL hγ hγ1 hp
     exact (ComputeBudgetWalrasConsistency.par_accounting_breaks_walras par ctx s t p hA hK hL hγ
       hγ1 hp).1
