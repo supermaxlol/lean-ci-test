@@ -417,7 +417,8 @@ theorem adoption_threshold_iff {e : InnovationEconomy}
         (div_le_iff₀ hA).mp hle
       linarith
   · intro c₁ c₂ h
-    exact add_le_add_left ((div_le_div_iff_of_pos_right hA).mpr h) 1
+    have hdiv := (div_le_div_iff_of_pos_right hA).mpr h
+    linarith
 
 #print axioms EndogenousInnovationAndRND.adoption_threshold_iff
 

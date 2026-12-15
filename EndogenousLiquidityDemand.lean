@@ -343,6 +343,7 @@ theorem optimal_balance {e : LiquidityEconomy} (hk : 0 < e.shortagePenalty) (N :
     linarith
   · unfold optimalBalance
     field_simp
+    ring
 
 #print axioms EndogenousLiquidityDemand.optimal_balance
 

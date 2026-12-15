@@ -342,7 +342,9 @@ theorem ramsey_zero_depreciation (alpha prodA beta : ℝ)
         (ramseyStock alpha prodA beta 0)) = 1 := by
   constructor
   · exact DepreciationGolden.kstar_d_zero alpha prodA beta
-  · rw [DepreciationGolden.kstar_d_zero alpha prodA beta]
+  · rw [show ramseyStock alpha prodA beta 0
+        = ModifiedGoldenRule.kstar alpha prodA beta from
+      DepreciationGolden.kstar_d_zero alpha prodA beta]
     exact ModifiedGoldenRule.golden_rule alpha prodA beta
       halpha halpha1 hA hbeta hbeta1
 #print axioms BenchmarkEconomicModels.ramsey_zero_depreciation
@@ -600,7 +602,6 @@ theorem samuelson_unit_curvature (beta growth eYoung eOld : ℝ)
     have e2 : beta * growth * eOld⁻¹ * (eYoung * eOld) =
         beta * growth * eYoung := by
       field_simp [heOld.ne']
-      ring
     rwa [e1, e2] at h1
   · intro h
     have h1 : eOld / (eYoung * eOld) <
@@ -611,7 +612,6 @@ theorem samuelson_unit_curvature (beta growth eYoung eOld : ℝ)
     have e2 : beta * growth * eYoung / (eYoung * eOld) =
         beta * growth * eOld⁻¹ := by
       field_simp [heYoung.ne', heOld.ne']
-      ring
     rwa [e1, e2] at h1
 #print axioms BenchmarkEconomicModels.samuelson_unit_curvature
 
@@ -660,7 +660,6 @@ theorem ramsey_olg_rate_eq_iff (alpha prodA beta delta growth : ℝ)
   · intro h
     rw [h]
     field_simp [hbeta.ne']
-    ring
 #print axioms BenchmarkEconomicModels.ramsey_olg_rate_eq_iff
 
 /-- **Each household's tilted mean output lies strictly inside the output range** in the
@@ -1079,8 +1078,10 @@ theorem witness_1359 :
       (fun i c hc => log_hasDeriv c hc)
     obtain ⟨R, theta, b, h1, h2, h3, h4⟩ := h
     refine ⟨R, theta, b, ?_, ?_, h3, h4⟩
-    · simpa using h1
-    · simpa using h2
+    · have h1' : (1 / 2 : ℝ) - 1 < netRate R := h1
+      exact h1'
+    · have h2' : netRate R < 2 - 1 := h2
+      exact h2'
   have hheadline := headline_benchmarks witnessParams Real.log
     (fun c hc => log_hasDeriv c hc)
     (by norm_num [witnessParams]) (by norm_num [witnessParams])

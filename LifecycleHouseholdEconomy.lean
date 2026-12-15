@@ -304,7 +304,7 @@ def netSavingAt (e : LifecycleHousehold) (c : ℕ → ℝ)
 /-- The ownership-share path under consumption path `c`:
 the initial share, rising each age by net saving over
 capital value. -/
-def sharePath (e : LifecycleHousehold) (c : ℕ → ℝ) :
+noncomputable def sharePath (e : LifecycleHousehold) (c : ℕ → ℝ) :
     ℕ → ℝ
   | 0 => e.ownershipShare
   | t + 1 => sharePath e c t
@@ -322,14 +322,14 @@ def lifetimeResources (e : LifecycleHousehold) : ℝ :=
 
 /-- Smoothed consumption: lifetime resources spread evenly
 over the three ages. -/
-def smoothedConsumption (e : LifecycleHousehold) : ℝ :=
+noncomputable def smoothedConsumption (e : LifecycleHousehold) : ℝ :=
   lifetimeResources e / 3
 
 #print axioms LifecycleHouseholdEconomy.smoothedConsumption
 
 /-- The pension replacement rate: pension over peak labour
 income. -/
-def replacementRate (e : LifecycleHousehold) : ℝ :=
+noncomputable def replacementRate (e : LifecycleHousehold) : ℝ :=
   e.pension / (e.peakWage * e.peakHours)
 
 #print axioms LifecycleHouseholdEconomy.replacementRate
@@ -337,7 +337,7 @@ def replacementRate (e : LifecycleHousehold) : ℝ :=
 /-- The ownership share after saving `saving` while capital
 value grows by `growth`: holdings plus saving over the
 grown capital value. -/
-def dilutedShare (e : LifecycleHousehold) (saving : ℝ)
+noncomputable def dilutedShare (e : LifecycleHousehold) (saving : ℝ)
     (growth : ℝ) : ℝ :=
   (e.ownershipShare * e.capitalValue + saving)
     / (e.capitalValue + growth)
@@ -427,7 +427,7 @@ theorem budget_identity {e : LifecycleHousehold}
     · intro h
       have hnn : 0 ≤ wealthPath e c t + incomeAt e t
           - c t :=
-        nonneg_of_mul_nonneg_left h hR
+        nonneg_of_mul_nonneg_right h hR
       linarith
     · intro h
       exact mul_nonneg hR.le (by linarith)
@@ -466,6 +466,7 @@ theorem wealth_hump {e : LifecycleHousehold} {c : ℕ → ℝ}
   have hs0' : savingAt e c 0
       = e.initialWealth + netSavingAt e c 0 := by
     unfold savingAt netSavingAt
+    show e.initialWealth + incomeAt e 0 - c 0 = _
     ring
   have hs1' : savingAt e c 1
       = wealthPath e c 1 + netSavingAt e c 1 := by
@@ -517,11 +518,10 @@ theorem retirement_adequacy {e : LifecycleHousehold}
     · intro h
       have hnn : 0 ≤ wealthPath e c 2 + incomeAt e 2
           - c 2 :=
-        nonneg_of_mul_nonneg_left h hR
+        nonneg_of_mul_nonneg_right h hR
       rw [hc2] at hnn
       linarith
     · intro h
-      rw [hc2] at h
       exact mul_nonneg hR.le (by linarith)
   · unfold retirementResources incomeAt labourIncome
       pensionIncome
@@ -896,11 +896,11 @@ theorem retirement_shortfall_NEGATIVE
         < 0 := by linarith
     exact mul_neg_of_pos_of_neg hR hneg
   · intro hnn
-    show 0 ≤ e.grossReturn
-        * (wealthPath e c 2 + incomeAt e 2 - c 2) at hnn
+    have hnn2 : 0 ≤ e.grossReturn
+        * (wealthPath e c 2 + incomeAt e 2 - c 2) := hnn
     have hnn' : 0 ≤ wealthPath e c 2 + incomeAt e 2
         - c 2 :=
-      nonneg_of_mul_nonneg_left hnn hR
+      nonneg_of_mul_nonneg_right hnn2 hR
     linarith
 
 #print axioms LifecycleHouseholdEconomy.retirement_shortfall_NEGATIVE
@@ -912,7 +912,7 @@ ownership), discount `9 / 10`, leisure weight `1`,
 ownership share `1 / 4`, revenue `8`, wage share `1 / 2`,
 consumption floor `13 / 4`, initial wealth `0`, capital
 value `10`. -/
-def witnessHousehold : LifecycleHousehold where
+noncomputable def witnessHousehold : LifecycleHousehold where
   youngWage := 4
   youngHours := 1 / 2
   peakWage := 6
@@ -932,7 +932,7 @@ def witnessHousehold : LifecycleHousehold where
 
 /-- The witness consumption path: `2` when young, `4` at
 peak, `9 / 2` in retirement. -/
-def witnessConsumption (t : ℕ) : ℝ :=
+noncomputable def witnessConsumption (t : ℕ) : ℝ :=
   if t = 0 then 2
   else if t = 1 then 4
   else 9 / 2

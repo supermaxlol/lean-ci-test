@@ -330,7 +330,7 @@ theorem ray_returns_bounds {I : Type*} [Fintype I]
         one_mul]
     simpa only [hfun] using h
   have hmul := mul_le_mul_of_nonneg_left hscaled hcpos.le
-  rw [mul_assoc, mul_one_div_cancel hcpos.ne', one_mul] at hmul
+  rw [← mul_assoc, mul_one_div_cancel hcpos.ne', one_mul] at hmul
   exact hmul
 
 #print axioms GeneralProductionTechnology.ray_returns_bounds
@@ -349,7 +349,7 @@ theorem degree_le_one_of_pos_output {I : Type*} [Fintype I]
     (ray_returns_bounds T x hx).2 2 (by norm_num)
   rw [T.homogeneous 2 x (by norm_num) hx] at hle
   have h2 : (2 : ℝ) ^ T.degree ≤ 2 :=
-    (mul_le_mul_right hxpos).mp hle
+    le_of_mul_le_mul_right hle hxpos
   by_contra h
   push_neg at h
   have hlt : (2 : ℝ) ^ (1 : ℝ) < (2 : ℝ) ^ T.degree :=
@@ -387,7 +387,7 @@ theorem euler_general {I : Type*} [Fintype I]
   have hpoint : T.output (fun i : I => (1 : ℝ) * x i) =
       (1 : ℝ) ^ T.degree * T.output x := by
     simp
-  exact hray.unique (hderiv.congr_of_eventuallyEq heq hpoint)
+  exact hray.unique (hderiv.congr_of_eventuallyEq heq)
 
 #print axioms GeneralProductionTechnology.euler_general
 
@@ -543,7 +543,8 @@ theorem cost_scaling_crs {I : Type*} [Fintype I]
       funext i
       ring
     rw [hfun, T.homogeneous (1 / c) y (by positivity) hy.1,
-      hdeg, Real.rpow_one, one_div, ← div_eq_mul_inv,
+      hdeg, Real.rpow_one, one_div,
+      mul_comm (c⁻¹ : ℝ) (T.output y), ← div_eq_mul_inv,
       le_div_iff₀ hc]
     linarith [hy.2]
   have hzcost : (∑ i : I, w i * (y i / c)) =
@@ -564,7 +565,7 @@ theorem cost_scaling_crs {I : Type*} [Fintype I]
 /-- The CES aggregate with weights `a` and exponent `ρ`:
 `(∑ i, a i * (x i) ^ ρ) ^ (1 / ρ)`. Defined for every `ρ`;
 the homogeneity theorem assumes `ρ ≠ 0`. -/
-def cesOutput {I : Type*} [Fintype I] (a : I → ℝ) (ρ : ℝ)
+noncomputable def cesOutput {I : Type*} [Fintype I] (a : I → ℝ) (ρ : ℝ)
     (x : I → ℝ) : ℝ :=
   (∑ i : I, a i * (x i) ^ ρ) ^ (1 / ρ)
 
@@ -677,7 +678,7 @@ def leontiefTechnology : Technology (Fin 2) where
 /-- The square-root-sum technology `sqrt (x 0) + sqrt (x 1)`
 on two inputs, degree `1 / 2`: decreasing returns, neither
 input essential. The witness technology below. -/
-def sqrtTechnology : Technology (Fin 2) where
+noncomputable def sqrtTechnology : Technology (Fin 2) where
   output := fun x : Fin 2 → ℝ =>
     Real.sqrt (x 0) + Real.sqrt (x 1)
   degree := 1 / 2
@@ -688,10 +689,10 @@ def sqrtTechnology : Technology (Fin 2) where
     (Real.sqrt_le_sqrt (hxy 0)) (Real.sqrt_le_sqrt (hxy 1))
   concave := by
     intro x y hx hy t ht0 ht1
-    have h0 := Real.concaveOn_sqrt.2 (hx 0) (hy 0) ht0
+    have h0 := Real.strictConcaveOn_sqrt.concaveOn.2 (hx 0) (hy 0) ht0
       (show (0 : ℝ) ≤ 1 - t by linarith)
       (show t + (1 - t) = 1 by ring)
-    have h1 := Real.concaveOn_sqrt.2 (hx 1) (hy 1) ht0
+    have h1 := Real.strictConcaveOn_sqrt.concaveOn.2 (hx 1) (hy 1) ht0
       (show (0 : ℝ) ≤ 1 - t by linarith)
       (show t + (1 - t) = 1 by ring)
     simp only [smul_eq_mul] at h0 h1
@@ -962,7 +963,7 @@ def witnessInput : Fin 2 → ℝ :=
 
 /-- Marginal products of `sqrtTechnology` at `witnessInput`:
 `(1 / 4, 1 / 6)`. -/
-def witnessMarginal : Fin 2 → ℝ :=
+noncomputable def witnessMarginal : Fin 2 → ℝ :=
   fun i : Fin 2 => if i = 0 then 1 / 4 else 1 / 6
 
 #print axioms GeneralProductionTechnology.witnessMarginal

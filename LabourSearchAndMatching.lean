@@ -45,7 +45,7 @@ programme, inside the match). The labour force is normalised
 to one, so unemployment `u` and employment `1 - u` are
 shares. Market tightness is `θ = V / U`, vacancies per
 unemployed worker. The matching function is the
-constant-returns form `matches = A * U * V / (U + V)`:
+constant-returns form `matchQty = A * U * V / (U + V)`:
 matches rise in each input, are bounded by the scarcer side
 up to the efficiency factor, and deliver a job-finding rate
 `f(θ) = A * θ / (1 + θ)` and a vacancy-filling rate
@@ -271,48 +271,48 @@ structure MatchingEconomy where
 /-- Matches formed from `U` unemployed workers and `V`
 vacancies: the constant-returns rational matching function
 `A * U * V / (U + V)`. -/
-def matches (e : MatchingEconomy) (U : ℝ) (V : ℝ) : ℝ :=
+noncomputable def matchQty (e : MatchingEconomy) (U : ℝ) (V : ℝ) : ℝ :=
   e.matchingEfficiency * U * V / (U + V)
 
-#print axioms LabourSearchAndMatching.matches
+#print axioms LabourSearchAndMatching.matchQty
 
 /-- Market tightness: vacancies per unemployed worker. -/
-def tightness (U : ℝ) (V : ℝ) : ℝ :=
+noncomputable def tightness (U : ℝ) (V : ℝ) : ℝ :=
   V / U
 
 #print axioms LabourSearchAndMatching.tightness
 
 /-- Job-finding rate at tightness `θ`: matches per unemployed
 worker, `A * θ / (1 + θ)`. -/
-def jobFindingRate (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def jobFindingRate (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   e.matchingEfficiency * θ / (1 + θ)
 
 #print axioms LabourSearchAndMatching.jobFindingRate
 
 /-- Vacancy-filling rate at tightness `θ`: matches per
 vacancy, `A / (1 + θ)`. -/
-def vacancyFillingRate (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def vacancyFillingRate (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   e.matchingEfficiency / (1 + θ)
 
 #print axioms LabourSearchAndMatching.vacancyFillingRate
 
 /-- Steady-state unemployment share at tightness `θ`: flow
 balance `s * (1 - u) = f(θ) * u` solved for `u`. -/
-def steadyUnemployment (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def steadyUnemployment (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   e.separationRate / (e.separationRate + jobFindingRate e θ)
 
 #print axioms LabourSearchAndMatching.steadyUnemployment
 
 /-- Steady-state employment share: one minus steady
 unemployment, the labour force being normalised to one. -/
-def steadyEmployment (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def steadyEmployment (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   1 - steadyUnemployment e θ
 
 #print axioms LabourSearchAndMatching.steadyEmployment
 
 /-- Steady-state vacancies at tightness `θ`: tightness times
 steady unemployment. -/
-def steadyVacancies (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def steadyVacancies (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   θ * steadyUnemployment e θ
 
 #print axioms LabourSearchAndMatching.steadyVacancies
@@ -342,7 +342,7 @@ def workerSurplus (e : MatchingEconomy) (θ : ℝ) : ℝ :=
 
 /-- Value of a filled job at tightness `θ`: flow surplus
 capitalised at the discount-plus-separation rate. -/
-def jobValue (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def jobValue (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   firmSurplus e θ / (e.discountRate + e.separationRate)
 
 #print axioms LabourSearchAndMatching.jobValue
@@ -350,14 +350,14 @@ def jobValue (e : MatchingEconomy) (θ : ℝ) : ℝ :=
 /-- Value of an open vacancy at tightness `θ`: the flow
 vacancy cost against the filling rate times the filled-job
 value. Free entry drives this to zero. -/
-def vacancyValue (e : MatchingEconomy) (θ : ℝ) : ℝ :=
+noncomputable def vacancyValue (e : MatchingEconomy) (θ : ℝ) : ℝ :=
   -e.vacancyCost + vacancyFillingRate e θ * jobValue e θ
 
 #print axioms LabourSearchAndMatching.vacancyValue
 
 /-- Unemployment next period at tightness `θ`: separations
 flow in from employment, matches flow out. -/
-def nextUnemployment (e : MatchingEconomy) (θ : ℝ)
+noncomputable def nextUnemployment (e : MatchingEconomy) (θ : ℝ)
     (u : ℝ) : ℝ :=
   u + e.separationRate * (1 - u) - jobFindingRate e θ * u
 
@@ -391,9 +391,9 @@ same time. -/
 theorem matching_properties {e : MatchingEconomy}
     (hA : 0 < e.matchingEfficiency) :
     (∀ U : ℝ, ∀ V : ℝ, 0 < U → 0 < V →
-      0 < matches e U V ∧
-      matches e U V = U * jobFindingRate e (tightness U V) ∧
-      matches e U V = V * vacancyFillingRate e
+      0 < matchQty e U V ∧
+      matchQty e U V = U * jobFindingRate e (tightness U V) ∧
+      matchQty e U V = V * vacancyFillingRate e
         (tightness U V)) ∧
     (∀ θ : ℝ, 0 < θ →
       jobFindingRate e θ = θ * vacancyFillingRate e θ ∧
@@ -408,12 +408,12 @@ theorem matching_properties {e : MatchingEconomy}
   · intro U V hU hV
     have hsum : (0 : ℝ) < U + V := by linarith
     refine ⟨?_, ?_, ?_⟩
-    · unfold matches
+    · unfold matchQty
       exact div_pos (by positivity) hsum
-    · unfold matches jobFindingRate tightness
+    · unfold matchQty jobFindingRate tightness
       field_simp
       ring
-    · unfold matches vacancyFillingRate tightness
+    · unfold matchQty vacancyFillingRate tightness
       field_simp
       ring
   · intro θ hθ
@@ -437,10 +437,10 @@ theorem matching_properties {e : MatchingEconomy}
     have h2 : (0 : ℝ) < 1 + θ₂ := by linarith
     constructor
     · unfold jobFindingRate
-      rw [div_lt_div_iff h1 h2]
+      rw [div_lt_div_iff₀ h1 h2]
       nlinarith [mul_pos hA (sub_pos.mpr hlt)]
     · unfold vacancyFillingRate
-      rw [div_lt_div_iff h2 h1]
+      rw [div_lt_div_iff₀ h2 h1]
       nlinarith [mul_pos hA (sub_pos.mpr hlt)]
 
 #print axioms LabourSearchAndMatching.matching_properties
@@ -466,10 +466,10 @@ theorem congestion_externalities {e : MatchingEconomy}
         < e.matchingEfficiency * U / (U + V₁)) := by
   constructor
   · intro U₁ U₂ V hU₁ hlt hV
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith [mul_pos (mul_pos hA hV) (sub_pos.mpr hlt)]
   · intro U V₁ V₂ hU hV₁ hlt
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith [mul_pos (mul_pos hA hU) (sub_pos.mpr hlt)]
 
 #print axioms LabourSearchAndMatching.congestion_externalities
@@ -535,7 +535,7 @@ theorem steady_state_unemployment {e : MatchingEconomy}
         < jobFindingRate e θ₂ :=
       ((matching_properties hA).2.2 θ₁ θ₂ hθ₁ hlt).1
     unfold steadyUnemployment
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith [mul_pos hs (sub_pos.mpr hmono)]
   · intro A₂ hA₂ θ hθ
     have h := hf θ hθ
@@ -544,7 +544,7 @@ theorem steady_state_unemployment {e : MatchingEconomy}
             { e with matchingEfficiency := A₂ } θ := by
       show e.matchingEfficiency * θ / (1 + θ)
         < A₂ * θ / (1 + θ)
-      rw [div_lt_div_iff (by linarith) (by linarith)]
+      rw [div_lt_div_iff₀ (by linarith) (by linarith)]
       nlinarith [mul_pos (sub_pos.mpr hA₂) hθ,
         mul_pos (sub_pos.mpr hA₂) (mul_pos hθ hθ)]
     show e.separationRate
@@ -553,7 +553,7 @@ theorem steady_state_unemployment {e : MatchingEconomy}
                 { e with matchingEfficiency := A₂ } θ)
         < e.separationRate
           / (e.separationRate + jobFindingRate e θ)
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith [mul_pos hs (sub_pos.mpr hf₂)]
   · intro s₂ hs₂ θ hθ
     have h := hf θ hθ
@@ -561,7 +561,7 @@ theorem steady_state_unemployment {e : MatchingEconomy}
     show e.separationRate
           / (e.separationRate + jobFindingRate e θ)
         < s₂ / (s₂ + jobFindingRate e θ)
-    rw [div_lt_div_iff (by linarith) (by linarith)]
+    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
     nlinarith [mul_pos (sub_pos.mpr hs₂) h]
 
 #print axioms LabourSearchAndMatching.steady_state_unemployment
@@ -580,7 +580,7 @@ theorem beveridge_relation {e : MatchingEconomy}
     (hs : 0 < e.separationRate) :
     (∀ θ : ℝ, 0 < θ →
       e.separationRate * (1 - steadyUnemployment e θ)
-        = matches e (steadyUnemployment e θ)
+        = matchQty e (steadyUnemployment e θ)
             (steadyVacancies e θ)) ∧
     (∀ θ₁ : ℝ, ∀ θ₂ : ℝ, 0 < θ₁ → θ₁ < θ₂ →
       steadyUnemployment e θ₂ < steadyUnemployment e θ₁ ∧
@@ -596,10 +596,10 @@ theorem beveridge_relation {e : MatchingEconomy}
       ((steady_state_unemployment hA hs).1 θ hθ).1
     have hflow := ((steady_state_unemployment hA hs).1 θ
       hθ).2.2.2
-    have hmatch : matches e (steadyUnemployment e θ)
+    have hmatch : matchQty e (steadyUnemployment e θ)
           (steadyVacancies e θ)
         = steadyUnemployment e θ * jobFindingRate e θ := by
-      unfold matches steadyVacancies jobFindingRate
+      unfold matchQty steadyVacancies jobFindingRate
       field_simp
       ring
     unfold steadyEmployment at hflow
@@ -622,7 +622,7 @@ theorem beveridge_relation {e : MatchingEconomy}
       field_simp
       ring
     rw [hvac θ₁ hθ₁, hvac θ₂ hθ₂,
-      div_lt_div_iff
+      div_lt_div_iff₀
         (by nlinarith [mul_pos hs
               (show (0 : ℝ) < 1 + θ₁ by linarith),
             mul_pos hA hθ₁])
@@ -847,7 +847,7 @@ theorem job_destruction {e : MatchingEconomy}
       (∀ w₂ : ℝ, w < w₂ → y' - w₂ < y' - w)) ∧
     (∀ θ : ℝ, 0 < θ →
       e.separationRate * steadyEmployment e θ
-        = matches e (steadyUnemployment e θ)
+        = matchQty e (steadyUnemployment e θ)
             (steadyVacancies e θ)) := by
   constructor
   · intro y' w
@@ -900,9 +900,9 @@ theorem labour_mobility {e : MatchingEconomy} :
     have h1 : w₂ - w₁ ≤ e.mobilityCost :=
       le_trans (le_abs_self (w₂ - w₁)) h
     have h2 : w₁ - w₂ ≤ e.mobilityCost := by
-      have := le_trans (le_abs_self (w₁ - w₂)) (by
-        rwa [abs_sub_comm] at h)
-      exact this
+      have h' : |w₁ - w₂| ≤ e.mobilityCost := by
+        rwa [abs_sub_comm] at h
+      exact le_trans (le_abs_self (w₁ - w₂)) h'
     unfold mobilityGain
     constructor <;> linarith
   · intro w₁ w₂ w₃ h
@@ -1106,8 +1106,8 @@ theorem wage_floor_NEGATIVE {e : MatchingEconomy}
       -e.vacancyCost + vacancyFillingRate e θ
           * ((e.productivity - wbar)
             / (e.discountRate + e.separationRate)) < 0) ∧
-    (∀ U : ℝ, ∀ V : ℝ, 0 < matches e U V →
-      matches e U V * (e.productivity - wbar) < 0) := by
+    (∀ U : ℝ, ∀ V : ℝ, 0 < matchQty e U V →
+      matchQty e U V * (e.productivity - wbar) < 0) := by
   have hneg : e.productivity - wbar < 0 := by linarith
   refine ⟨hneg, ?_, ?_⟩
   · intro θ hq
@@ -1195,7 +1195,7 @@ separation `1 / 20`, bargaining power `1 / 2`, productivity
 `10`, outside value `2`, vacancy cost `8 / 5`, discount rate
 `9 / 20`, mobility cost `1`, ownership share `1 / 4`. At
 tightness `1` free entry holds exactly. -/
-def witnessEconomy : MatchingEconomy where
+noncomputable def witnessEconomy : MatchingEconomy where
   matchingEfficiency := 1 / 2
   separationRate := 1 / 20
   bargainingPower := 1 / 2
@@ -1234,7 +1234,7 @@ theorem witness_concrete :
     steadyUnemployment witnessEconomy 1 = 1 / 6 ∧
     steadyEmployment witnessEconomy 1 = 5 / 6 ∧
     steadyVacancies witnessEconomy 1 = 1 / 6 ∧
-    matches witnessEconomy (1 / 6) (1 / 6) = 1 / 24 ∧
+    matchQty witnessEconomy (1 / 6) (1 / 6) = 1 / 24 ∧
     witnessEconomy.separationRate
         * steadyEmployment witnessEconomy 1 = 1 / 24 ∧
     bargainedWage witnessEconomy 1 = 34 / 5 ∧
@@ -1265,7 +1265,7 @@ theorem witness_concrete :
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     norm_num [witnessEconomy, jobFindingRate,
       vacancyFillingRate, steadyUnemployment,
-      steadyEmployment, steadyVacancies, matches,
+      steadyEmployment, steadyVacancies, matchQty,
       bargainedWage, workerSurplus, firmSurplus, jobValue,
       vacancyValue, workerOwnerIncome, nextUnemployment,
       mobilityGain, tightness]

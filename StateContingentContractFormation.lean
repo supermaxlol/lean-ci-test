@@ -304,9 +304,10 @@ theorem net_receipts_eq_receipts (pkg : FormationPackage P S J) (t : ℕ) (hne :
   have h := (ledger_budget_join (P := P) (K := JobKind)
     (ledgerOf pkg) zeroLines t pkg.book hne).2.1
   refine ⟨h, fun s : S => fun hs : pkg.dateOf s = t => ?_⟩
-  rw [h]
-  show receipts pkg.book t = receipts pkg.book (pkg.dateOf s)
-  rw [hs]
+  have h2 : receipts pkg.book t = payoffOf pkg s := by
+    show receipts pkg.book t = receipts pkg.book (pkg.dateOf s)
+    rw [hs]
+  exact h.trans h2
 
 #print axioms StateContingentContractFormation.net_receipts_eq_receipts
 
@@ -346,8 +347,11 @@ theorem priced_from_recognised (pkg : FormationPackage P S J) (μ : S → ℝ) (
     StateContingentComputeClaims.priceOf pkg.statePrice (payoffOf pkg)) =
     StateContingentComputeClaims.priceOf pkg.statePrice (payoffOf pkg) ∧ rightValueOf pkg =
     RiskAdjustedComputeEquityValuation.equityValue pkg.statePrice (claimOf pkg) :=
-  contingent_right_priced (P := P) (S := S) pkg.statePrice
-    (rightOf pkg) μ g hμ hg α hα
+  by
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ :=
+    contingent_right_priced (P := P) (S := S) pkg.statePrice
+      (rightOf pkg) μ g hμ hg α hα
+  exact ⟨h1, h2, h3, h4, h5⟩
 
 #print axioms StateContingentContractFormation.priced_from_recognised
 
@@ -408,11 +412,9 @@ theorem budget_from_recognised (pkg : FormationPackage P S J) (t : ℕ) (T : ℕ
     (EscFinancedProject.escBudget pkg.book pkg.lines).cash t + receipts pkg.book t +
     pkg.lines.resaleProceeds t + pkg.lines.financeIn t - pkg.lines.inputCost t -
     pkg.lines.wages t - pkg.lines.maintenance t - pkg.lines.capex t -
-    pkg.lines.distributions t ∧ (({ pkg.lines with receipts :=
-    EscFinancedProject.owedReceipts pkg.book } : ComputeFirmBudgetPath.Budget).cash T -
+    pkg.lines.distributions t ∧ (({ pkg.lines with receipts := EscFinancedProject.owedReceipts pkg.book } : ComputeFirmBudgetPath.Budget).cash T -
     (EscFinancedProject.escBudget pkg.book pkg.lines).cash T = receivables pkg.book T -
-    receivables pkg.book 0) ∧ (({ pkg.lines with receipts := EscFinancedProject.owedReceipts
-    pkg.book } : ComputeFirmBudgetPath.Budget).cash T < receivables pkg.book T - receivables
+    receivables pkg.book 0) ∧ (({ pkg.lines with receipts := EscFinancedProject.owedReceipts pkg.book } : ComputeFirmBudgetPath.Budget).cash T < receivables pkg.book T - receivables
     pkg.book 0 → ¬ (EscFinancedProject.escBudget pkg.book pkg.lines).Solvent T) :=
   ⟨EscFinancedProject.esc_budget_identity (P := P)
       (b := pkg.book) (lines := pkg.lines) t,
@@ -586,7 +588,7 @@ theorem negative_right_not_cash_at_package (pkg : FormationPackage P S J) (hpric
     settledDone pkg.book t) (hout : settledOutage pkg.book (t + 1) = settledOutage pkg.book
     t) : 0 < rightValueOf pkg ∧ receipts pkg.book t = 0 ∧ (∀ spend : ℝ, spend ≤ (0 : ℝ) → ¬
     0 < spend) ∧ (∀ m : ℤ, ∀ p : ℤ, (-m) + p + (m - p) = 0) :=
-  let h := contingent_right_not_cash (P := P) (S := S)
+  let h := contingent_right_not_cash.{_, _, 0} (P := P) (S := S)
     pkg.statePrice hprice (rightOf pkg) hshare hpay s₀ hs₀
     pkg.book t hdone hout
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
@@ -733,7 +735,7 @@ def witnessHist : List (Event JobKind) :=
 2`, states dated at transitions `0` and `1`, state prices `3 / 5` and `2 / 5`, one-half
 quality gates, clearing price `8` and quantity `2` with no false leg, coherent stocks,
 escrow `3`, haircut `1 / 5`. -/
-def witnessPackage : FormationPackage (Fin 2) (Fin 2) (Fin 1) where
+noncomputable def witnessPackage : FormationPackage (Fin 2) (Fin 2) (Fin 1) where
   book :=
     { buyer := 0
       op := 1
@@ -870,7 +872,7 @@ theorem witness : FormationHypotheses witnessPackage 0 (fun _i : ℕ => True) (f
     witnessPackage := by
   have hhyp : FormationHypotheses witnessPackage 0
       (fun _i : ℕ => True) (fun _i : ℕ => False)
-      (fun _i : ℕ => True) where
+      (fun _i : ℕ => True) := {
     share_nonneg := by norm_num [witnessPackage]
     share_le_one := by norm_num [witnessPackage]
     payoff_nonneg := by
@@ -898,7 +900,7 @@ theorem witness : FormationHypotheses witnessPackage 0 (fun _i : ℕ => True) (f
     dispute_coherent := rfl
     escrow_nonneg := by norm_num [witnessPackage]
     haircut_nonneg := by norm_num [witnessPackage]
-    haircut_le_one := by norm_num [witnessPackage]
+    haircut_le_one := by norm_num [witnessPackage] }
   have hclaim0 : claimOf witnessPackage 0 = 5 / 2 := by
     show witnessPackage.share * payoffOf witnessPackage 0 = 5 / 2
     rw [witness_payoff.1]

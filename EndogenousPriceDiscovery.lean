@@ -127,6 +127,8 @@ quotes reflect value or cost; no number about any real economy, market or good.
 
 namespace EndogenousPriceDiscovery
 
+noncomputable section
+
 /-- A decentralised scalar market: linear demand and supply schedules, an
 excess-demand price revision speed, value and cost behind the gains from trade,
 bid and ask quotes, a capacity cap and a transaction wedge. Each field on its
@@ -166,13 +168,13 @@ def excess (m : PriceMarket) (p : ℝ) : ℝ :=
 #print axioms EndogenousPriceDiscovery.excess
 
 /-- The clearing price formed by the two schedules. -/
-def clearingPrice (m : PriceMarket) : ℝ :=
+noncomputable def clearingPrice (m : PriceMarket) : ℝ :=
   (m.demandIntercept - m.supplyBase) / (m.demandSlope + m.supplySlope)
 
 #print axioms EndogenousPriceDiscovery.clearingPrice
 
 /-- The clearing quantity formed by the two schedules. -/
-def clearingQty (m : PriceMarket) : ℝ :=
+noncomputable def clearingQty (m : PriceMarket) : ℝ :=
   (m.supplySlope * m.demandIntercept + m.demandSlope * m.supplyBase)
     / (m.demandSlope + m.supplySlope)
 
@@ -200,7 +202,7 @@ def spread (m : PriceMarket) : ℝ :=
 #print axioms EndogenousPriceDiscovery.spread
 
 /-- Midpoint of the bid and ask quotes. -/
-def midpoint (m : PriceMarket) : ℝ :=
+noncomputable def midpoint (m : PriceMarket) : ℝ :=
   (m.bid + m.ask) / 2
 
 #print axioms EndogenousPriceDiscovery.midpoint
@@ -243,27 +245,27 @@ def cappedTraded (m : PriceMarket) (p : ℝ) : ℝ :=
 #print axioms EndogenousPriceDiscovery.cappedTraded
 
 /-- The price rationing demand down to capacity. -/
-def rationingPrice (m : PriceMarket) : ℝ :=
+noncomputable def rationingPrice (m : PriceMarket) : ℝ :=
   (m.demandIntercept - m.capacity) / m.demandSlope
 
 #print axioms EndogenousPriceDiscovery.rationingPrice
 
 /-- Seller-received price when buyers pay the wedge on top: demand at the
 buyer price equals supply at this price. -/
-def wedgeSellerPrice (m : PriceMarket) : ℝ :=
+noncomputable def wedgeSellerPrice (m : PriceMarket) : ℝ :=
   (m.demandIntercept - m.supplyBase - m.demandSlope * m.wedge)
     / (m.demandSlope + m.supplySlope)
 
 #print axioms EndogenousPriceDiscovery.wedgeSellerPrice
 
 /-- Buyer-paid price under the wedge: seller price plus wedge. -/
-def wedgeBuyerPrice (m : PriceMarket) : ℝ :=
+noncomputable def wedgeBuyerPrice (m : PriceMarket) : ℝ :=
   wedgeSellerPrice m + m.wedge
 
 #print axioms EndogenousPriceDiscovery.wedgeBuyerPrice
 
 /-- Quantity traded under the wedge: demand at the buyer price. -/
-def wedgeQty (m : PriceMarket) : ℝ :=
+noncomputable def wedgeQty (m : PriceMarket) : ℝ :=
   demand m (wedgeBuyerPrice m)
 
 #print axioms EndogenousPriceDiscovery.wedgeQty
@@ -295,7 +297,9 @@ theorem clearing_existence_uniqueness (m : PriceMarket)
     field_simp
     ring
   · intro p hp
-    unfold excess demand supply clearingPrice at hp ⊢
+    unfold excess at hp
+    unfold demand supply at hp
+    unfold clearingPrice
     rw [eq_div_iff hS']
     linarith [hp]
   · unfold clearingPrice
@@ -371,7 +375,7 @@ theorem comparative_statics_shifts (m : PriceMarket)
       = m.supplySlope * Δ / (m.demandSlope + m.supplySlope) ∧
     clearingPrice { m with supplyBase := m.supplyBase + Δ }
         - clearingPrice m
-      = -Δ / (m.demandSlope + m.supplySlope) ∧
+      = -(Δ / (m.demandSlope + m.supplySlope)) ∧
     clearingQty { m with supplyBase := m.supplyBase + Δ }
         - clearingQty m
       = m.demandSlope * Δ / (m.demandSlope + m.supplySlope) ∧
@@ -389,7 +393,7 @@ theorem comparative_statics_shifts (m : PriceMarket)
     ring
   have e3 : clearingPrice { m with supplyBase := m.supplyBase + Δ }
         - clearingPrice m
-      = -Δ / (m.demandSlope + m.supplySlope) := by
+      = -(Δ / (m.demandSlope + m.supplySlope)) := by
     unfold clearingPrice
     field_simp
     ring
@@ -403,11 +407,19 @@ theorem comparative_statics_shifts (m : PriceMarket)
   · intro hΔ
     have hpos : (0 : ℝ) < Δ / (m.demandSlope + m.supplySlope) :=
       div_pos hΔ hS
-    linarith [e1, hpos]
+    have e1' : clearingPrice
+          { m with demandIntercept := m.demandIntercept + Δ }
+        - clearingPrice m
+        = Δ / (m.demandSlope + m.supplySlope) := e1
+    linarith [e1', hpos]
   · intro hΔ
     have hpos : (0 : ℝ) < Δ / (m.demandSlope + m.supplySlope) :=
       div_pos hΔ hS
-    linarith [e3, hpos]
+    have e3' : clearingPrice
+          { m with supplyBase := m.supplyBase + Δ }
+        - clearingPrice m
+        = -(Δ / (m.demandSlope + m.supplySlope)) := e3
+    linarith [e3', hpos]
 
 #print axioms EndogenousPriceDiscovery.comparative_statics_shifts
 
@@ -565,11 +577,13 @@ theorem quotes_and_gains_split (m : PriceMarket) :
   · constructor
     · intro h
       obtain ⟨p, hp1, hp2⟩ := h
-      unfold buyerSurplus sellerSurplus at hp1 hp2
+      unfold buyerSurplus at hp1
+      unfold sellerSurplus at hp2
       linarith
     · intro h
-      exact ⟨m.sellerCost, by unfold buyerSurplus; linarith,
-        by unfold sellerSurplus; linarith⟩
+      exact ⟨m.sellerCost,
+        by show (0 : ℝ) ≤ m.buyerValue - m.sellerCost; linarith,
+        by show (0 : ℝ) ≤ m.sellerCost - m.sellerCost; linarith⟩
   · unfold buyerSurplus
     ring
   · unfold sellerSurplus
@@ -789,14 +803,16 @@ theorem adjustment_instability_NEGATIVE (m : PriceMarket)
   refine ⟨?_, ?_, ?_⟩
   · intro hk
     rw [hk] at hdyn
-    refine ⟨by linarith [hdyn], ?_, ?_⟩
+    refine ⟨by linear_combination hdyn, ?_, ?_⟩
     · have h1 : nextPrice m p - clearingPrice m
-          = -(p - clearingPrice m) := by linarith [hdyn]
+          = -(p - clearingPrice m) := by linear_combination hdyn
       rw [h1, abs_neg]
     · intro hcontra
       rw [hcontra] at hdyn
       simp at hdyn
-      exact hgap (by linarith [hdyn])
+      rcases hdyn with h | h
+      · norm_num at h
+      · exact hgap h
   · intro hk
     have hfac : (1 : ℝ) < |1 - m.adjustmentSpeed
         * (m.demandSlope + m.supplySlope)| := by
@@ -829,7 +845,7 @@ theorem adjustment_instability_NEGATIVE (m : PriceMarket)
 #print axioms EndogenousPriceDiscovery.adjustment_instability_NEGATIVE
 
 /-- A market clearing at a positive price with negative quantity. -/
-def nonviableQtyMarket : PriceMarket where
+noncomputable def nonviableQtyMarket : PriceMarket where
   demandIntercept := 10
   demandSlope := 1
   supplyBase := -100
@@ -845,7 +861,7 @@ def nonviableQtyMarket : PriceMarket where
 #print axioms EndogenousPriceDiscovery.nonviableQtyMarket
 
 /-- A market clearing at a negative price with positive quantity. -/
-def nonviablePriceMarket : PriceMarket where
+noncomputable def nonviablePriceMarket : PriceMarket where
   demandIntercept := 0
   demandSlope := 1
   supplyBase := 10
@@ -887,7 +903,7 @@ theorem clearing_not_viable_NEGATIVE :
 /-- The witness market: intercept `120`, slopes `2` and `3`, supply base
 `20`, adjustment speed `1 / 10`, value `50`, cost `30`, bid `38`, ask `42`,
 capacity `70`, wedge `5`. -/
-def witnessMarket : PriceMarket where
+noncomputable def witnessMarket : PriceMarket where
   demandIntercept := 120
   demandSlope := 2
   supplyBase := 20
@@ -903,7 +919,7 @@ def witnessMarket : PriceMarket where
 #print axioms EndogenousPriceDiscovery.witnessMarket
 
 /-- A smaller market clearing at the same price as the witness. -/
-def samePriceMarket : PriceMarket where
+noncomputable def samePriceMarket : PriceMarket where
   demandIntercept := 60
   demandSlope := 1
   supplyBase := 0
