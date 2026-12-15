@@ -709,14 +709,14 @@ theorem joint_legal_route (s : EnforceabilitySystem) :
   refine ⟨?_, ?_, ?_⟩
   · intro hcollateral hassets hlimitation happeal hreserve
     refine ⟨by linarith, by linarith,
-      (limitation_and_appeal_windows s).2.1 hlimitation,
-      (limitation_and_appeal_windows s).2.2.2.2.1 happeal,
+      (limitation_and_appeal_windows s).2.1.mpr hlimitation,
+      (limitation_and_appeal_windows s).2.2.2.2.1.mpr happeal,
       by linarith, rfl,
       (enforcement_cost_and_net_recovery s).2.1⟩
   · intro hcollateral
     linarith
   · intro hlimitation
-    exact (limitation_and_appeal_windows s).2.1 hlimitation
+    exact (limitation_and_appeal_windows s).2.1.mpr hlimitation
 
 #print axioms LegalContractEnforceabilityFramework.joint_legal_route
 
@@ -758,7 +758,7 @@ theorem scale_and_units_legal (s : EnforceabilitySystem) :
     unfold coverSurplusOf
     ring
   · intro factor
-    unfold remainingOf limitationRemaining
+    unfold limitationRemaining remainingOf
     ring
 
 #print axioms LegalContractEnforceabilityFramework.scale_and_units_legal
@@ -943,7 +943,7 @@ theorem cited_legal_legs :
   · intro P K _dec o a hforms
     exact @ContractFormation.forms_enforceable P K _dec o a hforms
   · intro P K _decK _decP _fin os
-    exact @RightsObligations.duty_eq_right P K _decK _decP _fin os
+    exact @RightsObligations.duty_eq_right P _ _ os
   · intro P K _decK cs h
     exact @RightsObligations.no_recognition_no_duty P K _decK cs h
   · intro Ps r hr hP

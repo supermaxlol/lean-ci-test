@@ -978,19 +978,19 @@ theorem feasible_not_viable_kernel :
         SuccessorViabilityKernel
           EndogenousFiniteHorizonExistence.stationaryParams
           witnessMenu witnessBounds ∧
-      ¬ EndogenousFiniteHorizonExistence.GoodStates
+      ¬ EndogenousFiniteHorizonExistence.GoodStates (P := Unit)
           EndogenousFiniteHorizonExistence.stationaryParams
           witnessMenu witnessBounds
-          (InvariantDomainAndTruncation.InvariantStates
+          (InvariantDomainAndTruncation.InvariantStates (P := Unit)
             EndogenousFiniteHorizonExistence.stationaryParams
             witnessMenu witnessBounds) ∧
-      SuccessorViabilityKernel
+      SuccessorViabilityKernel (P := Unit)
           EndogenousFiniteHorizonExistence.stationaryParams
           witnessMenu witnessBounds ⊂
-        InvariantDomainAndTruncation.InvariantStates
+        InvariantDomainAndTruncation.InvariantStates (P := Unit)
           EndogenousFiniteHorizonExistence.stationaryParams
           witnessMenu witnessBounds ∧
-      ¬ WholeDomainClosureClauses
+      ¬ WholeDomainClosureClauses (P := Unit)
           EndogenousFiniteHorizonExistence.stationaryParams
           witnessMenu witnessBounds := by
   have hfeasible : zeroHoursState.toDynamicState ∈

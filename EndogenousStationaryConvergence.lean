@@ -225,7 +225,7 @@ Each field carries its own type on its own line. -/
 structure DerivedBasin (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b) where
+    (st : StationaryIntegrated (P := P) par menu b) where
   state : ℕ → ESCBookBudgetDynamics.EndogenousState I P J
   sel : ℕ → DerivedSelection J
   alloc : ℝ → ℝ
@@ -299,7 +299,7 @@ to the exact affine step. Nothing regular is supplied twice. -/
 def toBasin (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b)
+    (st : StationaryIntegrated (P := P) par menu b)
     (D : DerivedBasin par menu b st) :
     Basin par menu b st :=
   let hfix : D.alloc st.sStar.K = par.δ * st.sStar.K :=
@@ -374,7 +374,7 @@ theorem endogenous_stationary_converges
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b)
+    (st : StationaryIntegrated (P := P) par menu b)
     (D : DerivedBasin par menu b st) :
     Tendsto (fun t => (D.state t).K) atTop (𝓝 st.sStar.K) ∧
     Tendsto (fun t => (D.state t).Kc) atTop (𝓝 st.sStar.Kc) ∧
@@ -454,7 +454,7 @@ theorem limit_is_stationary_tuple
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b)
+    (st : StationaryIntegrated (P := P) par menu b)
     (D : DerivedBasin par menu b st)
     (β : ℝ)
     (hA : 0 < par.A) (hα : 0 < par.α) (hγ : 0 < par.γ)
@@ -515,7 +515,7 @@ theorem limit_is_reproducing_economy_stock
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b)
+    (st : StationaryIntegrated (P := P) par menu b)
     (D : DerivedBasin par menu b st)
     (β uc δc lam ph p σ θ : ℝ)
     (μ φ βi x ℓ m : I → ℝ) (q a : κ → ℝ)
@@ -641,7 +641,7 @@ theorem derived_basin_witness :
       (V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (st : StationaryIntegrated par menu b)
+      (st : StationaryIntegrated (P := Unit) par menu b)
       (D : DerivedBasin par menu b st),
       st.sel.L = 1 / 4 ∧ st.sStar.K = 1 ∧ st.sStar.Kc = 1 ∧
       D.m = 0 ∧ D.q = 1 - par.δ ∧

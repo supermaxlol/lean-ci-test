@@ -339,7 +339,6 @@ theorem levy_revenue_threshold (c : FiscalSystem) :
   · intro spending hbase
     unfold levyRevenueOf requiredRateOf
     rw [div_le_iff₀ hbase]
-    constructor <;> intro h <;> linarith [mul_comm c.levyRate c.taxBase]
   · intro spending hbase
     unfold levyRevenueOf requiredRateOf
     exact div_mul_cancel₀ spending hbase
@@ -594,7 +593,7 @@ theorem fiscal_stabilisation (c : FiscalSystem) :
     (totalGrossRevenue c = levyRevenue c + surchargeRevenue c) := by
   refine ⟨?_, ?_, ?_, ?_, rfl⟩
   · intro extra
-    unfold budgetBalanceOf budgetBalance
+    unfold budgetBalance budgetBalanceOf
     ring
   · intro extra
     unfold netRevenueOf levyRevenue levyRevenueOf
@@ -603,7 +602,7 @@ theorem fiscal_stabilisation (c : FiscalSystem) :
     unfold reserveNext
     linarith
   · intro extra hextra
-    unfold budgetBalanceOf budgetBalance at *
+    unfold budgetBalance budgetBalanceOf at hextra ⊢
     linarith
 
 #print axioms EndogenousFiscalAndLevySystem.fiscal_stabilisation
@@ -632,8 +631,6 @@ theorem levy_base_erosion (c : FiscalSystem) :
   · intro spending heroded
     unfold levyRevenueOf requiredRateOf
     rw [div_le_iff₀ heroded]
-    constructor <;> intro h <;>
-      linarith [mul_comm c.levyRate ((1 - c.baseErosionRate) * c.taxBase)]
   · intro rate
     unfold levyRevenueOf
     ring

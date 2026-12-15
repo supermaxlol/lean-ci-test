@@ -772,7 +772,8 @@ theorem loss_allocation_order {f : OwnershipFund}
       ring
     · unfold unitLoss
       rw [hunit]
-      linarith [htot]
+      unfold totalClaims at htot
+      linarith
 #print axioms OwnershipBasedFinancialIntermediation.loss_allocation_order
 /-- **State-contingent ownership payoff versus fixed claim.** The holder receives their unit share of realised assets, holder and rest exhaust assets, expectation and spread are the share of expected assets and asset spread; the fixed claim is capped by assets, short below par, flat above it.
 -/

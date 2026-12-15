@@ -281,9 +281,9 @@ theorem seniority_assigns_not_reduces
       = w.supplierDue + w.replacementDue + w.ownerDue
         - w.receipts) :=
   ⟨DebtContractPrimitive.waterfall_debt_exhausts w F hr hs hp hF ho,
-    (ComputeSupplierOwnerLossPriority.priority_not_elimination
+    (ComputeSupplierOwnerLossPriority.priority_not_elimination.{0}
       w hr hs hp ho hshort).1,
-    (ComputeSupplierOwnerLossPriority.priority_not_elimination
+    (ComputeSupplierOwnerLossPriority.priority_not_elimination.{0}
       w hr hs hp ho hshort).2.1⟩
 
 /-- **NEGATIVE: incidence is not elimination.** Neither arm's
@@ -361,7 +361,8 @@ theorem loss_incidence_witness :
       lossOf, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons],
     by norm_num [r1Incidence, ComputeLossIncidence.cappedIncidence,
       lossOf, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons],
-    by simp [ShockIncidence.defaults], by simp [ShockIncidence.defaults],
+    by simp [ShockIncidence.defaults]; norm_num,
+    by simp [ShockIncidence.defaults]; norm_num,
     by norm_num, by norm_num [Fin.sum_univ_two, lossOf, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]⟩
 
 #print axioms LossIncidenceRegimes.lossOf

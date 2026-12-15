@@ -524,7 +524,7 @@ theorem acceptance_threshold_rule {m : ScreeningProblem}
   have honeSub : 1 - acceptanceThreshold m = m.prior * m.goodValue
         / (m.prior * m.goodValue + (1 - m.prior) * (-m.badValue)) := by
     unfold acceptanceThreshold
-    field_simp [hD.ne']
+    rw [eq_div_iff hD.ne', sub_mul, one_mul, div_mul_cancel₀ _ hD.ne']
     ring
   have hpassIff : (0 ≤ passValueAt m q) ↔ acceptanceThreshold m ≤ q := by
     rw [hthr, hpassId]
@@ -653,7 +653,7 @@ theorem value_of_information_bounds {m : ScreeningProblem}
     constructor <;> intro h <;> linarith
   · intro h
     unfold grossValueOfInformation at h
-    unfold screenedNet grossValueOfInformation
+    unfold screenedNet
     linarith
 
 #print axioms FinancialScreeningAndMonitoring.value_of_information_bounds

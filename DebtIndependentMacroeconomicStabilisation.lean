@@ -449,7 +449,6 @@ theorem levy_financed_stabilisation (c : StabilisationSystem) :
     exact mul_le_mul_of_nonneg_left hle hrate
   · intro gap hbase
     rw [div_le_iff₀ hbase]
-    constructor <;> intro h <;> linarith [mul_comm c.levyRate c.levyBase]
   · intro gap rate hbase hrate
     rw [div_le_iff₀ hbase] at hrate
     linarith [mul_comm rate c.levyBase]
@@ -507,9 +506,9 @@ theorem ownership_vs_debt_service (c : StabilisationSystem) :
     exact (gap_arithmetic (debtService c) receipts).2.1
   · intro h0 h1 hrec
     unfold ownershipPayment
+    have hnonneg : (0 : ℝ) ≤ 1 - c.ownershipShare := by linarith
     exact ⟨mul_nonneg h0 hrec,
-      by nlinarith [mul_nonneg (show (0 : ℝ) ≤ 1 - c.ownershipShare by linarith)
-        hrec]⟩
+      by nlinarith [mul_nonneg hnonneg hrec]⟩
   · intro share
     ring
   · intro hshare hrec
@@ -632,6 +631,7 @@ theorem stabilisation_without_debt (c : StabilisationSystem) :
     unfold supportUsed
     exact min_eq_right hcover
   · intro hcover hbelow
+    unfold outputGap gapOf at hcover
     unfold stabilisedOutput supportUsed outputGap gapOf
     rw [min_eq_right hcover, max_eq_left (by linarith :
       (0 : ℝ) ≤ c.targetOutput - c.shockedOutput)]
@@ -784,7 +784,8 @@ theorem debt_independent_macroeconomic_stabilisation
   · intro hcover
     exact ⟨hstab.1 hcover, hstab.2.1 hcover⟩
   · intro hface
-    exact (hstab.2.2.2.2.2.2.1 hface).1
+    exact ⟨(hstab.2.2.2.2.2.2.1 hface).1,
+      (hstab.2.2.2.2.2.2.1 hface).2.1⟩
   · intro income₁ income₂ hfall hrate0 hrate1
     exact (hauto.2.2.1 income₁ income₂ hfall hrate0 hrate1).1
   · intro h0 h1 hrec

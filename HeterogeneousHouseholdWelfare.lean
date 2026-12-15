@@ -533,7 +533,7 @@ theorem share_weighted_welfare_concentrates {I : Type*} [Fintype I] [Nonempty I]
     by_cases hji : j = i
     · subst hji
       simp only [if_pos rfl]
-      have h := hlimi.mul_const (u i (c i))
+      have h := hlimi.mul_const (u j (c j))
       simpa using h
     · simp only [if_neg hji]
       have h := (hvanish j hji).mul_const (u j (c j))
