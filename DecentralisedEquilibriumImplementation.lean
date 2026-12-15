@@ -713,7 +713,7 @@ theorem frictions_and_compensating_price {m : ImplementationEconomy}
     exact h
   · rw [hgap, abs_div, abs_of_pos ha]
     apply (div_le_div_iff_of_pos_right ha).mpr
-    have h1 := abs_add (pigouvianPrice m - m.price)
+    have h1 := abs_add_le (pigouvianPrice m - m.price)
       (-(m.transactionWedge + m.perceptionError))
     have h2 : pigouvianPrice m - m.price - m.transactionWedge -
         m.perceptionError =
@@ -729,7 +729,7 @@ theorem frictions_and_compensating_price {m : ImplementationEconomy}
           rw [abs_neg]
       _ ≤ |pigouvianPrice m - m.price| + |m.transactionWedge| +
             |m.perceptionError| := by
-          have h3 := abs_add m.transactionWedge m.perceptionError
+          have h3 := abs_add_le m.transactionWedge m.perceptionError
           linarith
 
 #print axioms DecentralisedEquilibriumImplementation.frictions_and_compensating_price

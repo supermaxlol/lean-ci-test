@@ -573,7 +573,7 @@ theorem witness_joint :
       norm_num
     refine ⟨ch, hjoint, ?_, houtput, hdispatch, hcapacity, ?_,
       by rw [hdispatch]; norm_num, by rw [hdispatch]; norm_num,
-      ?_, ?_, by rw [hcapacity]; simp [Fin.sum_univ_two]⟩
+      ?_, ?_, by rw [hcapacity, Fin.sum_univ_two]; norm_num⟩
     · rw [hcompute]
       exact witness_cstar
     · rw [hreplacement]

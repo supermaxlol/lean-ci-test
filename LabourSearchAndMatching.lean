@@ -412,16 +412,13 @@ theorem matching_properties {e : MatchingEconomy}
       exact div_pos (by positivity) hsum
     · unfold matchQty jobFindingRate tightness
       field_simp
-      ring
     · unfold matchQty vacancyFillingRate tightness
       field_simp
-      ring
   · intro θ hθ
     have h1θ : (0 : ℝ) < 1 + θ := by linarith
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · unfold jobFindingRate vacancyFillingRate
       field_simp
-      ring
     · unfold jobFindingRate
       exact div_pos (mul_pos hA hθ) h1θ
     · unfold jobFindingRate
@@ -601,7 +598,6 @@ theorem beveridge_relation {e : MatchingEconomy}
         = steadyUnemployment e θ * jobFindingRate e θ := by
       unfold matchQty steadyVacancies jobFindingRate
       field_simp
-      ring
     unfold steadyEmployment at hflow
     rw [hmatch]
     linarith [hflow]
@@ -620,7 +616,6 @@ theorem beveridge_relation {e : MatchingEconomy}
       unfold steadyVacancies steadyUnemployment
         jobFindingRate
       field_simp
-      ring
     rw [hvac θ₁ hθ₁, hvac θ₂ hθ₂,
       div_lt_div_iff₀
         (by nlinarith [mul_pos hs
@@ -860,7 +855,6 @@ theorem job_destruction {e : MatchingEconomy}
     have hbev := (beveridge_relation hA hs).1 θ hθ
     unfold steadyEmployment at hflow ⊢
     rw [← hbev]
-    linarith [hflow]
 
 #print axioms LabourSearchAndMatching.job_destruction
 

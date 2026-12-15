@@ -242,7 +242,7 @@ theorem excessDemand_nonempty_convex_closed
       (∀ n, z n ∈ excessDemand par ctx s (u n)) →
       Tendsto u atTop (𝓝 p) → Tendsto z atTop (𝓝 z0) →
       z0 ∈ excessDemand par ctx s p) := by
-  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
+  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
     (θ := par.θ) (pmin := tr.pmin) (pmax := tr.pmax) hθ0 hθ1 hpmin
   have hsupply := OperatorBestResponseCorrespondence.supplyBR_properties
     ctx.inputPrice ctx.req ctx.cap hcap
@@ -289,7 +289,7 @@ theorem excessDemand_nonempty_convex_closed
         Finset.sum_add_distrib, Finset.mul_sum]
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
       simp only [Prod.fst_add, Prod.snd_add, Prod.fst_smul,
-        Prod.snd_smul, smul_eq_mul] <;> dsimp only
+        Prod.snd_smul, smul_eq_mul]
     · linear_combination
         (gc1.1 + ctx.invGoods
           + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
@@ -368,12 +368,9 @@ theorem excessDemand_nonempty_convex_closed
     have hClim : Tendsto (fun n => C (m n)) atTop
         (𝓝 (FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
           ctx.labour p)) := by
-      have hcont := (hfirm.2.1 p
-          (hp : p ∈ Set.Icc tr.pmin tr.pmax)).comp
+      have hcont := Tendsto.comp (hfirm.2.1 p hp)
         (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-          p hulimm (Eventually.of_forall
-            (fun n => hu (m n) :
-              ∀ n, u (m n) ∈ Set.Icc tr.pmin tr.pmax)))
+          _ hulimm (Eventually.of_forall fun n => hu (m n)))
       exact hcont.congr fun n => (hCEq (m n)).symm
     have hgclim : Tendsto (fun n => gc (m n)) atTop
         (𝓝 (HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
@@ -462,10 +459,17 @@ theorem excessDemand_nonempty_convex_closed
           par.A par.α par.γ s.K ctx.labour p := by
       rw [OperatorBestResponseCorrespondence.firmDemandBR]
       exact Set.mem_singleton _
+    have hgcmem : (HouseholdComputeDemand.goodsDemand par.θ
+          ctx.expenditure,
+        HouseholdComputeDemand.computeDemand par.θ p ctx.expenditure) ∈
+        HouseholdBestResponseCorrespondence.householdDemandBR
+          par.θ p ctx.expenditure := by
+      rw [(hhouse.1 p ctx.expenditure hp he).1]
+      exact Set.mem_singleton _
     refine ⟨(HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
         HouseholdComputeDemand.computeDemand par.θ p ctx.expenditure),
       FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K ctx.labour p,
-      x0, al0, hgc p hp, hCmem, hx0supply, hal0port, ?_⟩
+      x0, al0, hgcmem, hCmem, hx0supply, hal0port, ?_⟩
     rw [hz0eq]
 
 #print axioms ComputeMarketClearingMap.excessDemand_nonempty_convex_closed
@@ -561,7 +565,7 @@ theorem clearing_identification
           have hple : p = lam := hslack ⟨j', lt_of_le_of_ne (hfeas.1 j').2
             hj'⟩
           have hcostlt : ctx.cost j < lam := by
-            rw [hcost j, hple]
+            rw [hcost j, ← hple]
             exact hlt
           exact (hmerit j).1 hcostlt
       · have hcostgt : lam < ctx.cost j := by
@@ -610,7 +614,7 @@ theorem clearing_spending_share
             ctx.labour p) := by
   obtain ⟨hpbox, gc, C, x, alloc, hgc, hC, hx, halloc, hz⟩ := hclear
   have hp : 0 < p := lt_of_lt_of_le hpmin hpbox.1
-  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
+  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
     (θ := par.θ) (pmin := tr.pmin) (pmax := tr.pmax) hθ0 hθ1 hpmin
   have hgcEq : gc =
       (HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
@@ -790,7 +794,7 @@ theorem clearing_map_regressions
               * ComputeAugmentedProduction.Y par.A par.α par.γ eq.K 1
                   eq.C) / par.ph)) →
       ClearingSelection par tr ctx s par.uc) := by
-  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
+  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
     (θ := par.θ) (pmin := tr.pmin) (pmax := tr.pmax) hθ0 hθ1 hpmin
   have hfirm := OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous
     par.A par.α par.γ s.K ctx.labour 0 0 tr.pmin tr.pmax
@@ -875,6 +879,14 @@ theorem clearing_map_regressions
     · intro z hz
       rw [Set.mem_singleton_iff] at hz
       rw [hz]
+      have hgcmem : (HouseholdComputeDemand.goodsDemand par.θ
+            ctx.expenditure,
+          HouseholdComputeDemand.computeDemand par.θ p
+            ctx.expenditure) ∈
+          HouseholdBestResponseCorrespondence.householdDemandBR
+            par.θ p ctx.expenditure := by
+        rw [(hhouse.1 p ctx.expenditure hp he).1]
+        exact Set.mem_singleton _
       exact ⟨(HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
           HouseholdComputeDemand.computeDemand par.θ p ctx.expenditure),
         FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K ctx.labour p,
@@ -882,8 +894,7 @@ theorem clearing_map_regressions
             ctx.inputPrice ctx.req j < tr.pmin
           then ctx.cap j else 0,
         (if ctx.Rg < ctx.Rc then 0 else ctx.funds),
-        (by rw [(hhouse.1 p ctx.expenditure hp he).1]
-          exact Set.mem_singleton _),
+        hgcmem,
         Set.mem_singleton _, hxMem p hp, hallocMem, rfl⟩
   · have hCcont : ContinuousOn
         (fun p => FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K

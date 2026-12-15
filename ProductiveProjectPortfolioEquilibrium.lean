@@ -595,7 +595,7 @@ theorem issue_proceeds_compete {J : Type*} [Fintype J]
     rw [hcash j] at h
     exact h
   refine ⟨hle, ?_, fun hlam1 hshort => ⟨fun j => ?_, ?_⟩⟩
-  · have hsum := Finset.sum_le_sum
+  · have hsum := Finset.sum_le_sum (s := Finset.univ)
       (fun j _ => hle j)
     rw [E.total_eq_min] at hsum
     exact hsum
@@ -1099,8 +1099,7 @@ theorem witness_two_projects :
     (E := E)
     (fun _ : Fin 2 =>
       (⟨2, 1, 1, 1⟩ : ComputeEquityIssueClearing.EquityIssue))
-    (by rw [Fin.forall_fin_two]
-      exact ⟨by simp [hE0], by simp [hE1]⟩)
+    (by rw [Fin.forall_fin_two]; exact ⟨by simp [hE0], by simp [hE1]⟩)
     (fun j : Fin 2 => by norm_num)
     (fun j : Fin 2 => by norm_num)).2.1
   rw [htotal] at hissue
@@ -1125,8 +1124,7 @@ theorem witness_two_projects :
       EndogenousComputeSubscriptions.subscribed]
   refine ⟨E, F, hEalloc, hE0, hE1, hshort, hpayE, hFalloc,
     hF0, hF1, hpayF, by rw [hpayF, hpayE]; norm_num,
-    by rw [Fin.forall_fin_two]
-      constructor <;>
+    by rw [Fin.forall_fin_two]; constructor <;>
         norm_num [witnessPortfolio, netSought,
           Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.head_cons],
