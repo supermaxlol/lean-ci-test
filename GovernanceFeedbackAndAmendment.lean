@@ -505,18 +505,20 @@ theorem audit_attest_feedback :
           ¬ ComputeConstitutionalAmendments.Amends w c a {x}) := by
   refine ⟨fun c => ⟨rfl, fun m reg κ => Iff.rfl⟩,
     fun m c' hF hc hshort alloc hplan =>
-      (ComputeConstitutionalAmendments.amendment_cost_incidence
+      (ComputeConstitutionalAmendments.amendment_cost_incidence.{u_1, 0}
         (ι := I)).1 m c' hF hc hshort alloc hplan,
     fun m c' hF hg hc =>
-      (ComputeConstitutionalAmendments.amendment_cost_incidence
+      (ComputeConstitutionalAmendments.amendment_cost_incidence.{u_1, 0}
         (ι := I)).2.1 m c' hF hg hc,
     fun r c c' hc1 he0 he1 hk =>
-      (ComputeConstitutionalAmendments.amendment_cost_incidence
+      (ComputeConstitutionalAmendments.amendment_cost_incidence.{u_1, u_1}
         (ι := I)).2.2.1 I r c c' hc1 he0 he1 hk,
-    fun p hsep w c a hent hnodict =>
-      (fun h => ⟨h.1, h.2.2.2.1⟩)
-        (SeparationOfComputePowers.separation_blocks_single_actor
-          p hsep w c a hent hnodict)⟩
+    ?_⟩
+  intro p hsep w c a hent hnodict
+  obtain ⟨h1, -, -, h4, -⟩ :=
+    SeparationOfComputePowers.separation_blocks_single_actor.{u_1, 0, 0}
+      p hsep w c a hent hnodict
+  exact ⟨h1, h4⟩
 
 /-- **Median policy equilibrium.** One-dimensional policy (payout
 rate, audit budget) chosen by median voter: an undefeated median
@@ -538,11 +540,12 @@ theorem median_policy_equilibrium :
       (lo ≤ m ∧ m ≤ hi) ↔ m ∈ Set.Icc lo hi) ∧
     (∀ (required : ℝ) (feasible : Set ℝ) (m : ℝ),
       m ∈ feasible → required = m → required ∈ feasible) := by
-  refine ⟨fun D V _ _ _ _ w hw p U hU =>
-      (ComputeConstitutionalAmendments.median_amendment_regression
-        (ι := Fin 1)).1 D V w hw p U hU,
-    fun m lo hi => Iff.rfl,
+  refine ⟨?_, fun m lo hi => Iff.rfl,
     fun required feasible m hm hreq => hreq ▸ hm⟩
+  intro D V _ _ _ _ w hw p U hU
+  obtain ⟨m, hm⟩ := DesignRule.median_exists (D := D) (V := V) hw p
+  exact ⟨m, hm, fun x =>
+    DesignRule.median_undefeated (D := D) (V := V) hw hU hm x⟩
 
 /-- **NEGATIVE: the median can block clearing.** Three holders,
 peaks at payout `0, 0, 1`, payoff minus distance to peak. The
@@ -619,7 +622,7 @@ theorem governance_regressions :
         (cc :
           StateContingentComputeGovernance.ContingentConstitution S I)
         (k : ComputeConstitutionalAmendments.Constitution),
-      cc.rule = fun _ => k →
+      (cc.rule = fun _ => k) →
       (∀ s, cc.rule s = k ∧
         StateContingentComputeGovernance.contingentLam cc s = k.lo) ∧
       (∀ (σ : ℕ → S) (t : ℕ),
@@ -631,24 +634,25 @@ theorem governance_regressions :
           VotingPower.Decisive w
             (if a.entrenched then k.amendQuota else k.quota) T) := by
   refine ⟨fun menu x c r hmenu => ?_,
-    fun S _ cc k hconst =>
-      (fun h => ⟨h.1, h.2.1, h.2.2.1⟩)
-        (StateContingentComputeGovernance.constant_regression
-          (S := S) (ι := I) (J := Fin 1) cc k hconst)⟩
-  unfold ruleSuccessor
-  by_cases h1 : menu.agenda c ∈ menu.constitutions ∧
-      ∃ S : Finset I,
-        VotingPower.Decisive
-          (DynamicOwnershipVoteCaps.cappedWeights c.voteCap x)
-          c.amendQuota S ∧
-        ∀ i ∈ S, amendmentPayoff menu x c i
-          < amendmentPayoff menu x (menu.agenda c) i
-  · rw [if_pos h1]
-    have : menu.agenda c ∈ ({c} : Finset
-        ComputeConstitutionalAmendments.Constitution) := by
-      rw [← hmenu]; exact h1.1
-    exact Finset.mem_singleton.mp this
-  · rw [if_neg h1]
+    fun S _ cc k hconst => ?_⟩
+  · unfold ruleSuccessor
+    by_cases h1 : menu.agenda c ∈ menu.constitutions ∧
+        ∃ S : Finset I,
+          VotingPower.Decisive
+            (DynamicOwnershipVoteCaps.cappedWeights c.voteCap x)
+            c.amendQuota S ∧
+          ∀ i ∈ S, amendmentPayoff menu x c i
+            < amendmentPayoff menu x (menu.agenda c) i
+    · rw [if_pos h1]
+      have : menu.agenda c ∈ ({c} : Finset
+          ComputeConstitutionalAmendments.Constitution) := by
+        rw [← hmenu]; exact h1.1
+      exact Finset.mem_singleton.mp this
+    · rw [if_neg h1]
+  · obtain ⟨h1, h2, h3, -, -⟩ :=
+      StateContingentComputeGovernance.constant_regression.{u_2, u_1, 0}
+        (S := S) (ι := I) (J := Fin 1) cc k hconst
+    exact ⟨h1, h2, h3⟩
 
 #print axioms GovernanceFeedbackAndAmendment.menu_successor_valid
 #print axioms GovernanceFeedbackAndAmendment.capped_decisive_amendment
