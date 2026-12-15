@@ -714,15 +714,15 @@ theorem joint_operational_integrity (s : IntegritySystem) :
       0 < survivingCopies s) := by
   refine ⟨?_, ?_, ?_⟩
   · intro hquorum hbudget hdeterrence hbackup hincident
-    refine ⟨(quorum_and_dishonest_margin s).2.1 hquorum,
-      (audit_coverage_and_budget s).2.2.2.1 hbudget,
-      (deterrence_expected_penalty s).2.2.1 hdeterrence,
-      (backup_redundancy_and_compromise s).2.1 hbackup,
+    refine ⟨(quorum_and_dishonest_margin s).2.1.mpr hquorum,
+      (audit_coverage_and_budget s).2.2.2.1.mpr hbudget,
+      (deterrence_expected_penalty s).2.2.1.mpr hdeterrence,
+      (backup_redundancy_and_compromise s).2.1.mpr hbackup,
       by linarith, rfl, rfl⟩
   · intro hquorum
-    exact (quorum_and_dishonest_margin s).2.1 hquorum
+    exact (quorum_and_dishonest_margin s).2.1.mpr hquorum
   · intro hbackup
-    exact (backup_redundancy_and_compromise s).2.1 hbackup
+    exact (backup_redundancy_and_compromise s).2.1.mpr hbackup
 
 #print axioms OperationalIntegrityAndAdversarialResilience.joint_operational_integrity
 

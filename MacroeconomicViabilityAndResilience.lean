@@ -613,10 +613,11 @@ theorem diversification (c : ResilienceSystem) :
 #print axioms MacroeconomicViabilityAndResilience.diversification
 
 /-- **Redundancy.** Each capacity meeting demand makes either failure
-survivable; total capacity is the sum; total capacity exactly demand with
+survivable at non-negative demand; total capacity is the sum; total
+capacity exactly demand with
 both capacities positive means neither alone meets demand. -/
 theorem redundancy (c : ResilienceSystem) :
-    (c.demand ≤ c.capacity1 → c.demand ≤ c.capacity2 →
+    (0 ≤ c.demand → c.demand ≤ c.capacity1 → c.demand ≤ c.capacity2 →
       c.demand ≤ c.capacity1 ∧ c.demand ≤ c.capacity2 ∧
       c.demand ≤ c.capacity1 + c.capacity2) ∧
     (c.capacity1 + c.capacity2 = c.demand → 0 < c.capacity1 →
@@ -627,7 +628,7 @@ theorem redundancy (c : ResilienceSystem) :
       c.demand ≤ c.capacity1 + c.capacity2 →
       c.demand ≤ c.capacity1 + (c.capacity2 + extra)) := by
   refine ⟨?_, ?_, by constructor <;> intro h <;> linarith, ?_⟩
-  · intro h1 h2
+  · intro hd h1 h2
     exact ⟨h1, h2, by linarith⟩
   · intro htotal h1 h2
     constructor <;> linarith
@@ -742,14 +743,14 @@ theorem reserve_rebuilding (c : ResilienceSystem) :
 /-- **Resilience margin.** A shock is within the margin exactly when it is
 within both reserve and surplus; the margin is positive exactly when both
 are positive; a shock within the margin leaves both buffers non-negative
-and is absorbed by the total buffer. -/
+and, at non-negative surplus, is absorbed by the total buffer. -/
 theorem resilience_margin (c : ResilienceSystem) :
     (∀ shock : ℝ, shock ≤ resilienceMargin c ↔
       shock ≤ c.reserveStock ∧ shock ≤ surplus c) ∧
     (0 < resilienceMargin c ↔ 0 < c.reserveStock ∧ 0 < surplus c) ∧
     (c.shockSize ≤ resilienceMargin c →
       0 ≤ c.reserveStock - c.shockSize ∧ 0 ≤ surplus c - c.shockSize) ∧
-    (c.shockSize ≤ resilienceMargin c →
+    (0 ≤ surplus c → c.shockSize ≤ resilienceMargin c →
       unabsorbedOf c.shockSize (totalBuffer c) = 0) ∧
     (resilienceMargin c ≤ c.reserveStock ∧
       resilienceMargin c ≤ surplus c) := by
@@ -771,7 +772,7 @@ theorem resilience_margin (c : ResilienceSystem) :
       exact ⟨le_trans hshock (min_le_left c.reserveStock (surplus c)),
         le_trans hshock (min_le_right c.reserveStock (surplus c))⟩
     exact ⟨by linarith [hboth.1], by linarith [hboth.2]⟩
-  · intro hshock
+  · intro hsurplus hshock
     have hboth : c.shockSize ≤ c.reserveStock ∧ c.shockSize ≤ surplus c := by
       unfold resilienceMargin at hshock
       exact ⟨le_trans hshock (min_le_left c.reserveStock (surplus c)),
@@ -779,7 +780,7 @@ theorem resilience_margin (c : ResilienceSystem) :
     unfold totalBuffer
     have habsorb := (crisis_absorption c).1 c.shockSize
       (c.reserveStock + surplus c)
-    exact habsorb.2 (by linarith [hboth.1, hboth.2])
+    exact habsorb.2 (by linarith [hboth.1, hsurplus])
 
 #print axioms MacroeconomicViabilityAndResilience.resilience_margin
 

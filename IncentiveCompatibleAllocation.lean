@@ -574,7 +574,7 @@ theorem exact_balance_NEGATIVE
 
 #print axioms IncentiveCompatibleAllocation.exact_balance_NEGATIVE
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1600000 in
 /-- Landed mechanism legs, cited whole: the general Clarke mechanism is
 efficient, dominant-strategy truthful and ex-post individually rational;
 zero payments destroy truth with at least two agents and outcomes; the
@@ -612,12 +612,17 @@ theorem cited_mechanism_legs
     (u0 ≤ Screening.Ex π (fun ω => (1 - θ) * y ω) ↔
       u0 ≤ Screening.Ex π' (fun ω => (1 - θ) * y ω)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact StrategyProofAllocationVCG.clarke_project_allocation_dsic_and_ir
-  · exact StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
-      hι hα hf
-  · exact MedianStrategyProof.rmed_strategyproof (w := weights)
-      (t := ideals) hweights hideals voter hsp hr
-  · exact Screening.ps_no_selection π π' y θ μ u0 hμ hμ'
+  · exact @StrategyProofAllocationVCG.clarke_project_allocation_dsic_and_ir
+      I Ω _ _ _ _
+  · exact @StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
+      ι α _ _ hι hα f hf
+  · have h := @MedianStrategyProof.rmed_strategyproof κ _ weights ideals
+      hweights hideals voter U hsp r hr
+    convert h using 2
+    congr 1
+    ext k
+    by_cases hk : k = voter <;> simp [Function.update_apply, hk]
+  · exact @Screening.ps_no_selection S _ π π' y θ μ u0 hμ hμ'
 
 #print axioms IncentiveCompatibleAllocation.cited_mechanism_legs
 

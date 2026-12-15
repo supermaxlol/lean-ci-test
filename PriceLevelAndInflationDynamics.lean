@@ -647,11 +647,12 @@ theorem claims_and_real_return {e : PriceEconomy} (hM : 0 < e.moneyStock)
     constructor
     · unfold realClaimValue
       rw [hnext]
+      have h1piEq : 1 + inflationRate e = inflationFactor e := by
+        unfold inflationRate
+        ring
+      rw [h1piEq]
       unfold inflationRate
-      field_simp
-      rw [mul_inv_cancel₀ hfactorne]
-      field_simp [hfactorne]
-      ring
+      field_simp [hPne, hfactorne] <;> ring
     · have hloss : realClaimValue e (nextPriceLevel e)
           < realClaimValue e (priceLevel e) := by
         rw [show realClaimValue e (nextPriceLevel e)

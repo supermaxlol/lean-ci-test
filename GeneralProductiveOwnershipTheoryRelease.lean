@@ -390,7 +390,7 @@ theorem modules_and_audit (s : ReleaseRecord) :
         moduleGap s < s.modulesTotal)) ∧
     (∀ (extra : ℝ), (s.modulesTotal + extra) - s.modulesAudited =
         moduleGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold moduleGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold moduleGap differenceOf
@@ -421,7 +421,7 @@ theorem results_and_audit (s : ReleaseRecord) :
         resultGap s < s.resultsTotal)) ∧
     (∀ (extra : ℝ), (s.resultsTotal + extra) - s.resultsAudited =
         resultGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold resultGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold resultGap differenceOf
@@ -483,7 +483,7 @@ theorem replication_attempts_and_successes (s : ReleaseRecord) :
         replicationGap s < s.replicationAttempts)) ∧
     (∀ (extra : ℝ), (s.replicationAttempts + extra) - s.replicationSuccesses =
         replicationGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold replicationGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold replicationGap differenceOf
@@ -513,7 +513,7 @@ theorem empirical_tests_and_passes (s : ReleaseRecord) :
         empiricalGap s < s.empiricalTests)) ∧
     (∀ (extra : ℝ), (s.empiricalTests + extra) - s.empiricalPasses =
         empiricalGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold empiricalGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold empiricalGap differenceOf
@@ -543,7 +543,7 @@ theorem pilots_and_completion (s : ReleaseRecord) :
       (ratioOf (pilotGap s) s.pilotCount < 1 ↔ pilotGap s < s.pilotCount)) ∧
     (∀ (extra : ℝ), (s.pilotCount + extra) - s.pilotsCompleted =
         pilotGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold pilotGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold pilotGap differenceOf
@@ -612,18 +612,14 @@ theorem documentation_and_checking (s : ReleaseRecord) :
     (∀ (extra : ℝ), (s.documentationPages + extra) - s.documentationPagesChecked =
         (s.documentationPages - s.documentationPagesChecked) +
         extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
-  · unfold differenceOf
-    constructor <;> intro h <;> linarith
-  · unfold differenceOf
-    constructor <;> intro h <;> linarith
-  · unfold differenceOf
-    ring
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
+  · constructor <;> intro h <;> linarith
+  · constructor <;> intro h <;> linarith
+  · ring
   · intro hpos
     unfold ratioOf
     rw [div_lt_one hpos]
   · intro extra
-    unfold differenceOf
     ring
 #print axioms GeneralProductiveOwnershipTheoryRelease.documentation_and_checking
 
@@ -643,7 +639,7 @@ theorem criteria_total_and_met (s : ReleaseRecord) :
         criteriaGap s < s.releaseCriteriaTotal)) ∧
     (∀ (extra : ℝ), (s.releaseCriteriaTotal + extra) - s.releaseCriteriaMet =
         criteriaGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold criteriaGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold criteriaGap differenceOf
@@ -674,7 +670,7 @@ theorem defects_known_and_fixed (s : ReleaseRecord) :
         defectGap s < s.knownDefects)) ∧
     (∀ (extra : ℝ), (s.knownDefects + extra) - s.defectsFixed =
         defectGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold defectGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold defectGap differenceOf
@@ -752,25 +748,22 @@ theorem release_criteria (s : ReleaseRecord) :
       ¬ (s.defectsFixed ≤ s.knownDefects)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold moduleGap resultGap criteriaGap replicationGap empiricalGap
-    pilotGap defectGap differenceOf
+      pilotGap defectGap differenceOf
     constructor
     · intro h
-      refine ⟨by linarith, by linarith, by linarith, by linarith, by
-        linarith, by linarith, by linarith⟩
+      refine ⟨by linarith, by linarith, by linarith, by linarith,
+        by linarith, by linarith, by linarith⟩
     · intro h
-      refine ⟨by linarith, by linarith, by linarith, by linarith, by
-        linarith, by linarith, by linarith⟩
+      refine ⟨by linarith, by linarith, by linarith, by linarith,
+        by linarith, by linarith, by linarith⟩
   · intro hgap hle
-    unfold moduleGap resultGap criteriaGap replicationGap empiricalGap
-      pilotGap defectGap differenceOf at hgap
+    unfold moduleGap differenceOf at hgap
     linarith
   · intro hgap hle
-    unfold moduleGap resultGap criteriaGap replicationGap empiricalGap
-      pilotGap defectGap differenceOf at hgap
+    unfold criteriaGap differenceOf at hgap
     linarith
   · intro hgap hle
-    unfold moduleGap resultGap criteriaGap replicationGap empiricalGap
-      pilotGap defectGap differenceOf at hgap
+    unfold defectGap differenceOf at hgap
     linarith
 #print axioms GeneralProductiveOwnershipTheoryRelease.release_criteria
 
@@ -792,10 +785,11 @@ theorem joint_release_record (s : ReleaseRecord) :
     (resultGap s = s.resultsTotal - s.resultsAudited) ∧
     (pilotGap s = s.pilotCount - s.pilotsCompleted) := by
   intro h1 h2 h3 h4 h5
-  refine ⟨by unfold moduleGap differenceOf; linarith, by unfold criteriaGap
-    differenceOf; linarith, by unfold replicationGap differenceOf; linarith,
-    by unfold empiricalGap differenceOf; linarith, by unfold defectGap
-    differenceOf; linarith, rfl, rfl⟩
+  refine ⟨(by unfold moduleGap differenceOf; linarith),
+    (by unfold criteriaGap differenceOf; linarith),
+    (by unfold replicationGap differenceOf; linarith),
+    (by unfold empiricalGap differenceOf; linarith),
+    (by unfold defectGap differenceOf; linarith), rfl, rfl⟩
 #print axioms GeneralProductiveOwnershipTheoryRelease.joint_release_record
 
 /-- **Scale and units for a release record.** Scaling modules audited and
@@ -855,10 +849,11 @@ theorem general_productive_ownership_theory_release
     (pilotGap s = s.pilotCount - s.pilotsCompleted) ∧
     (netReadinessOf s.reviewerApprovals s.independentReviewers =
       s.reviewerApprovals - s.independentReviewers) := by
-  refine ⟨by unfold moduleGap differenceOf; linarith, by unfold criteriaGap
-    differenceOf; linarith, by unfold replicationGap differenceOf; linarith,
-    by unfold empiricalGap differenceOf; linarith, by unfold defectGap
-    differenceOf; linarith, rfl, rfl, rfl⟩
+  refine ⟨(by unfold moduleGap differenceOf; linarith),
+    (by unfold criteriaGap differenceOf; linarith),
+    (by unfold replicationGap differenceOf; linarith),
+    (by unfold empiricalGap differenceOf; linarith),
+    (by unfold defectGap differenceOf; linarith), rfl, rfl, rfl⟩
 #print axioms GeneralProductiveOwnershipTheoryRelease.general_productive_ownership_theory_release
 
 /-- **Release criteria unmet (NEGATIVE).** Criteria total `12` with met `7`

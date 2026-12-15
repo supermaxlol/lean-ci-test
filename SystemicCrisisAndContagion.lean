@@ -160,6 +160,8 @@ no number about any real institution, market or crisis.
 
 namespace SystemicCrisisAndContagion
 
+noncomputable section
+
 /-- A three-node chain with a liquidity block and a supply-chain block.
 Each field on its own line with its own type. -/
 structure CrisisSystem where
@@ -385,8 +387,11 @@ theorem cascade_propagation_thresholds (c : CrisisSystem) (loss : ℝ)
   have hdist2 : distress1 c loss ≤ c.exposure12 →
       distress2 c loss = shortfall (c.buffer1 + c.buffer2) loss := by
     intro hcap
-    unfold distress2 transmitted12 distress1 shortfall
-    rw [min_eq_right hcap]
+    have hmin : transmitted12 c loss = distress1 c loss :=
+      min_eq_right hcap
+    unfold distress2
+    rw [hmin]
+    unfold distress1 shortfall
     rcases le_total loss c.buffer1 with h | h
     · rw [max_eq_right (by linarith : loss - c.buffer1 ≤ 0),
         max_eq_right (by linarith : (0 : ℝ) - c.buffer2 ≤ 0),
@@ -403,8 +408,10 @@ theorem cascade_propagation_thresholds (c : CrisisSystem) (loss : ℝ)
   intro hcap1 hcap2
   have hd2 : distress2 c loss = shortfall (c.buffer1 + c.buffer2) loss :=
     hdist2 hcap1
-  unfold distress3 transmitted23
-  rw [min_eq_right hcap2, hd2]
+  have hmin23 : transmitted23 c loss = distress2 c loss :=
+    min_eq_right hcap2
+  unfold distress3
+  rw [hmin23, hd2]
   unfold shortfall
   rcases le_total loss (c.buffer1 + c.buffer2) with h | h
   · rw [max_eq_right (by linarith : loss - (c.buffer1 + c.buffer2) ≤ 0),
@@ -945,5 +952,7 @@ theorem witness_concrete :
     fireSaleLoss, downstreamOutput, feedbackGrossLoss, witnessSystem]
 
 #print axioms SystemicCrisisAndContagion.witness_concrete
+
+end
 
 end SystemicCrisisAndContagion
