@@ -1020,4 +1020,6 @@ theorem witness_concrete :
 
 #print axioms EndogenousPriceDiscovery.witness_concrete
 
+end
+
 end EndogenousPriceDiscovery
