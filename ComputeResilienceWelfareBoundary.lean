@@ -517,22 +517,22 @@ theorem worked_example_resilience :
     · apply ciSup_le
       intro s
       fin_cases s <;> norm_num
-    · have h : (3 : ℝ) ≤ ⨆ s : Fin 2,
-          max ((if s = 0 then (0 : ℝ) else 3) - 0) 0 :=
-        le_ciSup (Set.Finite.bddAbove (Set.finite_range _)) (1 : Fin 2)
-      norm_num at h
-      exact h
+    · have h := le_ciSup
+          (f := fun s : Fin 2 =>
+            max ((if s = 0 then (0 : ℝ) else 3) - 0) 0)
+          (Set.Finite.bddAbove (Set.finite_range _)) (1 : Fin 2)
+      simpa using h
   have hworst3 : (⨆ s : Fin 2,
       max ((if s = 0 then (0 : ℝ) else 3) - 3) 0) = 0 := by
     apply le_antisymm
     · apply ciSup_le
       intro s
       fin_cases s <;> norm_num
-    · have h : (0 : ℝ) ≤ ⨆ s : Fin 2,
-          max ((if s = 0 then (0 : ℝ) else 3) - 3) 0 :=
-        le_ciSup (Set.Finite.bddAbove (Set.finite_range _)) (0 : Fin 2)
-      norm_num at h
-      exact h
+    · have h := le_ciSup
+          (f := fun s : Fin 2 =>
+            max ((if s = 0 then (0 : ℝ) else 3) - 3) 0)
+          (Set.Finite.bddAbove (Set.finite_range _)) (0 : Fin 2)
+      simpa using h
   refine ⟨by norm_num [Fin.sum_univ_two], ?_,
     by rw [hcost]; norm_num, by rw [hcost]; norm_num,
     by norm_num [StochasticComputeSolvency.insolventMass,
@@ -609,7 +609,9 @@ theorem regressions :
       intro s
       cases s
       exact le_refl _
-    · exact le_ciSup (Set.Finite.bddAbove (Set.finite_range _)) Unit.unit
+    · exact le_ciSup
+        (f := fun s : Unit => max (L s - pol.reserve) 0)
+        (Set.Finite.bddAbove (Set.finite_range _)) Unit.unit
 
 /-- **NEGATIVE: no free resilience.** The payment identity: if a
 policy change weakly raises consumption in every state, then in

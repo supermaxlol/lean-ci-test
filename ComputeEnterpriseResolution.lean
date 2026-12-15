@@ -249,7 +249,7 @@ theorem limited_liability_accounting (assets dues : ℝ)
     CycleResolution.limited_split (J := Unit) L B out N R hR ()
   have hzero := CycleResolution.writeOff_eq_zero_iff (J := Unit)
     L B out N R hR ()
-  have hwater := ComputeSupplierOwnerLossPriority.waterfall_exhausts
+  have hwater := ComputeSupplierOwnerLossPriority.waterfall_exhausts.{0}
     w hr hs hp ho
   refine ⟨hcap, hsplit, hzero, ?_, hwater.2.1⟩
   rcases le_total dues assets with h | h
@@ -416,7 +416,7 @@ theorem bailout_is_transfer {J : Type*} [Fintype J]
   have hfund := FirmComputeInvestmentFunding.funding_identity
     (savings := savings) (invGoods := invGoods)
     (invComputeCash := invComputeCash) (J := J) b t hfin hcash hcapex hsav hret
-  have hpri := ComputeSupplierOwnerLossPriority.priority_not_elimination
+  have hpri := ComputeSupplierOwnerLossPriority.priority_not_elimination.{0}
     w hr hs hp ho hwshort
   refine ⟨hfund.2, by linarith, by linarith, by linarith [hfund.2],
     hpri.1⟩
