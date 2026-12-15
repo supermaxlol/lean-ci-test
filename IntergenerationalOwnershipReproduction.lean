@@ -447,7 +447,7 @@ theorem path_closed_form {e : DynastyEconomy}
     | succ m ih =>
       have hstep : wealthPath e W₀ (m + 1)
           = nextWealth e (wealthPath e W₀ m) := rfl
-      rw [hstep]
+      rw [hstep, ih]
       have h := hdev (wealthPath e W₀ m)
       rw [ih] at h
       rw [pow_succ]
@@ -741,7 +741,7 @@ theorem ownership_share_reproduction {e : DynastyEconomy}
     | succ m ih =>
       have hstep : sharePath e x₀ (m + 1)
           = shareNext e (sharePath e x₀ m) := rfl
-      rw [hstep]
+      rw [hstep, ih]
       have h := hdev (sharePath e x₀ m)
       rw [ih] at h
       rw [pow_succ]

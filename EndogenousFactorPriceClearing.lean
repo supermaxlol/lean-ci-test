@@ -426,7 +426,7 @@ theorem scarcity_price_exists (A α γ K L : ℝ) (q a : κ → ℝ)
   have hcont : ContinuousOn
       (fun p : ℝ => FirmOptimalComputeDemand.Cstar A α γ K L p)
       (Set.Icc (JointComputeFactorChoice.unitCost q a) b) :=
-    (OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous (J := J) (ι := κ)
+    (OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous
       A α γ K L 0 0 (JointComputeFactorChoice.unitCost q a) b
       hA hK hL hγ hγ1 huc).2.1
   have hb_lt' : FirmOptimalComputeDemand.Cstar A α γ K L b
