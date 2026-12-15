@@ -355,7 +355,7 @@ theorem recognitionFraction_bounds (g : GateParams)
               ≤ 1 * g.attest :=
                 mul_le_mul_of_nonneg_right hqa ht0
             _ = g.attest := one_mul _
-            _ < 1 := lt_of_le_of_ne ht1 (Ne.symm hne)
+            _ < 1 := lt_of_le_of_ne ht1 hne
         linarith
       have h2 : g.quality * g.audit = 1 := by
         rw [h1, mul_one] at h
@@ -366,7 +366,7 @@ theorem recognitionFraction_bounds (g : GateParams)
           calc g.quality * g.audit ≤ g.quality * 1 :=
                 mul_le_mul_of_nonneg_left ha1 hq0
             _ = g.quality := mul_one _
-            _ < 1 := lt_of_le_of_ne hq1 (Ne.symm hne)
+            _ < 1 := lt_of_le_of_ne hq1 hne
         linarith
       have ha : g.audit = 1 := by
         rw [hq, one_mul] at h2
@@ -377,15 +377,15 @@ theorem recognitionFraction_bounds (g : GateParams)
       norm_num
   · rintro (h | h | h)
     · calc g.quality * g.audit * g.attest
-          ≤ g.quality * 1 * 1 := by
-          apply mul_le_mul _ le_rfl ht0 (mul_nonneg hq0 zero_le_one)
-          exact mul_le_mul_of_nonneg_left ha1 hq0
+          ≤ g.quality * 1 * 1 :=
+          mul_le_mul (mul_le_mul_of_nonneg_left ha1 hq0) le_rfl ht0
+            (mul_nonneg hq0 zero_le_one)
         _ = g.quality := by ring
         _ < 1 := h
     · calc g.quality * g.audit * g.attest
-          ≤ 1 * g.audit * 1 := by
-          apply mul_le_mul _ le_rfl ht0 (mul_nonneg zero_le_one ha0)
-          exact mul_le_mul_of_nonneg_right hq1 ha0
+          ≤ 1 * g.audit * 1 :=
+          mul_le_mul (mul_le_mul_of_nonneg_right hq1 ha0) le_rfl ht0
+            (mul_nonneg zero_le_one ha0)
         _ = g.audit := by ring
         _ < 1 := h
     · calc g.quality * g.audit * g.attest
@@ -483,7 +483,15 @@ theorem budgetOf_cash_reserve (s0 : DatedStocks J) (ψ : ℕ → ℝ)
     (budgetOf s0 ψ q).cash t = (stocksPath s0 ψ q t).cash ∧
     (budgetOf s0 ψ q).reserve t = (stocksPath s0 ψ q t).reserve := by
   induction t with
-  | zero => exact ⟨rfl, rfl⟩
+  | zero =>
+    constructor
+    · show s0.cash + ∑ x ∈ Finset.range 0,
+          (budgetOf s0 ψ q).net x = s0.cash
+      simp
+    · show s0.reserve + ∑ x ∈ Finset.range 0,
+          ((budgetOf s0 ψ q).reserveIn x
+            - (budgetOf s0 ψ q).reserveDraw x) = s0.reserve
+      simp
   | succ n ih =>
     have hcash := ComputeFirmBudgetPath.budget_identity
       (b := budgetOf s0 ψ q) n
@@ -534,7 +542,13 @@ theorem solvency_preserved (ψ : ℝ) (q : ClearingQuantities J)
     0 ≤ (stepStocks ψ q s).escrow ∧
     (stepStocks ψ q { s with escrow := 0 }).cash
       = (stepStocks ψ q s).cash := by
-  simp only [stepStocks]
+  have hreserve : (stepStocks ψ q s).reserve
+      = s.reserve + q.reserveIn - q.reserveDraw := rfl
+  have hcash : (stepStocks ψ q s).cash
+      = s.cash + netOf (budgetLinesOf ψ q) := rfl
+  have hescrow : (stepStocks ψ q s).escrow
+      = s.escrow + q.escrowIn - q.escrowOut := rfl
+  rw [hreserve, hcash, hescrow]
   refine ⟨by linarith, by linarith, by linarith, by linarith, rfl⟩
 
 #print axioms ESCBookBudgetDynamics.solvency_preserved
@@ -713,7 +727,8 @@ theorem regressions {P : Type*}
   refine ⟨by simp [budgetLinesOf, hfalse], by simp [stepStocks],
     EscFinancedProject.esc_budget_identity (b := b) (lines := lines) t,
     fun f =>
-      (ComputeClaimsFinanceabilityBridge.claims_financeable_iff f).1⟩
+      (ComputeClaimsFinanceabilityBridge.claims_financeable_iff.{0, 0, 0, 0, 0, 0, 0}
+        f).1⟩
 
 #print axioms ESCBookBudgetDynamics.regressions
 

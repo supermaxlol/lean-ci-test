@@ -206,7 +206,7 @@ theorem feasible_nonempty_compact_convex [Nonempty I]
       ×ˢ shareSet I ×ˢ PriceBox tr) ∧
     Convex ℝ (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
       ×ˢ shareSet I ×ˢ PriceBox tr) ∧
-    (∀ s ∈ FeasibleStates par tr, ∀ p ∈ PriceBox tr,
+    (∀ s ∈ FeasibleStates (P := P) par tr, ∀ p ∈ PriceBox tr,
       (s.K, s.Kc, s.x, p) ∈ Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
         ×ˢ shareSet I ×ˢ PriceBox tr) ∧
     (∃ (par' : ComputeEquilibriumParams Bool (Fin 1) (Fin 1))
@@ -444,27 +444,29 @@ theorem kernel_inside_feasible
     (∀ (f : ℕ → ℝ) (B : ℝ) {T T' : ℕ}, T' ≤ T →
       ComputeSystemViability.ViabilityKernel (S := PUnit) f B T
         ⊆ ComputeSystemViability.ViabilityKernel (S := PUnit) f B T') ∧
-    (∃ s' ∈ FeasibleStates par tr, ∀ (B : ℝ), 0 < B → ∀ T : ℕ,
+    (∃ s' ∈ FeasibleStates (P := P) par tr, ∀ (B : ℝ), 0 < B → ∀ T : ℕ,
       (⟨s'.Kc, s'.K, s'.budget.cash0, PUnit.unit⟩ :
         ComputeSystemViability.SystemState PUnit)
         ∉ ComputeSystemViability.ViabilityKernel (S := PUnit)
           s'.budget.net B T) ∧
     (∃ x : ComputeSystemViability.SystemState PUnit,
       x ∈ ComputeSystemViability.ViabilityKernel (S := PUnit)
-          (fun _ => 0) 0 0 ∧ tr.Kcmax < x.Kc) := by
+          (fun _ : ℕ => (0 : ℝ)) 0 0 ∧ tr.Kcmax < x.Kc) := by
   obtain ⟨hsx, hsK0, hsKmax, hsKc0, hsKcmax, hsrec, hssolv, hsgov,
     hsκ⟩ := hs
   refine ⟨fun B T hB => ⟨hB, hsK0, fun t _ => hssolv t⟩,
-    fun f B hT =>
+    fun f B {T T'} hT =>
       (ComputeSystemViability.kernel_monotone (S := PUnit) f B hT).1,
     ⟨{s with Kc := 0}, ⟨hsx, hsK0, hsKmax, le_refl 0,
         le_trans hsKc0 hsKcmax, hsrec, hssolv, hsgov, hsκ⟩,
       fun B hB T hmem => by
         have h1 : B ≤ 0 := hmem.1
         linarith⟩,
-    ⟨⟨tr.Kcmax + 1, 0, 0, PUnit.unit⟩, ⟨by linarith, le_refl 0,
-      fun t _ => by simp⟩,
-      by show tr.Kcmax < tr.Kcmax + 1; linarith⟩⟩
+    ⟨⟨max 0 (tr.Kcmax + 1), 0, 0, PUnit.unit⟩,
+      ⟨le_max_left 0 (tr.Kcmax + 1), le_refl 0,
+        fun t _ => by simp⟩,
+      lt_of_lt_of_le (by linarith : tr.Kcmax < tr.Kcmax + 1)
+        (le_max_right 0 (tr.Kcmax + 1))⟩⟩
 
 /-- **Feasibility is not viability (NEGATIVE).** From any feasible
 state with positive compute stock and stationary shares, the
