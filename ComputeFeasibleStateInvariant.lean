@@ -223,10 +223,10 @@ theorem feasible_nonempty_compact_convex [Nonempty I]
   obtain ⟨x, hx⟩ := GEOverlap.priceSimplex_nonempty (S := I)
   refine ⟨⟨(0, 0, x, tr.pmin), ⟨⟨le_refl 0, hKmax⟩, ⟨le_refl 0, hKcmax⟩,
       hx, ⟨le_refl tr.pmin, hp⟩⟩⟩,
-    ((isCompact_Icc.prod isCompact_Icc).prod hshareC).prod
-      isCompact_Icc,
-    (((convex_Icc 0 tr.Kmax).prod (convex_Icc 0 tr.Kcmax)).prod
-      hshareV).prod (convex_Icc tr.pmin tr.pmax),
+    isCompact_Icc.prod (isCompact_Icc.prod (hshareC.prod
+      (isCompact_Icc : IsCompact (Set.Icc tr.pmin tr.pmax)))),
+    (convex_Icc 0 tr.Kmax).prod ((convex_Icc 0 tr.Kcmax).prod
+      (hshareV.prod (convex_Icc tr.pmin tr.pmax))),
     fun s hs p hpbox =>
       ⟨⟨hs.2.1, hs.2.2.1⟩, ⟨hs.2.2.2.1, hs.2.2.2.2.1⟩, hs.1, hpbox⟩,
     ?_, V.hδc_pos, V.hδc_lt⟩
