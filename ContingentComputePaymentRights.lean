@@ -491,14 +491,9 @@ theorem fixed_right_reintroduces_default (r : PaymentRight P S)
   have hsenior :=
     ComputeSupplierOwnerLossPriority.senior_fixed_claim_reintroduces_default
       (S := S) (ι := ι) D r.payoff s hD b hB pay hfeas
-  have hnot := (StateContingentComputeClaims.default_free_claims
-    (S := S) r.payoff (fun _ => 0) hpay (fun _ => le_refl 0)
-    (fun _ => D) D (le_of_lt (lt_of_le_of_lt (hpay s) hD))).2.2.1 s
-    (by simpa using hD)
   refine ⟨hsenior.1, hsenior.2.1, hsenior.2.2.1,
     hsenior.2.2.2.1 r.share hshare1 (hpay s), fun hdf => ?_⟩
-  exact hnot (fun _ => D) (fun s hs => by simpa using hdf s hs)
-    (fun _ => le_refl D)
+  exact not_lt_of_ge (hdf s (Finset.mem_univ s)).2 hD
 
 end ContingentComputePaymentRights
 

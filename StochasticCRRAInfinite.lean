@@ -179,7 +179,7 @@ theorem stochastic_infinite_exists
           (fun s' _ => (eq.simplex t).1 s') (Finset.mem_univ s)
       _ = 1 := (eq.simplex t).2
   · have hbox := (StochasticFiniteCRRA.excessDemand_values
-      (hV t)).2.2.1 (eq.excess t)
+      (hV t)).2.2.1 ⟨eq.q t, eq.simplex t⟩ (eq.excess t)
     rw [StochasticFiniteCRRA.excessBox, Set.mem_univ_pi] at hbox
     have hIcc := hbox s (Set.mem_univ s)
     have hsumω : ∑ i, (E t).ω i s ≤ (Fintype.card I : ℝ) * B := by
@@ -273,7 +273,7 @@ theorem horizon_dependence_breaks_coherence :
   · by_cases hT : Even T <;> simp only [hT, if_true, if_false]
     · exact hc i
     · exact hd i
-  · simp only [show Even 0 from even_zero, if_true,
+  · simp only [show Even 0 from ⟨0, rfl⟩, if_true,
       show ¬ Even 1 from by decide, if_false]
     exact hcd
 
@@ -361,9 +361,16 @@ theorem infinite_witness :
             ≤ 5 :=
     fun _ => ⟨le_rfl, fun _ _ => by
       show (2 : ℝ) ≤ 5; norm_num⟩
-  obtain ⟨eq, -⟩ := limit_not_stationary
+  have hsimplex : (fun _ => (1 / 2 : ℝ))
+      ∈ MaximumTheorem.simplex (Fin 2) :=
+    ⟨fun _ => by norm_num, by rw [Fin.sum_univ_two]; norm_num⟩
   exact ⟨hV, hB, stochastic_infinite_exists _ hV hB,
-    eq, fun _ _ => rfl, fun _ _ => rfl⟩
+    ⟨fun _ _ => 1 / 2, fun _ _ => 0, fun _ => hsimplex,
+      fun _ => hw.2.2.2, fun _ _ => le_rfl,
+      fun _ => Or.inl (fun _ => by
+        show StochasticFiniteCRRA.witnessEconomy.qmin < 1 / 2
+        norm_num [StochasticFiniteCRRA.witnessEconomy])⟩,
+    fun _ _ => rfl, fun _ _ => rfl⟩
 
 #print axioms StochasticCRRAInfinite.infinite_witness
 

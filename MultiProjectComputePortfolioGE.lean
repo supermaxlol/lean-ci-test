@@ -391,7 +391,8 @@ theorem diversification_floor [DecidableEq J] [Nonempty ι]
         (∀ j, (R'' j - 1) * MultiFund.Sf δ y w R'' j = nn j) →
         R'' = R' := by
   have hfloor := CommonModeComputeFailures.redundancy_bounded_by_correlation (S := S') (J := J) hn hσ hρ
-  have hfull := (CommonModeComputeFailures.more_operators_not_more_safety (S := S') (J := J)).1
+  have hfull := (CommonModeComputeFailures.more_operators_not_more_safety (S := S') (J := J)
+    (cap := fun _ => 0) (g := fun _ => 0)).1
   refine ⟨⟨hfloor.1, hfloor.2.1, fun m hm => hfull n m hn hm σ2⟩,
     ⟨MultiFund.tau_opt (F := J) (δ := δ i0) (y := y i0)
         (w := w i0) (R := R) (τ := τ)
@@ -910,10 +911,11 @@ theorem boundaries_wave7 [DecidableEq J] :
       RiskAdjustedComputeEquityValuation.expected_discounting_overstates (S := S) μ g cf β hβ hμ hg,
     fun c hshare =>
       ComputeLiquidityCapitalCallEquilibrium.call_cannot_extract_beyond_liquid (ι := ι) c hshare,
-    fun {_} [_] [_] needS liquidS sstar hliqmin hfail
-        {_ _ _ _ _} hcap hμ hgmax hμs hshort =>
+    fun {J'} [_] [_] needS liquidS sstar hliqmin hfail
+        {cap g μ M0 c0} hcap hμ hgmax hμs hshort =>
       ComputeLiquidityCapitalCallEquilibrium.calls_fail_together
-        (ι := ι) (S := S) needS liquidS sstar hliqmin hfail hcap
+        (ι := ι) (S := S) (J := J') (cap := cap) (g := g) (μ := μ)
+        (M0 := M0) (c0 := c0) needS liquidS sstar hliqmin hfail hcap
         hμ hgmax hμs hshort,
     fun {_ _ _ _ _} hc hQ k n hdist hcapex hfin hresale
         {_ _ _ _ _} hKc {_} hs hreq hI0 L =>
