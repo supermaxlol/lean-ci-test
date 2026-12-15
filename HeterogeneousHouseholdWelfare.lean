@@ -507,13 +507,13 @@ theorem curvature_valuation_opposite_response {σ₁ σ₂ β θ R₁ R₂ p₁ 
 
 #print axioms HeterogeneousHouseholdWelfare.curvature_valuation_opposite_response
 
+open Classical in
 /-- **Share-weighted welfare concentrates on the most patient type.** If the welfare weights are the
 Stage 1181 ownership shares under full sale, and one type is uniquely most patient with positive
 initial share, weighted aggregate welfare at any fixed allocation tends to that type's utility
 alone (Stage 1181 `patient_concentration`, cited). A welfare rule weighted by ownership
 asymptotically counts the most patient type and no other; whether that is acceptable is a
 normative question the result does not answer. -/
-open Classical in
 theorem share_weighted_welfare_concentrates {I : Type*} [Fintype I] [Nonempty I] {γ : ℝ} {β x0 : I →
     ℝ} {i : I} {u : I → ℝ → ℝ} {c : I → ℝ} (hγ : 0 ≤ γ) (hβ : ∀ j : I, 0 < β j) (hx0 :
     VotedOwnership.Simplex x0) (hi0 : 0 < x0 i) (hmax : ∀ j : I, j ≠ i → β j < β i) : Filter.Tendsto

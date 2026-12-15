@@ -574,6 +574,7 @@ theorem exact_balance_NEGATIVE
 
 #print axioms IncentiveCompatibleAllocation.exact_balance_NEGATIVE
 
+set_option maxHeartbeats 800000 in
 /-- Landed mechanism legs, cited whole: the general Clarke mechanism is
 efficient, dominant-strategy truthful and ex-post individually rational;
 zero payments destroy truth with at least two agents and outcomes; the
@@ -614,7 +615,8 @@ theorem cited_mechanism_legs
   · exact StrategyProofAllocationVCG.clarke_project_allocation_dsic_and_ir
   · exact StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
       hι hα hf
-  · exact MedianStrategyProof.rmed_strategyproof hweights hideals voter hsp hr
+  · exact MedianStrategyProof.rmed_strategyproof (w := weights)
+      (t := ideals) hweights hideals voter hsp hr
   · exact Screening.ps_no_selection π π' y θ μ u0 hμ hμ'
 
 #print axioms IncentiveCompatibleAllocation.cited_mechanism_legs

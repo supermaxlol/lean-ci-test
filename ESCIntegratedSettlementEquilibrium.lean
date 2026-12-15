@@ -874,8 +874,8 @@ theorem witness :
   have hsales : salesOf witnessPackage = 10 := by
     norm_num [salesOf, witnessPackage]
   have hreceipts : ledgerReceipts witnessPackage.ledger 0 = 5 := by
-    simp only [ledgerReceipts, witness_settled0, witness_settled1]
-    norm_num
+    unfold ledgerReceipts
+    norm_num [witness_settled0, witness_settled1]
   have hlines : (linesOf witnessPackage).receipts = 5 := by
     have h := (package_receipts_split witnessPackage).1
     rw [h, hpsi]
