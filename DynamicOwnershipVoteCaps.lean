@@ -178,7 +178,7 @@ def CapHolds (κ q : ℝ) (x : I → ℝ) : Prop :=
 /-- One holder's share divided over `n` identities: the evasion
 exhibit object. The assignment of identities to the holder is
 supplied; nothing here proves identities are unique in the world. -/
-def splitHolding (x : I → ℝ) (i : I) (n : ℕ) : Fin n → ℝ :=
+noncomputable def splitHolding (x : I → ℝ) (i : I) (n : ℕ) : Fin n → ℝ :=
   fun _ => x i / n
 
 #print axioms DynamicOwnershipVoteCaps.cappedWeights
@@ -213,9 +213,9 @@ theorem cap_holds_along_path [Nonempty I]
     (∀ t, CapHolds κ q (RepeatedComputeIssuanceVoting.votePath v t)) ∧
     (∀ t i, ¬ VotingPower.Decisive
       (cappedWeights κ (RepeatedComputeIssuanceVoting.votePath v t)) q {i}) ∧
-    (1 / (Fintype.card I : ℝ) ≤ κ → κ ≤ q → ∀ i,
+    (1 / (Fintype.card I : ℝ) ≤ κ → κ ≤ q → ∀ i : I,
       ¬ VotingPower.Decisive
-        (cappedWeights κ (fun _ => 1 / (Fintype.card I : ℝ))) q {i}) := by
+        (cappedWeights κ (fun _ : I => 1 / (Fintype.card I : ℝ))) q {i}) := by
   have hcard : (0 : ℝ) < Fintype.card I := by
     exact_mod_cast Fintype.card_pos
   set f1 : ℝ := (1 - L) * v.γ / (Fintype.card I : ℝ) / (1 + v.γ) with hf1
@@ -267,9 +267,9 @@ theorem cap_holds_along_path [Nonempty I]
   · exact UnilateralControl.cap_blocks (hcap t) i
   · refine ComputeGovernance.cap_no_dictator ?_ i
     show κ ≤ q * VotingPower.weight
-      (cappedWeights κ (fun _ => 1 / (Fintype.card I : ℝ))) Finset.univ
-    have hvec : cappedWeights κ (fun _ => 1 / (Fintype.card I : ℝ))
-        = fun _ => 1 / (Fintype.card I : ℝ) := by
+      (cappedWeights κ (fun _ : I => 1 / (Fintype.card I : ℝ))) Finset.univ
+    have hvec : cappedWeights κ (fun _ : I => 1 / (Fintype.card I : ℝ))
+        = fun _ : I => 1 / (Fintype.card I : ℝ) := by
       funext j
       show min (1 / (Fintype.card I : ℝ)) κ = 1 / (Fintype.card I : ℝ)
       exact min_eq_left hκ1
@@ -337,7 +337,7 @@ theorem cap_breaks_under_concentration [Nonempty I]
       (fun t => ∑ j ∈ Finset.univ.erase i,
         min (UnequalPatienceComputeGE.sharePath γ 1 β x0 t j) κ)
       atTop (𝓝 0) := by
-    have h := tendsto_finset_sum (Finset.univ.erase i) (fun j hj =>
+    have h := tendsto_finsetSum (Finset.univ.erase i) (fun j hj =>
       (hconc.2.1 j (Finset.ne_of_mem_erase hj)).min hconst)
     simpa [min_eq_left hκ0.le] using h
   have hlim : Tendsto (fun t => VotingPower.weight
@@ -361,7 +361,7 @@ theorem cap_breaks_under_concentration [Nonempty I]
             (cappedWeights κ (UnequalPatienceComputeGE.sharePath γ 1 β x0 t))
             Finset.univ < κ ∧
           κ < UnequalPatienceComputeGE.sharePath γ 1 β x0 t i :=
-      ((hlim.const_mul q).eventually (lt_mem_nhds hlt)).and hev_share
+      ((hlim.const_mul q).eventually (Iio_mem_nhds hlt)).and hev_share
     obtain ⟨T, hT⟩ := eventually_atTop.1 hev
     refine ⟨T, fun t ht => ?_⟩
     obtain ⟨ht1, ht2⟩ := hT t ht
@@ -408,7 +408,7 @@ theorem cap_breaks_under_concentration [Nonempty I]
     have hev : ∀ᶠ t in atTop,
         1 - UnequalPatienceComputeGE.sharePath γ 1 β x0 t i < κ ∧
           κ < UnequalPatienceComputeGE.sharePath γ 1 β x0 t i :=
-      (hgap.eventually (lt_mem_nhds hκ0)).and hev_share
+      (hgap.eventually (Iio_mem_nhds hκ0)).and hev_share
     obtain ⟨T, hT⟩ := eventually_atTop.1 hev
     refine ⟨T, fun t ht => ?_⟩
     obtain ⟨ht1, ht2⟩ := hT t ht
@@ -450,7 +450,7 @@ theorem cap_distortion_priced :
           = (1 - lam) * γ * NoArbitrageIssue.pstar V0 γ lam) ∧
     (∀ (c N : ℝ) (a : I → ℝ), 0 < N → ∑ i, a i = N →
       (∑ i, CycleGovernance.capped c N a i) ≤ 1 ∧
-        ∀ i, CycleGovernance.equalVote i = 1 / (Fintype.card I : ℝ)) := by
+        ∀ i : I, CycleGovernance.equalVote i = 1 / (Fintype.card I : ℝ)) := by
   have hcap1 : cappedWeights (1 / 4) ![3 / 5, 1 / 5, 1 / 5]
       = ![1 / 4, 1 / 5, 1 / 5] := by
     funext i
@@ -553,10 +553,12 @@ theorem splitting_evades_cap (x : I → ℝ) (i : I) {κ : ℝ}
         nsmul_eq_mul]
     rw [hsum]
     rcases le_total (x i) (k * κ) with h | h
-    · have hle : x i / k ≤ κ := (div_le_iff₀ hk').mpr h
+    · have hle : x i / k ≤ κ := (div_le_iff₀ hk').mpr (by
+        rw [mul_comm]; exact h)
       rw [min_eq_left hle, min_eq_left h,
         mul_div_cancel₀ _ hk'.ne']
-    · have hle : κ ≤ x i / k := (le_div_iff₀ hk').mpr h
+    · have hle : κ ≤ x i / k := (le_div_iff₀ hk').mpr (by
+        rw [mul_comm]; exact h)
       rw [min_eq_right hle, min_eq_right h]
   refine ⟨hform n hn, fun h => ?_, fun m hm hmn hle => ?_,
     min_eq_right hx.le⟩
@@ -840,11 +842,13 @@ theorem cap_evasion_free_lunch :
         < ![3 / 5, 1 / 5, 1 / 5] 1 ∧
     cappedWeights (3 / 20) ![3 / 5, 1 / 5, 1 / 5] 2
         < ![3 / 5, 1 / 5, 1 / 5] 2 := by
-  have hx0 : ![3 / 5, 1 / 5, 1 / 5] (0 : Fin 3) = 3 / 5 := by norm_num
-  have hsplit := (splitting_evades_cap ![3 / 5, 1 / 5, 1 / 5] 0
-    (κ := 3 / 20) (by norm_num) (by rw [hx0]; norm_num) 4
-    (by norm_num)).2.1 (by rw [hx0]; norm_num)
-  rw [hx0] at hsplit
+  have hsplit : (∑ j : Fin 4,
+        min (splitHolding ![3 / 5, 1 / 5, 1 / 5] 0 4 j) (3 / 20))
+      = 3 / 5 := by
+    have h := (splitting_evades_cap ![3 / 5, 1 / 5, 1 / 5] 0
+      (κ := 3 / 20) (by norm_num) (by norm_num) 4
+      (by norm_num)).2.1 (by norm_num)
+    simpa using h
   have hcap : cappedWeights (3 / 20) ![3 / 5, 1 / 5, 1 / 5]
       = ![3 / 20, 3 / 20, 3 / 20] := by
     funext i

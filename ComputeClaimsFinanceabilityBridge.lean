@@ -256,7 +256,7 @@ theorem claims_financeable_iff (f : ClaimsFinanceability) :
         (lines := lines) S K R T hcash hfin, ?_, ?_⟩
   · exact ComputeProjectFinanceability.financeable_iff f.subscriptions
       f.construction f.reserve f.netFlows
-  · intro flows
+  · intro _ flows
     have h := FormationLedgerCore.all_states_funding_iff f.subscriptions
       (f.construction + f.reserve) flows
     constructor
@@ -329,7 +329,7 @@ theorem par_accounting_overstates :
   refine ⟨fun b lines T =>
       EscFinancedProject.receivables_overstate (b := b) (lines := lines) T,
     fun b t => RecognisedReceipts.owed_increment_eq b t, ?_,
-    fun b lines α hα hsum t xs hd0 hd =>
+    fun b lines {H} [_] α hα hsum t xs hd0 hd =>
       EscReplacementAndDistribution.distributions_only_free (b := b)
         (lines := lines) α hα hsum t xs hd0 hd⟩
   refine ⟨⟨1, 0, 0, [-2, 2], 2⟩, by norm_num, ?_,
@@ -417,7 +417,7 @@ theorem haircut_components :
           + (FormationLedgerCore.bufferNeeded [0, -2]
             - FormationLedgerCore.bufferNeeded [0, 0])) := by
   obtain ⟨hanti, -, -, hstart, hexhibit, -⟩ :=
-    EndogenousComputeEvidenceQuality.quality_buffer_tradeoff
+    EndogenousComputeEvidenceQuality.quality_buffer_tradeoff.{0}
   refine ⟨fun hd xs =>
       EscFinancedProject.recognition_lag_costs_buffer hd xs,
     fun b lines S K R T hcash hfin =>
@@ -640,7 +640,8 @@ theorem rights_sale_bounded :
       ⟨by linarith, by ring, by linarith⟩⟩
   · intro P S _ ψ hψ r hshare hpay s₀ hs₀ b t hdone hout
     obtain ⟨hprice, hrec, hspend, -, -⟩ :=
-      ContingentComputePaymentRights.contingent_right_not_cash (P := P)
+      ContingentComputePaymentRights.contingent_right_not_cash.{_, _, 0}
+        (P := P)
         (S := S) ψ hψ r hshare hpay s₀ hs₀ b t hdone hout
     exact ⟨hprice, hrec, hspend⟩
   · intro ι _ m hsav halloc α hα
@@ -756,7 +757,8 @@ theorem regressions :
         (lines := lines) S K R T hcash hfin).symm
   · intro ι _ m K R xs
     obtain ⟨hiff, hgap, -, -⟩ :=
-      EndogenousComputeSubscriptions.financeable_iff_subscribed (ι := ι) m
+      EndogenousComputeSubscriptions.financeable_iff_subscribed.{_, 0}
+        (ι := ι) m
         K R xs
     exact ⟨hiff, hgap⟩
 
