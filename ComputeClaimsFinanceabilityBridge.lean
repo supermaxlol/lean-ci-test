@@ -329,9 +329,18 @@ theorem par_accounting_overstates :
   refine ⟨fun b lines T =>
       EscFinancedProject.receivables_overstate (b := b) (lines := lines) T,
     fun b t => RecognisedReceipts.owed_increment_eq b t, ?_,
-    fun b lines {H} [_] α hα hsum t xs hd0 hd =>
-      EscReplacementAndDistribution.distributions_only_free (b := b)
-        (lines := lines) α hα hsum t xs hd0 hd⟩
+    fun {P : Type*} (b : RecognisedReceipts.DatedBook P)
+        (lines : ComputeFirmBudgetPath.Budget) {H : Type*}
+        [_inst : Fintype H] (α : H → ℝ)
+        (hα : ∀ i, 0 ≤ α i)
+        (hsum : Finset.sum Finset.univ α = 1) (t : ℕ)
+        (xs : List ℝ) (hd0 : 0 ≤ lines.distributions t)
+        (hd : lines.distributions t
+          ≤ (EscFinancedProject.escBudget b lines).freeCash t
+            - FormationLedgerCore.bufferNeeded xs) =>
+      EscReplacementAndDistribution.distributions_only_free
+        (P := P) (b := b) (lines := lines) (H := H)
+        α hα hsum t xs hd0 hd⟩
   refine ⟨⟨1, 0, 0, [-2, 2], 2⟩, by norm_num, ?_,
     by norm_num [haircut, FormationLedgerCore.bufferNeeded], rfl,
     by norm_num [haircut, FormationLedgerCore.bufferNeeded]⟩
