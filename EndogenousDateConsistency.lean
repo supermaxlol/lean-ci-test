@@ -7,6 +7,7 @@ import InvariantDomainAndTruncation
 import FiniteHorizonComputeEquilibriumExistence
 import ComputeMarketClearingMap
 import EndogenousIncomeExpenditureSaving
+import SuppliedConsistencyAudit
 
 /-!
 # Endogenous date consistency (Stage 1255)
@@ -442,7 +443,8 @@ theorem derived_clearing (par : ComputeEquilibriumParams I κ J)
       (InvariantDomainAndTruncation.truncationOf par b)
       (ctxOf par s sel) s.toDynamicState
       (JointComputeFactorChoice.unitCost par.q par.a) := by
-  obtain ⟨hKmin, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ := hs
+  have hs₀ := hs
+  obtain ⟨hKmin, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ := hs₀
   have hK : 0 < s.K := lt_of_lt_of_le hbK hKmin
   have hC : 0 < computeQty par s sel.L :=
     FirmOptimalComputeDemand.cstar_pos par.A par.α par.γ s.K sel.L
@@ -486,8 +488,7 @@ theorem derived_clearing (par : ComputeEquilibriumParams I κ J)
       ∈ HouseholdBestResponseCorrespondence.householdDemandBR par.θ
         (JointComputeFactorChoice.unitCost par.q par.a)
         (expenditureAt par s sel) := by
-    rw [((HouseholdBestResponseCorrespondence
-      .householdDemandBR_singleton_continuous hr.hθ0 hr.hθ1
+    rw [((HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0} hr.hθ0 hr.hθ1
       hr.hucost).1 (JointComputeFactorChoice.unitCost par.q par.a)
       (expenditureAt par s sel) ⟨le_refl _, le_refl _⟩ hexpPos).1]
     exact Set.mem_singleton _
@@ -499,14 +500,16 @@ theorem derived_clearing (par : ComputeEquilibriumParams I κ J)
     computeQty par s sel.L, x, alloc, hgc, Set.mem_singleton _,
     hx, halloc, ?_⟩
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;> dsimp only
-  · show HouseholdComputeDemand.goodsDemand par.θ
+  · symm
+    show HouseholdComputeDemand.goodsDemand par.θ
         (expenditureAt par s sel) + sel.alloc
         + GoodsComputeResourceConstraint.resourceCostOf par.q par.a
           (computeQty par s sel.L)
         - outputAt par s sel = 0
     unfold HouseholdComputeDemand.goodsDemand
     linarith [hgoods']
-  · show HouseholdComputeDemand.computeDemand par.θ
+  · symm
+    show HouseholdComputeDemand.computeDemand par.θ
         (JointComputeFactorChoice.unitCost par.q par.a)
         (expenditureAt par s sel) - computeQty par s sel.L = 0
     unfold HouseholdComputeDemand.computeDemand
@@ -560,7 +563,7 @@ theorem derived_clearing_identification
         (ctxOf par s sel).retained (ctxOf par s sel).invGoods
         ((ctxOf par s sel).funds - alloc) := by
   obtain ⟨hKmin, -, -, -, hadeq, hsimplex, -, -, -, -, -, -, -,
-    -, -⟩ := hs
+    -, -⟩ := id hs
   have hK : 0 < s.K := lt_of_lt_of_le hbK hKmin
   have hC : 0 < computeQty par s sel.L :=
     FirmOptimalComputeDemand.cstar_pos par.A par.α par.γ s.K sel.L
@@ -619,8 +622,7 @@ theorem derived_clearing_identification
       ∈ HouseholdBestResponseCorrespondence.householdDemandBR par.θ
         (JointComputeFactorChoice.unitCost par.q par.a)
         (expenditureAt par s sel) := by
-    rw [((HouseholdBestResponseCorrespondence
-      .householdDemandBR_singleton_continuous hr.hθ0 hr.hθ1
+    rw [((HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0} hr.hθ0 hr.hθ1
       hr.hucost).1 (JointComputeFactorChoice.unitCost par.q par.a)
       (expenditureAt par s sel) ⟨le_refl _, le_refl _⟩ hexpPos).1]
     exact Set.mem_singleton _
@@ -820,8 +822,9 @@ theorem derived_selection_exists (par : ComputeEquilibriumParams I κ J)
         (InvariantDomainAndTruncation.truncationOf par b)
         (ctxOf par s sel) s.toDynamicState
         (JointComputeFactorChoice.unitCost par.q par.a) := by
+  have hs₀ := hs
   obtain ⟨hKmin, -, -, -, hadeq, hsimplex, -, -, -, -, -, -, -, -, -⟩
-    := hs
+    := hs₀
   have hK : 0 < s.K := lt_of_lt_of_le hbK hKmin
   have hC : 0 < computeQty par s
       (InvariantDomainAndTruncation.labourOf par s) :=
@@ -967,8 +970,7 @@ theorem domain_conditions_necessary :
       FundingPortfolioAndGoodsClosure.theta_lt_gamma_no_closure θ γ Y
         e resource Rg Rc funds hθ0 hlt hY hspend hresource,
     fun par s L C Rg V hμ hx hK hC hL hfix hRg Dmax hDmax =>
-      ⟨(EndogenousIncomeExpenditureSaving
-        .distribution_cannot_absorb par s L C Rg V hμ hx hK hC hL
+      ⟨(EndogenousIncomeExpenditureSaving.distribution_cannot_absorb par s L C Rg V hμ hx hK hC hL
         hfix hRg Dmax hDmax).1,
       (EndogenousIncomeExpenditureSaving.distribution_cannot_absorb
         par s L C Rg V hμ hx hK hC hL hfix hRg Dmax hDmax).2.1⟩,
@@ -1028,7 +1030,8 @@ theorem consistency_regressions (par : ComputeEquilibriumParams I κ J)
           (goodsReturn par s sel.L)
         = par.γ * outputAt par s sel / par.θ →
       D' = sel.D) := by
-  obtain ⟨hKmin, -, -, -, -, hsimplex, -, -, -, -, -, -, -, -, -⟩ := hs
+  have hs₀ := hs
+  obtain ⟨hKmin, -, -, -, -, hsimplex, -, -, -, -, -, -, -, -, -⟩ := hs₀
   have hK : 0 < s.K := lt_of_lt_of_le hbK hKmin
   have hC : 0 < computeQty par s sel.L :=
     FirmOptimalComputeDemand.cstar_pos par.A par.α par.γ s.K sel.L
@@ -1037,16 +1040,14 @@ theorem consistency_regressions (par : ComputeEquilibriumParams I κ J)
   have hRg : 0 < goodsReturn par s sel.L :=
     PartialDepreciationHouseholdSaving.grossReturn_pos V.toValid.hα
       V.hγ V.hαγ V.toValid.hA V.toValid.hδ1.le hK hr.hLpos hC
-  refine ⟨FiniteHorizonComputeEquilibriumExistence
-      .per_date_clearing_exists par V
+  refine ⟨FiniteHorizonComputeEquilibriumExistence.per_date_clearing_exists par V
       (InvariantDomainAndTruncation.truncationOf par b)
       (ctxOf par s sel) s.toDynamicState hK hr.hθ0 hr.hθ1 hr.hucost
       (le_refl _)
       (ctxOf_consistency par V menu b s sel hs hbK hbKc hr),
-    InvariantDomainAndTruncation.domain_regressions.1, fun D' hD'
+    InvariantDomainAndTruncation.domain_regressions.{0}.1, fun D' hD'
       hD'eq => ?_⟩
-  exact (EndogenousIncomeExpenditureSaving
-    .distribution_meets_spending par s.toDynamicState sel.L
+  exact (EndogenousIncomeExpenditureSaving.distribution_meets_spending par s.toDynamicState sel.L
     (computeQty par s sel.L) (goodsReturn par s sel.L) V hr.hμ
     hsimplex hK hC hr.hLpos hr.hfix hRg hr.hθ0 hr.hθ1 0
     (le_refl 0)).2.2.1 D' sel.D hD' hr.hD
@@ -1228,8 +1229,7 @@ theorem consistency_witness :
     simp only [Fin.sum_univ_one]
     rw [hhours]
     norm_num [witnessParams, witnessState]
-  have hid := EndogenousIncomeExpenditureSaving
-    .savings_nonneg_identity witnessParams
+  have hid := EndogenousIncomeExpenditureSaving.savings_nonneg_identity witnessParams
     witnessState.toDynamicState (1 / 4)
     (computeQty witnessParams witnessState (1 / 4))
     (goodsReturn witnessParams witnessState (1 / 4)) hV
@@ -1257,13 +1257,15 @@ theorem consistency_witness :
         witnessParams.α witnessParams.γ witnessState.K (1 / 4)
         (computeQty witnessParams witnessState (1 / 4)) = 4 := hY
     rw [hY'] at hfs
-    norm_num only [witnessParams] at hfs
+    have hα : witnessParams.α = 1 / 4 := rfl
+    have hγ : witnessParams.γ = 1 / 4 := rfl
     show EndogenousIncomeExpenditureSaving.expenditureOf
       witnessParams witnessState.toDynamicState (1 / 4)
       (computeQty witnessParams witnessState (1 / 4)) 1
       (goodsReturn witnessParams witnessState (1 / 4)) = 4
     have h := hid.2.2.1
     rw [hsavings] at h
+    rw [hα, hγ] at hfs h
     linarith [h, hfs.1, hfs.2.1]
   have hs : witnessState
       ∈ InvariantDomainAndTruncation.InvariantStates witnessParams
@@ -1369,8 +1371,7 @@ theorem consistency_witness :
           (JointComputeFactorChoice.unitCost witnessParams.q
             witnessParams.a)
       rw [hucostVal,
-        OperatorBestResponseCorrespondence
-          .supplyBR_characterisation]
+        OperatorBestResponseCorrespondence.supplyBR_characterisation]
       refine ⟨fun j => ⟨by norm_num [witnessSelection], ?_⟩,
         fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
       · unfold OperatorSupplyAttainability.capOf

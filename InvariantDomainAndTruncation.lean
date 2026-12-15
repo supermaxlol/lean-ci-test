@@ -115,8 +115,13 @@ open Finset
 open scoped Topology
 open DynamicComputeEquilibriumState
 
-variable {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype J]
-  [Nonempty I]
+-- RELEASE-NOTES RESTATEMENT: the `[Fintype κ]` instance argument is
+-- added to the section variables. `unitCost` sums over the input
+-- index `κ`, and `feasible_not_viable` carries the same instance, so
+-- `Adequate`, `InvariantStates`, `truncationOf` and the theorems
+-- citing them gain that instance argument. No clause is weakened.
+variable {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ]
+  [Fintype J] [Nonempty I]
 
 /-- Domain bounds: goods-capital and compute-capital intervals and
 cash/reserve floors. Parameters with named inequalities relating
@@ -220,12 +225,13 @@ theorem domain_nonempty_witness :
         ?_, fun _ => by norm_num⟩, rfl, rfl⟩
   · show FirmOptimalComputeDemand.Cstar 1 (1 / 4) (1 / 2) 1
         (∑ _b : Bool, (1 : ℝ) * (1 / 2))
-        (JointComputeFactorChoice.unitCost (fun _ => 1) (fun _ => 1))
+        (JointComputeFactorChoice.unitCost (fun _ : Fin 1 => (1 : ℝ))
+          (fun _ : Fin 1 => (1 : ℝ)))
       ≤ 1
     rw [Fintype.sum_bool]
     norm_num [FirmOptimalComputeDemand.Cstar,
       FirmOptimalComputeDemand.base,
-      JointComputeFactorChoice.unitCost]
+      JointComputeFactorChoice.unitCost, Fin.sum_univ_one]
   · funext t
     simp [RecognisedReceipts.receipts, RecognisedReceipts.settledDone,
       RecognisedReceipts.settledOutage, EscPrimitives.triggered,
@@ -394,8 +400,7 @@ theorem truncation_derived
       FundingPortfolioAndGoodsClosure.fundable_interval par.ph
         (outflowRate par) par.δ funds b.Kmax b.Kcmax s.Kc hph⟩
   ext p
-  simp [ComputeFeasibleStateInvariant.PriceBox, truncationOf,
-    eq_comm]
+  simp [ComputeFeasibleStateInvariant.PriceBox, truncationOf]
 
 #print axioms InvariantDomainAndTruncation.truncation_derived
 
@@ -469,12 +474,13 @@ theorem domain_not_attracting
         (fun t => ComputeCapacityCycles.cycleK δc (2 - δc) Kcstar
           Kc0 t)
         Filter.atTop (𝓝 Kcstar) := by
+  classical
   obtain ⟨σ, hσ0, hσfeas, hσstep, hdecay, -⟩ :=
     ComputeFeasibleStateInvariant.feasible_not_viable par V tr s0 hs0
       hx hKc0
   obtain ⟨T, hT⟩ := hdecay b.Kcmin hfloor
   exact ⟨⟨σ, hσ0, hσfeas, hσstep, T, hT⟩,
-    fun hd => (ComputeTransitionStability.clearing_not_stability
+    fun {δc Kcstar Kc0 M} hd => (ComputeTransitionStability.clearing_not_stability
       (M := M) hd).2⟩
 
 #print axioms InvariantDomainAndTruncation.domain_not_attracting
@@ -525,14 +531,14 @@ theorem domain_regressions :
       hKeq =>
     StationaryProductiveComputePath.stationary_unique A α β γ uc K C
       hA hα hβ hγ hγ1 hαγ huc hK hC hbill hKeq, ?_⟩
-  intro S tech π h Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi
-    hI hK0lo hK0hi t
-  exact (StochasticComputeCapitalPolicy.band_invariant_compute tech π
+  intro S instS tech π h Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo
+    hIhi hI hK0lo hK0hi t
+  exact ⟨(StochasticComputeCapitalPolicy.band_invariant_compute tech π
     h Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi hI
-    ⟨hK0lo, hK0hi⟩ t).1 ∧
+    ⟨hK0lo, hK0hi⟩ t).1,
     (StochasticComputeCapitalPolicy.band_invariant_compute tech π h
       Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi hI
-      ⟨hK0lo, hK0hi⟩ t).2.1
+      ⟨hK0lo, hK0hi⟩ t).2.1⟩
 
 #print axioms InvariantDomainAndTruncation.domain_regressions
 
