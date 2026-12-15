@@ -401,8 +401,8 @@ theorem transfer_restriction (s : SovereignRiskSystem) : (allowedTransferForeign
     unfold allowedTransferForeign
     exact min_eq_left hwithin
   · have hle : allowedTransferForeign s ≤ s.transferRequestedForeign := by
-    unfold allowedTransferForeign
-    exact min_le_right _ _
+      unfold allowedTransferForeign
+      exact min_le_right _ _
     linarith
   · intro limit₂ hlimit
     unfold allowedTransferForeign
@@ -865,7 +865,7 @@ theorem cited_risk_legs :
   · intro m v hv
     exact FinancingClaims.units_value (m := m) (v := v) hv
   · intro Pool cs
-    exact FinancingClaims.waterfall_sum (Pool := Pool) (cs := cs)
+    exact FinancingClaims.waterfall_sum (P := Pool) (cs := cs)
   · intro Lmax C T hT hL
     exact ReserveChoice.covers_iff (Lmax := Lmax) (C := C) (T := T) hT hL
   · intro p o δ c T hm

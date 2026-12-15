@@ -642,11 +642,11 @@ headline is essential in the joined economy exactly as in the
 governance leg alone; shocks do not restore a value at unit
 discount. -/
 theorem negative_beta_one_no_value (d : Data S G I)
-    (p : G → ℝ) :
+    (p : G → ℝ) (hp : ∀ (c : G), p c ∈ Set.Icc (0 : ℝ) 1) :
     ¬ ∃ V : G → I → ℝ,
       V = MarkovGovernance.valueOp d.prop (fun (_ : G) (_ : I) => 1)
         1 p V :=
-  MarkovGovernance.beta_one_no_value (G := G) (I := I) d.prop p
+  MarkovGovernance.beta_one_no_value (G := G) (I := I) d.prop p hp
 
 /-- **NEGATIVE: an invariant law is not an equilibrium,** cited
 from Stage 1287. The invariant-law leg of the headline is a
@@ -662,8 +662,15 @@ theorem negative_invariant_law_not_equilibrium :
       MarkovGovernance.BeatsG (fun (_ : Fin 2) (_ : Fin 2) => 1)
         (fun (_ : Fin 2) => 1 / 2)
         (fun (c : Fin 2) (_ : Fin 2) => if c = 0 then 0 else 1)
-        1 0 :=
-  MarkovGovernance.invariant_law_not_equilibrium
+        1 0 := by
+  obtain ⟨hlaw, hstat, -⟩ :=
+    MarkovGovernance.invariant_law_not_equilibrium
+  refine ⟨hlaw, hstat, Finset.univ, ?_, ?_⟩
+  · unfold VotingPower.Decisive VotingPower.weight
+    simp [Fin.sum_univ_two]
+    norm_num
+  · intro i _
+    norm_num
 
 /-- The witness constitution at a governance state: low rule and
 quota fixed at one half, audit budget and version varying with

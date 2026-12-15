@@ -814,13 +814,13 @@ theorem reserve_under_competition {m : CompetitiveMarket} (hS : 0 < m.savingsPoo
       = reserveRequirement m) := by
   have hSne : m.savingsPool ≠ 0 := hS.ne'
   refine ⟨rfl, ?_, ?_, ?_⟩
-  · intro n; unfold excess zeroProfitFee; field_simp
+  · intro n; unfold excess zeroProfitFee; field_simp; ring
   · intro f n
     have h1 : (m.unitCost +
           (n * m.entryCost + reserveRequirement m) / m.savingsPool) *
           m.savingsPool
         = m.unitCost * m.savingsPool + (n * m.entryCost + reserveRequirement m) := by
-      field_simp; ring
+      field_simp
     constructor
     · intro h
       unfold excess at h

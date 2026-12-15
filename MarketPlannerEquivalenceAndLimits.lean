@@ -159,6 +159,8 @@ currency; no number about any real economy, market or institution.
 
 namespace MarketPlannerEquivalenceAndLimits
 
+noncomputable section
+
 open scoped BigOperators
 
 /-- One allocation Pareto dominates another when every household is
@@ -483,8 +485,8 @@ theorem planner_market_equivalence {m : PlannerMarket} :
     (privateSurplus m (marketQuantity m)
       = socialWelfare m (marketQuantity m)
         + m.externality * marketQuantity m) := by
-  unfold buyerPrice sellerPrice marketQuantity plannerQuantity
-    welfareLoss socialWelfare privateSurplus
+  unfold welfareLoss socialWelfare privateSurplus buyerPrice
+    sellerPrice marketQuantity plannerQuantity
   refine ⟨by ring, by ring, by ring, by ring,
     ⟨fun h => by linarith, fun h => by linarith⟩,
     fun q => by ring, fun q => by
@@ -527,7 +529,7 @@ theorem externality_and_pigou {m : PlannerMarket} :
       m.wedge < m.externality) ∧
     (marketQuantity m < plannerQuantity m ↔
       m.externality < m.wedge) := by
-  unfold marketQuantity plannerQuantity welfareLoss socialWelfare
+  unfold welfareLoss socialWelfare marketQuantity plannerQuantity
   refine ⟨fun he htau => ⟨by linarith, by linarith, by
       rw [htau]; ring, by
       rw [htau]
@@ -916,5 +918,7 @@ theorem witness_concrete :
       fixedCostProfit]
 
 #print axioms MarketPlannerEquivalenceAndLimits.witness_concrete
+
+end
 
 end MarketPlannerEquivalenceAndLimits

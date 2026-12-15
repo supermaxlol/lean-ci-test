@@ -568,7 +568,8 @@ theorem quota_allocation (c : ExternalitySystem) :
     unfold totalHarvest quota2 at *
     linarith
   · intro h₁ h₂ hquota
-    unfold totalHarvest quota2 stockNext stockNextOf at *
+    unfold quota2 at h₂
+    unfold stockNext stockNextOf totalHarvest
     linarith
   · intro share
     ring

@@ -554,7 +554,7 @@ def closureIds (l : Ledger) : Nat → List Nat → List Nat
 fuel bound, including `tid` itself. -/
 def transitiveTheoremIds (l : Ledger) (fuel : Nat)
     (tid : Nat) : List Nat :=
-  (closureIds l fuel [tid]).eraseDup
+  (closureIds l fuel [tid]).reverse.eraseDups.reverse
 
 #print axioms GlobalAssumptionAndDependencyAudit.transitiveTheoremIds
 
@@ -566,7 +566,7 @@ def transitiveAssumptionIds (l : Ledger) (fuel : Nat)
   ((transitiveTheoremIds l fuel tid).flatMap (fun (i : Nat) =>
     match theoremById l i with
     | some t => t.assumptionIds
-    | none => [])).eraseDup
+    | none => [])).reverse.eraseDups.reverse
 
 #print axioms GlobalAssumptionAndDependencyAudit.transitiveAssumptionIds
 
@@ -668,7 +668,7 @@ def manifestSync (l : Ledger) : Bool :=
 
 /-- No duplicate theorem identifiers in the ledger. -/
 def noDuplicateTheoremIds (l : Ledger) : Bool :=
-  (l.theorems.map (fun (t : TheoremEntry) => t.id)).eraseDup.length ==
+  (l.theorems.map (fun (t : TheoremEntry) => t.id)).reverse.eraseDups.reverse.length ==
     l.theorems.length
 
 #print axioms GlobalAssumptionAndDependencyAudit.noDuplicateTheoremIds
@@ -676,7 +676,7 @@ def noDuplicateTheoremIds (l : Ledger) : Bool :=
 /-- No duplicate assumption identifiers in the ledger. -/
 def noDuplicateAssumptionIds (l : Ledger) : Bool :=
   (l.assumptions.map
-    (fun (a : AssumptionEntry) => a.id)).eraseDup.length ==
+    (fun (a : AssumptionEntry) => a.id)).reverse.eraseDups.reverse.length ==
     l.assumptions.length
 
 #print axioms GlobalAssumptionAndDependencyAudit.noDuplicateAssumptionIds
@@ -771,14 +771,16 @@ theorem proved_label_transitive_clean (l : Ledger)
     have h := hpass
     unfold theoremAuditPass labelHonest at h
     rw [hlabel] at h
-    exact ((Bool.and_eq_true_iff).mp h).1
+    simp only [Bool.and_eq_true_iff] at h
+    exact h.1.1.1.1.1.1
   have hall := (List.all_eq_true).mp hclean i hi
   cases hlookup : assumptionById l i with
   | none =>
       rw [hlookup] at hall
       exact absurd hall (by decide)
   | some a =>
-      exact ⟨a, hlookup, hall⟩
+      rw [hlookup] at hall
+      exact ⟨a, rfl, hall⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.proved_label_transitive_clean
 
@@ -795,7 +797,7 @@ theorem manifest_sync_of_ledger_pass (l : Ledger)
   have hsync : manifestSync l = true := by
     have h := hpass
     simp only [ledgerAuditPass, Bool.and_eq_true_iff] at h
-    exact h.2.1
+    exact h.1.1.2
   have hboth := hsync
   simp only [manifestSync, Bool.and_eq_true_iff,
     List.all_eq_true] at hboth
@@ -808,7 +810,7 @@ theorem manifest_sync_of_ledger_pass (l : Ledger)
         (fun (t : TheoremEntry) => t.id) :=
       (List.contains_iff_mem).mp hmem
     obtain ⟨t, ht, hti⟩ := List.mem_map.mp hmem'
-    exact ⟨t, ht, hti.symm⟩
+    exact ⟨t, ht, hti⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.manifest_sync_of_ledger_pass
 
@@ -823,7 +825,7 @@ theorem flags_of_theorem_pass (l : Ledger) (fuel : Nat)
       t.hypothesisSatisfiable = true := by
   have h := hpass
   simp only [theoremAuditPass, Bool.and_eq_true_iff] at h
-  exact ⟨h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
+  exact ⟨h.1.1.2, h.1.2, h.2⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.flags_of_theorem_pass
 
@@ -906,7 +908,7 @@ respects every recorded dependency edge. -/
 theorem audit_witness :
     ledgerAuditPass witnessLedger 10 = true ∧
     manifestSync witnessLedger = true ∧
-    transitiveAssumptionIds witnessLedger 10 103 = [4, 1, 2, 3] ∧
+    transitiveAssumptionIds witnessLedger 10 103 = [4, 3, 1, 2] ∧
     suppliedCount witnessLedger = 1 ∧
     derivedCount witnessLedger = 1 ∧
     openCount witnessLedger = 1 ∧
@@ -918,6 +920,7 @@ theorem audit_witness :
       (fun (i : Nat) => if i == 103 then 3
         else if i == 102 then 2 else 1)
       [(103, 101), (103, 102), (102, 101)] = true := by
+  set_option maxRecDepth 8192 in
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
 #print axioms GlobalAssumptionAndDependencyAudit.audit_witness
@@ -1089,6 +1092,7 @@ theorem audit_failure_modes_NEGATIVE :
               hasNegative := true
               hypothesisSatisfiable := true } ] } = false ∧
     orphanIds witnessLedger 10 101 = [102, 103] := by
+  set_option maxRecDepth 8192 in
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
 #print axioms GlobalAssumptionAndDependencyAudit.audit_failure_modes_NEGATIVE

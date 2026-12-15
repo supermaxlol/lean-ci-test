@@ -171,6 +171,8 @@ real business cycle.
 
 namespace AggregateEconomicFluctuations
 
+noncomputable section
+
 open scoped BigOperators
 
 /-- The restricted linear fluctuation model. Each field on its own
@@ -388,10 +390,10 @@ theorem production_decomposition {m : MacroFluctuation} :
   refine ⟨rfl, ⟨fun h => by linarith, fun h => by linarith⟩,
     by ring, ⟨fun h => ⟨h.1, h.2, by ring⟩,
       fun h => ⟨h.1, h.2.1⟩⟩, by ring,
-    fun hlab hα0 hα1 hcap hout => by nlinarith [hlab, hα0, hα1,
-      hcap, hout, mul_nonneg hα0 (neg_nonneg.mpr hcap),
-      mul_pos (by linarith : (0:ℝ) < 1 - m.capitalShare)
-        (neg_pos.mpr hlab)]⟩
+    fun hlab hα0 hα1 hcap hout => by
+      have h1 : (0 : ℝ) < 1 - m.capitalShare := by linarith
+      nlinarith [mul_nonneg hα0 (neg_nonneg.mpr hcap),
+        mul_pos h1 (neg_pos.mpr hlab)]⟩
 
 #print axioms AggregateEconomicFluctuations.production_decomposition
 
@@ -436,7 +438,7 @@ theorem impulse_response {m : MacroFluctuation} :
             (mul_neg_of_pos_of_neg hpow hshock)
         linarith,
     fun hρ t => by
-      rw [abs_mul, ← abs_pow]
+      rw [abs_mul, abs_pow]
       have hpow : |m.persistence| ^ t ≤ 1 :=
         pow_le_one₀ (abs_nonneg _) hρ
       calc |m.persistence| ^ t * |m.shock|
@@ -584,8 +586,8 @@ theorem consumption_investment_employment
       0 < employmentDeviation m t) ∧
     (0 < m.okunCoefficient → ∀ t : ℕ, 0 < impulse m t →
       unemployment m t < m.naturalUnemployment) := by
-  unfold consumptionDeviation investmentDeviation
-    employmentDeviation unemployment impulse
+  unfold unemployment employmentDeviation consumptionDeviation
+    investmentDeviation impulse
   refine ⟨fun t => rfl,
     fun hresp t ht => mul_pos hresp ht,
     fun hresp t ht => mul_neg_of_pos_of_neg hresp ht,
@@ -594,7 +596,7 @@ theorem consumption_investment_employment
       have hpow : 0 < m.persistence ^ t := pow_pos hρ0 t
       refine ⟨mul_pos hpow hshock, ?_⟩
       rw [pow_succ']
-      have hchange : m.persistence * (m.persistence ^ t * m.shock)
+      have hchange : m.persistence * m.persistence ^ t * m.shock
           - m.persistence ^ t * m.shock < 0 := by
         have hlt : m.persistence * (m.persistence ^ t * m.shock)
             < 1 * (m.persistence ^ t * m.shock) :=
@@ -641,17 +643,15 @@ theorem consumption_smoothing {m n : MacroFluctuation}
       aggregateResponse m = permanentResponse m) ∧
     (m.handToMouthShare = 0 →
       aggregateResponse m = transitoryResponse m) := by
-  unfold transitoryResponse permanentResponse aggregateResponse
+  unfold aggregateResponse transitoryResponse permanentResponse
   refine ⟨rfl, rfl, fun hβ0 hβ1 hshockpos => by
     nlinarith [hβ0, hβ1, hshockpos,
       mul_pos hβ0 hshockpos], rfl,
     fun hh0 hh1 hle => by
-      unfold transitoryResponse permanentResponse at hle
       constructor <;> nlinarith [hh0, hh1, hle,
         mul_nonneg hh0 (sub_nonneg.mpr hle),
         mul_nonneg (sub_nonneg.mpr hh1) (sub_nonneg.mpr hle)],
     fun hlt hgap => by
-      unfold transitoryResponse at hgap
       rw [hshock, hbeta]
       nlinarith [hlt, hgap,
         mul_pos (sub_pos.mpr hlt) (sub_pos.mpr hgap)],
@@ -968,5 +968,7 @@ theorem witness_concrete :
       Finset.sum_range_succ]
 
 #print axioms AggregateEconomicFluctuations.witness_concrete
+
+end
 
 end AggregateEconomicFluctuations
