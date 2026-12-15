@@ -20,6 +20,8 @@ import StationaryDistributionComputeGE
 import ManySaverUnique
 import ManySaverBoundary
 
+open scoped BoundedContinuousFunction
+
 /-!
 # Equilibrium multiplicity and identification boundaries (Stage 1245)
 
@@ -237,12 +239,14 @@ theorem aggregates_unique_splits_free :
     (∃ A A' : Finset (Fin 2), A ≠ A' ∧
       (∃ x : Fin 2 → ℝ,
         ComputeOperatorEntryExit.EntryEq (fun _ => 1) (fun _ => 1)
-          (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (fun _ => 0)
-          1 1 A 1 1 x) ∧
+          (fun _ => 0) (fun _ => 0)
+          (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ))
+          (fun _ : Fin 1 => (0 : ℝ)) 1 1 A 1 1 x) ∧
       (∃ x : Fin 2 → ℝ,
         ComputeOperatorEntryExit.EntryEq (fun _ => 1) (fun _ => 1)
-          (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (fun _ => 0)
-          1 1 A' 1 1 x)) ∧
+          (fun _ => 0) (fun _ => 0)
+          (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ))
+          (fun _ : Fin 1 => (0 : ℝ)) 1 1 A' 1 1 x)) ∧
     (∀ [DecidableEq I] (γ lam : ℝ) (κ : I → ℝ),
       (∀ i, 0 < κ i) → 1 + γ ≠ 0 → (γ = 0 ∨ lam = 1) →
       ∀ k l : I, k ≠ l →
@@ -364,11 +368,10 @@ theorem state_price_identified_set :
       · intro j
         have hj := congrFun hφ j
         unfold StateContingentComputeClaims.priceOf at hj ⊢
-        rw [← Finset.sum_sub_distrib] at hj
         have : (∑ s, (φ s - ψ s) * d j s)
             = ∑ s, (φ s * d j s - ψ s * d j s) :=
           Finset.sum_congr rfl fun s _ => by ring
-        rw [this]
+        rw [this, Finset.sum_sub_distrib]
         linarith [hj]
       · funext s
         simp
@@ -410,9 +413,11 @@ theorem state_price_identified_set :
     · intro hy
       refine ⟨![y, 1 - y], ?_, ?_, ?_⟩
       · intro s
-        fin_cases s <;>
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.head_cons] <;> linarith [hy.1, hy.2]
+        fin_cases s
+        · show (0 : ℝ) < y
+          exact hy.1
+        · show (0 : ℝ) < 1 - y
+          linarith [hy.2]
       · unfold StateContingentComputeClaims.priceOf
         rw [Fin.sum_univ_two]
         simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -461,8 +466,9 @@ theorem parameter_identification_boundary :
     intro t ht
     have ht' := (HouseholdComputeDemand.theta_endogenous_share
       (θ := t) (p := p) (e := e) hp he).1
-    rw [ht'] at ht
-    rw [hshare] at ht
+    change p * HouseholdComputeDemand.computeDemand t p e / e
+        = p * HouseholdComputeDemand.computeDemand θ p e / e at ht
+    rw [ht', hshare] at ht
     exact ht
   · intro h
     have hEq := h (2, 2, 1) (by
