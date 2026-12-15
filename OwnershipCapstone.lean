@@ -93,10 +93,7 @@ new dynamics, bounds or limits are proved here.
 `cap_breaks_joined`, `no_exact_herf_recursion`,
 `bounds_regressions`, `concentration_witness`).
 
-**Status.** PARTIAL. The finite-index instances
-`[Fintype κ] [Fintype J] [DecidableEq J]` of Stages
-1257–1259 are assumed throughout, as in those stages.
-Constant-regime legs only: date-varying
+**Status.** PARTIAL. Constant-regime legs only: date-varying
 issuance rate or rule along the joined path is Stage 1259's
 open item, inherited. The constitution is supplied, not chosen
 (Milestone 3); share-path limits are not infinite-horizon
@@ -120,8 +117,7 @@ open DynamicComputeEquilibriumState
 
 namespace OwnershipCapstone
 
-variable {I κ J : Type*} [Fintype I] [DecidableEq I]
-  [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I]
+variable {I κ J : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
 
 /-- The supplied primitive set of Milestone 2, listed in full.
 Every field is a supplied item; derived objects (weights,
@@ -159,10 +155,10 @@ theorem ownership_capstone (A : OwnershipAssumptions (I := I)
               A.x0 i)
     ∧ (∀ (c : ℝ), 0 < c → (∀ i, A.par.βi i = c) →
         ∀ γi lam : ℝ, 0 ≤ γi →
-          ((∀ x : I → ℝ, VotedOwnership.Simplex x →
+          (∀ x : I → ℝ, VotedOwnership.Simplex x →
             ConstrainedShares.stepK γi lam
               (OwnershipShareMap.weightsOf A.par) x = x)
-            ↔ lam = 1 ∨ γi = 0))
+            ↔ lam = 1 ∨ γi = 0)
     ∧ (∀ (c : ℝ), 0 < c → (∀ i, A.par.βi i = c) →
         ∀ γi lam : ℝ, 0 < γi → 0 ≤ lam → lam < 1 →
           (∀ t, GovernanceFeedbackAndAmendment.lamUsed A.con
@@ -214,7 +210,7 @@ theorem ownership_capstone (A : OwnershipAssumptions (I := I)
           ∧ ∀ i, τ / (Fintype.card I : ℝ) ≤ xstar i)
     ∧ (∀ (τ V γi lam : ℝ) (j : I), 0 ≤ τ → τ ≤ 1 → 0 < V →
         0 < γi → lam < 1 →
-        (∑ _i : I, LeviesAndInheritance.grantPerCapita (I := I) τ V)
+        (∑ i, LeviesAndInheritance.grantPerCapita (I := I) τ V)
             = LeviesAndInheritance.levyRevenue τ V
           ∧ (A.x0 j = 0 →
               LeviesAndInheritance.levyStep τ A.x0 j * V
@@ -269,7 +265,7 @@ theorem ownership_capstone (A : OwnershipAssumptions (I := I)
     exact (UnequalPatienceLimit.no_floor_no_interior A.par γ hγ
       A.patience_pos).1 hne
   · intro γi hγi w i hi t
-    exact (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi w
+    exact (ZeroCapitalExit.zero_absorbing_no_grant γi hγi w
       A.x0 i hi).1 t
   · intro γi lam hγi hl0 hl1 i
     have h := ZeroCapitalExit.grant_exit_shares γi lam hγi hl0
@@ -415,7 +411,7 @@ theorem boundaries_m2 :
     exact ConcentrationBounds.cap_breaks_joined par γ hγ hβ x0
       hx0 i hi hmax hq
   · intro γi hγi w x0 i hi t
-    exact (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi w x0
+    exact (ZeroCapitalExit.zero_absorbing_no_grant γi hγi w x0
       i hi).1 t
   · have h := ConcentrationBounds.cap_bounds_vote_not_shares
     exact ⟨h.2.1, h.2.2.1, (h.1 0).2⟩
@@ -427,8 +423,7 @@ theorem boundaries_m2 :
     exact ⟨τ1, τ2, hne, h10, h11, h20, h21, hs1, hs2⟩
   · intro a b B τ γi x ha hab hB1 hB2 hτ0 hτle hγi hx hfix
     exact (LeviesAndInheritance.small_levy_concentration
-      (I := Fin 2) (a := a) (b := b) (B := B) (τ := τ)
-      (γi := γi) (x := x)
+      (a := a) (b := b) (B := B) (τ := τ) (γi := γi) (x := x)
       ha hab hB1 hB2 hτ0 hτle hγi hx hfix).1
   · exact ConcentrationBounds.no_exact_herf_recursion
   · have h :=
@@ -520,10 +515,10 @@ theorem worked_example_ownership :
   · exact hsuccval
   · intro i
     have h := hfloor i
-    norm_num [Fintype.card_fin] at h ⊢
+    norm_num at h ⊢
     exact h
   · have h := hexit
-    norm_num [Fintype.card_fin] at h ⊢
+    norm_num at h ⊢
     exact h
 
 #print axioms OwnershipCapstone.worked_example_ownership
@@ -564,8 +559,8 @@ theorem capstone_regressions :
           ≤ CaptureConcentration.herf x) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro par c hc hβeq con hlo γi hγi x0 hx0 t
-    exact (EqualPatienceFrozen.ge_regression.{_, _, _, 0} par
-      hc hβeq con hlo γi hγi x0 hx0).1 t
+    exact (EqualPatienceFrozen.ge_regression par hc hβeq con
+      hlo γi hγi x0 hx0).1 t
   · intro par γ hγ hβ x0 hx0 i hi hmax
     exact (UnequalPatienceLimit.limit_no_grant_unique_max par γ
       hγ hβ x0 hx0 i hi hmax).2.2.1

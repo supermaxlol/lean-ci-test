@@ -112,7 +112,7 @@ open Filter Topology
 `a` earning gross return `Rg + g` (debt rate `Rd = Rg + g`),
 borrower share `1 - a` earning `Rg`, renormalised. The
 denominator `Rg + a * g` is `a * (Rg + g) + (1 - a) * Rg`. -/
-def lenderShare (a Rg g : ℝ) : ℝ :=
+noncomputable def lenderShare (a Rg g : ℝ) : ℝ :=
   a * (Rg + g) / (Rg + a * g)
 
 #print axioms ComparativeStaticsConcentration.lenderShare
@@ -167,7 +167,7 @@ theorem lenderShare_strict_gap {a Rg g₁ g₂ : ℝ}
 #print axioms ComparativeStaticsConcentration.lenderShare_strict_gap
 
 /-- Successor share vector on two holders: lender first. -/
-def successorShares (a Rg g : ℝ) : Fin 2 → ℝ :=
+noncomputable def successorShares (a Rg g : ℝ) : Fin 2 → ℝ :=
   ![lenderShare a Rg g, 1 - lenderShare a Rg g]
 
 #print axioms ComparativeStaticsConcentration.successorShares
@@ -212,7 +212,7 @@ theorem topShare_mono_gap {a Rg g₁ g₂ : ℝ}
 #print axioms ComparativeStaticsConcentration.topShare_mono_gap
 
 /-- Constant-gap lender share path, closed form. -/
-def lenderSharePath (a Rg g : ℝ) (t : ℕ) : ℝ :=
+noncomputable def lenderSharePath (a Rg g : ℝ) (t : ℕ) : ℝ :=
   a * (Rg + g) ^ t / (a * (Rg + g) ^ t + (1 - a) * Rg ^ t)
 
 #print axioms ComparativeStaticsConcentration.lenderSharePath
@@ -354,7 +354,7 @@ monotonically to one and the Herfindahl index to one
 does not identify debt as its cause. -/
 theorem concentration_not_debt_signature
     {I κ J : Type*} [Fintype I] [DecidableEq I]
-    (par : ComputeEquilibriumParams I κ J) (γ : ℝ)
+    (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (γ : ℝ)
     (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < par.βi j) (x0 : I → ℝ)
     (hx0 : VotedOwnership.Simplex x0) (i : I) (hi0 : 0 < x0 i)
     (hmax : ∀ j, j ≠ i → par.βi j < par.βi i) :

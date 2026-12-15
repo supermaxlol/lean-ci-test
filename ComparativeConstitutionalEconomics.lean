@@ -736,13 +736,13 @@ theorem joint_constitutional_comparison (s : ConstitutionSystem) :
         hweight,
       (floor_and_prorata_tradeoff s).2.2.2.2.1 hpayout hweight,
       (amendment_and_stability s).2.1 hquota,
-      (downside_and_claims_cover s).2.2.1 hbroadcover,
-      (downside_and_claims_cover s).2.2.2.1 hconccover,
+      (downside_and_claims_cover s).2.2.1.mpr hbroadcover,
+      (downside_and_claims_cover s).2.2.2.1.mpr hconccover,
       (broad_income_distribution s).1⟩
   · intro hquota
     exact (amendment_and_stability s).2.1 hquota
   · intro hbroadcover
-    exact (downside_and_claims_cover s).2.2.1 hbroadcover
+    exact (downside_and_claims_cover s).2.2.1.mpr hbroadcover
 
 #print axioms ComparativeConstitutionalEconomics.joint_constitutional_comparison
 

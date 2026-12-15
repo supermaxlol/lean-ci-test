@@ -758,7 +758,7 @@ theorem scale_and_units_validation (s : ValidationSystem) :
         factor * errorOf s.actualGap s.predictedGap) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro factor
-    unfold errorOf outputError differenceOf
+    unfold outputError errorOf differenceOf
     ring
   · intro factor hfactor
     unfold ratioOf
@@ -769,7 +769,7 @@ theorem scale_and_units_validation (s : ValidationSystem) :
     unfold intervalWidth differenceOf
     ring
   · intro factor
-    unfold differenceOf errorOf
+    unfold errorOf differenceOf
     ring
 
 #print axioms OutOfSampleEconomicValidation.scale_and_units_validation

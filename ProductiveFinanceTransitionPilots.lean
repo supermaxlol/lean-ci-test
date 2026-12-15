@@ -388,7 +388,7 @@ theorem enrolment_and_viability (s : PilotDesign) :
         enrolmentGap s < s.eligibleParticipants)) ∧
     (∀ (extra : ℝ), (s.eligibleParticipants + extra) - s.enrolledParticipants =
         enrolmentGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold enrolmentGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold enrolmentGap differenceOf
@@ -419,7 +419,7 @@ theorem completion_and_dropout (s : PilotDesign) :
         completionGap s < s.enrolledParticipants)) ∧
     (∀ (extra : ℝ), (s.enrolledParticipants + extra) - s.completedParticipants =
         completionGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold completionGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold completionGap differenceOf
@@ -563,7 +563,7 @@ theorem distribution_pool_and_payment (s : PilotDesign) :
         distributionGap s < s.distributionsDue)) ∧
     (∀ (extra : ℝ), (s.distributionsDue + extra) - s.distributionsPaid =
         distributionGap s + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
   · unfold distributionGap differenceOf
     constructor <;> intro h <;> linarith
   · unfold distributionGap differenceOf
@@ -589,9 +589,9 @@ theorem settlement_claims_and_budget (s : PilotDesign) :
     (s.settledClaims * s.adminCostPerParticipant =
       s.adminCostPerParticipant * s.settledClaims) ∧
     (budgetSurplus s =
-      s.pilotBudget - s.settledClaims * s.adminCostPerParticipant) ∧
+      s.pilotBudget - s.enrolledParticipants * s.adminCostPerParticipant) ∧
     (0 ≤ budgetSurplus s ↔
-      s.settledClaims * s.adminCostPerParticipant ≤ s.pilotBudget) ∧
+      s.enrolledParticipants * s.adminCostPerParticipant ≤ s.pilotBudget) ∧
     (0 < s.settlementClaims →
       (ratioOf s.settledClaims s.settlementClaims < 1 ↔
         s.settledClaims < s.settlementClaims)) ∧
@@ -690,18 +690,14 @@ theorem target_and_scale_gap (s : PilotDesign) :
         enrolmentGap s < s.targetParticipants)) ∧
     (∀ (extra : ℝ), (s.targetParticipants + extra) - s.enrolledParticipants =
         (s.targetParticipants - s.enrolledParticipants) + extra) := by
-  refine ⟨rfl, ?_, ?_,, rfl ?_, ?_, ?_⟩
-  · unfold differenceOf
-    constructor <;> intro h <;> linarith
-  · unfold differenceOf
-    constructor <;> intro h <;> linarith
-  · unfold differenceOf
-    ring
+  refine ⟨rfl, ?_, ?_, rfl, ?_, ?_, ?_⟩
+  · constructor <;> intro h <;> linarith
+  · constructor <;> intro h <;> linarith
+  · ring
   · intro hpos
     unfold ratioOf
     rw [div_lt_one hpos]
   · intro extra
-    unfold differenceOf
     ring
 #print axioms ProductiveFinanceTransitionPilots.target_and_scale_gap
 
@@ -769,25 +765,22 @@ theorem pilot_criteria (s : PilotDesign) :
           s.enrolledParticipants)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · unfold enrolmentGap completionGap fundingSurplus distributionGap
-    budgetSurplus viabilityMargin differenceOf
+      budgetSurplus viabilityMargin differenceOf
     constructor
     · intro h
-      refine ⟨by linarith, by linarith, by linarith, by linarith, by
-        linarith, by linarith⟩
+      refine ⟨by linarith, by linarith, by linarith, by linarith,
+        by linarith, by linarith⟩
     · intro h
-      refine ⟨by linarith, by linarith, by linarith, by linarith, by
-        linarith, by linarith⟩
+      refine ⟨by linarith, by linarith, by linarith, by linarith,
+        by linarith, by linarith⟩
   · intro hgap hle
-    unfold enrolmentGap completionGap fundingSurplus distributionGap
-      budgetSurplus viabilityMargin differenceOf at hgap
+    unfold enrolmentGap differenceOf at hgap
     linarith
   · intro hgap hle
-    unfold enrolmentGap completionGap fundingSurplus distributionGap
-      budgetSurplus viabilityMargin differenceOf at hgap
+    unfold fundingSurplus differenceOf at hgap
     linarith
   · intro hgap hle
-    unfold enrolmentGap completionGap fundingSurplus distributionGap
-      budgetSurplus viabilityMargin differenceOf at hgap
+    unfold viabilityMargin differenceOf at hgap
     linarith
 #print axioms ProductiveFinanceTransitionPilots.pilot_criteria
 
@@ -811,10 +804,11 @@ theorem joint_pilot_design (s : PilotDesign) :
     (enrolmentGap s = s.eligibleParticipants - s.enrolledParticipants) ∧
     (completionGap s = s.enrolledParticipants - s.completedParticipants) := by
   intro h1 h2 h3 h4 h5
-  refine ⟨by unfold viabilityMargin differenceOf; linarith, by unfold
-    fundingSurplus differenceOf; linarith, by unfold distributionGap
-    differenceOf; linarith, by unfold budgetSurplus differenceOf; linarith,
-    by unfold outputGainOf; linarith, rfl, rfl⟩
+  refine ⟨(by unfold viabilityMargin differenceOf; linarith),
+    (by unfold fundingSurplus differenceOf; linarith),
+    (by unfold distributionGap differenceOf; linarith),
+    (by unfold budgetSurplus differenceOf; linarith),
+    (by unfold outputGainOf; linarith), rfl, rfl⟩
 #print axioms ProductiveFinanceTransitionPilots.joint_pilot_design
 
 /-- **Scale and units for a pilot.** Scaling enrolled and eligible
@@ -875,10 +869,11 @@ theorem productive_finance_transition_pilots
     (enrolmentGap s = s.eligibleParticipants - s.enrolledParticipants) ∧
     (completionGap s = s.enrolledParticipants - s.completedParticipants) ∧
     (distributionGap s = s.distributionsDue - s.distributionsPaid) := by
-  refine ⟨by unfold viabilityMargin differenceOf; linarith, by unfold
-    outputGainOf; linarith, by unfold fundingSurplus differenceOf; linarith,
-    by unfold budgetSurplus differenceOf; linarith, by unfold
-    distributionGap differenceOf; linarith, rfl, rfl, rfl⟩
+  refine ⟨(by unfold viabilityMargin differenceOf; linarith),
+    (by unfold outputGainOf; linarith),
+    (by unfold fundingSurplus differenceOf; linarith),
+    (by unfold budgetSurplus differenceOf; linarith),
+    (by unfold distributionGap differenceOf; linarith), rfl, rfl, rfl⟩
 #print axioms ProductiveFinanceTransitionPilots.productive_finance_transition_pilots
 
 /-- **Below minimum viable enrolment (NEGATIVE).** Enrolled `40` against a

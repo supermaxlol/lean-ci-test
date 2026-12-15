@@ -186,7 +186,8 @@ theorem interior_stationary_iff_constant_rule
         rw [hsum]
         have hβi : β i ≠ 0 := (hβ i).ne'
         have hγ1 : (1 : ℝ) + γ ≠ 0 := by linarith
-        field_simp [hβi, hn.ne', hγ1] <;> ring
+        field_simp [hβi, hn.ne', hγ1]
+        ring
     · obtain ⟨ss, ⟨hss, hfix, -⟩, -⟩ :=
         PatienceConverge.joint_converges γ lam β hγpos hl0 hlam hβ
       refine ⟨ss, hss, fun i => ?_, hfix⟩
@@ -265,10 +266,11 @@ theorem floor_never_binds_interior
 vanishes.** At a stationary split, `x i` equals the floor iff
 `β i * x i = 0` — a zero-saving or zero-share type, as in
 Stage 1260's exact-floor leg. Interior types never bind. -/
+omit [Nonempty I] in
 theorem floor_eq_iff
     (γ lam : ℝ) (β x : I → ℝ)
     (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam)
-    (hx : VotedOwnership.Simplex x)
+    (_hx : VotedOwnership.Simplex x)
     (hB : 0 < ∑ j, β j * x j)
     (hfix : ConstrainedShares.stepK γ lam β x = x) (i : I) :
     x i = floorOf (I := I) γ lam ↔ β i * x i = 0 := by
@@ -357,13 +359,13 @@ theorem governance_fixed_point_iff
     by_contra hnot
     have hone : VotedOwnership.votedRule lo x x = 1 := by
       unfold VotedOwnership.votedRule
-      rw [if_neg (by rw [hxs]; exact hnot)]
+      rw [ite_eq_right (by rw [hxs]; exact hnot)]
     rw [hone] at hrule
     linarith
   · refine ⟨ss, hss, hsspos, ?_⟩
     have hrule : VotedOwnership.votedRule lo ss ss = lo := by
       unfold VotedOwnership.votedRule
-      rw [if_pos hvote]
+      rw [ite_eq_left hvote]
     rw [hrule]
     exact hfix
 
@@ -435,12 +437,11 @@ theorem mixed_correspondence_not_closed_graph
     rw [tendsto_pi_nhds]
     intro i
     fin_cases i
-    · simp only [hu, hx, Matrix.cons_val_zero]
+    · simp only [hu, hx]
       simpa using tendsto_const_nhds.sub h0
-    · simp only [hu, hx, Matrix.cons_val_one, Matrix.head_cons]
+    · simp only [hu, hx]
       exact tendsto_const_nhds
-    · simp only [hu, hx, Matrix.cons_val_two, Matrix.tail_cons,
-        Matrix.head_cons]
+    · simp only [hu, hx]
       simpa using tendsto_const_nhds.add h0
   have hweights : ∀ n,
       VotedOwnership.above (u n) (u n) = 2 / 5 ∧
@@ -450,7 +451,6 @@ theorem mixed_correspondence_not_closed_graph
     have hε' : (1 : ℝ) / (n + 20 : ℝ) ≤ 1 / 20 := by
       apply one_div_le_one_div_of_le (by norm_num)
       have hnn := Nat.cast_nonneg (α := ℝ) n
-      push_cast
       linarith
     have hε'' : ((n : ℝ) + 20)⁻¹ ≤ 1 / 20 := by
       simpa [one_div] using hε'
@@ -486,7 +486,7 @@ theorem mixed_correspondence_not_closed_graph
     intro n
     obtain ⟨ha, hb⟩ := hweights n
     unfold mixedBallot
-    rw [if_pos (by rw [ha, hb]; norm_num)]
+    rw [ite_eq_left (by rw [ha, hb]; norm_num)]
     exact Set.mem_singleton lo
   have hlimit_mem : (x, lo) ∈
       {z : (Fin 3 → ℝ) × ℝ | z.2 ∈ mixedBallot (I := Fin 3) lo z.1} :=
@@ -517,9 +517,9 @@ theorem mixed_correspondence_not_closed_graph
     norm_num [hx]
   have hval : mixedBallot (I := Fin 3) lo x = {1} := by
     unfold mixedBallot
-    rw [if_neg (by rw [habove_x, hbelow_x]; norm_num),
-      if_pos (by rw [habove_x, hbelow_x]; norm_num)]
-  simp only [Set.mem_setOf_eq] at hlimit_mem
+    rw [ite_eq_right (by rw [habove_x, hbelow_x]; norm_num),
+      ite_eq_left (by rw [habove_x, hbelow_x]; norm_num)]
+  simp only [Set.mem_ofPred_eq] at hlimit_mem
   rw [hval] at hlimit_mem
   simp only [Set.mem_singleton_iff] at hlimit_mem
   linarith
@@ -694,7 +694,7 @@ theorem governance_witness_fin3 :
   have hrule : VotedOwnership.votedRule 0
       ![2 / 5, 3 / 10, 3 / 10] ![2 / 5, 3 / 10, 3 / 10] = 0 := by
     unfold VotedOwnership.votedRule
-    rw [if_pos (by rw [habove, hbelow]; norm_num)]
+    rw [ite_eq_left (by rw [habove, hbelow]; norm_num)]
   rw [hrule]
   exact hfix
 
@@ -797,7 +797,7 @@ theorem equal_patience_counterexample (γ : ℝ) (hγ : 0 ≤ γ) :
   fin_cases i <;>
     norm_num [ConstrainedShares.stepK, ConstrainedShares.saveStep,
       VotedOwnership.issue, Fin.sum_univ_two]
-    <;> field_simp <;> ring
+    <;> field_simp
 
 #print axioms IssuanceFloorFixedPoint.equal_patience_counterexample
 

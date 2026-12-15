@@ -299,7 +299,7 @@ def SignalDomain (trunc : Truncation) : Set (Signal J) :=
 /-- The correspondence restricted to the domain subtype, the
 form in which closed graph is proved and Kakutani consumes it. -/
 def economicBR_on_domain (par : CanonicalParameters J ι)
-    (trunc : Truncation) (s : SignalDomain trunc) :
+    (trunc : Truncation) (s : SignalDomain (J := J) trunc) :
     Set (Choice J) :=
   economicBR par s.1
 
@@ -358,11 +358,11 @@ theorem singleton_closedGraph_of_continuous {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] [T2Space Y]
     (f : X → Y) (hf : Continuous f) :
     closedGraph (fun x => {f x}) := by
-  show IsClosed {pr : X × Y | pr.2 ∈ {f pr.1}}
-  have heq : {pr : X × Y | pr.2 ∈ {f pr.1}}
+  show IsClosed {pr : X × Y | pr.2 ∈ ({f pr.1} : Set Y)}
+  have heq : {pr : X × Y | pr.2 ∈ ({f pr.1} : Set Y)}
       = {pr : X × Y | pr.2 = f pr.1} := by
     ext pr
-    simp only [Set.mem_setOf_eq, Set.mem_singleton_iff]
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
   rw [heq]
   exact isClosed_eq continuous_snd (hf.comp continuous_fst)
 
@@ -420,7 +420,7 @@ compact, convex and nonempty by their singleton forms on the
 domain. -/
 theorem economicBR_values_regular (par : CanonicalParameters J ι)
     (trunc : Truncation) (h : SuppliedRegularity par trunc)
-    (s : Signal J) (hs : s ∈ SignalDomain trunc) :
+    (s : Signal J) (hs : s ∈ SignalDomain (J := J) trunc) :
     (economicBR par s).Nonempty ∧
     Convex ℝ (economicBR par s) ∧
     IsCompact (economicBR par s) := by
@@ -442,6 +442,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
         par.dispatchDemand) := by
     apply hdisp.2.2.2.of_isClosed_subset
     · exact IsClosed.preimage
+        (f := fun x : J → ℝ => (s.1, x))
         (continuous_const.prodMk continuous_id) hdisp.2.2.1
     · intro x hx
       exact ((OperatorBestResponseCorrespondence.dispatchBR_identification
@@ -458,6 +459,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
       (fun j => isCompact_Icc (a := (0 : ℝ))
         (b := par.capacities j))).of_isClosed_subset
     · exact IsClosed.preimage
+        (f := fun x : J → ℝ => (s.2.1, x))
         (continuous_const.prodMk continuous_id) hsup.2.2.1
     · intro x hx j _
       exact hx.1 j
@@ -499,7 +501,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
         par.firmProductivity par.firmAlpha par.firmGamma
         par.firmCapital par.firmLabour s.2.1).Nonempty := by
     rw [hfirm_eq]
-    exact singleton_nonempty _
+    exact Set.singleton_nonempty _
   have hfirm_cvx : Convex ℝ
       (OperatorBestResponseCorrespondence.firmDemandBR
         par.firmProductivity par.firmAlpha par.firmGamma
@@ -516,7 +518,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
       (HouseholdBestResponseCorrespondence.householdDemandBR
         par.householdTheta s.2.1 s.2.2.1).Nonempty := by
     rw [hhouse_eq]
-    exact singleton_nonempty _
+    exact Set.singleton_nonempty _
   have hhouse_cvx : Convex ℝ
       (HouseholdBestResponseCorrespondence.householdDemandBR
         par.householdTheta s.2.1 s.2.2.1) := by
@@ -531,7 +533,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
       (HouseholdBestResponseCorrespondence.savingBR
         par.savingSigma par.savingBeta s.2.2.2.2.2).Nonempty := by
     rw [hsaving_eq]
-    exact singleton_nonempty _
+    exact Set.singleton_nonempty _
   have hsaving_cvx : Convex ℝ
       (HouseholdBestResponseCorrespondence.savingBR
         par.savingSigma par.savingBeta s.2.2.2.2.2) := by
@@ -568,20 +570,20 @@ theorem economicBR_domain_closedGraph
     (h : SuppliedRegularity par trunc) :
     closedGraph (economicBR_on_domain par trunc) := by
   have hprice_cont : Continuous
-      (fun s : SignalDomain trunc => s.1.2.1) :=
+      (fun s : SignalDomain (J := J) trunc => s.1.2.1) :=
     continuous_fst.comp
       (continuous_snd.comp continuous_subtype_val)
   have hexp_cont : Continuous
-      (fun s : SignalDomain trunc => s.1.2.2.1) :=
+      (fun s : SignalDomain (J := J) trunc => s.1.2.2.1) :=
     continuous_fst.comp (continuous_snd.comp
       (continuous_snd.comp continuous_subtype_val))
   have hreturn_cont : Continuous
-      (fun s : SignalDomain trunc => s.1.2.2.2.2.2) :=
+      (fun s : SignalDomain (J := J) trunc => s.1.2.2.2.2.2) :=
     continuous_snd.comp (continuous_snd.comp
       (continuous_snd.comp (continuous_snd.comp
         (continuous_snd.comp continuous_subtype_val))))
   have hdisp : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         OperatorBestResponseCorrespondence.dispatchBR s.1.1
           par.capacities par.requirements par.inputCapacities
           par.dispatchDemand) := by
@@ -590,7 +592,7 @@ theorem economicBR_domain_closedGraph
         OperatorBestResponseCorrespondence.dispatchBR c
           par.capacities par.requirements par.inputCapacities
           par.dispatchDemand)
-      (g := fun s : SignalDomain trunc => s.1.1)
+      (g := fun s : SignalDomain (J := J) trunc => s.1.1)
     · exact continuous_fst.comp continuous_subtype_val
     · exact (OperatorBestResponseCorrespondence.dispatchBR_properties
         (c := fun _ => (0 : ℝ)) (cap := par.capacities)
@@ -599,7 +601,7 @@ theorem economicBR_domain_closedGraph
         (hcap := h.capacities_nonneg)
         (hne := h.dispatch_attainable_supplied)).2.2.1
   have hsup : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         OperatorBestResponseCorrespondence.supplyBR
           par.operatorInputs par.requirements par.capacities
           s.1.2.1) := by
@@ -607,7 +609,7 @@ theorem economicBR_domain_closedGraph
       (Φ := fun p : ℝ =>
         OperatorBestResponseCorrespondence.supplyBR
           par.operatorInputs par.requirements par.capacities p)
-      (g := fun s : SignalDomain trunc => s.1.2.1)
+      (g := fun s : SignalDomain (J := J) trunc => s.1.2.1)
     · exact hprice_cont
     · exact (OperatorBestResponseCorrespondence.supplyBR_properties
         (q := par.operatorInputs) (a := par.requirements)
@@ -622,15 +624,15 @@ theorem economicBR_domain_closedGraph
     (hL := h.firm_labour_pos) (hγ := h.firm_gamma_pos)
     (hγ1 := h.firm_gamma_lt_one) (hpmin := h.price_floor_pos)
   have hfirm : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         OperatorBestResponseCorrespondence.firmDemandBR
           par.firmProductivity par.firmAlpha par.firmGamma
           par.firmCapital par.firmLabour s.1.2.1) := by
-    have heq : (fun s : SignalDomain trunc =>
+    have heq : (fun s : SignalDomain (J := J) trunc =>
           OperatorBestResponseCorrespondence.firmDemandBR
             par.firmProductivity par.firmAlpha par.firmGamma
             par.firmCapital par.firmLabour s.1.2.1)
-        = (fun s : SignalDomain trunc =>
+        = (fun s : SignalDomain (J := J) trunc =>
           {FirmOptimalComputeDemand.Cstar par.firmProductivity
             par.firmAlpha par.firmGamma par.firmCapital
             par.firmLabour s.1.2.1}) := by
@@ -638,23 +640,23 @@ theorem economicBR_domain_closedGraph
       exact hfirm_base.1 s.1.2.1 s.2.2.1
     rw [heq]
     apply singleton_closedGraph_of_continuous
-    exact ((continuousOn_iff_continuous_restrict).mp
+    exact ((continuousOn_iff_continuous_domRestrict).mp
       hfirm_base.2.1).comp
       (Continuous.subtype_mk hprice_cont
-        (fun s : SignalDomain trunc => s.2.2.1))
+        (fun s : SignalDomain (J := J) trunc => s.2.2.1))
   have hhouse_base := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
     (θ := par.householdTheta) (pmin := trunc.priceFloor)
     (pmax := trunc.priceCeiling) (hθ0 := h.household_theta_pos)
     (hθ1 := h.household_theta_lt_one)
     (hpmin := h.price_floor_pos)
   have hhouse : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         HouseholdBestResponseCorrespondence.householdDemandBR
           par.householdTheta s.1.2.1 s.1.2.2.1) := by
-    have heq : (fun s : SignalDomain trunc =>
+    have heq : (fun s : SignalDomain (J := J) trunc =>
           HouseholdBestResponseCorrespondence.householdDemandBR
             par.householdTheta s.1.2.1 s.1.2.2.1)
-        = (fun s : SignalDomain trunc =>
+        = (fun s : SignalDomain (J := J) trunc =>
           {(HouseholdComputeDemand.goodsDemand
               par.householdTheta s.1.2.2.1,
             HouseholdComputeDemand.computeDemand
@@ -664,21 +666,21 @@ theorem economicBR_domain_closedGraph
         (lt_of_lt_of_le h.expenditure_floor_pos s.2.2.2.1.1)).1
     rw [heq]
     apply singleton_closedGraph_of_continuous
-    exact ((continuousOn_iff_continuous_restrict).mp
+    exact ((continuousOn_iff_continuous_domRestrict).mp
       hhouse_base.2.1).comp
       (Continuous.subtype_mk (hprice_cont.prodMk hexp_cont)
-        (fun s : SignalDomain trunc =>
+        (fun s : SignalDomain (J := J) trunc =>
           ⟨s.2.2.1, lt_of_lt_of_le h.expenditure_floor_pos
             s.2.2.2.1.1⟩))
   have hport : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         HouseholdBestResponseCorrespondence.portfolioBR
           s.1.2.2.2.1 s.1.2.2.2.2.1 par.portfolioFunds) := by
     apply closedGraph_pullback
       (Φ := fun pr : ℝ × ℝ =>
         HouseholdBestResponseCorrespondence.portfolioBR
           pr.1 pr.2 par.portfolioFunds)
-      (g := fun s : SignalDomain trunc =>
+      (g := fun s : SignalDomain (J := J) trunc =>
         (s.1.2.2.2.1, s.1.2.2.2.2.1))
     · exact (continuous_fst.comp (continuous_snd.comp
           (continuous_snd.comp
@@ -693,24 +695,24 @@ theorem economicBR_domain_closedGraph
     (Rmin := trunc.returnFloor) (hσ := h.saving_sigma_pos)
     (hβ := h.saving_beta_pos) (hRmin := h.return_floor_pos)
   have hsaving : closedGraph
-      (fun s : SignalDomain trunc =>
+      (fun s : SignalDomain (J := J) trunc =>
         HouseholdBestResponseCorrespondence.savingBR
           par.savingSigma par.savingBeta s.1.2.2.2.2.2) := by
-    have heq : (fun s : SignalDomain trunc =>
+    have heq : (fun s : SignalDomain (J := J) trunc =>
           HouseholdBestResponseCorrespondence.savingBR
             par.savingSigma par.savingBeta s.1.2.2.2.2.2)
-        = (fun s : SignalDomain trunc =>
+        = (fun s : SignalDomain (J := J) trunc =>
           {CRRAComputeHouseholds.savingShare par.savingSigma
             par.savingBeta s.1.2.2.2.2.2}) := by
       funext s
       exact hsaving_base.2.1 s.1.2.2.2.2.2
     rw [heq]
     apply singleton_closedGraph_of_continuous
-    exact ((continuousOn_iff_continuous_restrict).mp
+    exact ((continuousOn_iff_continuous_domRestrict).mp
       hsaving_base.1).comp
       (Continuous.subtype_mk hreturn_cont
-        (fun s : SignalDomain trunc => s.2.2.2.2.2.2.1))
-  show closedGraph (fun s : SignalDomain trunc =>
+        (fun s : SignalDomain (J := J) trunc => s.2.2.2.2.2.2.1))
+  show closedGraph (fun s : SignalDomain (J := J) trunc =>
     OperatorBestResponseCorrespondence.dispatchBR s.1.1
         par.capacities par.requirements par.inputCapacities
         par.dispatchDemand ×ˢ
@@ -752,7 +754,7 @@ theorem kakutani_ready_of_supplied_identification
     (hKne : K.Nonempty) (signalOf : Choice J → Signal J)
     (hsignal_continuous_supplied : Continuous signalOf)
     (hsignal_domain_supplied :
-      ∀ x ∈ K, signalOf x ∈ SignalDomain trunc)
+      ∀ x ∈ K, signalOf x ∈ SignalDomain (J := J) trunc)
     (hcontained_supplied :
       ∀ x : K, economicBR par (signalOf x.1) ⊆ K) :
     ∃ x : K, x.1 ∈ economicBR par (signalOf x.1) := by
@@ -763,7 +765,7 @@ theorem kakutani_ready_of_supplied_identification
       (g := fun x : K =>
         (⟨signalOf x.1,
           hsignal_domain_supplied x.1 x.2⟩ :
-          SignalDomain trunc))
+          SignalDomain (J := J) trunc))
     · exact Continuous.subtype_mk
         (hsignal_continuous_supplied.comp continuous_subtype_val)
         (fun x : K => hsignal_domain_supplied x.1 x.2)
@@ -827,7 +829,7 @@ theorem governedBR_empty_menu (κ : Type*) [Fintype κ]
       ContractGovernanceCorrespondence.governanceBR ∅ ∅ w r :=
     hz.2
   rw [(ContractGovernanceCorrespondence.restricted_rule_regressions
-    (ι := κ) (K := Unit)).1 w r] at hgov
+    (ι := κ)).1 w r] at hgov
   exact hgov
 
 #print axioms EquilibriumCorrespondenceRegularity.governedBR_empty_menu

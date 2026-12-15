@@ -187,8 +187,9 @@ graph in costs.** The feasible polytope is compact at
 non-negative capacities; the objective is linear; the feasible
 correspondence is constant in the cost vector, so the maximum
 theorem's lower hemicontinuity hypothesis holds exactly. -/
+omit [Fintype ι] [DecidableEq J] in
 theorem dispatchBR_properties (c cap : J → ℝ) (a : J → ι → ℝ)
-    (X : ι → ℝ) (D : ℝ) (hcap : ∀ j, 0 ≤ cap j)
+    (X : ι → ℝ) (D : ℝ) (_hcap : ∀ j, 0 ≤ cap j)
     (hne : ∃ x, CostBasedComputeDispatch.FeasibleDispatch cap a X D x) :
     (dispatchBR c cap a X D).Nonempty ∧
     Convex ℝ (dispatchBR c cap a X D) ∧
@@ -504,12 +505,12 @@ theorem supplyBR_properties (q : ι → ℝ) (a : J → ι → ℝ)
     refine ⟨fun j => if HeterogeneousComputeOperators.unitCostOp q a j < p
       then cap j else 0, ?_⟩
     refine (supplyBR_characterisation q a cap p _).mpr ⟨fun j => ?_,
-      fun j => ⟨fun hlt => if_pos hlt,
-        fun hgt => if_neg (not_lt.mpr hgt.le)⟩⟩
+      fun j => ⟨fun hlt => ite_eq_left hlt,
+        fun hgt => ite_eq_right (not_lt.mpr hgt.le)⟩⟩
     by_cases hlt : HeterogeneousComputeOperators.unitCostOp q a j < p
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       exact ⟨hcap j, le_rfl⟩
-    · rw [if_neg hlt]
+    · rw [ite_eq_right hlt]
       exact ⟨le_rfl, hcap j⟩
   refine ⟨hpoint, ?_, ?_, ?_⟩
   · intro p x hx y hy u v hu hv huv
@@ -571,18 +572,18 @@ theorem supplyBR_properties (q : ι → ℝ) (a : J → ι → ℝ)
       · rw [Function.update_of_ne hj]
         by_cases hlt : HeterogeneousComputeOperators.unitCostOp q a j
             < HeterogeneousComputeOperators.unitCostOp q a j₀
-        · rw [if_pos hlt]
+        · rw [ite_eq_left hlt]
           exact ⟨hcap j, le_rfl⟩
-        · rw [if_neg hlt]
+        · rw [ite_eq_right hlt]
           exact ⟨le_rfl, hcap j⟩
     · have hj : j ≠ j₀ := fun h => by
         subst h
         exact lt_irrefl _ hlt
-      rw [Function.update_of_ne hj, if_pos hlt]
+      rw [Function.update_of_ne hj, ite_eq_left hlt]
     · have hj : j ≠ j₀ := fun h => by
         subst h
         exact lt_irrefl _ hgt
-      rw [Function.update_of_ne hj, if_neg (not_lt.mpr hgt.le)]
+      rw [Function.update_of_ne hj, ite_eq_right (not_lt.mpr hgt.le)]
 
 #print axioms OperatorBestResponseCorrespondence.supplyBR_properties
 
@@ -690,7 +691,7 @@ theorem strategic_identification (c cap : J → ℝ) (A B M w u : ℝ)
     rw [hK j, hsum]
     simp
   · intro hinst c₀ hcA hc hcap
-    letI := hinst
+    haveI := hinst
     exact (StrategicComputeCompetition.symmetric_equilibrium
       (c := c) (cap := cap) (A := A) (B := B) hB hcA hc hcap).1
 

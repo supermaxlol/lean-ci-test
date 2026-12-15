@@ -796,7 +796,7 @@ noncomputable def witnessGridAt (n : ℕ) : CapitalGrid (Fin 2) where
     intro g
     have hdpos : 0 < 1 / ((n : ℝ) + 2) := by positivity
     have hdle : 1 / ((n : ℝ) + 2) ≤ 1 / 2 :=
-      one_div_le_one_div_of_le (by norm_num) (by have h := Nat.cast_nonneg n; linarith)
+      one_div_le_one_div_of_le (by norm_num) (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
     fin_cases g <;>
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;> linarith
 
@@ -811,8 +811,8 @@ theorem witness_mesh (n : ℕ) (a : Fin 1 × Fin 2) :
   obtain ⟨s, g⟩ := a
   have hdpos : 0 < 1 / ((n : ℝ) + 2) := by positivity
   have hdle : 1 / ((n : ℝ) + 2) ≤ 1 / ((n : ℝ) + 1) :=
-    one_div_le_one_div_of_le (by have h := Nat.cast_nonneg n; linarith)
-      (by have h := Nat.cast_nonneg n; linarith)
+    one_div_le_one_div_of_le (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
+      (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
   fin_cases g
   · have hstep : stepKc witnessTech1 witnessPol1 s ((witnessGridAt n).point 0)
         = 1 / 2 - (1 / ((n : ℝ) + 2)) / 2 := by
@@ -867,13 +867,13 @@ noncomputable def witnessGridSeq : GridSequence (Fin 1) where
     intro n g
     have hdpos : 0 < 1 / ((n : ℝ) + 2) := by positivity
     have hdle : 1 / ((n : ℝ) + 2) ≤ 1 / 2 :=
-      one_div_le_one_div_of_le (by norm_num) (by have h := Nat.cast_nonneg n; linarith)
+      one_div_le_one_div_of_le (by norm_num) (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
     fin_cases g <;>
       simp only [witnessGridAt, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
       constructor <;> linarith
   mesh_le := fun n a => witness_mesh n a
   eps_nonneg := fun n =>
-    div_nonneg zero_le_one (by have h := Nat.cast_nonneg n; linarith)
+    div_nonneg zero_le_one (by have h : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith)
   eps_tendsto := tendsto_one_div_add_atTop_nhds_zero_nat
 
 #print axioms InvariantLawRefinementLimit.witnessGridSeq

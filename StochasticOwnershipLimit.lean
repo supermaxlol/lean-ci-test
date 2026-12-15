@@ -136,7 +136,7 @@ theorem equal_returns_frozen {c : ℝ} (hc : 0 < c)
   funext i
   unfold returnStep
   rw [← Finset.sum_mul, hx.2, one_mul]
-  exact mul_div_cancel_right₀ _ hc.ne'
+  field_simp
 
 #print axioms StochasticOwnershipLimit.equal_returns_frozen
 
@@ -162,8 +162,7 @@ theorem luck_step_values :
         = ![1 / 3, 2 / 3] := by
   constructor <;> funext i <;> fin_cases i <;>
     norm_num [returnStep, luckReturns, luckStart,
-      Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons]
+      Fin.sum_univ_two]
 
 #print axioms StochasticOwnershipLimit.luck_step_values
 
@@ -186,9 +185,7 @@ theorem luck_concentrates :
   refine ⟨by
     norm_num [CaptureConcentration.herf, luckStart,
       Fin.sum_univ_two], fun s => ?_⟩
-  have hs : s = 0 ∨ s = 1 :=
-    Fin.exists_fin_two.mp ⟨s, rfl⟩
-  obtain rfl | rfl := hs
+  fin_cases s
   · rw [luck_step_values.1]
     refine ⟨by
       norm_num [CaptureConcentration.herf, Fin.sum_univ_two],
@@ -254,16 +251,7 @@ theorem concentration_probability_positive :
     intro s
     rw [(luck_concentrates.2 s).1]
     norm_num
-  have hsum : (∑ s : Fin 2, (1 / 2 : ℝ)
-        * (if 1 / 2 + 1 / 36
-              < CaptureConcentration.herf
-                (returnStep (luckReturns s) luckStart)
-            then 1 else 0))
-      = ∑ _s : Fin 2, (1 / 2 : ℝ) :=
-    Finset.sum_congr rfl fun s _ => by
-      rw [if_pos (h s)]
-      norm_num
-  rw [hsum]
+  rw [Finset.sum_congr rfl (fun s _ => by rw [if_pos (h s)])]
   norm_num [Fin.sum_univ_two]
 
 #print axioms StochasticOwnershipLimit.concentration_probability_positive
@@ -280,9 +268,7 @@ theorem floor_blocks_luck {f : ℝ} (hf : 1 / 3 < f) :
       ¬ ∀ i : Fin 2,
         f ≤ returnStep (luckReturns s) luckStart i := by
   intro s hall
-  have hs : s = 0 ∨ s = 1 :=
-    Fin.exists_fin_two.mp ⟨s, rfl⟩
-  obtain rfl | rfl := hs
+  fin_cases s
   · have h := hall 1
     rw [luck_step_values.1] at h
     norm_num at h
@@ -336,7 +322,8 @@ theorem luck_witness :
             (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
               (Fin 1))
             (b : InvariantDomainAndTruncation.DomainBounds)
-            (sd : StochasticContextFromChoices.StochasticDerivedSelection (Fin 2) (Fin 1) Unit
+            (sd : StochasticContextFromChoices
+              .StochasticDerivedSelection (Fin 2) (Fin 1) Unit
               (Fin 1)),
           StochasticFiniteCRRA.Valid
               StochasticFiniteCRRA.witnessEconomy

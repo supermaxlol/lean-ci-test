@@ -111,18 +111,18 @@ variable {I : Type*} [Fintype I] [Nonempty I]
 welfare of a split `x` of pool `T` over background `y`. The base
 contains no such object; the cross-`β` scale `1 / (1 - β i)` is a
 normative choice. -/
-noncomputable def patienceWelfare (β : I → ℝ) (y T : ℝ) (x : I → ℝ) : ℝ :=
+def patienceWelfare (β : I → ℝ) (y T : ℝ) (x : I → ℝ) : ℝ :=
   ∑ i, Real.log (y + x i * T) / (1 - β i)
 
 /-- Utilitarian log welfare of a split `x` of pool `T` over
 background `y`, for comparison against the supplied criterion. -/
-noncomputable def utilWelfare (y T : ℝ) (x : I → ℝ) : ℝ :=
+def utilWelfare (y T : ℝ) (x : I → ℝ) : ℝ :=
   ∑ i, Real.log (y + x i * T)
 
 /-- The grant transfer of Stage 1026, as a function of the
 post-saving holdings `xs`: value `V0`, issue size `γ`, sold share
 `lam`. Positive exactly below the equal share. -/
-noncomputable def grantTransfer (γ lam V0 : ℝ) (xs : I → ℝ) (h : I) : ℝ :=
+def grantTransfer (γ lam V0 : ℝ) (xs : I → ℝ) (h : I) : ℝ :=
   V0 * (1 - lam) * γ * (1 + lam * γ) / (1 + γ) *
     (1 / (Fintype.card I : ℝ) - xs h)
 
@@ -147,7 +147,6 @@ theorem aggPatience_lt_of_interior {β ss : I → ℝ} {i : I}
   unfold UnequalPatienceComputeGE.aggPatience
   rwa [htot] at hsum
 
-open Classical in
 /-- **The floor lowers aggregate patience, endpoints exact.** Under
 an active grant leg (`γ > 0`, `0 ≤ lam < 1`) with a uniquely most
 patient type `i`, the unique stationary split is interior and its
@@ -300,7 +299,6 @@ theorem welfare_sign_not_unambiguous :
       unfold patienceWelfare
       rw [Fin.sum_univ_two]
       norm_num
-      ring
     rw [e1, e2]
     have key : Real.log ((5 / 4 : ℝ) ^ 2 * (7 / 4) ^ 6)
         < Real.log ((2 : ℝ) ^ 6) :=
@@ -335,7 +333,7 @@ theorem incidence_signed {γ lam V0 : ℝ} {xs : I → ℝ}
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, ?_⟩
   · unfold grantTransfer
     rw [mul_pos_iff_of_pos_left hc]
-    exact sub_pos
+    exact sub_pos.symm
   · unfold grantTransfer
     constructor
     · intro hlt

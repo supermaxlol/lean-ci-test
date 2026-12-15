@@ -567,17 +567,19 @@ theorem witness_joint :
               = if j = 0 then 1 else 2 := by
             unfold HeterogeneousComputeOperators.unitCostOp
               JointComputeFactorChoice.unitCost
-            simp [witnessEnv, Fin.sum_univ_one]
+            simp [witnessEnv]
           rw [hcost] at hlt
-          fin_cases j <;> norm_num [witnessEnv] at hlt ⊢
+          fin_cases j <;> norm_num [witnessEnv] at hlt
         · have hcost : HeterogeneousComputeOperators.unitCostOp
               witnessEnv.q witnessEnv.req j
               = if j = 0 then 1 else 2 := by
             unfold HeterogeneousComputeOperators.unitCostOp
               JointComputeFactorChoice.unitCost
-            simp [witnessEnv, Fin.sum_univ_one]
+            simp [witnessEnv]
           rw [hcost] at hgt
-          fin_cases j <;> norm_num [witnessEnv] at hgt ⊢)
+          fin_cases j
+          · norm_num [witnessEnv] at hgt
+          · norm_num [witnessEnv])
       (by
         show (∑ j : Fin 2, (if j = 0 then (1 : ℝ) else 0))
             = FirmOptimalComputeDemand.Cstar 1 0 (1 / 2) 4 4 1

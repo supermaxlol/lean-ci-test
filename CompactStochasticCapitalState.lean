@@ -638,7 +638,8 @@ theorem negative_unbounded_not_compact :
     ¬ IsCompact (Set.Ici (0 : ℝ)) := by
   intro hcomp
   obtain ⟨a, ha, hmax⟩ :=
-    hcomp.exists_isMaxOn ⟨0, le_refl 0⟩ continuousOn_id
+    hcomp.exists_isMaxOn ⟨0, Set.mem_Ici.mpr (le_refl 0)⟩
+      continuousOn_id
   have hle : a + 1 ≤ a := hmax (by
     simp only [Set.mem_Ici] at ha ⊢
     linarith)

@@ -215,7 +215,7 @@ theorem stochastic_derived_clearing
   intro s
   refine ⟨EndogenousDateConsistency.derived_clearing par V menu b
     (sd.state s) (sd.sel s) (hs s) hbK hbKc (hr s), ?_⟩
-  obtain ⟨gc, C, x, alloc, w, r, h1, h2, h3, h4, h5⟩ :=
+  obtain ⟨gc, C, x, alloc, w, r, h1, h2, h3, h4, h5, -⟩ :=
     EndogenousDateConsistency.derived_clearing_identification par V
       menu b (sd.state s) (sd.sel s) (hs s) hbK hbKc (hr s)
   exact ⟨gc, C, x, alloc, w, r, h1, h2, h3, h4, h5⟩
@@ -234,14 +234,13 @@ theorem expected_expenditure_pos (par : ComputeEquilibriumParams I κ J)
     (hcons : PathwiseConsistent par b sd)
     (μ : S → ℝ) (hμ : MarkovStationary.Law μ) :
     0 < ∑ s, μ s * (ctxOfStochastic par sd s).expenditure := by
-  apply Finset.sum_pos'
+  apply Finset.sum_pos
   · intro s _
     exact mul_nonneg (hμ.1 s) (hcons s).expenditure_pos.le
   · obtain ⟨s0, hs0⟩ : ∃ s, μ s ≠ 0 := by
       by_contra h
       push_neg at h
-      have h2 := hμ.2
-      simp [h] at h2
+      simp [h] at hμ
     exact ⟨s0, Finset.mem_univ s0,
       mul_pos (lt_of_le_of_ne (hμ.1 s0) (Ne.symm hs0))
         (hcons s0).expenditure_pos⟩
@@ -356,8 +355,7 @@ theorem deterministic_regression
     (hr : EndogenousDateConsistency.DerivedRegime par b s0 sel0) :
     (∀ s : S, ctxOfStochastic par ⟨fun _ => s0, fun _ => sel0⟩ s
         = EndogenousDateConsistency.ctxOf par s0 sel0)
-      ∧ PathwiseConsistent par b
-        (⟨fun _ => s0, fun _ => sel0⟩ : StochasticDerivedSelection S I P J) :=
+      ∧ PathwiseConsistent par b ⟨fun _ => s0, fun _ => sel0⟩ :=
   ⟨fun _ => rfl,
     stochastic_consistency par V menu b ⟨fun _ => s0, fun _ => sel0⟩
       (fun _ => hs) hbK hbKc (fun _ => hr)⟩

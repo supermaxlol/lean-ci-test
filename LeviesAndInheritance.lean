@@ -222,6 +222,7 @@ theorem levyStep_identifications (τ : ℝ) (x : I → ℝ)
   refine ⟨?_, ?_, ?_⟩
   · show (1 - τ) * x i + τ / (Fintype.card I : ℝ) = _
     rw [Inheritance.levy, Inheritance.levy]
+    ring
   · unfold levyStep TaxRedistribution.post TaxRedistribution.mean
     rw [hx.2]
     ring
@@ -326,15 +327,13 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
       rw [heq]
       exact Finset.abs_sum_le_sum_abs _ _
     refine le_trans h1 ?_
-    refine le_trans (sum_le_sum (g := fun _ => wmax * B)
-      fun j _ => ?_) ?_
+    refine le_trans (sum_le_sum fun j _ => ?_) ?_
     · rw [abs_mul, abs_sub_comm (y j) (x j)]
-      exact mul_le_mul
+      exact mul_le_mul (le_trans (le_abs_self (w j))
         (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin j))]
-            exact hwmax j) (hdiff j) (abs_nonneg _)
+            exact hwmax j)) (hdiff j) (abs_nonneg _)
         hwmaxpos.le
-    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
-        mul_assoc]
+    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hident : ConstrainedShares.saveStep w x i
         - ConstrainedShares.saveStep w y i
       = w i * (x i - y i) / Dx
@@ -344,24 +343,24 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
     field_simp
     ring
   rw [hident]
-  refine le_trans (abs_add_le _ _) ?_
+  refine le_trans (abs_add _ _) ?_
   have hterm1 : |w i * (x i - y i) / Dx| ≤ wmax * B / wmin := by
     rw [abs_div, abs_of_pos hDxpos]
-    refine div_le_div₀ (mul_nonneg hwmaxpos.le hB) ?_ hwminpos hDxlo
+    refine div_le_div ?_ hDxlo hwminpos (mul_nonneg hwmaxpos.le hB)
     rw [abs_mul]
-    exact mul_le_mul
+    exact mul_le_mul (le_trans (le_abs_self (w i))
       (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
-          exact hwmax i) (hdiff i) (abs_nonneg _) hwmaxpos.le
+          exact hwmax i)) (hdiff i) (abs_nonneg _) hwmaxpos.le
   have hterm2 : |w i * y i * (Dy - Dx) / (Dx * Dy)|
       ≤ (Fintype.card I : ℝ) * wmax ^ 2 * B / wmin ^ 2 := by
     rw [abs_div, abs_of_pos (mul_pos hDxpos hDypos)]
-    refine div_le_div₀
-      (mul_nonneg (mul_nonneg hcard.le (pow_nonneg hwmaxpos.le 2))
-        hB) ?_ (pow_pos hwminpos 2) ?_
+    refine div_le_div ?_ ?_ (by positivity)
+      (by positivity)
     · rw [abs_mul, abs_mul]
-      have hwi : |w i| ≤ wmax := by
-        rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
-        exact hwmax i
+      have hwi : |w i| ≤ wmax :=
+        le_trans (le_abs_self (w i))
+          (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
+              exact hwmax i)
       have hyi' : |y i| ≤ 1 := by
         rw [abs_of_nonneg (hy.1 i)]; exact hyi
       calc |w i| * |y i| * |Dy - Dx|
@@ -374,8 +373,8 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
         _ ≤ Dx * Dy :=
             mul_le_mul hDxlo hDylo hwminpos.le hDxpos.le
   refine le_trans (add_le_add hterm1 hterm2) (le_of_eq ?_)
-  have hwminne : wmin ≠ 0 := hwminpos.ne'
   field_simp
+  ring
 
 #print axioms LeviesAndInheritance.saveStep_diff_bound
 
@@ -494,22 +493,17 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       exact add_nonneg (mul_nonneg ha (hx.1 i))
         (mul_nonneg hb (hy.1 i))
     · have h : ∑ i, (a • x + b • y) i = a + b := by
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         rw [Finset.sum_add_distrib, ← Finset.mul_sum,
-          ← Finset.mul_sum, hx.2, hy.2, mul_one, mul_one]
+          ← Finset.mul_sum, hx.2, hy.2]
+        simp [Pi.smul_apply, smul_eq_mul]
       rw [h, hab]
   have hclosed : IsClosed S := by
-    have h1 : IsClosed {x : I → ℝ | ∀ i, 0 ≤ x i} := by
-      have he : {x : I → ℝ | ∀ i, 0 ≤ x i}
-          = ⋂ i, {x : I → ℝ | 0 ≤ x i} := by
-        ext x
-        simp
-      rw [he]
-      exact isClosed_iInter fun i =>
+    have h1 : IsClosed {x : I → ℝ | ∀ i, 0 ≤ x i} :=
+      isClosed_iInter fun i =>
         isClosed_le continuous_const (continuous_apply i)
     have h2 : IsClosed {x : I → ℝ | ∑ i, x i = 1} :=
       isClosed_eq
-        (continuous_finsetSum _ fun i _ => continuous_apply i)
+        (continuous_finset_sum _ fun i _ => continuous_apply i)
         continuous_const
     have heq : S = {x : I → ℝ | ∀ i, 0 ≤ x i}
         ∩ {x : I → ℝ | ∑ i, x i = 1} := rfl
@@ -527,11 +521,12 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
     refine ⟨2, fun x hx y hy => ?_⟩
     calc dist x y ≤ ‖x‖ + ‖y‖ := by
           rw [dist_eq_norm]
-          exact norm_sub_le x y
+          exact le_trans (norm_sub_le x y)
+            (by rw [norm_neg])
       _ ≤ 1 + 1 := add_le_add (hnorm1 x hx) (hnorm1 y hy)
       _ = 2 := by norm_num
   have hcomp : IsCompact S :=
-    Metric.isCompact_of_isClosed_isBounded hclosed hbounded
+    isCompact_of_isClosed_isBounded hclosed hbounded
   have hne : S.Nonempty := by
     refine ⟨fun _ => 1 / (Fintype.card I : ℝ), ?_, ?_⟩
     · intro i
@@ -540,8 +535,8 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       field_simp
   have hcont : ContinuousOn (levySuccessor γi lam w τ) S := by
     have hD : ContinuousOn (fun x : I → ℝ => ∑ j, w j * x j) S :=
-      continuousOn_finsetSum _ fun j _ =>
-        continuousOn_const.mul (continuousOn_apply j S)
+      continuousOn_finset_sum _ fun j _ =>
+        continuousOn_const.mul (continuousOn_apply j)
     have hDne : ∀ x ∈ S, (∑ j, w j * x j) ≠ 0 := by
       intro x hx
       have hge : wmin ≤ ∑ j, w j * x j := by
@@ -554,7 +549,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
     intro i
     have hsave : ContinuousOn
         (fun x : I → ℝ => w i * x i / ∑ j, w j * x j) S :=
-      (continuousOn_const.mul (continuousOn_apply i S)).div hD hDne
+      (continuousOn_const.mul (continuousOn_apply i)).div hD hDne
     have hstep : ContinuousOn
         (fun x : I → ℝ => ((1 + lam * γi)
             * (w i * x i / ∑ j, w j * x j)
@@ -612,7 +607,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       induction t with
       | zero =>
         intro i
-        have h1 : x0 i ≤ 1 := by
+        have h1 : levyPath γi lam w τ x0 0 i ≤ 1 := by
           have h := single_le_sum (fun j _ => hx0.1 j)
             (mem_univ i)
           rwa [hx0.2] at h
@@ -621,10 +616,8 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
             (mem_univ i)
           rwa [hxstar.2] at h
         rw [pow_zero]
-        show |x0 i - xstar i| ≤ 1
-        exact abs_le.mpr
-          ⟨by linarith [hx0.1 i, hxstar.1 i],
-            by linarith [hx0.1 i, hxstar.1 i]⟩
+        exact abs_le.mpr ⟨by linarith [hx0.1 i, hxstar.1 i],
+          by linarith⟩
       | succ t ih =>
         intro i
         have hstep := hdiffbound (hpath t) hxstar
@@ -681,7 +674,7 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
     (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) (hV : 0 < V)
     (hx : VotedOwnership.Simplex x)
     (hγi : 0 < γi) (hl1 : lam < 1) :
-    (∑ _i : I, grantPerCapita (I := I) τ V) = levyRevenue τ V
+    (∑ i, grantPerCapita (I := I) τ V) = levyRevenue τ V
       ∧ (∑ i, levyStep τ x i * V) = V
       ∧ (∀ i, levyStep τ x i - x i
           = τ * (1 / (Fintype.card I : ℝ) - x i))
@@ -694,11 +687,11 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
             * (1 / (Fintype.card I : ℝ) - x j) / (1 + γi) := by
   have hcard : (0 : ℝ) < (Fintype.card I : ℝ) :=
     VotedOwnership.card_pos_real
-  have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold grantPerCapita levyRevenue
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     field_simp
+    ring
   · rw [← Finset.sum_mul]
     have hsum : ∑ i, levyStep τ x i = 1 :=
       (levyStep_simplex_floor hτ0 hτ1 hx).1.2
@@ -802,14 +795,11 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
     have hDle : D ≤ DB := by
       rw [hDdef, hDBdef]
       have e : a * x 0 + b * x 1 = a + (b - a) * x 1 := by
-        have hx0eq : x 0 = 1 - x 1 := by linarith
-        rw [hx0eq]
-        ring
+        linarith [hsum]
       have e' : a * (1 - B) + b * B = a + (b - a) * B := by ring
       rw [e, e']
-      have hmul : (b - a) * x 1 ≤ (b - a) * B :=
-        mul_le_mul_of_nonneg_left hlt.le (by linarith)
-      exact add_le_add_right hmul a
+      exact add_le_add_left
+        (mul_le_mul_of_nonneg_left hlt.le (by linarith)) a
     have hsave : b * x 1 / DB ≤ b * x 1 / D :=
       div_le_div_of_nonneg_left (mul_nonneg hb.le hx1nn) hDpos hDle
     have hthresh : DB ≤ (1 - τ) * b := by
@@ -819,9 +809,7 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
       rw [hDBdef]
       linarith
     have hge : x 1 ≤ (1 - τ) * (b * x 1 / DB) := by
-      rw [show (1 - τ) * (b * x 1 / DB)
-          = ((1 - τ) * (b * x 1)) / DB by ring,
-        le_div_iff₀ hDBpos]
+      rw [← div_le_iff₀ hDBpos]
       calc x 1 * DB ≤ x 1 * ((1 - τ) * b) :=
             mul_le_mul_of_nonneg_left hthresh hx1nn
         _ = (1 - τ) * (b * x 1) := by ring
@@ -833,12 +821,10 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
     have : x 1 + τ / 2 ≤ x 1 := by
       calc x 1 + τ / 2
           ≤ (1 - τ) * (b * x 1 / DB) + τ / 2 := by linarith
-        _ ≤ (1 - τ) * (b * x 1 / D) + τ / 2 := by
-            have hmul : (1 - τ) * (b * x 1 / DB)
-                ≤ (1 - τ) * (b * x 1 / D) :=
-              mul_le_mul_of_nonneg_left hsave (by linarith)
-            exact add_le_add_left hmul _
-        _ = x 1 := by rw [← hcoord]
+        _ ≤ (1 - τ) * (b * x 1 / D) + τ / 2 :=
+            add_le_add_right
+              (mul_le_mul_of_nonneg_left hsave (by linarith)) _
+        _ = x 1 := by rw [← hcoord]; ring_nf; rw [hDdef]
     linarith
   · intro w x0 i hγi' hw hx0 hi0 hmax
     have h := (UnequalPatienceComputeGE.patient_concentration
@@ -916,29 +902,20 @@ theorem levy_vs_grant_equivalence {τ γi lam : ℝ}
         · rw [hk, Pi.single_eq_same]
           norm_num
         · rw [Pi.single_eq_of_ne hk]
-      · rw [Finset.sum_eq_single i
-          (fun b _ hb => by simp [Pi.single_eq_of_ne hb])
-          (fun h => absurd (Finset.mem_univ i) h),
-          Pi.single_eq_same]
+      · rw [Finset.sum_pi_single i (fun _ => (1 : ℝ))
+          (fun _ _ => rfl)]
     have hcoord := congrFun (h (Pi.single i 1) hsingle) j
     unfold levyStep VotedOwnership.issue at hcoord
-    rw [Pi.single_eq_of_ne (Ne.symm hij)] at hcoord
-    simp only [mul_zero, zero_add] at hcoord
+    rw [Pi.single_eq_of_ne hij] at hcoord
+    simp only at hcoord
     have h1γ : (0 : ℝ) < 1 + γi := by linarith
-    have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
-    have h1γne : (1 + γi) ≠ 0 := h1γ.ne'
-    rw [eq_div_iff h1γne]
-    have hmul := congrArg
-      (fun t => t * ((Fintype.card I : ℝ) * (1 + γi))) hcoord
-    field_simp at hmul
-    linarith [hmul]
+    field_simp at hcoord
+    linarith [hcoord]
   · intro hτ x hx
     funext k
     unfold levyStep VotedOwnership.issue
     rw [hτ]
     have h1γ : (0 : ℝ) < 1 + γi := by linarith
-    have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
-    have h1γne : (1 + γi) ≠ 0 := h1γ.ne'
     field_simp
     ring
 
@@ -1016,3 +993,5 @@ theorem levy_witness :
 #print axioms LeviesAndInheritance.levy_witness
 
 end LeviesAndInheritance
+
+end

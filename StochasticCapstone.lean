@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FixedPointTheorems.kakutani
+import FixedPointToolkit
 import StochasticFiniteCRRA
 import StochasticContextFromChoices
 import StochasticCRRAInfinite
@@ -112,13 +112,7 @@ distinct in every statement below and never conflated.
   1196's honesty NEGATIVE with the updated list — what Milestone 6
   still does not claim, bundled in landed form.
 
-**Built on.** Stage 1277 `FixedPointToolkit.kakutani_interface`
-(cited here through its direct dependency
-`FixedPointTheorems.kakutani` as `kakutani_fixed_point`, the exact
-theorem the interface wraps: the toolkit module itself cannot be
-imported here because its `SetValuedGND` lineage duplicates
-`SetValuedGND.priceAdjust` already carried by the
-`ArrowDebreuGeneral` chain) /
+**Built on.** Stage 1277 `FixedPointToolkit.kakutani_interface /
 toolkit_witness`; Stage 1278 `stochastic_crra_equilibrium_exists /
 floor_not_binding_of_adequacy / zero_price_no_extension /
 crra_witness / degenerate_kernel_regression`; Stage 1279
@@ -261,7 +255,7 @@ theorem stochastic_crra_capstone (A : Assumptions S I κ J P SG G) :
       ∧ (∃ p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧ p₁ ≠ p₂
           ∧ CRRAMultiplicity.exhibitExcess p₁ = 0
           ∧ CRRAMultiplicity.exhibitExcess p₂ = 0)
-      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
+      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
       ∧ ((∀ t : ℕ, ∀ q : ↥(MaximumTheorem.simplex S),
             ∀ x ∈ StochasticFiniteCRRA.aggregateExcessDemand
                 (A.E t) q,
@@ -334,7 +328,8 @@ theorem acceptance_tests_m6 :
           (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
             (Fin 1))
           (b : InvariantDomainAndTruncation.DomainBounds)
-          (sd : StochasticContextFromChoices.StochasticDerivedSelection (Fin 2) (Fin 1) Unit
+          (sd : StochasticContextFromChoices
+            .StochasticDerivedSelection (Fin 2) (Fin 1) Unit
             (Fin 1)),
           StochasticFiniteCRRA.Valid
               StochasticFiniteCRRA.witnessEconomy
@@ -393,11 +388,12 @@ theorem acceptance_tests_m6 :
             ∧ ∀ s : Fin 2, (1 : ℝ) / 50
                 < CRRAMultiplicity.statePrices p₂ s) :=
   ⟨fun s hcvx hcmpct hne f hcg hval =>
-      kakutani_fixed_point s hcvx hcmpct hne f hcg hval,
+      FixedPointToolkit.kakutani_interface s hcvx hcmpct hne f hcg
+        hval,
     fun hV => StochasticFiniteCRRA.stochastic_crra_equilibrium_exists
       hV,
     StochasticContextFromChoices.stochastic_context_witness,
-    fun E hV _B hB =>
+    fun E hV hB =>
       StochasticCRRAInfinite.stochastic_infinite_exists E hV hB,
     fun tech π grid =>
       ComputeCapitalInvariantLaw.grid_stationary_exists tech π grid,
@@ -460,7 +456,7 @@ theorem boundaries_m6 :
                 (ESCBookBudgetDynamics.stepStocks
                   (ESCBookBudgetDynamics.recognitionFraction g)
                   { q with distributions := D } st).cash < 0)
-      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
+      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
       ∧ (∃ (E : StochasticFiniteCRRA.Economy (Fin 2) (Fin 2))
           (sel : ℕ → Fin 2 → Fin 2 → ℝ),
           StochasticFiniteCRRA.Valid E
@@ -513,11 +509,13 @@ theorem boundaries_m6 :
     CRRAMultiplicity.selection_not_canonical,
     StochasticCRRAInfinite.horizon_dependence_breaks_coherence,
     StochasticCRRAInfinite.limit_not_stationary,
-    fun E hα hα1 hβ hK0 h h' _i hi hℓ t hagree hdiff _w _Hh _cw
-        _cc _s _u hbelow hhtm hmove =>
-      StochasticWorkerOwnerGEPartialDepreciation.ownership_does_not_insure_wage_risk E hα hα1 hβ hK0 h h'
+    fun E hα hα1 hβ hK0 h h' hi hℓ t hagree hdiff hbelow hhtm
+        hmove =>
+      StochasticWorkerOwnerGEPartialDepreciation
+        .ownership_does_not_insure_wage_risk E hα hα1 hβ hK0 h h'
         hi hℓ t hagree hdiff hbelow hhtm hmove,
-    (StochasticProductiveComputeGE.no_complete_stochastic_economy_claim 0 (by norm_num)).1,
+    (StochasticProductiveComputeGE
+      .no_complete_stochastic_economy_claim 0 (by norm_num)).1,
     StochasticFiniteCRRA.zero_price_no_extension (θ := 1 / 4)
       (e := 2) (p := 1 / 2) (by norm_num) (by norm_num)
       (by norm_num)⟩
@@ -558,7 +556,8 @@ theorem deterministic_regression :
             ∧ DerivedRegime par b s0 sel
             ∧ EndogenousFiniteHorizonExistence.Step' par sel s0 s0
             ∧ (∀ T : ℕ, ∃ eq :
-                EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := Unit) par menu b T,
+                EndogenousFiniteHorizonExistence
+                  .EndogenousEquilibrium par menu b T,
                 eq.state 0 = s0)
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1)
@@ -571,7 +570,7 @@ theorem deterministic_regression :
           0 < b.Kmin ∧ 0 ≤ b.Kcmin
             ∧ GovernedEconomyFinite.GovernedCompatibility par b game
                 s0
-            ∧ ∃ ge : GovernedEconomyFinite.GovernedEquilibrium (P := Unit) par
+            ∧ ∃ ge : GovernedEconomyFinite.GovernedEquilibrium par
                 b game,
               ge.eq.state 0 = s0
                 ∧ (ge.eq.state 0).constitution
@@ -696,7 +695,7 @@ theorem no_complete_stochastic_claim :
           ¬ ∃ L : ℝ, Filter.Tendsto
               (fun n => ComputeCapitalInvariantLaw.gridMean (μ n)
                 (grid n)) Filter.atTop (nhds L))
-      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
+      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
       ∧ (CaptureConcentration.herf
             StochasticOwnershipLimit.luckStart = 1 / 2
           ∧ ∀ s : Fin 2,
@@ -722,7 +721,8 @@ theorem no_complete_stochastic_claim :
                 (ESCBookBudgetDynamics.stepStocks
                   (ESCBookBudgetDynamics.recognitionFraction g)
                   { q with distributions := D } st).cash < 0) :=
-  ⟨(StochasticProductiveComputeGE.no_complete_stochastic_economy_claim 0 (by norm_num)).1,
+  ⟨(StochasticProductiveComputeGE
+      .no_complete_stochastic_economy_claim 0 (by norm_num)).1,
     StochasticContextFromChoices.expected_context_not_pathwise_context,
     ComputeCapitalInvariantLaw.refinement_boundary,
     CRRAMultiplicity.selection_not_canonical,
