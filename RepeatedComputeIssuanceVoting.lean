@@ -152,14 +152,14 @@ structure RepeatedVote (I : Type*) where
 current shares, saving moves the shares, and issuance at the voted
 rule follows. Distinct from Stage 891 `votedPath` (no saving step)
 and Stage 1181 `sharePath` (constant rule). -/
-def votePath (v : RepeatedVote I) : ℕ → I → ℝ
+noncomputable def votePath (v : RepeatedVote I) : ℕ → I → ℝ
   | 0 => v.x0
   | t + 1 => VotedOwnership.issue v.γ
       (VotedOwnership.votedRule v.lo (v.wt (votePath v t)) (votePath v t))
       (ConstrainedShares.saveStep (v.saveW t) (votePath v t))
 
 /-- The rule voted at date `t`, on the shares of date `t`. -/
-def lamAt (v : RepeatedVote I) (t : ℕ) : ℝ :=
+noncomputable def lamAt (v : RepeatedVote I) (t : ℕ) : ℝ :=
   VotedOwnership.votedRule v.lo (v.wt (votePath v t)) (votePath v t)
 
 /-- **The retaken-vote path stays on the simplex.** With an
@@ -278,7 +278,7 @@ theorem retaken_vote_step [Nonempty I] (v : RepeatedVote I) (t : ℕ) :
   refine ⟨rfl, hlow, hhigh, fun hlo => ⟨fun h => ?_, hlow⟩,
     fun hγ hlo => ⟨?_, ?_⟩⟩
   · by_contra hcon
-    exact hlo (h.trans (hhigh hcon).symm)
+    exact hlo (h.symm.trans (hhigh hcon))
   · rw [VotedOwnership.low_beats_iff v.γ v.lo 1 _ _ hγ hlo]
     exact ⟨hlow, fun h => by
       by_contra hcon
@@ -490,7 +490,6 @@ theorem flip_dynamics :
           rw [hlamt]
           have hγ : v.γ = 1 := rfl
           rw [hγ, VotedOwnership.issue_one (1 : ℝ) _ (by norm_num)]
-          rfl
         have hden : (∑ j, (![1, 1, 3] : Fin 3 → ℝ) j * votePath v t j)
             = 1 + 2 * votePath v t 2 := by
           rw [Fin.sum_univ_three]
@@ -523,7 +522,7 @@ theorem flip_dynamics :
           rw [hcoord 1]
           simp only [Matrix.cons_val_one, Matrix.head_cons, one_mul]
           rw [div_le_iff₀ hD]
-          linarith [(hsimplex t).1 1]
+          linarith [h1', ha]
         have hlam' : lamAt v (t + 1) = 1 := by
           have hsum' : votePath v (t + 1) 0 + votePath v (t + 1) 1
               + votePath v (t + 1) 2 = 1 := by
@@ -592,7 +591,7 @@ theorem settlement_date_varying [Nonempty I] (v : RepeatedVote I)
         (γ := v.γ) (lam := lamAt v t) (hV t) hγ hlt).1
     · rw [h1, NoArbitrageIssue.pstar_one, sub_self]
   refine ⟨hdate, fun T => Finset.sum_congr rfl fun t _ => (hdate t).2.1,
-    fun T i => Finset.sum_range_sub' (fun t => votePath v t i) T⟩
+    fun T i => Finset.sum_range_sub (fun t => votePath v t i) T⟩
 
 /-- **Priced issues under a retaken vote.** Sufficient subscriber
 cash clears each date's issue at the no-arbitrage price with zero

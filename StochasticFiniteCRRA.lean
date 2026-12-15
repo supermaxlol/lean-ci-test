@@ -735,16 +735,15 @@ theorem existence_not_uniqueness :
     norm_num at h00
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · intro s
-      show (0 : ℝ) ≤ (if s = i then (4 : ℝ) else 0)
+    · show (0 : ℝ) ≤ (if s = i then (4 : ℝ) else 0)
         ∧ (if s = i then (4 : ℝ) else 0) ≤ 5
       split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (4 : ℝ) else 0)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
       unfold MaximumTheorem.val
-      rw [← Finset.mul_sum, Finset.sum_ite_eq']
-      simp [Fin.sum_univ_two]
+      rw [Fin.sum_univ_two, Fin.sum_univ_two]
+      fin_cases i <;> norm_num
     · intro y hy
       have hbudget : (1 / 2 : ℝ) * y 0 + (1 / 2 : ℝ) * y 1 ≤ 2 := by
         have h := hy.2
@@ -765,8 +764,7 @@ theorem existence_not_uniqueness :
       exact hU
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · intro s
-      show (0 : ℝ) ≤ (if s = i then (0 : ℝ) else 4)
+    · show (0 : ℝ) ≤ (if s = i then (0 : ℝ) else 4)
         ∧ (if s = i then (0 : ℝ) else 4) ≤ 5
       split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)

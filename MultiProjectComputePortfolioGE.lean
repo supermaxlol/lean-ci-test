@@ -215,6 +215,7 @@ theorem multi_project_clearing_exists [Nonempty ι]
   obtain ⟨q, hq⟩ := MultiIssueEquilibrium.log_exists (J := J) θ K A
     hθ hK hA
   obtain ⟨i0⟩ := ‹Nonempty ι›
+  classical
   refine ⟨MultiIssueEquilibrium.multi_issue_exists (J := J) θ K hθ
       hK lo hi hlo0 hlh W D hD hbudget hlow hhigh,
     ⟨q, hq⟩,
@@ -277,8 +278,7 @@ theorem aggregate_funding_identity (e : MultiProjectGE ι J)
     ⟨by rw [← Finset.sum_add_distrib]; exact hagg,
       Finset.sum_nonneg fun i _ => hsav i,
       Finset.sum_nonneg fun j _ => hret j⟩
-  have hsec := ComputeSecondaryOwnershipMarket.
-    secondary_creates_no_funding (ι := ι) m htrade hfundagg
+  have hsec := ComputeSecondaryOwnershipMarket.secondary_creates_no_funding (ι := ι) m htrade hfundagg
   exact ⟨hagg, Finset.sum_congr rfl fun j _ => hsub j, hsec.1,
     hsec.2.2.1⟩
 
@@ -328,8 +328,7 @@ theorem relative_prices_risk_adjusted (μ g : S → ℝ)
               (qq j) (δh j) (c j) (B j)) g
           = B j * CorrelatedComputeShockLaw.cov μ (p j) g) ∧
       e.subscribed j₁ < e.subscribed j₂ := by
-  have hval := fun j => RiskAdjustedComputeEquityValuation.
-      covariance_discount_signed (S := S) μ g (p j) (qq j) (δh j)
+  have hval := fun j => RiskAdjustedComputeEquityValuation.covariance_discount_signed (S := S) μ g (p j) (qq j) (δh j)
         (c j) (B j) hμ hg
   refine ⟨fun j => ⟨(hval j).1, (hval j).2.1⟩, ?_⟩
   rw [hsub j₁, hsub j₂, (hval j₁).1, (hval j₂).1, hexp]
@@ -391,10 +390,8 @@ theorem diversification_floor [DecidableEq J] [Nonempty ι]
       ∀ R'' : J → ℝ, (∀ j, 1 ≤ R'' j) →
         (∀ j, (R'' j - 1) * MultiFund.Sf δ y w R'' j = nn j) →
         R'' = R' := by
-  have hfloor := CommonModeComputeFailures.
-    redundancy_bounded_by_correlation (S := S') (J := J) hn hσ hρ
-  have hfull := (CommonModeComputeFailures.
-    more_operators_not_more_safety (S := S') (J := J)).1
+  have hfloor := CommonModeComputeFailures.redundancy_bounded_by_correlation (S := S') (J := J) hn hσ hρ
+  have hfull := (CommonModeComputeFailures.more_operators_not_more_safety (S := S') (J := J)).1
   refine ⟨⟨hfloor.1, hfloor.2.1, fun m hm => hfull n m hn hm σ2⟩,
     ⟨MultiFund.tau_opt (F := J) (δ := δ i0) (y := y i0)
         (w := w i0) (R := R) (τ := τ)
@@ -429,8 +426,8 @@ theorem acceptance_tests_wave7 :
         EndogenousComputeSubscriptions.Clears
             ⟨m.saving, fun _ => b₂, m.retained, m.sought⟩ →
         b₁ = b₂) ∧
-      ∀ b D, b < 1 → b * (b * D / (1 - b) + D) = b * D / (1 - b)
-        ∧ ∀ Q, b * (Q + D) = Q → Q = b * D / (1 - b)) ∧
+      ∀ (b D : ℝ), b < 1 → b * (b * D / (1 - b) + D) = b * D / (1 - b)
+        ∧ ∀ (Q : ℝ), b * (Q + D) = Q → Q = b * D / (1 - b)) ∧
     (∀ (e : ComputeEquityIssueClearing.EquityIssue),
       0 < e.gi → 0 < e.lam → e.lam ≤ 1 →
       e.lam * e.gi * NoArbitrageIssue.pstar e.V0 e.gi e.lam
@@ -512,7 +509,7 @@ theorem acceptance_tests_wave7 :
         (∀ r : ℝ, 0 ≤ r → r < pol.r → r ≤ 1 →
           SustainablePayout.fund κ I (1 - r) < T) ∧
         ∀ (A α γ δ K L C δc p q F : ℝ), 0 < F →
-          (∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
+          ((∃ x, 0 < x ∧ x < F ∧ ∀ y, 0 ≤ y → y ≤ F →
               HouseholdPortfolioComputeEquilibrium.portfolioValue
                   (PartialDepreciationHouseholdSaving.grossReturn
                     A α γ δ K L C)
@@ -526,7 +523,7 @@ theorem acceptance_tests_wave7 :
             ↔ PartialDepreciationHouseholdSaving.grossReturn
                 A α γ δ K L C
               = HouseholdPortfolioComputeEquilibrium.computeReturn
-                δc p q) ∧
+                δc p q)) ∧
     (∀ (m : ComputeSecondaryOwnershipMarket.SecondaryMarket ι),
       ∑ i, m.trade i = 0 →
       ∀ {savings retained invGoods invComputeCash : ℝ},
@@ -602,10 +599,10 @@ theorem acceptance_tests_wave7 :
     fun c hshare hpaid =>
       ComputeLiquidityCapitalCallEquilibrium.call_clears_iff_liquid
         (ι := ι) c hshare hpaid,
-    fun hκ0 hκ1 hI hT hTI =>
+    fun {_ _ _} hκ0 hκ1 hI hT hTI =>
       OptimalComputeRetentionPayout.optimal_retention_exists
         hκ0 hκ1 hI hT hTI,
-    fun m htrade hfund =>
+    fun m htrade {_ _ _ _} hfund =>
       ComputeSecondaryOwnershipMarket.secondary_creates_no_funding
         (ι := ι) m htrade hfund,
     fun w hr hs hp ho =>
@@ -647,7 +644,10 @@ theorem regressions :
         0 ≤ invGoods → 0 ≤ invComputeCash →
         invGoods = 0 ∧ invComputeCash = 0 := by
   refine ⟨fun e hclear => ?_,
-    EndogenousReproducingEconomy.worked_example_wave4.2.2.2.2.2.2,
+    by
+      obtain ⟨econ, hK, hC, hKc, hcons, hsav, -, -, -, -⟩ :=
+        EndogenousReproducingEconomy.worked_example_wave4.2.2.2.2.2.2
+      exact ⟨econ, hK, hC, hKc, hcons, hsav⟩,
     fun invGoods invComputeCash hfund hgoods hcompute =>
       (FirmComputeInvestmentFunding.no_external_funds
         (savings := 0) (retained := 0) (invGoods := invGoods)
@@ -660,7 +660,7 @@ theorem regressions :
   congr 1
   exact Finset.sum_congr rfl fun i _ => by
     have hi := halloc i
-    rwa [Finset.sum_fin_one] at hi
+    rwa [Fin.sum_univ_one] at hi
 
 /-- **Worked example: two projects, two households.** Aggregate
 saving plus retained is 6, the Stage 1186 worked aggregate.
@@ -693,7 +693,7 @@ theorem worked_example_multi_project :
     ⟨fun j => rfl, fun i => by norm_num [Finset.sum_const, Fintype.card_fin],
       fun j => by norm_num [Finset.sum_const, Fintype.card_fin],
       fun j => ⟨by norm_num [Finset.sum_const, Fintype.card_fin],
-        by norm_num [Finset.sum_const, Fintype.card_fin], le_refl 1⟩⟩,
+        by norm_num [Finset.sum_const, Fintype.card_fin], zero_le_one⟩⟩,
     by norm_num, by norm_num, fun j => rfl,
     by norm_num [Finset.sum_const, Fintype.card_fin],
     by norm_num [Finset.sum_const, Fintype.card_fin],
@@ -896,50 +896,44 @@ theorem boundaries_wave7 [DecidableEq J] :
           (fun _ _ => (1 : ℝ) : Fin 1
             → StateContingentComputeClaims.Claim (Fin 2)) := by
   refine ⟨fun m hsav halloc α hα =>
-      EndogenousComputeSubscriptions.
-        subscriptions_cannot_exceed_saving (ι := ι) m hsav halloc
+      EndogenousComputeSubscriptions.subscriptions_cannot_exceed_saving (ι := ι) m hsav halloc
         α hα,
     fun e b hgi hlam hlam1 =>
       ComputeEquityIssueClearing.monopoly_issuer_bounded (ι := ι)
         e b hgi hlam hlam1,
-    fun f cap a X C hcap A α γ K L w r p cons invG Mh qq aa hA hK
-        hL hγ hp hjoint =>
+    fun f {_ _} [_] [_] [_] cap a X C hcap A α γ K L w r p cons
+        invG Mh qq aa hA hK hL hγ hp hjoint =>
       ComputeInvestmentFundingClearing.clearing_not_capacity f cap a
         X C hcap A α γ K L w r p cons invG Mh qq aa hA hK hL hγ hp
         hjoint,
     fun μ g cf β hβ hμ hg =>
-      RiskAdjustedComputeEquityValuation.
-        expected_discounting_overstates (S := S) μ g cf β hβ hμ hg,
+      RiskAdjustedComputeEquityValuation.expected_discounting_overstates (S := S) μ g cf β hβ hμ hg,
     fun c hshare =>
-      ComputeLiquidityCapitalCallEquilibrium.
-        call_cannot_extract_beyond_liquid (ι := ι) c hshare,
-    fun needS liquidS sstar hliqmin hfail hcap hμ hgmax hμs
-        hshort =>
+      ComputeLiquidityCapitalCallEquilibrium.call_cannot_extract_beyond_liquid (ι := ι) c hshare,
+    fun {_} [_] [_] needS liquidS sstar hliqmin hfail
+        {_ _ _ _ _} hcap hμ hgmax hμs hshort =>
       ComputeLiquidityCapitalCallEquilibrium.calls_fail_together
         (ι := ι) (S := S) needS liquidS sstar hliqmin hfail hcap
         hμ hgmax hμs hshort,
-    fun hc hQ k n hdist hcapex hfin hresale hKc hs hreq hI0 L =>
-      OptimalComputeRetentionPayout.
-        full_payout_unfunds_replacement hc hQ k n hdist hcapex
+    fun {_ _ _ _ _} hc hQ k n hdist hcapex hfin hresale
+        {_ _ _ _ _} hKc {_} hs hreq hI0 L =>
+      OptimalComputeRetentionPayout.full_payout_unfunds_replacement hc hQ k n hdist hcapex
         hfin hresale hKc hs hreq hI0 L,
-    fun m htrade hfund =>
+    fun m htrade {_ _ _ _} hfund =>
       ComputeSecondaryOwnershipMarket.secondary_creates_no_funding
         (ι := ι) m htrade hfund,
-    fun D R s hD b hB pay hfeas =>
-      ComputeSupplierOwnerLossPriority.
-        senior_fixed_claim_reintroduces_default D R s hD b hB pay
+    fun {_ _} [_] [_] D R s hD b hB pay hfeas =>
+      ComputeSupplierOwnerLossPriority.senior_fixed_claim_reintroduces_default D R s hD b hB pay
         hfeas,
-    fun hshort hexcess =>
+    fun {_ _ _ _} hshort hexcess =>
       ComputeEnterpriseResolution.resolution_not_restoration
         hshort hexcess,
-    fun hn hσ hρ =>
+    fun {_} hn {_ _} hσ hρ =>
       ⟨(CommonModeComputeFailures.redundancy_bounded_by_correlation
           (S := S) (J := J) hn hσ hρ).1,
-        (CommonModeComputeFailures.
-          redundancy_bounded_by_correlation (S := S) (J := J) hn
+        (CommonModeComputeFailures.redundancy_bounded_by_correlation (S := S) (J := J) hn
           hσ hρ).2.1,
-        (CommonModeComputeFailures.
-          redundancy_bounded_by_correlation (S := S) (J := J) hn
+        (CommonModeComputeFailures.redundancy_bounded_by_correlation (S := S) (J := J) hn
           hσ hρ).2.2.1⟩,
     IncompleteMarketsComputeGE.price_indeterminacy_real
       (S := Fin 2) (J := Fin 1)⟩

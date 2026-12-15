@@ -497,7 +497,7 @@ theorem fixed_right_reintroduces_default (r : PaymentRight P S)
     (by simpa using hD)
   refine ⟨hsenior.1, hsenior.2.1, hsenior.2.2.1,
     hsenior.2.2.2.1 r.share hshare1 (hpay s), fun hdf => ?_⟩
-  exact hnot (fun _ => D) (by simpa only [add_zero] using hdf)
+  exact hnot (fun _ => D) (fun s hs => by simpa using hdf s hs)
     (fun _ => le_refl D)
 
 end ContingentComputePaymentRights
