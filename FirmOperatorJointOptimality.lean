@@ -545,8 +545,8 @@ through the construction theorem. -/
 theorem witness_joint :
     ∃ ch : Choice (Fin 2) (Fin 1), JointOptimal witnessEnv ch ∧
       ch.compute = 1 ∧ ch.output = 2 ∧
-      ch.dispatch = fun j => if j = 0 then 1 else 0 ∧
-      ch.capacity = fun _ => 2 ∧ ch.replacement = 1 ∧
+      ch.dispatch = (fun j => if j = 0 then 1 else 0) ∧
+      ch.capacity = (fun _ => 2) ∧ ch.replacement = 1 ∧
       ch.dispatch 0 = 1 ∧ ch.dispatch 1 = 0 ∧
       ch.inputs 0 0 = 1 ∧ ch.inputs 1 0 = 0 ∧
       (∑ j, ch.capacity j) = 4 := by

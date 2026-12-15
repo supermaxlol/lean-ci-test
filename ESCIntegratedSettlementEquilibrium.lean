@@ -336,7 +336,7 @@ theorem package_equilibrium_accounting (pkg : SettlementPackage P J H)
     pkg.equilibrium.proceeds ≤ pkg.equilibrium.subscriptions ∧
     pkg.equilibrium.buffer = pkg.equilibrium.delayBuffer
       + pkg.equilibrium.attestationBuffer := by
-  have h := equilibrium_accounting pkg.equilibrium he
+  have h := equilibrium_accounting.{0, 0, 0, 0} pkg.equilibrium he
   exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_equilibrium_accounting
@@ -353,7 +353,7 @@ theorem package_institutional_cost (pkg : SettlementPackage P J H)
       = institutionalCost pkg.equilibrium / pkg.equilibrium.receipts ∧
     (institutionalCost pkg.equilibrium = 0
       → costShare pkg.equilibrium = 0) := by
-  have h := institutional_cost_share pkg.equilibrium he
+  have h := institutional_cost_share.{0, 0} pkg.equilibrium he
   exact ⟨h.1, h.2.1, h.2.2.2.2.2.1⟩
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_institutional_cost
@@ -432,8 +432,9 @@ theorem package_successor_cash (pkg : SettlementPackage P J H)
         - pkg.quantities.maintenance - pkg.quantities.capex
         - pkg.quantities.distributions := by
   show pkg.stocks.cash + netOf (linesOf pkg) = _
+  simp only [netOf]
   rw [← h.ledger_receipts_interface]
-  simp only [netOf, linesOf, budgetLinesOf]
+  simp only [linesOf, budgetLinesOf]
   ring
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_successor_cash
@@ -545,7 +546,8 @@ theorem negative_imperfect_gates (pkg : SettlementPackage P J H)
   refine ⟨?_, ?_, ?_⟩
   · rw [h.ledger_receipts_interface]
     exact hshort.1
-  · rw [h.ledger_receipts_interface, hshort.2, haccrual]
+  · unfold salesOf
+    rw [h.ledger_receipts_interface, hshort.2, haccrual]
   · rw [h.ledger_receipts_interface]
     exact ne_of_lt hshort.1
 
@@ -759,7 +761,7 @@ def witnessState1 : DisputeFinality.St where
 
 /-- Witness package: price `5`, penalty `2`, half-quality gates,
 sales `10`, receipts `5`, proceeds `4`, half shares, stock `4`. -/
-def witnessPackage : SettlementPackage (Fin 2) (Fin 1) (Fin 2) where
+noncomputable def witnessPackage : SettlementPackage (Fin 2) (Fin 1) (Fin 2) where
   ledger :=
     { contracts := [useContract 0 1 5, serviceContract 1 0 2]
       hist := fun _s : ℕ => witnessHist
@@ -883,7 +885,7 @@ theorem witness :
       recognitionFraction, witnessPackage]
   have hhyp : SettlementHypotheses witnessPackage 0
       (fun _i : ℕ => True) (fun _i : ℕ => False)
-      (fun _i : ℕ => True) where
+      (fun _i : ℕ => True) := {
     gate_valid := by
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [witnessPackage]
     reach := witness_reach
@@ -936,7 +938,7 @@ theorem witness :
       rw [hnet]
       norm_num [witnessPackage]
     escrow_nonneg := by norm_num [witnessPackage]
-    escrow_out_le := by norm_num [witnessPackage]
+    escrow_out_le := by norm_num [witnessPackage] }
   refine ⟨hhyp, witness_owed, witness_settled0, witness_settled1,
     hreceipts, ?_, hpsi, hsales, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [ledgerReceivables, witness_owed, witness_settled0]

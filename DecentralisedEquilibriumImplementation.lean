@@ -167,19 +167,19 @@ structure ImplementationEconomy where
 
 /-- Quantity an agent chooses when facing price `q`: the interior best
 response of the quadratic payoff. -/
-def allocAtPrice (m : ImplementationEconomy) (q : ℝ) : ℝ :=
+noncomputable def allocAtPrice (m : ImplementationEconomy) (q : ℝ) : ℝ :=
   (m.benefit - q) / m.curvature
 
 #print axioms DecentralisedEquilibriumImplementation.allocAtPrice
 
 /-- Decentralised allocation: best response at the price agents face. -/
-def privateAlloc (m : ImplementationEconomy) : ℝ := allocAtPrice m m.price
+noncomputable def privateAlloc (m : ImplementationEconomy) : ℝ := allocAtPrice m m.price
 
 #print axioms DecentralisedEquilibriumImplementation.privateAlloc
 
 /-- Intended allocation: surplus-maximising quantity, externality
 internalised, marginal cost charged. -/
-def socialAlloc (m : ImplementationEconomy) : ℝ :=
+noncomputable def socialAlloc (m : ImplementationEconomy) : ℝ :=
   (m.benefit + m.externality - m.marginalCost) / m.curvature
 
 #print axioms DecentralisedEquilibriumImplementation.socialAlloc
@@ -191,14 +191,14 @@ def pigouvianPrice (m : ImplementationEconomy) : ℝ :=
 #print axioms DecentralisedEquilibriumImplementation.pigouvianPrice
 
 /-- Agent payoff from quantity `x` at the faced price. -/
-def payoff (m : ImplementationEconomy) (x : ℝ) : ℝ :=
+noncomputable def payoff (m : ImplementationEconomy) (x : ℝ) : ℝ :=
   m.benefit * x - m.curvature / 2 * x ^ 2 - m.price * x
 
 #print axioms DecentralisedEquilibriumImplementation.payoff
 
 /-- Social surplus from common quantity `x`: benefit plus externality,
 minus curvature cost and marginal resource cost. -/
-def socialSurplus (m : ImplementationEconomy) (x : ℝ) : ℝ :=
+noncomputable def socialSurplus (m : ImplementationEconomy) (x : ℝ) : ℝ :=
   (m.benefit + m.externality) * x - m.curvature / 2 * x ^ 2 -
     m.marginalCost * x
 
@@ -206,7 +206,7 @@ def socialSurplus (m : ImplementationEconomy) (x : ℝ) : ℝ :=
 
 /-- Allocation chosen under frictions: wedge and perception error add to
 the effective price agents respond to. -/
-def frictionAlloc (m : ImplementationEconomy) : ℝ :=
+noncomputable def frictionAlloc (m : ImplementationEconomy) : ℝ :=
   allocAtPrice m (m.price + m.transactionWedge + m.perceptionError)
 
 #print axioms DecentralisedEquilibriumImplementation.frictionAlloc
@@ -441,7 +441,6 @@ theorem welfare_loss_of_misalignment {m : ImplementationEconomy}
       (pigouvianPrice m - m.price) ^ 2 / (2 * m.curvature) := by
     rw [hloss, hgap]
     field_simp
-    ring
   refine ⟨hloss, hloss2, ?_, ?_, ?_⟩
   · rw [hloss]
     exact mul_nonneg (by linarith) (sq_nonneg _)
@@ -553,7 +552,7 @@ theorem implementing_price_exists_unique {m : ImplementationEconomy}
     rw [e₁, e₂]
   · intro q₁ q₂ hq
     unfold allocAtPrice
-    exact (div_lt_div_right ha).mpr (by linarith)
+    exact (div_lt_div_iff_of_pos_right ha).mpr (by linarith)
 
 #print axioms DecentralisedEquilibriumImplementation.implementing_price_exists_unique
 
@@ -603,7 +602,7 @@ theorem clearing_price_compatibility {m : ImplementationEconomy}
   · intro Y₁ Y₂ hY
     have h2 : m.curvature * Y₁ / m.agentCount <
         m.curvature * Y₂ / m.agentCount := by
-      apply (div_lt_div_right hn).mpr
+      apply (div_lt_div_iff_of_pos_right hn).mpr
       exact mul_lt_mul_of_pos_left hY ha
     linarith
 
@@ -636,7 +635,7 @@ theorem budget_participation_and_rebate {m : ImplementationEconomy}
     linarith
   · intro x; ring
   · intro q₁ q₂ hq hb
-    apply (div_lt_div_right (by linarith : (0:ℝ) < 2 * m.curvature)).mpr
+    apply (div_lt_div_iff_of_pos_right (by linarith : (0:ℝ) < 2 * m.curvature)).mpr
     have h1 : 0 < m.benefit - q₂ := by linarith
     have h2 : m.benefit - q₂ < m.benefit - q₁ := by linarith
     nlinarith [mul_pos (show (0:ℝ) < (m.benefit - q₁) + (m.benefit - q₂) by
@@ -698,7 +697,12 @@ theorem frictions_and_compensating_price {m : ImplementationEconomy}
       have h3 : (pigouvianPrice m -
             (pigouvianPrice m - m.transactionWedge - m.perceptionError) -
             m.transactionWedge - m.perceptionError) / m.curvature = 0 := by
-        norm_num
+        have hnum : pigouvianPrice m
+            - (pigouvianPrice m - m.transactionWedge
+              - m.perceptionError)
+            - m.transactionWedge - m.perceptionError = 0 := by
+          ring
+        rw [hnum, zero_div]
       rw [h3] at h2
       linarith
   · have h := (implementing_price_exists_unique (m := m) ha).1
@@ -708,7 +712,7 @@ theorem frictions_and_compensating_price {m : ImplementationEconomy}
     rw [heq]
     exact h
   · rw [hgap, abs_div, abs_of_pos ha]
-    apply (div_le_div_right ha).mpr
+    apply (div_le_div_iff_of_pos_right ha).mpr
     have h1 := abs_add (pigouvianPrice m - m.price)
       (-(m.transactionWedge + m.perceptionError))
     have h2 : pigouvianPrice m - m.price - m.transactionWedge -
@@ -801,7 +805,7 @@ def scarceEconomy : ImplementationEconomy where
 
 /-- Friction economy: Pigouvian posted price `2`, wedge `1`, perception
 error `1 / 2`, so chosen allocation falls short of target. -/
-def frictionEconomy : ImplementationEconomy where
+noncomputable def frictionEconomy : ImplementationEconomy where
   benefit := 10
   curvature := 2
   marginalCost := 4
@@ -1018,7 +1022,7 @@ theorem witness_concrete :
     frictionAlloc frictionEconomy - socialAlloc frictionEconomy =
       -3 / 4 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     norm_num [witnessEconomy, uncorrectedEconomy, overProvisionEconomy,
       scarceEconomy, frictionEconomy, pigouvianPrice, privateAlloc,
       allocAtPrice, socialAlloc, payoff, socialSurplus, frictionAlloc,

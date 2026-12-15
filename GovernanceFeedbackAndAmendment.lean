@@ -267,7 +267,7 @@ theorem capped_decisive_amendment
     ⟨DynamicOwnershipVoteCaps.cap_not_decentralisation.1,
       DynamicOwnershipVoteCaps.cap_not_decentralisation.2.2.2.2.1⟩⟩
   · unfold ComputeConstitutionalAmendments.Amends at h
-    unfold DynamicOwnershipVoteCaps.CapHolds at hcap
+    unfold DynamicOwnershipVoteCaps.CapHolds VotingPower.weight at hcap
     unfold VotingPower.Decisive VotingPower.weight at h
     rw [Finset.sum_singleton] at h
     have hle : DynamicOwnershipVoteCaps.cappedWeights c.voteCap x i
@@ -293,7 +293,7 @@ theorem capped_decisive_amendment
 `x`: the Stage 1227 ballot at the constitution's `lo`, weights
 capped at the constitution's vote cap. The `lo` field is identified,
 not disconnected. -/
-def lamUsed (c : ComputeConstitutionalAmendments.Constitution)
+noncomputable def lamUsed (c : ComputeConstitutionalAmendments.Constitution)
     (x : I → ℝ) : ℝ :=
   VotedOwnership.votedRule c.lo
     (DynamicOwnershipVoteCaps.cappedWeights c.voteCap x) x
@@ -414,18 +414,21 @@ theorem access_gates_activity :
           subscribers').subscribers = subscribers' ∧
       (ComputeParticipationAccessGovernance.applyAccess r auth'
           subscribers').quota = r.quota) := by
-  refine ⟨fun {cap} d A hcap hD hDA j hjA hjd =>
-      (fun h => ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1⟩)
-        (EndogenousComputeSubscriptions.rationing_rule_incidence
-          (ι := I) (cap := cap) d A hcap hD hDA j hjA hjd),
-    fun k auth auth' hsub hk =>
+  refine ⟨?_, fun k auth auth' hsub hk =>
       le_trans hk (Finset.card_le_card hsub),
     fun g c A hA s x0 h hh lo hlo hg hc hcard hs hsh hx0 hsum =>
-      ComputeParticipationAccessGovernance
-        .exclusion_without_expropriation (ι := I) g c A hA s x0 h hh
+      ComputeParticipationAccessGovernance.exclusion_without_expropriation
+        (ι := I) g c A hA s x0 h hh
         lo hlo hg hc hcard hs hsh hx0 hsum,
     fun w r S => Iff.rfl,
     fun r auth' subscribers' => ⟨rfl, rfl, rfl, rfl⟩⟩
+  intro cap d A hcap hD hDA j hjA hjd
+  obtain ⟨h1, -, -, h4, -, -⟩ :=
+    EndogenousComputeSubscriptions.rationing_rule_incidence
+      (ι := I) (cap := cap) d A hcap hD hDA j hjA hjd
+  refine ⟨h1, ?_, h4, if_neg hjA⟩
+  rw [Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_div,
+    ← Finset.mul_sum, div_eq_iff hDA.ne']
 
 /-- The gate parameters of a constitution, by definition: audit
 budget, attestation quorum, vote cap. Stage 1241 `ruleAgreement`
@@ -450,8 +453,9 @@ theorem audit_attest_feedback :
     (∀ c : ComputeConstitutionalAmendments.Constitution,
       gateParams c = (c.auditBudget, c.attestK, c.voteCap) ∧
       ∀ (m : ComputeAuditBudgetEquilibrium.AuditMarket I)
-        (reg : ComputeCommonModeAttestationEquilibrium
-          .AttestationRegime I) (κ : ℝ),
+        (reg :
+          ComputeCommonModeAttestationEquilibrium.AttestationRegime I)
+          (κ : ℝ),
         ContractGovernanceCorrespondence.ruleAgreement (ι := I)
             c m reg κ ↔
           c.auditBudget = m.budget ∧ c.attestK = reg.k
@@ -477,8 +481,8 @@ theorem audit_attest_feedback :
         ≤ c'.auditBudget ↔
         m.unitCost * (∑ i, m.gain i) / m.penalty
           ≤ c'.auditBudget)) ∧
-    (∀ (r : ComputeCommonModeAttestationEquilibrium
-          .AttestationRegime I)
+    (∀ (r :
+          ComputeCommonModeAttestationEquilibrium.AttestationRegime I)
         (c c' : ComputeConstitutionalAmendments.Constitution),
       r.commonMode ≤ 1 → 0 ≤ r.indepErr → r.indepErr < 1 →
       c'.attestK ≤ c.attestK →
@@ -508,7 +512,7 @@ theorem audit_attest_feedback :
         (ι := I)).2.1 m c' hF hg hc,
     fun r c c' hc1 he0 he1 hk =>
       (ComputeConstitutionalAmendments.amendment_cost_incidence
-        (ι := I)).2.2.1 I inferInstance r c c' hc1 he0 he1 hk,
+        (ι := I)).2.2.1 I r c c' hc1 he0 he1 hk,
     fun p hsep w c a hent hnodict =>
       (fun h => ⟨h.1, h.2.2.2.1⟩)
         (SeparationOfComputePowers.separation_blocks_single_actor
@@ -536,7 +540,7 @@ theorem median_policy_equilibrium :
       m ∈ feasible → required = m → required ∈ feasible) := by
   refine ⟨fun D V _ _ _ _ w hw p U hU =>
       (ComputeConstitutionalAmendments.median_amendment_regression
-        (ι := I)).1 D V w hw p U hU,
+        (ι := Fin 1)).1 D V w hw p U hU,
     fun m lo hi => Iff.rfl,
     fun required feasible m hm hreq => hreq ▸ hm⟩
 
@@ -612,8 +616,8 @@ theorem governance_regressions :
       menu.constitutions = {c} →
       (ruleSuccessor menu x c r).1 = c) ∧
     (∀ (S : Type*) [Fintype S]
-        (cc : StateContingentComputeGovernance
-          .ContingentConstitution S I)
+        (cc :
+          StateContingentComputeGovernance.ContingentConstitution S I)
         (k : ComputeConstitutionalAmendments.Constitution),
       cc.rule = fun _ => k →
       (∀ s, cc.rule s = k ∧

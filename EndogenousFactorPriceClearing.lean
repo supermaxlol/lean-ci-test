@@ -418,8 +418,7 @@ theorem scarcity_price_exists (A α γ K L : ℝ) (q a : κ → ℝ)
           (JointComputeFactorChoice.unitCost q a)) :
     ∃! p : ℝ, JointComputeFactorChoice.unitCost q a < p ∧
       FirmOptimalComputeDemand.Cstar A α γ K L p = ∑ j, cap j := by
-  have hvan := (FirmOptimalComputeDemand.
-    demand_vanishes_high_price A α γ K L hA hK hL hγ hγ1).1
+  have hvan := (FirmOptimalComputeDemand.demand_vanishes_high_price A α γ K L hA hK hL hγ hγ1).1
   obtain ⟨b, hb_lt, hb_gt⟩ :=
     ((hvan.eventually (Iio_mem_nhds hcap)).and
       (eventually_gt_atTop
@@ -498,7 +497,7 @@ theorem clearing_of_price (A α γ K L : ℝ) (q a : κ → ℝ)
     have h1 : JointComputeFactorChoice.unitCost q a * C
         ≤ p * C :=
       mul_le_mul_of_nonneg_right hfloor hCpos.le
-    linarith
+    nlinarith [mul_lt_mul_of_pos_right hγ1 hY]
   refine ⟨ComputeAugmentedProduction.wageC A α γ K L C,
     ComputeAugmentedProduction.rentC A α γ K L C,
     (ComputeAugmentedProduction.Y A α γ K L C
@@ -536,8 +535,7 @@ theorem slack_clearing_joint (A α γ K L : ℝ) (q a : κ → ℝ)
       A α γ K L C w r p cons invG Mh q a :=
     ⟨h.goods, h.labour, h.capital, hp, h.household,
       h.firm_optimal⟩
-  have hid := JointGoodsLabourComputeClearing.
-    joint_clearing_consistent (κ := κ) A α γ K L C w r p cons
+  have hid := JointGoodsLabourComputeClearing.joint_clearing_consistent (κ := κ) A α γ K L C w r p cons
     invG Mh q a hA hK hL hγ hγ1 h.price_pos hjoint
   exact ⟨hjoint, hid.1, hid.2.2.1, hid.2.2.2.1⟩
 

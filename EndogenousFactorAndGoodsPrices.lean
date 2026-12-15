@@ -560,8 +560,7 @@ theorem vector_clearing_identities (Anet : G → G → ℝ)
     rw [h.joint_clearing.firm_optimal]
     exact FirmOptimalComputeDemand.cstar_pos A α γ K L p hA hK hL
       hγ hp
-  have hid := JointGoodsLabourComputeClearing.
-    joint_clearing_consistent (κ := G) A α γ K L C w r p cons
+  have hid := JointGoodsLabourComputeClearing.joint_clearing_consistent (κ := G) A α γ K L C w r p cons
     invG Mh q a hA hK hL hγ (by linarith) hp h.joint_clearing
   have hprices := ComputeAugmentedProduction.prices_pos A α γ K L
     C hα hγ hαγ hA hK hL hC

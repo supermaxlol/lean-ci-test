@@ -298,7 +298,7 @@ def principalAgencyCost (a : AgencyProblem) : ℝ :=
 
 /-- Threshold share as a function of the incentive parameters: effort cost net of bonus and audit
 incentives, over the output gain. -/
-def thresholdShareOf (κ : ℝ) (gain : ℝ) (Δp : ℝ)
+noncomputable def thresholdShareOf (κ : ℝ) (gain : ℝ) (Δp : ℝ)
     (bonus : ℝ) (q : ℝ) (penalty : ℝ) : ℝ :=
   (κ - Δp * bonus - q * penalty) / gain
 
@@ -306,7 +306,7 @@ def thresholdShareOf (κ : ℝ) (gain : ℝ) (Δp : ℝ)
 
 /-- Threshold share of the problem: the least ownership share that induces effort given bonus and
 audit. -/
-def thresholdShare (a : AgencyProblem) : ℝ :=
+noncomputable def thresholdShare (a : AgencyProblem) : ℝ :=
   thresholdShareOf a.effortCost (outputGain a)
     (a.pHigh - a.pLow) a.successBonus a.auditProb
     a.auditPenalty
@@ -314,34 +314,34 @@ def thresholdShare (a : AgencyProblem) : ℝ :=
 #print axioms AgencyAndMoralHazardEquilibrium.thresholdShare
 
 /-- Pure threshold share with no bonus and no audit: effort cost over output gain. -/
-def pureThresholdShare (a : AgencyProblem) : ℝ :=
+noncomputable def pureThresholdShare (a : AgencyProblem) : ℝ :=
   a.effortCost / outputGain a
 
 #print axioms AgencyAndMoralHazardEquilibrium.pureThresholdShare
 
 /-- Least success bonus given share and audit, as a function of the incentive parameters. -/
-def minBonusOf (κ : ℝ) (gain : ℝ) (σ : ℝ) (Δp : ℝ)
+noncomputable def minBonusOf (κ : ℝ) (gain : ℝ) (σ : ℝ) (Δp : ℝ)
     (q : ℝ) (penalty : ℝ) : ℝ :=
   (κ - σ * gain - q * penalty) / Δp
 
 #print axioms AgencyAndMoralHazardEquilibrium.minBonusOf
 
 /-- Least success bonus of the problem at its own share and audit. -/
-def minBonus (a : AgencyProblem) : ℝ :=
+noncomputable def minBonus (a : AgencyProblem) : ℝ :=
   minBonusOf a.effortCost (outputGain a) a.agentShare
     (a.pHigh - a.pLow) a.auditProb a.auditPenalty
 
 #print axioms AgencyAndMoralHazardEquilibrium.minBonus
 
 /-- Least audit probability given share and bonus, as a function of the incentive parameters. -/
-def minAuditOf (κ : ℝ) (gain : ℝ) (σ : ℝ) (Δp : ℝ)
+noncomputable def minAuditOf (κ : ℝ) (gain : ℝ) (σ : ℝ) (Δp : ℝ)
     (bonus : ℝ) (penalty : ℝ) : ℝ :=
   (κ - σ * gain - Δp * bonus) / penalty
 
 #print axioms AgencyAndMoralHazardEquilibrium.minAuditOf
 
 /-- Least audit probability of the problem at its own share and bonus. -/
-def minAuditProb (a : AgencyProblem) : ℝ :=
+noncomputable def minAuditProb (a : AgencyProblem) : ℝ :=
   minAuditOf a.effortCost (outputGain a) a.agentShare
     (a.pHigh - a.pLow) a.successBonus a.auditPenalty
 
@@ -436,12 +436,11 @@ theorem pc_and_rent {a : AgencyProblem} {δ : ℝ} :
   · unfold Participation ParticipationAt informationRent
       utilityHigh
     constructor <;> intro h <;> linarith
-  · unfold utilityHighAt utilityHigh
+  · unfold utilityHigh utilityHighAt
     ring
-  · unfold utilityLowAt utilityLow
+  · unfold utilityLow utilityLowAt
     ring
-  · unfold utilityHighAt utilityLowAt utilityHigh
-      utilityLow
+  · unfold utilityHigh utilityLow utilityHighAt utilityLowAt
     ring
 
 #print axioms AgencyAndMoralHazardEquilibrium.pc_and_rent
@@ -893,13 +892,13 @@ modules, not re-derived. -/
 theorem cited_agency_legs
     {πH : Fin 2 → ℝ} {πL : Fin 2 → ℝ} {y : Fin 2 → ℝ}
     {R : Fin 2 → ℝ} {θ : ℝ} {κ : ℝ} {I : ℝ}
-    {pH : ℝ} {pL : ℝ} {Y : ℝ} {κc : ℝ} {m : ℝ}
+    {pH : ℝ} {pL : ℝ} {Y : ℝ} {Rt : ℝ} {κc : ℝ} {m : ℝ}
     {σ : ℝ} {e : ℝ} {r : ℝ} {f : ℝ} {b : ℝ}
     {q : ℝ} {S : ℝ} {B : ℝ} {S2 : ℝ}
     (hΔ : 0 < MoralHazard.Ex πH y - MoralHazard.Ex πL y)
     (hLpos : 0 < MoralHazard.Ex πL y) (hκ : 0 < κ)
     (hΔp : pL < pH) (hpH : 0 ≤ pH)
-    (hICtt : MoralHazardLL.ttIC pH pL Y R κ)
+    (hICtt : MoralHazardLL.ttIC pH pL Y Rt κ)
     (hLnn : ∀ s : Fin 2, 0 ≤ πL s)
     (hLL : ∀ s : Fin 2, R s ≤ y s)
     (hICgen : MoralHazardLL.IC πH πL y R κ)
@@ -914,9 +913,9 @@ theorem cited_agency_legs
         * (1 - κ / (MoralHazard.Ex πH y
           - MoralHazard.Ex πL y))
       < MoralHazard.Ex πH y - κ ∧
-    (MoralHazardLL.ttIC pH pL Y R κ ↔
-      R ≤ Y - κ / (pH - pL)) ∧
-    pH * (κ / (pH - pL)) ≤ pH * (Y - R) ∧
+    (MoralHazardLL.ttIC pH pL Y Rt κ ↔
+      Rt ≤ Y - κ / (pH - pL)) ∧
+    pH * (κ / (pH - pL)) ≤ pH * (Y - Rt) ∧
     I ≤ MoralHazardLL.Ex πH y - κ ∧
     (EffortContract.gain κc m σ e
         ≤ EffortContract.gain κc m σ
@@ -945,8 +944,8 @@ theorem cited_agency_legs
   exact ⟨MoralHazard.ps_ic_iff (S := Fin 2) πH πL y θ κ hΔ,
     MoralHazard.ps_gap_strict (S := Fin 2) πH πL y κ hΔ
       hLpos hκ,
-    MoralHazardLL.tt_ic_iff pH pL Y R κ hΔp,
-    MoralHazardLL.tt_min_rent pH pL Y R κ hΔp hpH hICtt,
+    MoralHazardLL.tt_ic_iff pH pL Y Rt κ hΔp,
+    MoralHazardLL.tt_min_rent pH pL Y Rt κ hΔp hpH hICtt,
     MoralHazardLL.pledgeable_bound (S := Fin 2) πH πL y R
       κ I hLnn hLL hICgen hI,
     EffortContract.effort_optimal (κ := κc) hκc m σ e,
@@ -963,7 +962,7 @@ theorem cited_agency_legs
 #print axioms AgencyAndMoralHazardEquilibrium.cited_agency_legs
 
 /-- Concrete witness problem: every constraint binds. -/
-def witnessProblem : AgencyProblem where
+noncomputable def witnessProblem : AgencyProblem where
   lowOutput := 20
   highOutput := 120
   pHigh := 3 / 5

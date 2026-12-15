@@ -309,7 +309,8 @@ theorem money_market_clearing {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
       rw [h]
       field_simp
   · intro P hPpos hlt
-    unfold realBalances clearingPrice at hlt ⊢
+    unfold clearingPrice at hlt
+    unfold realBalances
     rw [lt_div_iff₀ hPpos]
     have h1 : P * e.liquidityNeed < e.moneySupply := by
       rw [lt_div_iff₀ hL] at hlt
@@ -317,7 +318,8 @@ theorem money_market_clearing {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
     linarith [h1]
   · intro P hlt
     have hPpos : 0 < P := lt_trans hP hlt
-    unfold realBalances clearingPrice at hlt ⊢
+    unfold clearingPrice at hlt
+    unfold realBalances
     rw [div_lt_iff₀ hPpos]
     have h1 : e.moneySupply < P * e.liquidityNeed := by
       rw [div_lt_iff₀ hL] at hlt
@@ -339,14 +341,11 @@ theorem quantity_equation {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
   · intro P
     unfold velocity nominalSpending
     field_simp
-    ring
   · unfold velocity clearingPrice
     field_simp
-    ring
   · intro M hMpos
     show (M / e.liquidityNeed) * e.transactionVolume / M = e.transactionVolume / e.liquidityNeed
     field_simp
-    ring
 
 #print axioms DebtIndependentMonetaryEquilibrium.quantity_equation
 
@@ -411,7 +410,7 @@ outcome occurs -- leaves the entrepreneur expected residual `Π - (1 + ρ) * I`,
 one and the two expected payoffs sum to the expected payoff, and the share is genuine, below one with
 positive residual, exactly when `(1 + ρ) * I < Π`. The price of finance is the share of outcome
 surrendered, quoted against productive payoff, not a fixed premium on a principal. -/
-theorem ownership_finance_terms {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayoff) :
+theorem ownership_finance_terms {e : MonetaryEconomy} (hPay : 0 < e.expectedPayoff) :
     saverExpectedPayoff e = (1 + e.ownershipReturn) * e.investmentNeed ∧
     entrepreneurExpectedResidual e
       = e.expectedPayoff - (1 + e.ownershipReturn) * e.investmentNeed ∧
@@ -421,7 +420,7 @@ theorem ownership_finance_terms {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayof
     (0 < entrepreneurExpectedResidual e ↔
       (1 + e.ownershipReturn) * e.investmentNeed < e.expectedPayoff) ∧
     (0 < e.investmentNeed → -1 < e.ownershipReturn → 0 < ownershipShare e) := by
-  have hΠne : e.expectedPayoff ≠ 0 := ne_of_gt hΠ
+  have hPayne : e.expectedPayoff ≠ 0 := ne_of_gt hPay
   have hsaver : saverExpectedPayoff e = (1 + e.ownershipReturn) * e.investmentNeed := by
     unfold saverExpectedPayoff ownershipShare
     field_simp
@@ -437,7 +436,7 @@ theorem ownership_finance_terms {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayof
   · rw [hsaver, hresid]
     ring
   · unfold ownershipShare
-    rw [div_lt_one hΠ]
+    rw [div_lt_one hPay]
   · rw [hresid]
     constructor
     · intro h
@@ -446,7 +445,7 @@ theorem ownership_finance_terms {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayof
       linarith
   · intro hI hρ
     unfold ownershipShare
-    apply div_pos _ hΠ
+    apply div_pos _ hPay
     apply mul_pos _ hI
     linarith
 
@@ -498,7 +497,7 @@ share is genuine exactly when `(1 + ρ) * I < Π`; together these are the fundab
 fundable investment is bounded above by the pool and by `Π / (1 + ρ)`. Coordination of saving and
 investment needs no debt market: it needs real resources saved and a project whose expected payoff
 covers the share savers require. -/
-theorem investment_coordination {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayoff)
+theorem investment_coordination {e : MonetaryEconomy} (hPay : 0 < e.expectedPayoff)
     (hρ : -1 < e.ownershipReturn) :
     (e.investmentNeed ≤ e.savingsPool ∧ ownershipShare e < 1 ↔
       e.investmentNeed ≤ e.savingsPool ∧
@@ -510,7 +509,7 @@ theorem investment_coordination {e : MonetaryEconomy} (hΠ : 0 < e.expectedPayof
     (∀ payoff₂ : ℝ, e.expectedPayoff ≤ payoff₂ →
       (1 + e.ownershipReturn) * e.investmentNeed < e.expectedPayoff →
       (1 + e.ownershipReturn) * e.investmentNeed < payoff₂) := by
-  have hshare := (ownership_finance_terms hΠ).2.2.2.2.1
+  have hshare := (ownership_finance_terms hPay).2.2.2.2.1
   refine ⟨?_, ?_, ?_, ?_⟩
   · constructor
     · intro h
@@ -535,7 +534,7 @@ balances; and any equilibrium has price `M / L` and share `(1 + ρ) * I / Π`, s
 unique. Monetary exchange, liquidity provision and investment coordination clear together, priced by
 real balances and shares of productive outcome, with no interest-bearing debt in any condition. -/
 theorem equilibrium_characterisation {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
-    (hL : 0 < e.liquidityNeed) (hΠ : 0 < e.expectedPayoff) :
+    (hL : 0 < e.liquidityNeed) (hPay : 0 < e.expectedPayoff) :
     ((∃ P : ℝ, ∃ θ : ℝ, IsEquilibrium e P θ) ↔
       e.investmentNeed ≤ e.savingsPool ∧
         (1 + e.ownershipReturn) * e.investmentNeed < e.expectedPayoff ∧
@@ -544,7 +543,7 @@ theorem equilibrium_characterisation {e : MonetaryEconomy} (hM : 0 < e.moneySupp
       θ = (1 + e.ownershipReturn) * e.investmentNeed / e.expectedPayoff) ∧
     (∀ P₁ : ℝ, ∀ θ₁ : ℝ, ∀ P₂ : ℝ, ∀ θ₂ : ℝ, IsEquilibrium e P₁ θ₁ →
       IsEquilibrium e P₂ θ₂ → P₁ = P₂ ∧ θ₁ = θ₂) := by
-  have hshare := (ownership_finance_terms hΠ).2.2.2.2.1
+  have hshare := (ownership_finance_terms hPay).2.2.2.2.1
   refine ⟨?_, ?_, ?_⟩
   · constructor
     · rintro ⟨P, θ, hP, hθ, hS, hT, hθ1⟩
@@ -567,7 +566,7 @@ expected payoff lowers the share; a larger investment need raises the share prop
 in the architecture moves with real quantities and the required return on productive risk. -/
 theorem comparative_statics {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
     (hL : 0 < e.liquidityNeed) (hT : 0 < e.transactionVolume)
-    (hΠ : 0 < e.expectedPayoff) (hI : 0 < e.investmentNeed)
+    (hPay : 0 < e.expectedPayoff) (hI : 0 < e.investmentNeed)
     (hρ : -1 < e.ownershipReturn) :
     clearingPrice { e with moneySupply := 2 * e.moneySupply } = 2 * clearingPrice e ∧
     realBalances { e with moneySupply := 2 * e.moneySupply }
@@ -582,7 +581,7 @@ theorem comparative_statics {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
     (∀ Δ : ℝ, 0 < Δ → ownershipShare { e with investmentNeed := e.investmentNeed + Δ }
       = ownershipShare e + (1 + e.ownershipReturn) * Δ / e.expectedPayoff) := by
   have hLne : e.liquidityNeed ≠ 0 := ne_of_gt hL
-  have hΠne : e.expectedPayoff ≠ 0 := ne_of_gt hΠ
+  have hPayne : e.expectedPayoff ≠ 0 := ne_of_gt hPay
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · show 2 * e.moneySupply / e.liquidityNeed = 2 * (e.moneySupply / e.liquidityNeed)
     ring
@@ -603,12 +602,12 @@ theorem comparative_statics {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
     field_simp
     ring
   · intro payoff₂ hpayoff₂
-    have hpayoff₂pos : 0 < payoff₂ := lt_trans hΠ hpayoff₂
+    have hpayoff₂pos : 0 < payoff₂ := lt_trans hPay hpayoff₂
     have hnum : 0 < (1 + e.ownershipReturn) * e.investmentNeed :=
       mul_pos (by linarith) hI
     show (1 + e.ownershipReturn) * e.investmentNeed / payoff₂
       < (1 + e.ownershipReturn) * e.investmentNeed / e.expectedPayoff
-    rw [div_lt_div_iff₀ hpayoff₂pos hΠ]
+    rw [div_lt_div_iff₀ hpayoff₂pos hPay]
     nlinarith [mul_lt_mul_of_pos_left hpayoff₂ hnum]
   · intro Δ _hΔ
     show (1 + e.ownershipReturn) * (e.investmentNeed + Δ) / e.expectedPayoff
@@ -645,7 +644,6 @@ theorem nominal_neutrality {e : MonetaryEconomy} (hP : 0 < e.priceLevel) :
     · rw [hM]
       simp
     · field_simp
-      ring
   · show e.settlementEfficiency * (κ * e.moneySupply / (κ * e.priceLevel))
       = e.settlementEfficiency * (e.moneySupply / e.priceLevel)
     congr 1

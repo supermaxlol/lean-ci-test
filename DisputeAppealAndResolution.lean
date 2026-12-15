@@ -260,7 +260,7 @@ theorem standing_leg (p : DisputePackage I) (harm : I → ℝ)
             ∧ ¬ ComputeGovernanceAppeals.Standing
                 (![3 / 5, 2 / 5] : Fin 2 → ℝ) threshold' 1) := by
   obtain ⟨h1, h2, h3, h4, -, h6, h7, h8⟩ :=
-    ComputeGovernanceAppeals.standing_threshold_incidence p.weights harm
+    ComputeGovernanceAppeals.standing_threshold_incidence.{_, 0} p.weights harm
       p.liquid p.threshold hanti p.governance
   exact ⟨h1, h2, h3, h4, h6, h7, h8⟩
 
@@ -332,7 +332,7 @@ theorem governance_finality_leg (p : DisputePackage I) :
           → wgt / (1 + g) < wgt
             ∧ wgt - wgt / (1 + g) = wgt * g / (1 + g)) := by
   obtain ⟨h1, h2, -, -, -, h6, h7⟩ :=
-    ComputeGovernanceAppeals.finality_governance p.governance p.weights
+    ComputeGovernanceAppeals.finality_governance.{_, 0, 0} p.governance p.weights
       p.liquid p.threshold
   exact ⟨h1, h2, h6, h7⟩
 
@@ -383,7 +383,7 @@ theorem waterfall_leg (p : DisputePackage I)
             - ComputeSupplierOwnerLossPriority.payOwner p.waterfall)
         = shortfallAt p := by
   obtain ⟨h1, h2, -⟩ :=
-    ComputeSupplierOwnerLossPriority.waterfall_exhausts p.waterfall
+    ComputeSupplierOwnerLossPriority.waterfall_exhausts.{0} p.waterfall
       hr hs hp ho
   exact ⟨h1, h2⟩
 
@@ -570,7 +570,7 @@ theorem dispute_to_resolution_path (p : DisputePackage I)
   obtain ⟨hcost, -⟩ := cost_split_and_nonneg p hv he1 he0 hdelay
   obtain ⟨hpaid, hshortfall⟩ := waterfall_leg p hr hs hp ho
   obtain ⟨hnotall, -, -⟩ :=
-    ComputeSupplierOwnerLossPriority.priority_not_elimination
+    ComputeSupplierOwnerLossPriority.priority_not_elimination.{0}
       p.waterfall hr hs hp ho hshort
   obtain ⟨-, hrecle, -, hrecsum, hunrec, -, -⟩ :=
     recovery_bounds p hdisputed hrecovery
@@ -679,7 +679,7 @@ theorem negative_priority_not_elimination_at_package
         = totalDues p - p.waterfall.receipts
       ∧ 0 < totalDues p - p.waterfall.receipts := by
   obtain ⟨h1, h2, -⟩ :=
-    ComputeSupplierOwnerLossPriority.priority_not_elimination
+    ComputeSupplierOwnerLossPriority.priority_not_elimination.{0}
       p.waterfall hr hs hp ho hshort
   exact ⟨h1, h2, by linarith⟩
 
@@ -765,7 +765,7 @@ theorem negative_bailout_is_transfer_at_package (p : DisputePackage I)
 error halving each round from `1` over three allowed rounds with delay cost equal to the round
 count; waterfall receipts `7` against dues `3`, `2`, `4`; resolution assets `5` against dues
 `9`; disputed amount `6` held in escrow with recovery `4`. -/
-def witnessPackage : DisputePackage (Fin 2) where
+noncomputable def witnessPackage : DisputePackage (Fin 2) where
   appeal :=
     { e₁ := 1
       e₂ := 1 / 2

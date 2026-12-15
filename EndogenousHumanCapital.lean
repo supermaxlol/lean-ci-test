@@ -257,7 +257,7 @@ def nextSkill (e : HumanCapitalEconomy) (ed : ℝ) : ℝ :=
 
 /-- Maintenance education time: the time share at which
 learning exactly replaces depreciation. -/
-def maintenanceTime (e : HumanCapitalEconomy) : ℝ :=
+noncomputable def maintenanceTime (e : HumanCapitalEconomy) : ℝ :=
   e.depreciation / e.learningRate
 
 #print axioms EndogenousHumanCapital.maintenanceTime
@@ -325,7 +325,7 @@ def privateNetReturn (e : HumanCapitalEconomy) : ℝ :=
 
 /-- Net private profit of skill investment `i`: private
 net marginal return times spending, less quadratic cost. -/
-def investmentProfit (e : HumanCapitalEconomy)
+noncomputable def investmentProfit (e : HumanCapitalEconomy)
     (i : ℝ) : ℝ :=
   privateNetReturn e * i - e.investmentCost / 2 * i ^ 2
 
@@ -333,14 +333,14 @@ def investmentProfit (e : HumanCapitalEconomy)
 
 /-- The privately optimal skill investment: private net
 return over cost curvature. -/
-def optimalInvestment (e : HumanCapitalEconomy) : ℝ :=
+noncomputable def optimalInvestment (e : HumanCapitalEconomy) : ℝ :=
   privateNetReturn e / e.investmentCost
 
 #print axioms EndogenousHumanCapital.optimalInvestment
 
 /-- The socially optimal skill investment: the same
 maximisation at the full social net return. -/
-def socialOptimalInvestment (e : HumanCapitalEconomy) : ℝ :=
+noncomputable def socialOptimalInvestment (e : HumanCapitalEconomy) : ℝ :=
   socialNetReturn e / e.investmentCost
 
 #print axioms EndogenousHumanCapital.socialOptimalInvestment
@@ -348,7 +348,7 @@ def socialOptimalInvestment (e : HumanCapitalEconomy) : ℝ :=
 /-- Investment under a credit cap `m`: human capital
 cannot be pledged, so spending cannot exceed current
 resources. -/
-def constrainedInvestment (e : HumanCapitalEconomy)
+noncomputable def constrainedInvestment (e : HumanCapitalEconomy)
     (m : ℝ) : ℝ :=
   min (optimalInvestment e) m
 
@@ -379,7 +379,7 @@ def restoredSkill (e : HumanCapitalEconomy) (φ : ℝ)
 
 /-- Recovery investment restoring the pre-shock stock:
 the destroyed skill over learning efficiency. -/
-def recoveryInvestment (e : HumanCapitalEconomy)
+noncomputable def recoveryInvestment (e : HumanCapitalEconomy)
     (φ : ℝ) : ℝ :=
   φ * e.skill / e.learningEfficiency
 
@@ -526,6 +526,7 @@ theorem skill_path {e : HumanCapitalEconomy}
         - e.depreciation = 0 := by
       unfold maintenanceTime
       field_simp
+      ring
     unfold skillPath
     rw [hrate]
     unfold BalancedGrowthPath.tech
@@ -544,6 +545,7 @@ theorem skill_path {e : HumanCapitalEconomy}
     have hpos : 0 < skillPath e ed t := by
       unfold skillPath
       refine mul_pos hh (BalancedGrowthPath.tech_pos ?_ t)
+      unfold growthFactor at hfac
       linarith [hfac]
     rw [hstep ed t]
     nlinarith [mul_pos (sub_pos.mpr hfac) hpos]⟩
@@ -582,6 +584,7 @@ theorem wage_productivity_link {e : HumanCapitalEconomy}
     unfold earningsOf
     ring, fun ed : ℝ => by
     unfold earningsOf earnings nextSkill
+    unfold earningsOf
     ring, fun ed : ℝ => by
     unfold earningsWhileTraining earnings earningsOf
     ring, fun x : ℝ => fun y : ℝ => fun h : x < y => by
@@ -760,7 +763,7 @@ theorem training_threshold_iff {e : HumanCapitalEconomy}
         (div_le_iff₀ hpos).mp h
       nlinarith [hmul], fun f₁ : ℝ => fun f₂ : ℝ =>
     fun h : f₁ ≤ f₂ =>
-    (div_le_div_right hpos).mpr h⟩
+    (div_le_div_iff_of_pos_right hpos).mpr h⟩
 
 #print axioms EndogenousHumanCapital.training_threshold_iff
 
@@ -797,6 +800,7 @@ theorem obsolescence_and_recovery
     unfold obsoleteSkill
     ring, by
     unfold earningsOf earnings obsoleteSkill
+    unfold earningsOf
     ring, by
     unfold restoredSkill obsoleteSkill recoveryInvestment
     field_simp
@@ -849,7 +853,7 @@ theorem payback_horizon {cost : ℝ} {annual : ℝ}
       linarith, fun t : ℝ => fun h : t < cost / annual => by
     unfold cumulativeReturn
     have hmul : t * annual < cost :=
-      (div_lt_iff₀ hann).mp h
+      (lt_div_iff₀ hann).mp h
     linarith, fun t : ℝ => by
     unfold cumulativeReturn
     ring⟩
@@ -1080,7 +1084,7 @@ depreciation `1 / 10`, wage per skill `3`, discount
 `4 / 5`, learning efficiency `1 / 2`, investment-cost
 curvature `2`, capture `1 / 10`, fixed training cost
 `6 / 5`, wage share `3 / 5`. -/
-def witnessEconomy : HumanCapitalEconomy where
+noncomputable def witnessEconomy : HumanCapitalEconomy where
   skill := 4
   learningRate := 1 / 2
   depreciation := 1 / 10
@@ -1096,7 +1100,7 @@ def witnessEconomy : HumanCapitalEconomy where
 
 /-- The full-capture witness economy: the witness economy
 with capture `1`, for the capture NEGATIVE at numbers. -/
-def witnessCaptureEconomy : HumanCapitalEconomy where
+noncomputable def witnessCaptureEconomy : HumanCapitalEconomy where
   skill := 4
   learningRate := 1 / 2
   depreciation := 1 / 10
