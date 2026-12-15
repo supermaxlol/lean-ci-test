@@ -122,7 +122,7 @@ formation away from `par.ph` is not claimed. -/
 def claimPrice (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) : ℕ → ℝ :=
   fun _ => par.ph
 
@@ -134,7 +134,7 @@ dividend of the whole ownership claim. -/
 def dividendOf (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) : ℕ → ℝ :=
   fun t => (eq.sel t).D
 
@@ -145,7 +145,7 @@ terminal claim value of the type's holding vanishes. -/
 def HouseholdTVC (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I) : Prop :=
   Tendsto (fun t => sdfOf par i t * claimPrice par menu b eq t *
     (eq.state t).x i) atTop (𝓝 0)
@@ -159,10 +159,10 @@ theorem holding_bounded
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I) (t : ℕ) :
     0 ≤ (eq.state t).x i ∧ (eq.state t).x i ≤ 1 := by
-  have hsimplex := (eq.inDomain t).2.2.2.2.2
+  have hsimplex := (eq.inDomain t).2.2.2.2.2.1
   refine ⟨hsimplex.1 i, ?_⟩
   calc (eq.state t).x i
       ≤ ∑ j, (eq.state t).x j :=
@@ -183,7 +183,7 @@ theorem tvc_derived
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) :
     (∀ i : I, HouseholdTVC par menu b eq i) ∧
     ∀ i : I, FiatNoBubble.TVC (sdfOf par i)
@@ -270,7 +270,7 @@ theorem claim_price_fundamental
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I)
     (hprice : FiatNoBubble.Prices (sdfOf par i)
       (claimPrice par menu b eq) (dividendOf par menu b eq))
@@ -309,7 +309,7 @@ theorem bubble_without_tvc {β p0 : ℝ} (hβ0 : 0 < β)
     fun p hp hT t => FiatNoBubble.no_bubble
       (fun s => pow_pos hβ0 s) hp hT t⟩
   exact (FiatNoBubble.euler_path_not_tvc hβ0
-    (FiatNoBubble.euler_path hβ0)).2 hp0
+    (FiatNoBubble.euler_path hβ0)).2 (by simpa using hp0)
 
 #print axioms TransversalityNoBubble.bubble_without_tvc
 
@@ -364,7 +364,7 @@ theorem tvc_sufficiency_joined (β φ : ℝ)
           mul_le_mul_of_nonneg_left (hB _)
             (pow_nonneg hβ.le T)
       _ = β ^ T * (B / cmin) * cmin := by
-          field_simp
+          rw [mul_assoc, div_mul_cancel₀ _ hcmin0.ne']
       _ ≤ β ^ T * (B / cmin) *
             HouseholdPlan.cons R w ℓ a T :=
           mul_le_mul_of_nonneg_left (hcmin T)
@@ -385,11 +385,12 @@ theorem stationary_regression {β d : ℝ} (hβ0 : 0 < β)
     (hβ1 : β < 1) (p : ℕ → ℝ) :
     (FiatNoBubble.Prices (fun t => β ^ t) p (fun _ => d) ∧
       FiatNoBubble.TVC (fun t => β ^ t) p) ↔
-    p = fun _ => β * d / (1 - β) ∧
+    p = (fun _ => β * d / (1 - β)) ∧
     β * d / (1 - β) = d / (β⁻¹ - 1) := by
   have hform : β * d / (1 - β) = d / (β⁻¹ - 1) := by
+    have hβ' : β ≠ 0 := hβ0.ne'
+    have h1β : (1 : ℝ) - β ≠ 0 := (sub_pos.mpr hβ1).ne'
     field_simp
-    ring
   constructor
   · intro h
     exact ⟨(FiatNoBubble.constant_service hβ0 hβ1 p).1 h,
@@ -413,7 +414,7 @@ theorem transversality_witness :
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+      (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := Unit)
         par menu b),
       (∀ i, HouseholdTVC par menu b eq i) ∧
       ∀ i, FiatNoBubble.TVC (sdfOf par i)
@@ -434,9 +435,12 @@ theorem transversality_witness :
   refine ⟨⟨par, V, menu, b, inf,
       tvc_derived par V menu b inf⟩, ?_, ?_, fun ph => ?_⟩
   · unfold EndogenousIncomeExpenditureSaving.marginalSavingRate
+    rw [max_eq_right (by norm_num :
+      (0 : ℝ) ≤ (1 / 2 * 3 - 1) / (3 * (1 + 1 / 2)))]
     norm_num
   · unfold EndogenousIncomeExpenditureSaving.marginalSavingRate
-    norm_num
+    rw [max_eq_left (by norm_num :
+      ((1 / 4 * 3 - 1) / (3 * (1 + 1 / 4)) : ℝ) ≤ 0)]
   · exact ⟨by ring, by ring, by ring, by ring, by ring,
       by ring⟩
 
