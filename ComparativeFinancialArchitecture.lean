@@ -685,7 +685,19 @@ theorem tolerance_and_material_difference (s : ArchitectureSystem) :
     (differenceOf s.ownershipOutput s.ownershipOutput = 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact abs_le
-  · exact lt_abs
+  · constructor
+    · intro h
+      by_contra hcon
+      have hle : |outputGap s| ≤ s.tolerance :=
+        abs_le.mpr ⟨le_of_not_gt (not_or.mp hcon).1,
+          le_of_not_gt (not_or.mp hcon).2⟩
+      linarith
+    · intro h
+      rcases h with h | h
+      · have hle := neg_le_abs (outputGap s)
+        linarith
+      · have hle := le_abs_self (outputGap s)
+        linarith
   · intro htolerance hgap
     linarith
   · intro hgap
@@ -777,7 +789,7 @@ theorem scale_and_units_architecture (s : ArchitectureSystem) :
   · intro hpopulation
     exact (ratio_and_per_capita_comparison s).2.2.2.2.2 hpopulation
   · intro factor
-    unfold differenceOf outputGap
+    unfold outputGap differenceOf
     ring
   · intro factor
     unfold coverSurplusOf

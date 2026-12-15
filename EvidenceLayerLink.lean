@@ -67,7 +67,7 @@ namespace EvidenceLayerLink
 
 /-- The stated audit bound: the least audit rate that deters a
 false profit-share report gaining `price` against fine `F`. -/
-def auditBound (price F : ℝ) : ℝ := price / F
+noncomputable def auditBound (price F : ℝ) : ℝ := price / F
 
 /-- Leakage per false unit at audit rate `a`: the reporter's net
 gain, charged against the funds profit-sharing was meant to

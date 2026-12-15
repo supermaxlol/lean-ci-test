@@ -45,7 +45,7 @@ theorem mem_Mcl_of_approx {x : ℝ} (h : ∀ ε > 0, ∃ z ∈ AddSubmonoid.clos
   obtain ⟨z, hz, hzx⟩ := h ε hε
   exact ⟨z, hz, by rw [Real.dist_eq, abs_sub_comm]; exact hzx⟩
 
-theorem gen (hv : v ∈ V) : v ∈ AddSubmonoid.closure V := AddSubmonoid.subset_closure hv
+theorem gen {v : ℝ} (hv : v ∈ V) : v ∈ AddSubmonoid.closure V := AddSubmonoid.subset_closure hv
 
 /-- (i) Negatives of generators are limits of finite sums. -/
 theorem neg_mem_cl {a b : ℝ} (ha : a ∈ V) (ha0 : 0 < a) (hb : b ∈ V) (hb0 : b < 0) {v : ℝ} (hv : v ∈ V) :

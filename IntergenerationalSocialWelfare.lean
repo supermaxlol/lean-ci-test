@@ -490,7 +490,8 @@ theorem public_goods_handover (g : GenerationalSystem) :
       g.publicStock ≤ nextPublicStock g →
       g.productiveStock + g.publicStock ≤
         nextProductiveStock g + nextPublicStock g) ∧
-    (replacementNeedOf g.publicDepreciationRate g.publicStock +
+    (0 ≤ g.futureCost →
+      replacementNeedOf g.publicDepreciationRate g.publicStock +
         g.futureCost ≤ g.publicInvestment →
       g.publicStock ≤ nextPublicStock g ∧
       0 ≤ g.publicInvestment -
@@ -512,7 +513,7 @@ theorem public_goods_handover (g : GenerationalSystem) :
   · linarith [hdiff, hprod]
   · intro hprodle hpublle
     linarith
-  · intro hcover
+  · intro hfuture hcover
     exact ⟨by linarith [hdiff], by linarith⟩
 
 #print axioms IntergenerationalSocialWelfare.public_goods_handover
@@ -572,9 +573,9 @@ theorem cost_incidence (g : GenerationalSystem) :
     unfold costShareOf
     exact ⟨by field_simp, by field_simp⟩
   · intro htotal
-    unfold costShareOf totalCost
-    field_simp
-    ring
+    unfold costShareOf
+    rw [← add_div]
+    exact div_self htotal
   · intro shift
     unfold totalCost
     ring
@@ -663,16 +664,16 @@ theorem intergenerational_pareto (g : GenerationalSystem) :
         smallerWelfareOf g.presentWelfare g.futureWelfare) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro basePresent baseFuture hpresent hfuture hfactor
-    unfold weightedWelfareOf weightedWelfare
+    unfold weightedWelfare weightedWelfareOf
     nlinarith [mul_le_mul_of_nonneg_left hfuture hfactor]
   · intro basePresent baseFuture hpresent hfuture hfactor
-    unfold weightedWelfareOf weightedWelfare
+    unfold weightedWelfare weightedWelfareOf
     nlinarith [mul_le_mul_of_nonneg_left hfuture hfactor]
   · intro gain loss hcover
-    unfold weightedWelfareOf weightedWelfare
+    unfold weightedWelfare weightedWelfareOf
     linarith
   · intro gain loss
-    unfold weightedWelfareOf weightedWelfare
+    unfold weightedWelfare weightedWelfareOf
     ring
   · intro basePresent baseFuture hpresent hfuture
     unfold smallerWelfareOf
@@ -720,7 +721,7 @@ theorem discount_sensitivity (g : GenerationalSystem) :
   · unfold weightedWelfare weightedWelfareOf
     ring
   · intro factor hfactor hfuture
-    unfold weightedWelfareOf weightedWelfare
+    unfold weightedWelfare weightedWelfareOf
     nlinarith [mul_le_mul_of_nonneg_right hfactor hfuture]
 
 #print axioms IntergenerationalSocialWelfare.discount_sensitivity
