@@ -520,7 +520,8 @@ theorem flip_dynamics :
           linarith [(hsimplex t).1 0]
         have h1'' : votePath v (t + 1) 1 ≤ 1 / 4 := by
           rw [hcoord 1]
-          simp only [Matrix.cons_val_one, Matrix.head_cons, one_mul]
+          simp only [Matrix.cons_val_one, Matrix.head_cons,
+            Matrix.cons_val_zero, one_mul]
           rw [div_le_iff₀ hD]
           linarith [h1', ha]
         have hlam' : lamAt v (t + 1) = 1 := by
