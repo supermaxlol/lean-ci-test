@@ -112,7 +112,7 @@ open MarkovGovernance
 /-- Continuation values of the cyclic rule at discount `β`, in closed
 form: three dates of payoff around the cycle, discounted, over
 `1 - β^3`. -/
-def cycleValueβ (β : ℝ) (c i : Fin 3) : ℝ :=
+noncomputable def cycleValueβ (β : ℝ) (c i : Fin 3) : ℝ :=
   (cyclePayG c i + β * cyclePayG (cyclePropG c) i
     + β ^ 2 * cyclePayG (cyclePropG (cyclePropG c)) i) / (1 - β ^ 3)
 
@@ -174,7 +174,7 @@ theorem cycle_beats_all_beta {β : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1)
     simp [Finset.card_univ]
     norm_num
   have hgain : ∀ a b : ℝ, a < b → a / (1 - β ^ 3) < b / (1 - β ^ 3) :=
-    fun a b hab => (div_lt_div_right hD).mpr hab
+    fun a b hab => (div_lt_div_iff_of_pos_right hD).mpr hab
   fin_cases c
   · refine ⟨{1, 2}, hdec {1, 2} (by decide), ?_⟩
     intro i hi
@@ -273,7 +273,7 @@ theorem cycle_is_stationary_equilibrium {β : ℝ} (hβ : 0 ≤ β)
     have h1 := hT (T + 1) (by omega)
     unfold cyclePath at h1
     rw [Function.iterate_succ_apply'] at h1
-    exact cyclePropG_ne_self _ h1.symm
+    exact cyclePropG_ne_self _ h1
 
 #print axioms InfiniteAmendmentCycles.cycle_is_stationary_equilibrium
 
@@ -295,12 +295,12 @@ theorem no_constant_successor_equilibrium {β : ℝ} (hβ : 0 ≤ β)
   have hbeat : BeatsG (fun _ _ => (1 : ℝ) / 3) (fun _ => 1 / 2)
       eq.V (cyclePropG 0) 0 := by
     have hdec : VotingPower.Decisive (fun _ => (1 : ℝ) / 3)
-        (1 / 2) {1, 2} := by
+        (1 / 2) ({1, 2} : Finset (Fin 3)) := by
       unfold VotingPower.Decisive VotingPower.weight
       rw [Finset.sum_const, Finset.sum_const]
       simp [Finset.card_univ]
       norm_num
-    refine ⟨{1, 2}, hdec, ?_⟩
+    refine ⟨({1, 2} : Finset (Fin 3)), hdec, ?_⟩
     intro i hi
     have hV' : ∀ c i, eq.V c i = cyclePayG c i / (1 - β) := by
       intro c i
@@ -309,10 +309,10 @@ theorem no_constant_successor_equilibrium {β : ℝ} (hβ : 0 ≤ β)
     fin_cases i
     · simp at hi
     · rw [hV' 0 1, hV' (cyclePropG 0) 1]
-      refine (div_lt_div_right (sub_pos.mpr hβ1)).mpr ?_
+      refine (div_lt_div_iff_of_pos_right (sub_pos.mpr hβ1)).mpr ?_
       norm_num [cyclePayG, cyclePropG]
     · rw [hV' 0 2, hV' (cyclePropG 0) 2]
-      refine (div_lt_div_right (sub_pos.mpr hβ1)).mpr ?_
+      refine (div_lt_div_iff_of_pos_right (sub_pos.mpr hβ1)).mpr ?_
       norm_num [cyclePayG, cyclePropG]
   have := eq.adopt_of_beats 0 hbeat
   rw [hp 0] at this
@@ -339,7 +339,8 @@ theorem stationary_law_not_stability :
         ∑ c, kernelOf cyclePropG (fun _ => (1 : ℝ)) c c' = 1 := by
       intro c'
       fin_cases c' <;>
-        norm_num [kernelOf, cyclePropG, Fin.sum_univ_three]
+        norm_num [kernelOf, cyclePropG, Fin.sum_univ_three] <;>
+        decide
     have h := InvariantLaws.uniform_doubly hcol (1 / 3 : ℝ)
     exact h
   · intro i
@@ -365,7 +366,7 @@ theorem finite_horizon_hides_cycle {β : ℝ} (hβ : 0 ≤ β)
     stationary_value_exists_unique cyclePropG cyclePayG hβ hβ1
       (p := fun _ => 1) (fun c => ⟨zero_le_one, le_refl 1⟩)
   have hV : V = cycleValueβ β :=
-    huniq (cycleValueβ β) (cycle_value_eq hβ hβ1)
+    (huniq (cycleValueβ β) (cycle_value_eq hβ hβ1)).symm
   obtain ⟨-, hperiod, -, hnever⟩ :=
     cycle_is_stationary_equilibrium hβ hβ1
   refine ⟨hperiod, hnever, fun V0 => ?_⟩
@@ -385,7 +386,7 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
     (∃ eq : MixedStationaryVotingEquilibrium
         (fun _ _ => (1 : ℝ) / 3) (fun _ => 3 / 4) cyclePropG
         cyclePayG β, ∀ c, eq.p c = 0) ∧
-    AmendmentCycles.stability_is_status_quo_bias.1 ∧
+    (AmendmentCycles.stability_is_status_quo_bias.1) ∧
     (∀ (pay : ComputeConstitutionalAmendments.Constitution
         → Fin 3 → ℝ) (x : Fin 3 → ℝ), (∀ i, 0 ≤ x i) →
       ∀ c c' : ComputeConstitutionalAmendments.Constitution,
@@ -400,13 +401,13 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
       (Finset.ssubset_univ_iff.mpr hne)
     have hsub : S ⊆ Finset.univ \ {i} :=
       fun j hj => Finset.mem_sdiff.mpr
-        ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩
+        ⟨Finset.mem_univ j, fun hji => hi (Finset.mem_singleton.mp hji ▸ hj)⟩
     have hle : ∑ j ∈ S, (1 : ℝ) / 3
         ≤ ∑ j ∈ Finset.univ \ {i}, (1 : ℝ) / 3 :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub
         (fun j _ _ => by norm_num)
     have hcard : (Finset.univ \ {i}).card = 2 := by
-      rw [Finset.card_sdiff (Finset.subset_univ {i})]
+      rw [Finset.card_sdiff]
       simp [Finset.card_univ]
     rw [Finset.sum_const, Finset.sum_const, hcard] at hle
     unfold VotingPower.Decisive VotingPower.weight at hdec
@@ -434,7 +435,7 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
   refine ⟨⟨⟨fun _ => 0, fun c i => cyclePayG c i / (1 - β),
     fun c => ⟨le_refl 0, zero_le_one⟩, ?_, ?_, ?_⟩,
     fun c => rfl⟩,
-    AmendmentCycles.stability_is_status_quo_bias.1,
+    (AmendmentCycles.stability_is_status_quo_bias.1),
     fun pay x hx c c' =>
       (AmendmentCycles.quota_one_paralysis (I := Fin 3)
         pay x hx c c').1⟩
@@ -447,7 +448,7 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
     exact absurd hbeat (hnobeat (cyclePropG c) c)
   · intro c hbeat
     obtain ⟨S, hdec, hpref⟩ := hbeat
-    exact hnobeat c (cyclePropG c) ⟨S, hdec, hpref⟩
+    exact (hnobeat c (cyclePropG c) ⟨S, hdec, hpref⟩).elim
 
 #print axioms InfiniteAmendmentCycles.supermajority_breaks_cycle_at_price
 
@@ -611,9 +612,11 @@ theorem channel_no_infinite_beating_path {d e : G → ℝ} {x w : I → ℝ}
     by_contra hne
     rcases lt_or_gt_of_ne hne with h | h
     · have h1 := hmono h
+      dsimp only at h1
       rw [hab] at h1
       exact lt_irrefl _ h1
     · have h1 := hmono h
+      dsimp only at h1
       rw [hab] at h1
       exact lt_irrefl _ h1
   have hcard := Fintype.card_le_of_injective
