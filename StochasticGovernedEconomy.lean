@@ -150,7 +150,7 @@ theorem govKernel_stochastic (prop : G → G) (p : G → ℝ)
     have h2 : 0 ≤ 1 - p c := by
       have hle : p c ≤ 1 := (hp c).2
       linarith
-    split_ifs <;> simp_all
+    split_ifs <;> linarith
   · intro c
     unfold MarkovGovernance.kernelOf
     rw [Finset.sum_add_distrib]
@@ -608,7 +608,7 @@ theorem negative_incompatible_successor_positive_prob :
       fun (s : Fin 2) (_ : Fin 2) => (s.val : ℝ) + 1⟩,
     ⟨fun (_ : Fin 2) (_ : Fin 2) => by norm_num,
       fun (_ : Fin 2) => by
-        simp [Finset.sum_const]
+        rw [Fin.sum_univ_two]
         norm_num⟩,
     fun (_ : Fin 2) => ⟨zero_le_one, le_refl 1⟩, ?_, ?_⟩
   · unfold jointKernel MarkovGovernance.kernelOf
@@ -642,11 +642,11 @@ headline is essential in the joined economy exactly as in the
 governance leg alone; shocks do not restore a value at unit
 discount. -/
 theorem negative_beta_one_no_value (d : Data S G I)
-    (p : G → ℝ) :
+    (p : G → ℝ) (hp : ∀ (c : G), p c ∈ Set.Icc (0 : ℝ) 1) :
     ¬ ∃ V : G → I → ℝ,
       V = MarkovGovernance.valueOp d.prop (fun (_ : G) (_ : I) => 1)
         1 p V :=
-  MarkovGovernance.beta_one_no_value (G := G) (I := I) d.prop p
+  MarkovGovernance.beta_one_no_value (G := G) (I := I) d.prop p hp
 
 /-- **NEGATIVE: an invariant law is not an equilibrium,** cited
 from Stage 1287. The invariant-law leg of the headline is a
@@ -662,8 +662,15 @@ theorem negative_invariant_law_not_equilibrium :
       MarkovGovernance.BeatsG (fun (_ : Fin 2) (_ : Fin 2) => 1)
         (fun (_ : Fin 2) => 1 / 2)
         (fun (c : Fin 2) (_ : Fin 2) => if c = 0 then 0 else 1)
-        1 0 :=
-  MarkovGovernance.invariant_law_not_equilibrium
+        1 0 := by
+  obtain ⟨hlaw, hstat, -⟩ :=
+    MarkovGovernance.invariant_law_not_equilibrium
+  refine ⟨hlaw, hstat, Finset.univ, ?_, ?_⟩
+  · unfold VotingPower.Decisive VotingPower.weight
+    simp only [Fin.sum_univ_two]
+    norm_num
+  · intro i _
+    norm_num
 
 /-- The witness constitution at a governance state: low rule and
 quota fixed at one half, audit budget and version varying with
@@ -711,7 +718,7 @@ theorem witness_kernel_stochastic :
       norm_num,
     fun (_ : Fin 2) => by
       show (∑ _s' : Fin 2, (1 : ℝ) / 2) = 1
-      simp [Finset.sum_const]
+      rw [Fin.sum_univ_two]
       norm_num⟩
 
 /-- The witness satisfies the supplied compatibility interface,

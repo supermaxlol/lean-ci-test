@@ -701,7 +701,19 @@ theorem target_coverage_and_tolerance (s : DatasetSystem) :
   · unfold coverageResidual residualOf
     constructor <;> intro h <;> linarith
   · exact abs_le
-  · exact lt_abs
+  · constructor
+    · intro h
+      by_contra hcon
+      have hle : |coverageResidual s| ≤ s.tolerance :=
+        abs_le.mpr ⟨le_of_not_gt (not_or.mp hcon).1,
+          le_of_not_gt (not_or.mp hcon).2⟩
+      linarith
+    · intro h
+      rcases h with h | h
+      · have hle := neg_le_abs (coverageResidual s)
+        linarith
+      · have hle := le_abs_self (coverageResidual s)
+        linarith
   · intro extra
     unfold coverageResidual residualOf
     ring
@@ -885,6 +897,7 @@ theorem reproduction_shortfall_NEGATIVE : ((180 : ℝ) - 150 = 30) ∧
 
 #print axioms InstitutionalEconomicEvidenceDataset.reproduction_shortfall_NEGATIVE
 
+open Classical in
 /-- **Cited landed legs.** An evidence rule reading reports alone, enough yes reports
   accepted, and too few false reports rejected; capital income distributed in proportion
   to ownership and total wealth as labour income plus profit; units at a stated value

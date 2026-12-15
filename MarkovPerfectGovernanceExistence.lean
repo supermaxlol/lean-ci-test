@@ -642,7 +642,8 @@ theorem negative_beta_one_no_value :
     ¬ ∃ V : Fin 2 → Fin 2 → ℝ,
       V = MarkovGovernance.valueOp (fun c : Fin 2 => 1 - c)
         (fun _ _ => 1) 1 (fun _ => 0) V :=
-  MarkovGovernance.beta_one_no_value _ _
+  MarkovGovernance.beta_one_no_value (fun c : Fin 2 => 1 - c)
+    (fun _ => 0) (fun _ => ⟨le_refl 0, zero_le_one⟩)
 
 #print axioms MarkovPerfectGovernanceExistence.negative_beta_one_no_value
 
@@ -665,7 +666,7 @@ theorem negative_equilibrium_not_unique :
             fun (_ : Fin 2) (_ : Fin 2) => 0, 1 / 2⟩) eq₁ ∧
         (∀ c, eq₀.p c = 0) ∧ (∀ c, eq₁.p c = 1) := by
   obtain ⟨eq₀, eq₁, h₀, h₁⟩ :=
-    MarkovGovernance.equilibrium_not_unique (I := Fin 2)
+    MarkovGovernance.equilibrium_not_unique
   exact ⟨eq₀, eq₁, fun c => Or.inl (h₀ c), fun c => Or.inr (h₁ c),
     h₀, h₁⟩
 
@@ -684,8 +685,15 @@ theorem negative_invariant_law_not_equilibrium :
         (fun _ => (1 : ℝ) / 2) ∧
       MarkovGovernance.BeatsG (fun (_ : Fin 2) (_ : Fin 2) => (1 : ℝ))
         (fun _ => 1 / 2)
-        (fun (c : Fin 2) (_ : Fin 2) => if c = 0 then 0 else 1) 1 0 :=
-  MarkovGovernance.invariant_law_not_equilibrium
+        (fun (c : Fin 2) (_ : Fin 2) => if c = 0 then 0 else 1) 1 0 := by
+  obtain ⟨hlaw, hstat, -⟩ :=
+    MarkovGovernance.invariant_law_not_equilibrium
+  refine ⟨hlaw, hstat, Finset.univ, ?_, ?_⟩
+  · unfold VotingPower.Decisive VotingPower.weight
+    simp only [Fin.sum_univ_two]
+    norm_num
+  · intro i _
+    norm_num
 
 #print axioms MarkovPerfectGovernanceExistence.negative_invariant_law_not_equilibrium
 

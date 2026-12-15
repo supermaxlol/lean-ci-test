@@ -161,14 +161,14 @@ private lemma cost_slope {μ L : S → ℝ} (hμ : MarkovStationary.Law μ) (κ 
     by_cases h2 : R2 < L s
     · have h1 : R1 < L s := lt_of_le_of_lt h h2
       rw [max_eq_left (sub_pos.mpr h2).le, max_eq_left (sub_pos.mpr h1).le,
-        if_pos h1, if_pos h2]
+        ite_eq_left h1, ite_eq_left h2]
       constructor <;> linarith
     · by_cases h1 : R1 < L s
       · rw [max_eq_right (by linarith [not_lt.mp h2]), max_eq_left (sub_pos.mpr h1).le,
-          if_pos h1, if_neg h2]
+          ite_eq_left h1, ite_eq_right h2]
         constructor <;> linarith [not_lt.mp h2]
       · rw [max_eq_right (by linarith [not_lt.mp h1]), max_eq_right (by linarith [not_lt.mp h1]),
-          if_neg h1, if_neg h2]
+          ite_eq_right h1, ite_eq_right h2]
         constructor <;> linarith
   have hdiff : reserveCost μ L κ R2 - reserveCost μ L κ R1
       = κ * (R2 - R1)
@@ -258,7 +258,7 @@ theorem optimal_reserve_exists {μ L : S → ℝ} (hμ : MarkovStationary.Law μ
   have hcont : Continuous (reserveCost μ L κ) := by
     show Continuous fun R => κ * R + ∑ s, μ s * max (L s - R) 0
     refine Continuous.add (continuous_const.mul continuous_id) ?_
-    exact continuous_finset_sum _ fun s _ =>
+    exact continuous_finsetSum _ fun s _ =>
       continuous_const.mul ((continuous_const.sub continuous_id).max continuous_const)
   obtain ⟨Rstar, hRmem, hmin⟩ := isCompact_Icc.exists_isMinOn
     (Set.nonempty_Icc.mpr hB) hcont.continuousOn
@@ -317,7 +317,7 @@ theorem quantile_rule [Nonempty S] {μ L : S → ℝ} (hμ : MarkovStationary.La
   refine ⟨fun _hpos => ?_, fun R1 hR1 => ?_, fun R2 hR2 => ?_, fun hκ => ?_,
     fun hκ => ?_, ?_⟩
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨R2, hR2, htail⟩ := tailp_eq_right (L := L) Rstar
     have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
     rw [htail μ] at hslope
@@ -325,13 +325,13 @@ theorem quantile_rule [Nonempty S] {μ L : S → ℝ} (hμ : MarkovStationary.La
       mul_neg_of_pos_of_neg (sub_pos.mpr hR2) (by linarith)
     linarith [hmin R2]
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := R1) (R2 := Rstar) hR1.le).1
     have hprod : 0 < (Rstar - R1) * (κ - LossReserve.tailp μ L R1) :=
       mul_pos (sub_pos.mpr hR1) (by linarith)
     linarith [hmin R1]
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
     have hprod : (R2 - Rstar) * (κ - LossReserve.tailp μ L R2) < 0 :=
       mul_neg_of_pos_of_neg (sub_pos.mpr hR2) (by linarith)
@@ -499,12 +499,12 @@ theorem chebyshev_bound_honest {μ L : S → ℝ} (hμ : MarkovStationary.Law μ
   have hmean : LossReserve.mean (fun _ : Fin 2 => (1 : ℝ) / 2) ![0, 10] = 5 := by
     unfold LossReserve.mean
     rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   have hvar : LossReserve.var (fun _ : Fin 2 => (1 : ℝ) / 2) ![0, 10] = 25 := by
     unfold LossReserve.var
     rw [hmean, Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     norm_num
   rw [hmean, hvar]
   have hsqrt : Real.sqrt (25 / (1 / 4 : ℝ)) = 10 := by
@@ -548,8 +548,8 @@ theorem obsolescence_reserve_leg
       StochasticComputeSolvency.insolventMass
     exact Finset.sum_congr rfl fun s _ => by
       by_cases hs : c s < u
-      · rw [if_pos hs, if_pos (sub_neg.mpr hs)]
-      · rw [if_neg hs, if_neg (by linarith [not_lt.mp hs])]
+      · rw [ite_eq_left hs, ite_eq_left (sub_neg.mpr hs)]
+      · rw [ite_eq_right hs, ite_eq_right (by linarith [not_lt.mp hs])]
 
 /-- **NEGATIVE: the expected-cost optimum is not solvent.** At positive
 holding cost, an optimal reserve with positive tail beyond it leaves
@@ -561,14 +561,14 @@ optimal or otherwise, funds persistent negative net cash flow
 (`persistent_shortfall_any_quantifier`). -/
 theorem expected_cost_optimum_not_solvent {μ L : S → ℝ}
     (hμ : MarkovStationary.Law μ) {κ Rstar : ℝ} (_hκ : 0 < κ)
-    (hRstar : 0 < Rstar)
+    (_hRstar : 0 < Rstar)
     (hmin : ∀ R, reserveCost μ L κ Rstar ≤ reserveCost μ L κ R)
     (htail : 0 < LossReserve.tailp μ L Rstar) :
     0 < StochasticComputeSolvency.insolventMass μ (fun s => Rstar - L s) ∧
     StochasticComputeSolvency.insolventMass μ (fun s => Rstar - L s) ≤ κ ∧
     ¬ StochasticComputeSolvency.LawSolvent μ (fun s => Rstar - L s) ∧
     (∀ {F g I δw δr δo : (ℕ → S) → ℕ → ℝ} {q B s : ℝ}, 0 < s →
-      ∀ h0 : ℕ → S,
+      ∀ _h0 : ℕ → S,
       (∀ h t, F h (t + 1) = F h t + g h t - q * I h t) →
       (∀ h t, I h t = (δw h t + δr h t + δo h t) * B) →
       (∀ h t, s ≤ q * (δw h t + δr h t + δo h t) * B - g h t) →
@@ -579,11 +579,11 @@ theorem expected_cost_optimum_not_solvent {μ L : S → ℝ}
     rw [Finset.sum_filter]
     exact Finset.sum_congr rfl fun s _ => by
       by_cases hs : Rstar < L s
-      · rw [if_pos (sub_neg.mpr hs), if_pos hs]
-      · rw [if_neg (by linarith [not_lt.mp hs]), if_neg hs]
+      · rw [ite_eq_left (sub_neg.mpr hs), ite_eq_left hs]
+      · rw [ite_eq_right (by linarith [not_lt.mp hs]), ite_eq_right hs]
   have htailκ : LossReserve.tailp μ L Rstar ≤ κ := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     obtain ⟨R2, hR2, htail⟩ := tailp_eq_right (L := L) Rstar
     have hslope := (cost_slope (μ := μ) (L := L) hμ κ (R1 := Rstar) (R2 := R2) hR2.le).2
     rw [htail μ] at hslope
@@ -645,9 +645,9 @@ theorem degenerate_recovers {μ : S → ℝ} (hμ : MarkovStationary.Law μ)
       linarith
   · unfold LossReserve.tailp
     by_cases hR : R < c
-    · rw [if_pos hR, Finset.filter_true_of_mem (fun s _ => hR)]
+    · rw [ite_eq_left hR, Finset.filter_true_of_mem (fun s _ => hR)]
       exact hμ.2
-    · rw [if_neg hR, Finset.filter_false_of_mem (fun s _ => hR)]
+    · rw [ite_eq_right hR, Finset.filter_false_of_mem (fun s _ => hR)]
       exact Finset.sum_empty
 
 #print axioms ComputeReserveOptimization.optimal_reserve_exists

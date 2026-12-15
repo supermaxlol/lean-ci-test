@@ -489,12 +489,12 @@ theorem terms_of_trade (t : TradeSystem) :
     unfold exportValue importValue tradeValueOf termsOfTradeOf
     constructor
     · intro h
-      rw [div_eq_div_iff hprice (ne_of_gt hexport)]
+      rw [div_eq_div_iff (ne_of_gt hprice) (ne_of_gt hexport)]
       nlinarith [h, mul_comm t.priceX t.homeExportX,
         mul_comm t.priceY t.homeImportY,
         mul_comm t.homeImportY t.priceY]
     · intro h
-      rw [div_eq_div_iff hprice (ne_of_gt hexport)] at h
+      rw [div_eq_div_iff (ne_of_gt hprice) (ne_of_gt hexport)] at h
       nlinarith [h, mul_comm t.priceX t.homeExportX,
         mul_comm t.priceY t.homeImportY,
         mul_comm t.homeImportY t.priceY]
@@ -754,6 +754,7 @@ theorem specialisation_concentration (t : TradeSystem) :
     exact div_le_div_of_nonneg_right hle houtput.le
   · intro himport
     field_simp
+    ring
 
 #print axioms InternationalTradeAndSpecialisation.specialisation_concentration
 
