@@ -127,7 +127,7 @@ def fundsOf (savings retained : ℝ) : ℝ := savings + retained
 
 /-- Compute investment in units: the residual cash after the
 goods split, at hardware price `ph`. -/
-def invCOf (ph funds alloc : ℝ) : ℝ := (funds - alloc) / ph
+noncomputable def invCOf (ph funds alloc : ℝ) : ℝ := (funds - alloc) / ph
 
 #print axioms FundingPortfolioAndGoodsClosure.invCOf
 
@@ -278,14 +278,15 @@ theorem alloc_attainable_iff (Rg Rc funds req : ℝ)
             ∨ Rg = Rc) := by
     constructor
     · intro h
+      have hcopy := h
       obtain ⟨h0, hle, -⟩ := h
       refine ⟨h0, hle, ?_⟩
       rcases lt_trichotomy Rg Rc with hlt | heq | hgt
-      · rw [hI.2.1 hlt] at h
-        exact Or.inl ⟨Set.mem_singleton_iff.mp h, hlt.le⟩
+      · rw [hI.2.1 hlt] at hcopy
+        exact Or.inl ⟨Set.mem_singleton_iff.mp hcopy, hlt.le⟩
       · exact Or.inr (Or.inr heq)
-      · rw [hI.1 hgt] at h
-        exact Or.inr (Or.inl ⟨Set.mem_singleton_iff.mp h, hgt.le⟩)
+      · rw [hI.1 hgt] at hcopy
+        exact Or.inr (Or.inl ⟨Set.mem_singleton_iff.mp hcopy, hgt.le⟩)
     · rintro ⟨h0, hle, hcase⟩
       rcases lt_trichotomy Rg Rc with hlt | heq | hgt
       · rw [hI.2.1 hlt]
@@ -353,16 +354,16 @@ theorem fundable_interval (ph out δ funds Kmax Kcmax Kc : ℝ)
   · rintro ⟨alloc, h0, hle, hδ, hcap, hrep⟩
     rw [hinv alloc] at hrep
     constructor
-    · apply max_le.mpr
+    · apply max_le_iff.mpr
       constructor
       · exact le_min (by linarith [h0, hδ] : (0:ℝ) ≤ δ * Kmax)
           (by linarith)
       · exact le_min (by linarith) (by linarith)
-    · exact max_le.mpr ⟨hle, by linarith⟩
+    · exact max_le_iff.mpr ⟨by linarith, by linarith⟩
   · rintro ⟨hlu, hlf⟩
     refine ⟨max 0 (funds - ph * out * Kcmax), le_max_left _ _, hlf,
       ?_, ?_, ?_⟩
-    · exact le_trans (le_max_left _ _) (le_trans hlu (min_le_left _ _))
+    · exact le_trans hlu (min_le_left _ _)
     · have h1 : funds - ph * out * Kcmax
           ≤ max 0 (funds - ph * out * Kcmax) := le_max_right _ _
       linarith
@@ -385,15 +386,15 @@ budget lines, and Stage B3's `distributions_only_free` is the
 landed rule that distributions come only from free cash after
 the reserve. -/
 theorem retained_distribution_split (surplus topUp Dreq retMin : ℝ) :
-    (∃ D retained : ℝ, D = Dreq ∧ retMin ≤ retained ∧
+    (∃ D retained : ℝ, D = Dreq ∧ 0 ≤ D ∧ retMin ≤ retained ∧
         0 ≤ retained ∧ D + retained + topUp = surplus)
       ↔ 0 ≤ Dreq ∧ Dreq + topUp + retMin ≤ surplus ∧
         Dreq + topUp ≤ surplus := by
   constructor
-  · rintro ⟨D, retained, rfl, hmin, hret, hsplit⟩
+  · rintro ⟨D, retained, rfl, hD, hmin, hret, hsplit⟩
     refine ⟨by linarith, by linarith, by linarith⟩
   · rintro ⟨hD, hbound, hbound2⟩
-    exact ⟨Dreq, surplus - Dreq - topUp, rfl, by linarith,
+    exact ⟨Dreq, surplus - Dreq - topUp, rfl, hD, by linarith,
       by linarith, by ring⟩
 
 #print axioms FundingPortfolioAndGoodsClosure.retained_distribution_split
