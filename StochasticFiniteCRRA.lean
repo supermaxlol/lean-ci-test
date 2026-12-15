@@ -603,7 +603,9 @@ theorem concaveOn_sum {ι : Type*} {B : Set (S → ℝ)} (hB : Convex ℝ B)
       funext c
       rw [Finset.sum_insert hat]
     rw [hsum]
-    exact (hf a (Finset.mem_insert_self a t)).add ih
+    have hadd := (hf a (Finset.mem_insert_self a t)).add
+      (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
+    simpa only [Pi.add_def] using hadd
 
 #print axioms StochasticFiniteCRRA.concaveOn_sum
 
@@ -733,7 +735,10 @@ theorem existence_not_uniqueness :
     norm_num at h00
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · exact ⟨by split <;> norm_num, by split <;> norm_num⟩
+    · by
+          show (0 : ℝ) ≤ (if s = i then (4 : ℝ) else 0)
+            ∧ (if s = i then (4 : ℝ) else 0) ≤ 5
+          split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (4 : ℝ) else 0)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
@@ -746,7 +751,7 @@ theorem existence_not_uniqueness :
         have hω : E.ω i = fun _ => (2 : ℝ) := rfl
         rw [hω] at h
         unfold MaximumTheorem.val at h
-        rw [Fin.sum_univ_two, Fin.sum_univ_two] at h
+        simp only [Fin.sum_univ_two] at h
         norm_num at h
         linarith
       have hU : (∑ s, y s) ≤ 4 := by
@@ -760,7 +765,10 @@ theorem existence_not_uniqueness :
       exact hU
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · exact ⟨by split <;> norm_num, by split <;> norm_num⟩
+    · by
+          show (0 : ℝ) ≤ (if s = i then (0 : ℝ) else 4)
+            ∧ (if s = i then (0 : ℝ) else 4) ≤ 5
+          split <;> norm_num
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (0 : ℝ) else 4)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
@@ -773,7 +781,7 @@ theorem existence_not_uniqueness :
         have hω : E.ω i = fun _ => (2 : ℝ) := rfl
         rw [hω] at h
         unfold MaximumTheorem.val at h
-        rw [Fin.sum_univ_two, Fin.sum_univ_two] at h
+        simp only [Fin.sum_univ_two] at h
         norm_num at h
         linarith
       have hU : (∑ s, y s) ≤ 4 := by
@@ -785,12 +793,30 @@ theorem existence_not_uniqueness :
       show (∑ s, y s) ≤ ∑ s, (if s = i then (0 : ℝ) else 4)
       rw [hUc]
       exact hU
-  · funext s
-    fin_cases s <;>
-      simp [Fin.sum_univ_two, Pi.sub_apply, Finset.sum_apply]
-  · funext s
-    fin_cases s <;>
-      simp [Fin.sum_univ_two, Pi.sub_apply, Finset.sum_apply]
+  · have hc : (∑ i : Fin 2, (fun i s => if s = i then (4 : ℝ) else 0) i)
+        = fun _ : Fin 2 => (4 : ℝ) := by
+      funext s
+      fin_cases s <;> simp [Finset.sum_apply]
+    have hω : (∑ i, E.ω i) = fun _ => (4 : ℝ) := by
+      funext s
+      simp only [Finset.sum_apply, Fin.sum_univ_two]
+      show (2 : ℝ) + 2 = 4
+      norm_num
+    rw [hc, hω]
+    funext s
+    simp
+  · have hd : (∑ i : Fin 2, (fun i s => if s = i then (0 : ℝ) else 4) i)
+        = fun _ : Fin 2 => (4 : ℝ) := by
+      funext s
+      fin_cases s <;> simp [Finset.sum_apply]
+    have hω : (∑ i, E.ω i) = fun _ => (4 : ℝ) := by
+      funext s
+      simp only [Finset.sum_apply, Fin.sum_univ_two]
+      show (2 : ℝ) + 2 = 4
+      norm_num
+    rw [hd, hω]
+    funext s
+    simp
 
 #print axioms StochasticFiniteCRRA.existence_not_uniqueness
 
@@ -906,7 +932,7 @@ theorem crra_witness :
                 = (y 0 + y 1 + 2) / ((y 0 + 1) * (y 1 + 1)) := by
               field_simp
               ring
-            rw [hsumfrac, le_div_iff₀ (mul_pos hpos0 hpos1)]
+            rw [hsumfrac, ← mul_div_assoc, le_div_iff₀ (mul_pos hpos0 hpos1)]
             nlinarith [sq_nonneg (y 0 - y 1), mul_nonneg hy0 hy1,
               mul_nonneg (sub_nonneg.mpr hbudget) (add_nonneg hy0 hy1),
               hbudget, hy0, hy1]
@@ -918,7 +944,9 @@ theorem crra_witness :
         show witnessEconomy.U i y
           ≤ witnessEconomy.U i (fun _ => (2 : ℝ))
         rw [hUeq, hUy, hUc]
-        norm_num
+        have hrhs : -(1 / 2 : ℝ) * (1 / ((2 : ℝ) + 1) + 1 / ((2 : ℝ) + 1))
+            = -(1 / 2) * (2 / 3) := by norm_num
+        rw [hrhs]
         linarith [hfrac]
     · funext s
       have hωs : ∀ j t, witnessEconomy.ω j t = 2 := fun j t => rfl
