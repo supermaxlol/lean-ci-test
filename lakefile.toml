@@ -17,3 +17,8 @@ rev = "v4.35.0"
 
 [[lean_lib]]
 name = "FixedPointTheorems"
+
+[[require]]
+name = "OpenWorldRecursiveViabilityLib"
+git = "https://github.com/supermaxlol/OpenWorldRecursiveViabilityLib"
+rev = "adacdd46020588cdc3c6ae342604c82ca3940d18"
