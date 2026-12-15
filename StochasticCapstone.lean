@@ -261,7 +261,7 @@ theorem stochastic_crra_capstone (A : Assumptions S I κ J P SG G) :
       ∧ (∃ p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧ p₁ ≠ p₂
           ∧ CRRAMultiplicity.exhibitExcess p₁ = 0
           ∧ CRRAMultiplicity.exhibitExcess p₂ = 0)
-      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
+      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
       ∧ ((∀ t : ℕ, ∀ q : ↥(MaximumTheorem.simplex S),
             ∀ x ∈ StochasticFiniteCRRA.aggregateExcessDemand
                 (A.E t) q,
@@ -397,7 +397,7 @@ theorem acceptance_tests_m6 :
     fun hV => StochasticFiniteCRRA.stochastic_crra_equilibrium_exists
       hV,
     StochasticContextFromChoices.stochastic_context_witness,
-    fun E hV hB =>
+    fun E hV _B hB =>
       StochasticCRRAInfinite.stochastic_infinite_exists E hV hB,
     fun tech π grid =>
       ComputeCapitalInvariantLaw.grid_stationary_exists tech π grid,
@@ -460,7 +460,7 @@ theorem boundaries_m6 :
                 (ESCBookBudgetDynamics.stepStocks
                   (ESCBookBudgetDynamics.recognitionFraction g)
                   { q with distributions := D } st).cash < 0)
-      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
+      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
       ∧ (∃ (E : StochasticFiniteCRRA.Economy (Fin 2) (Fin 2))
           (sel : ℕ → Fin 2 → Fin 2 → ℝ),
           StochasticFiniteCRRA.Valid E
@@ -513,8 +513,8 @@ theorem boundaries_m6 :
     CRRAMultiplicity.selection_not_canonical,
     StochasticCRRAInfinite.horizon_dependence_breaks_coherence,
     StochasticCRRAInfinite.limit_not_stationary,
-    fun E hα hα1 hβ hK0 h h' hi hℓ t hagree hdiff hbelow hhtm
-        hmove =>
+    fun E hα hα1 hβ hK0 h h' _i hi hℓ t hagree hdiff _w _Hh _cw
+        _cc _s _u hbelow hhtm hmove =>
       StochasticWorkerOwnerGEPartialDepreciation.ownership_does_not_insure_wage_risk E hα hα1 hβ hK0 h h'
         hi hℓ t hagree hdiff hbelow hhtm hmove,
     (StochasticProductiveComputeGE.no_complete_stochastic_economy_claim 0 (by norm_num)).1,
@@ -696,7 +696,7 @@ theorem no_complete_stochastic_claim :
           ¬ ∃ L : ℝ, Filter.Tendsto
               (fun n => ComputeCapitalInvariantLaw.gridMean (μ n)
                 (grid n)) Filter.atTop (nhds L))
-      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
+      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
       ∧ (CaptureConcentration.herf
             StochasticOwnershipLimit.luckStart = 1 / 2
           ∧ ∀ s : Fin 2,
