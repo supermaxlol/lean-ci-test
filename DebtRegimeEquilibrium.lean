@@ -480,7 +480,7 @@ theorem issuance_at_debt_funds (terms : DebtTerms)
 /-- Witness terms: debt allowed, quoted gross rate `3 / 2` (the
 interior case, equal to the Stage 1256 witness goods and compute
 returns), cap `1`, collateral share `1 / 2`. -/
-def witnessTerms : DebtTerms where
+noncomputable def witnessTerms : DebtTerms where
   allowed := true
   grossRate := 3 / 2
   cap := 1
@@ -488,10 +488,10 @@ def witnessTerms : DebtTerms where
 
 /-- Witness debt path over two dates: borrow `1 / 4` at date `0`,
 repay at date `1`, terminal debt zero. -/
-def witnessDebt : ℕ → ℝ := fun t => if t = 1 then 1 / 4 else 0
+noncomputable def witnessDebt : ℕ → ℝ := fun t => if t = 1 then 1 / 4 else 0
 
 /-- Witness net borrowing: `1 / 4` then `-1 / 4`. -/
-def witnessNetBorrowing : ℕ → ℝ :=
+noncomputable def witnessNetBorrowing : ℕ → ℝ :=
   fun t => if t = 0 then 1 / 4 else if t = 1 then -1 / 4 else 0
 
 /-- **Non-vacuity witness.** Two dates, positive debt, two lender
@@ -521,7 +521,7 @@ theorem debt_regime_witness :
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),
-      ∃ eq : DebtEquilibrium par menu b 2 witnessTerms,
+      ∃ eq : DebtEquilibrium (P := Unit) par menu b 2 witnessTerms,
         eq.debt = witnessDebt ∧ eq.debt 1 = 1 / 4 ∧
           eq.debt 2 ≤ eq.debt 0) := by
   have hpath : DebtPathValid (I := Fin 2) witnessTerms 2

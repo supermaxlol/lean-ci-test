@@ -488,15 +488,15 @@ theorem worked_example_wave4 :
       ⟨fun _ => by norm_num, by rw [Fintype.sum_bool]; norm_num⟩
       (by
         simp only [UnequalPatienceComputeGE.aggPatience, Fintype.sum_bool,
-          ite_true, ite_false]
+          ite_true]
         norm_num)
       (by
         unfold HouseholdPortfolioComputeEquilibrium.computeReturn
         norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (fun b => by cases b <;> simp <;> norm_num)
-      (fun b => by cases b <;> simp <;> norm_num)
-      (fun b => by cases b <;> simp <;> norm_num)
+      (fun b => by cases b <;> simp)
+      (fun b => by cases b <;> simp)
+      (fun b => by cases b <;> simp)
   rw [hKstar] at hK
   rw [hCstar] at hC
   rw [hKcstar] at hKc

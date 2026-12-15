@@ -403,13 +403,13 @@ theorem capital_iterate (e : CaseEconomy) (h : CaseReady e)
     (n : ℕ) :
     (fun k : ℝ => (1 - e.depreciation) * k + e.investment)^[n]
         e.capital = e.capital := by
+  have hf : (1 - e.depreciation) * e.capital + e.investment
+      = e.capital := nextCapital_eq e h
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Function.iterate_succ_apply']
-    have hnc := nextCapital_eq e h
-    unfold nextCapital at hnc
-    rw [hnc, ih]
+    rw [Function.iterate_succ_apply', ih]
+    exact hf
 
 #print axioms EndToEndEconomicCaseStudy.capital_iterate
 
@@ -633,7 +633,7 @@ theorem concentration_breaks_NEGATIVE (e : CaseEconomy)
 /-- NEGATIVE stress test: introducing any positive debt breaks
 readiness, even with every real leg untouched. -/
 theorem debt_breaks_NEGATIVE (e : CaseEconomy)
-    (h : CaseReady e) (d : ℝ) (hd : 0 < d) :
+    (_h : CaseReady e) (d : ℝ) (hd : 0 < d) :
     ¬ CaseReady { e with debt := d } := by
   intro h'
   have hdebt : d = 0 := h'.no_debt

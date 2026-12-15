@@ -407,19 +407,19 @@ theorem cascade_needs_links :
 /-! ### Witness: three links, shock at the head -/
 
 /-- Witness faces: `3 / 2` at every link. -/
-def witnessFaces : ℕ → ℝ := fun _ => 3 / 2
+noncomputable def witnessFaces : ℕ → ℝ := fun _ => 3 / 2
 
 #print axioms DefaultFragility.witnessFaces
 
 /-- Witness receipts after the shock: link `0` cut from `2`
 to `1`, every later link `1 / 4`. -/
-def witnessReceipts : ℕ → ℝ :=
+noncomputable def witnessReceipts : ℕ → ℝ :=
   fun k => if k = 0 then 1 else 1 / 4
 
 #print axioms DefaultFragility.witnessReceipts
 
 /-- The witness chain. -/
-def witnessChain : DebtChain where
+noncomputable def witnessChain : DebtChain where
   faces := witnessFaces
   receipts := witnessReceipts
 
@@ -428,7 +428,7 @@ def witnessChain : DebtChain where
 /-- The unshocked chain: link `0` receipts `2`, later links
 `1 / 4`, faces `3 / 2`. Its threshold is `1 / 2`, so the
 shock of size `1` to `witnessChain` is above threshold. -/
-def baseChain : DebtChain where
+noncomputable def baseChain : DebtChain where
   faces := witnessFaces
   receipts := fun k => if k = 0 then 2 else 1 / 4
 
@@ -489,7 +489,7 @@ theorem default_fragility_witness :
   refine ⟨by norm_num [shockThreshold, baseChain, witnessFaces],
     (shock_default_iff baseChain 1).mpr
       (by norm_num [shockThreshold, baseChain, witnessFaces]),
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hcontagion.2.1, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, hcontagion.2.1, ?_, ?_,
     fun k => r0_no_default witnessReceipts (fun _ => 1 / 2) hY
       (fun k => by norm_num) (fun k => by norm_num) k,
     ViabilityForever.viability_forever_witness.1, ⟨T, hT⟩⟩

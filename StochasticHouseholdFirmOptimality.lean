@@ -810,46 +810,46 @@ theorem joint_witness :
   obtain ⟨par, V, menu, b, sd, hValidW, hs, hbK, hbKc, hr,
     _hcons, _hexp⟩ :=
     StochasticContextFromChoices.stochastic_context_witness
-  let tech : ComputeTechnologyMarkovShocks.TechShock (Fin 2) where
-    P := fun _ _ => 1 / 2
-    hP := ⟨fun _ _ => by norm_num, fun s => by
-      rw [Fin.sum_univ_two]; norm_num⟩
-    A := fun _ => 1
-    hA := fun _ => by norm_num
-    δw := fun _ => 1 / 4
-    δr := fun _ => 0
-    δo := fun _ => 0
-    hδ := fun _ => ⟨by norm_num, by norm_num, by norm_num,
-      by norm_num⟩
-  let G : JointPackage (Fin 2) (Fin 1) (Fin 1) (Fin 1) Unit where
-    E := StochasticFiniteCRRA.witnessEconomy
-    hV := hValidW
-    par := par
-    V := V
-    menu := menu
-    b := b
-    sd := sd
-    hs := hs
-    hbK := hbK
-    hbKc := hbKc
-    hr := hr
-    tech := tech
-    π := fun _ _ => 1
-    bounds :=
-      { Ilo := 1
-        Ihi := 1
-        δlo := 1 / 4
-        δhi := 1 / 4
-        hδlo := by norm_num
-        hδle := by norm_num
-        hδhi := by norm_num
-        hδ := fun s => by
-          show (1 : ℝ) / 4 ≤ 1 / 4 + 0 + 0
-            ∧ 1 / 4 + 0 + 0 ≤ 1 / 4
-          constructor <;> norm_num
-        hIlo := by norm_num
-        hIhi := by norm_num
-        hI := fun s Kc => ⟨le_rfl, le_rfl⟩ }
+  let tech : ComputeTechnologyMarkovShocks.TechShock (Fin 2) :=
+    { P := fun _ _ => 1 / 2
+      hP := ⟨fun _ _ => by norm_num, fun s => by
+        rw [Fin.sum_univ_two]; norm_num⟩
+      A := fun _ => 1
+      hA := fun _ => by norm_num
+      δw := fun _ => 1 / 4
+      δr := fun _ => 0
+      δo := fun _ => 0
+      hδ := fun _ => ⟨by norm_num, by norm_num, by norm_num,
+        by norm_num⟩ }
+  let G : JointPackage (Fin 2) (Fin 1) (Fin 1) (Fin 1) Unit :=
+    { E := StochasticFiniteCRRA.witnessEconomy
+      hV := hValidW
+      par := par
+      V := V
+      menu := menu
+      b := b
+      sd := sd
+      hs := hs
+      hbK := hbK
+      hbKc := hbKc
+      hr := hr
+      tech := tech
+      π := fun _ _ => 1
+      bounds :=
+        { Ilo := 1
+          Ihi := 1
+          δlo := 1 / 4
+          δhi := 1 / 4
+          hδlo := by norm_num
+          hδle := by norm_num
+          hδhi := by norm_num
+          hδ := fun s => by
+            show (1 : ℝ) / 4 ≤ 1 / 4 + 0 + 0
+              ∧ 1 / 4 + 0 + 0 ≤ 1 / 4
+            constructor <;> norm_num
+          hIlo := by norm_num
+          hIhi := by norm_num
+          hI := fun s Kc => ⟨le_rfl, le_rfl⟩ } }
   obtain ⟨q, c, hclear, _hfloor, hcons, _hunit, hband, _htri,
     _hwal, _hid⟩ := joint_stochastic_optimality G
   refine ⟨⟨G, q, c, hclear, hcons, fun h t => ?_⟩,

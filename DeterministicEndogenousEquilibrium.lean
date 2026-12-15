@@ -221,7 +221,7 @@ structure DeterministicEquilibrium
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) where
-  eq : EndogenousEquilibrium par menu b T
+  eq : EndogenousEquilibrium (P := P) par menu b T
 
 #print axioms DeterministicEndogenousEquilibrium.DeterministicEquilibrium
 
@@ -233,7 +233,7 @@ never a conclusion of this stage. -/
 def HouseholdBindingInterface (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T) : Prop :=
+    (eq : DeterministicEquilibrium (P := P) par menu b T) : Prop :=
   ∀ t : ℕ, t < T →
     ∃ (wealth : I → ℝ) (wedge : I → ℝ),
       (∀ i : I, 0 ≤ wealth i) ∧
@@ -253,7 +253,7 @@ replacement is the stationary special case below. -/
 theorem successor_legs (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T) (t : ℕ)
+    (eq : DeterministicEquilibrium (P := P) par menu b T) (t : ℕ)
     (ht : t < T) :
     (eq.eq.state (t + 1)).K
         = (1 - par.δ) * (eq.eq.state t).K + (eq.eq.sel t).alloc ∧
@@ -291,7 +291,7 @@ theorem same_tuple_legs (par : ComputeEquilibriumParams I κ J)
     (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T)
+    (eq : DeterministicEquilibrium (P := P) par menu b T)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) (t : ℕ) (ht : t < T) :
     (∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc : ℝ) (w : ℝ)
         (r : ℝ),
@@ -425,7 +425,7 @@ theorem deterministic_exists (par : ComputeEquilibriumParams I κ J)
     (hGood : GoodStates par menu b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    (∀ T : ℕ, ∃ eq : DeterministicEquilibrium par menu b T,
+    (∀ T : ℕ, ∃ eq : DeterministicEquilibrium (P := P) par menu b T,
       eq.eq.state 0 = s0 ∧
       ∀ t : ℕ, t < T →
         settlementCash par (eq.eq.state t) (eq.eq.sel t)
@@ -472,7 +472,7 @@ theorem exact_replacement_of_stationary
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T) (t : ℕ)
+    (eq : DeterministicEquilibrium (P := P) par menu b T) (t : ℕ)
     (ht : t < T) (hstat : eq.eq.state (t + 1) = eq.eq.state t) :
     (eq.eq.sel t).alloc = par.δ * (eq.eq.state t).K ∧
     FundingPortfolioAndGoodsClosure.invCOf par.ph
@@ -505,7 +505,7 @@ theorem acceptance_tests (par : ComputeEquilibriumParams I κ J)
     (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T)
+    (eq : DeterministicEquilibrium (P := P) par menu b T)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin)
     (hhousehold : HouseholdBindingInterface par menu b T eq) :
     (∀ t : ℕ, t < T →
@@ -554,7 +554,7 @@ theorem boundaries_negative
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium par menu b T) :
+    (eq : DeterministicEquilibrium (P := P) par menu b T) :
     (¬ ∀ (ph : ℝ) (savings : ℝ) (retained : ℝ) (alloc : ℝ),
       ph * FundingPortfolioAndGoodsClosure.invCOf ph
           (FundingPortfolioAndGoodsClosure.fundsOf savings retained)
@@ -591,7 +591,7 @@ theorem deterministic_witness :
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
         (Fin 1))
       (sel : DerivedSelection (Fin 1))
-      (eq : DeterministicEquilibrium par menu b 1),
+      (eq : DeterministicEquilibrium (P := Unit) par menu b 1),
       eq.eq.state 0 = s0 ∧
       settlementCash par (eq.eq.state 0) (eq.eq.sel 0)
         = investmentCash par (eq.eq.state 0) (eq.eq.sel 0) ∧

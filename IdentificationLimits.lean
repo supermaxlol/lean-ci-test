@@ -376,13 +376,13 @@ theorem observables_pair :
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r0Economy, r0Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [topShare_r0]
     norm_num
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r1Economy, r1Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [topShare_r1]
     norm_num
 
@@ -426,8 +426,8 @@ theorem regime_not_identified_from_observables :
   refine ⟨r0_valid, r1_valid, rfl, rfl,
     by norm_num [r0Economy],
     by norm_num [r1Economy, r1Quantities], hne, hobs,
-    hobs.symm, hobs, fun hid => hne (hid r1Economy hobs.symm),
-    fun hid => hne (hid r0Economy hobs).symm⟩
+    hobs.symm, hobs, fun hid => hne (hid r1Economy hobs.symm).symm,
+    fun hid => hne (hid r0Economy hobs)⟩
 
 #print axioms IdentificationLimits.regime_not_identified_from_observables
 
