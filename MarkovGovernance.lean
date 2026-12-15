@@ -304,7 +304,12 @@ theorem stationary_value_exists_unique (prop : G → G) (pay : G → I → ℝ)
         = pay c i +
           β * ((1 - p c) * ((valueOp prop pay β p)^[n] V0) c i +
             p c * ((valueOp prop pay β p)^[n] V0) (prop c) i)
-      rw [congrFun (congrFun ih c) i, congrFun (congrFun ih (prop c)) i]
+      rw [show (T^[n] (fun x => V0 x.1 x.2)) (c, i)
+            = ((valueOp prop pay β p)^[n] V0) c i from
+          congrFun (congrFun ih c) i,
+        show (T^[n] (fun x => V0 x.1 x.2)) (prop c, i)
+            = ((valueOp prop pay β p)^[n] V0) (prop c) i from
+          congrFun (congrFun ih (prop c)) i]
 
 #print axioms MarkovGovernance.stationary_value_exists_unique
 
@@ -431,7 +436,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   have hcg : closedGraph f := by
     apply IsSeqClosed.isClosed
     intro u l hu hl
-    obtain ⟨⟨p, V⟩, r, W⟩ := l
+    obtain ⟨⟨⟨p, V⟩, -⟩, r, W⟩ := l
     have hplim : Tendsto (fun n => (u n).1.1.1) atTop (𝓝 p) :=
       ((continuous_fst.comp
         (continuous_subtype_val.comp continuous_fst)).tendsto _).comp hl
@@ -457,11 +462,11 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
         refine Continuous.add ?_ ?_
         · exact ((continuous_const.sub
             ((continuous_apply c).comp continuous_fst))).mul
-            (((continuous_apply i).comp (continuous_apply c)).comp
-              continuous_snd)
+            ((continuous_apply i).comp
+              ((continuous_apply c).comp continuous_snd))
         · exact ((continuous_apply c).comp continuous_fst).mul
-            (((continuous_apply i).comp (continuous_apply (prop c))).comp
-              continuous_snd)
+            ((continuous_apply i).comp
+              ((continuous_apply (prop c)).comp continuous_snd))
       have hlim := (hcont.tendsto (p, V)).comp (hplim.prodMk_nhds hVlim)
       have heq : (fun n => valueOp prop pay β (u n).1.1.1 (u n).1.1.2)
           = (fun n => (u n).2.2) := by
@@ -588,25 +593,31 @@ theorem equilibrium_not_unique :
         ((fun _ _ => 0) : Fin 2 → Fin 2 → ℝ) (1 / 2),
       (∀ c, eq₀.p c = 0) ∧ (∀ c, eq₁.p c = 1) := by
   have hmk : ∀ k : ℝ, k ∈ Set.Icc (0 : ℝ) 1 →
-      MixedStationaryVotingEquilibrium
-        ((fun _ _ => (1 : ℝ)) : Fin 2 → Fin 2 → ℝ)
-        ((fun _ => 1 / 2) : Fin 2 → ℝ) (fun c : Fin 2 => 1 - c)
-        ((fun _ _ => 0) : Fin 2 → Fin 2 → ℝ)
-        (1 / 2) := by
+      ∃ eq : MixedStationaryVotingEquilibrium
+          ((fun _ _ => (1 : ℝ)) : Fin 2 → Fin 2 → ℝ)
+          ((fun _ => 1 / 2) : Fin 2 → ℝ) (fun c : Fin 2 => 1 - c)
+          ((fun _ _ => 0) : Fin 2 → Fin 2 → ℝ)
+          (1 / 2), ∀ c, eq.p c = k := by
     intro k hk
-    refine ⟨fun _ => k, fun _ _ => 0, fun c => hk, ?_, ?_, ?_⟩
+    refine ⟨⟨fun _ => k, fun _ _ => 0, fun c => hk, ?_, ?_, ?_⟩,
+      fun c => rfl⟩
     · funext c i
       simp [valueOp]
     · rintro c ⟨S, hdec, hpref⟩
       exfalso
-      exact no_decisive_self_preference (fun _ _ => zero_le_one)
+      exact no_decisive_self_preference
+        (w := fun _ _ => (1 : ℝ)) (q := fun _ => 1 / 2)
+        (fun _ _ => zero_le_one)
         (fun _ => by norm_num) (fun _ => (0 : ℝ)) c ⟨S, hdec, hpref⟩
     · rintro c ⟨S, hdec, hpref⟩
       exfalso
-      exact no_decisive_self_preference (fun _ _ => zero_le_one)
+      exact no_decisive_self_preference
+        (w := fun _ _ => (1 : ℝ)) (q := fun _ => 1 / 2)
+        (fun _ _ => zero_le_one)
         (fun _ => by norm_num) (fun _ => (0 : ℝ)) c ⟨S, hdec, hpref⟩
-  exact ⟨hmk 0 ⟨le_refl 0, zero_le_one⟩, hmk 1 ⟨zero_le_one, le_refl 1⟩,
-    fun c => rfl, fun c => rfl⟩
+  obtain ⟨eq₀, h₀⟩ := hmk 0 ⟨le_refl 0, zero_le_one⟩
+  obtain ⟨eq₁, h₁⟩ := hmk 1 ⟨zero_le_one, le_refl 1⟩
+  exact ⟨eq₀, eq₁, h₀, h₁⟩
 
 #print axioms MarkovGovernance.equilibrium_not_unique
 
