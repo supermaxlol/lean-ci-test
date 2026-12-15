@@ -150,7 +150,7 @@ theorem govKernel_stochastic (prop : G → G) (p : G → ℝ)
     have h2 : 0 ≤ 1 - p c := by
       have hle : p c ≤ 1 := (hp c).2
       linarith
-    split_ifs <;> simp_all
+    split_ifs <;> linarith
   · intro c
     unfold MarkovGovernance.kernelOf
     rw [Finset.sum_add_distrib]
@@ -608,7 +608,7 @@ theorem negative_incompatible_successor_positive_prob :
       fun (s : Fin 2) (_ : Fin 2) => (s.val : ℝ) + 1⟩,
     ⟨fun (_ : Fin 2) (_ : Fin 2) => by norm_num,
       fun (_ : Fin 2) => by
-        simp [Finset.sum_const]
+        rw [Fin.sum_univ_two]
         norm_num⟩,
     fun (_ : Fin 2) => ⟨zero_le_one, le_refl 1⟩, ?_, ?_⟩
   · unfold jointKernel MarkovGovernance.kernelOf
@@ -667,7 +667,7 @@ theorem negative_invariant_law_not_equilibrium :
     MarkovGovernance.invariant_law_not_equilibrium
   refine ⟨hlaw, hstat, Finset.univ, ?_, ?_⟩
   · unfold VotingPower.Decisive VotingPower.weight
-    simp [Fin.sum_univ_two]
+    simp only [Fin.sum_univ_two]
     norm_num
   · intro i _
     norm_num
@@ -718,7 +718,7 @@ theorem witness_kernel_stochastic :
       norm_num,
     fun (_ : Fin 2) => by
       show (∑ _s' : Fin 2, (1 : ℝ) / 2) = 1
-      simp [Finset.sum_const]
+      rw [Fin.sum_univ_two]
       norm_num⟩
 
 /-- The witness satisfies the supplied compatibility interface,

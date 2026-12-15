@@ -690,7 +690,7 @@ theorem negative_invariant_law_not_equilibrium :
     MarkovGovernance.invariant_law_not_equilibrium
   refine ⟨hlaw, hstat, Finset.univ, ?_, ?_⟩
   · unfold VotingPower.Decisive VotingPower.weight
-    simp [Fin.sum_univ_two]
+    simp only [Fin.sum_univ_two]
     norm_num
   · intro i _
     norm_num

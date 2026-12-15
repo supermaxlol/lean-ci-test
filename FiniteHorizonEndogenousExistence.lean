@@ -147,6 +147,7 @@ noncomputable section
 
 namespace FiniteHorizonEndogenousExistence
 
+open DynamicComputeEquilibriumState
 open EndogenousDateConsistency
 open EndogenousFiniteHorizonExistence
 
@@ -583,9 +584,10 @@ theorem domain_not_viable :
         1 ∧
     idleState ∉ ViableForever stationaryParams witnessMenu
         witnessBounds ∧
-    ¬ ∀ s ∈ InvariantDomainAndTruncation.InvariantStates
+    ¬ (∀ s ∈ InvariantDomainAndTruncation.InvariantStates (P := Unit)
         stationaryParams witnessMenu witnessBounds,
-      s ∈ ViableForever stationaryParams witnessMenu witnessBounds ∧
+      s ∈ ViableForever (P := Unit) stationaryParams witnessMenu
+        witnessBounds) ∧
     GovernedEconomyFinite.govC1 ≠ GovernedEconomyFinite.govC0 := by
   have hsimplex : VotedOwnership.Simplex idleState.x :=
     ⟨fun _ => by norm_num [idleState, witnessState],
@@ -641,8 +643,8 @@ theorem domain_not_viable :
   refine ⟨hdom, hnot1, fun (h : idleState ∈ ViableForever
       stationaryParams witnessMenu witnessBounds) => hnot1 (h 1),
     fun (h : ∀ s ∈ InvariantDomainAndTruncation.InvariantStates
-        stationaryParams witnessMenu witnessBounds,
-        s ∈ ViableForever stationaryParams witnessMenu
+        (P := Unit) stationaryParams witnessMenu witnessBounds,
+        s ∈ ViableForever (P := Unit) stationaryParams witnessMenu
           witnessBounds) => hnot1 (h idleState hdom 1),
     GovernedEconomyFinite.governed_clearing_can_fail.2.1⟩
 

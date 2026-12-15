@@ -179,8 +179,8 @@ namespace ViabilityAndDomainBounds
 
 open scoped BigOperators
 
-variable {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ]
-  [Fintype J] [DecidableEq J]
+variable {I κ J P ι : Type*} [Fintype I] [DecidableEq I] [Fintype κ]
+  [Fintype J] [DecidableEq J] [Fintype ι]
 
 /-- The canonical-path interface: the scalar readings of a path of
 the Stage 1317 canonical state that viability bounds read, bound
@@ -869,6 +869,7 @@ theorem governance_cost_bound
             ≤ ComputeEquilibriumViability.viabilitySlack
                 path.budget t := by
   have h := (ComputeEquilibriumViability.governance_decision_preserves_viability
+    (I := I) (κ := κ) (J := J) (P := Unit) (ι := Fin 1)
     path.budget path.capacity path.invCapacity
     (fun _ : ℕ => par.δw) (fun _ : ℕ => par.δr)
     (fun _ : ℕ => par.δo) path.clearing B T c hc).1
@@ -923,7 +924,7 @@ theorem equilibrium_viability_bounds
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
     (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium
-      par tr T Terminal)
+      (ι := ι) par tr T Terminal)
     (inv : ℕ → ℝ)
     (hinv : ∀ t : ℕ, t < T → (eq.state (t + 1)).Kc
       = (1 - DynamicComputeEquilibriumState.outflowRate par)
