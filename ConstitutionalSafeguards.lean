@@ -454,9 +454,9 @@ theorem appeal_overturns_exclusion
     (∀ y : I,
       ¬ ComputeConstitutionalAmendments.Amends x c am {y}) := by
   have hsep := sg.separated
-  have hblock := SeparationOfComputePowers.separation_blocks_single_actor
-    (A := I) sg.powers hsep x c am
-    hent hnodict
+  have hblock :=
+    SeparationOfComputePowers.separation_blocks_single_actor.{u_1, 0, 0}
+      (A := I) sg.powers hsep x c am hent hnodict
   have herr := ComputeGovernanceAppeals.appeal_error_governance
     a p v hv h1 h0 h2 hdelay
   refine ⟨?_, ?_, hcan.2.2, herr.1, herr.2.1, hsep.2.2.1,
