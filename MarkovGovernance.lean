@@ -5,7 +5,6 @@ Authors: Shehzad Ahmed
 -/
 import VotingPower
 import VotingRulesOnMenu
-import BellmanContraction
 import MarkovStationary
 import FixedPointToolkit
 
