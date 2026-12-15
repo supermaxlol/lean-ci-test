@@ -397,7 +397,7 @@ theorem endogenous_rate_adjustment (c : FiscalSystem) :
       levyRevenueOf (c.levyRate + amount / c.taxBase) c.taxBase =
         levyRevenue c + amount := by
     intro amount hbase
-    unfold levyRevenueOf levyRevenue
+    unfold levyRevenue levyRevenueOf
     rw [add_mul, div_mul_cancel₀ amount hbase]
   refine ⟨hadjust, ?_, ?_, ?_⟩
   · intro hbase
@@ -516,9 +516,9 @@ theorem transfers_and_redistribution (c : FiscalSystem) :
       transfer < levyDueOf c.levyRate c.exemption income →
       transfer - levyDueOf c.levyRate c.exemption income < 0) ∧
     (c.transfers ≤ netRevenue c →
-      c.infrastructureSpending + c.publicUpkeep ≤
+      (c.infrastructureSpending + c.publicUpkeep ≤
           netRevenue c - c.transfers ↔
-        0 ≤ budgetBalance c) ∧
+        0 ≤ budgetBalance c)) ∧
     (c.transferCommitment ≤ c.transfers →
       c.transfers ≤ netRevenue c →
       c.transferCommitment ≤ netRevenue c) := by
@@ -602,7 +602,8 @@ theorem fiscal_stabilisation (c : FiscalSystem) :
     unfold reserveNext
     linarith
   · intro extra hextra
-    unfold budgetBalance budgetBalanceOf at hextra ⊢
+    unfold budgetBalance budgetBalanceOf at hextra
+    unfold budgetBalanceOf
     linarith
 
 #print axioms EndogenousFiscalAndLevySystem.fiscal_stabilisation

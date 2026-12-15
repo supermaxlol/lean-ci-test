@@ -355,7 +355,7 @@ structure DebtEquilibrium (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtTerms) where
-  base : EndogenousEquilibrium par menu b T
+  base : EndogenousEquilibrium (P := P) par menu b T
   debt : ℕ → ℝ
   holdings : I → ℕ → ℝ
   netBorrowing : ℕ → ℝ
@@ -374,7 +374,7 @@ structure GovernedDebtEquilibrium
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
     (game : GovernanceGame I) (terms : DebtTerms) where
-  governed : GovernedEquilibrium par b game
+  governed : GovernedEquilibrium (P := P) par b game
   debt : ℕ → ℝ
   holdings : I → ℕ → ℝ
   netBorrowing : ℕ → ℝ
@@ -396,11 +396,12 @@ theorem debt_equilibrium_exists
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (terms : DebtTerms) (base : EndogenousEquilibrium par menu b T)
+    (terms : DebtTerms)
+    (base : EndogenousEquilibrium (P := P) par menu b T)
     {debt : ℕ → ℝ} {holdings : I → ℕ → ℝ}
     {netBorrowing : ℕ → ℝ}
     (hpath : DebtPathValid terms T debt holdings netBorrowing) :
-    ∃ eq : DebtEquilibrium par menu b T terms,
+    ∃ eq : DebtEquilibrium (P := P) par menu b T terms,
       eq.base = base ∧ eq.debt = debt ∧
         eq.netBorrowing = netBorrowing := by
   refine ⟨⟨base, debt, holdings, netBorrowing,
@@ -417,12 +418,12 @@ theorem governed_debt_equilibrium_exists
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
     (game : GovernanceGame I) (terms : DebtTerms)
-    (governed : GovernedEquilibrium par b game)
+    (governed : GovernedEquilibrium (P := P) par b game)
     {debt : ℕ → ℝ} {holdings : I → ℕ → ℝ}
     {netBorrowing : ℕ → ℝ}
     (hpath : DebtPathValid terms game.horizon debt holdings
       netBorrowing) :
-    ∃ eq : GovernedDebtEquilibrium par b game terms,
+    ∃ eq : GovernedDebtEquilibrium (P := P) par b game terms,
       eq.governed = governed ∧ eq.debt = debt := by
   refine ⟨⟨governed, debt, holdings, netBorrowing,
     fun t => fundsWithDebt terms
@@ -441,7 +442,8 @@ theorem rate_above_return_no_debt
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (terms : DebtTerms) (eq : DebtEquilibrium par menu b T terms)
+    (terms : DebtTerms)
+    (eq : DebtEquilibrium (P := P) par menu b T terms)
     (Rg : ℝ) (hRg : Rg < terms.grossRate)
     (hopt : ∀ t < T, ∀ x : ℝ, 0 ≤ x →
       borrowGain terms.grossRate Rg x
@@ -551,7 +553,7 @@ theorem debt_regime_witness :
   obtain ⟨par, V, menu, b, Good, s0, sel, hGood, hs0, hbK, hbKc,
     hdom, hregime, hstep, heq, hL, hC, hY, hK, hKc⟩ :=
     equilibrium_witness
-  have hbase : EndogenousEquilibrium par menu b 2 :=
+  have hbase : EndogenousEquilibrium (P := Unit) par menu b 2 :=
     ⟨fun _ => s0, fun _ => sel,
       fun _ => JointComputeFactorChoice.unitCost par.q par.a,
       fun _ _ => hdom, fun _ _ => hregime,

@@ -413,7 +413,7 @@ theorem gammaI_defined (ph savings retained alloc Kc : ℝ)
 context: funds are saving plus retained at the derived
 selection, so the defined rate at context fields is the rate at
 Stage 1251 funding fields. -/
-theorem gammaI_ctxOf (par : ComputeEquilibriumParams I κ J)
+theorem gammaI_ctxOf [Nonempty J] (par : ComputeEquilibriumParams I κ J)
     (s : ESCBookBudgetDynamics.EndogenousState I P J)
     (sel : EndogenousDateConsistency.DerivedSelection J) :
     gammaIOf par.ph
@@ -780,8 +780,7 @@ theorem pro_rata_unfinanceable :
       (γ := (1 / 4 : ℝ)) (s := (1 / 2 : ℝ)) (V0 := (1 : ℝ))
       (by norm_num)).2.2⟩,
     fun m hm =>
-      (EndogenousComputeSubscriptions
-        .subscription_clearing_exists m hm).1⟩
+      (EndogenousComputeSubscriptions.subscription_clearing_exists m hm).1⟩
 
 #print axioms OwnershipShareMap.pro_rata_unfinanceable
 
@@ -838,8 +837,7 @@ theorem share_map_regressions
     fun t => ?_,
     fun w hw hstep =>
       OwnerWeights.kappa_pinned hw V.hβi hx0pos hstep,
-    (EndogenousIncomeExpenditureSaving
-      .saving_weights_not_identified par s V hs).1⟩
+    (EndogenousIncomeExpenditureSaving.saving_weights_not_identified par s V hs).1⟩
   have hstep := hpath.2.2.2.2.1 t
   have hlamAt := hpath.2.2.1 t
   have hagree := lamUsed_eq_votedRule c hcap

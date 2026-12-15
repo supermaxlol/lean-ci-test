@@ -246,7 +246,12 @@ theorem frozen_iff
           by_cases hk : k = i
           · rw [hk]; simp
           · rw [Pi.single_eq_of_ne hk],
-        by rw [Finset.sum_pi_single]; simp⟩
+        by
+          rw [Finset.sum_eq_single i]
+          · simp
+          · intro k _ hk
+            simp [hk]
+          · simp⟩
     have hj := congrFun (h (Pi.single i 1) hx) j
     unfold ConstrainedShares.stepK at hj
     rw [weightsOf_eq_const par hβeq,
@@ -303,7 +308,15 @@ theorem sharePathOf_eq_jointPath
         (sharePathOf par con γi x0 t) = _
     rw [successor_eq_issue par hc hβeq con γi _ hsimplex,
       hlam t, ih]
-    rfl
+    have hjs := GrantSaving.jointPath_simplex γi lam (fun _ => c)
+      x0 hγi hlam0 hlam1 (fun _ => hc) hx0 t
+    have hstep : GrantSaving.jointPath γi lam (fun _ => c) x0
+          (t + 1)
+        = VotedOwnership.issue γi lam
+            (GrantSaving.jointPath γi lam (fun _ => c) x0 t) := by
+      show GrantSaving.jointStep γi lam (fun _ => c) _ = _
+      exact EqualPatienceN.joint_equal γi lam c hc _ hjs.2
+    rw [hstep]
 
 #print axioms EqualPatienceFrozen.sharePathOf_eq_jointPath
 
@@ -524,7 +537,7 @@ theorem crra_equal_frozen
     (γi : ℝ) (hγi : 0 ≤ γi) (x : I → ℝ)
     (hx : VotedOwnership.Simplex x) :
     OwnershipShareMap.weightsCRRA par
-        = fun _ => c ^ (1 / par.σ) ∧
+        = (fun _ => c ^ (1 / par.σ)) ∧
     OwnershipShareMap.shareSuccessorCRRA par con γi x
       = VotedOwnership.issue γi
           (GovernanceFeedbackAndAmendment.lamUsed con x) x ∧

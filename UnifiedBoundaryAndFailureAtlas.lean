@@ -877,6 +877,7 @@ theorem cited_recognition_shortfall :
 `majority_cycle`, cited in full: A beats B, B beats C, C beats A, nothing
 on the menu unbeaten. Agenda order, not majority preference, selects the
 outcome. -/
+open Classical in
 theorem cited_governance_cycle :
     VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
@@ -903,6 +904,7 @@ dishonoured run and expected solvency without law solvency (financial),
 concentration behind a cap and the floor without a fixed point
 (institutional), the unbeaten-free cycle (coordination). Exhaustiveness is
 not part of the package and is not claimed. -/
+open Classical in
 theorem atlas_package :
     (∀ leg : ViabilityLeg, ∃ mode : FailureMode, modeLeg mode = leg) ∧
     (∀ leg : ViabilityLeg, ∃ m : LegMargins, LegFails m leg ∧ ∀ other : ViabilityLeg, other ≠ leg →

@@ -315,7 +315,9 @@ theorem share_region {theta p e : ℝ} (hp : 0 < p) (he : 0 < e) :
       ∧ (0 < theta → theta < 1 →
         p * HouseholdComputeDemand.computeDemand theta p e / e ∈ Ioo 0 1)
       ∧ p * HouseholdComputeDemand.computeDemand 2 p e / e = 2 := by
-  have h := (HouseholdComputeDemand.theta_endogenous_share hp he).1
+  have h :=
+    (HouseholdComputeDemand.theta_endogenous_share (θ := theta)
+      hp he).1
   refine ⟨h, fun h0 h1 => ⟨by rw [h]; exact h0, by rw [h]; exact h1⟩, ?_⟩
   exact (HouseholdComputeDemand.theta_endogenous_share (θ := 2) hp he).1
 

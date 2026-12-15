@@ -708,7 +708,7 @@ theorem tolerance_and_material_difference (s : ArchitectureSystem) :
     · right
       linarith
   · intro extra
-    unfold differenceOf outputGap
+    unfold outputGap differenceOf
     ring
   · unfold differenceOf
     ring

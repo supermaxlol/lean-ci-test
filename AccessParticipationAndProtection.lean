@@ -486,7 +486,7 @@ theorem minimum_external_attained (a b : ℝ) (ha : 0 ≤ a)
     (∀ E : ℝ,
       (∃ p : ℝ, 0 ≤ p ∧ p ≤ a ∧ p ≤ b ∧ a + b ≤ 2 * p + E) →
       minExternal a b ≤ E) := by
-  refine ⟨ha, le_refl a, hab.le, by unfold minExternal; ring,
+  refine ⟨ha, le_refl a, hab.le, (by unfold minExternal; ring),
     fun E hE => ?_⟩
   exact (two_type_feasible_iff_min_external a b E ha hab).mp hE
 
@@ -889,7 +889,7 @@ theorem access_participation_protection_package (a b V τ γi
   unfold minExternal at hgap
   have hvol : Voluntary ⟨a, τ * V, a + b, ![a, b],
       Finset.univ⟩ := by
-    intro j -
+    intro j _
     fin_cases j
     · show a ≤ a
       exact le_refl a
@@ -986,14 +986,15 @@ theorem witness_access_participation_protection :
     VoluntaryComputeRiskPool.voluntary_pool_excludes_worst_risks
       (S := Fin 1) (fun _ => 1) (fun s => by norm_num) (by simp)
       (show (1 : ℝ) < 3 by norm_num)
-  refine ⟨by norm_num, by norm_num, by unfold minExternal;
-      norm_num, by unfold minLevyRate; norm_num,
-    by unfold participationThreshold; norm_num, ?_, ?_,
+  refine ⟨by norm_num, by norm_num,
+    (by unfold minExternal; norm_num),
+    (by unfold minLevyRate; norm_num),
+    (by unfold participationThreshold; norm_num), ?_, ?_,
     hthresh, hrate, ?_, hstep, hholdings,
     fun k hk => AccessFinance.whole_unit_excludes (P := 2)
       (m := 1) (by norm_num) (k := k) hk (by norm_num),
     by norm_num, by norm_num, hlow, hhigh⟩
-  · intro j -
+  · intro j _
     fin_cases j <;> norm_num
   · unfold Funded
     simp only [Finset.card_univ, Fintype.card_fin]

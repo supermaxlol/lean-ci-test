@@ -153,7 +153,7 @@ theorem defaultsAt_iff_shortfall_pos (c : DebtChain) (k : ℕ) :
 /-- Link `k` as a Stage 1291 debt contract between
 enterprises `k` and `k + 1`, gross rate `3 / 2`, principal
 chosen so the face is `faces k`. -/
-def contractAt (c : DebtChain) (k : ℕ) :
+noncomputable def contractAt (c : DebtChain) (k : ℕ) :
     DebtContractPrimitive.DebtContract ℕ where
   borrower := k
   lender := k + 1
@@ -174,7 +174,7 @@ theorem face_contractAt (c : DebtChain) (k : ℕ) :
 
 /-- The amount settled on link `k`'s contract at its
 receipts: the Stage 1291 obligation amount. -/
-def settlementAmount (c : DebtChain) (k : ℕ) : ℝ :=
+noncomputable def settlementAmount (c : DebtChain) (k : ℕ) : ℝ :=
   (DebtContractPrimitive.debtObligation (contractAt c k)
     (c.receipts k + payment c k)).amount
 

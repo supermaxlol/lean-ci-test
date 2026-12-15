@@ -146,6 +146,8 @@ namespace ConstitutionalIntegrityAndSafeguards
 
 open Finset
 
+open scoped Classical
+
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- The integrity package: every supplied object the five legs
@@ -303,13 +305,20 @@ theorem integrity_amendment_unanimity_forever
 #print axioms ConstitutionalIntegrityAndSafeguards.integrity_amendment_unanimity_forever
 
 /-- **Absorption without paralysis at the package quota.**
-Every constitution path whose adoptions are carried by a
-coalition decisive at that date's shares and the constitution's
-amendment quota, strictly preferring the successor, is
-eventually constant; the whole electorate is decisive at every
-date; no coalition missing one holder ever is. Stage 1289
-`entrenchment_headline` at the package tuple: the lock is
-the interval `[1 - floor, 1)`, not height. -/
+Every constitution path staying in the package's finite
+menu whose adoptions are carried by a coalition decisive at
+that date's shares and the constitution's amendment quota,
+strictly preferring the successor, is eventually constant;
+the whole electorate is decisive at every date; no coalition
+missing one holder ever is. The finite-menu hypothesis is
+load-bearing: without it an infinite chain of constitutions
+with strictly increasing payoff sum never absorbs, and
+`Constitution` itself is not a finite type. Mechanism:
+unanimity forces the adopting coalition to be everyone, so
+the payoff sum is a strict potential on the finite menu
+(Stage 1289 `entrenchment_headline`, whose finite-range
+hypothesis the menu membership discharges); the
+lock is the interval `[1 - floor, 1)`, not height. -/
 theorem integrity_absorption_nonparalysis [Nonempty I]
     (pkg : IntegrityPackage I)
     (hyps : IntegrityHypotheses pkg)
@@ -320,18 +329,23 @@ theorem integrity_absorption_nonparalysis [Nonempty I]
       ∃ S : Finset I,
         VotingPower.Decisive (pkg.sharePath t)
             pkg.constitution.amendQuota S ∧
-          ∀ i ∈ S, pay (c t) i < pay (c (t + 1)) i) :
+          ∀ i ∈ S, pay (c t) i < pay (c (t + 1)) i)
+    (hcfin : ∀ t : ℕ, c t ∈ pkg.menu.constitutions) :
     Entrenchment.Absorbing c ∧
       (∀ t : ℕ, Entrenchment.NonParalysing (pkg.sharePath t)
         pkg.constitution.amendQuota) ∧
       (∀ t : ℕ, ∀ i : I,
         ¬ VotingPower.Decisive (pkg.sharePath t)
-          pkg.constitution.amendQuota (Finset.univ \ {i})) :=
-  Entrenchment.entrenchment_headline (I := I) pay pkg.sharePath
-    hyps.shares_sum pkg.floor pkg.constitution.amendQuota
-    hyps.shares_floor
-    (le_trans hyps.amend_floor_interval hyps.quota_above_floor)
-    hyps.quota_below_one c hstep
+          pkg.constitution.amendQuota (Finset.univ \ {i})) := by
+  have hfin : (Set.range c).Finite :=
+    pkg.menu.constitutions.finite_toSet.subset
+      (by rintro y ⟨t, rfl⟩; exact hcfin t)
+  exact Entrenchment.entrenchment_headline (I := I) pay
+    pkg.sharePath hyps.shares_sum pkg.floor
+    pkg.constitution.amendQuota hyps.shares_floor
+    (le_trans hyps.amend_floor_interval
+      hyps.quota_above_floor)
+    hyps.quota_below_one c hfin hstep
 
 #print axioms ConstitutionalIntegrityAndSafeguards.integrity_absorption_nonparalysis
 
@@ -455,6 +469,7 @@ theorem constitutional_integrity_headline [Nonempty I]
         VotingPower.Decisive (pkg.sharePath t)
             pkg.constitution.amendQuota S ∧
           ∀ i ∈ S, pay (c t) i < pay (c (t + 1)) i)
+    (hcfin : ∀ t : ℕ, c t ∈ pkg.menu.constitutions)
     (i : I) (n : ℕ)
     (hcap : 0 < pkg.constitution.voteCap)
     (habove : pkg.constitution.voteCap < pkg.sharePath 0 i)
@@ -500,7 +515,7 @@ theorem constitutional_integrity_headline [Nonempty I]
         ≤ pkg.identityCost) := by
   refine ⟨integrity_floor_forever pkg hyps regimeValue β k,
     integrity_amendment_unanimity_forever pkg hyps,
-    integrity_absorption_nonparalysis pkg hyps pay c hstep,
+    integrity_absorption_nonparalysis pkg hyps pay c hstep hcfin,
     integrity_stable_choice pkg hyps pay, ?_⟩
   exact (integrity_identity_deterrence pkg i n hcap habove hn
     hrec).2.1
@@ -665,8 +680,9 @@ theorem integrity_boundaries :
           (VotingRulesOnMenu.supermajorityRule 1) pay x c' c) ∧
       ¬ ComputeGovernanceAppeals.Standing
         (![3 / 5, 2 / 5] : Fin 2 → ℝ) (1 / 2) 1) := by
-  have hcycle := InfiniteAmendmentCycles
-    .cycle_is_stationary_equilibrium (β := 1 / 2)
+  have hcycle :=
+    InfiniteAmendmentCycles.cycle_is_stationary_equilibrium
+      (β := 1 / 2)
     (by norm_num) (by norm_num)
   have hevasion := DynamicOwnershipVoteCaps.cap_evasion_free_lunch
   have hregressions :=
@@ -682,7 +698,7 @@ theorem integrity_boundaries :
 safeguard floor and at the bottom of the lock interval for
 floor `1 / 4`; vote cap `1 / 8`, below every holder's share so
 the identity leg is non-degenerate. -/
-def integrityWitnessConstitution :
+noncomputable def integrityWitnessConstitution :
     ComputeConstitutionalAmendments.Constitution where
   lo := 0
   quota := 1 / 2
@@ -700,7 +716,7 @@ open and closed regimes, agenda always proposing closure —
 closure is proposed at every date and the floor still holds,
 because the closed regime was filtered out of the safeguarded
 menu. -/
-def integrityWitnessMenu :
+noncomputable def integrityWitnessMenu :
     GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 4) where
   constitutions := {integrityWitnessConstitution}
   accessRegimes :=
@@ -720,7 +736,7 @@ separated powers with nonempty evidence), equal shares `1 / 4`
 maintained at every date, floor `1 / 4`, identity cost `1` at
 weight value `1` — above the deterrence threshold `1 / 8` for
 holder `2` splitting over two identities. -/
-def integrityWitnessPackage : IntegrityPackage (Fin 4) where
+noncomputable def integrityWitnessPackage : IntegrityPackage (Fin 4) where
   menu := integrityWitnessMenu
   safeguards := ConstitutionalSafeguards.witnessSafeguards
   constitution := integrityWitnessConstitution
@@ -830,9 +846,13 @@ theorem constitutional_integrity_witness :
       integrityWitnessPackage.safeguards
       integrityWitnessPackage.constitution
       integrityWitnessPackage.regime).2]
-    refine ⟨Finset.mem_insert_self _ _, ?_⟩
-    intro i _
-    exact Finset.mem_univ i
+    refine ⟨?_, fun i _ => Finset.mem_univ i⟩
+    show integrityWitnessPackage.regime ∈
+      ({ConstitutionalSafeguards.witnessOpen,
+        ConstitutionalSafeguards.witnessClosed} :
+        Finset (ComputeParticipationAccessGovernance.AccessRegime
+          (Fin 4)))
+    exact Finset.mem_insert_self _ _
   have hhyps : IntegrityHypotheses integrityWitnessPackage :=
     { safeguarded := hsg
       constitution_mem := Finset.mem_singleton_self _
@@ -852,7 +872,8 @@ theorem constitutional_integrity_witness :
     ConstitutionalSafeguards.witnessRegimeValue 1 2
     (fun _ _ => 0)
     (fun _ : ℕ => integrityWitnessConstitution)
-    (fun _ => Or.inl rfl) 2 2
+    (fun _ => Or.inl rfl)
+    (fun _ => Finset.mem_singleton_self _) 2 2
     (by show (0 : ℝ) < 1 / 8; norm_num)
     (by show (1 / 8 : ℝ) < 1 / 4; norm_num)
     (by norm_num)
@@ -878,16 +899,19 @@ theorem constitutional_integrity_witness :
         integrityWitnessPackage.weightValue
         (-(((2 : ℝ) - 1) * integrityWitnessPackage.identityCost))
         ≤ 0 := by
-    rw [hhead.2.2.2.2]
-    show (1 : ℝ) * (1 / 4 - 1 / 8) / ((2 : ℝ) - 1) ≤ 1
-    norm_num
+    have hthr := hhead.2.2.2.2.mpr (by
+      norm_num [integrityWitnessPackage,
+        integrityWitnessConstitution,
+        ConstitutionalSafeguards.witnessShares])
+    simpa using hthr
   have hclosed_out : ConstitutionalSafeguards.witnessClosed ∉
       (ConstitutionalSafeguards.safeguardedMenu
         integrityWitnessPackage.menu
         integrityWitnessPackage.safeguards).accessRegimes :=
     integrity_closure_excluded integrityWitnessPackage
       ConstitutionalSafeguards.witnessClosed {0, 1} 2
-      ⟨le_refl _, le_refl _⟩ (by decide) (by decide)
+      ⟨le_refl _, le_refl _⟩
+      (Finset.mem_singleton_self 2) (by decide)
   have hsybil : ∃ n : ℕ, 1 < n ∧
       (∑ j : Fin n,
         min (DynamicOwnershipVoteCaps.splitHolding
