@@ -761,7 +761,7 @@ theorem worked_example_esc_finance :
   · norm_num [ComputeAuditBudgetEquilibrium.auditSpend,
       ComputeAuditBudgetEquilibrium.requiredAudit, Fin.sum_univ_one]
   · norm_num [DynamicComputeRecognitionAppeals.residualError]
-  · exact (ComputeClaimsFinanceabilityBridge.claims_financeable_iff
+  · exact (ComputeClaimsFinanceabilityBridge.claims_financeable_iff.{0, 0, 0, 0, 0, 0, 0}
       ⟨10, 5, 3, [-2, 2], 2⟩).1.mpr
       (by norm_num [ComputeClaimsFinanceabilityBridge.haircut,
         FormationLedgerCore.bufferNeeded])
