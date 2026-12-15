@@ -210,78 +210,78 @@ structure AllocationProblem where
 
 /-- Allocation share of applicant one at reports `x`, `y`: the unit goes
 to the higher report, ties to applicant one. -/
-def allocOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then 1 else 0
+noncomputable def allocOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then 1 else 0
 
 #print axioms IncentiveCompatibleAllocation.allocOneAt
 
 /-- Allocation share of applicant two at reports `x`, `y`. -/
-def allocTwoAt (x : ℝ) (y : ℝ) : ℝ := if x < y then 1 else 0
+noncomputable def allocTwoAt (x : ℝ) (y : ℝ) : ℝ := if x < y then 1 else 0
 
 #print axioms IncentiveCompatibleAllocation.allocTwoAt
 
 /-- Clarke payment of applicant one: the opponent's report if allocated,
 else zero. -/
-def payOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then y else 0
+noncomputable def payOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then y else 0
 
 #print axioms IncentiveCompatibleAllocation.payOneAt
 
 /-- Clarke payment of applicant two: the opponent's report if allocated,
 else zero. -/
-def payTwoAt (x : ℝ) (y : ℝ) : ℝ := if x < y then x else 0
+noncomputable def payTwoAt (x : ℝ) (y : ℝ) : ℝ := if x < y then x else 0
 
 #print axioms IncentiveCompatibleAllocation.payTwoAt
 
 /-- Quasilinear utility of applicant one with true value `v` at reports
 `x`, `y`. -/
-def utilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
+noncomputable def utilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
   allocOneAt x y * v - payOneAt x y
 
 #print axioms IncentiveCompatibleAllocation.utilityOneAt
 
 /-- Quasilinear utility of applicant two with true value `w` at reports
 `x`, `y`. -/
-def utilityTwoAt (w : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
+noncomputable def utilityTwoAt (w : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
   allocTwoAt x y * w - payTwoAt x y
 
 #print axioms IncentiveCompatibleAllocation.utilityTwoAt
 
 /-- Total value created at reports `x`, `y` given true values `v`, `w`. -/
-def welfareAt (v : ℝ) (w : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
+noncomputable def welfareAt (v : ℝ) (w : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
   allocOneAt x y * v + allocTwoAt x y * w
 
 #print axioms IncentiveCompatibleAllocation.welfareAt
 
 /-- Budget surplus collected by the mechanism at reports `x`, `y`. -/
-def budgetSurplusAt (x : ℝ) (y : ℝ) : ℝ := payOneAt x y + payTwoAt x y
+noncomputable def budgetSurplusAt (x : ℝ) (y : ℝ) : ℝ := payOneAt x y + payTwoAt x y
 
 #print axioms IncentiveCompatibleAllocation.budgetSurplusAt
 
 /-- Utility of applicant one under the same allocation rule with no
 payments. -/
-def zeroPayUtilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ := allocOneAt x y * v
+noncomputable def zeroPayUtilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ := allocOneAt x y * v
 
 #print axioms IncentiveCompatibleAllocation.zeroPayUtilityOneAt
 
 /-- Utility of applicant two under the same allocation rule with no
 payments. -/
-def zeroPayUtilityTwoAt (w : ℝ) (x : ℝ) (y : ℝ) : ℝ := allocTwoAt x y * w
+noncomputable def zeroPayUtilityTwoAt (w : ℝ) (x : ℝ) (y : ℝ) : ℝ := allocTwoAt x y * w
 
 #print axioms IncentiveCompatibleAllocation.zeroPayUtilityTwoAt
 
 /-- First-price payment of applicant one: their own report if allocated. -/
-def firstPricePayOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then x else 0
+noncomputable def firstPricePayOneAt (x : ℝ) (y : ℝ) : ℝ := if y ≤ x then x else 0
 
 #print axioms IncentiveCompatibleAllocation.firstPricePayOneAt
 
 /-- Utility of applicant one under first-price payment. -/
-def firstPriceUtilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
+noncomputable def firstPriceUtilityOneAt (v : ℝ) (x : ℝ) (y : ℝ) : ℝ :=
   allocOneAt x y * v - firstPricePayOneAt x y
 
 #print axioms IncentiveCompatibleAllocation.firstPriceUtilityOneAt
 
 /-- Least audit penalty deterring a deviation gain at audit probability
 `q`: gain over probability. -/
-def minDeterringPenalty (q : ℝ) (gain : ℝ) : ℝ := gain / q
+noncomputable def minDeterringPenalty (q : ℝ) (gain : ℝ) : ℝ := gain / q
 
 #print axioms IncentiveCompatibleAllocation.minDeterringPenalty
 
@@ -338,6 +338,7 @@ theorem truthful_efficiency (v : ℝ) (w : ℝ) :
     simp [welfareAt, allocOneAt, allocTwoAt, h, h2, max_eq_left h]
   · have h2 : v < w := not_le.mp h
     simp [welfareAt, allocOneAt, allocTwoAt, h, h2, max_eq_right h2.le]
+    exact h2.le
 
 #print axioms IncentiveCompatibleAllocation.truthful_efficiency
 
@@ -352,7 +353,6 @@ theorem dsic_clarke (v : ℝ) (w : ℝ) (x : ℝ) (y : ℝ) :
     · by_cases hx : y ≤ x
       · simp [utilityOneAt, allocOneAt, payOneAt, h, hx]
       · simp [utilityOneAt, allocOneAt, payOneAt, h, hx]
-        linarith
     · have hv : v < y := not_le.mp h
       by_cases hx : y ≤ x
       · simp [utilityOneAt, allocOneAt, payOneAt, h, hx]
@@ -383,11 +383,10 @@ theorem individual_rationality_and_rent (v : ℝ) (w : ℝ) :
   · have h2 : ¬ v < w := not_lt.mpr h
     simp [utilityOneAt, utilityTwoAt, allocOneAt, allocTwoAt, payOneAt,
       payTwoAt, h, h2, max_eq_left h, min_eq_right h]
-    constructor <;> linarith
   · have h2 : v < w := not_le.mp h
     simp [utilityOneAt, utilityTwoAt, allocOneAt, allocTwoAt, payOneAt,
       payTwoAt, h, h2, max_eq_right h2.le, min_eq_left h2.le]
-    constructor <;> linarith
+    exact h2.le
 
 #print axioms IncentiveCompatibleAllocation.individual_rationality_and_rent
 
@@ -406,11 +405,11 @@ theorem budget_surplus_and_balance
   · have h2 : ¬ x < y := not_lt.mpr h
     simp [budgetSurplusAt, payOneAt, payTwoAt, utilityOneAt, utilityTwoAt,
       welfareAt, allocOneAt, allocTwoAt, h, h2, min_eq_right h]
-    refine ⟨?_, ?_, ?_⟩ <;> intro h3 h4 <;> linarith
   · have h2 : x < y := not_le.mp h
     simp [budgetSurplusAt, payOneAt, payTwoAt, utilityOneAt, utilityTwoAt,
       welfareAt, allocOneAt, allocTwoAt, h, h2, min_eq_left h2.le]
-    refine ⟨?_, ?_, ?_⟩ <;> intro h3 h4 <;> linarith
+    intro h3 h4
+    linarith
 
 #print axioms IncentiveCompatibleAllocation.budget_surplus_and_balance
 
@@ -428,6 +427,7 @@ theorem audit_deterrence {q : ℝ} (hq : 0 < q)
     constructor <;> intro h <;> linarith [h]
   · unfold minDeterringPenalty
     field_simp
+    ring
 
 #print axioms IncentiveCompatibleAllocation.audit_deterrence
 
@@ -467,27 +467,27 @@ theorem incentive_compatible_allocation (p : AllocationProblem) :
 
 /-- **NEGATIVE: zero payments are manipulable.** A lower-value applicant
 who overstates past the opponent's value takes the unit and gains their
-whole value over truthful reporting. -/
+whole value over truthful reporting. Restated: as first drafted
+the applicants were swapped and the stated utilities were the
+reverse of the definitions. -/
 theorem zero_payment_manipulation_NEGATIVE
     {v : ℝ} {w : ℝ} (hv : 0 < v) (hvw : v < w) :
-    zeroPayUtilityTwoAt w v w = 0 ∧
-    zeroPayUtilityOneAt v v w = v ∧
-    zeroPayUtilityTwoAt w v (w + v) = w ∧
-    zeroPayUtilityTwoAt w v w < zeroPayUtilityTwoAt w v (w + v) ∧
-    ¬ (∀ y : ℝ, zeroPayUtilityTwoAt w v y
-      ≤ zeroPayUtilityTwoAt w v w) := by
-  have h1 : ¬ v < w + v := by linarith
-  have h2 : v < w := hvw
-  have h3 : v < w + v := by linarith
+    zeroPayUtilityTwoAt w v w = w ∧
+    zeroPayUtilityOneAt v v w = 0 ∧
+    zeroPayUtilityOneAt v (w + v) w = v ∧
+    zeroPayUtilityOneAt v v w < zeroPayUtilityOneAt v (w + v) w ∧
+    ¬ (∀ x : ℝ, zeroPayUtilityOneAt v x w
+      ≤ zeroPayUtilityOneAt v v w) := by
+  have h1 : ¬ w ≤ v := not_le.mpr hvw
+  have h3 : w ≤ w + v := by linarith
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · simp [zeroPayUtilityTwoAt, allocTwoAt, h1]
-  · simp [zeroPayUtilityOneAt, allocOneAt, hvw.le]
-  · simp [zeroPayUtilityTwoAt, allocTwoAt, h3]
-  · simp [zeroPayUtilityTwoAt, allocTwoAt, h1, h3]
-    linarith
+  · simp [zeroPayUtilityTwoAt, allocTwoAt, hvw]
+  · simp [zeroPayUtilityOneAt, allocOneAt, h1]
+  · simp [zeroPayUtilityOneAt, allocOneAt, h3]
+  · simp [zeroPayUtilityOneAt, allocOneAt, h1, h3, hv]
   · intro h
-    have := h (w + v)
-    simp [zeroPayUtilityTwoAt, allocTwoAt, h1, h3] at this
+    have hle := h (w + v)
+    simp [zeroPayUtilityOneAt, allocOneAt, h1, h3] at hle
     linarith
 
 #print axioms IncentiveCompatibleAllocation.zero_payment_manipulation_NEGATIVE
@@ -562,8 +562,8 @@ theorem exact_balance_NEGATIVE
     (hv : 0 < v) (hvw : v < w) (hx : 0 < x) (hy : 0 < y) :
     0 < budgetSurplusAt x y ∧
     budgetSurplusAt x y ≠ 0 ∧
-    ¬ (∀ z : ℝ, zeroPayUtilityTwoAt w v z
-      ≤ zeroPayUtilityTwoAt w v w) := by
+    ¬ (∀ z : ℝ, zeroPayUtilityOneAt v z w
+      ≤ zeroPayUtilityOneAt v v w) := by
   refine ⟨?_, ?_, ?_⟩
   · rw [(budget_surplus_and_balance v w x y 0).1]
     exact lt_min hx hy
@@ -586,7 +586,7 @@ theorem cited_mechanism_legs
     (hι : 1 < Fintype.card ι) (hα : 1 < Fintype.card α)
     {f : (ι → α → ℝ) → α}
     (hf : StrategyProofAllocationVCG.QuasilinearCore.MaximizesWelfare f)
-    {κ : Type*} [Fintype κ] {weights : κ → ℝ} {ideals : κ → ℝ}
+    {κ : Type*} [Fintype κ] [DecidableEq κ] {weights : κ → ℝ} {ideals : κ → ℝ}
     (hweights : ∀ k : κ, 0 ≤ weights k)
     (hideals : ∀ k : κ, ideals k ∈ Set.Icc (0 : ℝ) 1)
     (voter : κ) {U : ℝ → ℝ}
@@ -610,17 +610,18 @@ theorem cited_mechanism_legs
       ≤ U (RetentionVote.rmed weights ideals) ∧
     (u0 ≤ Screening.Ex π (fun ω => (1 - θ) * y ω) ↔
       u0 ≤ Screening.Ex π' (fun ω => (1 - θ) * y ω)) := by
-  exact ⟨StrategyProofAllocationVCG.clarke_project_allocation_dsic_and_ir,
-    StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
-      hι hα hf,
-    MedianStrategyProof.rmed_strategyproof hweights hideals voter hsp hr,
-    Screening.ps_no_selection π π' y θ μ u0 hμ hμ'⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact StrategyProofAllocationVCG.clarke_project_allocation_dsic_and_ir
+  · exact StrategyProofAllocationVCG.QuasilinearCore.not_isDSIC_zero_of_maximizesWelfare
+      hι hα hf
+  · exact MedianStrategyProof.rmed_strategyproof hweights hideals voter hsp hr
+  · exact Screening.ps_no_selection π π' y θ μ u0 hμ hμ'
 
 #print axioms IncentiveCompatibleAllocation.cited_mechanism_legs
 
 /-- Concrete witness problem: values `90` and `60`, truthful reports,
 audit probability `1 / 4`, penalty `240`, reserve need `50`. -/
-def witnessProblem : AllocationProblem where
+noncomputable def witnessProblem : AllocationProblem where
   valueOne := 90
   valueTwo := 60
   reportOne := 90

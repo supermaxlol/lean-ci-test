@@ -289,7 +289,7 @@ theorem excessDemand_nonempty_convex_closed
         Finset.sum_add_distrib, Finset.mul_sum]
     refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)) <;>
       simp only [Prod.fst_add, Prod.snd_add, Prod.fst_smul,
-        Prod.snd_smul, smul_eq_mul]
+        Prod.snd_smul, smul_eq_mul] <;> dsimp only
     · linear_combination
         (gc1.1 + ctx.invGoods
           + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C1
@@ -368,16 +368,19 @@ theorem excessDemand_nonempty_convex_closed
     have hClim : Tendsto (fun n => C (m n)) atTop
         (𝓝 (FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
           ctx.labour p)) := by
-      have hcont := (hfirm.2.1 p hp).comp
+      have hcont := (hfirm.2.1 p
+          (hp : p ∈ Set.Icc tr.pmin tr.pmax)).comp
         (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
-          p hulimm (Eventually.of_forall fun n => hu (m n)))
+          p hulimm (Eventually.of_forall
+            (fun n => hu (m n) :
+              ∀ n, u (m n) ∈ Set.Icc tr.pmin tr.pmax)))
       exact hcont.congr fun n => (hCEq (m n)).symm
     have hgclim : Tendsto (fun n => gc (m n)) atTop
         (𝓝 (HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
           HouseholdComputeDemand.computeDemand par.θ p
             ctx.expenditure)) := by
       apply Tendsto.congr (fun n => (hgcEq (m n)).symm)
-      exact tendsto_const_nhds.prodMk_nhds
+      refine tendsto_const_nhds.prodMk_nhds ?_
       show Tendsto (fun n => par.θ * ctx.expenditure / u (m n)) atTop
         (𝓝 (par.θ * ctx.expenditure / p))
       exact tendsto_const_nhds.div hulimm hppos.ne'
@@ -446,17 +449,23 @@ theorem excessDemand_nonempty_convex_closed
               * FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
                   ctx.labour p))
           exact tendsto_const_nhds.mul hClim
-        exact ((hgclim.fst.add tendsto_const_nhds).add hrc).sub hY
-      · exact (hgclim.snd).sub hClim
+        exact ((hgclim.fst_nhds.add tendsto_const_nhds).add hrc).sub hY
+      · exact (hgclim.snd_nhds).sub hClim
       · exact hClim.sub (tendsto_finsetSum _ fun j _ =>
           (continuous_apply j).tendsto x0 |>.comp hxlimm)
       · exact (tendsto_const_nhds.add
           (tendsto_const_nhds.sub hallimm)).sub tendsto_const_nhds
     have hz0eq := tendsto_nhds_unique hzlmm htuple
+    have hCmem : FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
+          ctx.labour p ∈
+        OperatorBestResponseCorrespondence.firmDemandBR
+          par.A par.α par.γ s.K ctx.labour p := by
+      rw [OperatorBestResponseCorrespondence.firmDemandBR]
+      exact Set.mem_singleton _
     refine ⟨(HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
         HouseholdComputeDemand.computeDemand par.θ p ctx.expenditure),
       FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K ctx.labour p,
-      x0, al0, hgc p hp, Set.mem_singleton _, hx0supply, hal0port, ?_⟩
+      x0, al0, hgc p hp, hCmem, hx0supply, hal0port, ?_⟩
     rw [hz0eq]
 
 #print axioms ComputeMarketClearingMap.excessDemand_nonempty_convex_closed
@@ -514,7 +523,8 @@ theorem clearing_identification
       have h2 := congrArg Prod.snd hz
       have h3 := congrArg Prod.snd h2
       have h4 := congrArg Prod.snd h3
-      exact ⟨h, congrArg Prod.fst h2, congrArg Prod.fst h3, h4⟩
+      exact ⟨h.symm, (congrArg Prod.fst h2).symm,
+        (congrArg Prod.fst h3).symm, h4.symm⟩
     have hCeq : C = FirmOptimalComputeDemand.Cstar par.A par.α par.γ
         s.K ctx.labour p := by
       have h := hC
@@ -549,9 +559,9 @@ theorem clearing_identification
         · push_neg at hfull
           obtain ⟨j', hj'⟩ := hfull
           have hple : p = lam := hslack ⟨j', lt_of_le_of_ne (hfeas.1 j').2
-            (Ne.symm hj')⟩
+            hj'⟩
           have hcostlt : ctx.cost j < lam := by
-            rw [← hcost j, ← hple]
+            rw [hcost j, hple]
             exact hlt
           exact (hmerit j).1 hcostlt
       · have hcostgt : lam < ctx.cost j := by
@@ -616,7 +626,7 @@ theorem clearing_spending_share
     exact h
   have hcomp2 : gc.2 - C = 0 := by
     have h2 := congrArg Prod.snd hz
-    exact congrArg Prod.fst h2
+    exact (congrArg Prod.fst h2).symm
   have hspend : p * gc.2 = par.θ * ctx.expenditure := by
     rw [hgcEq]
     show p * (par.θ * ctx.expenditure / p) = par.θ * ctx.expenditure
@@ -846,7 +856,7 @@ theorem clearing_map_regressions
   refine ⟨fun p hp => ?_, ?_, fun A α γ uc β δ hA' hα' hγ' hγ1' hαγ'
       hβ' hβ1' hδ' hδ1' huc' => ?_, ?_⟩
   · apply Set.Subset.antisymm
-    · rintro ⟨gc, C, x, alloc, hgc, hC, hx, halloc, rfl⟩
+    · rintro z ⟨gc, C, x, alloc, hgc, hC, hx, halloc, rfl⟩
       have hgcEq : gc =
           (HouseholdComputeDemand.goodsDemand par.θ ctx.expenditure,
             HouseholdComputeDemand.computeDemand par.θ p
@@ -872,8 +882,8 @@ theorem clearing_map_regressions
             ctx.inputPrice ctx.req j < tr.pmin
           then ctx.cap j else 0,
         (if ctx.Rg < ctx.Rc then 0 else ctx.funds),
-        by rw [(hhouse.1 p ctx.expenditure hp he).1];
-          exact Set.mem_singleton _,
+        (by rw [(hhouse.1 p ctx.expenditure hp he).1]
+          exact Set.mem_singleton _),
         Set.mem_singleton _, hxMem p hp, hallocMem, rfl⟩
   · have hCcont : ContinuousOn
         (fun p => FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K
@@ -1052,11 +1062,10 @@ theorem clearing_map_not_function
             |>.2 hgt
     have hsum : ∑ j, Function.update xbase j₀ (ctx.cap j₀) j
         = ∑ j, xbase j + ctx.cap j₀ := by
-      rw [Finset.sum_update_of_mem (Finset.mem_univ j₀)]
-      have hj0 : xbase j₀ = 0 := by
-        rw [hxbase]
-        simp only [if_neg (by rw [hpj]; exact lt_irrefl _)]
-      rw [hj0]
+      have hj0 : xbase j₀ = 0 := by simp [hxbase, hpj]
+      rw [Finset.sum_update_of_mem (Finset.mem_univ j₀),
+        Finset.sum_sdiff_eq_sub (Finset.subset_univ {j₀}),
+        Finset.sum_singleton, hj0]
       ring
     refine ⟨_, _, ⟨_, _, xbase, al0, hgc, Set.mem_singleton _,
         hxbaseMem, hal0, rfl⟩,
@@ -1104,7 +1113,7 @@ theorem boundary_price_not_clearing
   · obtain ⟨-, gc, C, x, alloc, hgc, hC, hx, halloc, hz⟩ := hclear
     have hcomp3 : C - ∑ j, x j = 0 := by
       have h2 := congrArg Prod.snd (congrArg Prod.snd hz)
-      exact congrArg Prod.fst h2
+      exact (congrArg Prod.fst h2).symm
     have hx0 : ∀ j, x j = 0 := fun j =>
       ((OperatorBestResponseCorrespondence.supplyBR_characterisation
         ctx.inputPrice ctx.req ctx.cap p x).mp hx).2 j |>.2 (hbelow j)
@@ -1124,7 +1133,7 @@ theorem boundary_price_not_clearing
   · obtain ⟨-, gc, C, x, alloc, hgc, hC, hx, halloc, hz⟩ := hclear
     have hcomp3 : C - ∑ j, x j = 0 := by
       have h2 := congrArg Prod.snd (congrArg Prod.snd hz)
-      exact congrArg Prod.fst h2
+      exact (congrArg Prod.fst h2).symm
     have hxcap : ∀ j, x j = ctx.cap j := fun j =>
       ((OperatorBestResponseCorrespondence.supplyBR_characterisation
         ctx.inputPrice ctx.req ctx.cap p x).mp hx).2 j |>.1 (habove j)

@@ -175,13 +175,13 @@ def failProbAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
 #print axioms FinancialScreeningAndMonitoring.failProbAt
 
 /-- Posterior probability the project is good, given a pass at precision `q`. -/
-def posteriorPassAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
+noncomputable def posteriorPassAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
   m.prior * q / passProbAt m q
 
 #print axioms FinancialScreeningAndMonitoring.posteriorPassAt
 
 /-- Posterior probability the project is good, given a fail at precision `q`. -/
-def posteriorFailAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
+noncomputable def posteriorFailAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
   m.prior * (1 - q) / failProbAt m q
 
 #print axioms FinancialScreeningAndMonitoring.posteriorFailAt
@@ -206,20 +206,20 @@ def failValueAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
 #print axioms FinancialScreeningAndMonitoring.failValueAt
 
 /-- Conditional expected net value given a pass. -/
-def conditionalPassAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
+noncomputable def conditionalPassAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
   passValueAt m q / passProbAt m q
 
 #print axioms FinancialScreeningAndMonitoring.conditionalPassAt
 
 /-- Conditional expected net value given a fail. -/
-def conditionalFailAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
+noncomputable def conditionalFailAt (m : ScreeningProblem) (q : ℝ) : ℝ :=
   failValueAt m q / failProbAt m q
 
 #print axioms FinancialScreeningAndMonitoring.conditionalFailAt
 
 /-- Precision threshold at which the pass group breaks even: bad-value exposure
 over total value exposure. -/
-def acceptanceThreshold (m : ScreeningProblem) : ℝ :=
+noncomputable def acceptanceThreshold (m : ScreeningProblem) : ℝ :=
   (1 - m.prior) * (-m.badValue) / (m.prior * m.goodValue
       + (1 - m.prior) * (-m.badValue))
 
@@ -287,27 +287,27 @@ def undetectedLoss (m : ScreeningProblem) (a : ℝ) : ℝ :=
 #print axioms FinancialScreeningAndMonitoring.undetectedLoss
 
 /-- Quadratic monitoring cost at intensity `a`. -/
-def monitoringCostAt (m : ScreeningProblem) (a : ℝ) : ℝ :=
+noncomputable def monitoringCostAt (m : ScreeningProblem) (a : ℝ) : ℝ :=
   m.monitorCost * a ^ 2 / 2
 
 #print axioms FinancialScreeningAndMonitoring.monitoringCostAt
 
 /-- Net gain of monitoring at intensity `a` over no monitoring: avoided loss
 minus monitoring cost. -/
-def monitoringGain (m : ScreeningProblem) (a : ℝ) : ℝ :=
+noncomputable def monitoringGain (m : ScreeningProblem) (a : ℝ) : ℝ :=
   a * m.diversionLoss - monitoringCostAt m a
 
 #print axioms FinancialScreeningAndMonitoring.monitoringGain
 
 /-- Cost-benefit optimal monitoring intensity: loss over cost coefficient,
 capped at certain monitoring. -/
-def optimalMonitoring (m : ScreeningProblem) : ℝ :=
+noncomputable def optimalMonitoring (m : ScreeningProblem) : ℝ :=
   min 1 (m.diversionLoss / m.monitorCost)
 
 #print axioms FinancialScreeningAndMonitoring.optimalMonitoring
 
 /-- Least monitoring intensity that deters diversion: gain over penalty. -/
-def deterrenceThreshold (m : ScreeningProblem) : ℝ :=
+noncomputable def deterrenceThreshold (m : ScreeningProblem) : ℝ :=
   m.diversionGain / m.penalty
 
 #print axioms FinancialScreeningAndMonitoring.deterrenceThreshold
@@ -455,6 +455,7 @@ theorem pooling_and_separating {m : ScreeningProblem}
   · unfold posteriorFailAt
     rw [hfailHalf]
     field_simp
+    norm_num
   · have hpassVal : passValueAt m (1 / 2) = priorValue m / 2 := by
       unfold passValueAt priorValue; ring
     have hfailVal : failValueAt m (1 / 2) = priorValue m / 2 := by
@@ -523,7 +524,6 @@ theorem acceptance_threshold_rule {m : ScreeningProblem}
   have honeSub : 1 - acceptanceThreshold m = m.prior * m.goodValue
         / (m.prior * m.goodValue + (1 - m.prior) * (-m.badValue)) := by
     unfold acceptanceThreshold
-    rw [eq_div_iff hD.ne']
     field_simp [hD.ne']
     ring
   have hpassIff : (0 ≤ passValueAt m q) ↔ acceptanceThreshold m ≤ q := by
@@ -652,7 +652,8 @@ theorem value_of_information_bounds {m : ScreeningProblem}
   · unfold screenedNet grossValueOfInformation
     constructor <;> intro h <;> linarith
   · intro h
-    unfold screenedNet grossValueOfInformation at h ⊢
+    unfold grossValueOfInformation at h
+    unfold screenedNet grossValueOfInformation
     linarith
 
 #print axioms FinancialScreeningAndMonitoring.value_of_information_bounds
@@ -675,6 +676,7 @@ theorem screened_value_monotone_in_precision {m : ScreeningProblem}
     have h : 0 ≤ (q' - q) * (m.prior * m.goodValue
         - (1 - m.prior) * m.badValue) :=
       mul_nonneg (by linarith) hAB
+    unfold passValueAt
     linarith
   have hsum : ∀ r : ℝ, passValueAt m r + failValueAt m r = priorValue m := by
     intro r
@@ -1004,7 +1006,7 @@ theorem cited_screening_legs {Ω ι S : Type*} [Fintype Ω] [Fintype S]
 /-- Concrete witness: prior `1 / 2`, good value `20`, bad value `-12`, precision
 `3 / 4`, screening cost `1`, diversion gain `6`, penalty `12`, diversion
 loss `8`, monitoring coefficient `16`. -/
-def witnessScreening : ScreeningProblem where
+noncomputable def witnessScreening : ScreeningProblem where
   prior := 1 / 2
   goodValue := 20
   badValue := -12

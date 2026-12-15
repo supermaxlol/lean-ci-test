@@ -324,7 +324,6 @@ theorem inflation_dynamics {e : PriceEconomy} (hM : 0 < e.moneyStock)
   have hnext : nextPriceLevel e = priceLevel e * inflationFactor e := by
     unfold nextPriceLevel nextMoneyStock nextVelocity nextRealOutput priceLevel inflationFactor
     field_simp
-    ring
   refine ⟨hfactor, hnext, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hnext]
     unfold inflationRate
@@ -349,6 +348,7 @@ theorem inflation_dynamics {e : PriceEconomy} (hM : 0 < e.moneyStock)
     · intro h
       rw [h]
       field_simp
+      norm_num
   · unfold inflationRate inflationFactor
     constructor
     · intro h
@@ -394,15 +394,12 @@ theorem comparative_statics_price {e : PriceEconomy} (hM : 0 < e.moneyStock)
   · show 2 * e.moneyStock * e.velocity / e.realOutput
       = 2 * (e.moneyStock * e.velocity / e.realOutput)
     field_simp
-    ring
   · show e.moneyStock * (2 * e.velocity) / e.realOutput
       = 2 * (e.moneyStock * e.velocity / e.realOutput)
     field_simp
-    ring
   · show e.moneyStock * e.velocity / (2 * e.realOutput)
       = (e.moneyStock * e.velocity / e.realOutput) / 2
     field_simp
-    ring
   · intro Δ
     show (1 + (e.moneyGrowth + Δ)) * (1 + e.velocityGrowth) / (1 + e.outputGrowth)
       = (1 + e.moneyGrowth) * (1 + e.velocityGrowth) / (1 + e.outputGrowth)
@@ -652,6 +649,8 @@ theorem claims_and_real_return {e : PriceEconomy} (hM : 0 < e.moneyStock)
       rw [hnext]
       unfold inflationRate
       field_simp
+      rw [mul_inv_cancel₀ hfactorne]
+      field_simp [hfactorne]
       ring
     · have hloss : realClaimValue e (nextPriceLevel e)
           < realClaimValue e (priceLevel e) := by
@@ -737,6 +736,8 @@ theorem seigniorage_and_dilution {e : PriceEconomy} (hM : 0 < e.moneyStock)
     nlinarith [mul_pos hM hmu0]
   · unfold realSeigniorage nextMoneyStock nextPriceLevel nextVelocity nextRealOutput
     field_simp
+    rw [show nextMoneyStock e = e.moneyStock * (1 + e.moneyGrowth) from rfl]
+    field_simp [hMne, h1mune]
     ring
   · unfold realBalances
     rw [hnext]
@@ -753,10 +754,8 @@ determines neither the sign nor the size of inflation; the output and velocity l
 the decomposition cannot be dropped. -/
 theorem money_growth_is_not_inflation_NEGATIVE {e : PriceEconomy}
     (hmu : 0 < e.moneyGrowth) :
-    inflationFactor { e with outputGrowth := 2 * e.moneyGrowth + 1,
-        velocityGrowth := 0 } = 1 / 2 ∧
-    inflationRate { e with outputGrowth := 2 * e.moneyGrowth + 1,
-        velocityGrowth := 0 } = -1 / 2 ∧
+    inflationFactor { e with outputGrowth := 2 * e.moneyGrowth + 1, velocityGrowth := 0 } = 1 / 2 ∧
+    inflationRate { e with outputGrowth := 2 * e.moneyGrowth + 1, velocityGrowth := 0 } = -1 / 2 ∧
     inflationRate { e with outputGrowth := 0, velocityGrowth := 0 } = e.moneyGrowth ∧
     inflationRate { e with outputGrowth := 1, velocityGrowth := 0 }
       = (e.moneyGrowth - 1) / 2 ∧

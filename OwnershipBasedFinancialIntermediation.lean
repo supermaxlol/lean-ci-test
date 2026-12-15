@@ -169,43 +169,43 @@ structure OwnershipFund where
 def totalAssets (f : OwnershipFund) : ℝ := f.liquidReserve + f.illiquidAssets
 #print axioms OwnershipBasedFinancialIntermediation.totalAssets
 /-- Net asset value per unit. -/
-def navPerUnit (f : OwnershipFund) : ℝ := totalAssets f / f.unitsOutstanding
+noncomputable def navPerUnit (f : OwnershipFund) : ℝ := totalAssets f / f.unitsOutstanding
 #print axioms OwnershipBasedFinancialIntermediation.navPerUnit
 /-- Units issued for the new contribution at NAV. -/
-def unitsIssuedAtNav (f : OwnershipFund) : ℝ := f.newContribution / navPerUnit f
+noncomputable def unitsIssuedAtNav (f : OwnershipFund) : ℝ := f.newContribution / navPerUnit f
 #print axioms OwnershipBasedFinancialIntermediation.unitsIssuedAtNav
 /-- Assets after the contribution is paid in. -/
 def postIssueAssets (f : OwnershipFund) : ℝ := totalAssets f + f.newContribution
 #print axioms OwnershipBasedFinancialIntermediation.postIssueAssets
 /-- Units after issuance at NAV. -/
-def postIssueUnits (f : OwnershipFund) : ℝ := f.unitsOutstanding + unitsIssuedAtNav f
+noncomputable def postIssueUnits (f : OwnershipFund) : ℝ := f.unitsOutstanding + unitsIssuedAtNav f
 #print axioms OwnershipBasedFinancialIntermediation.postIssueUnits
 /-- Net asset value per unit after issuance at NAV. -/
-def postIssueNav (f : OwnershipFund) : ℝ := postIssueAssets f / postIssueUnits f
+noncomputable def postIssueNav (f : OwnershipFund) : ℝ := postIssueAssets f / postIssueUnits f
 #print axioms OwnershipBasedFinancialIntermediation.postIssueNav
 /-- Units issued for the contribution at a stated price. -/
-def unitsIssuedAtPrice (f : OwnershipFund) (price : ℝ) : ℝ := f.newContribution / price
+noncomputable def unitsIssuedAtPrice (f : OwnershipFund) (price : ℝ) : ℝ := f.newContribution / price
 #print axioms OwnershipBasedFinancialIntermediation.unitsIssuedAtPrice
 /-- Net asset value per unit after issuance at a stated price. -/
-def postIssueNavAtPrice (f : OwnershipFund) (price : ℝ) : ℝ := postIssueAssets f
+noncomputable def postIssueNavAtPrice (f : OwnershipFund) (price : ℝ) : ℝ := postIssueAssets f
     / (f.unitsOutstanding + unitsIssuedAtPrice f price)
 #print axioms OwnershipBasedFinancialIntermediation.postIssueNavAtPrice
 /-- Cash paid redeeming `u` units at NAV. -/
-def redemptionPayment (f : OwnershipFund) (u : ℝ) : ℝ := u * navPerUnit f
+noncomputable def redemptionPayment (f : OwnershipFund) (u : ℝ) : ℝ := u * navPerUnit f
 #print axioms OwnershipBasedFinancialIntermediation.redemptionPayment
 /-- Assets remaining after redeeming `u` units at NAV. -/
-def remainingAssets (f : OwnershipFund) (u : ℝ) : ℝ := totalAssets f - redemptionPayment f u
+noncomputable def remainingAssets (f : OwnershipFund) (u : ℝ) : ℝ := totalAssets f - redemptionPayment f u
 #print axioms OwnershipBasedFinancialIntermediation.remainingAssets
 /-- Units remaining after redeeming `u` units. -/
 def remainingUnits (f : OwnershipFund) (u : ℝ) : ℝ := f.unitsOutstanding - u
 #print axioms OwnershipBasedFinancialIntermediation.remainingUnits
 /-- Pooled variance per project for `k` equicorrelated projects at correlation `rho`. -/
-def pooledVarianceAt (f : OwnershipFund) (k : ℝ)
+noncomputable def pooledVarianceAt (f : OwnershipFund) (k : ℝ)
     (rho : ℝ) : ℝ := rho * f.projectVariance
     + (1 - rho) * f.projectVariance / k
 #print axioms OwnershipBasedFinancialIntermediation.pooledVarianceAt
 /-- Pooled variance per project at the fund's own project count and correlation. -/
-def pooledVariance (f : OwnershipFund) : ℝ := pooledVarianceAt f f.projectCount f.correlation
+noncomputable def pooledVariance (f : OwnershipFund) : ℝ := pooledVarianceAt f f.projectCount f.correlation
 #print axioms OwnershipBasedFinancialIntermediation.pooledVariance
 /-- Total loss when the common shock hits every project. -/
 def correlatedLossTotal (f : OwnershipFund) : ℝ := f.projectCount * f.commonLossPerProject
@@ -218,18 +218,18 @@ def reserveSurplus (f : OwnershipFund) (loss : ℝ)
     (demand : ℝ) : ℝ := f.liquidReserve - requiredReserve loss demand
 #print axioms OwnershipBasedFinancialIntermediation.reserveSurplus
 /-- Reserve coverage of a redemption demand. -/
-def liquidityCoverage (f : OwnershipFund) (demand : ℝ) : ℝ := f.liquidReserve / demand
+noncomputable def liquidityCoverage (f : OwnershipFund) (demand : ℝ) : ℝ := f.liquidReserve / demand
 #print axioms OwnershipBasedFinancialIntermediation.liquidityCoverage
 /-- Cash raisable at once: reserve plus fire-sale proceeds of all illiquid assets. -/
 def liquidationCapacity (f : OwnershipFund) : ℝ :=
   f.liquidReserve + f.fireSalePrice * f.illiquidAssets
 #print axioms OwnershipBasedFinancialIntermediation.liquidationCapacity
 /-- Book amount that must be sold to meet demand beyond the reserve. -/
-def fireSaleBookAmount (f : OwnershipFund) (demand : ℝ) : ℝ :=
+noncomputable def fireSaleBookAmount (f : OwnershipFund) (demand : ℝ) : ℝ :=
   (demand - f.liquidReserve) / f.fireSalePrice
 #print axioms OwnershipBasedFinancialIntermediation.fireSaleBookAmount
 /-- Haircut loss on selling that book amount. -/
-def fireSaleLoss (f : OwnershipFund) (demand : ℝ) : ℝ :=
+noncomputable def fireSaleLoss (f : OwnershipFund) (demand : ℝ) : ℝ :=
   (1 - f.fireSalePrice) * fireSaleBookAmount f demand
 #print axioms OwnershipBasedFinancialIntermediation.fireSaleLoss
 /-- Early redeemer paid from the reserve, up to demand. -/
@@ -251,15 +251,15 @@ def totalCosts (f : OwnershipFund) : ℝ := f.managementFee + f.operatingCost
 def netAssetsAfterCosts (f : OwnershipFund) (assets : ℝ) : ℝ := assets - totalCosts f
 #print axioms OwnershipBasedFinancialIntermediation.netAssetsAfterCosts
 /-- Net asset value per unit after fees and costs. -/
-def netNavAfterCosts (f : OwnershipFund) (assets : ℝ) : ℝ :=
+noncomputable def netNavAfterCosts (f : OwnershipFund) (assets : ℝ) : ℝ :=
   netAssetsAfterCosts f assets / f.unitsOutstanding
 #print axioms OwnershipBasedFinancialIntermediation.netNavAfterCosts
 /-- Holder's payoff at realised assets: their unit share of the pool. -/
-def holdingPayoff (f : OwnershipFund) (assets : ℝ) : ℝ :=
+noncomputable def holdingPayoff (f : OwnershipFund) (assets : ℝ) : ℝ :=
   f.holdingUnits / f.unitsOutstanding * assets
 #print axioms OwnershipBasedFinancialIntermediation.holdingPayoff
 /-- Rest of the holders' payoff at realised assets. -/
-def restPayoff (f : OwnershipFund) (assets : ℝ) : ℝ := (f.unitsOutstanding - f.holdingUnits)
+noncomputable def restPayoff (f : OwnershipFund) (assets : ℝ) : ℝ := (f.unitsOutstanding - f.holdingUnits)
     / f.unitsOutstanding * assets
 #print axioms OwnershipBasedFinancialIntermediation.restPayoff
 /-- Fixed par claim actually paid at realised assets. -/
@@ -270,7 +270,7 @@ def expectedAssets (f : OwnershipFund) : ℝ := f.lowProb * f.lowAssetValue
     + (1 - f.lowProb) * f.highAssetValue
 #print axioms OwnershipBasedFinancialIntermediation.expectedAssets
 /-- Holder's expected payoff across the two states. -/
-def expectedHoldingPayoff (f : OwnershipFund) : ℝ := f.lowProb * holdingPayoff f f.lowAssetValue
+noncomputable def expectedHoldingPayoff (f : OwnershipFund) : ℝ := f.lowProb * holdingPayoff f f.lowAssetValue
     + (1 - f.lowProb) * holdingPayoff f f.highAssetValue
 #print axioms OwnershipBasedFinancialIntermediation.expectedHoldingPayoff
 /-- Senior tier payment in resolution at realised assets. -/
@@ -383,9 +383,9 @@ theorem below_nav_issuance_dilutes {f : OwnershipFund}
     have hkey : f.newContribution
         < navPerUnit f * unitsIssuedAtPrice f price := by
       unfold unitsIssuedAtPrice
-      rw [mul_div_assoc, lt_div_iff₀ hp0]
-      have h := mul_lt_mul_of_pos_left hpnav hC
-      linarith [h]
+      rw [mul_div_assoc', lt_div_iff₀ hp0,
+        mul_comm (navPerUnit f) f.newContribution]
+      exact mul_lt_mul_of_pos_left hpnav hC
     have hexp : navPerUnit f
         * (f.unitsOutstanding + unitsIssuedAtPrice f price)
         = f.unitsOutstanding * navPerUnit f
@@ -518,7 +518,7 @@ theorem reserve_adequacy_threshold {f : OwnershipFund}
         ≤ requiredReserve loss demand') ∧ (f.liquidReserve < requiredReserve loss demand →
       0 < requiredReserve loss demand - f.liquidReserve ∧ f.liquidReserve - loss - demand < 0) ∧
     (requiredReserve loss demand ≤ f.liquidReserve → 0 ≤ f.liquidReserve - loss - demand) := by
-  unfold requiredReserve reserveSurplus
+  unfold reserveSurplus requiredReserve
   refine ⟨rfl, by constructor <;> intro h <;> linarith, by constructor <;> intro h <;> linarith,
     by ring, ?_, ?_, ?_, ?_⟩
   · intro loss' h
@@ -567,8 +567,10 @@ theorem liquidity_provision_and_capacity
       exact mul_div_cancel₀ _ hphi0.ne'
     refine ⟨hbook, by linarith [hproceeds], ?_, ?_⟩
     · unfold fireSaleLoss
-      rw [hproceeds]
-      ring
+      have h2 : (1 - f.fireSalePrice) * fireSaleBookAmount f demand
+          = fireSaleBookAmount f demand
+            - f.fireSalePrice * fireSaleBookAmount f demand := by ring
+      rw [h2, hproceeds]
     · unfold fireSaleLoss fireSaleBookAmount
       have h1 : 0 ≤ (demand - f.liquidReserve)
           / f.fireSalePrice := div_nonneg (by linarith) hphi0.le
@@ -674,7 +676,6 @@ theorem resolution_waterfall_exhaustion {f : OwnershipFund}
         · rw [min_eq_left (by linarith), max_eq_left (by linarith),
             min_eq_left (by linarith), max_eq_left (by linarith),
             min_eq_left (by linarith), min_eq_right (by linarith)]
-          ring
   refine ⟨le_min hS hx, min_le_left _ _, hjunior0, min_le_left _ _,
     hunit0, min_le_left _ _, htotal, ?_, ?_, ?_, ?_, ?_⟩
   · intro h
@@ -765,10 +766,11 @@ theorem loss_allocation_order {f : OwnershipFund}
       rw [hsenior, sub_self]
     · unfold juniorLoss
       rw [hjunior, sub_self]
-    · unfold unitLoss totalClaims
+    · unfold unitLoss
       rw [hunit]
+      unfold totalClaims
       ring
-    · unfold unitLoss totalClaims
+    · unfold unitLoss
       rw [hunit]
       linarith [htot]
 #print axioms OwnershipBasedFinancialIntermediation.loss_allocation_order
@@ -988,7 +990,7 @@ theorem cited_intermediation_legs {ι Ω : Type*}
 #print axioms OwnershipBasedFinancialIntermediation.cited_intermediation_legs
 /-- Concrete witness fund: reserve `120`, illiquid `480`, units `300`, holder `30`, contribution `100`, `25` projects, variance `100`, correlation `1 / 4`, common loss `8`, buffer `90`, demand `60`, fire-sale price `1 / 2`, fee `18`, cost `12`, senior `200`, junior `150`, unit claim `400`, par `750`, states `320`/`900`, low probability `1 / 3`.
 -/
-def witnessFund : OwnershipFund where
+noncomputable def witnessFund : OwnershipFund where
   liquidReserve := 120
   illiquidAssets := 480
   unitsOutstanding := 300

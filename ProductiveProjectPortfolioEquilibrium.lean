@@ -487,6 +487,7 @@ theorem priority_equilibrium {J : Type*} [Fintype J]
         intro j
         unfold prorataAlloc
         rw [if_neg h]
+        rfl
       rw [Finset.sum_congr rfl (fun j _ => hterm j)]
       exact hcited.1
   refine ⟨⟨priorityAlloc P A, fun j => ?_, fun j => ?_, ?_⟩,
@@ -505,7 +506,8 @@ theorem priority_equilibrium {J : Type*} [Fintype J]
   · rw [min_eq_left htotal_ge]
     show (∑ j : J, if j ∈ A then P.savings * netSought P j
         / ∑ i ∈ A, netSought P i else 0) = P.savings
-    exact hcited.2.1
+    convert hcited.2.1 using 2 with j
+    by_cases hj : j ∈ A <;> simp [hj]
   · show priorityAlloc P A j0 = 0
     unfold priorityAlloc
     rw [if_neg hj0]
@@ -687,7 +689,7 @@ theorem subscription_competition {ι : Type*} {J : Type*}
         EndogenousComputeSubscriptions.subscribed (m j)
       ≤ (∑ i : ι, saving i) + ∑ j : J, (m j).retained := by
     rw [hagg_eq]
-    refine add_le_add_right ?_ _
+    refine add_le_add ?_ le_rfl
     apply Finset.sum_le_sum
     intro i _
     have h := mul_le_mul_of_nonneg_right (hshare i) (hsav i)
@@ -747,6 +749,7 @@ theorem multi_project_clearing_full_funding
           (∑ i : ι, e.saving i) (∑ j : J, e.retained j)
           (∑ j : J, e.invGoods j)
           ((∑ j : J, e.invComputeCash j) + d) := by
+  have hclear' := hclear
   obtain ⟨hsub, hhouse, hchan, -⟩ := hclear
   have halloc_total : ∑ j : J, (∑ i : ι, e.alloc i j)
       = ∑ i : ι, e.saving i := by
@@ -770,7 +773,7 @@ theorem multi_project_clearing_full_funding
     rw [Finset.sum_sub_distrib, hsought_total]
     ring
   have hagg := MultiProjectComputePortfolioGE.aggregate_funding_identity
-    (ι := ι) (J := J) e hclear hsav hret sec htrade
+    (ι := ι) (J := J) e hclear' hsav hret sec htrade
   refine ⟨⟨fun j : J => ∑ i : ι, e.alloc i j,
     fun j => Finset.sum_nonneg
       fun i _ => halloc_nonneg i j,
@@ -949,23 +952,19 @@ theorem priority_starves_higher_return_NEGATIVE
   · unfold payoff riskAdjustedReturn symmetricPortfolio
     rw [Fin.sum_univ_two]
     simp
-    ring
   · unfold payoff riskAdjustedReturn symmetricPortfolio
     rw [Fin.sum_univ_two]
     simp
-    ring
   · have hE : payoff (symmetricPortfolio S rk rl) ![S, 0]
         = rk * S := by
       unfold payoff riskAdjustedReturn symmetricPortfolio
       rw [Fin.sum_univ_two]
       simp
-      ring
     have hF : payoff (symmetricPortfolio S rk rl) ![0, S]
         = rl * S := by
       unfold payoff riskAdjustedReturn symmetricPortfolio
       rw [Fin.sum_univ_two]
       simp
-      ring
     rw [hE, hF]
     exact mul_lt_mul_of_pos_right hr hS
 
@@ -1085,8 +1084,7 @@ theorem witness_two_projects :
     (by norm_num [witnessPortfolio]) hnet
     (by rw [hnet1]; norm_num)
     (by simp)
-    (by rw [Finset.sum_singleton, hnet0];
-      norm_num [witnessPortfolio])
+    (by rw [Finset.sum_singleton, hnet0]; norm_num [witnessPortfolio])
   have hF0 : F.alloc 0 = 2 := by
     rw [hFalloc]
     unfold priorityAlloc

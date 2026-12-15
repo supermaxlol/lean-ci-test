@@ -450,7 +450,6 @@ theorem circulation_and_required_stock {e : PaymentEconomy} (hT : 0 < e.paymentV
     constructor
     · unfold requiredStock
       field_simp
-      ring
     · unfold requiredStock
       exact div_pos hT (mul_pos ha hv)
   · intro v₂ hv₂
@@ -628,7 +627,7 @@ theorem issuer_sustainability {e : PaymentEconomy} :
     ring
   refine ⟨hfact, ?_, ?_, ?_, ?_, ?_⟩
   · intro a M hS
-    rw [hfact a M hS (ne_of_gt hS)]
+    rw [hfact a M (ne_of_gt hS)]
     constructor
     · intro h
       by_contra hlt

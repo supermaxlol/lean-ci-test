@@ -176,7 +176,7 @@ structure FirmPopulation (J : Type*) where
 /-- Unit variable cost at common input price `w`: the
 scalar-productivity slice of Stage 1153, where requirements
 `a₀ k / θ j` give unit cost inversely proportional to productivity. -/
-def unitCost {J : Type*} (P : FirmPopulation J) (w : ℝ) (j : J) : ℝ :=
+noncomputable def unitCost {J : Type*} (P : FirmPopulation J) (w : ℝ) (j : J) : ℝ :=
   w / P.productivity j
 
 #print axioms HeterogeneousFirmTechnology.unitCost
@@ -184,7 +184,7 @@ def unitCost {J : Type*} (P : FirmPopulation J) (w : ℝ) (j : J) : ℝ :=
 /-- Operating surplus of firm `j` at output price `p` and input price
 `w`, operating at capacity: margin over unit variable cost, times
 capacity, less fixed cost. -/
-def operatingSurplus {J : Type*} (P : FirmPopulation J) (p w : ℝ)
+noncomputable def operatingSurplus {J : Type*} (P : FirmPopulation J) (p w : ℝ)
     (j : J) : ℝ :=
   (p - unitCost P w j) * P.capacity j - P.fixedCost j
 
@@ -198,7 +198,7 @@ def Active {J : Type*} (P : FirmPopulation J) (p w : ℝ) (j : J) : Prop :=
 #print axioms HeterogeneousFirmTechnology.Active
 
 /-- Mean (unweighted) productivity of a productivity distribution. -/
-def meanProductivity {J : Type*} [Fintype J] (θ : J → ℝ) : ℝ :=
+noncomputable def meanProductivity {J : Type*} [Fintype J] (θ : J → ℝ) : ℝ :=
   (∑ j : J, θ j) / (Fintype.card J : ℝ)
 
 #print axioms HeterogeneousFirmTechnology.meanProductivity
@@ -213,7 +213,7 @@ def aggregateProductivity {J : Type*} [Fintype J] (s θ : J → ℝ) : ℝ :=
 /-- The reallocation term: covariance between output share and
 productivity, share and productivity each centred at their
 equal-share and mean values. -/
-def reallocationTerm {J : Type*} [Fintype J] (s θ : J → ℝ) : ℝ :=
+noncomputable def reallocationTerm {J : Type*} [Fintype J] (s θ : J → ℝ) : ℝ :=
   ∑ j : J, (s j - 1 / (Fintype.card J : ℝ)) * (θ j - meanProductivity θ)
 
 #print axioms HeterogeneousFirmTechnology.reallocationTerm
@@ -273,7 +273,7 @@ theorem selection_upward_in_productivity {J : Type*}
     Active P p w j := by
   have hθj : 0 < P.productivity j := lt_of_lt_of_le hθi hθ
   have hinv : (P.productivity j)⁻¹ ≤ (P.productivity i)⁻¹ :=
-    inv_le_inv_of_le₀ hθi hθ
+    inv_anti₀ hθi hθ
   have hcost : unitCost P w j ≤ unitCost P w i := by
     unfold unitCost
     rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -282,7 +282,7 @@ theorem selection_upward_in_productivity {J : Type*}
       (p - unitCost P w j) * P.capacity j :=
     mul_le_mul_of_nonneg_right (by linarith) hcap0
   unfold Active operatingSurplus at hi ⊢
-  rw [← hcap] at hmargin
+  rw [hcap, hF] at hi
   linarith
 
 #print axioms HeterogeneousFirmTechnology.selection_upward_in_productivity
@@ -662,7 +662,7 @@ theorem witness_two_firm :
       r < witnessPopulation.entryCost 0 / (1 : ℝ) ∧
       ¬ witnessPopulation.entryCost 0 / (1 : ℝ) < r ∧
       ¬ r < witnessPopulation.salvage 0 / (1 : ℝ) := by
-    have h := cited_heterogeneous_base.2.2 (Fin 2) witnessPopulation.entryCost
+    have h := cited_heterogeneous_base.{0, 0, 0, 0, 0}.2.2 (Fin 2) witnessPopulation.entryCost
       witnessPopulation.salvage 1 0
       (by norm_num [witnessPopulation]) (by norm_num)
     simpa using h
