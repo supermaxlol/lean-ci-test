@@ -771,14 +771,15 @@ theorem proved_label_transitive_clean (l : Ledger)
     have h := hpass
     unfold theoremAuditPass labelHonest at h
     rw [hlabel] at h
-    exact ((Bool.and_eq_true_iff).mp h).1
+    simp only [Bool.and_eq_true_iff] at h
+    exact h.1.1.1.1.1.1
   have hall := (List.all_eq_true).mp hclean i hi
   cases hlookup : assumptionById l i with
   | none =>
       rw [hlookup] at hall
       exact absurd hall (by decide)
   | some a =>
-      exact ⟨a, hlookup, hall⟩
+      exact ⟨a, rfl, hall⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.proved_label_transitive_clean
 
@@ -795,7 +796,7 @@ theorem manifest_sync_of_ledger_pass (l : Ledger)
   have hsync : manifestSync l = true := by
     have h := hpass
     simp only [ledgerAuditPass, Bool.and_eq_true_iff] at h
-    exact h.2.1
+    exact h.1.1.2
   have hboth := hsync
   simp only [manifestSync, Bool.and_eq_true_iff,
     List.all_eq_true] at hboth
@@ -808,7 +809,7 @@ theorem manifest_sync_of_ledger_pass (l : Ledger)
         (fun (t : TheoremEntry) => t.id) :=
       (List.contains_iff_mem).mp hmem
     obtain ⟨t, ht, hti⟩ := List.mem_map.mp hmem'
-    exact ⟨t, ht, hti.symm⟩
+    exact ⟨t, ht, hti⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.manifest_sync_of_ledger_pass
 
@@ -823,7 +824,7 @@ theorem flags_of_theorem_pass (l : Ledger) (fuel : Nat)
       t.hypothesisSatisfiable = true := by
   have h := hpass
   simp only [theoremAuditPass, Bool.and_eq_true_iff] at h
-  exact ⟨h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩
+  exact ⟨h.1.1.2, h.1.2, h.2⟩
 
 #print axioms GlobalAssumptionAndDependencyAudit.flags_of_theorem_pass
 
@@ -918,7 +919,7 @@ theorem audit_witness :
       (fun (i : Nat) => if i == 103 then 3
         else if i == 102 then 2 else 1)
       [(103, 101), (103, 102), (102, 101)] = true := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 #print axioms GlobalAssumptionAndDependencyAudit.audit_witness
 
@@ -1089,7 +1090,7 @@ theorem audit_failure_modes_NEGATIVE :
               hasNegative := true
               hypothesisSatisfiable := true } ] } = false ∧
     orphanIds witnessLedger 10 101 = [102, 103] := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 #print axioms GlobalAssumptionAndDependencyAudit.audit_failure_modes_NEGATIVE
 

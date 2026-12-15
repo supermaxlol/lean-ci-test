@@ -444,7 +444,9 @@ theorem samuelson_condition (c : CollectiveSystem) :
 exactly when the second contribution alone falls short of cost while
 the total covers it; a non-contributor with positive benefit gains
 exactly when the other funds the project; raising one contribution
-raises the total and lowers own net benefit by exactly that amount. -/
+raises the total and lowers own net benefit by exactly that amount;
+the second contribution covering cost alone closes the gap, and also
+closes the joint gap when the first contribution is non-negative. -/
 theorem free_rider_and_pivotality (c : CollectiveSystem) :
     ((c.contribution2 < c.projectCost ∧
         c.projectCost ≤ totalContribution c) ↔
@@ -461,7 +463,8 @@ theorem free_rider_and_pivotality (c : CollectiveSystem) :
       netBenefitOf c.benefit1 (c.contribution1 + extra) =
         netBenefitOf c.benefit1 c.contribution1 - extra) ∧
     (c.projectCost ≤ c.contribution2 →
-      fundingGapOf c.projectCost (c.contribution1 + c.contribution2) = 0 ∧
+      (0 ≤ c.contribution1 →
+        fundingGapOf c.projectCost (c.contribution1 + c.contribution2) = 0) ∧
       fundingGapOf c.projectCost c.contribution2 = 0) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · unfold totalContribution
@@ -482,14 +485,16 @@ theorem free_rider_and_pivotality (c : CollectiveSystem) :
       intro total htotal
       unfold fundingGapOf
       exact max_eq_right (by linarith : c.projectCost - total ≤ 0)
-    exact ⟨hgap _ (by linarith), hgap _ hother⟩
+    exact ⟨fun hnonneg => hgap _ (by linarith), hgap _ hother⟩
 
 #print axioms PublicGoodsAndCollectiveInvestment.free_rider_and_pivotality
 
 /-- **Public capital reproduction.** Next public stock minus the stock
 is collective investment minus replacement need; the stock is
 non-declining exactly when investment covers replacement, unchanged
-exactly at equality, and below by exactly the shortfall when short. -/
+exactly at equality, and below by exactly the shortfall when short;
+investment covering replacement plus non-negative upkeep leaves the
+stock non-declining with the upkeep margin to spare. -/
 theorem public_capital_reproduction (c : CollectiveSystem) :
     (nextPublicStock c - c.publicStock =
       c.collectiveInvestment - replacementNeed c) ∧
@@ -501,7 +506,7 @@ theorem public_capital_reproduction (c : CollectiveSystem) :
       nextPublicStock c = c.publicStock -
         (replacementNeed c - c.collectiveInvestment)) ∧
     (replacementNeed c + c.upkeep ≤ c.collectiveInvestment →
-      c.publicStock ≤ nextPublicStock c ∧
+      (0 ≤ c.upkeep → c.publicStock ≤ nextPublicStock c) ∧
       0 ≤ c.collectiveInvestment - replacementNeed c - c.upkeep) := by
   have hdiff : nextPublicStock c - c.publicStock =
       c.collectiveInvestment - replacementNeed c := by
@@ -513,7 +518,7 @@ theorem public_capital_reproduction (c : CollectiveSystem) :
   · intro hshort
     linarith [hdiff]
   · intro hcover
-    exact ⟨by linarith [hdiff], by linarith⟩
+    exact ⟨fun hupkeep => by linarith [hdiff], by linarith⟩
 
 #print axioms PublicGoodsAndCollectiveInvestment.public_capital_reproduction
 

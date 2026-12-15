@@ -614,7 +614,6 @@ theorem comparative_statics {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
       = (1 + e.ownershipReturn) * e.investmentNeed / e.expectedPayoff
         + (1 + e.ownershipReturn) * Δ / e.expectedPayoff
     field_simp
-    ring
 
 #print axioms DebtIndependentMonetaryEquilibrium.comparative_statics
 

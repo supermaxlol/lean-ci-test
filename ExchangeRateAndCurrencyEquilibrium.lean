@@ -749,7 +749,6 @@ theorem scale_neutrality_currency (c : CurrencySystem) :
   · intro factor hfactor
     unfold realRateOf
     field_simp
-    ring
   · intro factor
     unfold realRateOf
     ring

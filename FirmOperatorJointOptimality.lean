@@ -556,63 +556,66 @@ theorem witness_joint :
       (by norm_num [witnessEnv]) (by norm_num [witnessEnv])
       (by norm_num [witnessEnv]) (by norm_num [witnessEnv])
       (by norm_num [witnessEnv]) (by norm_num [witnessEnv])
-      witness_nash ?_ ?_ ?_ ?_ ?_
+      witness_nash
+      (by
+        refine (OperatorBestResponseCorrespondence.supplyBR_characterisation
+          witnessEnv.q witnessEnv.req (fun _ => 2) witnessEnv.p _).mpr
+          ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
+        · fin_cases j <;> norm_num [witnessEnv]
+        · have hcost : HeterogeneousComputeOperators.unitCostOp
+              witnessEnv.q witnessEnv.req j
+              = if j = 0 then 1 else 2 := by
+            unfold HeterogeneousComputeOperators.unitCostOp
+              JointComputeFactorChoice.unitCost
+            simp [witnessEnv, Fin.sum_univ_one]
+          rw [hcost] at hlt
+          fin_cases j <;> norm_num [witnessEnv] at hlt ⊢
+        · have hcost : HeterogeneousComputeOperators.unitCostOp
+              witnessEnv.q witnessEnv.req j
+              = if j = 0 then 1 else 2 := by
+            unfold HeterogeneousComputeOperators.unitCostOp
+              JointComputeFactorChoice.unitCost
+            simp [witnessEnv, Fin.sum_univ_one]
+          rw [hcost] at hgt
+          fin_cases j <;> norm_num [witnessEnv] at hgt ⊢)
+      (by
+        show (∑ j : Fin 2, (if j = 0 then (1 : ℝ) else 0))
+            = FirmOptimalComputeDemand.Cstar 1 0 (1 / 2) 4 4 1
+        rw [witness_cstar, Fin.sum_univ_two]
+        norm_num)
+      (by
+        intro k
+        show (∑ j : Fin 2, (if j = 0 then (1 : ℝ) else 2)
+            * (if j = 0 then (1 : ℝ) else 0)) ≤ 1
+        rw [Fin.sum_univ_two]
+        norm_num)
+      (by norm_num [witnessEnv, ComputeReplacementPolicy.required])
+      (by norm_num [witnessEnv, ComputeReplacementPolicy.required])
       (by norm_num [witnessEnv]) (by norm_num [witnessEnv])
-  · have houtput : ch.output = 2 := by
-      have h4 : (4 : ℝ) ^ ((1 : ℝ) / 2) = 2 := by
-        rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← Real.rpow_natCast,
-          ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
-        norm_num
-      rw [hjoint.output_eq, hcompute]
-      show ComputeAugmentedProduction.Y 1 0 (1 / 2) 4 4
-          (FirmOptimalComputeDemand.Cstar 1 0 (1 / 2) 4 4 1) = 2
-      rw [witness_cstar]
-      unfold ComputeAugmentedProduction.Y
-      have hexp : (1 : ℝ) - 0 - 1 / 2 = 1 / 2 := by norm_num
-      simp only [hexp, Real.rpow_zero, Real.one_rpow, h4]
+  have houtput : ch.output = 2 := by
+    have h4 : (4 : ℝ) ^ ((1 : ℝ) / 2) = 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, ← Real.rpow_natCast,
+        ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
       norm_num
-    refine ⟨ch, hjoint, ?_, houtput, hdispatch, hcapacity, ?_,
-      by rw [hdispatch]; norm_num, by rw [hdispatch]; norm_num,
-      ?_, ?_, by rw [hcapacity, Fin.sum_univ_two]; norm_num⟩
-    · rw [hcompute]
-      exact witness_cstar
-    · rw [hreplacement]
-      norm_num [witnessEnv, ComputeReplacementPolicy.required]
-    · rw [hjoint.input_frontier 0]
-      norm_num [witnessEnv, hdispatch]
-    · rw [hjoint.input_frontier 1]
-      norm_num [witnessEnv, hdispatch]
-  · refine (OperatorBestResponseCorrespondence.supplyBR_characterisation
-      witnessEnv.q witnessEnv.req (fun _ => 2) witnessEnv.p _).mpr
-      ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
-    · fin_cases j <;> norm_num [witnessEnv]
-    · have hcost : HeterogeneousComputeOperators.unitCostOp
-          witnessEnv.q witnessEnv.req j
-          = if j = 0 then 1 else 2 := by
-        unfold HeterogeneousComputeOperators.unitCostOp
-          JointComputeFactorChoice.unitCost
-        simp [witnessEnv, Fin.sum_univ_one]
-      rw [hcost] at hlt
-      fin_cases j <;> norm_num [witnessEnv] at hlt ⊢
-    · have hcost : HeterogeneousComputeOperators.unitCostOp
-          witnessEnv.q witnessEnv.req j
-          = if j = 0 then 1 else 2 := by
-        unfold HeterogeneousComputeOperators.unitCostOp
-          JointComputeFactorChoice.unitCost
-        simp [witnessEnv, Fin.sum_univ_one]
-      rw [hcost] at hgt
-      fin_cases j <;> norm_num [witnessEnv] at hgt ⊢
-  · show (∑ j : Fin 2, (if j = 0 then (1 : ℝ) else 0))
-        = FirmOptimalComputeDemand.Cstar 1 0 (1 / 2) 4 4 1
-    rw [witness_cstar, Fin.sum_univ_two]
+    rw [hjoint.output_eq, hcompute]
+    show ComputeAugmentedProduction.Y 1 0 (1 / 2) 4 4
+        (FirmOptimalComputeDemand.Cstar 1 0 (1 / 2) 4 4 1) = 2
+    rw [witness_cstar]
+    unfold ComputeAugmentedProduction.Y
+    have hexp : (1 : ℝ) - 0 - 1 / 2 = 1 / 2 := by norm_num
+    simp only [hexp, Real.rpow_zero, Real.one_rpow, h4]
     norm_num
-  · intro k
-    show (∑ j : Fin 2, (if j = 0 then (1 : ℝ) else 2)
-        * (if j = 0 then (1 : ℝ) else 0)) ≤ 1
-    rw [Fin.sum_univ_two]
-    norm_num
-  · norm_num [witnessEnv, ComputeReplacementPolicy.required]
-  · norm_num [witnessEnv, ComputeReplacementPolicy.required]
+  refine ⟨ch, hjoint, ?_, houtput, hdispatch, hcapacity, ?_,
+    by rw [hdispatch]; norm_num, by rw [hdispatch]; norm_num,
+    ?_, ?_, by rw [hcapacity, Fin.sum_univ_two]; norm_num⟩
+  · rw [hcompute]
+    exact witness_cstar
+  · rw [hreplacement]
+    norm_num [witnessEnv, ComputeReplacementPolicy.required]
+  · rw [hjoint.input_frontier 0]
+    norm_num [witnessEnv, hdispatch]
+  · rw [hjoint.input_frontier 1]
+    norm_num [witnessEnv, hdispatch]
 
 #print axioms FirmOperatorJointOptimality.witness_joint
 
@@ -669,14 +672,14 @@ theorem joint_not_pinned_at_tie :
           tieEnv.q tieEnv.req j = 1 := by
         unfold HeterogeneousComputeOperators.unitCostOp
           JointComputeFactorChoice.unitCost
-        simp [tieEnv, Fin.sum_univ_one]
+        simp [tieEnv]
       rw [hcost] at hlt
       norm_num [tieEnv] at hlt
     · have hcost : HeterogeneousComputeOperators.unitCostOp
           tieEnv.q tieEnv.req j = 1 := by
         unfold HeterogeneousComputeOperators.unitCostOp
           JointComputeFactorChoice.unitCost
-        simp [tieEnv, Fin.sum_univ_one]
+        simp [tieEnv]
       rw [hcost] at hgt
       norm_num [tieEnv] at hgt
   obtain ⟨ch₁, hj₁, hcomp₁, hdisp₁, hcap₁, hrepl₁⟩ :=

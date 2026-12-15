@@ -585,7 +585,7 @@ theorem transition_investment_cost_benefit
   · intro fund hfund
     ring
   · intro extra
-    unfold netBenefitOf netBenefit
+    unfold netBenefit netBenefitOf
     ring
   · intro habove
     unfold netBenefit netBenefitOf
@@ -835,7 +835,7 @@ serves any non-negative final demand, and the one-good steady stock
 reproduces itself. Stage 815: a bottleneck quantity is at most each
 input, and more of a non-binding input leaves it unchanged. Stage
 1087: transfers plus infrastructure spend exactly the levy. -/
-theorem cited_natural_capital_legs {G : Type} :
+theorem cited_natural_capital_legs {G : Type} [Fintype G] :
     (∀ A : G → G → ℝ,
       (∀ g : G, ∀ j : G, 0 ≤ A g j) →
       SelfReproduction.Productive A →

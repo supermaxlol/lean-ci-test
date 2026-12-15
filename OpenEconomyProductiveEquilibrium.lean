@@ -385,10 +385,10 @@ theorem mirrored_trade_balances (s : TwoEconomySystem) : (homeTradeBalanceForeig
   · intro hexports himports
     have hmirror : foreignTradeBalanceForeign s =
         -homeTradeBalanceForeign s := by
-    unfold foreignTradeBalanceForeign
-        homeTradeBalanceForeign
-    rw [hexports, himports]
-    ring
+      unfold foreignTradeBalanceForeign
+          homeTradeBalanceForeign
+      rw [hexports, himports]
+      ring
     rw [hmirror]
     constructor <;> intro h <;>
     linarith
@@ -454,16 +454,16 @@ theorem overall_balances_sum (s : TwoEconomySystem) : (homeOverallBalanceForeign
       (mirrored_trade_balances s).2.2.2.1 hexports himports
     have hsum : homeOverallBalanceForeign s + foreignOverallBalanceForeign s =
         homeTradeBalanceForeign s + foreignTradeBalanceForeign s := by
-    unfold homeOverallBalanceForeign foreignOverallBalanceForeign
-    ring
+      unfold homeOverallBalanceForeign foreignOverallBalanceForeign
+      ring
     rw [hsum, htrade]
   · intro hexports himports
     have htrade : homeTradeBalanceForeign s + foreignTradeBalanceForeign s = 0 :=
       (mirrored_trade_balances s).2.2.2.1 hexports himports
     have hsum : homeOverallBalanceForeign s + foreignOverallBalanceForeign s =
         homeTradeBalanceForeign s + foreignTradeBalanceForeign s := by
-    unfold homeOverallBalanceForeign foreignOverallBalanceForeign
-    ring
+      unfold homeOverallBalanceForeign foreignOverallBalanceForeign
+      ring
     rw [hsum] at htrade
     constructor <;> intro h <;>
     linarith

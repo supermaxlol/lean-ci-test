@@ -576,10 +576,10 @@ theorem economicBR_domain_closedGraph
     continuous_fst.comp (continuous_snd.comp
       (continuous_snd.comp continuous_subtype_val))
   have hreturn_cont : Continuous
-      (fun s : SignalDomain trunc => s.1.2.2.2.2) :=
+      (fun s : SignalDomain trunc => s.1.2.2.2.2.2) :=
     continuous_snd.comp (continuous_snd.comp
-      (continuous_snd.comp
-        (continuous_snd.comp continuous_subtype_val)))
+      (continuous_snd.comp (continuous_snd.comp
+        (continuous_snd.comp continuous_subtype_val))))
   have hdisp : closedGraph
       (fun s : SignalDomain trunc =>
         OperatorBestResponseCorrespondence.dispatchBR s.1.1
@@ -695,21 +695,21 @@ theorem economicBR_domain_closedGraph
   have hsaving : closedGraph
       (fun s : SignalDomain trunc =>
         HouseholdBestResponseCorrespondence.savingBR
-          par.savingSigma par.savingBeta s.1.2.2.2.2) := by
+          par.savingSigma par.savingBeta s.1.2.2.2.2.2) := by
     have heq : (fun s : SignalDomain trunc =>
           HouseholdBestResponseCorrespondence.savingBR
-            par.savingSigma par.savingBeta s.1.2.2.2.2)
+            par.savingSigma par.savingBeta s.1.2.2.2.2.2)
         = (fun s : SignalDomain trunc =>
           {CRRAComputeHouseholds.savingShare par.savingSigma
-            par.savingBeta s.1.2.2.2.2}) := by
+            par.savingBeta s.1.2.2.2.2.2}) := by
       funext s
-      exact hsaving_base.2.1 s.1.2.2.2.2
+      exact hsaving_base.2.1 s.1.2.2.2.2.2
     rw [heq]
     apply singleton_closedGraph_of_continuous
     exact ((continuousOn_iff_continuous_restrict).mp
       hsaving_base.1).comp
       (Continuous.subtype_mk hreturn_cont
-        (fun s : SignalDomain trunc => s.2.2.2.2.2.1))
+        (fun s : SignalDomain trunc => s.2.2.2.2.2.2.1))
   show closedGraph (fun s : SignalDomain trunc =>
     OperatorBestResponseCorrespondence.dispatchBR s.1.1
         par.capacities par.requirements par.inputCapacities
@@ -725,7 +725,7 @@ theorem economicBR_domain_closedGraph
       HouseholdBestResponseCorrespondence.portfolioBR
         s.1.2.2.2.1 s.1.2.2.2.1 par.portfolioFunds ×ˢ
       HouseholdBestResponseCorrespondence.savingBR
-        par.savingSigma par.savingBeta s.1.2.2.2.2)
+        par.savingSigma par.savingBeta s.1.2.2.2.2.2)
   exact closedGraph_prod_assembly _ _ hdisp
     (closedGraph_prod_assembly _ _ hsup
       (closedGraph_prod_assembly _ _ hfirm

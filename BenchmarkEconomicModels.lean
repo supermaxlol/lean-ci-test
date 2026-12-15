@@ -869,8 +869,8 @@ theorem nonspanning_budget_NEGATIVE :
   · rintro ⟨theta, hx, -⟩
     have h0 := congrFun hx 0
     have h1 := congrFun hx 1
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
-      Pi.add_apply, Pi.zero_apply, zero_add] at h0 h1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
+      Pi.add_apply, zero_add] at h0 h1
     unfold InterestFreeImpl.pay at h0 h1
     rw [Fin.sum_univ_one] at h0 h1
     simp at h0 h1
@@ -899,7 +899,7 @@ theorem headline_benchmarks (par : Params) (u : ℝ → ℝ)
     (hA : 0 < par.prodA) (hbeta : 0 < par.beta) (hbeta1 : par.beta < 1)
     (hdelta : 0 < par.delta) (hgrowth : 0 < par.growth)
     (heYoung : 0 < par.eYoung) (heOld : 0 < par.eOld)
-    (hsigma : 0 < par.sigma) (hshare : 0 < par.saveShare) :
+    (hsigma : 0 < par.sigma) (_hshare : 0 < par.saveShare) :
     par.beta * grossReturn par.alpha par.prodA par.delta
           (ramseyStock par.alpha par.prodA par.beta par.delta) = 1 ∧
       ramseyNetRate par.alpha par.prodA par.beta par.delta =
@@ -1071,7 +1071,7 @@ theorem witness_1359 :
       (fun s => by norm_num) 0 1
       (fun s => by fin_cases s <;> simp <;> norm_num)
       (fun s => by fin_cases s <;> simp <;> norm_num)
-      (by simp) (by simp; norm_num)
+      (by simp; norm_num) (by simp)
       (fun _ => 1) (fun _ => 1)
       (fun i => by norm_num) (fun i => by norm_num)
       (fun _ => Real.log)
