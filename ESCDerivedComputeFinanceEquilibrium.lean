@@ -215,7 +215,7 @@ def institutionalCost (e : EscFinanceEquilibrium) : ℝ :=
 
 /-- The institutional cost share of settled receipts: the price of
 conversion as a fraction of what conversion delivers. -/
-def costShare (e : EscFinanceEquilibrium) : ℝ :=
+noncomputable def costShare (e : EscFinanceEquilibrium) : ℝ :=
   institutionalCost e / e.receipts
 
 /-- Equilibrium, restricted form: quality in range, audit budget
@@ -307,7 +307,7 @@ theorem esc_equilibrium_exists_restricted
       ComputeAuditBudgetEquilibrium.requiredAudit
     exact Finset.sum_nonneg fun i _ =>
       mul_nonneg hc (div_nonneg (hg i) hF.le)
-  have hfin' := (ComputeClaimsFinanceabilityBridge.claims_financeable_iff
+  have hfin' := (ComputeClaimsFinanceabilityBridge.claims_financeable_iff.{0, 0, 0, 0, 0, 0, 0}
     f).1.mp hfin
   have hprice := (ComputeEquityIssueClearing.issue_clears_at_pstar
     issue hgi hlam hlam1 hcash).1
@@ -655,7 +655,8 @@ theorem acceptance_tests_wave8 :
     exact (ComputeSettlementReplayConsistency.retry_idempotent
       expected cc sc s r).2.1 hmode
   · intro f
-    exact (ComputeClaimsFinanceabilityBridge.claims_financeable_iff f).1
+    exact (ComputeClaimsFinanceabilityBridge.claims_financeable_iff.{0, 0, 0, 0, 0, 0, 0}
+      f).1
   · intro P b lines Kc I δw δr δo q S K R T H _ α hα hsum t xs hKc hI
       hpolicy hresale hreserve0 hcash hcum hd0 hd
     obtain ⟨h1, h2, -, -, -, h6⟩ :=
@@ -700,9 +701,9 @@ theorem worked_example_esc_finance :
       ComputeEventRevenueLedger.settledAt
           (⟨[ComputeEventStateContracts.useContract () () 5,
               ComputeEventStateContracts.useContract () () 3],
-            fun _ => [⟨0, 0, .done⟩, ⟨1, 0, .done⟩],
+            fun _ => [⟨0, 0, .done⟩],
             fun t => if t = 0 then ⟨∅, ∅, ∅, ∅⟩
-              else ⟨{0, 1}, {0, 1}, ∅, {0, 1}⟩⟩ :
+              else ⟨{0}, {0}, ∅, {0}⟩⟩ :
             ComputeEventRevenueLedger.RevenueLedger Unit
               ComputeEventStateContracts.JobKind) 1 = 8 ∧
       ComputeAuditBudgetEquilibrium.auditSpend
@@ -967,7 +968,7 @@ theorem boundaries_wave8 :
     exact ⟨h1, h4⟩
   · intro ev σq ha hσ
     obtain ⟨h1, -, h3⟩ :=
-      EndogenousComputeEvidenceQuality.quality_not_truth
+      EndogenousComputeEvidenceQuality.quality_not_truth.{0, 0}
         (σq := σq) ev ha hσ
     exact ⟨h1, h3⟩
   · intro ev σq ha hb hm hσ hcost
@@ -1009,7 +1010,7 @@ theorem boundaries_wave8 :
     exact ⟨h3, h4⟩
   · intro P S _ ψ hψ r hshare hpay s₀ hs₀ b t hdone hout
     obtain ⟨h1, h2, -, -, -⟩ :=
-      ContingentComputePaymentRights.contingent_right_not_cash
+      ContingentComputePaymentRights.contingent_right_not_cash.{_, _, 0}
         (P := P) (S := S) ψ hψ r hshare hpay s₀ hs₀ b t hdone hout
     exact ⟨h1, h2⟩
   · intro P S _ r h0 h1 hpay D s hD ι _ b hB pay hfeas
@@ -1027,8 +1028,8 @@ theorem boundaries_wave8 :
       ComputeEscrowReserveWaterfall.gates_are_vetoes
         (A := A) T cash s hv
     exact ⟨fun g => ⟨(h1 g).1, (h1 g).2.1⟩, h2.1⟩
-  · exact (ComputeSettlementReplayConsistency.replay_not_truth).1
-  · exact (ComputeSettlementReplayConsistency.replay_not_truth).2.1
+  · exact (ComputeSettlementReplayConsistency.replay_not_truth.{0, 0, 0, 0}).1
+  · exact (ComputeSettlementReplayConsistency.replay_not_truth.{0, 0, 0, 0}).2.1
   · intro H J S A _ _ _ _ N hN G x s0 hnever
     obtain ⟨h1, h2, -, -, -⟩ :=
       ComputeSettlementReplayConsistency.consistency_not_liveness
@@ -1036,7 +1037,7 @@ theorem boundaries_wave8 :
         hN G x s0 hnever
     exact ⟨h1, h2⟩
   · exact
-      ComputeClaimsFinanceabilityBridge.recognised_not_financeable.2.2.2.2
+      ComputeClaimsFinanceabilityBridge.recognised_not_financeable.{0}.2.2.2.2
   · exact
       ComputeClaimsFinanceabilityBridge.haircut_cannot_be_waived.2.2.1
 
