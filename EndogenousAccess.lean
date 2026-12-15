@@ -323,6 +323,7 @@ theorem access_successor_preference_based
     have hempty : VotingPower.weight (gatedWeights r x)
         (∅ : Finset I) = 0 := by
       simp [VotingPower.weight]
+    unfold VotingPower.Decisive at hdec
     rw [hempty] at hdec
     exact not_lt_of_ge (mul_nonneg hq htot) hdec
 
@@ -353,8 +354,12 @@ theorem preference_blind_superseded
   refine ⟨fun c => ?_,
     (access_successor_preference_based menu pay x r).2.1
       (fun h => hnopref h.2)⟩
+  have hcond : menu.agendaAccess r ∈ menu.accessRegimes ∧
+      ∃ S : Finset I,
+        ComputeParticipationAccessGovernance.AdmitsVote x r S :=
+    ⟨hmem, hadmits⟩
   unfold GovernanceFeedbackAndAmendment.ruleSuccessor
-  rw [if_pos ⟨hmem, hadmits⟩]
+  rw [if_pos hcond]
 
 #print axioms EndogenousAccess.preference_blind_superseded
 
@@ -399,6 +404,7 @@ theorem closed_no_reopening
       split
       · exact hx i
       · exact le_refl 0
+    unfold VotingPower.Decisive at hdec
     rw [hT] at hdec
     exact not_lt_of_ge (mul_nonneg hq htot) hdec
 
@@ -477,7 +483,8 @@ theorem closure_incidence
     have hsum : ∑ j ∈ Finset.range (k + 1 + 1), β ^ j =
         1 + β * ∑ j ∈ Finset.range (k + 1), β ^ j := by
       rw [Finset.sum_range_succ']
-      simp [pow_succ', Finset.mul_sum]
+      simp only [pow_zero, pow_succ', Finset.mul_sum]
+      ring
     rw [hsum]
     linear_combination β * ih
 
@@ -565,7 +572,7 @@ theorem access_regressions :
 
 /-- Witness open regime: everyone authorised and subscribed,
 majority quota. -/
-def witnessOpen :
+noncomputable def witnessOpen :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 3) where
   auth := Finset.univ
   subscribers := Finset.univ
@@ -575,7 +582,7 @@ def witnessOpen :
 #print axioms EndogenousAccess.witnessOpen
 
 /-- Witness closed regime: incumbents `{0, 1}` only. -/
-def witnessClosed :
+noncomputable def witnessClosed :
     ComputeParticipationAccessGovernance.AccessRegime (Fin 3) where
   auth := {0, 1}
   subscribers := {0, 1}
@@ -585,7 +592,7 @@ def witnessClosed :
 #print axioms EndogenousAccess.witnessClosed
 
 /-- Witness menu: agenda always proposes closure. -/
-def witnessMenu :
+noncomputable def witnessMenu :
     GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 3) where
   constitutions := ∅
   accessRegimes := {witnessOpen, witnessClosed}
@@ -598,7 +605,7 @@ def witnessMenu :
 #print axioms EndogenousAccess.witnessMenu
 
 /-- Witness shares: incumbents hold four fifths between them. -/
-def witnessShares : Fin 3 → ℝ := ![2 / 5, 2 / 5, 1 / 5]
+noncomputable def witnessShares : Fin 3 → ℝ := ![2 / 5, 2 / 5, 1 / 5]
 
 #print axioms EndogenousAccess.witnessShares
 
@@ -674,8 +681,9 @@ theorem endogenous_access_witness :
   have hmem : witnessMenu.agendaAccess witnessOpen ∈
       witnessMenu.accessRegimes := by
     simp [witnessMenu]
-  have hval0 : ∀ (r : ComputeParticipationAccessGovernance
-        .AccessRegime (Fin 3)) (i : Fin 3),
+  have hval0 : ∀ (r :
+        ComputeParticipationAccessGovernance.AccessRegime (Fin 3))
+      (i : Fin 3),
       accessValue witnessMenu witnessRegimeValue witnessShares 1 0
         r i = witnessRegimeValue r i :=
     fun r i => accessValue_zero witnessMenu witnessRegimeValue
@@ -688,12 +696,11 @@ theorem endogenous_access_witness :
   have hrv_closed_inc : ∀ i : Fin 3, i = 0 ∨ i = 1 →
       witnessRegimeValue witnessClosed i = 2 := by
     intro i hi
-    unfold witnessRegimeValue
-    rw [if_pos rfl, if_neg]
-    rcases hi with rfl | rfl <;> decide
+    have hi2 : i ≠ 2 := by
+      rcases hi with rfl | rfl <;> decide
+    simp [witnessRegimeValue, witnessClosed, hi2]
   have hrv_closed2 : witnessRegimeValue witnessClosed 2 = 0 := by
-    unfold witnessRegimeValue
-    rw [if_pos rfl, if_pos rfl]
+    simp [witnessRegimeValue, witnessClosed]
   have hstep_closed : ∀ m : ℕ, accessSuccessor witnessMenu
       (accessValue witnessMenu witnessRegimeValue witnessShares
         1 m) witnessShares witnessClosed = witnessClosed := by
@@ -769,16 +776,23 @@ theorem endogenous_access_witness :
   have hunbeaten : ¬ AccessUnbeaten witnessMenu
       (accessValue witnessMenu witnessRegimeValue witnessShares 1 0)
       witnessShares witnessOpen := by
-    apply (openness_not_self_enforcing witnessMenu
+    have hbeat : ∃ S : Finset (Fin 3),
+        VotingPower.Decisive (gatedWeights witnessOpen witnessShares)
+          witnessOpen.quota S ∧
+          ∀ i ∈ S, accessValue witnessMenu witnessRegimeValue
+              witnessShares 1 0 witnessOpen i <
+            accessValue witnessMenu witnessRegimeValue witnessShares
+              1 0 (witnessMenu.agendaAccess witnessOpen) i := by
+      refine ⟨{0, 1}, hdec, fun i hi => ?_⟩
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hi
+      rw [hval0, hval0]
+      show witnessRegimeValue witnessOpen i <
+        witnessRegimeValue witnessClosed i
+      rw [hrv_open i, hrv_closed_inc i hi]
+      norm_num
+    exact (openness_not_self_enforcing witnessMenu
       (accessValue witnessMenu witnessRegimeValue witnessShares 1 0)
-      witnessShares witnessOpen hmem).1
-    refine ⟨{0, 1}, hdec, fun i hi => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hi
-    rw [hval0, hval0]
-    show witnessRegimeValue witnessOpen i <
-      witnessRegimeValue witnessClosed i
-    rw [hrv_open i, hrv_closed_inc i hi]
-    norm_num
+      witnessShares witnessOpen hmem hbeat).1
   have habsorb : ∀ t : ℕ, accessPath witnessMenu
       witnessRegimeValue witnessShares 1 2 witnessClosed t =
         witnessClosed := by

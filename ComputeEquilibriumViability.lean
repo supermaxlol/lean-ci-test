@@ -220,8 +220,7 @@ def ViableEquilibrium
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
     (B : ℝ) : Prop :=
-  ∃ (eq : FiniteHorizonComputeEquilibriumExistence.
-        FiniteHorizonEquilibrium par tr T Terminal)
+  ∃ (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal)
       (inv : ℕ → ℝ),
     (∀ t < T, (eq.state (t + 1)).Kc
       = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -246,8 +245,7 @@ theorem equilibrium_paths
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonComputeEquilibriumExistence.
-      FiniteHorizonEquilibrium par tr T Terminal) :
+    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal) :
     ∃ inv : ℕ → ℝ,
       (∀ t < T, (eq.state (t + 1)).Kc
         = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -301,8 +299,7 @@ theorem viable_equilibrium_exists_iff_cumulative
     (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
     (Terminal :
       DynamicComputeEquilibriumState.DynamicState I P → Prop)
-    (eq : FiniteHorizonComputeEquilibriumExistence.
-      FiniteHorizonEquilibrium par tr T Terminal)
+    (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal)
     (inv : ℕ → ℝ)
     (hinv : ∀ t < T, (eq.state (t + 1)).Kc
       = (1 - DynamicComputeEquilibriumState.outflowRate par)
@@ -558,8 +555,7 @@ theorem governance_decision_preserves_viability
           - (lines.maintenance t
             + (fee
               + ComputeAuditBudgetEquilibrium.auditSpend m
-                  (ComputeAuditBudgetEquilibrium.
-                    requiredAudit m)
+                  (ComputeAuditBudgetEquilibrium.requiredAudit m)
               + delay))
           - lines.capex t - lines.distributions t) ∧
       0 < ComputeAuditBudgetEquilibrium.auditSpend m
@@ -582,14 +578,12 @@ theorem governance_decision_preserves_viability
         ∀ a, m.gain i ≤ a * m.penalty →
           ComputeAuditBudgetEquilibrium.requiredAudit m i
             ≤ a) ∧
-    ∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    ∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (σ : ℕ → DynamicComputeEquilibriumState.DynamicState
           I P),
       (∀ t, DynamicComputeEquilibriumState.Step par (σ t)
         (σ (t + 1))) →
-      (∀ t, ∃ (ctx : ComputeMarketClearingMap.
-            ClearingContext J ι) (p C : ℝ) (x : J → ℝ)
+      (∀ t, ∃ (ctx : ComputeMarketClearingMap.ClearingContext J ι) (p C : ℝ) (x : J → ℝ)
             (alloc : ℝ),
         ComputeBudgetWalrasConsistency.BudgetConsistent par
           ctx (σ t) t p C x alloc) →
@@ -659,15 +653,12 @@ theorem governance_decision_preserves_viability
       rw [hslack t] at h1
       linarith [le_trans h1 (min_le_right _ _)]
   · intro ι' _ _ m c' hpen hcost hbud alloc halloc
-    exact (ComputeConstitutionalAmendments.
-      amendment_cost_incidence (ι := ι')).1 m c' hpen hcost
+    exact (ComputeConstitutionalAmendments.amendment_cost_incidence (ι := ι')).1 m c' hpen hcost
       hbud alloc halloc
   · intro b spend t
-    exact (ComputeConstitutionalAmendments.
-      amendment_cost_incidence (ι := Fin 1)).2.2.2 b spend t
+    exact (ComputeConstitutionalAmendments.amendment_cost_incidence (ι := Fin 1)).2.2.2 b spend t
   · intro I' P' K' _ c L lines t dV
-    have h := ComputeControllerPrivateBenefits.
-      fee_incidence_dated c L lines t dV
+    have h := ComputeControllerPrivateBenefits.fee_incidence_dated c L lines t dV
     exact ⟨h.1, h.2.1⟩
   · intro ι' _ m lines t fee delay hfee hdelay hF hg hc hex
     have h := ComputeGovernanceAppeals.appeal_financing
@@ -675,12 +666,10 @@ theorem governance_decision_preserves_viability
       hex
     exact ⟨h.1, h.2.1, h.2.2.1⟩
   · intro ι' _ m hF hg hc
-    have h := ComputeAuditBudgetEquilibrium.
-      deterrence_budget_exact m hF hg hc
+    have h := ComputeAuditBudgetEquilibrium.deterrence_budget_exact m hF hg hc
     exact ⟨h.1, h.2.1⟩
   · intro par σ hstep hcons T
-    have h := ComputeBudgetWalrasConsistency.
-      budget_consistency_telescope par σ hstep hcons T
+    have h := ComputeBudgetWalrasConsistency.budget_consistency_telescope par σ hstep hcons T
     exact ⟨h.1, h.2.1, h.2.2.2.1⟩
 
 #print axioms ComputeEquilibriumViability.governance_decision_preserves_viability
@@ -814,7 +803,7 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
     fun s hs => ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
   · by_contra hcon
     push_neg at hcon
-    exact absurd (Nat.find_min hex hcon) (by omega)
+    exact Nat.find_min hex hs hcon
   · intro Kc Kstar ε hex'
     exact PostShockComputeRecovery.recoveryTime_spec Kc
       Kstar ε hex'
@@ -832,8 +821,7 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
       hs hμs
   · intro S' _ tech π h Kc0 Iu δbad Kstar hδbad hδbad1 hδ
       hI hK0 hU
-    exact PostShockComputeRecovery.
-      repeated_shocks_no_recovery tech π h Kc0 Iu δbad
+    exact PostShockComputeRecovery.repeated_shocks_no_recovery tech π h Kc0 Iu δbad
       Kstar hδbad hδbad1 hδ hI hK0 hU
 
 #print axioms ComputeEquilibriumViability.recovery_reenters_kernel
@@ -884,15 +872,12 @@ theorem owrv_constant_regression :
       (∀ t, (ComputeSystemViability.sysBudget b R).capex t
         = q * I t) → 0 ≤ q →
       (∀ t, (ComputeSystemViability.sysBudget b R).financeIn t
-          = 0 ∧ (ComputeSystemViability.sysBudget b R).
-            distributions t = 0) →
+          = 0 ∧ (ComputeSystemViability.sysBudget b R).distributions t = 0) →
       (∀ t, (ComputeSystemViability.sysBudget b R).receipts t
-          + (ComputeSystemViability.sysBudget b R).
-              resaleProceeds t
+          + (ComputeSystemViability.sysBudget b R).resaleProceeds t
           - (ComputeSystemViability.sysBudget b R).inputCost t
           - (ComputeSystemViability.sysBudget b R).wages t
-          - (ComputeSystemViability.sysBudget b R).
-              maintenance t = g) →
+          - (ComputeSystemViability.sysBudget b R).maintenance t = g) →
       (∀ t, Clearing t) → Kc 0 = B →
       (ComputeSystemViability.sysBudget b R).cash0 = 0 →
       (∀ t, I t ≤ r) → 0 < q → 0 ≤ δ → 0 < B → 0 ≤ X →
@@ -900,8 +885,7 @@ theorem owrv_constant_regression :
       ((∀ T, ComputeSystemViability.SystemViable b Kc I δw δr
           δo Clearing B R T) → δ * B ≤ r ∧ q * δ * B ≤ g) ∧
       (q * δ * B ≤ g → (∀ t, Kc t = B) → (∀ t, I t = δ * B)
-        → (∀ t, (ComputeSystemViability.sysBudget b R).
-            reserve t
+        → (∀ t, (ComputeSystemViability.sysBudget b R).reserve t
           ≤ (ComputeSystemViability.sysBudget b R).cash t)
         → ∀ T, ComputeSystemViability.SystemViable b Kc I δw
             δr δo Clearing B R T) ∧
@@ -1187,12 +1171,10 @@ theorem viability_not_stability :
       (abs_le.mp (le_of_eq habs)).2
     linarith
   · intro S' _ _ _ μ Y L hμnn hμ1 kap hκ pol pol' hprem hR
-    exact ComputeResilienceWelfareBoundary.
-      resilience_frontier μ Y L hμnn hμ1 hκ pol pol' hprem
+    exact ComputeResilienceWelfareBoundary.resilience_frontier μ Y L hμnn hμ1 hκ pol pol' hprem
       hR
   · intro S' ι' _ _ _ _ Y L kap pol pol' himprove
-    exact ComputeResilienceWelfareBoundary.
-      no_free_resilience Y L kap pol pol' himprove
+    exact ComputeResilienceWelfareBoundary.no_free_resilience Y L kap pol pol' himprove
 
 #print axioms ComputeEquilibriumViability.viability_not_stability
 
@@ -1209,8 +1191,7 @@ the stationary regression (1244), and identified fibres
 with unique aggregates (1245). The acceptance table, with
 supplied versus derived per leg, is in the stage note. -/
 theorem acceptance_tests_wave10 :
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (V : DynamicComputeEquilibriumState.ParamsValid par)
         (σ : ℕ → DynamicComputeEquilibriumState.DynamicState
           I P) (T : ℕ) (L w r γi : ℕ → ℝ),
@@ -1236,8 +1217,7 @@ theorem acceptance_tests_wave10 :
       par.toProductiveOwnershipEconomy.Finite T
         (fun t => (σ t).K) L w r γi (fun t => (σ t).ℓ)
         (fun t => (σ t).x)) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         {β p : ℝ} {x ℓ : I → ℝ}
         (budget : ComputeFirmBudgetPath.Budget)
         (constitution :
@@ -1258,8 +1238,7 @@ theorem acceptance_tests_wave10 :
           s.K = eq.K ∧ s.Kc = eq.Kc ∧ s.x = x ∧ s.ℓ = ℓ ∧
           VotedOwnership.Simplex s.x ∧
           ∑ i, par.μ i * s.ℓ i = 1) ∧
-      ∀ econ : EndogenousReproducingEconomy.
-            ReproducingEconomy par.A par.α par.γ par.uc β
+      ∀ econ : EndogenousReproducingEconomy.ReproducingEconomy par.A par.α par.γ par.uc β
             par.δ
             (DynamicComputeEquilibriumState.outflowRate par)
             par.lam par.ph p par.σ par.θ par.μ par.φ par.βi
@@ -1269,8 +1248,7 @@ theorem acceptance_tests_wave10 :
           DynamicComputeEquilibriumState.Step par s s ∧
           s.K = econ.eq.K ∧ s.Kc = econ.eq.Kc) ∧
     (∀ [Nonempty I]
-        (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+        (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation),
       0 ≤ tr.Kmax → 0 ≤ tr.Kcmax → 0 < tr.pmin →
@@ -1295,8 +1273,7 @@ theorem acceptance_tests_wave10 :
       0 < DynamicComputeEquilibriumState.outflowRate par ∧
       DynamicComputeEquilibriumState.outflowRate par < 1) ∧
     (∀ [Nonempty I]
-        (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+        (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (s s' : DynamicComputeEquilibriumState.DynamicState
@@ -1326,8 +1303,7 @@ theorem acceptance_tests_wave10 :
       IsClosed {pr : (J → ℝ) × (J → ℝ) | pr.2 ∈
         OperatorBestResponseCorrespondence.dispatchBR pr.1
           cap a X D} ∧
-      IsCompact {x | CostBasedComputeDispatch.
-        FeasibleDispatch cap a X D x}) ∧
+      IsCompact {x | CostBasedComputeDispatch.FeasibleDispatch cap a X D x}) ∧
     (∀ (q : ι → ℝ) (a : J → ι → ℝ) (cap : J → ℝ),
       (∀ j, 0 ≤ cap j) →
       (∀ p, (OperatorBestResponseCorrespondence.supplyBR q a
@@ -1361,8 +1337,7 @@ theorem acceptance_tests_wave10 :
                 p)) ∧
     (∀ {θ pmin pmax : ℝ}, 0 < θ → θ < 1 → 0 < pmin →
       (∀ p e, p ∈ Set.Icc pmin pmax → 0 < e →
-        HouseholdBestResponseCorrespondence.
-            householdDemandBR θ p e
+        HouseholdBestResponseCorrespondence.householdDemandBR θ p e
           = {(HouseholdComputeDemand.goodsDemand θ e,
               HouseholdComputeDemand.computeDemand θ p e)} ∧
         HouseholdComputeDemand.goodsDemand θ e
@@ -1388,13 +1363,11 @@ theorem acceptance_tests_wave10 :
             F = Set.Icc 0 F) ∧
       (HouseholdBestResponseCorrespondence.portfolioBR Rg Rc
           F).Nonempty ∧
-      Convex ℝ (HouseholdBestResponseCorrespondence.
-        portfolioBR Rg Rc F)) ∧
+      Convex ℝ (HouseholdBestResponseCorrespondence.portfolioBR Rg Rc F)) ∧
     (∀ {ι' K' : Type*} [Fintype ι'] [DecidableEq ι']
         [DecidableEq K']
         (m : ComputeAuditBudgetEquilibrium.AuditMarket ι')
-        (reg : ComputeCommonModeAttestationEquilibrium.
-          AttestationRegime ι') (kap : ℝ)
+        (reg : ComputeCommonModeAttestationEquilibrium.AttestationRegime ι') (kap : ℝ)
         (r : ContractGovernanceCorrespondence.RuleSpace ι'),
       ContractGovernanceCorrespondence.ruleAgreement r.1 m
           reg kap →
@@ -1407,12 +1380,10 @@ theorem acceptance_tests_wave10 :
         m.unitCost * (∑ i, m.gain i) / m.penalty
           ≤ r.1.auditBudget) ∧
       (reg.commonMode
-          ≤ ComputeCommonModeAttestationEquilibrium.
-              jointError reg r.1.attestK ∧
+          ≤ ComputeCommonModeAttestationEquilibrium.jointError reg r.1.attestK ∧
         ComputeCommonModeAttestationEquilibrium.jointError
             reg r.1.attestK
-          = ComputeCommonModeAttestationEquilibrium.
-              jointError reg reg.k) ∧
+          = ComputeCommonModeAttestationEquilibrium.jointError reg reg.k) ∧
       ∀ w : ι' → ℝ,
         DynamicOwnershipVoteCaps.CapHolds r.1.voteCap
             r.1.quota w ↔
@@ -1435,10 +1406,8 @@ theorem acceptance_tests_wave10 :
         (∃ p ∈ accessMenu, ∃ S : Finset ι',
           ComputeParticipationAccessGovernance.AdmitsVote w
             r.2 S)) ∧
-      IsClosed[⊥] (ContractGovernanceCorrespondence.
-        governanceBR menu accessMenu w r)) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+      IsClosed[⊥] (ContractGovernanceCorrespondence.governanceBR menu accessMenu w r)) ∧
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
@@ -1465,8 +1434,7 @@ theorem acceptance_tests_wave10 :
         Filter.Tendsto z Filter.atTop (nhds z0) →
         z0 ∈ ComputeMarketClearingMap.excessDemand par ctx s
           p) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
@@ -1489,10 +1457,8 @@ theorem acceptance_tests_wave10 :
         p ∈ ComputeFeasibleStateInvariant.PriceBox tr ∧
         ∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ)
             (alloc w r : ℝ),
-          gc ∈ HouseholdBestResponseCorrespondence.
-              householdDemandBR par.θ p ctx.expenditure ∧
-          alloc ∈ HouseholdBestResponseCorrespondence.
-              portfolioBR ctx.Rg ctx.Rc ctx.funds ∧
+          gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR par.θ p ctx.expenditure ∧
+          alloc ∈ HouseholdBestResponseCorrespondence.portfolioBR ctx.Rg ctx.Rc ctx.funds ∧
           JointGoodsLabourComputeClearing.JointClearing
             par.A par.α par.γ s.K ctx.labour C w r p gc.1
             ctx.invGoods (p * gc.2) par.q par.a ∧
@@ -1502,8 +1468,7 @@ theorem acceptance_tests_wave10 :
           FirmComputeInvestmentFunding.Funding ctx.savings
             ctx.retained ctx.invGoods
             (ctx.funds - alloc)) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
@@ -1516,29 +1481,23 @@ theorem acceptance_tests_wave10 :
             s p,
           (∀ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ)
               (alloc : ℝ),
-            gc ∈ HouseholdBestResponseCorrespondence.
-                householdDemandBR par.θ p ctx.expenditure →
-            C ∈ OperatorBestResponseCorrespondence.
-                firmDemandBR par.A par.α par.γ s.K
+            gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR par.θ p ctx.expenditure →
+            C ∈ OperatorBestResponseCorrespondence.firmDemandBR par.A par.α par.γ s.K
                   ctx.labour p →
             x ∈ OperatorBestResponseCorrespondence.supplyBR
                 ctx.inputPrice ctx.req ctx.cap p →
-            alloc ∈ HouseholdBestResponseCorrespondence.
-                portfolioBR ctx.Rg ctx.Rc ctx.funds →
+            alloc ∈ HouseholdBestResponseCorrespondence.portfolioBR ctx.Rg ctx.Rc ctx.funds →
             ComputeBudgetWalrasConsistency.BudgetConsistent
               par ctx s t p C x alloc) →
           ComputeBudgetWalrasConsistency.walrasValue p z
             ≤ 0) ∧
     (∀ [Nonempty I]
-        (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+        (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (T : ℕ)
-        (Terminal : DynamicComputeEquilibriumState.
-          DynamicState I P → Prop)
-        (ctx : ℕ → ComputeMarketClearingMap.
-          ClearingContext J ι)
+        (Terminal : DynamicComputeEquilibriumState.DynamicState I P → Prop)
+        (ctx : ℕ → ComputeMarketClearingMap.ClearingContext J ι)
         (s0 : DynamicComputeEquilibriumState.DynamicState
           I P),
       s0 ∈ ComputeFeasibleStateInvariant.FeasibleStates par
@@ -1552,21 +1511,17 @@ theorem acceptance_tests_wave10 :
             tr →
         s.constitution = s0.constitution →
         s.access = s0.access →
-        0 < s.K ∧ FiniteHorizonComputeEquilibriumExistence.
-          DateConsistency par tr (ctx t) s) →
+        0 < s.K ∧ FiniteHorizonComputeEquilibriumExistence.DateConsistency par tr (ctx t) s) →
       (∀ s : DynamicComputeEquilibriumState.DynamicState
             I P,
         s ∈ ComputeFeasibleStateInvariant.FeasibleStates par
             tr →
         Terminal s) →
-      ∃ eq : FiniteHorizonComputeEquilibriumExistence.
-            FiniteHorizonEquilibrium par tr T Terminal,
+      ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal,
         eq.state 0 = s0 ∧ eq.ctx = ctx) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
-        (Terminal : DynamicComputeEquilibriumState.
-          DynamicState I P → Prop)
+        (Terminal : DynamicComputeEquilibriumState.DynamicState I P → Prop)
         (s : DynamicComputeEquilibriumState.DynamicState
           I P) (p : ℝ)
         (ctx : ComputeMarketClearingMap.ClearingContext
@@ -1579,10 +1534,9 @@ theorem acceptance_tests_wave10 :
           s p →
       Terminal s →
       (∀ T : ℕ,
-        ∃ eq : FiniteHorizonComputeEquilibriumExistence.
-              FiniteHorizonEquilibrium par tr T Terminal,
-          eq.state = fun _ => s ∧ eq.price = fun _ => p ∧
-          eq.ctx = fun _ => ctx) ∧
+        ∃ eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal,
+          eq.state = (fun _ => s) ∧ eq.price = (fun _ => p) ∧
+          eq.ctx = (fun _ => ctx)) ∧
       ∀ (A α β γ uc K C : ℝ), 0 < A → 0 < α → 0 < β →
         0 < γ → γ < 1 → α + γ < 1 → 0 < uc → 0 < K →
         0 < C →
@@ -1595,14 +1549,10 @@ theorem acceptance_tests_wave10 :
           uc) ∧
     (∀ {α β P' O : Type*} (obs : α → β) (f : P' → O)
         (a : α) (p₀ : P'),
-      a ∈ ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet obs (obs a) ∧
-      (∀ b, b ∈ ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet obs (obs a) ↔ obs b = obs a) ∧
-      (ComputeEquilibriumMultiplicityBoundaries.
-            ParameterIdentified f p₀ ↔
-        ∀ p ∈ ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet f (f p₀), p = p₀)) ∧
+      a ∈ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet obs (obs a) ∧
+      (∀ b, b ∈ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet obs (obs a) ↔ obs b = obs a) ∧
+      (ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀ ↔
+        ∀ p ∈ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet f (f p₀), p = p₀)) ∧
     (∀ (A α β γ uc K C K' C' : ℝ), 0 < A → 0 < α →
       0 < β → 0 < γ → γ < 1 → α + γ < 1 → 0 < uc →
       0 < K → 0 < C → 0 < K' → 0 < C' →
@@ -1631,17 +1581,14 @@ theorem acceptance_tests_wave10 :
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro par V σ T L w r γi hsel hK hL hℓ hhours hwage
       hrent hissue hsimplex
-    exact (DynamicComputeEquilibriumState.
-      state_projection_1024 par V σ T L w r γi hsel hK hL hℓ
+    exact (DynamicComputeEquilibriumState.state_projection_1024 par V σ T L w r γi hsel hK hL hℓ
       hhours hwage hrent hissue hsimplex).1
   · intro par β p x ℓ budget constitution access book hshare
-    have h := DynamicComputeEquilibriumState.
-      stationary_state_embedding par budget constitution
+    have h := DynamicComputeEquilibriumState.stationary_state_embedding par budget constitution
       access book hshare
     exact ⟨h.1, h.2.1⟩
   · intro _ par V tr hKmax hKcmax hpmin hp
-    have h := ComputeFeasibleStateInvariant.
-      feasible_nonempty_compact_convex par V tr hKmax hKcmax
+    have h := ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex par V tr hKmax hKcmax
       hpmin hp
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.2⟩
   · intro _ par V tr s s' hs sel hstep hγi hinvG0 hinvG
@@ -1650,39 +1597,31 @@ theorem acceptance_tests_wave10 :
       par V tr s s' hs sel hstep hγi hinvG0 hinvG hinvC0
       hinvC hgov).1
   · intro c cap a X D hcap hne
-    exact OperatorBestResponseCorrespondence.
-      dispatchBR_properties c cap a X D hcap hne
+    exact OperatorBestResponseCorrespondence.dispatchBR_properties c cap a X D hcap hne
   · intro q a cap hcap
-    exact OperatorBestResponseCorrespondence.
-      supplyBR_properties q a cap hcap
+    exact OperatorBestResponseCorrespondence.supplyBR_properties q a cap hcap
   · intro A α γ K L rent wage pmin pmax hA hK hL hγ hγ1
       hpmin
-    have h := OperatorBestResponseCorrespondence.
-      firmDemandBR_singleton_continuous A α γ K L rent wage
+    have h := OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous A α γ K L rent wage
       pmin pmax hA hK hL hγ hγ1 hpmin
     exact ⟨h.1, h.2.1, h.2.2.2.2⟩
   · intro θ pmin pmax hθ0 hθ1 hpmin
-    have h := HouseholdBestResponseCorrespondence.
-      householdDemandBR_singleton_continuous hθ0 hθ1 hpmin
+    have h := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous hθ0 hθ1 hpmin
     exact ⟨h.1, h.2.1⟩
   · intro Rg Rc F hF
-    have h := HouseholdBestResponseCorrespondence.
-      portfolioBR_interval hF
+    have h := HouseholdBestResponseCorrespondence.portfolioBR_interval hF
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
   · intro ι' K' _ _ _ m reg kap r hagree hF hg hc hc1 he0
       he1
-    have h := ContractGovernanceCorrespondence.
-      fixed_rule_esc_determinate (K := K') m reg kap r hagree
+    have h := ContractGovernanceCorrespondence.fixed_rule_esc_determinate (K := K') m reg kap r hagree
       hF hg hc hc1 he0 he1
     exact ⟨h.1, h.2.1, h.2.2.1⟩
   · intro ι' _ _ menu accessMenu w r hw
-    have h := ContractGovernanceCorrespondence.
-      governanceBR_finite_closed menu accessMenu w r hw
+    have h := ContractGovernanceCorrespondence.governanceBR_finite_closed menu accessMenu w r hw
     exact ⟨h.1, h.2.1, h.2.2.1⟩
   · intro par tr ctx s hA hα hγ hγ1 hK hL hθ0 hθ1 hpmin he
       hcap hF
-    exact ComputeMarketClearingMap.
-      excessDemand_nonempty_convex_closed par tr ctx s hA hα
+    exact ComputeMarketClearingMap.excessDemand_nonempty_convex_closed par tr ctx s hA hα
       hγ hγ1 hK hL hθ0 hθ1 hpmin he hcap hF
   · intro par tr ctx s p hp hprice hinv hsav hret hcost
       hdispatch
@@ -1696,26 +1635,21 @@ theorem acceptance_tests_wave10 :
       hcons).1
   · intro _ par V tr T Terminal ctx s0 hs0 hθ0 hθ1 hpmin hp
       hcons hterm
-    exact FiniteHorizonComputeEquilibriumExistence.
-      finite_horizon_equilibrium_exists par V tr T Terminal
+    exact FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_exists par V tr T Terminal
       ctx s0 hs0 hθ0 hθ1 hpmin hp hcons hterm
   · intro par tr Terminal s p ctx hs hstep hpbox hclear
       hterm
-    exact FiniteHorizonComputeEquilibriumExistence.
-      stationary_regression par tr Terminal s p ctx hs hstep
+    exact FiniteHorizonComputeEquilibriumExistence.stationary_regression par tr Terminal s p ctx hs hstep
       hpbox hclear hterm
   · intro α β P' O obs f a p₀
-    exact ComputeEquilibriumMultiplicityBoundaries.
-      fibre_characterisation obs f a p₀
+    exact ComputeEquilibriumMultiplicityBoundaries.fibre_characterisation obs f a p₀
   · intro A α β γ uc K C K' C' hA hα hβ hγ hγ1 hαγ huc hK
       hC hK' hC' h1 h2 h3 h4
-    exact (ComputeEquilibriumMultiplicityBoundaries.
-      aggregates_unique_splits_free (ι := ι) (J := J)
+    exact (ComputeEquilibriumMultiplicityBoundaries.aggregates_unique_splits_free (ι := ι) (J := J)
       (S := PUnit) (I := I)).1 A α β γ uc K C K' C' hA hα
       hβ hγ hγ1 hαγ huc hK hC hK' hC' h1 h2 h3 h4
   · intro S' J' _ _ d ψ
-    exact (ComputeEquilibriumMultiplicityBoundaries.
-      state_price_identified_set (ι := ι) (J := J')
+    exact (ComputeEquilibriumMultiplicityBoundaries.state_price_identified_set (ι := ι) (J := J')
       (S := S') (I := I)).1 d ψ
 
 #print axioms ComputeEquilibriumViability.acceptance_tests_wave10
@@ -1739,8 +1673,7 @@ for compute capital, ergodicity derivation, LP duality
 under binding shared inputs, identity uniqueness in the
 world, metering truth, almost-sure ruin. -/
 theorem boundaries_wave10 :
-    (∃ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+    (∃ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
         (s : DynamicComputeEquilibriumState.DynamicState
           (Fin 1) Unit)
         (r : ComputeAssetRegister.Register (Fin 1))
@@ -1761,8 +1694,7 @@ theorem boundaries_wave10 :
         lam = RepeatedComputeIssuanceVoting.lamAt v 1)) ∧
       ∀ t, 1 ≤ t →
         RepeatedComputeIssuanceVoting.lamAt v t = 1) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (s0 : DynamicComputeEquilibriumState.DynamicState
@@ -1788,8 +1720,7 @@ theorem boundaries_wave10 :
     (∀ (q : ι → ℝ) (a : J → ι → ℝ) (cap : J → ℝ),
       (∀ j, 0 ≤ cap j) →
       (∀ j₀, 0 < cap j₀ →
-        ∃ x y, x ∈ OperatorBestResponseCorrespondence.
-              supplyBR q a cap
+        ∃ x y, x ∈ OperatorBestResponseCorrespondence.supplyBR q a cap
               (HeterogeneousComputeOperators.unitCostOp q a
                 j₀) ∧
           y ∈ OperatorBestResponseCorrespondence.supplyBR q
@@ -1797,8 +1728,7 @@ theorem boundaries_wave10 :
               (HeterogeneousComputeOperators.unitCostOp q a
                 j₀) ∧ x ≠ y) ∧
       ∀ j₀, 0 < cap j₀ → ∀ s : ℝ → (J → ℝ),
-        (∀ p, s p ∈ OperatorBestResponseCorrespondence.
-            supplyBR q a cap p) → ¬ Continuous s) ∧
+        (∀ p, s p ∈ OperatorBestResponseCorrespondence.supplyBR q a cap p) → ¬ Continuous s) ∧
     (∀ (A α γ K L : ℝ), 0 < A → 0 < K → 0 < L → 0 < γ →
       γ < 1 →
       Filter.Tendsto
@@ -1823,11 +1753,9 @@ theorem boundaries_wave10 :
         (w : Fin 3 → ℝ) (S T : Finset (Fin 3)),
       VotingPower.Decisive w c₁.quota S ∧
       ¬ VotingPower.Decisive w
-          (ContractGovernanceCorrespondence.
-            midpointConstitution c₁ c₂).quota S ∧
+          (ContractGovernanceCorrespondence.midpointConstitution c₁ c₂).quota S ∧
       VotingPower.Decisive w
-          (ContractGovernanceCorrespondence.
-            midpointConstitution c₁ c₂).quota T ∧
+          (ContractGovernanceCorrespondence.midpointConstitution c₁ c₂).quota T ∧
       ¬ VotingPower.Decisive w c₂.quota T) ∧
     (∀ ε : ℝ, 0 < ε → ∃ (w w' : Fin 2 → ℝ)
         (c : ComputeConstitutionalAmendments.Constitution)
@@ -1836,8 +1764,7 @@ theorem boundaries_wave10 :
       ComputeConstitutionalAmendments.Amends w c a {0} ∧
       ¬ ComputeConstitutionalAmendments.Amends w' c a
         {0}) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
           I P) (p : ℝ),
@@ -1856,8 +1783,7 @@ theorem boundaries_wave10 :
               par ctx s p ∧
           z2 ∈ ComputeMarketClearingMap.excessDemand par ctx
               s p ∧ z1 ≠ z2) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
@@ -1888,16 +1814,14 @@ theorem boundaries_wave10 :
       ∀ p : ℝ, ∃ z : ℝ × ℝ × ℝ × ℝ,
         z ≠ 0 ∧ ComputeBudgetWalrasConsistency.walrasValue
             p z < 0) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (ctx : ComputeMarketClearingMap.ClearingContext J ι)
         (s : DynamicComputeEquilibriumState.DynamicState
           I P) (t : ℕ) (p : ℝ),
       0 < par.A → 0 < s.K → 0 < ctx.labour → 0 < par.γ →
       par.γ < 1 → 0 < p →
       ∀ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc g : ℝ),
-        gc ∈ HouseholdBestResponseCorrespondence.
-            householdDemandBR par.θ p ctx.expenditure →
+        gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR par.θ p ctx.expenditure →
         C ∈ OperatorBestResponseCorrespondence.firmDemandBR
             par.A par.α par.γ s.K ctx.labour p →
         s.budget.receipts t = p * ∑ j, x j →
@@ -1917,16 +1841,14 @@ theorem boundaries_wave10 :
         p = JointComputeFactorChoice.unitCost par.q par.a →
         ComputeBudgetWalrasConsistency.walrasValue p
             (gc.1 + ctx.invGoods
-                + GoodsComputeResourceConstraint.
-                    resourceCostOf par.q par.a C
+                + GoodsComputeResourceConstraint.resourceCostOf par.q par.a C
                 - ComputeAugmentedProduction.Y par.A par.α
                     par.γ s.K ctx.labour C,
               gc.2 - C,
               C - ∑ j, x j,
               ctx.invGoods + (ctx.funds - alloc)
                 - (ctx.savings + ctx.retained)) = g) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         {ι' : Type*} [Fintype ι'] [DecidableEq ι']
         (X : ι' → ℝ) {M Q₀ : ℝ} {k₁ k₂ : ι'},
       0 < M → 0 < Q₀ → (∀ k, Q₀ ≤ X k) → X k₁ = Q₀ →
@@ -1939,14 +1861,11 @@ theorem boundaries_wave10 :
       ∀ t : ℝ, 0 ≤ t → t ≤ 1 →
         GridCapacityInvestment.ShortRun X M (M / Q₀) Q₀
           (fun k => t * w₁ k + (1 - t) * w₂ k)) ∧
-    (∀ (par : DynamicComputeEquilibriumState.
-          ComputeEquilibriumParams I κ J)
+    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (T : ℕ)
-        (Terminal : DynamicComputeEquilibriumState.
-          DynamicState I P → Prop)
-        (eq : FiniteHorizonComputeEquilibriumExistence.
-          FiniteHorizonEquilibrium par tr T Terminal),
+        (Terminal : DynamicComputeEquilibriumState.DynamicState I P → Prop)
+        (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium par tr T Terminal),
       (∀ t < T, ComputeMarketClearingMap.ClearingSelection
           par tr (eq.ctx t) (eq.state t) (eq.price t)) ∧
       ∀ (b : ComputeFirmBudgetPath.Budget)
@@ -1973,80 +1892,60 @@ theorem boundaries_wave10 :
         GridCapacityInvestment.ShortRun X M (M / Q₀) Q₀
             w₂ ∧
         (∑ k, w₁ k) = ∑ k, w₂ k ∧
-        ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet (fun w : ι → ℝ => w) w₁ = {w₁} ∧
-        w₂ ∉ ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet (fun w : ι → ℝ => w) w₁ ∧
-        ComputeEquilibriumMultiplicityBoundaries.
-            IdentifiedSet (fun w : ι → ℝ => (∑ k, w k, w))
+        ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet (fun w : ι → ℝ => w) w₁ = {w₁} ∧
+        w₂ ∉ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet (fun w : ι → ℝ => w) w₁ ∧
+        ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet (fun w : ι → ℝ => (∑ k, w k, w))
               (∑ k, w₁ k, w₁) = {w₁}) ∧
     (∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
-      ComputeEquilibriumMultiplicityBoundaries.
-          ParameterIdentified f p₀ ∧ ¬ ∃ p, Eq p) ∧
+      ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀ ∧ ¬ ∃ p, Eq p) ∧
     ∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
       (∀ p, Eq p) ∧
-      ¬ ComputeEquilibriumMultiplicityBoundaries.
-          ParameterIdentified f p₀ := by
+      ¬ ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀ := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_⟩
-  · exact DynamicComputeEquilibriumState.
-      state_not_equilibrium
-  · exact DynamicComputeEquilibriumState.
-      supplied_lam_not_voted_lam
+  · exact DynamicComputeEquilibriumState.state_not_equilibrium
+  · exact DynamicComputeEquilibriumState.supplied_lam_not_voted_lam
   · intro par V tr s0 hs0 hx hKc0
     obtain ⟨σ, h0, hfeas, hstep, hfloor, -⟩ :=
       ComputeFeasibleStateInvariant.feasible_not_viable par V
         tr s0 hs0 hx hKc0
     exact ⟨σ, h0, hfeas, hstep, hfloor⟩
-  · have h := ComputeFeasibleStateInvariant.
-      invariant_not_attracting (I := I)
+  · have h := ComputeFeasibleStateInvariant.invariant_not_attracting (I := I)
     exact ⟨h.1, h.2.2.2⟩
   · intro q a cap hcap
-    have h := OperatorBestResponseCorrespondence.
-      supply_not_function q a cap hcap
+    have h := OperatorBestResponseCorrespondence.supply_not_function q a cap hcap
     exact ⟨h.1, h.2.1⟩
   · intro A α γ K L hA hK hL hγ hγ1
-    exact OperatorBestResponseCorrespondence.
-      demand_no_zero_price_extension A α γ K L hA hK hL hγ
+    exact OperatorBestResponseCorrespondence.demand_no_zero_price_extension A α γ K L hA hK hL hγ
       hγ1
   · intro p e hp
-    exact HouseholdBestResponseCorrespondence.
-      demandBR_empty_full_taste hp
+    exact HouseholdBestResponseCorrespondence.demandBR_empty_full_taste hp
   · intro θ e hθ he
-    exact HouseholdBestResponseCorrespondence.
-      household_demand_no_zero_price_extension hθ he
+    exact HouseholdBestResponseCorrespondence.household_demand_no_zero_price_extension hθ he
   · obtain ⟨c₁, c₂, w, S, T, h1, h2, h3, h4, -⟩ :=
       ContractGovernanceCorrespondence.no_fake_convexity
     exact ⟨c₁, c₂, w, S, T, h1, h2, h3, h4⟩
-  · exact ContractGovernanceCorrespondence.
-      governance_not_continuous
+  · exact ContractGovernanceCorrespondence.governance_not_continuous
   · intro par ctx s p hθ0 hθ1 hp he hcap hF
     exact ComputeMarketClearingMap.clearing_map_not_function
       par ctx s p hθ0 hθ1 hp he hcap hF
   · intro par tr ctx s p hA hK hL hγ hp
-    exact ComputeMarketClearingMap.
-      boundary_price_not_clearing par tr ctx s p hA hK hL hγ
+    exact ComputeMarketClearingMap.boundary_price_not_clearing par tr ctx s p hA hK hL hγ
       hp
-  · have h := ComputeBudgetWalrasConsistency.
-      walras_not_clearing
+  · have h := ComputeBudgetWalrasConsistency.walras_not_clearing
     exact ⟨h.1, h.2.1⟩
   · intro par ctx s t p hA hK hL hγ hγ1 hp
-    exact (ComputeBudgetWalrasConsistency.
-      par_accounting_breaks_walras par ctx s t p hA hK hL hγ
+    exact (ComputeBudgetWalrasConsistency.par_accounting_breaks_walras par ctx s t p hA hK hL hγ
       hγ1 hp).1
   · intro par ι' _ _ X M Q₀ k₁ k₂ hM hQ hX hk1 hk2 hkne
-    exact (FiniteHorizonComputeEquilibriumExistence.
-      existence_not_uniqueness par).2 X hM hQ hX hk1 hk2
+    exact (FiniteHorizonComputeEquilibriumExistence.existence_not_uniqueness par).2 X hM hQ hX hk1 hk2
       hkne
   · intro par tr T Terminal eq
-    exact FiniteHorizonComputeEquilibriumExistence.
-      existence_not_viability par tr T Terminal eq
+    exact FiniteHorizonComputeEquilibriumExistence.existence_not_viability par tr T Terminal eq
   · intro _ X M Q₀ k₁ k₂ hM hQ hX hk1 hk2 hkne
-    exact ComputeEquilibriumMultiplicityBoundaries.
-      multiplicity_not_identification_failure (ι := ι)
+    exact ComputeEquilibriumMultiplicityBoundaries.multiplicity_not_identification_failure (ι := ι)
       (J := J) (S := PUnit) (I := I) hM hQ hX hk1 hk2 hkne
-  · exact ComputeEquilibriumMultiplicityBoundaries.
-      identification_not_existence
+  · exact ComputeEquilibriumMultiplicityBoundaries.identification_not_existence
 
 #print axioms ComputeEquilibriumViability.boundaries_wave10
 
