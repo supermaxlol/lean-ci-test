@@ -295,10 +295,13 @@ theorem aggregates_unique_splits_free :
         (X := X) hM hQ hmin ⟨k₁, hk₁⟩).mp hSR
     exact hchar.2.2.2.2
   · intro c cap a X D x i j ε lam hij hcost ha hfeas hx hi hj hε
-    obtain ⟨hne', hfeas', hcost', -⟩ :=
-      CostBasedComputeDispatch.ties_not_pinned
-        (c := c) (cap := cap) (a := a) (X := X) (D := D)
-        hij hcost ha hfeas hx hi hj hε
+    classical
+    have htie := CostBasedComputeDispatch.ties_not_pinned
+      (c := c) (cap := cap) (a := a) (X := X) (D := D) (x := x)
+      (i := i) (j := j) (ε := ε) (lam := lam)
+      hij hcost ha hfeas hx hi hj hε
+    dsimp only at htie
+    obtain ⟨hne', hfeas', hcost', -⟩ := htie
     exact ⟨Function.update (Function.update x i (x i + ε)) j
       (x j - ε), hne', hfeas', hcost'⟩
   · exact ComputeOperatorEntryExit.active_set_not_pinned
