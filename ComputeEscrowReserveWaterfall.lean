@@ -390,12 +390,12 @@ theorem reserve_waterfall_join {P H : Type*} [Fintype H]
         FormationLedgerCore.bufferNeeded
           (ComputeLifecycleFinance.life k 0 Q n) = n * Q) := by
   obtain ⟨hexhaust, hshort, -⟩ :=
-    ComputeSupplierOwnerLossPriority.waterfall_exhausts w hr hs hp ho
+    ComputeSupplierOwnerLossPriority.waterfall_exhausts.{0} w hr hs hp ho
   obtain ⟨hpri1, hpri2, -⟩ :=
     ComputeSupplierOwnerLossPriority.absolute_priority_form w hp ho
   obtain ⟨hfree, hsafe, hsplit, hnonneg⟩ :=
-    EscReplacementAndDistribution.distributions_only_free (b := b)
-      (lines := lines) α hα hsum t xs hd0 hd
+    EscReplacementAndDistribution.distributions_only_free (P := P)
+      (H := H) (b := b) (lines := lines) α hα hsum t xs hd0 hd
   obtain ⟨-, -, -, -, -, -, hunfund⟩ :=
     OptimalComputeRetentionPayout.reserve_first_constrains (P := P)
       (H := H) (b := b) (lines := lines) α hα hsum t xs hd0 hd
