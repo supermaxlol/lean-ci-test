@@ -13,6 +13,8 @@ import MarkovStationary
 import ComputeTechnologyMarkovShocks
 import HouseholdPortfolioComputeEquilibrium
 
+open scoped BoundedContinuousFunction
+
 /-!
 # Risk-adjusted compute equity valuation (Stage 1210)
 
@@ -496,7 +498,7 @@ theorem value_not_liquidity (ψ cf : S → ℝ) (hψ : ∀ s, 0 < ψ s)
           (fun s => if s = (0 : Fin 2) then (1 : ℝ) else 0) = 1 / 4 := by
   have hpos : 0 < equityValue ψ cf := by
     show 0 < ∑ s, ψ s * cf s
-    exact Finset.sum_pos
+    exact Finset.sum_pos'
       (fun s _ => mul_nonneg (hψ s).le (hcf s))
       ⟨s₀, Finset.mem_univ s₀, mul_pos (hψ s₀) hs₀⟩
   have hinc := StateContingentComputeClaims.state_prices_not_unique_incomplete
