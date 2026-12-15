@@ -767,7 +767,7 @@ theorem worked_example_esc_finance :
         FormationLedgerCore.bufferNeeded])
   · norm_num [ComputeClaimsFinanceabilityBridge.haircut,
       FormationLedgerCore.bufferNeeded]
-  · have hesc := (ComputeEscrowReserveWaterfall.many_buyer_regression
+  · have hesc := (ComputeEscrowReserveWaterfall.many_buyer_regression.{_, 0}
         (A := Unit)
         ⟨2, by norm_num, 5, by norm_num, 6, by norm_num, 3, by norm_num,
           0, 1, by norm_num, (), (), (), ()⟩

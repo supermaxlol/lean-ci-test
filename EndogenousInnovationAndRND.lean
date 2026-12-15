@@ -218,21 +218,21 @@ def privateMarginalGain (e : InnovationEconomy) : ℝ :=
 
 /-- Expected private profit of research intensity `x`:
 private marginal gain times intensity, less quadratic cost. -/
-def researchProfit (e : InnovationEconomy) (x : ℝ) : ℝ :=
+noncomputable def researchProfit (e : InnovationEconomy) (x : ℝ) : ℝ :=
   privateMarginalGain e * x - e.researchCost / 2 * x ^ 2
 
 #print axioms EndogenousInnovationAndRND.researchProfit
 
 /-- The privately optimal research intensity: private
 marginal gain over cost curvature. -/
-def optimalResearch (e : InnovationEconomy) : ℝ :=
+noncomputable def optimalResearch (e : InnovationEconomy) : ℝ :=
   privateMarginalGain e / e.researchCost
 
 #print axioms EndogenousInnovationAndRND.optimalResearch
 
 /-- The socially optimal research intensity: the same
 maximisation at the full social marginal gain. -/
-def socialOptimalResearch (e : InnovationEconomy) : ℝ :=
+noncomputable def socialOptimalResearch (e : InnovationEconomy) : ℝ :=
   socialMarginalGain e / e.researchCost
 
 #print axioms EndogenousInnovationAndRND.socialOptimalResearch
@@ -302,7 +302,7 @@ def duplicatedGain (e : InnovationEconomy) (x₁ : ℝ)
 
 /-- Net aggregate return under duplication: the duplicated
 gain less both programmes' quadratic research costs. -/
-def netDuplicated (e : InnovationEconomy) (x₁ : ℝ)
+noncomputable def netDuplicated (e : InnovationEconomy) (x₁ : ℝ)
     (x₂ : ℝ) : ℝ :=
   duplicatedGain e x₁ x₂
     - e.researchCost / 2 * (x₁ ^ 2 + x₂ ^ 2)
@@ -417,7 +417,7 @@ theorem adoption_threshold_iff {e : InnovationEconomy}
         (div_le_iff₀ hA).mp hle
       linarith
   · intro c₁ c₂ h
-    exact add_le_add_left ((div_le_div_right hA).mpr h) 1
+    exact add_le_add_left ((div_le_div_iff_of_pos_right hA).mpr h) 1
 
 #print axioms EndogenousInnovationAndRND.adoption_threshold_iff
 
@@ -553,12 +553,10 @@ theorem balanced_innovation_rate {e : InnovationEconomy}
       socialMarginalGain
     rw [hscale]
     field_simp
-    ring
   refine ⟨hopt, ?_, ?_, ?_⟩
   · unfold growthRate
     rw [hopt]
     field_simp
-    ring
   · intro x t
     unfold productivityPath
     rw [BalancedGrowthPath.tech_succ (growthRate e x) t]
@@ -646,7 +644,6 @@ theorem owners_capture_all_gain_NEGATIVE
     ne_of_gt (by linarith : (0 : ℝ) < e.step)
   refine ⟨?_, ?_, mul_pos (by linarith) hR, by ring⟩
   · field_simp
-    ring
   · field_simp
     ring
 
@@ -759,7 +756,7 @@ arrival `1 / 4`, spillover `1 / 2`, research-cost curvature
 `1 / 2` (so `κ = 1 / 4` under the scaling hypothesis),
 adoption cost `1 / 2`, displacement `1 / 3`, wage share
 `1 / 2`. -/
-def witnessEconomy : InnovationEconomy where
+noncomputable def witnessEconomy : InnovationEconomy where
   productivity := 2
   step := 3 / 2
   arrival := 1 / 4

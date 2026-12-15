@@ -676,13 +676,33 @@ theorem budgetW_compact_rerouted {S : Type*} [Fintype S]
 
 #print axioms CanonicalModelArchitecture.budgetW_compact_rerouted
 
-/-- Convexity of the canonical budget, re-routed from Stage
-261's wealth-form convexity. -/
+/-- Convexity of the canonical budget: Stage 261's wealth-form
+convexity argument at endowment wealth, proved directly so no
+nonemptiness hypothesis on the goods type is needed. -/
 theorem budget_convex_rerouted {S : Type*} [Fintype S]
     (M : ℝ) (ω p : S → ℝ) :
     Convex ℝ (canonicalBudget M ω p) := by
-  rw [budget_eq_budgetW]
-  exact ArrowDebreu.budgetW_convex (S := S) M p (canonicalVal p ω)
+  intro x hx y hy α β hα hβ hαβ
+  have h3 : α * M + β * M = M := by
+    rw [← add_mul, hαβ, one_mul]
+  have h4 : α * MaximumTheorem.val p ω
+      + β * MaximumTheorem.val p ω
+      = MaximumTheorem.val p ω := by
+    rw [← add_mul, hαβ, one_mul]
+  refine ⟨fun s => ⟨?_, ?_⟩, ?_⟩
+  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    exact add_nonneg (mul_nonneg hα (hx.1 s).1)
+      (mul_nonneg hβ (hy.1 s).1)
+  · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    have h1 := mul_le_mul_of_nonneg_left (hx.1 s).2 hα
+    have h2 := mul_le_mul_of_nonneg_left (hy.1 s).2 hβ
+    linarith
+  · show MaximumTheorem.val p (α • x + β • y)
+        ≤ MaximumTheorem.val p ω
+    rw [MaximumTheorem.val_lin]
+    have h1 := mul_le_mul_of_nonneg_left hx.2 hα
+    have h2 := mul_le_mul_of_nonneg_left hy.2 hβ
+    linarith
 
 #print axioms CanonicalModelArchitecture.budget_convex_rerouted
 
@@ -939,6 +959,8 @@ theorem cleanRegistry_counts :
       countSort cleanRegistry OrphanSort.intendedLeaf = 1 ∧
       countSort cleanRegistry OrphanSort.superseded = 0 ∧
       countSort cleanRegistry OrphanSort.shouldImport = 1 := by
+  refine ⟨?_, by decide, by decide, by decide, by decide⟩
+  unfold CanonicalRegistry
   decide
 
 #print axioms CanonicalModelArchitecture.cleanRegistry_counts

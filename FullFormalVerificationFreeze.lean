@@ -437,7 +437,7 @@ theorem stale_missing_card :
     simp only [staleEvidence]
     exact Finset.Icc_subset_Icc (le_refl 0) (by norm_num)
   rw [missing_card hsub]
-  simp [staleEvidence, Finset.card_Icc]
+  simp [staleEvidence, Nat.card_Icc]
 
 #print axioms FullFormalVerificationFreeze.stale_missing_card
 
@@ -674,7 +674,13 @@ theorem interval_missing_card {m f : ℕ} (h : m ≤ f) :
     simp only [intervalEvidence]
     exact Finset.Icc_subset_Icc (le_refl 0) h
   rw [missing_card hsub]
-  simp [intervalEvidence, Finset.card_Icc]
+  have hfrontier :
+      (intervalEvidence m f).frontier.card = f + 1 := by
+    simp [intervalEvidence, Nat.card_Icc]
+  have hmanifest :
+      (intervalEvidence m f).manifest.card = m + 1 := by
+    simp [intervalEvidence, Nat.card_Icc]
+  omega
 
 #print axioms FullFormalVerificationFreeze.interval_missing_card
 
@@ -687,9 +693,11 @@ theorem interval_equal_freeze (f : ℕ) :
   refine ⟨?_, ?_, rfl, rfl, rfl, ?_, ?_, ?_, rfl⟩
   · exact Finset.Subset.refl _
   · exact Finset.Subset.refl _
-  · decide
-  · decide
-  · decide
+  · exact Finset.Subset.refl _
+  · exact Finset.Subset.refl _
+  · intro a ha
+    simp [intervalEvidence, standardAxioms] at ha ⊢
+    exact Or.inl ha
 
 #print axioms FullFormalVerificationFreeze.interval_equal_freeze
 

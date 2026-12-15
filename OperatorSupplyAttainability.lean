@@ -150,7 +150,7 @@ structure OperatorData (J κ : Type*) where
 /-- Equal split of the state's compute stock across operators.
 This is an aggregate capacity definition; it does not assert that
 each operator's register serviceable stock equals the equal share. -/
-def capOf [Nonempty J]
+noncomputable def capOf [Nonempty J]
     (s : DynamicComputeEquilibriumState.DynamicState I P) (j : J) : ℝ :=
   s.Kc / (Fintype.card J : ℝ)
 
@@ -162,7 +162,7 @@ capacities, common unit cost, common requirements and input
 prices, and input supply exactly covering the quantity. Assembly
 into a full clearing context belongs to the stage that constructs
 the remaining fields. -/
-def operatorDataOf [Nonempty J]
+noncomputable def operatorDataOf [Nonempty J]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
     (s : DynamicComputeEquilibriumState.DynamicState I P) (C : ℝ) :
     OperatorData J κ where
@@ -195,18 +195,19 @@ theorem cap_total_and_register [Nonempty J]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
     (s : DynamicComputeEquilibriumState.DynamicState I P)
     (hKc : 0 ≤ s.Kc) :
-    (∀ j, 0 ≤ capOf s j) ∧
-    (∑ j, capOf s j) = s.Kc ∧
+    (∀ j : J, 0 ≤ capOf s j) ∧
+    (∑ j : J, capOf s j) = s.Kc ∧
     (∀ (r : ComputeAssetRegister.Register J) (t : ℕ),
       DynamicComputeEquilibriumState.Coherent par s r t →
-      (∑ j, capOf s j) = r.Kreg t ∧ (∑ j, capOf s j) = s.Kc) ∧
+      (∑ j : J, capOf s j) = r.Kreg t
+        ∧ (∑ j : J, capOf s j) = s.Kc) ∧
     (∀ (r : ComputeAssetRegister.Register J) (t : ℕ) (Q : J → ℝ),
       (∀ j, capOf s j ≤ r.serviceable j t) →
       (∀ j, Q j ≤ capOf s j) →
-      (∑ j, capOf s j) ≤ r.Kreg t ∧ (∑ j, Q j) ≤ r.Kreg t) := by
+      (∑ j : J, capOf s j) ≤ r.Kreg t ∧ (∑ j, Q j) ≤ r.Kreg t) := by
   have hcard : (0 : ℝ) < Fintype.card J := by
     exact_mod_cast Fintype.card_pos
-  have htotal : (∑ j, capOf s j) = s.Kc := by
+  have htotal : (∑ j : J, capOf s j) = s.Kc := by
     unfold capOf
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
       mul_div_cancel₀ _ hcard.ne']
@@ -279,7 +280,7 @@ theorem slack_supply_attainable [Nonempty J]
       _ = (Fintype.card J : ℝ) *
             (par.a k * (C / (Fintype.card J : ℝ))) := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-      _ = par.a k * C := by field_simp [hcard.ne']; ring
+      _ = par.a k * C := by field_simp [hcard.ne']
   · refine ⟨fun j => ⟨div_nonneg hC0 hcard.le, ?_⟩, ?_, fun k => ?_⟩
     · show C / (Fintype.card J : ℝ) ≤ capOf s j
       unfold capOf
@@ -293,7 +294,7 @@ theorem slack_supply_attainable [Nonempty J]
           _ = (Fintype.card J : ℝ) *
                 (par.a k * (C / (Fintype.card J : ℝ))) := by
               rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          _ = par.a k * C := by field_simp [hcard.ne']; ring
+          _ = par.a k * C := by field_simp [hcard.ne']
       rw [hinput]
       exact le_rfl
   · intro j
@@ -314,7 +315,7 @@ theorem slack_supply_attainable [Nonempty J]
           _ = (Fintype.card J : ℝ) *
                 (par.a k * (C / (Fintype.card J : ℝ))) := by
               rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-          _ = par.a k * C := by field_simp [hcard.ne']; ring
+          _ = par.a k * C := by field_simp [hcard.ne']
       rw [hinput]
       exact le_rfl
     · intro j
@@ -349,7 +350,7 @@ theorem capacity_adequacy_necessary [Nonempty J]
         (JointComputeFactorChoice.unitCost par.q par.a)) := by
   have hcard : (0 : ℝ) < Fintype.card J := by
     exact_mod_cast Fintype.card_pos
-  have htotal : (∑ j, capOf s j) = s.Kc := by
+  have htotal : (∑ j : J, capOf s j) = s.Kc := by
     unfold capOf
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
       mul_div_cancel₀ _ hcard.ne']
@@ -455,18 +456,20 @@ theorem heterogeneous_interval_exact
   · obtain ⟨hb, hreg⟩ := (hchar x).mp hx
     show (∑ j ∈ Finset.univ.filter (fun j => c j < p), cap j) ≤ D ∧
       D ≤ ∑ j ∈ Finset.univ.filter (fun j => c j ≤ p), cap j
+    refine ⟨?_, ?_⟩
     · have hfilter : (∑ j ∈ Finset.univ.filter (fun j => c j < p), cap j)
           = ∑ j ∈ Finset.univ.filter (fun j => c j < p), x j :=
         Finset.sum_congr rfl fun j hj => by
           rw [(hreg j).1 (Finset.mem_filter.mp hj).2]
       rw [← hsum, hfilter]
       exact Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.filter_subset _ _)
+        (Finset.filter_subset (fun j => c j < p) Finset.univ)
         (fun j _ _ => (hb j).1)
     · have hsum_filter : (∑ j, x j)
           = ∑ j ∈ Finset.univ.filter (fun j => c j ≤ p), x j := by
         symm
-        apply Finset.sum_subset (Finset.filter_subset _ _)
+        apply Finset.sum_subset
+          (Finset.filter_subset (fun j => c j ≤ p) Finset.univ)
         intro j _ hj
         have hgt : p < c j := by
           by_contra hnot
@@ -506,7 +509,10 @@ theorem heterogeneous_interval_exact
       · exact hconv hlow_mem hhigh_mem
           (div_nonneg (sub_nonneg.mpr hDhigh) hgap.le)
           (div_nonneg (sub_nonneg.mpr hDlow) hgap.le)
-          (by field_simp [hcard.ne']; ring)
+          (by
+            rw [← add_div,
+              show hi - D + (D - lo) = hi - lo by ring]
+            exact div_self hgap.ne')
       · have hsum_combo :
             (∑ j, (((hi - D) / (hi - lo)) •
                 (fun j => if c j < p then cap j else 0) +
