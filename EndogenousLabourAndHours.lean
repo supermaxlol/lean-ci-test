@@ -182,7 +182,6 @@ theorem hoursOf_eq (par : ComputeEquilibriumParams I κ J)
     have := V.toValid.hφ i
     positivity
   field_simp [hL.ne', (hμ i).ne', hY.ne', hlab.ne', hφ1]
-  ring
 
 /-- The labour map is antitone on positive aggregate labour: more
 aggregate labour means a lower wage and higher dividend income, and
@@ -201,7 +200,7 @@ theorem labourMap_antitone (par : ComputeEquilibriumParams I κ J)
     hoursOf_eq par s C L₁ V hμ hK hC hL₁ i]
   apply mul_le_mul_of_nonneg_left _ (hμ i).le
   apply max_le_max_left
-  apply (div_le_div_right (by linarith [V.toValid.hφ i])).mpr
+  apply div_le_div_of_nonneg_right _ (by linarith [V.toValid.hφ i])
   have hc : 0 ≤ par.φ i * par.α * s.x i
       / (par.μ i * (1 - par.α - par.γ)) :=
     div_nonneg
@@ -244,16 +243,20 @@ theorem labourMap_continuousOn_bounds (par : ComputeEquilibriumParams I κ J)
     exact Finset.sum_congr rfl fun i _ =>
       by rw [hoursOf_eq par s C L V hμ hK hC hL i]
   have hcont : ContinuousOn (labourMap par s C) (Set.Ioi 0) := by
-    apply ContinuousOn.congr _ (fun L hL => (hform L hL).symm)
-    apply Continuous.continuousOn
-    apply continuous_finset_sum
-    intro i _
-    apply Continuous.mul continuous_const
-    apply Continuous.max continuous_const
-    apply Continuous.div_const
-    apply Continuous.sub continuous_const
-    apply Continuous.div_const
-    exact continuous_const.mul continuous_id
+    have hcont' : ContinuousOn
+        (fun L => ∑ i, par.μ i * max 0 ((1 - par.φ i * par.α * s.x i * L
+            / (par.μ i * (1 - par.α - par.γ))) / (1 + par.φ i)))
+        (Set.Ioi 0) := by
+      apply Continuous.continuousOn
+      apply continuous_finset_sum
+      intro i _
+      apply Continuous.mul continuous_const
+      apply Continuous.max continuous_const
+      apply Continuous.div_const
+      apply Continuous.sub continuous_const
+      apply Continuous.div_const
+      exact continuous_const.mul continuous_id
+    exact hcont'.congr (fun L hL => (hform L hL).symm)
   have hbound : ∀ L : ℝ, 0 < L → 0 ≤ labourMap par s C L ∧
       labourMap par s C L ≤ ∑ i, par.μ i / (1 + par.φ i) := by
     intro L hL
@@ -277,8 +280,8 @@ theorem labourMap_continuousOn_bounds (par : ComputeEquilibriumParams I κ J)
         apply max_le
         · exact div_nonneg zero_le_one
             (by linarith [V.toValid.hφ i])
-        · apply (div_le_div_right
-            (by linarith [V.toValid.hφ i])).mpr
+        · apply div_le_div_of_nonneg_right _
+            (by linarith [V.toValid.hφ i])
           linarith
       calc par.μ i * max 0 ((1 - par.φ i * par.α * s.x i * L
               / (par.μ i * (1 - par.α - par.γ))) / (1 + par.φ i))
@@ -359,7 +362,6 @@ theorem labour_fixed_point_exists_unique
           have := V.toValid.hφ i
           positivity
         field_simp [(hμ i).ne', hlab.ne', hφ1]
-        ring
       linarith
     calc M₀ - B * L
         = ∑ i, (par.μ i / (1 + par.φ i)
@@ -384,7 +386,6 @@ theorem labour_fixed_point_exists_unique
       rw [hL₀]
       have hB1 : B + 1 ≠ 0 := by linarith
       field_simp [hB1]
-      ring
     linarith
   have hg₁ : labourMap par s C 1 - 1 < 0 := by
     have h := (hbound 1 one_pos).2
