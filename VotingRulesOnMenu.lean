@@ -122,7 +122,7 @@ structure VotingRule (I : Type*) [Fintype I] [DecidableEq I] where
 
 /-- Majority rule: share weights, quota one half. Decisiveness is
 strict (Stage 1081), so exactly half does not carry. -/
-def majorityRule : VotingRule I where
+noncomputable def majorityRule : VotingRule I where
   weights := id
   quota := 1 / 2
   weights_nonneg := fun _ hx i => hx i
@@ -324,12 +324,13 @@ theorem capped_rule_bounds
     (DynamicOwnershipVoteCaps.CapHolds κ q x →
       ∀ i : I, ∀ S : Finset I, S = {i} →
         ¬ (VotingPower.Decisive
-            ((cappedRule κ q).weights x) (cappedRule κ q).quota S ∧
+            ((cappedRule κ q : VotingRule I).weights x)
+            (cappedRule κ q : VotingRule I).quota S ∧
           ∀ j ∈ S, pay c j < pay c' j)) ∧
     (1 ≤ κ → VotedOwnership.Simplex x →
       (Beats (cappedRule κ (1 / 2)) pay x c' c ↔
         Beats majorityRule pay x c' c)) := by
-  have hw : (cappedRule κ q).weights x
+  have hw : (cappedRule κ q : VotingRule I).weights x
       = DynamicOwnershipVoteCaps.cappedWeights κ x := by
     funext i
     show min (x i) (max κ 0) = _
@@ -338,11 +339,12 @@ theorem capped_rule_bounds
     rw [max_eq_left hκ]
   have hsingle : DynamicOwnershipVoteCaps.CapHolds κ q x →
       ∀ i : I, ¬ VotingPower.Decisive
-        ((cappedRule κ q).weights x) (cappedRule κ q).quota {i} := by
+        ((cappedRule κ q : VotingRule I).weights x)
+        (cappedRule κ q : VotingRule I).quota {i} := by
     intro hcap i hdec
     unfold DynamicOwnershipVoteCaps.CapHolds at hcap
     change VotingPower.Decisive
-      ((cappedRule κ q).weights x) q {i} at hdec
+      ((cappedRule κ q : VotingRule I).weights x) q {i} at hdec
     rw [hw] at hdec
     unfold VotingPower.Decisive VotingPower.weight at hdec
     rw [Finset.sum_singleton] at hdec
@@ -355,7 +357,7 @@ theorem capped_rule_bounds
   refine ⟨fun hcap i S hS h => ?_, fun hκ1 hx => ?_⟩
   · subst hS
     exact hsingle hcap i h.1
-  · have hwx : (cappedRule κ (1 / 2)).weights x = x := by
+  · have hwx : (cappedRule κ (1 / 2) : VotingRule I).weights x = x := by
       funext i
       show min (x i) (max κ 0) = x i
       have hxi : x i ≤ 1 := by
@@ -456,7 +458,8 @@ theorem patience_rule_capture [Nonempty I]
         have heq : (1 / 2 : ℝ) * (cc * a) = cc * (1 / 2 * a) := by
           ring
         rw [heq]
-        exact mul_lt_mul_left hcc
+        exact ⟨fun h => lt_of_mul_lt_mul_left h hcc.le,
+          fun h => mul_lt_mul_of_pos_left h hcc⟩
       constructor <;> rintro ⟨S, hdec, hprefS⟩
       · refine ⟨S, ?_, hprefS⟩
         rw [hw] at hdec
@@ -478,7 +481,7 @@ theorem patience_rule_capture [Nonempty I]
 
 /-- Witness status quo: `lo = 0`, quota and amendment quota one
 half, vote cap one. -/
-def witnessStatusQuo :
+noncomputable def witnessStatusQuo :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨0, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
@@ -486,7 +489,7 @@ def witnessStatusQuo :
 
 /-- Witness challenger: differs from the status quo only in
 `lo = 1`. -/
-def witnessChallenger :
+noncomputable def witnessChallenger :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1, 1 / 2, 1 / 2, 1, 0, 0, 0, 0⟩
 
@@ -501,10 +504,11 @@ def witnessPay :
 #print axioms VotingRulesOnMenu.witnessPay
 
 /-- Witness shares: one large holder, two small. -/
-def witnessShares : Fin 3 → ℝ := ![3 / 5, 1 / 5, 1 / 5]
+noncomputable def witnessShares : Fin 3 → ℝ := ![3 / 5, 1 / 5, 1 / 5]
 
 #print axioms VotingRulesOnMenu.witnessShares
 
+open Classical in
 /-- **Non-vacuity witness, computed.** At the witness instance:
 shares on the simplex, cap condition at `κ = 1/4`, `q = 1/2`;
 majority beats challenger over status quo only (`{0}` weighs
@@ -527,9 +531,13 @@ theorem voting_rules_witness :
     ¬ Beats (supermajorityRule (3 / 4)) witnessPay witnessShares
       witnessStatusQuo witnessChallenger ∧
     Unbeaten (supermajorityRule (3 / 4)) witnessPay witnessShares
-      {witnessStatusQuo, witnessChallenger} witnessStatusQuo ∧
+      ({witnessStatusQuo, witnessChallenger} :
+        Finset ComputeConstitutionalAmendments.Constitution)
+      witnessStatusQuo ∧
     Unbeaten (supermajorityRule (3 / 4)) witnessPay witnessShares
-      {witnessStatusQuo, witnessChallenger} witnessChallenger ∧
+      ({witnessStatusQuo, witnessChallenger} :
+        Finset ComputeConstitutionalAmendments.Constitution)
+      witnessChallenger ∧
     ¬ Beats (cappedRule (1 / 4) (1 / 2)) witnessPay witnessShares
       witnessChallenger witnessStatusQuo ∧
     Beats (cappedRule (1 / 4) (1 / 2)) witnessPay witnessShares
@@ -601,7 +609,7 @@ theorem voting_rules_witness :
       fun i _ _ => hw i
   have hcnn : ∀ i, 0 ≤ (cappedRule (1 / 4) (1 / 2) :
         VotingRule (Fin 3)).weights witnessShares i :=
-    fun i => (cappedRule (1 / 4) (1 / 2)).weights_nonneg
+    fun i => (cappedRule (1 / 4) (1 / 2) : VotingRule (Fin 3)).weights_nonneg
       witnessShares hxnn i
   have hnot1 : ∀ q : ℝ, 3 / 5 ≤ q →
       ¬ Beats (supermajorityRule q) witnessPay witnessShares
@@ -651,13 +659,15 @@ theorem voting_rules_witness :
   · exact hnot0 (1 / 2) (by norm_num)
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc'
     rcases hc' with rfl | rfl
-    · exact beats_irrefl _ witnessPay witnessShares
+    · exact beats_irrefl (supermajorityRule (3 / 4) : VotingRule (Fin 3))
+        witnessPay witnessShares
         (by show (0 : ℝ) ≤ 3 / 4; norm_num) hxnn witnessStatusQuo
     · exact hnot1 (3 / 4) (by norm_num)
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc'
     rcases hc' with rfl | rfl
     · exact hnot0 (3 / 4) (by norm_num)
-    · exact beats_irrefl _ witnessPay witnessShares
+    · exact beats_irrefl (supermajorityRule (3 / 4) : VotingRule (Fin 3))
+        witnessPay witnessShares
         (by show (0 : ℝ) ≤ 3 / 4; norm_num) hxnn witnessChallenger
   · rintro ⟨S, hdec, hpref⟩
     change 1 / 2 * VotingPower.weight
@@ -727,9 +737,12 @@ theorem rule_choice_not_chosen :
   obtain ⟨-, -, h1, -, h2, h3, -, -, h4, h5⟩ := voting_rules_witness
   refine ⟨⟨h1, h2, h3, h5, h4⟩,
     DynamicOwnershipVoteCaps.cap_not_decentralisation.2.2.2.2.1,
-    ⟨ComputeGovernanceCoalitions.blocking_minority_veto.2.1,
-      ComputeGovernanceCoalitions.blocking_minority_veto.2.2.1,
-      ComputeGovernanceCoalitions.blocking_minority_veto.2.2.2.1⟩,
+    ⟨(ComputeGovernanceCoalitions.blocking_minority_veto
+        (ι := Fin 3)).2.1,
+      (ComputeGovernanceCoalitions.blocking_minority_veto
+        (ι := Fin 3)).2.2.1,
+      (ComputeGovernanceCoalitions.blocking_minority_veto
+        (ι := Fin 3)).2.2.2.1⟩,
     ?_⟩
   obtain ⟨p, hγ, hlo, hβ, hx0, -, -, hlam, -⟩ :=
     UnequalPatienceComputeVoting.patience_captures_rule
