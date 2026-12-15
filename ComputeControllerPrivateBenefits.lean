@@ -354,7 +354,7 @@ theorem fee_incidence_dated {I P K : Type*} [DecidableEq K]
           (b := b) (d := d) hd0 hd).2.2⟩,
     fun h V => ?_,
     fun w hr hs hp ho =>
-      (ComputeSupplierOwnerLossPriority.waterfall_exhausts w hr hs hp
+      (ComputeSupplierOwnerLossPriority.waterfall_exhausts.{0} w hr hs hp
         ho).1,
     by norm_num [ComputeSupplierOwnerLossPriority.payReplacement],
     by norm_num [ComputeSupplierOwnerLossPriority.payReplacement],
@@ -467,20 +467,20 @@ theorem controller_selection_dynamics {I : Type*} [Fintype I]
       nlinarith [mul_nonneg hq htotal]
     obtain ⟨a, ha⟩ := hne
     by_cases htwo : ∃ b ∈ T, b ≠ a
-      · obtain ⟨b, hb, hba⟩ := htwo
-        exact ⟨a, b, ha, hb, fun h => hba h.symm⟩
-      · have hT : T = {a} := by
-          apply Finset.Subset.antisymm
-          · intro b hb
-            rw [Finset.mem_singleton]
-            by_contra hba
-            exact htwo ⟨b, hb, hba⟩
-          · intro b hb
-            rw [Finset.mem_singleton] at hb
-            rw [hb]
-            exact ha
-        rw [hT] at hTmin
-        exact absurd hTmin.1 (hcap κ q x hcapx a)
+    · obtain ⟨b, hb, hba⟩ := htwo
+      exact ⟨a, b, ha, hb, fun h => hba h.symm⟩
+    · have hT : T = {a} := by
+        apply Finset.Subset.antisymm
+        · intro b hb
+          rw [Finset.mem_singleton]
+          by_contra hba
+          exact htwo ⟨b, hb, hba⟩
+        · intro b hb
+          rw [Finset.mem_singleton] at hb
+          rw [hb]
+          exact ha
+      rw [hT] at hTmin
+      exact absurd hTmin.1 (hcap κ q x hcapx a)
   · exact (DynamicOwnershipVoteCaps.cap_holds_along_path v i0 hwt hγ'
       hlo0' hlo1' hsave0 hsave hx0' hi0' hf0 hL hL1 hq hκq).2.2.2.1
 
