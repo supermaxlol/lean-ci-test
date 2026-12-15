@@ -277,7 +277,7 @@ theorem canonical_path
           rule.nextOf (canonicalState par b Good rule s0 t) := by
         show rule.nextOf^[t + 1] s0 =
           rule.nextOf (rule.nextOf^[t] s0)
-        rw [Function.iterate_succ_apply']
+        rw [Function.iterate_succ_apply]
       rw [hsucc]
       exact (rule.good _ iht).2.2
   intro t
@@ -292,7 +292,7 @@ theorem canonical_path
         rule.nextOf (canonicalState par b Good rule s0 t) := by
       show rule.nextOf^[t + 1] s0 =
         rule.nextOf (rule.nextOf^[t] s0)
-      rw [Function.iterate_succ_apply']
+      rw [Function.iterate_succ_apply]
     rw [hsucc]
     exact (rule.good _ ht).2.1
   exact ⟨ht, hdom, hregime,
@@ -350,12 +350,12 @@ theorem finite_family_coherent
     (rule : SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T,
+    ∃ eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T,
       (∀ T : ℕ, (eq T).state 0 = s0) ∧
       ∀ (T T' t : ℕ), t ≤ min T T' →
         (eq T).state t = (eq T').state t ∧
         (eq T).sel t = (eq T').sel t ∧
-        projState ((eq T).state t) = projState ((eq T').state t) := by
+        projState (eq T).state t = projState (eq T').state t := by
   have hpath := canonical_path par V menu b Good hGood rule s0
     hs0 hbK hbKc
   refine ⟨fun T => ⟨canonicalState par b Good rule s0,
@@ -391,11 +391,11 @@ theorem finite_to_infinite_limit
     (rule : SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
-      (inf : InfiniteEndogenousEquilibrium (P := P) par menu b),
+    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+      (inf : InfiniteEndogenousEquilibrium par menu b),
       inf.state 0 = s0 ∧
       (∀ (T t : ℕ), t ≤ T →
-        projState ((eq T).state t) = projState (inf.state t)) ∧
+        projState (eq T).state t = projState (inf.state t)) ∧
       ∀ t : ℕ,
         Filter.Tendsto (fun T : ℕ => ((eq T).state t).K)
           Filter.atTop (nhds (inf.state t).K) ∧
@@ -448,8 +448,8 @@ theorem infinite_restricts_finite
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (inf : InfiniteEndogenousEquilibrium (P := P) par menu b) (T : ℕ) :
-    ∃ eq : EndogenousEquilibrium (P := P) par menu b T,
+    (inf : InfiniteEndogenousEquilibrium par menu b) (T : ℕ) :
+    ∃ eq : EndogenousEquilibrium par menu b T,
       eq.state = inf.state ∧ eq.sel = inf.sel ∧
       eq.price = inf.price :=
   ⟨⟨inf.state, inf.sel, inf.price,
@@ -477,7 +477,7 @@ theorem limit_identification
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (inf : InfiniteEndogenousEquilibrium (P := P) par menu b)
+    (inf : InfiniteEndogenousEquilibrium par menu b)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) (t : ℕ) :
     inf.price t =
         JointComputeFactorChoice.unitCost par.q par.a ∧
@@ -525,7 +525,7 @@ theorem selection_dependence
     (hstep' : Step' par sel' s0 s1')
     (hne : projState s1 ≠ projState s1')
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ eq eq' : EndogenousEquilibrium (P := P) par menu b 1,
+    ∃ eq eq' : EndogenousEquilibrium par menu b 1,
       eq.state 0 = s0 ∧ eq'.state 0 = s0 ∧
       projState (eq.state 1) ≠ projState (eq'.state 1) := by
   have hmk : ∀ (s' : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -534,7 +534,7 @@ theorem selection_dependence
           par menu b →
       DerivedRegime par b s0 sel'' →
       Step' par sel'' s0 s' →
-      ∃ eq : EndogenousEquilibrium (P := P) par menu b 1,
+      ∃ eq : EndogenousEquilibrium par menu b 1,
         eq.state 0 = s0 ∧ eq.state 1 = s' := by
     intro s' sel'' hs' hr'' hstep''
     refine ⟨⟨fun t => if t = 0 then s0 else s',
@@ -608,10 +608,10 @@ theorem infinite_existence_uniqueness_scope
     (hGood : GoodStates par menu b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    (∃ inf : InfiniteEndogenousEquilibrium (P := P) par menu b,
+    (∃ inf : InfiniteEndogenousEquilibrium par menu b,
       inf.state 0 = s0) ∧
     ∀ (rule : SelectionRule par b Good)
-      (inf inf' : InfiniteEndogenousEquilibrium (P := P) par menu b),
+      (inf inf' : InfiniteEndogenousEquilibrium par menu b),
       inf.state = canonicalState par b Good rule s0 →
       inf'.state = canonicalState par b Good rule s0 →
       ∀ t : ℕ, inf.state t = inf'.state t ∧
@@ -621,7 +621,6 @@ theorem infinite_existence_uniqueness_scope
     menu b Good hGood rule s0 hs0 hbK hbKc
   refine ⟨⟨inf, hinf0⟩, fun rule inf inf' h h' t => ?_⟩
   rw [h, h']
-  exact ⟨rfl, rfl⟩
 
 #print axioms FiniteToInfinite.infinite_existence_uniqueness_scope
 
@@ -645,12 +644,12 @@ theorem finite_to_infinite_witness :
         (Fin 1)),
       GoodStates par menu b Good ∧ s0 ∈ Good ∧
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
-      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium (P := Unit) par menu b T,
+      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T,
         (∀ T : ℕ, (eq T).state 0 = s0) ∧
         ∀ (T T' t : ℕ), t ≤ min T T' →
-          projState ((eq T).state t) =
-            projState ((eq T').state t)) ∧
-      (∃ inf : InfiniteEndogenousEquilibrium (P := Unit) par menu b,
+          projState (eq T).state t =
+            projState (eq T').state t) ∧
+      (∃ inf : InfiniteEndogenousEquilibrium par menu b,
         inf.state 0 = s0 ∧
         ∀ t : ℕ, inf.price t =
           JointComputeFactorChoice.unitCost par.q par.a) ∧
