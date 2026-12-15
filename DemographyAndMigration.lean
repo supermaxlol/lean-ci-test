@@ -733,7 +733,7 @@ theorem migration_flows {e : DemographicEconomy} :
       exact mul_pos hrate ha
     · intro hrate
       exact mul_neg_of_neg_of_pos hrate ha
-    · rfl
+    · simp [netMigrants]
 #print axioms DemographyAndMigration.migration_flows
 
 /-- **The demographic transition.** Start at exact replacement with high fertility `fHigh` and low

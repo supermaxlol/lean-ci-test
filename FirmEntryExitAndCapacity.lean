@@ -677,11 +677,11 @@ theorem split_not_pinned_NEGATIVE :
   have hsum₁ : ∑ j : Fin 2, ![1, 0] j = 2 / (1 + 1 : ℝ) := by
     have h : ∑ j : Fin 2, ![1, 0] j = 1 := by
       simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
-    exact h.trans (by norm_num)
+    norm_num [h]
   have hsum₂ : ∑ j : Fin 2, ![0, 1] j = 2 / (1 + 1 : ℝ) := by
     have h : ∑ j : Fin 2, ![0, 1] j = 1 := by
       simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
-    exact h.trans (by norm_num)
+    norm_num [h]
   obtain ⟨E₁, hcap₁, hp₁, -, htot₁⟩ :=
     exists_firm_capacity_eq_symmetric
       (J := Fin 2) (ι := Fin 1)
@@ -837,7 +837,7 @@ theorem witness_1349 :
   · intro j
     fin_cases j <;> simp <;> norm_num
   · intro j
-    fin_cases j <;> simp
+    fin_cases j <;> simp <;> norm_num
   · intro j _
     norm_num
   · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ] <;> norm_num
