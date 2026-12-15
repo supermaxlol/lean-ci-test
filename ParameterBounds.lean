@@ -409,8 +409,8 @@ theorem parameter_bounds_witness :
       ∧ elasticity 1 = 0
       ∧ elasticity 2 = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    unfold collateralInvestment revaluationInvestment cappedInvestment
-      lenderShare elasticity <;> norm_num [min_def]
+    norm_num [collateralInvestment, revaluationInvestment,
+      cappedInvestment, lenderShare, elasticity, min_def]
 
 end ParameterBounds
 

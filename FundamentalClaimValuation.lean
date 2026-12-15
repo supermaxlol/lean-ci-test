@@ -172,7 +172,7 @@ theorem dividend_nonneg_of_regime
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (t : ℕ) :
     0 ≤ TransversalityNoBubble.dividendOf par menu b eq t :=
   (eq.regime t).hD
@@ -191,7 +191,7 @@ theorem pricing_iff_required
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I) :
     FiatNoBubble.Prices (TransversalityNoBubble.sdfOf par i)
         (TransversalityNoBubble.claimPrice par menu b eq)
@@ -249,7 +249,7 @@ theorem pricing_unique_patience
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I) (j : I)
     (hi : FiatNoBubble.Prices (TransversalityNoBubble.sdfOf par i)
       (TransversalityNoBubble.claimPrice par menu b eq)
@@ -284,7 +284,8 @@ derived from the equilibrium; see the NEGATIVE. -/
 structure PricedClaim (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) where
-  eq : FiniteToInfinite.InfiniteEndogenousEquilibrium par menu b
+  eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
+    par menu b
   i : I
   dividend_eq : ∀ t : ℕ,
     (eq.sel (t + 1)).D = requiredDividend par i
@@ -305,7 +306,7 @@ theorem fundamental_claim_valuation
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (F : PricedClaim par menu b) :
+    (F : PricedClaim (P := P) par menu b) :
     FiatNoBubble.Prices (TransversalityNoBubble.sdfOf par F.i)
         (TransversalityNoBubble.claimPrice par menu b F.eq)
         (TransversalityNoBubble.dividendOf par menu b F.eq) ∧
@@ -446,7 +447,7 @@ theorem distinct_patience_not_both_priced
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) (i : I) (j : I) (hne : par.βi i ≠ par.βi j) :
     ¬ (FiatNoBubble.Prices (TransversalityNoBubble.sdfOf par i)
         (TransversalityNoBubble.claimPrice par menu b eq)
@@ -477,7 +478,7 @@ theorem fundamental_witness :
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
-        par menu b),
+        (P := Unit) par menu b),
       (∀ i : Fin 1,
         TransversalityNoBubble.HouseholdTVC par menu b eq i) ∧
       (∀ i : Fin 1, FiatNoBubble.TVC

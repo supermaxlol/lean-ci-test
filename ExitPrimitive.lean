@@ -128,13 +128,13 @@ theorem stays_iff_gain_le (vA vB exitCost : I → ℝ) (i : I) :
 strictly above exit cost, and is the negation of staying: the
 tie `gain = exitCost` stays. -/
 theorem leaves_iff_gain_gt (vA vB exitCost : I → ℝ) (i : I) :
-    Leaves vA vB exitCost i ↔ exitCost i < gain vA vB i ∧
-      Leaves vA vB exitCost i ↔ ¬ Stays vA vB exitCost i := by
+    (Leaves vA vB exitCost i ↔ exitCost i < gain vA vB i) ∧
+      (Leaves vA vB exitCost i ↔ ¬ Stays vA vB exitCost i) := by
   constructor
   · unfold Leaves gain
     constructor <;> intro h <;> linarith
   · unfold Leaves Stays
-    exact lt_iff_not_ge.symm
+    exact lt_iff_not_ge
 
 #print axioms ExitPrimitive.leaves_iff_gain_gt
 
@@ -199,10 +199,9 @@ theorem costless_limit (vA vB : I → ℝ) (i : I) :
   refine ⟨?_, ?_, ?_⟩
   · rw [stays_iff_gain_le]
   · rw [(leaves_iff_gain_gt vA vB (fun _ => 0) i).1]
-    simp
   · rw [lockedIn_iff]
     rintro ⟨h1, h2⟩
-    simp at h2
+    change gain vA vB i ≤ 0 at h2
     linarith
 
 #print axioms ExitPrimitive.costless_limit
@@ -233,7 +232,7 @@ theorem menu_values_stay_iff
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (β : ℝ) (T : ℕ)
     (cA cB : ComputeConstitutionalAmendments.Constitution)
-    {par : ComputeEquilibriumParams I K J}
+    {par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I K J}
     {b : InvariantDomainAndTruncation.DomainBounds}
     {r : ComputeParticipationAccessGovernance.AccessRegime I}
     (eqA : ConstitutionMenu.FixedRuleEquilibrium par b menu cA r)
