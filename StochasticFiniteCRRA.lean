@@ -289,11 +289,11 @@ theorem excessDemand_values {E : Economy S I} (hV : Valid E) :
       rw [← add_smul, hab, one_smul]
     calc a • ((∑ i, c i) - ∑ i, E.ω i)
           + b • ((∑ i, d i) - ∑ i, E.ω i)
-        = (∑ i, a • c i + b • d i)
+        = (∑ i, (a • c i + b • d i))
             - (a • (∑ i, E.ω i) + b • (∑ i, E.ω i)) := by
           simp only [smul_sub, Finset.smul_sum, Finset.sum_add_distrib]
           abel
-      _ = (∑ i, a • c i + b • d i) - ∑ i, E.ω i := by rw [hΩ]
+      _ = (∑ i, (a • c i + b • d i)) - ∑ i, E.ω i := by rw [hΩ]
   · intro x hx
     obtain ⟨c, hc, rfl⟩ := hx
     rw [excessBox, Set.mem_univ_pi]
@@ -310,7 +310,7 @@ theorem excessDemand_values {E : Economy S I} (hV : Valid E) :
       rwa [Finset.card_univ, nsmul_eq_mul] at h
     simp only [Set.mem_Icc, Pi.sub_apply, Finset.sum_apply]
     constructor <;> linarith [hΩnn s]
-  · exact convex_univ_pi fun s _ => convex_Icc _ _
+  · exact convex_pi fun s _ => convex_Icc _ _
   · exact isCompact_univ_pi fun s => isCompact_Icc
   · refine ⟨0, ?_⟩
     rw [excessBox, Set.mem_univ_pi]
@@ -494,7 +494,6 @@ theorem stochastic_crra_equilibrium_exists {E : Economy S I}
       simp only [Set.mem_setOf_eq, Set.mem_inter_iff, hΦ]
       rw [Set.mem_prod]
       simp only [SetValuedGND.priceAdjust, Set.mem_setOf_eq]
-      tauto
     show IsClosed {w : ↥D × ((S → ℝ) × (S → ℝ)) | w.2 ∈ Φ w.1}
     rw [heq]
     exact (hSet1a.inter hSet1b).inter hSet2
@@ -593,11 +592,14 @@ theorem concaveOn_sum {ι : Type*} {B : Set (S → ℝ)} (hB : Convex ℝ B)
     (t : Finset ι) (f : ι → (S → ℝ) → ℝ)
     (hf : ∀ i ∈ t, ConcaveOn ℝ B (f i)) :
     ConcaveOn ℝ B (fun c => ∑ i ∈ t, f i c) := by
+  classical
   induction t using Finset.induction with
   | empty =>
+    intro _
     simp only [Finset.sum_empty]
     exact concaveOn_const 0 hB
   | insert a t hat ih =>
+    intro hf
     have hsum : (fun c => ∑ i ∈ insert a t, f i c)
         = (fun c => f a c + ∑ i ∈ t, f i c) := by
       funext c
@@ -628,6 +630,7 @@ theorem crraUtility_quasiconcaveOn_budget {σ : ℝ} (hσ : 0 < σ)
     refine ConcaveOn.congr
       (f := fun c => w s * OwnershipCRRA.utility σ (c s + 1)) ?_ ?_
     · -- the unclipped term, concave by CRRA concavity on `Ioi 0`
+      refine ⟨hB, ?_⟩
       intro x hx y hy a b ha hb hab
       have hx0 : (0 : ℝ) < x s + 1 := by
         have := (hx.1 s).1
@@ -651,6 +654,8 @@ theorem crraUtility_quasiconcaveOn_budget {σ : ℝ} (hσ : 0 < σ)
       exact mul_le_mul_of_nonneg_left hconc (hw s)
     · intro c hc
       have hc0 : 0 ≤ c s := (hc.1 s).1
+      show w s * OwnershipCRRA.utility σ (c s + 1)
+        = w s * OwnershipCRRA.utility σ (max (c s + 1) (1 / 2))
       rw [max_eq_left (by linarith : (1 : ℝ) / 2 ≤ c s + 1)]
   unfold crraUtility
   exact concaveOn_sum hB Finset.univ _ hterm
@@ -700,24 +705,26 @@ theorem existence_not_uniqueness :
       U := fun _ c => ∑ s, c s
       M := 5
       qmin := 1 / 4 }
-  have hV : Valid E where
-    hσ := fun _ => by norm_num
-    hθ0 := fun _ => by norm_num
-    hθ1 := fun _ => by norm_num
-    hω := fun _ _ => by norm_num
-    hM := by norm_num
-    hqmin := by norm_num
-    hUcont := fun _ => continuous_finsetSum _ fun s _ => continuous_apply s
-    hUq := by
-      intro i q
-      apply ConcaveOn.quasiconcaveOn
-      refine ⟨MaximumTheorem.budget_convex _ _ _, ?_⟩
-      intro x _ y _ a b _ _ _hab
-      show a • (∑ s, x s) + b • (∑ s, y s)
-        ≤ ∑ s, (a • x + b • y) s
-      simp only [smul_eq_mul, Pi.add_apply, Pi.smul_apply,
-        Finset.sum_add_distrib, ← Finset.mul_sum]
-      exact le_rfl
+  have hV : Valid E :=
+    { hσ := fun _ => by show (0 : ℝ) < 2; norm_num
+      hθ0 := fun _ => by show (0 : ℝ) < 1 / 4; norm_num
+      hθ1 := fun _ => by show (1 : ℝ) / 4 < 1; norm_num
+      hω := fun _ _ => by show (0 : ℝ) < 2; norm_num
+      hM := by show (0 : ℝ) ≤ 5; norm_num
+      hqmin := by show (0 : ℝ) < 1 / 4; norm_num
+      hUcont := fun _ => continuous_finsetSum _ fun s _ => continuous_apply s
+      hUq := by
+        intro i q
+        show QuasiconcaveOn ℝ (MaximumTheorem.budget E.M (E.ω i) q)
+          (fun c => ∑ s, c s)
+        apply ConcaveOn.quasiconcaveOn
+        refine ⟨MaximumTheorem.budget_convex _ _ _, ?_⟩
+        intro x _ y _ a b _ _ _hab
+        show a • (∑ s, x s) + b • (∑ s, y s)
+          ≤ ∑ s, (a • x + b • y) s
+        simp only [smul_eq_mul, Pi.add_apply, Pi.smul_apply,
+          Finset.sum_add_distrib, ← Finset.mul_sum]
+        exact le_rfl }
   refine ⟨E, hV, ⟨fun _ => 1 / 2, ⟨fun _ => by norm_num, by
       rw [Fin.sum_univ_two]; norm_num⟩⟩,
     fun i s => if s = i then 4 else 0,
@@ -727,7 +734,7 @@ theorem existence_not_uniqueness :
     norm_num at h00
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · split <;> norm_num
+    · exact ⟨by split <;> norm_num, by split <;> norm_num⟩
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (4 : ℝ) else 0)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
@@ -737,8 +744,12 @@ theorem existence_not_uniqueness :
     · intro y hy
       have hbudget : (1 / 2 : ℝ) * y 0 + (1 / 2 : ℝ) * y 1 ≤ 2 := by
         have h := hy.2
+        have hω : E.ω i = fun _ => (2 : ℝ) := rfl
+        rw [hω] at h
         unfold MaximumTheorem.val at h
-        rwa [Fin.sum_univ_two] at h
+        rw [Fin.sum_univ_two, Fin.sum_univ_two] at h
+        norm_num at h
+        linarith
       have hU : (∑ s, y s) ≤ 4 := by
         rw [Fin.sum_univ_two]
         linarith
@@ -750,36 +761,36 @@ theorem existence_not_uniqueness :
       exact hU
   · intro i
     refine ⟨⟨fun s => ?_, ?_⟩, ?_⟩
-    · split <;> norm_num
+    · exact ⟨by split <;> norm_num, by split <;> norm_num⟩
     · show MaximumTheorem.val (fun _ => 1 / 2)
           (fun s => if s = i then (0 : ℝ) else 4)
         ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
       unfold MaximumTheorem.val
       rw [Fin.sum_univ_two, Fin.sum_univ_two]
-      have hi : i = 0 ∨ i = 1 := by decide +kernel
-      rcases hi with rfl | rfl <;> norm_num
+      fin_cases i <;> norm_num
     · intro y hy
       have hbudget : (1 / 2 : ℝ) * y 0 + (1 / 2 : ℝ) * y 1 ≤ 2 := by
         have h := hy.2
+        have hω : E.ω i = fun _ => (2 : ℝ) := rfl
+        rw [hω] at h
         unfold MaximumTheorem.val at h
-        rwa [Fin.sum_univ_two] at h
+        rw [Fin.sum_univ_two, Fin.sum_univ_two] at h
+        norm_num at h
+        linarith
       have hU : (∑ s, y s) ≤ 4 := by
         rw [Fin.sum_univ_two]
         linarith
       have hUc : (∑ s, (if s = i then (0 : ℝ) else 4)) = 4 := by
         rw [Fin.sum_univ_two]
-        have hi : i = 0 ∨ i = 1 := by decide +kernel
-        rcases hi with rfl | rfl <;> norm_num
+        fin_cases i <;> norm_num
       show (∑ s, y s) ≤ ∑ s, (if s = i then (0 : ℝ) else 4)
       rw [hUc]
       exact hU
   · funext s
-    have hs : s = 0 ∨ s = 1 := by decide +kernel
-    rcases hs with rfl | rfl <;>
+    fin_cases s <;>
       simp [Fin.sum_univ_two, Pi.sub_apply, Finset.sum_apply]
   · funext s
-    have hs : s = 0 ∨ s = 1 := by decide +kernel
-    rcases hs with rfl | rfl <;>
+    fin_cases s <;>
       simp [Fin.sum_univ_two, Pi.sub_apply, Finset.sum_apply]
 
 #print axioms StochasticFiniteCRRA.existence_not_uniqueness
@@ -790,9 +801,9 @@ state: with a single reachable state the stochastic economy is the
 deterministic shape, and the main theorem applies unchanged. The log
 case `σ = 1` is Stage 1196's restricted capstone, not re-proved. -/
 theorem degenerate_kernel_regression [DecidableEq S] :
-    StochasticEconomy.Stochastic (fun s s' => if s = s' then (1 : ℝ) else 0)
+    StochasticEconomy.Stochastic (fun s s' : S => if s = s' then (1 : ℝ) else 0)
       ∧ ∀ (f : S → ℝ) (s : S),
-        StochasticEconomy.expect (fun s s' => if s = s' then (1 : ℝ) else 0)
+        StochasticEconomy.expect (fun s s' : S => if s = s' then (1 : ℝ) else 0)
           f s = f s := by
   refine ⟨⟨fun s s' => by by_cases h : s = s' <;> simp [h],
     fun s => by simp [Finset.sum_ite_eq']⟩, fun f s => ?_⟩
@@ -839,16 +850,16 @@ theorem crra_witness :
       ∧ (0 : Fin 2 → ℝ) ∈ aggregateExcessDemand witnessEconomy
           ⟨fun _ => 1 / 2, ⟨fun _ => by norm_num, by
             rw [Fin.sum_univ_two]; norm_num⟩⟩ := by
-  have hV : Valid witnessEconomy where
-    hσ := fun _ => by show (0 : ℝ) < 2; norm_num
-    hθ0 := fun _ => by show (0 : ℝ) < 1 / 4; norm_num
-    hθ1 := fun _ => by show (1 : ℝ) / 4 < 1; norm_num
-    hω := fun _ _ => by show (0 : ℝ) < 2; norm_num
-    hM := by show (0 : ℝ) ≤ 5; norm_num
-    hqmin := by show (0 : ℝ) < 1 / 4; norm_num
-    hUcont := fun _ => crraUtility_continuous 2 (fun _ => 1 / 2)
-    hUq := fun _ q => crraUtility_quasiconcaveOn_budget (by norm_num)
-      (fun _ => by norm_num) 5 (fun _ => 2) q
+  have hV : Valid witnessEconomy :=
+    { hσ := fun _ => by show (0 : ℝ) < 2; norm_num
+      hθ0 := fun _ => by show (0 : ℝ) < 1 / 4; norm_num
+      hθ1 := fun _ => by show (1 : ℝ) / 4 < 1; norm_num
+      hω := fun _ _ => by show (0 : ℝ) < 2; norm_num
+      hM := by show (0 : ℝ) ≤ 5; norm_num
+      hqmin := by show (0 : ℝ) < 1 / 4; norm_num
+      hUcont := fun _ => crraUtility_continuous 2 (fun _ => 1 / 2)
+      hUq := fun _ q => crraUtility_quasiconcaveOn_budget (by norm_num)
+        (fun _ => by norm_num) 5 (fun _ => 2) q }
   refine ⟨hV, stochastic_crra_equilibrium_exists hV, ?_, ?_⟩
   · refine ⟨⟨fun _ => by norm_num, by
       rw [Fin.sum_univ_two]; norm_num⟩, fun s => by norm_num⟩
@@ -865,13 +876,13 @@ theorem crra_witness :
         unfold OwnershipCRRA.utility
         rw [if_neg (by norm_num : (2 : ℝ) ≠ 1),
           show (1 : ℝ) - 2 = -1 by norm_num, Real.rpow_neg_one]
-        field_simp
+        field_simp [show c s + 1 ≠ 0 by linarith [hc s]]
         ring
       unfold crraUtility
       rw [Fin.sum_univ_two, hterm 0, hterm 1]
       ring
     refine ⟨fun _ _ => 2, fun i => ?_, ?_⟩
-    · refine ⟨⟨fun s => by norm_num, ?_⟩, ?_⟩
+    · refine ⟨⟨fun s => ⟨by norm_num, by show (2 : ℝ) ≤ 5; norm_num⟩, ?_⟩, ?_⟩
       · show MaximumTheorem.val (fun _ => 1 / 2) (fun _ => (2 : ℝ))
           ≤ MaximumTheorem.val (fun _ => 1 / 2) (fun _ => 2)
         exact le_rfl
@@ -895,6 +906,7 @@ theorem crra_witness :
             rw [ge_iff_le, div_add_div _ _ hpos0.ne' hpos1.ne',
               le_div_iff₀ (mul_pos hpos0 hpos1)]
             nlinarith [sq_nonneg (y 0 - y 1), mul_nonneg hy0 hy1,
+              mul_nonneg (sub_nonneg.mpr hbudget) (add_nonneg hy0 hy1),
               hbudget, hy0, hy1]
           linarith [hkey]
         have hUy := hutil y (fun s => (hy.1 s).1)

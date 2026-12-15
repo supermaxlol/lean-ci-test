@@ -228,7 +228,8 @@ theorem stochastic_economy_exists_restricted
     cash, cashS, hlink, c, cap, x, y, M, lamS, hx, hxb, hyb, hyD,
     income, transfer, hbal, θ, p, hθ0, hθ1, hp, hK, hL, hC⟩,
     rfl, rfl, rfl, ?_, ?_, ?_⟩
-  · exact (StochasticComputeDispatch.dispatch_optimal_statewise
+  · classical
+    exact (StochasticComputeDispatch.dispatch_optimal_statewise
       (c := c) (cap := cap) (M := M) (x := x) (y := y) (lam := lamS)
       hx hxb hyb hyD).1
   · exact (StochasticComputeSolvency.implication_chain cash cashS hlink
@@ -265,11 +266,11 @@ theorem acceptance_tests_stochastic [Nonempty S]
       (econ.ge.β * StochasticOwnerSaving.wealth econ.ge.δ econ.ge.α
             (econ.ge.tech.A (h t)) (econ.ge.K h t)
           - (1 - econ.ge.δ) * econ.ge.K h t)
-        / StochasticOwnerSaving.output (econ.ge.tech.A (h t)) econ.ge.α
+        / FactorPrices.output (econ.ge.tech.A (h t)) econ.ge.α
             (econ.ge.K h t) 1
       = econ.ge.α * econ.ge.β
         - (1 - econ.ge.β) * (1 - econ.ge.δ) * econ.ge.K h t
-          / StochasticOwnerSaving.output (econ.ge.tech.A (h t)) econ.ge.α
+          / FactorPrices.output (econ.ge.tech.A (h t)) econ.ge.α
               (econ.ge.K h t) 1) ∧
     (∀ s, CostBasedComputeDispatch.dispatchCost (fun j => econ.c j s)
         (fun j => econ.x j s)
@@ -302,6 +303,7 @@ theorem acceptance_tests_stochastic [Nonempty S]
       = ∑ i, econ.income i s) := by
   have hclear := StochasticWorkerOwnerGEPartialDepreciation.clearing_every_history
     econ.ge econ.hθ0 econ.hθ1 econ.hp econ.K_pos econ.L_pos econ.C_pos
+  classical
   have hdisp := StochasticComputeDispatch.dispatch_optimal_statewise
     (c := econ.c) (cap := econ.cap) (M := econ.M) (x := econ.x)
     (y := econ.y) (lam := econ.lamS)
@@ -550,7 +552,7 @@ theorem regressions
     ∧ ((econ.ge.β * StochasticOwnerSaving.wealth econ.ge.δ econ.ge.α
             (econ.ge.tech.A (h t)) (econ.ge.K h t)
           - (1 - econ.ge.δ) * econ.ge.K h t)
-        / StochasticOwnerSaving.output (econ.ge.tech.A (h t)) econ.ge.α
+        / FactorPrices.output (econ.ge.tech.A (h t)) econ.ge.α
             (econ.ge.K h t) 1
       = econ.ge.α * econ.ge.β)
     ∧ (StochasticOwnerWorkerGE.con Z α β K0 h H i t
@@ -655,9 +657,11 @@ theorem no_complete_stochastic_economy_claim (xflip : ℝ)
     ∧ ¬ ∃ L, Filter.Tendsto (fun n => (MarkovShocks.step 1 1)^[n] xflip)
         Filter.atTop (nhds L) := by
   have hexp := StochasticComputeSolvency.expected_solvent_not_pathwise
+  obtain ⟨hd1, hd2, hd3, hd4⟩ :=
+    StochasticComputeDispatch.expected_dispatch_not_feasible_dispatch
   exact ⟨⟨hexp.1, hexp.2.2.1, hexp.2.2.2.2⟩,
     ComputeDemandMarkovProcess.mean_demand_not_demand,
-    StochasticComputeDispatch.expected_dispatch_not_feasible_dispatch,
+    ⟨hd1, hd2, hd3, fun s => (hd4 s).1⟩,
     CorrelatedComputeShockLaw.correlation_not_hedge_by_default,
     MarkovShocks.no_convergence_flip hxflip⟩
 
