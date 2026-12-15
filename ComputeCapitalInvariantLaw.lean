@@ -341,12 +341,12 @@ theorem refinement_boundary :
   have hmean :
       ∀ n : ℕ,
         gridMean (fun _ : Fin 1 => 1)
-            ⟨fun _ => (n : ℝ), fun _ => 0,
-              fun _ => Nat.cast_nonneg n⟩ = n := by
+            (⟨fun _ => (n : ℝ), fun _ => 0,
+              fun _ => Nat.cast_nonneg n⟩ : CapitalGrid (Fin 1)) = n := by
     intro n
     simp [gridMean]
-  refine ⟨fun n => ⟨fun _ => (n : ℝ), fun _ => 0,
-      fun _ => Nat.cast_nonneg n⟩,
+  refine ⟨fun n => (⟨fun _ => (n : ℝ), fun _ => 0,
+      fun _ => Nat.cast_nonneg n⟩ : CapitalGrid (Fin 1)),
     fun _ _ => 1, fun n => ⟨⟨fun s => by norm_num, by simp⟩, ?_⟩,
     hmean, ?_⟩
   · intro s'

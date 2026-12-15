@@ -205,7 +205,7 @@ supplier seniority the owner residual is the first-loss piece, whole
 suppliers and concentrated owner incidence until receipts fall below
 dues. -/
 theorem absolute_priority_form (w : Waterfall)
-    (hp : 0 ≤ w.replacementDue) :
+    (hp : 0 ≤ w.replacementDue) (ho : 0 ≤ w.ownerDue) :
     (0 < payReplacement w → paySupplier w = w.supplierDue) ∧
     (0 < payOwner w → paySupplier w = w.supplierDue
       ∧ payReplacement w = w.replacementDue) ∧
@@ -233,11 +233,11 @@ theorem absolute_priority_form (w : Waterfall)
       w.replacementDue ≤ w.receipts - w.supplierDue))]
   · unfold payReplacement
     rw [max_eq_right (by linarith : w.receipts - w.supplierDue ≤ 0),
-      min_eq_right (le_refl 0)]
+      min_eq_right hp]
   · unfold payOwner
     rw [max_eq_right (by linarith :
         w.receipts - w.supplierDue - w.replacementDue ≤ 0),
-      min_eq_right (le_refl 0)]
+      min_eq_right ho]
 
 
 /-- **Supplier seniority protects continuity.** In states where receipts
@@ -248,6 +248,7 @@ inputs, wages or maintenance go unpaid and next date's production is
 unfunded. The price is the owner incidence concentration of
 `absolute_priority_form`. -/
 theorem supplier_seniority_continuity (w : Waterfall)
+    (hspos : 0 < w.supplierDue)
     (hcover : w.supplierDue ≤ w.receipts)
     (hshort : w.receipts - w.ownerDue < w.supplierDue) :
     paySupplier w = w.supplierDue ∧
@@ -275,6 +276,7 @@ replacement shortfall — capacity declines by the unfunded amount.
 Distributions seniority liquidates capacity slowly while every date's
 payout looks like income. -/
 theorem replacement_priority_tradeoff (w : Waterfall)
+    (hppos : 0 < w.replacementDue)
     (hcover : w.replacementDue ≤ w.receipts)
     (hshort : w.receipts - w.ownerDue < w.replacementDue) :
     payReplacementFirst w = w.replacementDue ∧

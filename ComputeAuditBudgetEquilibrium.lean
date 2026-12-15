@@ -401,7 +401,7 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
     (∀ i, m.gain i - requiredAudit m i * m.penalty = 0) ∧
     (∀ receipts : ℝ,
       receipts - auditSpend m (requiredAudit m) < receipts) := by
-  obtain ⟨-, hspend, hleast, -, -⟩ := audit_allocation_equilibrium m hF hc
+  obtain ⟨-, hspend, hleast, -, -⟩ := audit_allocation_equilibrium.{0} m hF hc
   have hsumpos : 0 < ∑ i, m.gain i := by
     obtain ⟨i, hi⟩ := hex
     exact Finset.sum_pos' (fun j _ => hg j)
