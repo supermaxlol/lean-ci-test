@@ -23,8 +23,8 @@ viability (Stage 1275's cumulative criterion). The headline is
 absorption plus non-paralysis; invariance and viability are
 separate legs, and stability is never mere constancy.
 
-The engine is `potential_eventually_constant`: on a finite menu,
-a successor path whose every adoption strictly increases a
+The engine is `potential_eventually_constant`: a successor path
+that visits finitely many constitutions (as on any finite menu) whose every adoption strictly increases a
 potential is eventually constant. A stabilising amendment quota
 — no coalition missing one holder decisive — forces every
 adopting coalition to be the whole electorate, so adoption is
@@ -140,7 +140,7 @@ namespace Entrenchment
 
 open Finset
 
-variable {G : Type*} [Fintype G]
+variable {G : Type*}
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Absorption: a successor path is eventually constant. This
@@ -163,8 +163,8 @@ def NonParalysing (x : I → ℝ) (q : ℝ) : Prop :=
 
 #print axioms Entrenchment.NonParalysing
 
-/-- **Potential absorption.** On a finite menu, a successor
-path whose every step is either constancy or a strict increase
+/-- **Potential absorption.** A successor path with finite range
+(as on any finite menu) whose every step is either constancy or a strict increase
 of a potential `Φ` is eventually constant. The potential is
 monotone along the path and attains its maximum over the
 (finite) range at some date `T`; after `T` no strict increase
@@ -172,7 +172,7 @@ is possible, so every step is constancy. Both positive locks
 below are instances; a cycle is a contrapositive exhibit, since
 no potential can strictly increase around a cycle. -/
 theorem potential_eventually_constant
-    (Φ : G → ℝ) (c : ℕ → G)
+    (Φ : G → ℝ) (c : ℕ → G) (hfin : (Set.range c).Finite)
     (hstep : ∀ t : ℕ, c (t + 1) = c t ∨ Φ (c t) < Φ (c (t + 1))) :
     Absorbing c := by
   have hle : ∀ t : ℕ, Φ (c t) ≤ Φ (c (t + 1)) := by
@@ -180,17 +180,11 @@ theorem potential_eventually_constant
     rcases hstep t with h | h
     · rw [h]
     · exact le_of_lt h
-  have hmono : ∀ s t : ℕ, s ≤ t → Φ (c s) ≤ Φ (c t) := by
-    intro s t hst
-    obtain ⟨k, rfl⟩ := Nat.le.dest hst
-    induction k with
-    | zero => exact le_rfl
-    | succ k ih =>
-      exact le_trans ih (by
-        have h := hle (s + k)
-        rwa [show s + (k + 1) = (s + k) + 1 by ring])
+  have hmono : ∀ s t : ℕ, s ≤ t → Φ (c s) ≤ Φ (c t) := fun s t hst =>
+    (monotone_nat_of_le_succ hle :
+      Monotone (fun t : ℕ => Φ (c t))) hst
   obtain ⟨g, hg, hmax⟩ := Finset.exists_max_image
-    (Set.finite_range c).toFinset Φ
+    hfin.toFinset Φ
     ⟨c 0, by simp⟩
   rw [Set.Finite.mem_toFinset] at hg
   obtain ⟨T, rfl⟩ := hg
@@ -283,12 +277,12 @@ theorem supermajority_absorption [Nonempty I]
     (pay : G → I → ℝ) (x : I → ℝ) (hx : ∀ i, 0 ≤ x i) (q : ℝ)
     (hstab : ∀ i : I,
       ¬ VotingPower.Decisive x q (Finset.univ \ {i}))
-    (c : ℕ → G)
+    (c : ℕ → G) (hfin : (Set.range c).Finite)
     (hstep : ∀ t : ℕ, c (t + 1) = c t ∨
       ∃ S : Finset I, VotingPower.Decisive x q S ∧
         ∀ i ∈ S, pay (c t) i < pay (c (t + 1)) i) :
     Absorbing c := by
-  apply potential_eventually_constant (fun g => ∑ i, pay g i) c
+  apply potential_eventually_constant (fun g => ∑ i, pay g i) c hfin
   intro t
   rcases hstep t with h | ⟨S, hdec, hpref⟩
   · exact Or.inl h
@@ -299,7 +293,7 @@ theorem supermajority_absorption [Nonempty I]
         (Finset.ssubset_univ_iff.mpr hne)
       exact hstab i (VotingPower.decisive_mono hx
         (fun j hj => Finset.mem_sdiff.mpr
-          ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩) hdec)
+          ⟨Finset.mem_univ j, fun hji => hi (Finset.mem_singleton.mp hji ▸ hj)⟩) hdec)
     obtain ⟨i₀⟩ := ‹Nonempty I›
     exact Finset.sum_lt_sum
       (fun i _ => le_of_lt (hpref i (hS ▸ Finset.mem_univ i)))
@@ -323,7 +317,7 @@ theorem entrenchment_headline [Nonempty I]
     (hsum : ∀ t : ℕ, ∑ i, x t i = 1)
     (f q : ℝ) (hf : ∀ t : ℕ, ∀ i : I, f ≤ x t i)
     (hqlo : 1 - f ≤ q) (hqhi : q < 1)
-    (c : ℕ → G)
+    (c : ℕ → G) (hfin : (Set.range c).Finite)
     (hstep : ∀ t : ℕ, c (t + 1) = c t ∨
       ∃ S : Finset I, VotingPower.Decisive (x t) q S ∧
         ∀ i ∈ S, pay (c t) i < pay (c (t + 1)) i) :
@@ -337,7 +331,7 @@ theorem entrenchment_headline [Nonempty I]
         NonParalysing (x t) q :=
     fun t => floor_quota_lock (x t) (hsum t) f q (hf t) hqlo hqhi
   refine ⟨?_, fun t => (hlock t).2, fun t => (hlock t).1⟩
-  apply potential_eventually_constant (fun g => ∑ i, pay g i) c
+  apply potential_eventually_constant (fun g => ∑ i, pay g i) c hfin
   intro t
   rcases hstep t with h | ⟨S, hdec, hpref⟩
   · exact Or.inl h
@@ -354,7 +348,7 @@ theorem entrenchment_headline [Nonempty I]
         (Finset.ssubset_univ_iff.mpr hne)
       exact (hlock t).1 i (VotingPower.decisive_mono hx
         (fun j hj => Finset.mem_sdiff.mpr
-          ⟨Finset.mem_univ j, fun hji => hi (hji ▸ hj)⟩) hdec)
+          ⟨Finset.mem_univ j, fun hji => hi (Finset.mem_singleton.mp hji ▸ hj)⟩) hdec)
     obtain ⟨i₀⟩ := ‹Nonempty I›
     exact Finset.sum_lt_sum
       (fun i _ => le_of_lt (hpref i (hS ▸ Finset.mem_univ i)))
@@ -414,7 +408,7 @@ theorem floor_not_stability :
     ∃ sg : ConstitutionalSafeguards.Safeguards (Fin 3),
       (∀ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
           AmendmentCycles.cycleC} :
-          Finset ComputeConstitutionalAmendments.Constitution),
+          Set ComputeConstitutionalAmendments.Constitution),
         ConstitutionalSafeguards.Safeguarded sg
           AmendmentCycles.cycleShares c
           ⟨Finset.univ, Finset.univ, 1 / 2, 0⟩) ∧
@@ -429,13 +423,14 @@ theorem floor_not_stability :
         AmendmentCycles.cycleC AmendmentCycles.cycleA := by
   refine ⟨⟨∅, 0, 1 / 2,
     ⟨∅, 0, 1, 2, Finset.univ⟩,
-    ⟨by simp, by simp, by simp, by decide, by decide,
-      by decide⟩⟩, ?_,
+    by unfold SeparationOfComputePowers.Separated
+       exact ⟨by simp, by simp, by simp, by decide, by decide,
+         by decide⟩⟩, ?_,
     AmendmentCycles.majority_cycle.1,
     AmendmentCycles.majority_cycle.2.1,
     AmendmentCycles.majority_cycle.2.2.1⟩
   intro c hc
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hc
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hc
   refine ⟨Finset.empty_subset _, fun i hi => by simp at hi, ?_⟩
   rcases hc with rfl | rfl | rfl <;>
     norm_num [AmendmentCycles.cycleA, AmendmentCycles.cycleB,
@@ -570,6 +565,7 @@ theorem entrenchment_witness :
     (fun _ => hsum) (1 / 3) (3 / 4) (fun _ => hfloor)
     (by norm_num) (by norm_num)
     (fun _ : ℕ => AmendmentCycles.cycleA)
+    Set.finite_range_const
     (fun _ => Or.inl rfl)
   obtain ⟨x, hxsimplex, hxdec, -⟩ :=
     no_floor_fixed_quota_fails (2 / 3) (by norm_num)

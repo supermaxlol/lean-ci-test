@@ -6,7 +6,7 @@ Authors: Shehzad Ahmed
 import OperatorBestResponseCorrespondence
 import HouseholdBestResponseCorrespondence
 import ContractGovernanceCorrespondence
-import FixedPointToolkit
+import FixedPointTheorems.kakutani
 
 /-!
 # Equilibrium correspondence regularity (Stage 1325)
@@ -52,14 +52,25 @@ not by itself give a fixed point: `kakutani_ready_of_supplied_identification`
 states the exact extra content Stage 1326 must supply -- a
 continuous identification of choices with signals landing in the
 domain, and containment of values in a supplied compact convex
-set -- and derives the fixed point from Stage 1277
-`kakutani_interface` once those supplied clauses are present.
+set -- and derives the fixed point from `kakutani_fixed_point`
+(the theorem Stage 1277 wraps as `kakutani_interface`, cited
+directly here; see the lineage note below) once those supplied
+clauses are present.
 The Gale--Nikaido--Debreu form is not used: the signal/choice
 shape here is not a price/excess-demand shape, and forcing it
 into that form before Stage 1326 identifies the two sides would
-repeat the shape mismatch Stage 1277 records. One lineage only:
-`SetValuedGND` and `MaximumTheorem` enter through Stage 1277 and
-through Stage 1239's dispatch encoding; no other copy is imported.
+repeat the shape mismatch Stage 1277 records. One lineage only,
+and it is not Stage 1277's: the correspondence imports reach
+`ArrowDebreuGeneral`, which carries its own copy of the
+`SetValuedGND` namespace, so importing Stage 1277
+`FixedPointToolkit` -- which imports the canonical `SetValuedGND`
+module -- fails with a duplicate `SetValuedGND.priceAdjust`.
+This stage therefore cites `FixedPointTheorems.kakutani`
+directly, the same pattern as Stage 1287, and proves the
+product closed-graph assembly locally
+(`closedGraph_prod_assembly`, Stage 1277's `closedGraph_prod`
+statement) instead of importing the toolkit. `MaximumTheorem`
+enters through Stage 1239's dispatch encoding.
 
 Governance is deliberately not a factor of `economicBR`.
 `governedBR` adjoins the Stage 1241 governance correspondence as
@@ -103,16 +114,16 @@ Kakutani fixed point, and the transported boundaries.
 * `portfolio_closedGraph`: Stage 1240's sequential closed graph
   of the portfolio split, in graph form.
 * `singleton_closedGraph_of_continuous`,
-  `closedGraph_pullback`: the two assembly steps the product
-  proof consumes, stated once.
+  `closedGraph_pullback`, `closedGraph_prod_assembly`: the
+  assembly steps the product proof consumes, stated once.
 * `economicBR_values_regular`: on the truncated domain every
   value is nonempty, convex and compact. Compactness of dispatch
   and supply values is derived here (closed value inside the
   compact feasible polytope, resp. the capacity box); the base
   stages stated closed graph and convexity, not compact values.
 * `economicBR_domain_closedGraph`: the correspondence restricted
-  to the domain subtype has closed graph, by Stage 1277
-  `closedGraph_prod` over the six legs.
+  to the domain subtype has closed graph, by
+  `closedGraph_prod_assembly` over the six legs.
 * `kakutani_ready_of_supplied_identification`: conditional fixed
   point, supplied clauses named.
 * `governance_leg_regular`: the governance factor is finite,
@@ -150,9 +161,10 @@ Kakutani fixed point, and the transported boundaries.
 `demandBR_corner_artefact`); Stage 1241 (`RuleSpace`,
 `governanceBR`, `midpointConstitution`,
 `governanceBR_finite_closed`, `restricted_rule_regressions`,
-`no_fake_convexity`, `governance_not_continuous`); Stage 1277
-(`closedGraph_prod`, `kakutani_interface`, and through it the
-single `SetValuedGND`/`MaximumTheorem` lineage). Selection names
+`no_fake_convexity`, `governance_not_continuous`);
+`FixedPointTheorems.kakutani` (`kakutani_fixed_point`, the
+theorem Stage 1277 wraps as `kakutani_interface`; the toolkit
+module itself is not imported, per the lineage note above). Selection names
 appearing in base statements (`Cstar`, `goodsDemand`,
 `computeDemand`, `savingShare`, `FeasibleDispatch`) are used
 qualified, as the base stages state them.
@@ -371,6 +383,35 @@ theorem closedGraph_pullback {X Y Z : Type*}
 
 #print axioms EquilibriumCorrespondenceRegularity.closedGraph_pullback
 
+/-- **Closed-graph assembly: products.** The product
+correspondence `x ↦ Φ x ×ˢ Ψ x` of two closed-graph
+correspondences has closed graph. This is Stage 1277's
+`closedGraph_prod` statement, proved here because the toolkit
+module cannot be imported alongside the correspondence chain
+(duplicate `SetValuedGND.priceAdjust` lineage; see header). -/
+theorem closedGraph_prod_assembly {X V W : Type*}
+    [TopologicalSpace X] [TopologicalSpace V]
+    [TopologicalSpace W] (Φ : X → Set V) (Ψ : X → Set W)
+    (hΦ : closedGraph Φ) (hΨ : closedGraph Ψ) :
+    closedGraph (fun x => Φ x ×ˢ Ψ x) := by
+  have h1 : IsClosed {z : X × (V × W) | z.2.1 ∈ Φ z.1} :=
+    IsClosed.preimage
+      (continuous_fst.prodMk (continuous_fst.comp continuous_snd)) hΦ
+  have h2 : IsClosed {z : X × (V × W) | z.2.2 ∈ Ψ z.1} :=
+    IsClosed.preimage
+      (continuous_fst.prodMk (continuous_snd.comp continuous_snd)) hΨ
+  have heq : {z : X × (V × W) | z.2 ∈ Φ z.1 ×ˢ Ψ z.1}
+      = {z : X × (V × W) | z.2.1 ∈ Φ z.1}
+        ∩ {z : X × (V × W) | z.2.2 ∈ Ψ z.1} := by
+    ext z
+    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_prod]
+  show IsClosed {z : X × (V × W) | z.2 ∈ Φ z.1 ×ˢ Ψ z.1}
+  rw [heq]
+  exact h1.inter h2
+
+#print axioms
+  EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly
+
 /-- **Values on the truncated domain are nonempty, convex and
 compact.** Leg by leg from Stages 1239--1240; compactness of
 the dispatch and supply values is derived here from closed
@@ -518,8 +559,8 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
 closed graph as functions of the domain subtype -- dispatch,
 supply and portfolio by pullback of the base closed graphs,
 firm, household and saving as singleton correspondences of
-selections continuous on the truncation -- and Stage 1277
-`closedGraph_prod` assembles them. No closed graph off the
+selections continuous on the truncation -- and
+`closedGraph_prod_assembly` assembles them. No closed graph off the
 domain is claimed: at price zero the singleton legs blow up
 (`regularity_boundaries`). -/
 theorem economicBR_domain_closedGraph
@@ -685,11 +726,11 @@ theorem economicBR_domain_closedGraph
         s.1.2.2.2.1 s.1.2.2.2.1 par.portfolioFunds ×ˢ
       HouseholdBestResponseCorrespondence.savingBR
         par.savingSigma par.savingBeta s.1.2.2.2.2)
-  exact FixedPointToolkit.closedGraph_prod _ _ hdisp
-    (FixedPointToolkit.closedGraph_prod _ _ hsup
-      (FixedPointToolkit.closedGraph_prod _ _ hfirm
-        (FixedPointToolkit.closedGraph_prod _ _ hhouse
-          (FixedPointToolkit.closedGraph_prod _ _ hport
+  exact closedGraph_prod_assembly _ _ hdisp
+    (closedGraph_prod_assembly _ _ hsup
+      (closedGraph_prod_assembly _ _ hfirm
+        (closedGraph_prod_assembly _ _ hhouse
+          (closedGraph_prod_assembly _ _ hport
             hsaving))))
 
 #print axioms
@@ -700,8 +741,8 @@ alone is not a fixed point: signals are not choices and the
 domain is not compact. Given a supplied compact convex container
 of choices, a supplied continuous identification of choices with
 signals landing in the truncated domain, and supplied containment
-of values in the container, Stage 1277 `kakutani_interface`
-gives a choice that is a best response to its own identified
+of values in the container, `kakutani_fixed_point` gives a
+choice that is a best response to its own identified
 signal. Deriving the identification and containment from the
 economy is Stage 1326's work, not assumed here. -/
 theorem kakutani_ready_of_supplied_identification
@@ -734,10 +775,8 @@ theorem kakutani_ready_of_supplied_identification
     have hreg := economicBR_values_regular par trunc h
       (signalOf x.1) (hsignal_domain_supplied x.1 x.2)
     exact ⟨hcontained_supplied x, hreg.2.1, hreg.1⟩
-  exact FixedPointToolkit.kakutani_interface (s := K)
-    (hcvx := hKcvx) (hcmpct := hKcmp) (hne := hKne)
-    (f := fun x : K => economicBR par (signalOf x.1))
-    (hcg := hcg) (hval := hval)
+  exact kakutani_fixed_point K hKcvx hKcmp hKne
+    (fun x : K => economicBR par (signalOf x.1)) hcg hval
 
 #print axioms
   EquilibriumCorrespondenceRegularity.kakutani_ready_of_supplied_identification

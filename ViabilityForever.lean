@@ -272,7 +272,7 @@ theorem bufferNeeded_append_singleton (xs : List ℝ) (y : ℝ) :
     rw [h1]
     simp only [List.sum_cons,
       FormationLedgerCore.bufferNeeded]
-    rw [max_sub_sub_right,
+    rw [← max_sub_sub_right,
       show (-(xs.sum + y) - x) = -((x + xs.sum) + y) from by ring,
       ← max_assoc]
 
@@ -308,10 +308,10 @@ theorem reserve_criterion_buffer (f : ℕ → ℝ) (R : ℝ) :
   constructor
   · intro h t
     cases t with
-    | zero => simp only [Finset.range_zero, Finset.sum_empty,
-        add_zero]
+    | zero =>
+      simp only [Finset.range_zero, Finset.sum_empty, add_zero]
       have h0 := h 0
-      simpa using h0
+      simpa [FormationLedgerCore.bufferNeeded] using h0
     | succ t =>
       have hle : -(∑ s ∈ Finset.range (t + 1), f s)
           ≤ FormationLedgerCore.bufferNeeded
@@ -357,7 +357,7 @@ theorem deficit_boundary_cases :
   have hsumneg : ∀ (g : ℕ → ℝ) (t : ℕ),
       ∑ s ∈ Finset.range t, (-g s)
         = -(∑ s ∈ Finset.range t, g s) :=
-    fun g t => Finset.sum_neg_distrib
+    fun g t => by rw [Finset.sum_neg_distrib]
   have hdef : ∀ t : ℕ,
       -(∑ s ∈ Finset.range t, (-(1 / 2 : ℝ) ^ s))
         = 2 * (1 - (1 / 2 : ℝ) ^ t) := by
@@ -369,6 +369,7 @@ theorem deficit_boundary_cases :
         -(∑ s ∈ Finset.range t, (-(1 / 2 : ℝ) ^ s))) := by
     refine ⟨2, ?_⟩
     rintro y ⟨t, rfl⟩
+    show -(∑ s ∈ Finset.range t, (-(1 / 2 : ℝ) ^ s)) ≤ 2
     rw [hdef t]
     have hpos : (0 : ℝ) < (1 / 2) ^ t := by positivity
     linarith
@@ -422,7 +423,7 @@ theorem deficit_boundary_cases :
       (tendsto_pow_atTop_nhds_zero_of_lt_one
         (by norm_num : (0 : ℝ) ≤ 1 / 2)
         (by norm_num : (1 / 2 : ℝ) < 1)).neg,
-    ?_, by simpa using tendsto_one_div_add_atTop_nhds_zero_nat.neg,
+    ?_, by simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg,
     ?_⟩
   · apply le_antisymm
     · show (⨆ t, -(∑ s ∈ Finset.range t,
@@ -435,12 +436,12 @@ theorem deficit_boundary_cases :
     · by_contra hlt
       push_neg at hlt
       obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one
-        (show (0 : ℝ) < 2 - prefixDeficit
-            (fun s => (-(1 / 2 : ℝ) ^ s)) by linarith)
+        (show (0 : ℝ) < (2 - prefixDeficit
+            (fun s => (-(1 / 2 : ℝ) ^ s))) / 2 by linarith)
         (by norm_num : (1 / 2 : ℝ) < 1)
       have hle := le_ciSup hbound n
       rw [hdef n] at hle
-      simp only [prefixDeficit] at hlt
+      simp only [prefixDeficit] at hlt hn
       linarith
   · intro R
     obtain ⟨n, hn⟩ := exists_nat_gt (2 * R)
@@ -503,7 +504,7 @@ theorem average_rent_sufficient (g : ℕ → ℝ)
             Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ s ∈ Finset.range T0, |g s| :=
             Finset.sum_le_sum_of_subset_of_nonneg
-              (Finset.range_subset.2 ht)
+              (Finset.range_subset_range.2 ht)
               (fun s _ _ => abs_nonneg _)
     · have h := havg t (by omega)
       have ht0 : (0 : ℝ) ≤ t := by positivity
@@ -516,7 +517,7 @@ theorem average_rent_sufficient (g : ℕ → ℝ)
           ≤ ∑ s ∈ Finset.range T0, |g s| :=
         le_trans (Finset.abs_sum_le_sum_abs _ _)
           (Finset.sum_le_sum_of_subset_of_nonneg
-            (Finset.range_subset.2 ht)
+            (Finset.range_subset_range.2 ht)
             (fun s _ _ => abs_nonneg _))
       linarith [neg_abs_le (∑ s ∈ Finset.range t, g s)]
     · have h := havg t (by omega)
@@ -599,11 +600,11 @@ theorem shiftBudget_paths (b : ComputeFirmBudgetPath.Budget)
     show (b.cash0 + ∑ s ∈ Finset.range t₀, b.net s)
         + ∑ s ∈ Finset.range t, b.net (s + t₀)
       = b.cash0 + ∑ s ∈ Finset.range (t + t₀), b.net s
-    rw [Finset.sum_range_add]
     have hcomm : ∀ s ∈ Finset.range t, b.net (t₀ + s)
         = b.net (s + t₀) :=
       fun s _ => by rw [add_comm]
-    rw [Finset.sum_congr rfl hcomm]
+    rw [show t + t₀ = t₀ + t from by ring, Finset.sum_range_add,
+      Finset.sum_congr rfl hcomm]
     ring
   · show b.reserve t₀ + ∑ s ∈ Finset.range t,
         ((shiftBudget b t₀).reserveIn s
@@ -615,12 +616,12 @@ theorem shiftBudget_paths (b : ComputeFirmBudgetPath.Budget)
           (b.reserveIn (s + t₀) - b.reserveDraw (s + t₀))
       = b.reserve0 + ∑ s ∈ Finset.range (t + t₀),
           (b.reserveIn s - b.reserveDraw s)
-    rw [Finset.sum_range_add]
     have hcomm : ∀ s ∈ Finset.range t,
         (b.reserveIn (t₀ + s) - b.reserveDraw (t₀ + s))
           = (b.reserveIn (s + t₀) - b.reserveDraw (s + t₀)) :=
       fun s _ => by rw [add_comm]
-    rw [Finset.sum_congr rfl hcomm]
+    rw [show t + t₀ = t₀ + t from by ring, Finset.sum_range_add,
+      Finset.sum_congr rfl hcomm]
     ring
 
 #print axioms ViabilityForever.shiftBudget_paths
@@ -671,6 +672,9 @@ theorem shock_below_upkeep_kills_forever
         * (fun t => Kc (t + t₀)) t + (fun t => I (t + t₀)) t := by
     intro t
     have h := hKc (t + t₀)
+    show Kc (t + 1 + t₀)
+        = (1 - (δw (t + t₀) + δr (t + t₀) + δo (t + t₀)))
+          * Kc (t + t₀) + I (t + t₀)
     rwa [show t + 1 + t₀ = t + t₀ + 1 from by ring]
   obtain ⟨T, hT, hbound⟩ :=
     ComputeProjectViabilityPath.finite_reserve_negative_upkeep
@@ -699,7 +703,7 @@ theorem shock_kernel_empty {δh X c' u r : ℝ}
       = ∅ :=
   OWRVUpkeepBridge.obsolete_unsustainable (q := q) (δh := δh)
     (B := B) (r := r) (X := X) (c' := c') (u := u)
-    hq hδ hB hr hshock
+    hq hδ hB hX hr hshock
 
 #print axioms ViabilityForever.shock_kernel_empty
 
@@ -749,11 +753,13 @@ theorem recovery_then_forever {t₀ : ℕ}
       fun t ht => ?_⟩
     · by_cases ht0 : t ≤ t₀
       · exact (hpre t ht0).1
-      · have h := hshift.1 (t - t₀) (by omega)
+      · have h : Clearing (t - t₀ + t₀) :=
+          hshift.1 (t - t₀) (by omega)
         rwa [show t - t₀ + t₀ = t from by omega] at h
     · by_cases ht0 : t ≤ t₀
       · exact (hpre t ht0).2.1
-      · have h := hshift.2.1 (t - t₀) (by omega)
+      · have h : B ≤ Kc (t - t₀ + t₀) :=
+          hshift.2.1 (t - t₀) (by omega)
         rwa [show t - t₀ + t₀ = t from by omega] at h
     · by_cases ht0 : t ≤ t₀
       · exact (hpre t ht0).2.2.1
@@ -796,22 +802,24 @@ theorem infinite_kernel_characterised {S : Type*} (f : ℕ → ℝ) :
       x ∈ InfiniteKernel f B →
       {x with reserve := x.reserve + f 0}
         ∈ InfiniteKernel (fun t => f (t + 1)) B) := by
-  have hmem : ∀ x : ComputeSystemViability.SystemState S,
-      x ∈ InfiniteKernel f B ↔
+  have hmem : ∀ (g : ℕ → ℝ)
+      (x : ComputeSystemViability.SystemState S),
+      x ∈ InfiniteKernel g B ↔
         B ≤ x.Kc ∧ 0 ≤ x.K ∧
-          ∀ t, 0 ≤ x.reserve + ∑ s ∈ Finset.range t, f s := by
-    intro x
+          ∀ t, 0 ≤ x.reserve + ∑ s ∈ Finset.range t, g s := by
+    intro g x
     constructor
     · intro hx
       have hxT : ∀ T, x ∈ ComputeSystemViability.ViabilityKernel
-          f B T := fun T => Set.mem_iInter.1 hx T
+          g B T := fun T => Set.mem_iInter.1 hx T
       exact ⟨(hxT 0).1, (hxT 0).2.1,
         fun t => (hxT t).2.2 t le_rfl⟩
     · rintro ⟨h1, h2, h3⟩
       exact Set.mem_iInter.2 (fun T => ⟨h1, h2,
         fun t _ => h3 t⟩)
-  refine ⟨hmem, fun hbdd x => ?_, fun hunbdd => ?_, fun x hx => ?_⟩
-  · rw [hmem x]
+  refine ⟨hmem f, fun hbdd x => ?_, fun hunbdd => ?_,
+    fun x hx => ?_⟩
+  · rw [hmem f x]
     constructor
     · rintro ⟨h1, h2, h3⟩
       exact ⟨h1, h2,
@@ -819,11 +827,14 @@ theorem infinite_kernel_characterised {S : Type*} (f : ℕ → ℝ) :
     · rintro ⟨h1, h2, h3⟩
       exact ⟨h1, h2,
         (reserve_criterion f x.reserve).2 ⟨hbdd, h3⟩⟩
-  · apply Set.eq_empty_of_forall_not_mem
-    intro x hx
+  · ext x
+    simp only [Set.mem_empty_iff_false, iff_false]
+    intro hx
     exact hunbdd
-      ((reserve_criterion f x.reserve).1 ((hmem x).1 hx).2.2).1
-  · rw [hmem] at hx ⊢
+      ((reserve_criterion f x.reserve).1 ((hmem f x).1 hx).2.2).1
+  · rw [hmem f x] at hx
+    rw [hmem (fun t => f (t + 1))
+      {x with reserve := x.reserve + f 0}]
     refine ⟨hx.1, hx.2.1, fun t => ?_⟩
     have h := hx.2.2 (t + 1)
     rw [Finset.sum_range_succ'] at h
@@ -854,8 +865,9 @@ theorem governance_cost_preserves_forever (c : ℕ → ℝ)
             Clearing B T ∧
           ∀ t ≤ T, ∑ s ∈ Finset.range t, c s
             ≤ ComputeEquilibriumViability.viabilitySlack b t :=
-    fun T => (ComputeEquilibriumViability.
-      governance_decision_preserves_viability b Kc I δw δr δo
+    fun T => (ComputeEquilibriumViability.governance_decision_preserves_viability.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+      (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Fin 1) (ι := Fin 1)
+      b Kc I δw δr δo
       Clearing B T c hc).1
   constructor
   · intro h
@@ -870,7 +882,7 @@ theorem governance_cost_preserves_forever (c : ℕ → ℝ)
 maintenance `1`, capex `1` (hardware price `1`, investment `1`),
 no other flows, opening cash and reserve zero. Net flow is
 `1 + (1/2)^t`, non-constant and always positive. -/
-def witnessBudget : ComputeFirmBudgetPath.Budget where
+noncomputable def witnessBudget : ComputeFirmBudgetPath.Budget where
   receipts := fun t => 3 + (1 / 2 : ℝ) ^ t
   resaleProceeds := fun _ => 0
   financeIn := fun _ => 0
@@ -889,7 +901,7 @@ def witnessBudget : ComputeFirmBudgetPath.Budget where
 /-- The shocked witness budget: rent collapses to zero from date
 `2`, everything else as `witnessBudget`. Net upkeep from date `2`
 is `2`, permanently above the floor `1`. -/
-def witnessBudgetShocked : ComputeFirmBudgetPath.Budget where
+noncomputable def witnessBudgetShocked : ComputeFirmBudgetPath.Budget where
   receipts := fun t => if t < 2 then 3 + (1 / 2 : ℝ) ^ t else 0
   resaleProceeds := fun _ => 0
   financeIn := fun _ => 0
@@ -978,7 +990,8 @@ theorem viability_forever_witness :
         have h := Finset.sum_nonneg hterm
         have hzero : ∑ s ∈ Finset.range t, ((0 : ℝ) - 0) = 0 := by
           simp
-        linarith)
+        rw [hzero]
+        simpa using h)
   · exact shock_below_upkeep_kills_forever
       (b := witnessBudgetShocked) (Kc := fun _ => 4)
       (I := fun _ => 1) (δw := fun _ => 1 / 4) (δr := fun _ => 0)

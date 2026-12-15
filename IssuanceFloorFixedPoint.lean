@@ -12,7 +12,7 @@ import UnequalPatienceComputeVoting
 import ManySaverBoundary
 import ManySaverInvariant
 import OwnershipShareMap
-import FixedPointToolkit
+import FixedPointTheorems.brouwer
 
 /-!
 # Issuance floor fixed point (Stage 1285)
@@ -97,7 +97,10 @@ labelled as such. **Derived:** everything below.
 (`UnequalPatienceComputeVoting.no_interior_governance_steady_state`),
 Stage 1257 (`OwnershipShareMap.shareSuccessor`,
 `lamUsed_agreement`), Stage 1277
-(`FixedPointToolkit.brouwer_interface`).
+(`brouwer_fixed_point`,
+Stage 1277 interface form; the toolkit module itself cannot be
+imported here because its `SetValuedGND` lineage duplicates the
+copy already carried by the Stage 1257 chain).
 
 **Status: PARTIAL.** Constant `(γ, lam)` throughout: the joined
 economy's issuance rate is state-dependent (Stage 1257 `gammaIOf`)
@@ -120,7 +123,7 @@ namespace IssuanceFloorFixedPoint
 variable {I : Type*} [Fintype I] [Nonempty I]
 
 /-- The equal-part floor at constant rule `(γ, lam)`. -/
-def floorOf (γ lam : ℝ) : ℝ :=
+noncomputable def floorOf (γ lam : ℝ) : ℝ :=
   (1 - lam) * γ / (Fintype.card I : ℝ) / (1 + γ)
 
 #print axioms IssuanceFloorFixedPoint.floorOf
@@ -171,7 +174,6 @@ theorem interior_stationary_iff_constant_rule
         field_simp
       · funext i
         have hsum : ∑ j, β j * (1 / (Fintype.card I : ℝ)) = β i := by
-          rw [← Finset.mul_sum]
           have h1 : ∑ j : I, (1 / (Fintype.card I : ℝ)) = 1 := by
             rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
             field_simp
@@ -182,8 +184,9 @@ theorem interior_stationary_iff_constant_rule
         unfold ConstrainedShares.stepK ConstrainedShares.saveStep
           VotedOwnership.issue
         rw [hsum]
-        field_simp
-        ring
+        have hβi : β i ≠ 0 := (hβ i).ne'
+        have hγ1 : (1 : ℝ) + γ ≠ 0 := by linarith
+        field_simp [hβi, hn.ne', hγ1] <;> ring
     · obtain ⟨ss, ⟨hss, hfix, -⟩, -⟩ :=
         PatienceConverge.joint_converges γ lam β hγpos hl0 hlam hβ
       refine ⟨ss, hss, fun i => ?_, hfix⟩
@@ -247,7 +250,8 @@ theorem floor_never_binds_interior
     unfold ConstrainedShares.saveStep
     exact div_pos (mul_pos (hβ i) (hxpos i)) hB
   have hi := congrFun hfix i
-  unfold ConstrainedShares.stepK VotedOwnership.issue floorOf at hi ⊢
+  unfold ConstrainedShares.stepK VotedOwnership.issue at hi
+  unfold floorOf
   rw [← hi]
   rw [div_lt_div_iff_of_pos_right (by linarith : (0 : ℝ) < 1 + γ)]
   have hterm : 0 < (1 + lam * γ) *
@@ -270,10 +274,12 @@ theorem floor_eq_iff
     x i = floorOf (I := I) γ lam ↔ β i * x i = 0 := by
   have hi := congrFun hfix i
   unfold ConstrainedShares.stepK ConstrainedShares.saveStep
-    VotedOwnership.issue floorOf at hi ⊢
+    VotedOwnership.issue at hi
+  unfold floorOf
   rw [← hi]
   constructor
   · intro h
+    rw [hi]
     have h1 : (1 + lam * γ) * (β i * x i / ∑ j, β j * x j) = 0 := by
       have h2 := (div_eq_div_iff
         (by linarith : (1 : ℝ) + γ ≠ 0)
@@ -285,6 +291,8 @@ theorem floor_eq_iff
     · nlinarith
     · exact (div_eq_zero_iff.1 h3).resolve_right hB.ne'
   · intro h
+    rw [hi] at h
+    dsimp only
     rw [h]
     simp
 
@@ -349,8 +357,7 @@ theorem governance_fixed_point_iff
     by_contra hnot
     have hone : VotedOwnership.votedRule lo x x = 1 := by
       unfold VotedOwnership.votedRule
-      rw [if_neg]
-      rwa [hxs] at hnot
+      rw [if_neg (by rw [hxs]; exact hnot)]
     rw [hone] at hrule
     linarith
   · refine ⟨ss, hss, hsspos, ?_⟩
@@ -417,9 +424,13 @@ theorem mixed_correspondence_not_closed_graph
     with hu
   have h0 : Tendsto (fun n : ℕ => (1 : ℝ) / (n + 20))
       atTop (𝓝 0) := by
-    have h := (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
-      (tendsto_add_atTop_nat 20)
-    simpa using h
+    have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
+      (tendsto_add_atTop_nat 19)
+    refine h.congr fun n => ?_
+    show (1 : ℝ) / (((n + 19 : ℕ) : ℝ) + 1) = 1 / ((n : ℝ) + 20)
+    push_cast
+    congr 1
+    ring
   have hlim : Tendsto u atTop (𝓝 x) := by
     rw [tendsto_pi_nhds]
     intro i
@@ -441,6 +452,10 @@ theorem mixed_correspondence_not_closed_graph
       have hnn := Nat.cast_nonneg (α := ℝ) n
       push_cast
       linarith
+    have hε'' : ((n : ℝ) + 20)⁻¹ ≤ 1 / 20 := by
+      simpa [one_div] using hε'
+    have hεpos : (0 : ℝ) < ((n : ℝ) + 20)⁻¹ := by
+      simpa [one_div] using hε
     have hcard : (Fintype.card (Fin 3) : ℝ) = 3 := by norm_num
     have hbelow_filter :
         Finset.univ.filter
@@ -504,8 +519,9 @@ theorem mixed_correspondence_not_closed_graph
     unfold mixedBallot
     rw [if_neg (by rw [habove_x, hbelow_x]; norm_num),
       if_pos (by rw [habove_x, hbelow_x]; norm_num)]
+  simp only [Set.mem_setOf_eq] at hlimit_mem
   rw [hval] at hlimit_mem
-  simp only [Set.mem_setOf_eq, Set.mem_singleton_iff] at hlimit_mem
+  simp only [Set.mem_singleton_iff] at hlimit_mem
   linarith
 
 #print axioms IssuanceFloorFixedPoint.mixed_correspondence_not_closed_graph
@@ -556,9 +572,10 @@ theorem smoothed_vote_fixed_point
       exact add_nonneg (mul_nonneg ha (hx.1 i))
         (mul_nonneg hb (hy.1 i))
     · have h : ∑ i, (a • x + b • y) i = a + b := by
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         rw [Finset.sum_add_distrib, ← Finset.mul_sum,
           ← Finset.mul_sum, hx.2, hy.2]
-        simp [Pi.smul_apply, smul_eq_mul]
+        linarith
       rw [h, hab]
   have hne : S.Nonempty := by
     refine ⟨fun _ => 1 / (Fintype.card I : ℝ),
@@ -571,15 +588,22 @@ theorem smoothed_vote_fixed_point
   have hFc : ContinuousOn
       (fun s => ConstrainedShares.stepK γ (lamOf s) β s) S := by
     refine continuousOn_pi.2 fun i => ?_
-    unfold ConstrainedShares.stepK ConstrainedShares.saveStep
-      VotedOwnership.issue
-    refine ((continuousOn_const.add
-      (hcont.continuousOn.mul continuousOn_const)).mul
-      ((continuous_const.mul (continuous_apply i)).continuousOn.div
+    have hsave : ContinuousOn
+        (fun s : I → ℝ => β i * s i / ∑ j, β j * s j) S :=
+      (continuousOn_const.mul (continuous_apply i).continuousOn).div
         hBc.continuousOn
-        fun s hs => (GrantSaving.weight_pos β s hβ hs).ne')).add
-      (((continuousOn_const.sub hcont.continuousOn).mul
-        continuousOn_const).div_const _)).div_const _
+        fun s hs => (GrantSaving.weight_pos β s hβ hs).ne'
+    have hstep : ContinuousOn
+        (fun s : I → ℝ => ((1 + lamOf s * γ)
+            * (β i * s i / ∑ j, β j * s j)
+          + (1 - lamOf s) * γ / (Fintype.card I : ℝ))
+          / (1 + γ)) S :=
+      (((continuousOn_const.add
+          (hcont.continuousOn.mul continuousOn_const)).mul
+        hsave).add
+        (((continuousOn_const.sub hcont.continuousOn).mul
+          continuousOn_const).div_const _)).div_const _
+    exact hstep.congr fun s _ => rfl
   have hmaps : ∀ s ∈ S,
       ConstrainedShares.stepK γ (lamOf s) β s ∈ S :=
     fun s hs => ManySaverInvariant.step_simplex γ (lamOf s) β s
@@ -589,7 +613,7 @@ theorem smoothed_vote_fixed_point
         hmaps p.1 p.2⟩,
     hFc.domRestrict.subtype_mk _⟩
   obtain ⟨p, hp⟩ :=
-    FixedPointToolkit.brouwer_interface S hconv hcomp hne f
+    brouwer_fixed_point S hconv hcomp hne f
   have hfix : ConstrainedShares.stepK γ (lamOf p.1) β p.1 = p.1 :=
     congrArg Subtype.val hp
   refine ⟨p.1, p.2, hfix, fun hγpos hlam i => ?_⟩
@@ -803,7 +827,7 @@ theorem floor_fixed_point_regressions
     exact hij ((OwnerWeights.interior_stationary_iff (β := β)
       (x := y) hβ hypos hy.2 hγ.le).1 hfy i j)
   · exact (interior_stationary_iff_constant_rule γ 1 β hγ.le
-      zero_le_one le_refl hβ).2 (Or.inl heq)
+      zero_le_one (le_refl 1) hβ).2 (Or.inl heq)
 
 #print axioms IssuanceFloorFixedPoint.floor_fixed_point_regressions
 
