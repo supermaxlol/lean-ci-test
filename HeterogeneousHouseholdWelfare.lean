@@ -289,13 +289,9 @@ theorem ranking_flips_with_weights_NEGATIVE {u : Fin 2 → ℝ → ℝ} {c d : F
     rw [Fin.sum_univ_two]
   refine ⟨![(n : ℝ) + 1, 1], ![1, (m : ℝ) + 1], ?_, ?_, ?_, ?_⟩
   · intro i
-    fin_cases i <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] <;> positivity
+    fin_cases i <;> simp <;> positivity
   · intro i
-    fin_cases i <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] <;> positivity
+    fin_cases i <;> simp <;> positivity
   · rw [hsum, hsum]
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
       Matrix.head_cons]
@@ -338,13 +334,11 @@ theorem compensation_exists_of_surplus {I : Type*} [Fintype I] [DecidableEq I] {
         = (∑ i : I, d i)
           + ∑ i : I, (if i = i0 then s else 0) := by
       rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl
-        (fun i : I => fun _ : i ∈ Finset.univ => ?_)
-      rw [hc'_def]
     have hite : (∑ i : I, (if i = i0 then s else 0)) = s := by
       simp
-    unfold aggregateConsumption
+    simp only [aggregateConsumption]
     rw [hsplit, hite, hs_def]
+    simp only [aggregateConsumption]
     ring
   exact ⟨⟨c', hpareto, le_of_eq hagg⟩, c', hpareto, hagg, hge⟩
 
@@ -519,6 +513,7 @@ initial share, weighted aggregate welfare at any fixed allocation tends to that 
 alone (Stage 1181 `patient_concentration`, cited). A welfare rule weighted by ownership
 asymptotically counts the most patient type and no other; whether that is acceptable is a
 normative question the result does not answer. -/
+open Classical in
 theorem share_weighted_welfare_concentrates {I : Type*} [Fintype I] [Nonempty I] {γ : ℝ} {β x0 : I →
     ℝ} {i : I} {u : I → ℝ → ℝ} {c : I → ℝ} (hγ : 0 ≤ γ) (hβ : ∀ j : I, 0 < β j) (hx0 :
     VotedOwnership.Simplex x0) (hi0 : 0 < x0 i) (hmax : ∀ j : I, j ≠ i → β j < β i) : Filter.Tendsto

@@ -225,16 +225,25 @@ theorem ready_iff (e : CaseEconomy) :
       h.shares_sum, h.shareOne_floor, h.shareTwo_floor, h.floor_pos,
       h.no_debt, h.no_interest⟩
   · intro h
-    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1,
-      h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1,
-      h.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.1,
-      h.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    exact ⟨h.1,
+      h.2.1,
+      h.2.2.1,
+      h.2.2.2.1,
+      h.2.2.2.2.1,
+      h.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.2.2.2.2.1,
+      h.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+
 
 #print axioms EndToEndEconomicCaseStudy.ready_iff
 
@@ -397,10 +406,10 @@ theorem capital_iterate (e : CaseEconomy) (h : CaseReady e)
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [Function.iterate_succ_apply, ih]
+    rw [Function.iterate_succ_apply']
     have hnc := nextCapital_eq e h
     unfold nextCapital at hnc
-    exact hnc
+    rw [hnc, ih]
 
 #print axioms EndToEndEconomicCaseStudy.capital_iterate
 

@@ -147,7 +147,7 @@ def errorMassAt (p : TruthPackage ι A) (n : ℕ) (r : ℕ) : ℝ :=
 
 /-- Single-job audit bound: least audit rate deterring a false report gaining `price` against fine
 `F`. -/
-def auditBound (price : ℝ) (F : ℝ) : ℝ := price / F
+noncomputable def auditBound (price : ℝ) (F : ℝ) : ℝ := price / F
 
 /-- **Quality moves the two error channels in opposite directions.** Raising quality from the lower
 comparison quality to the chosen quality weakly lowers expected accepted claims and false-accept
@@ -314,7 +314,7 @@ theorem audit_allocation_leg (p : TruthPackage ι A) (hF : 0 < p.market.penalty)
             (ComputeAuditBudgetEquilibrium.requiredAudit p.market) →
       ∀ (i : ι), a i = ComputeAuditBudgetEquilibrium.requiredAudit p.market i) := by
   obtain ⟨h1, h2, h3, h4, -⟩ :=
-    ComputeAuditBudgetEquilibrium.audit_allocation_equilibrium (ι := ι) p.market
+    ComputeAuditBudgetEquilibrium.audit_allocation_equilibrium.{_, 0} (ι := ι) p.market
       hF hc
   exact ⟨h1, h2, h3, h4⟩
 
@@ -630,7 +630,7 @@ theorem quality_not_truth_at_package (p : TruthPackage ι A)
     ∃ (sig : Unit → Finset Unit) (reported : Unit → ℝ) (truth : Unit → ℝ),
       EvidenceGate.QuorumOK (fun _ : Unit => True) 1 sig ∧
         reported () ≠ truth () := by
-  obtain ⟨hpos, -, hcert⟩ := EndogenousComputeEvidenceQuality.quality_not_truth
+  obtain ⟨hpos, -, hcert⟩ := EndogenousComputeEvidenceQuality.quality_not_truth.{0, 0}
     p.evidence (σq := p.quality) ha hqual_lt1
   exact ⟨hpos, hcert⟩
 
@@ -806,7 +806,7 @@ theorem regressions (p : TruthPackage ι A) (hc1 : p.regime.commonMode ≤ 1)
       (fun _ : Fin 2 => 0) (fun (ω : Fin 2) => le_rfl) (shock := ∅) (wrong := ∅)
       (Finset.empty_subset ∅)
   obtain ⟨-, -, -, -, hzero_gains⟩ :=
-    ComputeAuditBudgetEquilibrium.regressions (ι := ι) p.market
+    ComputeAuditBudgetEquilibrium.regressions.{_, 0, 0} (ι := ι) p.market
   refine ⟨hzero_common, hzero_gains, by simp [EvidenceMechanism.al],
     by simp [EvidenceMechanism.be],
     fun (price : ℝ) => by unfold auditBound; exact div_one price,
@@ -820,7 +820,7 @@ idiosyncratic error `1 / 2`; evidence base rates `a = 1 / 2`, `b = 1 / 4`, cost 
 `3`, claim mass `8`; appeal initial error `1 / 5` halving each round, delay cost the round
 count; quality `3 / 4`, lower quality `1 / 2`, benefit and quality penalty `2`, allocation `1 /
 2` per job, three attesters, three rounds. -/
-def witnessPackage : TruthPackage (Fin 2) (Fin 3) where
+noncomputable def witnessPackage : TruthPackage (Fin 2) (Fin 3) where
   evidence :=
     { a := 1 / 2
       b := 1 / 4

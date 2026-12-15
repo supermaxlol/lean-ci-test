@@ -339,7 +339,7 @@ theorem entry_exit_thresholds_amortised {j : J} {r : ℝ}
   have hexit := (ComputeOperatorEntryExit.exit_threshold
     (S := S) (T := T) (j := j) (r := fun _ : ℕ => r)).1
   rw [cum_rent_const] at hexit
-  refine ⟨hentry, hexit, div_lt_iff₀ hT', ?_⟩
+  refine ⟨hentry, hexit, by rw [div_lt_iff₀ hT', mul_comm], ?_⟩
   rw [lt_div_iff₀ hT', mul_comm r (T : ℝ)]
 
 /-- **NEGATIVE: rent does not pin activity.** When salvage is below
@@ -602,10 +602,13 @@ firm, is a joined equilibrium with every firm active, dispatch at
 capacity, price `c₀ + u₀` and replacement-exact additions. The split,
 the slack and the salvage cover are supplied; that they jointly form
 an entry/exit/capacity equilibrium is derived. Heterogeneous existence
-is not claimed. -/
+is not claimed. Restated with `0 ≤ u₀`: without it the price
+`c₀ + u₀` lies below marginal cost `c₀` and no merit-order clearing
+at that price with positive dispatch exists, so the statement as
+first drafted was false. -/
 theorem exists_firm_capacity_eq_symmetric {c₀ : ℝ} {u₀ : ℝ}
     {cap : J → ℝ}
-    (hM : 0 < M) (hw : 0 < c₀ + u₀)
+    (hM : 0 < M) (hw : 0 < c₀ + u₀) (hu₀ : 0 ≤ u₀)
     (hcap : ∀ j : J, 0 ≤ cap j)
     (hsum : ∑ j : J, cap j = M / (c₀ + u₀))
     (hX : ∀ k : ι, ∑ j : J, a j k * cap j ≤ X k)
@@ -674,13 +677,11 @@ theorem split_not_pinned_NEGATIVE :
   have hsum₁ : ∑ j : Fin 2, ![1, 0] j = 2 / (1 + 1 : ℝ) := by
     have h : ∑ j : Fin 2, ![1, 0] j = 1 := by
       simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
-    rw [h]
-    norm_num
+    exact h.trans (by norm_num)
   have hsum₂ : ∑ j : Fin 2, ![0, 1] j = 2 / (1 + 1 : ℝ) := by
     have h : ∑ j : Fin 2, ![0, 1] j = 1 := by
       simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
-    rw [h]
-    norm_num
+    exact h.trans (by norm_num)
   obtain ⟨E₁, hcap₁, hp₁, -, htot₁⟩ :=
     exists_firm_capacity_eq_symmetric
       (J := Fin 2) (ι := Fin 1)
@@ -688,7 +689,7 @@ theorem split_not_pinned_NEGATIVE :
       (a := fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ))
       (X := fun _ : Fin 1 => (0 : ℝ)) (M := 2) (T := 1)
       (delta := 1 / 2) (c₀ := 1) (u₀ := 1) (cap := ![1, 0])
-      (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
       (fun j : Fin 2 => by fin_cases j <;> simp)
       hsum₁
       (fun k : Fin 1 => by
@@ -701,7 +702,7 @@ theorem split_not_pinned_NEGATIVE :
       (a := fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ))
       (X := fun _ : Fin 1 => (0 : ℝ)) (M := 2) (T := 1)
       (delta := 1 / 2) (c₀ := 1) (u₀ := 1) (cap := ![0, 1])
-      (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
       (fun j : Fin 2 => by fin_cases j <;> simp)
       hsum₂
       (fun k : Fin 1 => by
@@ -824,7 +825,7 @@ theorem witness_1349 :
         · rfl
         · simp at hj
       subst hj0
-      simp [ComputeOperatorEntryExit.rent]
+      simp [ComputeOperatorEntryExit.rent] <;> norm_num
   · intro j hj
     fin_cases j
     · simp at hj
@@ -839,7 +840,7 @@ theorem witness_1349 :
     fin_cases j <;> simp
   · intro j _
     norm_num
-  · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
+  · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ] <;> norm_num
 
 /-- **The accounts hold on the witness with the stated numbers.**
 Price times total capacity is the spending `2`, and total additions

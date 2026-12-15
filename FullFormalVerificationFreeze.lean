@@ -362,7 +362,7 @@ theorem missing_card {e : FreezeEvidence}
     (h : e.manifest ⊆ e.frontier) :
     (missingStages e).card =
       e.frontier.card - e.manifest.card := by
-  exact Finset.card_sdiff h
+  exact Finset.card_sdiff_of_subset h
 
 #print axioms FullFormalVerificationFreeze.missing_card
 
