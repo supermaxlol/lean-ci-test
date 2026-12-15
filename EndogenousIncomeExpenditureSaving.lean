@@ -213,7 +213,6 @@ theorem income_aggregate (par : ComputeEquilibriumParams I κ J)
     have hdist : par.μ i * (distShare par s i * D) = s.x i * D := by
       unfold distShare
       field_simp [(hμ i).ne']
-      ring
     unfold incomeOf
     rw [mul_add, mul_add, hdist]
     ring
@@ -273,7 +272,6 @@ theorem savings_nonneg_identity (par : ComputeEquilibriumParams I κ J)
       have := V.hβi i
       positivity
     field_simp [mul_ne_zero hRg.ne' hβ1]
-    ring
   have hinc : ∀ i : I, 0 ≤ D → 0 ≤ incomeOf par s L C D i := by
     intro i hD
     have hhours : 0 ≤ hoursOf par s L C i := by
@@ -295,7 +293,7 @@ theorem savings_nonneg_identity (par : ComputeEquilibriumParams I κ J)
     intro i hD
     unfold savingOf marginalSavingRate
     rw [hdes i]
-    rcases le_or_lt 0 ((par.βi i * Rg - 1) / (Rg * (1 + par.βi i)))
+    rcases le_or_gt 0 ((par.βi i * Rg - 1) / (Rg * (1 + par.βi i)))
         with hk | hk
     · rw [max_eq_right (mul_nonneg hk (hinc i hD)), max_eq_right hk]
     · rw [max_eq_left
@@ -418,7 +416,6 @@ theorem expenditure_affine (par : ComputeEquilibriumParams I κ J)
         rw [hincD]
         unfold distShare
         field_simp [(hμ i).ne']
-        ring
       rw [Finset.sum_congr rfl fun i _ => hterm i, Finset.sum_add_distrib,
         ← Finset.sum_mul]
     have hidD := (h2 D).2.2.1
