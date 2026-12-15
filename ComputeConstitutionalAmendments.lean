@@ -414,21 +414,22 @@ theorem amendment_under_concentration [Nonempty ι]
     simpa [ComputeGovernanceCoalitions.decisiveAt] using ht
   · unfold Amends at h
     rw [hent, hc] at h
-    simp only [Bool.true_eq_true, if_true] at h
+    simp only [if_true] at h
     obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
       (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
       (le_refl 1) hβ hx0
     unfold VotingPower.Decisive VotingPower.weight at h
     have hle : ∑ k ∈ S,
         UnequalPatienceComputeGE.sharePath γ 1 β x0 t k ≤ 1 := by
-      rw [← (hsimplex t).2]
-      exact Finset.sum_le_sum_of_subset_of_nonneg
-        (Finset.subset_univ S) fun k _ _ => (hsimplex t).1 k
+      exact le_trans
+        (Finset.sum_le_sum_of_subset_of_nonneg
+          (Finset.subset_univ S) fun k _ _ => (hsimplex t).1 k)
+        (le_of_eq (hsimplex t).2)
     rw [(hsimplex t).2] at h
     linarith
   · unfold Amends at h
     rw [hent] at h
-    simp only [Bool.true_eq_true, if_true] at h
+    simp only [if_true] at h
     exact hfloor lam hl0 hl1 hγpos t j
       (hquota_anti _ _ _ _
         (hweight_one lam hl0 hl1.le (t + 1)) hbound h)
@@ -445,7 +446,7 @@ theorem amendment_under_concentration [Nonempty ι]
     filter_upwards [hev] with t ht
     unfold Amends VotingPower.Decisive VotingPower.weight
     rw [hent]
-    simp only [Bool.true_eq_true, if_true, Finset.sum_singleton,
+    simp only [if_true, Finset.sum_singleton,
       (hsimplex t).2]
     linarith
 
@@ -541,7 +542,7 @@ theorem amendment_cost_incidence :
       ring⟩
   · unfold ComputeCommonModeAttestationEquilibrium.jointError
     have hpow : r.indepErr ^ c.attestK ≤ r.indepErr ^ c'.attestK :=
-      pow_le_pow_right_of_le_one he0 he1.le hk
+      pow_le_pow_of_le_one he0 he1.le hk
     have hcoef : 0 ≤ 1 - r.commonMode := by linarith
     linarith [mul_le_mul_of_nonneg_left hpow hcoef]
   · exact ((ComputeCommonModeAttestationEquilibrium.attestation_floor
@@ -681,10 +682,10 @@ theorem amendment_capture :
   · show (⟨0, 1 / 2, 2 / 3, 1, (1 / 2) ^ n / 2, 1, 0, n + 1⟩ :
         Constitution)
       = ⟨0, 1 / 2, 2 / 3, 1, (1 / 2) ^ (n + 1), 1, 0, n + 1⟩
-    simp only [Constitution.mk.injEq]
-    refine ⟨rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl⟩
-    rw [pow_succ]
-    ring
+    have hpow : (1 / 2 : ℝ) ^ n / 2 = (1 / 2) ^ (n + 1) := by
+      rw [pow_succ]
+      ring
+    rw [hpow]
   · exact tendsto_pow_atTop_nhds_zero_of_lt_one
       (by norm_num) (by norm_num)
   · exact tendsto_id
@@ -722,11 +723,9 @@ theorem entrenchment_not_protection :
       ({2} : Finset (Fin 3))ᶜ
     have hcompl : VotingPower.weight ![5, 1, 1]
         ({2} : Finset (Fin 3))ᶜ = 6 := by
-      have h := Finset.sum_add_sum_compl ({2} : Finset (Fin 3))
-        ![5, 1, 1]
-      unfold VotingPower.weight at h ⊢
-      norm_num [Fin.sum_univ_three] at h
-      linarith
+      have hset : ({2} : Finset (Fin 3))ᶜ = {0, 1} := by decide
+      rw [hset]
+      norm_num [VotingPower.weight, Finset.sum_pair]
     unfold VotingPower.Decisive
     rw [hcompl]
     norm_num [VotingPower.weight, Fin.sum_univ_three]
