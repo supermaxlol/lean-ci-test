@@ -1283,7 +1283,8 @@ theorem governed_witness :
     exact h
   refine ⟨stationaryParams, hV, witnessBounds, govGame,
     witnessState, by norm_num [witnessBounds],
-    by norm_num [witnessBounds], hcomp, ge, hge0, rfl, hgov1,
+    by norm_num [witnessBounds], hcomp, ge, hge0,
+    congrArg (fun s => s.constitution) hge0, hgov1,
     ?_, hspe, fun t => rfl⟩
   rw [hgov1, hge0]
   intro h

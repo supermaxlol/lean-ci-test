@@ -917,7 +917,7 @@ theorem levy_vs_grant_equivalence {τ γi lam : ℝ}
           norm_num
         · rw [Pi.single_eq_of_ne hk]
       · rw [Finset.sum_eq_single i
-          (fun b _ hb => Pi.single_eq_of_ne hb (1 : ℝ))
+          (fun b _ hb => by simp [Pi.single_eq_of_ne hb])
           (fun h => absurd (Finset.mem_univ i) h),
           Pi.single_eq_same]
     have hcoord := congrFun (h (Pi.single i 1) hsingle) j
