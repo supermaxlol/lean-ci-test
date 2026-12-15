@@ -178,7 +178,7 @@ theorem premium_pos {P : Type*} (c : DebtContract P)
     (hP : 0 < c.principal) :
     face c = c.principal + premium c ∧
       (0 < premium c ↔ 1 < c.grossRate) := by
-  unfold face premium
+  unfold premium face
   constructor
   · ring
   · constructor
@@ -431,7 +431,7 @@ theorem premium_without_risk {P : Type*} (c : DebtContract P)
 
 /-- Witness contract: principal `1`, gross rate `3 / 2`, face
 `3 / 2`, maturity date `1`, debt seniority leg. -/
-def witnessContract : DebtContract (Fin 2) where
+noncomputable def witnessContract : DebtContract (Fin 2) where
   borrower := 0
   lender := 1
   principal := 1
@@ -461,8 +461,7 @@ theorem debt_contract_witness :
   have hface : face witnessContract = 3 / 2 := by
     show (3 : ℝ) / 2 * 1 = 3 / 2
     norm_num
-  refine ⟨hface, by unfold premium; rw [hface];
-      show (3 : ℝ) / 2 - 1 = 1 / 2; norm_num,
+  refine ⟨hface, by unfold premium; rw [hface]; show (3 : ℝ) / 2 - 1 = 1 / 2; norm_num,
     by unfold DebtDefault; rw [hface]; norm_num,
     by unfold debtPayoff; rw [hface]; norm_num,
     by unfold residual; rw [hface]; norm_num,
