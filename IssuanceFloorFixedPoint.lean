@@ -262,11 +262,11 @@ theorem floor_never_binds_interior
 
 #print axioms IssuanceFloorFixedPoint.floor_never_binds_interior
 
+omit [Nonempty I] in
 /-- **Equality at the floor exactly when the saving term
 vanishes.** At a stationary split, `x i` equals the floor iff
 `β i * x i = 0` — a zero-saving or zero-share type, as in
 Stage 1260's exact-floor leg. Interior types never bind. -/
-omit [Nonempty I] in
 theorem floor_eq_iff
     (γ lam : ℝ) (β x : I → ℝ)
     (hγ : 0 ≤ γ) (hl0 : 0 ≤ lam)

@@ -182,12 +182,12 @@ def firmDemandBR (A α γ K L p : ℝ) : Set ℝ :=
 #print axioms OperatorBestResponseCorrespondence.supplyBR
 #print axioms OperatorBestResponseCorrespondence.firmDemandBR
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Dispatch best response: nonempty, convex-valued, closed
 graph in costs.** The feasible polytope is compact at
 non-negative capacities; the objective is linear; the feasible
 correspondence is constant in the cost vector, so the maximum
 theorem's lower hemicontinuity hypothesis holds exactly. -/
-omit [Fintype ι] [DecidableEq J] in
 theorem dispatchBR_properties (c cap : J → ℝ) (a : J → ι → ℝ)
     (X : ι → ℝ) (D : ℝ) (_hcap : ∀ j, 0 ≤ cap j)
     (hne : ∃ x, CostBasedComputeDispatch.FeasibleDispatch cap a X D x) :
