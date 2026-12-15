@@ -209,6 +209,7 @@ theorem state_prices_exist_not_unique (ψ : S → ℝ) (d : J → S → ℝ)
           StateContingentComputeClaims.Claim (Fin 2)) = 1 / 4 := by
   obtain ⟨-, -, h1, h2, h3, h4, h5, h6⟩ :=
     StateContingentComputeClaims.state_prices_not_unique_incomplete
+      (S := Fin 2) (J := Fin 1)
   exact ⟨fun j => rfl,
     IncompleteNegishi.cost_qp (S := S) (J := J) ψ d θh,
     h1, h2, h3, h4, h5, h6⟩
@@ -375,8 +376,10 @@ theorem price_indeterminacy_real :
       ∉ StateContingentComputeClaims.Span
         (fun _ _ => (1 : ℝ) : Fin 1 → StateContingentComputeClaims.Claim
           (Fin 2)) :=
-  ⟨StateContingentComputeClaims.state_prices_not_unique_incomplete.1,
-   StateContingentComputeClaims.state_prices_not_unique_incomplete.2.1⟩
+  ⟨(StateContingentComputeClaims.state_prices_not_unique_incomplete
+      (S := S) (J := J)).1,
+   (StateContingentComputeClaims.state_prices_not_unique_incomplete
+      (S := Fin 2) (J := Fin 1)).2.1⟩
 
 end IncompleteMarketsComputeGE
 

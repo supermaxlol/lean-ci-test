@@ -595,18 +595,15 @@ theorem concaveOn_sum {ι : Type*} {B : Set (S → ℝ)} (hB : Convex ℝ B)
   classical
   induction t using Finset.induction with
   | empty =>
-    intro _
     simp only [Finset.sum_empty]
     exact concaveOn_const 0 hB
   | insert a t hat ih =>
-    intro hf
     have hsum : (fun c => ∑ i ∈ insert a t, f i c)
         = (fun c => f a c + ∑ i ∈ t, f i c) := by
       funext c
       rw [Finset.sum_insert hat]
     rw [hsum]
-    exact (hf a (Finset.mem_insert_self a t)).add
-      (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
+    exact (hf a (Finset.mem_insert_self a t)).add ih
 
 #print axioms StochasticFiniteCRRA.concaveOn_sum
 
@@ -712,7 +709,9 @@ theorem existence_not_uniqueness :
       hω := fun _ _ => by show (0 : ℝ) < 2; norm_num
       hM := by show (0 : ℝ) ≤ 5; norm_num
       hqmin := by show (0 : ℝ) < 1 / 4; norm_num
-      hUcont := fun _ => continuous_finsetSum _ fun s _ => continuous_apply s
+      hUcont := fun _ => by
+        show Continuous (fun c : Fin 2 → ℝ => ∑ s, c s)
+        exact continuous_finsetSum _ fun s _ => continuous_apply s
       hUq := by
         intro i q
         show QuasiconcaveOn ℝ (MaximumTheorem.budget E.M (E.ω i) q)
@@ -858,7 +857,8 @@ theorem crra_witness :
       hM := by show (0 : ℝ) ≤ 5; norm_num
       hqmin := by show (0 : ℝ) < 1 / 4; norm_num
       hUcont := fun _ => crraUtility_continuous 2 (fun _ => 1 / 2)
-      hUq := fun _ q => crraUtility_quasiconcaveOn_budget (by norm_num)
+      hUq := fun _ q => crraUtility_quasiconcaveOn_budget (σ := 2)
+        (w := fun _ => 1 / 2) (by norm_num)
         (fun _ => by norm_num) 5 (fun _ => 2) q }
   refine ⟨hV, stochastic_crra_equilibrium_exists hV, ?_, ?_⟩
   · refine ⟨⟨fun _ => by norm_num, by
@@ -877,7 +877,6 @@ theorem crra_witness :
         rw [if_neg (by norm_num : (2 : ℝ) ≠ 1),
           show (1 : ℝ) - 2 = -1 by norm_num, Real.rpow_neg_one]
         field_simp [show c s + 1 ≠ 0 by linarith [hc s]]
-        ring
       unfold crraUtility
       rw [Fin.sum_univ_two, hterm 0, hterm 1]
       ring
@@ -903,23 +902,28 @@ theorem crra_witness :
           rw [div_le_iff₀ (by norm_num : (0 : ℝ) < 3)]
           have hkey : (2 : ℝ) ≤
               3 * (1 / (y 0 + 1) + 1 / (y 1 + 1)) := by
-            rw [ge_iff_le, div_add_div _ _ hpos0.ne' hpos1.ne',
-              le_div_iff₀ (mul_pos hpos0 hpos1)]
+            have hsumfrac : (1 : ℝ) / (y 0 + 1) + 1 / (y 1 + 1)
+                = (y 0 + y 1 + 2) / ((y 0 + 1) * (y 1 + 1)) := by
+              field_simp
+              ring
+            rw [hsumfrac, le_div_iff₀ (mul_pos hpos0 hpos1)]
             nlinarith [sq_nonneg (y 0 - y 1), mul_nonneg hy0 hy1,
               mul_nonneg (sub_nonneg.mpr hbudget) (add_nonneg hy0 hy1),
               hbudget, hy0, hy1]
           linarith [hkey]
         have hUy := hutil y (fun s => (hy.1 s).1)
         have hUc := hutil (fun _ => (2 : ℝ)) (fun _ => by norm_num)
-        change crraUtility 2 (fun _ => (1 / 2 : ℝ)) y
-          ≤ crraUtility 2 (fun _ => (1 / 2 : ℝ)) (fun _ => 2)
-        rw [hUy, hUc]
+        have hUeq : witnessEconomy.U i
+            = crraUtility 2 (fun _ => (1 / 2 : ℝ)) := rfl
+        show witnessEconomy.U i y
+          ≤ witnessEconomy.U i (fun _ => (2 : ℝ))
+        rw [hUeq, hUy, hUc]
         norm_num
         linarith [hfrac]
     · funext s
+      have hωs : ∀ j t, witnessEconomy.ω j t = 2 := fun j t => rfl
       simp only [Pi.sub_apply, Finset.sum_apply, Fin.sum_univ_one,
-        Pi.zero_apply]
-      change (2 : ℝ) - 2 = 0
+        Pi.zero_apply, hωs]
       norm_num
 
 #print axioms StochasticFiniteCRRA.crra_witness
