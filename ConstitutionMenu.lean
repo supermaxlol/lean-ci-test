@@ -179,7 +179,7 @@ def equilibriumValue
     {par : ComputeEquilibriumParams I κ J}
     {b : InvariantDomainAndTruncation.DomainBounds}
     {r : ComputeParticipationAccessGovernance.AccessRegime I}
-    (eq : FixedRuleEquilibrium par b menu c r) (i : I) : ℝ :=
+    (eq : FixedRuleEquilibrium (P := P) par b menu c r) (i : I) : ℝ :=
   ∑ t ∈ Finset.range T, β ^ t
     * GovernanceFeedbackAndAmendment.amendmentPayoff menu eq.s.x c i
 
@@ -198,7 +198,7 @@ def menuEquilibriumValues
     (c : ComputeConstitutionalAmendments.Constitution)
     (r : ComputeParticipationAccessGovernance.AccessRegime I)
     (i : I) : Set ℝ :=
-  {v | ∃ eq : FixedRuleEquilibrium par b menu c r,
+  {v | ∃ eq : FixedRuleEquilibrium (P := P) par b menu c r,
     equilibriumValue menu β T c eq i = v}
 
 #print axioms ConstitutionMenu.menuEquilibriumValues
@@ -218,14 +218,14 @@ structure MenuEquilibrium
     c ∈ menu.constitutions →
     ∀ (r : ComputeParticipationAccessGovernance.AccessRegime I),
       r ∈ menu.accessRegimes →
-      FixedRuleEquilibrium par b menu c r
+      FixedRuleEquilibrium (P := P) par b menu c r
   valueOf : ComputeConstitutionalAmendments.Constitution →
     ComputeParticipationAccessGovernance.AccessRegime I → I → ℝ
   value_mem : ∀ (c : ComputeConstitutionalAmendments.Constitution)
     (hc : c ∈ menu.constitutions)
     (r : ComputeParticipationAccessGovernance.AccessRegime I)
     (hr : r ∈ menu.accessRegimes) (i : I),
-    valueOf c r i ∈ menuEquilibriumValues par b menu β T c r i
+    valueOf c r i ∈ menuEquilibriumValues (P := P) par b menu β T c r i
 
 #print axioms ConstitutionMenu.MenuEquilibrium
 
@@ -270,7 +270,7 @@ theorem menu_constitution_equilibrium_exists
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin)
     (hconst : s.constitution = c) (haccess : s.access = r)
     (hr : EndogenousDateConsistency.DerivedRegime par b s sel) :
-    ∃ eq : FixedRuleEquilibrium par b menu c r,
+    ∃ eq : FixedRuleEquilibrium (P := P) par b menu c r,
       FiniteHorizonComputeEquilibriumExistence.DateConsistency par
         (InvariantDomainAndTruncation.truncationOf par b)
         (EndogenousDateConsistency.ctxOf par s sel)
@@ -317,7 +317,7 @@ theorem menu_values_nonempty
     (hconst : s.constitution = c) (haccess : s.access = r)
     (hr : EndogenousDateConsistency.DerivedRegime par b s sel)
     (i : I) :
-    (menuEquilibriumValues par b menu β T c r i).Nonempty := by
+    (menuEquilibriumValues (P := P) par b menu β T c r i).Nonempty := by
   obtain ⟨eq, -, -, -, -⟩ :=
     menu_constitution_equilibrium_exists par V menu b c r s sel hs
       hbK hbKc hconst haccess hr
@@ -325,6 +325,9 @@ theorem menu_values_nonempty
 
 #print axioms ConstitutionMenu.menu_values_nonempty
 
+-- Classical decidability for the menu finset membership tests
+-- in the selection below; statement unchanged.
+open Classical in
 /-- **A selection over the finite menu exists.** Given a
 fixed-rule equilibrium at every menu item, choice over the
 finite menu gives one equilibrium and one value per item, the
@@ -341,8 +344,8 @@ theorem value_selection_exists
       c ∈ menu.constitutions →
       ∀ (r : ComputeParticipationAccessGovernance.AccessRegime I),
         r ∈ menu.accessRegimes →
-        ∃ eq : FixedRuleEquilibrium par b menu c r, True) :
-    ∃ _sel : MenuEquilibrium par b menu β T, True := by
+        ∃ eq : FixedRuleEquilibrium (P := P) par b menu c r, True) :
+    ∃ _sel : MenuEquilibrium (P := P) par b menu β T, True := by
   choose eqOf _heq using h
   refine ⟨⟨eqOf,
     fun (c : ComputeConstitutionalAmendments.Constitution)
@@ -357,7 +360,7 @@ theorem value_selection_exists
         (hc : c ∈ menu.constitutions)
         (r : ComputeParticipationAccessGovernance.AccessRegime I)
         (hr : r ∈ menu.accessRegimes) (i : I) => ?_⟩, trivial⟩
-  rw [dif_pos hc, dif_pos hr]
+  simp only [dif_pos hc, dif_pos hr]
   exact ⟨eqOf c hc r hr, rfl⟩
 
 #print axioms ConstitutionMenu.value_selection_exists
@@ -376,7 +379,7 @@ theorem equilibrium_value_formula
     {par : ComputeEquilibriumParams I κ J}
     {b : InvariantDomainAndTruncation.DomainBounds}
     {r : ComputeParticipationAccessGovernance.AccessRegime I}
-    (eq : FixedRuleEquilibrium par b menu c r) (i : I) :
+    (eq : FixedRuleEquilibrium (P := P) par b menu c r) (i : I) :
     equilibriumValue menu β T c eq i
       = (∑ t ∈ Finset.range T, β ^ t)
         * GovernanceFeedbackAndAmendment.amendmentPayoff menu
@@ -419,13 +422,13 @@ theorem menu_value_not_unique
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (c : ComputeConstitutionalAmendments.Constitution)
     (r : ComputeParticipationAccessGovernance.AccessRegime I)
-    (eq : FixedRuleEquilibrium par b menu c r) :
-    (∃ eq' : FixedRuleEquilibrium par b menu c r,
+    (eq : FixedRuleEquilibrium (P := P) par b menu c r) :
+    (∃ eq' : FixedRuleEquilibrium (P := P) par b menu c r,
       eq'.sel ≠ eq.sel ∧
       ∀ (β : ℝ) (T : ℕ) (i : I),
         equilibriumValue menu β T c eq' i
           = equilibriumValue menu β T c eq i) ∧
-    (∀ (eq₁ eq₂ : FixedRuleEquilibrium par b menu c r) (T : ℕ)
+    (∀ (eq₁ eq₂ : FixedRuleEquilibrium (P := P) par b menu c r) (T : ℕ)
         (i : I), 0 < T →
       GovernanceFeedbackAndAmendment.amendmentPayoff menu
           eq₁.s.x c i
@@ -488,16 +491,15 @@ theorem menu_regressions
         (β : ℝ) (T : ℕ)
         (c : ComputeConstitutionalAmendments.Constitution)
         (r : ComputeParticipationAccessGovernance.AccessRegime I)
-        (i : I) (eq : FixedRuleEquilibrium par b menu c r),
+        (i : I) (eq : FixedRuleEquilibrium (P := P) par b menu c r),
       eq ∈ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet
-        (fun eq' : FixedRuleEquilibrium par b menu c r =>
+        (fun eq' : FixedRuleEquilibrium (P := P) par b menu c r =>
           equilibriumValue menu β T c eq' i)
         (equilibriumValue menu β T c eq i) ∧
-      ∀ v : ℝ, v ∈ menuEquilibriumValues par b menu β T c r i ↔
-        ∃ eq' : FixedRuleEquilibrium par b menu c r,
-          eq' ∈ ComputeEquilibriumMultiplicityBoundaries
-            .IdentifiedSet
-            (fun eq'' : FixedRuleEquilibrium par b menu c r =>
+      ∀ v : ℝ, v ∈ menuEquilibriumValues (P := P) par b menu β T c r i ↔
+        ∃ eq' : FixedRuleEquilibrium (P := P) par b menu c r,
+          eq' ∈ ComputeEquilibriumMultiplicityBoundaries.IdentifiedSet
+            (fun eq'' : FixedRuleEquilibrium (P := P) par b menu c r =>
               equilibriumValue menu β T c eq'' i) v) ∧
     (∃ (c₁ c₂ : ComputeConstitutionalAmendments.Constitution)
         (w : Fin 3 → ℝ) (S T : Finset (Fin 3)),
@@ -522,6 +524,7 @@ theorem menu_regressions
 
 #print axioms ConstitutionMenu.menu_regressions
 
+open Classical in
 /-- **Non-vacuity witness.** The Stage 1255 witness economy,
 extended to a two-constitution menu whose distribution channel
 reads the constitution version (audit incidence and access value
@@ -548,12 +551,12 @@ theorem constitution_menu_witness :
       (v v' : ℝ),
       c ∈ menu.constitutions ∧ c' ∈ menu.constitutions ∧
       r ∈ menu.accessRegimes ∧ c'.version = c.version + 1 ∧
-      v ∈ menuEquilibriumValues par b menu 1 2 c r 0 ∧
-      v' ∈ menuEquilibriumValues par b menu 1 2 c' r 0 ∧
+      v ∈ menuEquilibriumValues (P := Unit) par b menu 1 2 c r 0 ∧
+      v' ∈ menuEquilibriumValues (P := Unit) par b menu 1 2 c' r 0 ∧
       v = 2 * c.version ∧ v' = 2 * (c.version + 1) ∧ v ≠ v' ∧
-      (∃ eq : FixedRuleEquilibrium par b menu c r,
+      (∃ eq : FixedRuleEquilibrium (P := Unit) par b menu c r,
         eq.s.constitution = c) ∧
-      (∃ eq : FixedRuleEquilibrium par b menu c' r,
+      (∃ eq : FixedRuleEquilibrium (P := Unit) par b menu c' r,
         eq.s.constitution = c') := by
   obtain ⟨par, V, menu₀, b, s, sel, hs, hbK, hbKc, hr, -, -, -, -,
     -⟩ := EndogenousDateConsistency.consistency_witness
@@ -582,7 +585,7 @@ theorem constitution_menu_witness :
   have hs' : s' ∈ InvariantDomainAndTruncation.InvariantStates
       par menu b :=
     ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10,
-      Finset.mem_insert_right _ (Finset.mem_singleton_self _),
+      Finset.mem_insert_of_mem (Finset.mem_singleton_self _),
       h12, h13, h14, h15⟩
   have hr' : EndogenousDateConsistency.DerivedRegime par b s'
       sel :=
@@ -610,12 +613,11 @@ theorem constitution_menu_witness :
       = 2 * (s.constitution.version + 1)
     rw [hx0, hc']
     simp
-    ring
   refine ⟨par, V, menu, b, s.constitution, c', s.access,
     equilibriumValue menu 1 2 s.constitution eq 0,
     equilibriumValue menu 1 2 c' eq' 0,
     Finset.mem_insert_self _ _,
-    Finset.mem_insert_right _ (Finset.mem_singleton_self _), h12,
+    Finset.mem_insert_of_mem (Finset.mem_singleton_self _), h12,
     rfl, ⟨eq, rfl⟩, ⟨eq', rfl⟩, hv, hv', ?_,
     ⟨eq, eq.hconst⟩, ⟨eq', eq'.hconst⟩⟩
   rw [hv, hv']

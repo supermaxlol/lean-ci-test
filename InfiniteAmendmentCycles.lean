@@ -308,10 +308,12 @@ theorem no_constant_successor_equilibrium {β : ℝ} (hβ : 0 ≤ β)
       linarith [hV c i]
     fin_cases i
     · simp at hi
-    · rw [hV' 0 1, hV' (cyclePropG 0) 1]
+    · show eq.V 0 1 < eq.V (cyclePropG 0) 1
+      rw [hV' 0 1, hV' (cyclePropG 0) 1]
       refine (div_lt_div_iff_of_pos_right (sub_pos.mpr hβ1)).mpr ?_
       norm_num [cyclePayG, cyclePropG]
-    · rw [hV' 0 2, hV' (cyclePropG 0) 2]
+    · show eq.V 0 2 < eq.V (cyclePropG 0) 2
+      rw [hV' 0 2, hV' (cyclePropG 0) 2]
       refine (div_lt_div_iff_of_pos_right (sub_pos.mpr hβ1)).mpr ?_
       norm_num [cyclePayG, cyclePropG]
   have := eq.adopt_of_beats 0 hbeat
@@ -386,7 +388,9 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
     (∃ eq : MixedStationaryVotingEquilibrium
         (fun _ _ => (1 : ℝ) / 3) (fun _ => 3 / 4) cyclePropG
         cyclePayG β, ∀ c, eq.p c = 0) ∧
-    (AmendmentCycles.stability_is_status_quo_bias.1) ∧
+    (VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
+      AmendmentCycles.cyclePay AmendmentCycles.cycleShares
+      AmendmentCycles.cycleA AmendmentCycles.cycleB) ∧
     (∀ (pay : ComputeConstitutionalAmendments.Constitution
         → Fin 3 → ℝ) (x : Fin 3 → ℝ), (∀ i, 0 ≤ x i) →
       ∀ c c' : ComputeConstitutionalAmendments.Constitution,
