@@ -183,12 +183,14 @@ theorem call_clears_iff_liquid (c : CapitalCall ι)
           = ∑ i, c.share i * c.need := by
         rw [← hpaid_sum, ← hsumneed]
         exact hclear
-      have hterm := (Finset.sum_eq_sum_iff_of_le
-        (fun i _ => min_le_left (c.share i * c.need) (c.liquid i))).mp hsum i
-        (Finset.mem_univ i)
-      calc c.share i * c.need = min (c.share i * c.need) (c.liquid i) :=
-            hterm.symm
-        _ ≤ c.liquid i := min_le_right _ _
+      by_contra hgt
+      push_neg at hgt
+      have hlt : ∑ i, min (c.share i * c.need) (c.liquid i)
+          < ∑ i, c.share i * c.need :=
+        Finset.sum_lt_sum
+          (fun j _ => min_le_left (c.share j * c.need) (c.liquid j))
+          ⟨i, Finset.mem_univ i, by rw [min_eq_right hgt.le]; exact hgt⟩
+      linarith
     · intro hliq
       unfold CallClears
       rw [hpaid_sum, ← hsumneed]
@@ -344,7 +346,7 @@ theorem participation_in_commitment (ψ x : S → ℝ) (B : ℝ)
       → ¬ EndogenousComputeSubscriptions.Clears m) := by
   refine ⟨by constructor <;> intro h <;> linarith, ?_,
     (VoluntaryComputeRiskPool.participation_iff_premium_bound
-      (ι := ι) u μ y pay F prem hfull hμnn hμ1).1,
+      u μ y pay F prem hfull hμnn hμ1).1,
     (EndogenousComputeSubscriptions.subscriptions_cannot_exceed_saving
       m hsav halloc α hα).2.1⟩
   unfold StateContingentComputeClaims.priceOf
@@ -366,7 +368,7 @@ theorem solvent_but_illiquid (b : ComputeFirmBudgetPath.Budget) (T t : ℕ)
   refine ⟨(ComputeFirmBudgetPath.solvent_iff_cumulative (b := b) T).mpr hsolv,
     by linarith,
     (RiskAdjustedComputeEquityValuation.value_not_liquidity
-      (H := Fin 1) (ι := Fin 1) ψ cf hψ hcf s₀ hs₀).1, rfl⟩
+      (S := S) ψ cf hψ hcf s₀ hs₀).1, rfl⟩
 
 /-- **NEGATIVE: a call cannot extract beyond liquid wealth.** Every payment
 schedule bounded by liquid wealth collects at most aggregate liquid wealth,

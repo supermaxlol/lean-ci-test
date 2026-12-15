@@ -206,7 +206,7 @@ theorem continuation_vs_liquidation {J H : Type*} [Fintype J]
     (∑ i, α i * (q * r.Kreg t)) = q * r.Kreg t ∧
     max (HardwareObsolescenceShocks.V u δh ρ c') 0 = 0 := by
   have hresale := ComputeAssetRegister.resale_proceeds_and_loss
-    (r := r) (Kc := Kc) (δc := δc) (q := q) (u := u) (δh := δh)
+    (q := q) (u := u) (δh := δh)
     (ρ := ρ) (c' := c') hr α hα hαsum hρ hc t
   have hclaims := ComputeAssetRegister.claims_reconcile
     (r := r) (Kc := Kc) (δc := δc) α hαsum p q c' t hdec
@@ -243,8 +243,10 @@ theorem limited_liability_accounting (assets dues : ℝ)
       ≤ N () * out () := by
     unfold CycleResolution.limitedLoss
     exact min_le_right _ _
-  have hsplit := CycleResolution.limited_split (J := Unit)
-    L B out N R hR ()
+  have hsplit : CycleResolution.limitedLoss L B out N R hR ()
+        + CycleResolution.writeOff L B out N R hR ()
+      = CycleWaterfall.ownerLoss L B R hR () :=
+    CycleResolution.limited_split (J := Unit) L B out N R hR ()
   have hzero := CycleResolution.writeOff_eq_zero_iff (J := Unit)
     L B out N R hR ()
   have hwater := ComputeSupplierOwnerLossPriority.waterfall_exhausts
@@ -413,7 +415,7 @@ theorem bailout_is_transfer {J : Type*} [Fintype J]
       ∧ ComputeSupplierOwnerLossPriority.payOwner w = w.ownerDue) := by
   have hfund := FirmComputeInvestmentFunding.funding_identity
     (savings := savings) (invGoods := invGoods)
-    (invComputeCash := invComputeCash) b t hfin hcash hcapex hsav hret
+    (invComputeCash := invComputeCash) (J := J) b t hfin hcash hcapex hsav hret
   have hpri := ComputeSupplierOwnerLossPriority.priority_not_elimination
     w hr hs hp ho hwshort
   refine ⟨hfund.2, by linarith, by linarith, by linarith [hfund.2],

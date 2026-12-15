@@ -348,7 +348,7 @@ theorem acceptance_tests_wave6 :
         (S := S) (J := J) hn hσ hρ).1,
     fun A f Δf x x' hA hP hΔ hx hx' =>
       (ComputeNetworkShockPropagation.propagation_multiplier
-        (J := J) (S := S) hA hP hΔ hx hx').1,
+        (J := J) hA hP hΔ hx hx').1,
     fun b Kc I δw δr δo Clearing B R hKc T =>
       ComputeSystemViability.system_viable_iff_cumulative b hKc T,
     fun tech π h Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi hI
@@ -444,19 +444,17 @@ theorem boundaries_wave6 :
       (ComputeLossIncidence.incidence_not_elimination L inc hexh y τ
         hτ).1,
     (CommonModeComputeFailures.more_operators_not_more_safety
-      (S := S) (J := J)).1,
+      (S := S) (J := J) (cap := fun _ => 0) (g := fun _ => 0)).1,
     ComputeNetworkShockPropagation.network_amplification,
     ComputeSystemViability.expected_viability_not_viability.1,
     ComputeSystemViability.viability_not_welfare,
     fun γ β x0 i j hne hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ hr
         μ hμ s hs hμs => by
       letI := hne
-      exact ⟨(PostShockComputeRecovery.recovery_not_restoration (S := S)
-          (I := ι) hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ hr μ hμ
-          s hs hμs).1,
-       (PostShockComputeRecovery.recovery_not_restoration (S := S)
-          (I := ι) hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ hr μ hμ
-          s hs hμs).2.1⟩⟩
+      have hrec := PostShockComputeRecovery.recovery_not_restoration
+        (S := S) (I := ι) hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ
+        hr μ hμ s hs hμs
+      exact ⟨hrec.1, hrec.2.1⟩⟩
 
 /-- **Worked example.** Stage 1196's two-state economy: law
 `(2/3, 1/3)`, income `(16, 8)`, mean income `40/3`. Add loss
@@ -519,8 +517,9 @@ theorem worked_example_resilience :
     · apply ciSup_le
       intro s
       fin_cases s <;> norm_num
-    · have h := le_ciSup (Set.Finite.bddAbove (Set.finite_range _))
-        (1 : Fin 2)
+    · have h : (3 : ℝ) ≤ ⨆ s : Fin 2,
+          max ((if s = 0 then (0 : ℝ) else 3) - 0) 0 :=
+        le_ciSup (Set.Finite.bddAbove (Set.finite_range _)) (1 : Fin 2)
       norm_num at h
       exact h
   have hworst3 : (⨆ s : Fin 2,
@@ -529,8 +528,9 @@ theorem worked_example_resilience :
     · apply ciSup_le
       intro s
       fin_cases s <;> norm_num
-    · have h := le_ciSup (Set.Finite.bddAbove (Set.finite_range _))
-        (0 : Fin 2)
+    · have h : (0 : ℝ) ≤ ⨆ s : Fin 2,
+          max ((if s = 0 then (0 : ℝ) else 3) - 3) 0 :=
+        le_ciSup (Set.Finite.bddAbove (Set.finite_range _)) (0 : Fin 2)
       norm_num at h
       exact h
   refine ⟨by norm_num [Fin.sum_univ_two], ?_,
@@ -599,9 +599,9 @@ theorem regressions :
       ComputeIncomeRiskSharing.borch_compute_income (S := S) π Y φ
         uI mI uO mO wI wO lw hopt hφ hπs hlo hhi huI huO,
     fun Y L κ pol => ?_,
-    fun Y L κ a b s => by unfold consAt; simp⟩
+    fun Y L κ a b s => by simp [consAt]⟩
   unfold frontier StochasticComputeSolvency.insolventMass
-  rw [Finset.sum_unique, Finset.sum_unique]
+  simp only [Finset.univ_unique, Finset.sum_singleton]
   refine Prod.ext (by simp) (Prod.ext ?_ ?_)
   · by_cases h : pol.reserve - L Unit.unit < 0 <;> simp [h]
   · apply le_antisymm

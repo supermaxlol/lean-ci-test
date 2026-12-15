@@ -136,8 +136,8 @@ theorem secondary_clearing (v p : ℝ) (cash share : ι → ℝ)
     ((∃ z, SecondaryTrading.Clears v p cash share z) ↔ p = v) ∧
       (∑ i, postShare m i) = ∑ i, share i := by
   refine ⟨SecondaryTrading.clearing_iff v p cash share hp hcash hshare hC hS, ?_⟩
-  unfold postShare
-  rw [← Finset.sum_add_distrib, hmtrade, add_zero, hmshare]
+  simp only [postShare, ← Finset.sum_add_distrib, hmtrade, add_zero,
+    hmshare]
 
 /-- **The register is conserved under transfer.** Post-trade shares
 summing to one still exhaust the Stage 1148 register book value, and
@@ -242,7 +242,7 @@ theorem liquidity_discount (v u B shareB shareS : ℝ)
   have hprice : B / u < v := by
     rw [div_lt_iff₀ hu]
     linarith
-  refine ⟨hprice, by field_simp; ring, by linarith, by linarith,
+  refine ⟨hprice, by field_simp, by linarith, by linarith,
     by linarith⟩
 
 /-- **The secondary channel concentrates.** With every unit sold to
