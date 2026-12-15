@@ -237,10 +237,11 @@ theorem cap_holds_along_path [Nonempty I]
       have hdiv1 : (1 - L) * v.γ / (Fintype.card I : ℝ) ≤
           (1 - RepeatedComputeIssuanceVoting.lamAt v t) * v.γ /
             (Fintype.card I : ℝ) :=
-        (div_le_div_right hcard).mpr hnum
+        (div_le_div_iff_of_pos_right hcard).mpr hnum
       have hdiv2 : f1 ≤ (1 - RepeatedComputeIssuanceVoting.lamAt v t) * v.γ /
             (Fintype.card I : ℝ) / (1 + v.γ) :=
-        (div_le_div_right (by linarith : (0 : ℝ) < 1 + v.γ)).mpr hdiv1
+        (div_le_div_iff_of_pos_right
+          (by linarith : (0 : ℝ) < 1 + v.γ)).mpr hdiv1
       exact le_trans (min_le_right f0 f1) (le_trans hdiv2 hstep)
   have htotal : ∀ t, (Fintype.card I : ℝ) * min f κ ≤
       VotingPower.weight
@@ -403,8 +404,9 @@ theorem cap_breaks_under_concentration [Nonempty I]
     have hgap : Tendsto
         (fun t => 1 - UnequalPatienceComputeGE.sharePath γ 1 β x0 t i)
         atTop (𝓝 0) := by
-      have h := tendsto_const_nhds.sub hconc.2.2
-      simpa using h
+      have hconst1 : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 1) :=
+        tendsto_const_nhds
+      simpa using hconst1.sub hconc.2.2
     have hev : ∀ᶠ t in atTop,
         1 - UnequalPatienceComputeGE.sharePath γ 1 β x0 t i < κ ∧
           κ < UnequalPatienceComputeGE.sharePath γ 1 β x0 t i :=
@@ -493,9 +495,11 @@ theorem cap_distortion_priced :
     have hcompl : VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0}
         + VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] ({0}ᶜ : Finset (Fin 3))
         = 1 := by
-      rw [← htot]
-      unfold VotingPower.weight
-      exact Finset.sum_add_sum_compl {0} _
+      have h := Finset.sum_add_sum_compl ({0} : Finset (Fin 3))
+        ![3 / 5, 1 / 5, 1 / 5]
+      have htot' := htot
+      unfold VotingPower.weight at htot' ⊢
+      linarith
     have h0 : VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0} = 3 / 5 := by
       norm_num [VotingPower.weight]
     unfold VotingPower.Decisive
