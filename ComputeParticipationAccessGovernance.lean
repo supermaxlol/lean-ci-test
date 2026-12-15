@@ -464,12 +464,11 @@ theorem rationing_rule_governed :
         ← Finset.mul_sum, div_eq_iff hDA.ne']
     have hA : ∑ i ∈ A, (if i ∈ A then cap * d i / (∑ k ∈ A, d k)
         else 0) = cap := by
-      rw [← htot]
       exact (Finset.sum_subset
         (f := fun i => if i ∈ A then cap * d i / (∑ k ∈ A, d k)
           else 0)
         (Finset.subset_univ A)
-        (fun i _ hi => by simp [hi])).symm
+        (fun i _ hi => by simp [hi])).trans htot
     show q * VotingPower.weight _ Finset.univ <
       VotingPower.weight _ A
     rw [show VotingPower.weight

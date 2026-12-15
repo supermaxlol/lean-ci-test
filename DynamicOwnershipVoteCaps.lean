@@ -495,11 +495,13 @@ theorem cap_distortion_priced :
     have hcompl : VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0}
         + VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] ({0}ᶜ : Finset (Fin 3))
         = 1 := by
-      have h := Finset.sum_add_sum_compl ({0} : Finset (Fin 3))
-        ![3 / 5, 1 / 5, 1 / 5]
-      have htot' := htot
-      unfold VotingPower.weight at htot' ⊢
-      exact h.trans htot'
+      calc VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0}
+            + VotingPower.weight ![3 / 5, 1 / 5, 1 / 5]
+              ({0}ᶜ : Finset (Fin 3))
+          = VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] Finset.univ := by
+            unfold VotingPower.weight
+            exact Finset.sum_add_sum_compl {0} _
+        _ = 1 := htot
     have h0 : VotingPower.weight ![3 / 5, 1 / 5, 1 / 5] {0} = 3 / 5 := by
       norm_num [VotingPower.weight]
     unfold VotingPower.Decisive
