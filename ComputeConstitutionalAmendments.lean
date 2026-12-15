@@ -381,7 +381,7 @@ theorem amendment_under_concentration [Nonempty ι]
               (UnequalPatienceComputeVoting.toRepeated p) t)
             c a {i}) := by
   obtain ⟨hcapture, -, hfloor, -, -⟩ :=
-    ComputeGovernanceCoalitions.coalition_dynamics
+    ComputeGovernanceCoalitions.coalition_dynamics.{_, 0}
       (γ := γ) (β := β) (x0 := x0) (i := i) hγ hβ hx0 hi0 hmax
   have hquota_anti : ∀ (w : ι → ℝ) (q q' : ℝ) (S : Finset ι),
       VotingPower.weight w Finset.univ = 1 → q ≤ q' →
