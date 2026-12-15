@@ -166,8 +166,8 @@ structure InfiniteAssumptions where
   V : ParamsValid par
   hbK : 0 < b.Kmin
   hbKc : 0 ≤ b.Kcmin
-  st : StationaryIntegratedPath.StationaryIntegrated par menu b
-  B : IntegratedConvergence.Basin par menu b st
+  st : StationaryIntegratedPath.StationaryIntegrated (P := P) par menu b
+  B : IntegratedConvergence.Basin (P := P) par menu b st
 
 #print axioms InfiniteCapstone.InfiniteAssumptions
 
@@ -177,7 +177,7 @@ clearing per date is Stage 1255 `derived_clearing` at unit
 cost. -/
 def basinEquilibrium
     (A : InfiniteAssumptions (I := I) (κ := κ) (J := J) (P := P)) :
-    FiniteToInfinite.InfiniteEndogenousEquilibrium
+    FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       A.par A.menu A.b where
   state := A.B.state
   sel := A.B.sel
@@ -231,7 +231,7 @@ the cumulative criterion with exact reserve, and finite
 restriction at every horizon. -/
 theorem infinite_capstone
     (A : InfiniteAssumptions (I := I) (κ := κ) (J := J) (P := P)) :
-    ∃ inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    ∃ inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
         A.par A.menu A.b,
       inf.state = A.B.state ∧ inf.sel = A.B.sel ∧
       (∀ t, inf.price t =
@@ -317,7 +317,7 @@ theorem infinite_capstone
           BddAbove (Set.range fun t =>
             -(∑ s ∈ Finset.range t, f s)) ∧
             ViabilityForever.prefixDeficit f ≤ R) ∧
-      ∀ T : ℕ, ∃ eq : EndogenousEquilibrium A.par A.menu A.b T,
+      ∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := P) A.par A.menu A.b T,
         eq.state = inf.state ∧ eq.sel = inf.sel ∧
         eq.price = inf.price := by
   refine ⟨basinEquilibrium A, rfl, rfl, fun _ => rfl, ?_, ?_,
@@ -383,18 +383,18 @@ theorem acceptance_tests_m5 :
       (b : InvariantDomainAndTruncation.DomainBounds)
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
         (Fin 1)),
-      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T,
+      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium (P := Unit) par menu b T,
         (∀ T : ℕ, (eq T).state 0 = s0) ∧
         ∀ (T T' t : ℕ), t ≤ min T T' →
-          FiniteToInfinite.projState (eq T).state t =
-            FiniteToInfinite.projState (eq T').state t) ∧
+          FiniteToInfinite.projState ((eq T).state t) =
+            FiniteToInfinite.projState ((eq T').state t)) ∧
       s0.K = 1 ∧ s0.Kc = 1) ∧
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium
+      (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := Unit)
         par menu b),
       (∀ i, TransversalityNoBubble.HouseholdTVC par menu b eq
         i) ∧
@@ -405,16 +405,16 @@ theorem acceptance_tests_m5 :
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (st : StationaryIntegratedPath.StationaryIntegrated
+      (st : StationaryIntegratedPath.StationaryIntegrated (P := Unit)
         par menu b),
       st.sel.L = 1 / 4 ∧ st.sStar.K = 1 ∧ st.sStar.Kc = 1) ∧
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (st : StationaryIntegratedPath.StationaryIntegrated
+      (st : StationaryIntegratedPath.StationaryIntegrated (P := Unit)
         par menu b)
-      (B : IntegratedConvergence.Basin par menu b st),
+      (B : IntegratedConvergence.Basin (P := Unit) par menu b st),
       B.q = 1 - par.δ ∧
       Tendsto (fun t => (B.state t).K) atTop
         (𝓝 st.sStar.K) ∧
@@ -515,7 +515,7 @@ identification map asserted; the constant rent/upkeep witness
 budget is viable forever. -/
 theorem capstone_regressions
     (A : InfiniteAssumptions (I := I) (κ := κ) (J := J) (P := P)) :
-    (∀ T : ℕ, ∃ eq : EndogenousEquilibrium A.par A.menu A.b T,
+    (∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := P) A.par A.menu A.b T,
       eq.state = A.B.state ∧ eq.sel = A.B.sel) ∧
     (∀ (μ m φ κw : I → ℝ) (A' α s δ lam K0 : ℝ) (i0 : I)
         (x0 : I → ℝ),
@@ -561,13 +561,13 @@ theorem infinite_capstone_witness :
         (basinEquilibrium A) i) ∧
       (∀ t, (basinEquilibrium A).price t =
         JointComputeFactorChoice.unitCost A.par.q A.par.a) ∧
-      ∀ T : ℕ, ∃ eq : EndogenousEquilibrium A.par A.menu A.b T,
+      ∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := Unit) A.par A.menu A.b T,
         eq.state = A.B.state ∧ eq.sel = A.B.sel := by
   obtain ⟨par, V, menu, b, st, hbK, hbKc, -, hL, -, -, hK, hKc,
     -⟩ := StationaryIntegratedPath.stationary_witness
   have hδ0 : 0 < par.δ := V.toValid.hδ
   have hδ1 : par.δ < 1 := V.toValid.hδ1
-  let B : IntegratedConvergence.Basin par menu b st :=
+  let B : IntegratedConvergence.Basin (P := Unit) par menu b st :=
     { state := fun _ => st.sStar
       sel := fun _ => st.sel
       alloc := fun _ => par.δ
