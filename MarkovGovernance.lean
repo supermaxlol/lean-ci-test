@@ -6,7 +6,7 @@ Authors: Shehzad Ahmed
 import VotingPower
 import VotingRulesOnMenu
 import MarkovStationary
-import FixedPointToolkit
+import FixedPointTheorems.kakutani
 
 /-!
 # Markov governance: stationary voting equilibrium (Stage 1287)
@@ -90,7 +90,10 @@ not of an unbeaten constitution.
 `VotingRulesOnMenu.Beats`, `majorityRule`; Stage 258
 `BellmanContraction.blackwell_fixed_point`; Stage 1110
 `MarkovStationary.exists_stationary`; Stage 1277
-`FixedPointToolkit.kakutani_interface`; Stage 1267's cycle exhibit
+`kakutani_fixed_point` (Stage 1277 interface form; the
+toolkit module itself cannot be imported here because its
+`SetValuedGND` lineage duplicates the copy already carried by
+the Stage 1265 chain); Stage 1267's cycle exhibit
 values. Boundary citations, not imported: Stage 1241
 `no_fake_convexity`, Stage 1235 contingent constitutions (the shock
 instantiation `G = S × menu`), Stages 1253/1268 successor forms.
@@ -264,7 +267,7 @@ theorem stationary_value_exists_unique (prop : G → G) (pay : G → I → ℝ)
     have h := congrFun hv (c, i)
     show v (c, i) = valueOp prop pay β p (fun c i => v (c, i)) c i
     unfold valueOp
-    exact h
+    exact h.symm
   · intro W hW
     have hWT : T (fun x => W x.1 x.2) = (fun x => W x.1 x.2) := by
       funext x
@@ -329,36 +332,42 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   have hM0 : 0 ≤ M := div_nonneg hB0 hβ'.le
   have hBM : B + β * M = M := by
     rw [hM]
-    field_simp
-    ring
+    field_simp [hβ'.ne'] <;> ring
   set s : Set ((G → ℝ) × (G → I → ℝ)) :=
     Set.Icc (fun _ => 0) (fun _ => 1) ×ˢ
       Set.Icc (fun _ _ => -M) (fun _ _ => M) with hs
   have hcvx : Convex ℝ s :=
     (convex_Icc _ _).prod (convex_Icc _ _)
-  have hcmpct : IsCompact s :=
-    isCompact_Icc.prod isCompact_Icc
+  have hcmpct : IsCompact s := by
+    have h1 : IsCompact (Set.Icc (fun _ => (0 : ℝ)) (fun _ => 1) :
+        Set (G → ℝ)) := by
+      rw [← pi_univ_Icc]
+      exact isCompact_univ_pi fun _ => isCompact_Icc
+    have h2 : IsCompact (Set.Icc (fun _ _ => -M) (fun _ _ => M) :
+        Set (G → I → ℝ)) := by
+      rw [← pi_univ_Icc]
+      refine isCompact_univ_pi fun _ => ?_
+      rw [← pi_univ_Icc]
+      exact isCompact_univ_pi fun _ => isCompact_Icc
+    exact h1.prod h2
   have hne : s.Nonempty :=
     ⟨(fun _ => 0, fun _ _ => 0),
-      ⟨fun c => ⟨le_refl 0, zero_le_one⟩,
-        fun c i => ⟨by linarith, hM0⟩⟩⟩
+      ⟨⟨fun c => le_refl 0, fun c => zero_le_one⟩,
+        ⟨fun c i => by linarith, fun c i => hM0⟩⟩⟩
   set f : s → Set ((G → ℝ) × (G → I → ℝ)) := fun x =>
     bestResponse w q prop x.1.2 ×ˢ {valueOp prop pay β x.1.1 x.1.2} with hf
   have hval : ∀ x : s, f x ⊆ s ∧ Convex ℝ (f x) ∧ (f x).Nonempty := by
     intro x
     obtain ⟨⟨p, V⟩, hp, hV⟩ := x
-    have hp' : ∀ c, p c ∈ Set.Icc (0 : ℝ) 1 := fun c => hp c
-    have hV' : ∀ c i, |V c i| ≤ M := by
-      intro c i
-      rw [abs_le]
-      exact hV c i
+    have hp' : ∀ c, p c ∈ Set.Icc (0 : ℝ) 1 :=
+      fun c => ⟨hp.1 c, hp.2 c⟩
+    have hV' : ∀ c i, |V c i| ≤ M :=
+      fun c i => abs_le.mpr ⟨hV.1 c i, hV.2 c i⟩
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨r, W⟩ ⟨hr, rfl⟩
-      refine ⟨fun c => hr c |>.1, fun c i => ?_⟩
-      show -M ≤ valueOp prop pay β p V c i ∧ valueOp prop pay β p V c i ≤ M
-      unfold valueOp
-      have hbound : |pay c i +
-          β * ((1 - p c) * V c i + p c * V (prop c) i)| ≤ M := by
+      have hbound : ∀ c i, |valueOp prop pay β p V c i| ≤ M := by
+        intro c i
+        unfold valueOp
         calc |pay c i + β * ((1 - p c) * V c i + p c * V (prop c) i)|
             ≤ B + β * M := by
               refine le_trans (abs_add _ _) ?_
@@ -380,7 +389,9 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
                   _ = M := by ring
               exact add_le_add (hB c i) h1
           _ = M := hBM
-      exact abs_le.mp hbound
+      exact ⟨⟨fun c => (hr c).1.1, fun c => (hr c).1.2⟩,
+        ⟨fun c i => (abs_le.mp (hbound c i)).1,
+          fun c i => (abs_le.mp (hbound c i)).2⟩⟩
     · refine Convex.prod ?_ (convex_singleton _)
       intro r hr r' hr' a b ha hb hab
       intro c
@@ -447,9 +458,12 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
           = (fun n => (u n).2.2) := by
         funext n
         exact ((hu n).2).symm
-      rw [heq] at hlim
-      exact tendsto_nhds_unique hWlim hlim
-    refine ⟨?_, hW.symm⟩
+      have hlim' : Tendsto
+          (fun n => valueOp prop pay β (u n).1.1.1 (u n).1.1.2)
+          atTop (𝓝 (valueOp prop pay β p V)) := hlim
+      rw [heq] at hlim'
+      exact tendsto_nhds_unique hWlim hlim'
+    refine ⟨?_, hW⟩
     intro c
     have hmem : ∀ n, (u n).2.1 c ∈ Set.Icc (0 : ℝ) 1 :=
       fun n => ((hu n).1 c).1
@@ -478,8 +492,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
         exact ((hu n).1 c).2.2 ⟨S, hdec, hn⟩
       exact tendsto_nhds_unique (hrpt c)
         (tendsto_const_nhds.congr' (hzero.mono fun n hn => hn.symm))
-  obtain ⟨x, hx⟩ := FixedPointToolkit.kakutani_interface s hcvx hcmpct hne f
-    hcg hval
+  obtain ⟨x, hx⟩ := kakutani_fixed_point s hcvx hcmpct hne f hcg hval
   obtain ⟨⟨p, V⟩, hp, hV⟩ := x
   obtain ⟨hbr, hW⟩ := hx
   exact ⟨⟨p, V, fun c => (hbr c).1, hW.symm,
@@ -532,18 +545,25 @@ theorem pure_equilibrium_of_prop_id {w : G → I → ℝ} {q : G → ℝ}
 #print axioms MarkovGovernance.pure_equilibrium_of_prop_id
 
 /-- **NEGATIVE: no continuation value at `β = 1`.** Constant unit
-payoff gives `V = 1 + V`. The discount strengthening in the headline
+payoff gives `V = 1 + V` at adoption probabilities in `[0, 1]`
+(the bound is essential: outside it the equation can hold).
+The discount strengthening in the headline
 is essential; finite-horizon values grow without bound instead. -/
-theorem beta_one_no_value (prop : G → G) (p : G → ℝ) :
+theorem beta_one_no_value (prop : G → G) (p : G → ℝ)
+    (hp : ∀ c, p c ∈ Set.Icc (0 : ℝ) 1) :
     ¬ ∃ V : G → I → ℝ,
       V = valueOp prop (fun _ _ => 1) 1 p V := by
   rintro ⟨V, hV⟩
-  obtain ⟨c⟩ := ‹Nonempty G›
   obtain ⟨i⟩ := ‹Nonempty I›
+  obtain ⟨c, -, hcmin⟩ := Finset.exists_min_image Finset.univ
+    (fun c => V c i) Finset.univ_nonempty
   have h := congrFun (congrFun hV c) i
   unfold valueOp at h
-  simp at h
-  linarith
+  have hle : V c i ≤ V (prop c) i :=
+    hcmin (prop c) (Finset.mem_univ _)
+  have h1 : (0 : ℝ) ≤ p c := (hp c).1
+  have h2 : p c ≤ 1 := (hp c).2
+  nlinarith [h, mul_nonneg h1 (sub_nonneg.mpr hle)]
 
 #print axioms MarkovGovernance.beta_one_no_value
 
@@ -590,14 +610,15 @@ theorem invariant_law_not_equilibrium :
     BeatsG (fun _ _ => (1 : ℝ)) (fun _ => 1 / 2)
       (fun c _ => if c = 0 then 0 else 1) 1 0 := by
   classical
-  refine ⟨⟨fun _ => by norm_num, by simp [Finset.sum_const]; norm_num⟩,
+  refine ⟨⟨fun _ => by norm_num, by norm_num [Fin.sum_univ_two]⟩,
     ?_, ?_⟩
   · intro c'
     unfold kernelOf
     simp [Finset.sum_ite_eq, Finset.mem_univ]
   · refine ⟨{0}, ?_, ?_⟩
     · unfold VotingPower.Decisive VotingPower.weight
-      simp
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        Finset.card_singleton, nsmul_eq_mul]
       norm_num
     · intro i _
       norm_num
@@ -619,8 +640,8 @@ def cyclePropG : Fin 3 → Fin 3 := ![2, 0, 1]
 
 /-- Continuation values of the cyclic rule at `β = 1/2`, computed
 from `V = pay + (1/2) V ∘ prop`. -/
-def cycleValueG : Fin 3 → Fin 3 → ℝ :=
-  !![![18 / 7, 8 / 7, 16 / 7], ![16 / 7, 18 / 7, 8 / 7],
+noncomputable def cycleValueG : Fin 3 → Fin 3 → ℝ :=
+  ![![18 / 7, 8 / 7, 16 / 7], ![16 / 7, 18 / 7, 8 / 7],
     ![8 / 7, 16 / 7, 18 / 7]]
 
 #print axioms MarkovGovernance.cycleValueG
@@ -646,8 +667,8 @@ theorem markov_governance_witness :
       VotingPower.Decisive (fun _ => (1 : ℝ) / 3) (1 / 2) S := by
     intro S hS
     unfold VotingPower.Decisive VotingPower.weight
-    rw [Finset.sum_const, Finset.sum_const, hS]
-    simp [Finset.card_univ]
+    simp only [Finset.sum_const, hS, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
     norm_num
   have hbeat : ∀ c, BeatsG (fun _ _ => (1 : ℝ) / 3) (fun _ => 1 / 2)
       cycleValueG (cyclePropG c) c := by
