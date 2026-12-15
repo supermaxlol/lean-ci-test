@@ -241,7 +241,7 @@ theorem endogenous_equilibrium_exists
     (hGood : GoodStates par menu b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    (∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := P) par menu b T,
+    (∀ T : ℕ, ∃ eq : EndogenousEquilibrium par menu b T,
       eq.state 0 = s0) ∧
     ∃ (state : ℕ → ESCBookBudgetDynamics.EndogenousState I P J)
       (sel : ℕ → DerivedSelection J),
@@ -271,7 +271,7 @@ theorem endogenous_equilibrium_exists
   have hσsucc : ∀ t : ℕ, σ (t + 1) = nextOf (σ t) := by
     intro t
     show nextOf^[t + 1] ⟨s0, hs0⟩ = nextOf (nextOf^[t] ⟨s0, hs0⟩)
-    rw [Function.iterate_succ_apply']
+    rw [Function.iterate_succ_apply]
   have hpath : ∀ t : ℕ,
       (σ t).1 ∈ InvariantDomainAndTruncation.InvariantStates
           par menu b ∧
@@ -312,7 +312,7 @@ theorem endogenous_identification
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : EndogenousEquilibrium (P := P) par menu b T)
+    (eq : EndogenousEquilibrium par menu b T)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) (t : ℕ) (ht : t < T) :
     (∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc w r : ℝ),
       gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR
@@ -346,8 +346,7 @@ theorem endogenous_identification
     eq.price t = JointComputeFactorChoice.unitCost par.q par.a := by
   have hdom := eq.inDomain t ht.le
   have hr := eq.regime t ht
-  obtain ⟨hKmin, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ :=
-    eq.inDomain t ht.le
+  obtain ⟨hKmin, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ := hdom
   have hK : 0 < (eq.state t).K := lt_of_lt_of_le hbK hKmin
   have hC : 0 < computeQty par (eq.state t) (eq.sel t).L :=
     FirmOptimalComputeDemand.cstar_pos par.A par.α par.γ
@@ -380,7 +379,7 @@ theorem viability_joined
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : EndogenousEquilibrium (P := P) par menu b T)
+    (eq : EndogenousEquilibrium par menu b T)
     (hcashMin0 : 0 ≤ b.cashMin) (t : ℕ) (ht : t ≤ T) :
     b.Kcmin ≤ (eq.state t).Kc ∧
     b.cashMin ≤ (eq.state t).stocks.cash ∧
@@ -396,7 +395,7 @@ theorem viability_joined
         (eq.state t).budget t) := by
   have hdom := eq.inDomain t ht
   obtain ⟨-, -, hKcmin, -, -, -, hcash, hres, hresle, hesc, -,
-    -, -, -, -⟩ := eq.inDomain t ht
+    -, -, -, -⟩ := hdom
   refine ⟨hKcmin, hcash, hres, hresle, hesc, fun hcashId hresId =>
     (InvariantDomainAndTruncation.terminal_floor par menu b
       (eq.state t) hdom hcashMin0 t hcashId hresId).2.2.2.2.1⟩
@@ -427,7 +426,8 @@ theorem acceptance_tests_wave11 :
         s.constitution = s0.constitution →
         s.access = s0.access →
         0 < s.K ∧
-          FiniteHorizonComputeEquilibriumExistence.DateConsistency par tr (ctx t) s) ∧
+          FiniteHorizonComputeEquilibriumExistence
+            .DateConsistency par tr (ctx t) s) ∧
     (∀ (par : ComputeEquilibriumParams I κ J) (s : DynamicState I P)
         (C : ℝ), ParamsValid par → (∀ i, 0 < par.μ i) →
       (∑ i, par.μ i = 1) → VotedOwnership.Simplex s.x →
@@ -521,7 +521,8 @@ theorem acceptance_tests_wave11 :
         s C V hμ hμsum hx hK hC,
     fun par s L C Rg Dmax V hμ hx hK hC hL hfix hRg hθ0 hθ1
         hDmax =>
-      (EndogenousIncomeExpenditureSaving.distribution_meets_spending par s L C Rg V hμ hx hK hC hL
+      (EndogenousIncomeExpenditureSaving
+        .distribution_meets_spending par s L C Rg V hμ hx hK hC hL
         hfix hRg hθ0 hθ1 Dmax hDmax).1,
     fun par s L hC0 hadeq hp => ?_,
     fun savings retained alloc Rg Rc ph hsav hret hph halloc =>
@@ -630,15 +631,18 @@ theorem boundaries_wave11 :
           (ESCBookBudgetDynamics.recognitionFraction g)
           { q with distributions := D } s).cash < 0) ∧
     ((∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
-        ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀ ∧
+        ComputeEquilibriumMultiplicityBoundaries
+            .ParameterIdentified f p₀ ∧
           ¬ ∃ p, Eq p) ∧
       (∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
         (∀ p, Eq p) ∧
-          ¬ ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀)) ∧
+          ¬ ComputeEquilibriumMultiplicityBoundaries
+            .ParameterIdentified f p₀)) ∧
     (∀ (par : ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
         (Terminal : DynamicState I P → Prop)
-        (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
+        (eq : FiniteHorizonComputeEquilibriumExistence
+          .FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
         (b : ComputeFirmBudgetPath.Budget)
         (Kc Iu δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (q B : ℝ),
@@ -653,19 +657,20 @@ theorem boundaries_wave11 :
           ¬ ComputeProjectViabilityPath.Viable b Kc Iu δw δr
               δo Clearing B T' ∧
           b.cash0 + q * (Kc 0 - B) < T' * s) := by
-  have hdom := domain_conditions_necessary (I := I) (κ := κ)
-    (J := J) (P := P) (ι := ι)
-  refine ⟨⟨hdom.1, hdom.2.1⟩,
+  refine ⟨⟨domain_conditions_necessary.1,
+      domain_conditions_necessary.2.1⟩,
     GovernanceFeedbackAndAmendment.median_blocks_clearing,
     FundingPortfolioAndGoodsClosure.equalisation_not_persistent,
     OperatorSupplyAttainability.slack_not_entry_stable.1,
     ?_,
-    ComputeEquilibriumMultiplicityBoundaries.identification_not_existence,
+    ComputeEquilibriumMultiplicityBoundaries
+      .identification_not_existence,
     fun par tr T Terminal eq =>
-      (FiniteHorizonComputeEquilibriumExistence.existence_not_viability par tr T Terminal eq).2⟩
+      (FiniteHorizonComputeEquilibriumExistence
+        .existence_not_viability par tr T Terminal eq).2⟩
   obtain ⟨g, q, s, hg, hψ, hcash, hesc, hD⟩ :=
     ESCBookBudgetDynamics.recognition_gap_unfundable (J := J)
-  exact ⟨g, q, s, hg, hψ, hcash, hesc, fun D hDnn => (hD D hDnn).1⟩
+  exact ⟨g, q, s, hg, hψ, hcash, hesc, fun D hD => (hD D hD).1⟩
 
 #print axioms EndogenousFiniteHorizonExistence.boundaries_wave11
 
@@ -685,17 +690,17 @@ theorem existence_regressions
     (b : InvariantDomainAndTruncation.DomainBounds)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
     (∀ (T T' : ℕ), T' ≤ T →
-      ∀ eq : EndogenousEquilibrium (P := P) par menu b T,
-        ∃ eq' : EndogenousEquilibrium (P := P) par menu b T',
+      ∀ eq : EndogenousEquilibrium par menu b T,
+        ∃ eq' : EndogenousEquilibrium par menu b T',
           eq'.state = eq.state ∧ eq'.sel = eq.sel ∧
           eq'.price = eq.price) ∧
-    (∀ (T : ℕ) (eq : EndogenousEquilibrium (P := P) par menu b T)
+    (∀ (T : ℕ) (eq : EndogenousEquilibrium par menu b T)
         (t : ℕ), t < T →
       FiniteHorizonComputeEquilibriumExistence.DateConsistency par
         (InvariantDomainAndTruncation.truncationOf par b)
         (ctxOf par (eq.state t) (eq.sel t))
         (eq.state t).toDynamicState) ∧
-    (∀ (T : ℕ) (eq : EndogenousEquilibrium (P := P) par menu b T)
+    (∀ (T : ℕ) (eq : EndogenousEquilibrium par menu b T)
         (t : ℕ), t < T →
       ∃ (p : ℝ) (s' : DynamicState I P) (sel' : Selection),
         p ∈ ComputeFeasibleStateInvariant.PriceBox
@@ -778,7 +783,7 @@ theorem equilibrium_witness :
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
       s0 ∈ InvariantDomainAndTruncation.InvariantStates par menu b ∧
       DerivedRegime par b s0 sel ∧ Step' par sel s0 s0 ∧
-      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := Unit) par menu b T,
+      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium par menu b T,
         eq.state 0 = s0) ∧
       sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1 ∧
       outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1 := by
@@ -877,7 +882,8 @@ theorem equilibrium_witness :
     simp only [Fin.sum_univ_one]
     rw [hhours]
     norm_num [stationaryParams, witnessState]
-  have hid := EndogenousIncomeExpenditureSaving.savings_nonneg_identity stationaryParams
+  have hid := EndogenousIncomeExpenditureSaving
+    .savings_nonneg_identity stationaryParams
     witnessState.toDynamicState (1 / 4)
     (computeQty stationaryParams witnessState (1 / 4))
     (goodsReturn stationaryParams witnessState (1 / 4)) hV
@@ -898,23 +904,22 @@ theorem equilibrium_witness :
       stationarySelection = 7 / 2 := by
     have hfs := ComputeAugmentedProduction.factor_shares
       stationaryParams.A stationaryParams.α stationaryParams.γ
-      witnessState.toDynamicState.K (1 / 4)
+      witnessState.K (1 / 4)
       (computeQty stationaryParams witnessState (1 / 4))
       (by norm_num [witnessState]) (by norm_num)
       (by rw [hCqty]; norm_num)
     have hY' : ComputeAugmentedProduction.Y stationaryParams.A
-        stationaryParams.α stationaryParams.γ
-        witnessState.toDynamicState.K (1 / 4)
+        stationaryParams.α stationaryParams.γ witnessState.K (1 / 4)
         (computeQty stationaryParams witnessState (1 / 4)) = 4 := hY
     rw [hY'] at hfs
-    have hγ : stationaryParams.γ = 1 / 4 := rfl
+    norm_num only [stationaryParams] at hfs
     show EndogenousIncomeExpenditureSaving.expenditureOf
       stationaryParams witnessState.toDynamicState (1 / 4)
       (computeQty stationaryParams witnessState (1 / 4)) (1 / 2)
       (goodsReturn stationaryParams witnessState (1 / 4)) = 7 / 2
     have h := hid.2.2.1
     rw [hsavings] at h
-    linarith [h, hfs.1, hfs.2.1, hγ]
+    linarith [h, hfs.1, hfs.2.1]
   have hs : witnessState
       ∈ InvariantDomainAndTruncation.InvariantStates
         stationaryParams witnessMenu witnessBounds := by
@@ -1022,7 +1027,8 @@ theorem equilibrium_witness :
           (JointComputeFactorChoice.unitCost stationaryParams.q
             stationaryParams.a)
       rw [hucostVal,
-        OperatorBestResponseCorrespondence.supplyBR_characterisation]
+        OperatorBestResponseCorrespondence
+          .supplyBR_characterisation]
       refine ⟨fun j => ⟨by norm_num [stationarySelection], ?_⟩,
         fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
       · unfold OperatorSupplyAttainability.capOf

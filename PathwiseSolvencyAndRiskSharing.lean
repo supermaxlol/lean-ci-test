@@ -756,7 +756,7 @@ The canonical interface field is instantiated by the concrete
 proved statement that state cash is non-negative in both
 states: that discharges the interface at the witness only, and
 is not Stage 1317 coherence. -/
-def witnessPackage :
+noncomputable def witnessPackage :
     SolvencyRiskSharingPackage (Fin 2) (Fin 2) (Fin 2) where
   law := fun _ : Fin 2 => 1 / 2
   law_is_law := ⟨fun _ : Fin 2 => by norm_num,
