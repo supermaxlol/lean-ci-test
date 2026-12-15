@@ -397,7 +397,7 @@ theorem finality_governance (a : GovernanceAppeal I)
       DisputeFinality.reverse_needs_open h hrev hnew,
     fun L t ht =>
       DynamicComputeRecognitionAppeals.finality_bounds_correction L t ht,
-    fun f0 amt {s} hr => ⟨DisputeAudit.conservation f0 amt hr,
+    fun f0 amt s hr => ⟨DisputeAudit.conservation f0 amt hr,
       fun i hp hw => DisputeAudit.paid_disputed_upheld f0 amt hr i hp hw⟩,
     fun s i hd => DisputeAudit.no_pay_while_disputed s i hd,
     fun filed hfiled hcan => not_lt.2 hcan.2.2 hfiled,
@@ -600,7 +600,7 @@ theorem finality_locks_capture :
       ∧ (∀ (a : GovernanceAppeal I) (w liquid : I → ℝ)
             (threshold : ℝ) (filed : ℕ), a.window < filed →
           ¬ CanAppeal a w threshold liquid filed) := by
-  refine ⟨fun p hγ hlo0 hlo1 hβ hx0 {i} hi0 hmax =>
+  refine ⟨fun p hγ hlo0 hlo1 hβ hx0 i hi0 hmax =>
       UnequalPatienceComputeVoting.eventual_rule_capture
         p hγ hlo0 hlo1 hβ hx0 hi0 hmax,
     by norm_num [Standing], by norm_num [Standing],

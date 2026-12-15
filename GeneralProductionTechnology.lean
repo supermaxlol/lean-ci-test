@@ -308,28 +308,27 @@ theorem ray_returns_bounds {I : Type*} [Fintype I]
       c * T.output x ≤ T.output (fun i : I => c * x i)) ∧
     (∀ c : ℝ, 1 ≤ c →
       T.output (fun i : I => c * x i) ≤ c * T.output x) := by
-  have hdown : ∀ c : ℝ, 0 ≤ c → c ≤ 1 →
-      c * T.output x ≤ T.output (fun i : I => c * x i) := by
-    intro c hc0 hc1
-    have h : c * T.output x + (1 - c) * T.output 0 ≤
-        T.output (fun i : I => c * x i + (1 - c) * (0 : I → ℝ) i) :=
-      T.concave x 0 hx (fun i : I => by simp) c hc0 hc1
+  have hdown : ∀ z : I → ℝ, (∀ i : I, 0 ≤ z i) →
+      ∀ c : ℝ, 0 ≤ c → c ≤ 1 →
+      c * T.output z ≤ T.output (fun i : I => c * z i) := by
+    intro z hz c hc0 hc1
+    have h : c * T.output z + (1 - c) * T.output 0 ≤
+        T.output (fun i : I => c * z i + (1 - c) * (0 : I → ℝ) i) :=
+      T.concave z 0 hz (fun i : I => by simp) c hc0 hc1
     rw [T.output_zero] at h
     simpa using h
-  refine ⟨hdown, fun c hc => ?_⟩
+  refine ⟨hdown x hx, fun c hc => ?_⟩
   have hcpos : (0 : ℝ) < c := by linarith
   have hscaled : (1 / c) * T.output (fun i : I => c * x i) ≤
       T.output x := by
-    have h := hdown (1 / c) (by positivity)
-      (by rw [div_le_one hcpos]; linarith)
-    have hfun : (fun i : I => (1 / c) * ((fun j : I => c * x j) i))
-        = x := by
+    have h := hdown (fun j : I => c * x j)
+      (fun i : I => mul_nonneg hcpos.le (hx i)) (1 / c)
+      (by positivity) (by rw [div_le_one hcpos]; linarith)
+    have hfun : (fun i : I => (1 / c) * (c * x i)) = x := by
       funext i
-      show (1 / c) * (c * x i) = x i
       rw [one_div, ← mul_assoc, inv_mul_cancel₀ hcpos.ne',
         one_mul]
-    rw [hfun] at h
-    exact h
+    simpa only [hfun] using h
   have hmul := mul_le_mul_of_nonneg_left hscaled hcpos.le
   rw [mul_assoc, mul_one_div_cancel hcpos.ne', one_mul] at hmul
   exact hmul
@@ -1080,19 +1079,19 @@ theorem witness_sqrt :
       rw [hx0, hx1, mul_comm c 4, mul_comm c 9]
     rw [hfun]
     have h1 : HasDerivAt (fun c : ℝ => Real.sqrt (4 * c)) 1 1 := by
-      have h := (Real.hasDerivAt_sqrt
-        (show (4 : ℝ) ≠ 0 by norm_num)).comp (1 : ℝ)
+      have h := (Real.hasDerivAt_sqrt (x := (4 : ℝ) * 1)
+        (by norm_num)).comp (1 : ℝ)
         ((hasDerivAt_id (1 : ℝ)).const_mul (4 : ℝ))
       refine h.congr_deriv ?_
-      rw [hsqrt4]
+      rw [mul_one, hsqrt4]
       norm_num
     have h2 : HasDerivAt (fun c : ℝ => Real.sqrt (9 * c))
         (3 / 2) 1 := by
-      have h := (Real.hasDerivAt_sqrt
-        (show (9 : ℝ) ≠ 0 by norm_num)).comp (1 : ℝ)
+      have h := (Real.hasDerivAt_sqrt (x := (9 : ℝ) * 1)
+        (by norm_num)).comp (1 : ℝ)
         ((hasDerivAt_id (1 : ℝ)).const_mul (9 : ℝ))
       refine h.congr_deriv ?_
-      rw [hsqrt9]
+      rw [mul_one, hsqrt9]
       norm_num
     have hsumderiv := h1.add h2
     refine hsumderiv.congr_deriv ?_

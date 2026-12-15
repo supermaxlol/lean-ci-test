@@ -851,7 +851,7 @@ classes, constant loss `6` split `1, 2, 3`; shares `1/6, 1/3, 1/2` so the equity
 the same split; buffer `4`, so the capped legs are `4` and `2`; waterfall receipts `5` against
 supplier due `4`, replacement due `3` and owner due `2` (total dues `9`, shortfall `4`),
 payments `4, 1, 0` and shortfalls `0, 2, 2`; receipts process constant `5`. -/
-def witnessPackage : IncidencePackage (Fin 2) (Fin 3) where
+noncomputable def witnessPackage : IncidencePackage (Fin 2) (Fin 3) where
   loss := fun _ => 6
   inc := fun k _ => if k = 0 then 1 else if k = 1 then 2 else 3
   exhausts := by intro s; rw [Fin.sum_univ_three]; norm_num

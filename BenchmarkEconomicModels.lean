@@ -143,29 +143,29 @@ def MatchedPrimitives (par par' : Params) : Prop :=
 
 /-- The Ramsey stationary stock: Stage 922's `kstar_d` at the matched production and
 patience primitives. -/
-def ramseyStock (alpha prodA beta delta : ℝ) : ℝ :=
+noncomputable def ramseyStock (alpha prodA beta delta : ℝ) : ℝ :=
   DepreciationGolden.kstar_d alpha prodA beta delta
 #print axioms BenchmarkEconomicModels.ramseyStock
 
 /-- The golden-rule stock: Stage 982's `kgold`, the stock maximising stationary
 consumption. -/
-def goldStock (alpha prodA delta : ℝ) : ℝ :=
+noncomputable def goldStock (alpha prodA delta : ℝ) : ℝ :=
   GoldenCompare.kgold alpha prodA delta
 #print axioms BenchmarkEconomicModels.goldStock
 
 /-- The Solow rest stock at fixed saving share `s`: Stage 951's `kss`. -/
-def solowStock (alpha prodA delta s : ℝ) : ℝ :=
+noncomputable def solowStock (alpha prodA delta s : ℝ) : ℝ :=
   SolowStep.kss alpha prodA delta s
 #print axioms BenchmarkEconomicModels.solowStock
 
 /-- Stationary consumption at a supplied stock: output less replacement. -/
-def stationaryCons (alpha prodA delta K : ℝ) : ℝ :=
+noncomputable def stationaryCons (alpha prodA delta K : ℝ) : ℝ :=
   prodA * K ^ alpha - delta * K
 #print axioms BenchmarkEconomicModels.stationaryCons
 
 /-- The gross return on capital at a supplied stock: Stage 922's `rgross`, undepreciated
 capital plus the marginal product. -/
-def grossReturn (alpha prodA delta K : ℝ) : ℝ :=
+noncomputable def grossReturn (alpha prodA delta K : ℝ) : ℝ :=
   DepreciationGolden.rgross alpha prodA delta K
 #print axioms BenchmarkEconomicModels.grossReturn
 
@@ -175,12 +175,12 @@ def netRate (gross : ℝ) : ℝ :=
 #print axioms BenchmarkEconomicModels.netRate
 
 /-- The Ramsey net rate: the net return at the Ramsey stationary stock. -/
-def ramseyNetRate (alpha prodA beta delta : ℝ) : ℝ :=
+noncomputable def ramseyNetRate (alpha prodA beta delta : ℝ) : ℝ :=
   netRate (grossReturn alpha prodA delta (ramseyStock alpha prodA beta delta))
 #print axioms BenchmarkEconomicModels.ramseyNetRate
 
 /-- The golden net rate: marginal product less depreciation at the golden stock. -/
-def goldNetRate (alpha prodA delta : ℝ) : ℝ :=
+noncomputable def goldNetRate (alpha prodA delta : ℝ) : ℝ :=
   ModifiedGoldenRule.mpk alpha prodA (goldStock alpha prodA delta) - delta
 #print axioms BenchmarkEconomicModels.goldNetRate
 
@@ -250,7 +250,6 @@ theorem ramsey_net_rate_eq (alpha prodA beta delta : ℝ)
   rw [ramsey_gross_eq_inv_beta alpha prodA beta delta
     halpha halpha1 hA hbeta hbeta1 hdelta]
   field_simp [hbeta.ne']
-  ring
 #print axioms BenchmarkEconomicModels.ramsey_net_rate_eq
 
 /-- **The Ramsey net rate is strictly positive** for a discounting holder, `beta < 1`. -/
@@ -985,7 +984,7 @@ theorem headline_market_benchmarks {S : Type*} [Fintype S]
 
 /-- The witness primitive tuple: `alpha = beta = saveShare = 1 / 2`, `prodA = eYoung = 2`,
 `delta = 1 / 4`, `growth = 3 / 2`, `eOld = sigma = 1`. -/
-def witnessParams : Params where
+noncomputable def witnessParams : Params where
   alpha := 1 / 2
   prodA := 2
   beta := 1 / 2
@@ -1019,8 +1018,8 @@ theorem witness_1359 :
       (∃ (m : ℝ), OLGMoney.IsMonEq Real.log (1 / 2) (3 / 2) 2 1 m) ∧
       (∃ (R : ℝ) (theta b : Fin 2 → ℝ),
         (1 / 2 : ℝ) - 1 < netRate R ∧ netRate R < 2 - 1 ∧
-          ∑ i, theta i = ∑ i, (fun _ => (1 : ℝ)) i ∧
-          ∑ i, b i = 0) ∧
+          ∑ i : Fin 2, theta i = ∑ i : Fin 2, (fun _ => (1 : ℝ)) i ∧
+          ∑ i : Fin 2, b i = 0) ∧
       InterestFreeImpl.Abudget (J := Fin 2) (S := Fin 2) (fun _ => 1)
           (InterestFreeImpl.arrow (S := Fin 2)) (fun _ => 1) =
         InterestFreeImpl.ADbudget (S := Fin 2) (fun _ => 1)
@@ -1067,13 +1066,13 @@ theorem witness_1359 :
     exact hiff.mpr hsamuelson
   have hincomplete : ∃ (R : ℝ) (theta b : Fin 2 → ℝ),
       (1 / 2 : ℝ) - 1 < netRate R ∧ netRate R < 2 - 1 ∧
-        ∑ i, theta i = ∑ i, (fun _ => (1 : ℝ)) i ∧ ∑ i, b i = 0 := by
+        ∑ i : Fin 2, theta i = ∑ i : Fin 2, (fun _ => (1 : ℝ)) i ∧ ∑ i : Fin 2, b i = 0 := by
     have h := incomplete_net_rate_bounds (S := Fin 2) (I := Fin 2)
       (fun _ => 1 / 2) ![1 / 2, 2]
       (fun s => by norm_num) 0 1
       (fun s => by fin_cases s <;> simp <;> norm_num)
       (fun s => by fin_cases s <;> simp <;> norm_num)
-      (by simp; norm_num) (by simp; norm_num)
+      (by simp) (by simp; norm_num)
       (fun _ => 1) (fun _ => 1)
       (fun i => by norm_num) (fun i => by norm_num)
       (fun _ => Real.log)
