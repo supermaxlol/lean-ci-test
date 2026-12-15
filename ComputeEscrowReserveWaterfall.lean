@@ -397,8 +397,8 @@ theorem reserve_waterfall_join {P H : Type*} [Fintype H]
     EscReplacementAndDistribution.distributions_only_free (b := b)
       (lines := lines) α hα hsum t xs hd0 hd
   obtain ⟨-, -, -, -, -, -, hunfund⟩ :=
-    OptimalComputeRetentionPayout.reserve_first_constrains (b := b)
-      (lines := lines) α hα hsum t xs hd0 hd
+    OptimalComputeRetentionPayout.reserve_first_constrains (P := P)
+      (H := H) (b := b) (lines := lines) α hα hsum t xs hd0 hd
   refine ⟨hwR, hwS, hwP, hwO, hexhaust, hshort, ?_, ?_,
     (hpolicy t).2.1, (hpolicy t).2.2.2, ?_, ?_, hpri1, hpri2,
     fun fc ob res => EscReplacementAndDistribution.topUp_bounds fc ob res,
@@ -469,7 +469,7 @@ theorem gates_block_release {A : Type*} [Fintype A]
     fun a => PrimaryEscrow.no_active_ownership_before_release s hnotrel a,
     fun g hg hsub => hg (hsub (Finset.mem_univ g)),
     fun g => ⟨fun h =>
-        Finset.not_mem_erase g s.approved (h (Finset.mem_univ g)), rfl,
+        (Finset.mem_erase.mp (h (Finset.mem_univ g))).1 rfl, rfl,
       (PrimaryEscrow.governance_valid T cash s hv ∅ g .release 0).2.1⟩,
     ⟨Finset.mem_insert_self .release s.paused, rfl,
       (PrimaryEscrow.governance_valid T cash s hv ∅ .identity .release
@@ -685,7 +685,7 @@ theorem gates_are_vetoes {A : Type*} [Fintype A]
       PrimaryEscrow.pause_only_named_action s a .release (Ne.symm ha),
     ?_, rfl⟩
   · intro h
-    exact Finset.not_mem_erase g s.approved (h (Finset.mem_univ g))
+    exact (Finset.mem_erase.mp (h (Finset.mem_univ g))).1 rfl
   · exact (PrimaryEscrow.governance_valid T cash s hv ∅ g .release 0).2.1
   · exact Finset.mem_insert_self .release s.paused
   · exact (PrimaryEscrow.governance_valid T cash s hv ∅ .identity .release
