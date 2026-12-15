@@ -353,7 +353,7 @@ theorem refinement_boundary :
     simp
   · rintro ⟨L, hL⟩
     have hfun :
-        (fun n => gridMean (fun _ : Fin 1 => 1)
+        (fun n : ℕ => gridMean (fun _ : Fin 1 => 1)
             (⟨fun _ => (n : ℝ), fun _ => 0,
               fun _ => (Nat.cast_nonneg n : (0 : ℝ) ≤ (n : ℝ))⟩ : CapitalGrid (Fin 1)))
           = fun n : ℕ => (n : ℝ) :=
