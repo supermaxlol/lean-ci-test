@@ -443,8 +443,7 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
             then r * cap j else 0, ?_, ?_⟩
       · refine (OperatorBestResponseCorrespondence.supplyBR_characterisation q a cap p' _).mpr
           ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
-        · dsimp only
-          by_cases h1 :
+        · by_cases h1 :
               HeterogeneousComputeOperators.unitCostOp q a j < p'
           · rw [if_pos h1]
             exact ⟨hcap j, le_refl _⟩
@@ -457,10 +456,8 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
                 _ = cap j := one_mul _
             · rw [if_neg h1, if_neg h2]
               exact ⟨le_refl 0, hcap j⟩
-        · dsimp only
-          rw [if_pos hlt]
-        · dsimp only
-          rw [if_neg (not_lt.mpr hgt.le), if_neg (ne_of_gt hgt)]
+        · rw [if_pos hlt]
+        · rw [if_neg (not_lt.mpr hgt.le), if_neg (ne_of_gt hgt)]
       · have hpoint : ∀ j : J,
             (if HeterogeneousComputeOperators.unitCostOp q a j < p'
                 then cap j
@@ -477,9 +474,9 @@ theorem supply_aggregate_interval (q : ι → ℝ) (a : J → ι → ℝ)
             simp
           · by_cases h2 :
                 HeterogeneousComputeOperators.unitCostOp q a j = p'
-            · rw [if_neg h1, if_pos h2]
+            · rw [if_neg h1, if_pos h2, if_neg h1]
               simp
-            · rw [if_neg h1, if_neg h2]
+            · rw [if_neg h1, if_neg h2, if_neg h1]
               simp
         calc ∑ j, (if HeterogeneousComputeOperators.unitCostOp
                 q a j < p' then cap j
