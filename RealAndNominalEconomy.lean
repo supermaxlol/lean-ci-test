@@ -154,6 +154,8 @@ inflation; the quantity equation is not claimed false, only
 undetermining alone; no number about any real economy.
 -/
 
+noncomputable section
+
 namespace RealAndNominalEconomy
 
 open scoped BigOperators
@@ -175,138 +177,138 @@ structure NominalEconomy where
 #print axioms RealAndNominalEconomy.NominalEconomy
 
 /-- Nominal output: real output valued at the price level. -/
-def nominalOutput (e : NominalEconomy) : ℝ :=
+noncomputable def nominalOutput (e : NominalEconomy) : ℝ :=
   e.priceLevel * e.realOutput
 
 #print axioms RealAndNominalEconomy.nominalOutput
 
 /-- Real value of a nominal amount: deflate by the price
 level. -/
-def realValue (e : NominalEconomy) (x : ℝ) : ℝ :=
+noncomputable def realValue (e : NominalEconomy) (x : ℝ) : ℝ :=
   x / e.priceLevel
 
 #print axioms RealAndNominalEconomy.realValue
 
 /-- Nominal price of a good with relative (real) price `p`. -/
-def nominalPriceOf (e : NominalEconomy) (p : ℝ) : ℝ :=
+noncomputable def nominalPriceOf (e : NominalEconomy) (p : ℝ) : ℝ :=
   e.priceLevel * p
 
 #print axioms RealAndNominalEconomy.nominalPriceOf
 
 /-- Relative (real) price behind a nominal price `q`. -/
-def relativePriceOf (e : NominalEconomy) (q : ℝ) : ℝ :=
+noncomputable def relativePriceOf (e : NominalEconomy) (q : ℝ) : ℝ :=
   q / e.priceLevel
 
 #print axioms RealAndNominalEconomy.relativePriceOf
 
 /-- The real wage, in output per unit of labour. -/
-def realWage (e : NominalEconomy) : ℝ :=
+noncomputable def realWage (e : NominalEconomy) : ℝ :=
   e.nominalWage / e.priceLevel
 
 #print axioms RealAndNominalEconomy.realWage
 
 /-- The nominal wage bill. -/
-def wageBill (e : NominalEconomy) : ℝ :=
+noncomputable def wageBill (e : NominalEconomy) : ℝ :=
   e.nominalWage * e.labourInput
 
 #print axioms RealAndNominalEconomy.wageBill
 
 /-- The labour share of nominal output. -/
-def labourShare (e : NominalEconomy) : ℝ :=
+noncomputable def labourShare (e : NominalEconomy) : ℝ :=
   wageBill e / nominalOutput e
 
 #print axioms RealAndNominalEconomy.labourShare
 
 /-- Nominal surplus: nominal output less the wage bill. -/
-def nominalSurplus (e : NominalEconomy) : ℝ :=
+noncomputable def nominalSurplus (e : NominalEconomy) : ℝ :=
   nominalOutput e - wageBill e
 
 #print axioms RealAndNominalEconomy.nominalSurplus
 
 /-- Real surplus: real output less the real wage bill. -/
-def realSurplus (e : NominalEconomy) : ℝ :=
+noncomputable def realSurplus (e : NominalEconomy) : ℝ :=
   e.realOutput - realWage e * e.labourInput
 
 #print axioms RealAndNominalEconomy.realSurplus
 
 /-- Real value of the fixed nominal claim. -/
-def realClaimValue (e : NominalEconomy) : ℝ :=
+noncomputable def realClaimValue (e : NominalEconomy) : ℝ :=
   e.nominalClaim / e.priceLevel
 
 #print axioms RealAndNominalEconomy.realClaimValue
 
 /-- Real value of the indexed claim: its share of real
 output at every price level. -/
-def indexedRealValue (e : NominalEconomy) : ℝ :=
+noncomputable def indexedRealValue (e : NominalEconomy) : ℝ :=
   e.indexedShare * e.realOutput
 
 #print axioms RealAndNominalEconomy.indexedRealValue
 
 /-- Nominal value of the indexed claim. -/
-def indexedNominalValue (e : NominalEconomy) : ℝ :=
+noncomputable def indexedNominalValue (e : NominalEconomy) : ℝ :=
   e.priceLevel * indexedRealValue e
 
 #print axioms RealAndNominalEconomy.indexedNominalValue
 
 /-- Real money balances. -/
-def realBalances (e : NominalEconomy) : ℝ :=
+noncomputable def realBalances (e : NominalEconomy) : ℝ :=
   e.moneyStock / e.priceLevel
 
 #print axioms RealAndNominalEconomy.realBalances
 
 /-- Velocity: nominal output per unit of money stock, the
 residual making the quantity equation an identity. -/
-def velocity (e : NominalEconomy) : ℝ :=
+noncomputable def velocity (e : NominalEconomy) : ℝ :=
   nominalOutput e / e.moneyStock
 
 #print axioms RealAndNominalEconomy.velocity
 
 /-- Price level implied by money, velocity and real output:
 `M * V / Y`. -/
-def impliedPriceLevel (e : NominalEconomy) (V : ℝ) : ℝ :=
+noncomputable def impliedPriceLevel (e : NominalEconomy) (V : ℝ) : ℝ :=
   e.moneyStock * V / e.realOutput
 
 #print axioms RealAndNominalEconomy.impliedPriceLevel
 
 /-- Next period's price level at the inflation rate. -/
-def nextPriceLevel (e : NominalEconomy) : ℝ :=
+noncomputable def nextPriceLevel (e : NominalEconomy) : ℝ :=
   e.priceLevel * (1 + e.inflationRate)
 
 #print axioms RealAndNominalEconomy.nextPriceLevel
 
 /-- Real value of the nominal claim next period. -/
-def nextRealClaimValue (e : NominalEconomy) : ℝ :=
+noncomputable def nextRealClaimValue (e : NominalEconomy) : ℝ :=
   e.nominalClaim / nextPriceLevel e
 
 #print axioms RealAndNominalEconomy.nextRealClaimValue
 
 /-- Creditor's real loss on the nominal claim over one
 inflation period; the debtor's gain is the same number. -/
-def claimRealLoss (e : NominalEconomy) : ℝ :=
+noncomputable def claimRealLoss (e : NominalEconomy) : ℝ :=
   realClaimValue e - nextRealClaimValue e
 
 #print axioms RealAndNominalEconomy.claimRealLoss
 
 /-- Gross real return on nominal lending. -/
-def grossRealReturn (e : NominalEconomy) : ℝ :=
+noncomputable def grossRealReturn (e : NominalEconomy) : ℝ :=
   (1 + e.nominalInterestRate) / (1 + e.inflationRate)
 
 #print axioms RealAndNominalEconomy.grossRealReturn
 
 /-- Net real return on nominal lending. -/
-def netRealReturn (e : NominalEconomy) : ℝ :=
+noncomputable def netRealReturn (e : NominalEconomy) : ℝ :=
   grossRealReturn e - 1
 
 #print axioms RealAndNominalEconomy.netRealReturn
 
 /-- New money issued at the money growth rate. -/
-def newMoney (e : NominalEconomy) : ℝ :=
+noncomputable def newMoney (e : NominalEconomy) : ℝ :=
   e.moneyGrowthRate * e.moneyStock
 
 #print axioms RealAndNominalEconomy.newMoney
 
 /-- Real seigniorage: new money at next period's prices. -/
-def seigniorageReal (e : NominalEconomy) : ℝ :=
+noncomputable def seigniorageReal (e : NominalEconomy) : ℝ :=
   newMoney e / nextPriceLevel e
 
 #print axioms RealAndNominalEconomy.seigniorageReal
@@ -314,7 +316,7 @@ def seigniorageReal (e : NominalEconomy) : ℝ :=
 /-- Redenomination by `c`: price level, money stock, nominal
 wage and claim scale by `c`; real quantities, shares and
 rates are untouched. -/
-def redenominated (e : NominalEconomy) (c : ℝ) :
+noncomputable def redenominated (e : NominalEconomy) (c : ℝ) :
     NominalEconomy where
   realOutput := e.realOutput
   labourInput := e.labourInput
@@ -645,11 +647,11 @@ theorem seigniorage_and_dilution {e : NominalEconomy}
     rw [hμ]
     field_simp
     ring
-  · unfold realBalances nextPriceLevel seigniorageReal
-      newMoney
+  · have hPne : e.priceLevel ≠ 0 := ne_of_gt hP
+    have h1πne : (1 + e.inflationRate) ≠ 0 := ne_of_gt h1π
+    unfold realBalances seigniorageReal newMoney nextPriceLevel
     rw [hμ]
-    field_simp
-    ring
+    field_simp <;> ring
 
 #print axioms RealAndNominalEconomy.seigniorage_and_dilution
 
@@ -788,7 +790,6 @@ theorem quantity_identity_NEGATIVE {e : NominalEconomy}
   · refine ⟨velocity e / 2, ?_, rfl⟩
     unfold velocity nominalOutput
     field_simp
-    ring
 
 #print axioms RealAndNominalEconomy.quantity_identity_NEGATIVE
 
@@ -847,7 +848,7 @@ theorem cited_nominal_legs :
 level `2`, money `400`, nominal wage `3`, claim `60`,
 indexed share `1 / 5`, inflation and money growth `1 / 4`,
 nominal rate `1 / 10`. -/
-def witnessEconomy : NominalEconomy where
+noncomputable def witnessEconomy : NominalEconomy where
   realOutput := 100
   labourInput := 50
   priceLevel := 2

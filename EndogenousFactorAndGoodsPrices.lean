@@ -881,8 +881,6 @@ theorem witness_derived_package :
       (p₁ := fun _ : Fin 2 => 2) (fun g j => by norm_num)
       (by norm_num) hP hp₁ hprices'
     rw [h]
-    funext j
-    ring
   have hw' : wnet' = 1 / 4 := by
     have hb : (∑ g : Fin 2, q' g * (1 : ℝ)) = 1 := hbasket'
     rw [hscale, Fin.sum_univ_two] at hb

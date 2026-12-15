@@ -195,7 +195,7 @@ def dividendTwo (e : CaseEconomy) : ℝ :=
 #print axioms EndToEndEconomicCaseStudy.dividendTwo
 
 /-- Aggregate saving rate: saving over output. -/
-def savingRate (e : CaseEconomy) : ℝ :=
+noncomputable def savingRate (e : CaseEconomy) : ℝ :=
   e.saving / e.output
 
 #print axioms EndToEndEconomicCaseStudy.savingRate
@@ -701,7 +701,7 @@ so replacement and investment are `4`, funded by saving `4`;
 consumption `12`; wage bill `10` and dividend pool `6` split
 equally between two holders above a `1 / 4` floor; no debt, no
 interest. Each field on its own line with its own value. -/
-def witnessEconomy : CaseEconomy where
+noncomputable def witnessEconomy : CaseEconomy where
   capital := 8
   depreciation := 1 / 2
   output := 16
@@ -762,8 +762,7 @@ theorem case_witness :
         witnessEconomy.capital) ∧
     ¬ CaseReady { witnessEconomy with
         output := witnessEconomy.output - 1 } ∧
-    ¬ CaseReady { witnessEconomy with shareOne := 1,
-        shareTwo := 0 } := by
+    ¬ CaseReady { witnessEconomy with shareOne := 1, shareTwo := 0 } := by
   have h := end_to_end witnessEconomy witness_ready
   exact ⟨⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
       h.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2⟩,
@@ -815,8 +814,8 @@ economy's no-debt leg sits on this boundary; it does not
 derive the holder plans. -/
 theorem landed_no_borrowing_NEGATIVE :
     NoBorrowingComputeEquilibrium.desiredSaving (1 / 2) 1 1 2 < 0 ∧
-      ¬ ((1 : ℝ) + 0 = 1 ∧ 2 = 1 * 0 + 2 ∧ 0 ≤ (0 : ℝ) ∧
-        2 = 1 / 2 * 1 * 1) := by
+      ¬ ((1 : ℝ) + 0 = 1 ∧ (2 : ℝ) = 1 * 0 + 2 ∧ 0 ≤ (0 : ℝ) ∧
+        (2 : ℝ) = 1 / 2 * 1 * 1) := by
   have h := EndogenousReproducingEconomy.no_borrowing_boundary
     (H := Fin 2) (1 / 2) 1 (by norm_num) (by norm_num)
     (fun _ => 1) (fun _ => 2) (by intro i; norm_num)

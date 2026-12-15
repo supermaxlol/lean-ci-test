@@ -131,6 +131,8 @@ irrelevance or the partial-insurance result survive richer models with credit or
 lot-sizing; and no number about any real economy's money demand, velocity or liquidity
 ratio. -/
 
+noncomputable section
+
 namespace EndogenousLiquidityDemand
 
 /-- A scalar two-sector liquidity economy: household transaction volume, firm payment volume, household income,
@@ -154,112 +156,112 @@ structure LiquidityEconomy where
 
 /-- Transactions need for volume `T`: float tied up in settlement, `settlementLag * T / serviceEfficiency`.
 Better payment technology settles the same volume with smaller balances. -/
-def transactionsNeed (e : LiquidityEconomy) (T : ℝ) : ℝ := e.settlementLag * T / e.serviceEfficiency
+noncomputable def transactionsNeed (e : LiquidityEconomy) (T : ℝ) : ℝ := e.settlementLag * T / e.serviceEfficiency
 
 #print axioms EndogenousLiquidityDemand.transactionsNeed
 
 /-- Precautionary need: the expected unexpected outflow, `shockProbability * shockExposure`. Deliberately the
 expected shock, not the worst case. -/
-def precautionaryNeed (e : LiquidityEconomy) : ℝ := e.shockProbability * e.shockExposure
+noncomputable def precautionaryNeed (e : LiquidityEconomy) : ℝ := e.shockProbability * e.shockExposure
 
 #print axioms EndogenousLiquidityDemand.precautionaryNeed
 
 /-- Household total need: transactions need on household spending plus the precautionary need. -/
-def householdNeed (e : LiquidityEconomy) : ℝ := transactionsNeed e e.householdTransactions + precautionaryNeed e
+noncomputable def householdNeed (e : LiquidityEconomy) : ℝ := transactionsNeed e e.householdTransactions + precautionaryNeed e
 
 #print axioms EndogenousLiquidityDemand.householdNeed
 
 /-- Firm total need: transactions need on firm payments (wages and inputs due before revenue) plus the
 precautionary need. The firm's working-capital requirement. -/
-def firmNeed (e : LiquidityEconomy) : ℝ := transactionsNeed e e.firmPayments + precautionaryNeed e
+noncomputable def firmNeed (e : LiquidityEconomy) : ℝ := transactionsNeed e e.firmPayments + precautionaryNeed e
 
 #print axioms EndogenousLiquidityDemand.firmNeed
 
 /-- Optimal balance against need `N`: need less the uncovered gap `opportunityCost / shortagePenalty` at which
 the marginal shortage penalty avoided equals the opportunity cost of holding. -/
-def optimalBalance (e : LiquidityEconomy) (N : ℝ) : ℝ := N - e.opportunityCost / e.shortagePenalty
+noncomputable def optimalBalance (e : LiquidityEconomy) (N : ℝ) : ℝ := N - e.opportunityCost / e.shortagePenalty
 
 #print axioms EndogenousLiquidityDemand.optimalBalance
 
 /-- Household liquidity demand: the optimal balance against household need.
 Household liquidity demand: the optimal balance against household need. -/
-def householdDemand (e : LiquidityEconomy) : ℝ := optimalBalance e (householdNeed e)
+noncomputable def householdDemand (e : LiquidityEconomy) : ℝ := optimalBalance e (householdNeed e)
 
 #print axioms EndogenousLiquidityDemand.householdDemand
 
 /-- Firm liquidity demand: the optimal balance against firm need.
 Firm liquidity demand: the optimal balance against firm need. -/
-def firmDemand (e : LiquidityEconomy) : ℝ := optimalBalance e (firmNeed e)
+noncomputable def firmDemand (e : LiquidityEconomy) : ℝ := optimalBalance e (firmNeed e)
 
 #print axioms EndogenousLiquidityDemand.firmDemand
 
 /-- Aggregate liquidity demand: household plus firm demand. -/
-def aggregateDemand (e : LiquidityEconomy) : ℝ := householdDemand e + firmDemand e
+noncomputable def aggregateDemand (e : LiquidityEconomy) : ℝ := householdDemand e + firmDemand e
 
 #print axioms EndogenousLiquidityDemand.aggregateDemand
 
 /-- Holding cost of balance `m`: the productive return forgone by keeping wealth liquid.
 Holding cost of balance `m`: the productive return forgone by keeping wealth liquid. -/
-def holdingCost (e : LiquidityEconomy) (m : ℝ) : ℝ := e.opportunityCost * m
+noncomputable def holdingCost (e : LiquidityEconomy) (m : ℝ) : ℝ := e.opportunityCost * m
 
 #print axioms EndogenousLiquidityDemand.holdingCost
 
 /-- Shortage cost of holding `m` against need `N`: quadratic in the shortfall, so small shortfalls are cheap and
 large ones disproportionately expensive. -/
-def shortageCost (e : LiquidityEconomy) (N : ℝ) (m : ℝ) : ℝ := e.shortagePenalty / 2 * (N - m) ^ 2
+noncomputable def shortageCost (e : LiquidityEconomy) (N : ℝ) (m : ℝ) : ℝ := e.shortagePenalty / 2 * (N - m) ^ 2
 
 #print axioms EndogenousLiquidityDemand.shortageCost
 
 /-- Total cost of holding `m` against need `N`: holding cost plus shortage cost. Liquidity demand minimises
 this. -/
-def totalCost (e : LiquidityEconomy) (N : ℝ) (m : ℝ) : ℝ := holdingCost e m + shortageCost e N m
+noncomputable def totalCost (e : LiquidityEconomy) (N : ℝ) (m : ℝ) : ℝ := holdingCost e m + shortageCost e N m
 
 #print axioms EndogenousLiquidityDemand.totalCost
 
 /-- Minimised total cost against need `N`: total cost at the optimal balance.
 Minimised total cost against need `N`: total cost at the optimal balance. -/
-def optimalCost (e : LiquidityEconomy) (N : ℝ) : ℝ := totalCost e N (optimalBalance e N)
+noncomputable def optimalCost (e : LiquidityEconomy) (N : ℝ) : ℝ := totalCost e N (optimalBalance e N)
 
 #print axioms EndogenousLiquidityDemand.optimalCost
 
 /-- Transaction services used to settle volume `T`: `T / serviceEfficiency`.
 Transaction services used to settle volume `T`: `T / serviceEfficiency`. -/
-def serviceUse (e : LiquidityEconomy) (T : ℝ) : ℝ := T / e.serviceEfficiency
+noncomputable def serviceUse (e : LiquidityEconomy) (T : ℝ) : ℝ := T / e.serviceEfficiency
 
 #print axioms EndogenousLiquidityDemand.serviceUse
 
 /-- Spending on transaction services for volume `T`: the fee times services used.
 Spending on transaction services for volume `T`: the fee times services used. -/
-def serviceSpending (e : LiquidityEconomy) (T : ℝ) : ℝ := e.transactionFee * serviceUse e T
+noncomputable def serviceSpending (e : LiquidityEconomy) (T : ℝ) : ℝ := e.transactionFee * serviceUse e T
 
 #print axioms EndogenousLiquidityDemand.serviceSpending
 
 /-- Largest transaction volume settleable with balance `m`: the transactions need read backwards.
 Largest transaction volume settleable with balance `m`: the transactions need read backwards. -/
-def maxTransactions (e : LiquidityEconomy) (m : ℝ) : ℝ := e.serviceEfficiency * m / e.settlementLag
+noncomputable def maxTransactions (e : LiquidityEconomy) (m : ℝ) : ℝ := e.serviceEfficiency * m / e.settlementLag
 
 #print axioms EndogenousLiquidityDemand.maxTransactions
 
 /-- Velocity of balances `m` settling volume `T`: `T / m`. -/
-def velocity (T : ℝ) (m : ℝ) : ℝ := T / m
+noncomputable def velocity (T : ℝ) (m : ℝ) : ℝ := T / m
 
 #print axioms EndogenousLiquidityDemand.velocity
 
 /-- Liquidity ratio of balance `m` to an income or revenue scale.
 Liquidity ratio of balance `m` to an income or revenue scale. -/
-def liquidityRatio (m : ℝ) (scale : ℝ) : ℝ := m / scale
+noncomputable def liquidityRatio (m : ℝ) (scale : ℝ) : ℝ := m / scale
 
 #print axioms EndogenousLiquidityDemand.liquidityRatio
 
 /-- Coverage of the worst-case shock exposure by balance `m`.
 Coverage of the worst-case shock exposure by balance `m`. -/
-def coverageRatio (e : LiquidityEconomy) (m : ℝ) : ℝ := m / e.shockExposure
+noncomputable def coverageRatio (e : LiquidityEconomy) (m : ℝ) : ℝ := m / e.shockExposure
 
 #print axioms EndogenousLiquidityDemand.coverageRatio
 
 /-- Excess of a liquid supply over the demand it is compared with.
 Excess of a liquid supply over the demand it is compared with. -/
-def excessBalances (supply : ℝ) (demand : ℝ) : ℝ := supply - demand
+noncomputable def excessBalances (supply : ℝ) (demand : ℝ) : ℝ := supply - demand
 
 #print axioms EndogenousLiquidityDemand.excessBalances
 
@@ -563,7 +565,8 @@ theorem transactions_constraint {e : LiquidityEconomy} (hlag : 0 < e.settlementL
     · intro h
       nlinarith [h]
   · intro T m hm
-    unfold maxTransactions transactionsNeed at hm ⊢
+    unfold maxTransactions
+    unfold transactionsNeed at hm
     rw [div_lt_iff₀ hlag]
     have h1 : m * e.serviceEfficiency < e.settlementLag * T := (lt_div_iff₀ hA).mp hm
     nlinarith [h1]
@@ -644,7 +647,6 @@ theorem transaction_services {e : LiquidityEconomy} (hTh : 0 < e.householdTransa
     · rfl
     · unfold serviceSpending serviceUse
       field_simp
-      ring
   · intro T A₂ hT hA₂
     have hA₂pos : 0 < A₂ := lt_trans hA hA₂
     have huse : T / A₂ < T / e.serviceEfficiency := by
@@ -669,12 +671,10 @@ theorem transaction_services {e : LiquidityEconomy} (hTh : 0 < e.householdTransa
     · show (e.transactionFee + Δ) * (T / e.serviceEfficiency)
         = e.transactionFee * (T / e.serviceEfficiency) + Δ * T / e.serviceEfficiency
       field_simp
-      ring
     · rfl
   · show e.settlementLag * e.householdTransactions / (2 * e.serviceEfficiency)
       = (e.settlementLag * e.householdTransactions / e.serviceEfficiency) / 2
     field_simp
-    ring
   · show e.settlementLag * e.householdTransactions / (2 * e.serviceEfficiency)
         + e.shockProbability * e.shockExposure - e.opportunityCost / e.shortagePenalty
       = (e.settlementLag * e.householdTransactions / e.serviceEfficiency
@@ -990,7 +990,7 @@ theorem cited_liquidity_legs : (∀ (γ : ℝ) (β : ℝ) (G : ℝ) (μ : ℝ) (
 /-- The witness economy: household transactions `40`, firm payments `60`, household income `80`, firm revenue
 `120`, settlement lag `1 / 2`, service efficiency `1`, shock probability `1 / 5`, shock exposure `50`,
 shortage penalty `2`, opportunity cost `2`, transaction fee `1 / 20`. -/
-def witnessEconomy : LiquidityEconomy where
+noncomputable def witnessEconomy : LiquidityEconomy where
   householdTransactions := 40
   firmPayments := 60
   householdIncome := 80
