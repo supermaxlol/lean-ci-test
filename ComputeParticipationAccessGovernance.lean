@@ -213,8 +213,7 @@ decision says — versioning is not itself decidable in one step
 (Stage 1230 form). -/
 def applyAccess (r : AccessRegime ι) (auth' subscribers' : Finset ι) :
     AccessRegime ι :=
-  { r with auth := auth', subscribers := subscribers',
-    version := r.version + 1 }
+  ⟨auth', subscribers', r.quota, r.version + 1⟩
 
 /-- **Admission and exclusion are governance decisions (attest
 margin).** The decision form is decisiveness at the regime quota;
@@ -452,21 +451,24 @@ theorem rationing_rule_governed :
   · obtain ⟨h1, h2, -, h4, h5, -⟩ :=
       EndogenousComputeSubscriptions.rationing_rule_incidence
         (ι := ι) (cap := cap) d A hcap hD hDA j hjA hjd
-    exact ⟨h1, h2, h4, h5⟩
+    refine ⟨h1, ?_, h4, ?_⟩
+    · convert h2 using 2 <;> simp [hjA]
+    · convert h5 using 2 <;> simp [hjA]
   · obtain ⟨h1, -, h3, -⟩ :=
       EndogenousComputeSubscriptions.post_subscription_shares
         (ι := ι) m hB
     exact ⟨h1, h3⟩
   · have htot : ∑ i, (if i ∈ A then cap * d i / (∑ k ∈ A, d k)
         else 0) = cap := by
-      rw [← Finset.sum_filter]
-      simp only [Finset.filter_mem_eq_inter, Finset.univ_inter]
-      rw [← Finset.sum_div, ← Finset.mul_sum,
-        mul_div_cancel_left₀ cap hDA.ne']
+      rw [Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_div,
+        ← Finset.mul_sum, div_eq_iff hDA.ne']
     have hA : ∑ i ∈ A, (if i ∈ A then cap * d i / (∑ k ∈ A, d k)
         else 0) = cap := by
       rw [← htot]
-      exact (Finset.sum_subset (Finset.subset_univ A)
+      exact (Finset.sum_subset
+        (f := fun i => if i ∈ A then cap * d i / (∑ k ∈ A, d k)
+          else 0)
+        (Finset.subset_univ A)
         (fun i _ hi => by simp [hi])).symm
     show q * VotingPower.weight _ Finset.univ <
       VotingPower.weight _ A
@@ -476,7 +478,7 @@ theorem rationing_rule_governed :
       show VotingPower.weight
           (fun i => if i ∈ A then cap * d i / (∑ k ∈ A, d k) else 0)
           A = cap from hA]
-    exact mul_lt_mul_of_pos_right hq hcap
+    simpa using mul_lt_mul_of_pos_right hq hcap
 
 /-- **The participation margin, compounded (subscribe margin).**
 Pool participation is exactly a premium bound; at a pooled premium
@@ -538,7 +540,8 @@ theorem participation_margin :
     obtain ⟨-, -, -, h4, h5, -⟩ :=
       EndogenousComputeSubscriptions.rationing_rule_incidence
         (ι := ι) (cap := cap) d A hcap hD hDA j hjA hjd
-    exact ⟨h1, h5, h4⟩
+    refine ⟨h1, ?_, h4⟩
+    convert h5 using 2 <;> simp [hjA]
   · obtain ⟨h1, h2, h3, -⟩ :=
       EndogenousComputeSubscriptions.fractional_access_leg
         (ι := ι) m (P := P) hP hsav hagg
@@ -713,7 +716,6 @@ theorem exclusion_without_expropriation :
     squeeze_zero (fun n => (hpos n).1.le) hbound hlim
   refine ⟨fun n => (hpos n).1, htend, fun q hq => ?_⟩
   filter_upwards [htend.eventually (Iio_mem_nhds hq)] with n hn
-  simp only [Set.mem_Iio] at hn
   intro hdec
   have hsing : VotingPower.weight
       (HeterogeneousIssuance.path g 0 c A s x0 n) {h} =
