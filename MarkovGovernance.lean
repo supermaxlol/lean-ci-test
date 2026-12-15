@@ -448,8 +448,8 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
     have hWlim : Tendsto (fun n => (u n).2.2) atTop (𝓝 W) :=
       ((continuous_snd.comp continuous_snd).tendsto _).comp hl
     have hVpt : ∀ c i, Tendsto (fun n => (u n).1.1.2 c i) atTop (𝓝 (V c i)) :=
-      fun c i => ((continuous_apply i).comp (continuous_apply c)).tendsto _
-        |>.comp hVlim
+      fun c i => (((continuous_apply i).comp (continuous_apply c) :
+        Continuous fun V : G → I → ℝ => V c i).tendsto V).comp hVlim
     have hrpt : ∀ c, Tendsto (fun n => (u n).2.1 c) atTop (𝓝 (r c)) :=
       fun c => (continuous_apply c).tendsto _ |>.comp hrlim
     have hW : W = valueOp prop pay β p V := by
