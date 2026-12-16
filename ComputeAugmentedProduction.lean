@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PROVED for the production function objective only. Factor quantities are supplied parameters. No quantity choice or clearing is proved.
+
 -/
 import FactorPrices
 
@@ -51,20 +54,20 @@ factor split.
   `shares_must_resplit` makes the same point on the payment side: the wage
   bill is `(1 - α - γ) * Y`, strictly below the two-factor share
   `(1 - α) * Y`, so any claim that factor payments carry over unchanged
-  once compute is productive is false — equilibrium must be re-solved.
+  once compute is productive is false: equilibrium must be re-solved.
 
 **Built on.** Stage 1005 (`FactorPrices.output`, `euler`, `prices_pos`,
-`homogeneous`, `hasDerivAt_K`, `hasDerivAt_L` — the two-factor production
+`homogeneous`, `hasDerivAt_K`, `hasDerivAt_L`: the two-factor production
 function this extends, recovered exactly at `γ = 0`). The economy compute
 enters is Stage 1131's; the stock behind `C` is Stage 1147's, dispatched
 per Stage 1151. Neither is imported: no result here cites them, and the
 dated identification belongs to later stages.
 
-**Status: PROVED** for the production-function objective: output,
+**Status: PROVED. Production function objective only. Quantities are supplied parameters. No quantity is chosen. No clearing is proved. Net output is Stage 1168.
 homogeneity, marginal products, Euler split, recovery boundary and
 essentiality boundary are proved as stated. Equilibrium is not claimed:
 no factor quantity is chosen, no price clears, and the resource cost of
-compute is not yet deducted from goods output (Stage 1168). Cobb–Douglas
+compute is not deducted from goods output (Stage 1168). Cobb–Douglas
 essentiality of compute is a modelling choice, flagged as such; relaxing
 it is a substitution question for later stages, not settled here.
 

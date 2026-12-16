@@ -94,9 +94,9 @@ supply attainability); Stage 1240 (`portfolioBR`,
 `portfolioBR_interval`); Stage 1182 (`allocation_derived`,
 `stationary_portfolio`, `computeReturn`); Stage 1173 (`Funding`,
 `funding_identity`, `no_external_funds`, `replacement_funded_iff`);
-Stage 1209 (`funding_clearing_exists`); Stage 1172
+Stage 1209 (`funding_split_of_supplied_funds`); Stage 1172
 (`goodsDemand`); Stage 1171 (`resourceCostOf`,
-`cost_deducted_once`); Stage 1243 (`walrasValue`,
+`resource_cost_identity_of_supplied_prices`); Stage 1243 (`walrasValue`,
 `walras_identity`); Stage 1150 (replacement requirement form);
 Stage B3 (`distributions_only_free`).
 
@@ -106,7 +106,7 @@ budget that generates retained cash and surplus is Stage 1252.
 The slack price is Stage 1250's regime. Return equalisation or a
 corner regime, the sign condition `γ ≤ θ`, and the fundable
 interval are domain conditions whose preservation is deferred to
-Stage 1254. Draft, not yet compiled; CI is the first compiler.
+Stage 1254. Integrated in the integrated library, compiled in the library; CI compiles the integrated library.
 Manifest, lakefile and axiom-log entries follow CI confirmation.
 
 **Not claimed.** That returns equalise in equilibrium; that the
@@ -459,7 +459,7 @@ theorem closure_regressions
     (savings := savings) (retained := retained) (δ := δ) (K := K)
     (q := q) (δc := δc) (Kc := Kc) (p := p) (c₀ := c₀)
     (holding := holding) hfund hKc hden Kcp δw δr δo t
-  have hclearing := ComputeInvestmentFundingClearing.funding_clearing_exists
+  have hclearing := ComputeInvestmentFundingClearing.funding_split_of_supplied_funds
     m hclear e hgi hlam savings retained g0 c0 hsav hret hg0 hc0
     hg0le hc0le htotal A α γ δ K L C δc p q heq
   obtain ⟨f, f', hf1, -, hf2, -, -, -, -, -, hf3, -, -, -, hsub,
@@ -467,5 +467,40 @@ theorem closure_regressions
   exact ⟨⟨hstat.1, hstat.2.1⟩, ⟨f, f', hf1, hf2, hf3, hsub⟩⟩
 
 #print axioms FundingPortfolioAndGoodsClosure.closure_regressions
+
+
+/-- **Funding witness.** Saving and retained cash are one.
+Allocation one is portfolio optimal at equal returns.
+The headline funding identities hold at those numbers. -/
+theorem funding_by_construction_witness :
+    FirmComputeInvestmentFunding.Funding 1 1 1
+        (fundsOf 1 1 - 1) ∧
+      (1 : ℝ) * invCOf 1 (fundsOf 1 1) 1 = fundsOf 1 1 - 1 ∧
+      0 ≤ fundsOf 1 1 ∧ 0 ≤ (1 : ℝ) ∧
+      (1 : ℝ) ≤ fundsOf 1 1 ∧ 0 ≤ fundsOf 1 1 - 1 ∧
+      0 ≤ invCOf 1 (fundsOf 1 1) 1 ∧
+      (1 : ℝ) + (fundsOf 1 1 - 1) ≤ 1 + 1 := by
+  apply funding_by_construction 1 1 1 1 1 1
+    (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨by norm_num, by norm_num [fundsOf], ?_⟩
+  intro y hy0 hyF
+  unfold HouseholdPortfolioComputeEquilibrium.portfolioValue
+  norm_num [fundsOf] at hyF ⊢
+
+#print axioms FundingPortfolioAndGoodsClosure.funding_by_construction_witness
+
+/-- **Fundable interval witness.** Explicit numbers satisfy the
+interval condition. The headline gives an allocation. -/
+theorem fundable_interval_witness :
+    ∃ alloc : ℝ, 0 ≤ alloc ∧ alloc ≤ 2 ∧
+      alloc ≤ (1 / 2) * 4 ∧
+      2 - alloc ≤ 1 * (1 / 2) * 4 ∧
+      (1 / 2) * 1 ≤ invCOf 1 2 alloc := by
+  have h := (fundable_interval 1 (1 / 2) (1 / 2) 2 4 4 1
+    (by norm_num)).2
+  apply h
+  norm_num
+
+#print axioms FundingPortfolioAndGoodsClosure.fundable_interval_witness
 
 end FundingPortfolioAndGoodsClosure
