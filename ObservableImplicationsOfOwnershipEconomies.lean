@@ -765,7 +765,8 @@ theorem scale_and_units_implication (s : ObservableSystem) :
     (s.population ≠ 0 → perCapitaOutput s * s.population = s.output) ∧
     (∀ (factor : ℝ), shareOf s.broadShare (factor * s.profit) =
         factor * broadIncome s) ∧
-    (s.output = 0 → ratioOf s.investment s.output = 0 ∨ s.investment ≠ 0) ∧
+    (s.output ≠ 0 → ratioOf s.investment s.output * s.output =
+      s.investment) ∧
     (∀ (factor : ℝ), residualOf (factor * s.output) (factor * s.predictedOutput) =
         factor * predictionResidual s) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -781,10 +782,8 @@ theorem scale_and_units_implication (s : ObservableSystem) :
     unfold broadIncome shareOf
     ring
   · intro houtput
-    left
     unfold ratioOf
-    rw [houtput]
-    exact div_zero s.investment
+    exact div_mul_cancel₀ s.investment houtput
   · intro factor
     unfold predictionResidual residualOf
     ring
@@ -959,6 +958,38 @@ theorem witness_concrete :
       witnessSystem]
 
 #print axioms ObservableImplicationsOfOwnershipEconomies.witness_concrete
+
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (accountingResidual witnessSystem = 0) ∧
+    (incomeResidual witnessSystem = 0) ∧
+    (witnessSystem.broadShare + witnessSystem.topShare = 1) ∧
+    (witnessSystem.profit ≠ 0) ∧
+    (|predictionResidual witnessSystem| ≤ witnessSystem.tolerance) ∧
+    (witnessSystem.claims ≤ witnessSystem.assets + witnessSystem.reserves) ∧
+    ((witnessSystem.output = witnessSystem.consumption + witnessSystem.investment + witnessSystem.publicSpending) ∧
+      (witnessSystem.output = witnessSystem.wageBill + witnessSystem.profit + witnessSystem.otherIncome) ∧
+      (broadIncome witnessSystem + topIncome witnessSystem = witnessSystem.profit) ∧
+      (ratioOf (broadIncome witnessSystem) witnessSystem.profit = witnessSystem.broadShare) ∧
+      ((broadIncome witnessSystem - shareOf witnessSystem.broadShare witnessSystem.downsideProfit) +
+        (topIncome witnessSystem - shareOf witnessSystem.topShare witnessSystem.downsideProfit) =
+        witnessSystem.profit - witnessSystem.downsideProfit) ∧
+      (-witnessSystem.tolerance ≤ predictionResidual witnessSystem ∧
+        predictionResidual witnessSystem ≤ witnessSystem.tolerance) ∧ (0 ≤ coverSurplus witnessSystem) ∧
+      (witnessSystem.capitalStock < nextCapital witnessSystem ↔ depreciation witnessSystem < witnessSystem.investment)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [accountingResidual, witnessSystem]
+  · norm_num [incomeResidual, witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [predictionResidual, residualOf, witnessSystem]
+  · norm_num [witnessSystem]
+  · exact (observable_implications_of_ownership_economies witnessSystem).1 (by norm_num [accountingResidual, witnessSystem]) (by norm_num [incomeResidual, witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [predictionResidual, residualOf, witnessSystem]) (by norm_num [witnessSystem])
+#print axioms ObservableImplicationsOfOwnershipEconomies.headline_witness
 
 end
 

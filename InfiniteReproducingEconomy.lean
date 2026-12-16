@@ -154,8 +154,7 @@ in the slack regime at the unit-cost price pin, identical
 operator technology, fixed menu, supplied stationary point and
 basin, grant-regime ownership leg, budget-quantified viability
 leg, and the three named interface hypotheses for Stages 1317,
-1321 and 1330. Draft, not yet compiled; CI is the first
-compiler. Manifest, lakefile and axiom-log entries follow CI
+1321 and 1330. Integrated in the integrated library, compiled in the library; CI compiles the integrated library. Manifest, lakefile and axiom-log entries follow CI
 confirmation.
 
 **Not claimed.** Existence of a stationary point or basin at
@@ -854,5 +853,29 @@ theorem infinite_reproducing_witness :
     rwa [show E.A.st.sStar.Kc = 1 from hKc] at hKclim
 
 #print axioms InfiniteReproducingEconomy.infinite_reproducing_witness
+
+/-- **Headline witness. OPEN multi-agent witness.** Applying
+`infinite_reproducing_economy` at the concrete economy gives
+finite restrictions equal to the infinite path at every horizon
+and date. Labour is `1 / 4`. Goods capital tends to `1`. The
+witness has one household type. A multi-agent witness is OPEN.
+The label stays PARTIAL. -/
+theorem infinite_reproducing_economy_witness :
+    ∃ E : InfiniteReproducingEconomy (I := Fin 1)
+        (κ := Fin 1) (J := Fin 1) (P := Unit),
+      E.A.st.sel.L = 1 / 4 ∧
+      (∀ (T t : ℕ), (E.finite T).state t = E.inf.state t ∧
+        (E.finite T).sel t = E.inf.sel t ∧
+        (E.finite T).price t = E.inf.price t) ∧
+      Tendsto (fun t => (E.inf.state t).K) atTop (𝓝 1) ∧
+      E.canonical1317 ∧ E.deterministic1321 ∧
+      E.convergence1330 := by
+  obtain ⟨E, hL, -, -, -, -, -, hlimK, -, hc, hd, hconv⟩ :=
+    infinite_reproducing_witness
+  exact ⟨E, hL, (infinite_reproducing_economy E).1, hlimK, hc,
+    hd, hconv⟩
+
+#print axioms
+  InfiniteReproducingEconomy.infinite_reproducing_economy_witness
 
 end InfiniteReproducingEconomy

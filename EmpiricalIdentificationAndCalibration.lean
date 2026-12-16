@@ -434,4 +434,33 @@ theorem calibration_witness :
 
 #print axioms EmpiricalIdentificationAndCalibration.calibration_witness
 
+
+/-- **Headline witness.** Calibration bounds applied to the
+first witness economy at the witness target. The tolerance is
+one tenth. Every coordinate lies in the stated band. -/
+theorem calibration_bounds_witness :
+    (⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ :
+        ObservableMap.ObservableVector).landCollateralShare
+        ∈ Set.Icc (-(1 / 10 : ℝ)) (1 + 1 / 10) ∧
+      (⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ :
+        ObservableMap.ObservableVector).herf
+        ∈ Set.Icc (-(1 / 10 : ℝ)) (1 + 1 / 10) := by
+  have h := calibration_bounds calibration_witness.1
+    calibration_witness.2.2.2.2.1
+  exact ⟨h.1, h.2.2.2.1⟩
+
+#print axioms EmpiricalIdentificationAndCalibration.calibration_bounds_witness
+
+/-- **NEGATIVE.** The same valid economy cannot fit a target
+with land share two at tolerance one tenth. The target lies
+outside the band. The approximate fibre excludes the economy. -/
+theorem outside_band_NEGATIVE :
+    IdentificationLimits.r0Economy ∉
+      approxFibre (I := Fin 2) ⟨2, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩
+        (1 / 10) :=
+  approx_fibre_empty_outside_band (by norm_num)
+    IdentificationLimits.r0Economy calibration_witness.1
+
+#print axioms EmpiricalIdentificationAndCalibration.outside_band_NEGATIVE
+
 end EmpiricalIdentificationAndCalibration

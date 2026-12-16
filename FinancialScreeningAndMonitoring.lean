@@ -1095,4 +1095,43 @@ theorem exclusion_NEGATIVE : passProbAt witnessScreening
 
 #print axioms FinancialScreeningAndMonitoring.exclusion_NEGATIVE
 
+/-- **Headline witness.** The witness problem satisfies every
+hypothesis of `financial_screening_and_monitoring`.
+Posteriors bracket the prior. Information value is
+nonnegative. Perfect screening reaches perfect value.
+PARTIAL. OPEN derivation: precision produced by costly
+screening technology choice. -/
+theorem headline_witness :
+    posteriorFailAt witnessScreening witnessScreening.precision
+        ≤ witnessScreening.prior ∧
+    witnessScreening.prior
+      ≤ posteriorPassAt witnessScreening
+          witnessScreening.precision ∧
+    0 ≤ grossValueOfInformation witnessScreening ∧
+    screenedGrossAt witnessScreening 1
+      = perfectValue witnessScreening := by
+  have h := financial_screening_and_monitoring
+    (m := witnessScreening) (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+    (by norm_num [witnessScreening])
+  exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.2.2.2.2.2⟩
+
+#print axioms FinancialScreeningAndMonitoring.headline_witness
+
+/-- **NEGATIVE.** Drop `1 / 2 ≤ precision`. With low precision
+a pass lowers the posterior below the prior. -/
+theorem headline_NEGATIVE :
+    ¬ witnessScreening.prior
+      ≤ posteriorPassAt
+          { witnessScreening with precision := 1 / 4 } (1 / 4) := by
+  norm_num [posteriorPassAt, passProbAt, witnessScreening]
+
+#print axioms FinancialScreeningAndMonitoring.headline_NEGATIVE
+
 end FinancialScreeningAndMonitoring

@@ -174,7 +174,7 @@ here is the Stage 1281 finite-grid law, and passing from
 grid laws to a continuum law needs the tightness and Feller
 control named for Stage 1333, of which fixed-cap tightness
 for means is only the first, weakest piece. Draft, not yet
-compiled; CI is the first compiler.
+compiled; CI compiles the integrated library.
 
 **Supplied:** the caps `c.Kmax` and `c.Rmax`; the technology
 shocks and replacement policy; the outflow floor `d` and the
@@ -812,5 +812,25 @@ theorem compact_state_witness :
   norm_num
 
 #print axioms CompactStochasticCapitalState.compact_state_witness
+
+/-- **Headline witness.** Applying
+`compact_stochastic_capital_state` at the two state witness
+gives compactness of the state domain and invariance. The mean
+capital value `1 / 2` lies in the capital domain. -/
+theorem compact_stochastic_capital_state_witness :
+    IsCompact (stateDomain (Fin 2) ⟨1, 1⟩) ∧
+      Invariant ComputeCapitalInvariantLaw.witnessTech
+        ComputeCapitalInvariantLaw.witnessPolicy ⟨1, 1⟩ ∧
+      (1 / 2 : ℝ) ∈ capitalDomain ⟨1, 1⟩ := by
+  obtain ⟨hc, hb, hgrid, hqmin, -, -, hcapdom, -, -⟩ :=
+    compact_state_witness
+  have h := compact_stochastic_capital_state (S := Fin 2)
+    (G := Fin 2) ComputeCapitalInvariantLaw.witnessTech
+    ComputeCapitalInvariantLaw.witnessPolicy ⟨1, 1⟩ hc hb
+    ComputeCapitalInvariantLaw.witnessGrid hgrid hqmin
+  exact ⟨h.1.1, h.2.2.1, hcapdom⟩
+
+#print axioms
+  CompactStochasticCapitalState.compact_stochastic_capital_state_witness
 
 end CompactStochasticCapitalState
