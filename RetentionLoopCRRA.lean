@@ -23,6 +23,8 @@ converges to it from every start in a band, it is the only fixed point there, an
 * `crra_loop_vote`: with CRRA period utility and the continuation value `v*`, the weighted median
   of the households' ideal retention rates is undefeated by majority, and no household gains by
   misreporting its ideal rate.
+* `negative_weight_NEGATIVE` (NEGATIVE): without non-negative weights, the majority clause
+  in `crra_loop_vote` can fail for every ideal-rate profile.
 
 **What this closes.** Stage 745's remaining open item: convergence of value iteration for CRRA
 `γ ≠ 1` on a continuum of states, and its use inside the loop vote.
@@ -95,7 +97,78 @@ theorem crra_loop_vote {Sx ι : Type*} [Fintype Sx] [Fintype ι]
   exact BellmanConcave.loop_vote hπ hβ (hom_concave H.hγ H.hγ1 zero_le_one) hv
     (hom_continuousOn _ _) hvc hpu hpW hw
 
+/-- NEGATIVE. Drop non-negative weights in `crra_loop_vote`.
+There is one household and one state. Its weight is `-1`.
+All other hypotheses hold. For any ideal rates, apply the majority clause
+at the median itself. It would require `-1 ≤ -2`. -/
+theorem negative_weight_NEGATIVE :
+    CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1 (fun _ : Unit => (1 : ℝ))
+        (fun _ : Unit => (1 : ℝ)) ∧
+      (∀ k s : Unit, 0 ≤ (fun _ _ : Unit => (1 : ℝ)) k s) ∧
+      (0 : ℝ) ≤ 1 / 4 ∧
+      (∀ k s : Unit, ∀ l ∈ Icc (0 : ℝ) 1,
+        (fun _ _ : Unit => (1 : ℝ)) k s + l * (fun _ _ : Unit => (0 : ℝ)) k s ∈
+          Ioi (0 : ℝ)) ∧
+      (∀ k s : Unit, ∀ l ∈ Icc (0 : ℝ) 1,
+        (fun _ _ : Unit => (1 : ℝ)) k s + l * (fun _ _ : Unit => (0 : ℝ)) k s ∈
+          Ioi (0 : ℝ)) ∧
+      ¬ (∀ k : Unit, 0 ≤ (fun _ : Unit => (-1 : ℝ)) k) ∧
+      ¬ let u := hom (1 / 2) 1
+        let v := hom (1 / 2) (Astar (1 / 2)
+          (kap (1 / 2) (1 / 4) 1 (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))))
+        ∃ tk : Unit → ℝ, (∀ k, tk k ∈ Icc (0 : ℝ) 1) ∧
+          (∀ i, ∀ r ∈ Icc (0 : ℝ) 1,
+            BellmanConcave.rateVal ((fun _ _ : Unit => (1 : ℝ)) i) u v (1 / 4)
+                ((fun _ _ : Unit => (1 : ℝ)) i) ((fun _ _ : Unit => (0 : ℝ)) i)
+                ((fun _ _ : Unit => (1 : ℝ)) i) ((fun _ _ : Unit => (0 : ℝ)) i)
+                (RetentionVote.rmed (fun _ : Unit => (-1 : ℝ))
+                  (Function.update tk i r)) ≤
+              BellmanConcave.rateVal ((fun _ _ : Unit => (1 : ℝ)) i) u v (1 / 4)
+                ((fun _ _ : Unit => (1 : ℝ)) i) ((fun _ _ : Unit => (0 : ℝ)) i)
+                ((fun _ _ : Unit => (1 : ℝ)) i) ((fun _ _ : Unit => (0 : ℝ)) i)
+                (RetentionVote.rmed (fun _ : Unit => (-1 : ℝ)) tk)) ∧
+          ∀ x ∈ Icc (0 : ℝ) 1, ∑ k, (fun _ : Unit => (-1 : ℝ)) k ≤
+            2 * ∑ k ∈ Finset.univ.filter (fun k =>
+              BellmanConcave.rateVal ((fun _ _ : Unit => (1 : ℝ)) k) u v (1 / 4)
+                  ((fun _ _ : Unit => (1 : ℝ)) k) ((fun _ _ : Unit => (0 : ℝ)) k)
+                  ((fun _ _ : Unit => (1 : ℝ)) k) ((fun _ _ : Unit => (0 : ℝ)) k) x ≤
+                BellmanConcave.rateVal ((fun _ _ : Unit => (1 : ℝ)) k) u v (1 / 4)
+                  ((fun _ _ : Unit => (1 : ℝ)) k) ((fun _ _ : Unit => (0 : ℝ)) k)
+                  ((fun _ _ : Unit => (1 : ℝ)) k) ((fun _ _ : Unit => (0 : ℝ)) k)
+                  (RetentionVote.rmed (fun _ : Unit => (-1 : ℝ)) tk)),
+              (fun _ : Unit => (-1 : ℝ)) k := by
+  have hkap : kap (1 / 2) (1 / 4) 1 (fun _ : Unit => (1 : ℝ))
+      (fun _ : Unit => (1 : ℝ)) = 1 / 4 := by
+    norm_num [kap]
+  have H : CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1 (fun _ : Unit => (1 : ℝ))
+      (fun _ : Unit => (1 : ℝ)) :=
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num, fun _ => by norm_num,
+      by simp, fun _ => one_pos, by rw [hkap]; norm_num⟩
+  refine ⟨H, fun k s => by norm_num, by norm_num,
+    fun k s l _ => by simp, fun k s l _ => by simp, by simp, ?_⟩
+  rintro ⟨tk, -, -, hmaj⟩
+  dsimp only at hmaj
+  have key : ∀ S : Set ℝ, (∀ m ∈ S, m ∈ Icc (0 : ℝ) 1) → sInf S ∈ Icc (0 : ℝ) 1 := by
+    intro S hS
+    cases Set.eq_empty_or_nonempty S with
+    | inl hEmpty =>
+      rw [hEmpty, Real.sInf_empty]
+      exact ⟨le_rfl, by norm_num⟩
+    | inr hne2 =>
+      cases hne2 with
+      | intro m hm =>
+        exact ⟨le_csInf ⟨m, hm⟩ (fun x hx => (hS x hx).1),
+          (csInf_le ⟨0, fun x hx => (hS x hx).1⟩ hm).trans (hS m hm).2⟩
+  have hr : RetentionVote.rmed (fun _ : Unit => (-1 : ℝ)) tk ∈ Icc (0 : ℝ) 1 := by
+    unfold RetentionVote.rmed
+    exact key _ (fun m hm => hm.1)
+  have hle := hmaj _ hr
+  have hval : (-1 : ℝ) ≤ 2 * (-1) := by
+    simp at hle
+  norm_num at hval
+
 end RetentionLoopCRRA
 
+#print axioms RetentionLoopCRRA.negative_weight_NEGATIVE
 #print axioms RetentionLoopCRRA.value_concave_continuous
 #print axioms RetentionLoopCRRA.crra_loop_vote
