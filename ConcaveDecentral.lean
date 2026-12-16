@@ -42,6 +42,9 @@ method), Stage 979 (`fK`, `fK_concave`), Stage 996 (`feasibleInf`, `valueInf`), 
 Status: **PARTIAL.** Planner optimum and competitive equilibrium coincide whenever the Euler
 supergradients and transversality hold. That the Class B optimum has such supergradients
 (an envelope theorem at an interior optimum) is not proved here.
+`planner_is_equilibrium_witness` inhabits the supergradient, Euler and transversality
+hypotheses jointly at concrete numbers. Its utility is unbounded below, so it is not a
+Class B utility and does not inhabit `equilibrium_is_optimum`.
 
 **Not claimed here.** Existence of Euler supergradients for the Class B optimum. Interiority of
 the optimum. The endogenous labour and share dynamics of Stages 1014-1021.
@@ -208,6 +211,125 @@ theorem equilibrium_is_optimum (P : Model) (hα : 0 < P.α)
   subst hkp
   exact ⟨hopt, fun q hq hqopt => huniq q hq hqopt, hiff⟩
 
+/-- **Non-vacuity witness.** The supergradient, Euler and transversality hypotheses hold
+jointly. Capital share `α = 1 / 2`, productivity `A = 2`, depreciation `δ = 1 / 2`.
+Discount factor `β = 2 / 3`. Capital path `k t = 1` at every date.
+Consumption is `3 / 2` at every date. Utility is `u y = 4 y - y ^ 2`.
+It is strictly concave. Its supergradient at `3 / 2` is `d t = 1`.
+The gross return is `3 / 2`, so `β * R = 1` and the Euler equation holds.
+Transversality holds since `(2 / 3) ^ T` tends to `0`.
+The household alternative is the same constant path `a' t = 1`.
+Both discounted utility sums equal `45 / 4`.
+This utility is unbounded below. It is not a Class B bounded utility.
+So this witness does not inhabit `equilibrium_is_optimum`.
+Existence of Euler supergradients for the Class B optimum stays OPEN. -/
+theorem planner_is_equilibrium_witness :
+    ∃ U U' : ℝ,
+      0 ≤ (2 / 3 : ℝ) ∧
+      (∀ t, 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+      (∀ t x, 0 ≤ x →
+        (fun y : ℝ => 4 * y - y ^ 2) x ≤
+          (fun y : ℝ => 4 * y - y ^ 2)
+              (RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t) +
+            (fun _ : ℕ => (1 : ℝ)) t *
+              (x - RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t)) ∧
+      (∀ t, 0 ≤ (fun _ : ℕ => (1 : ℝ)) t) ∧
+      (∀ t, (fun _ : ℕ => (1 : ℝ)) t =
+        (2 / 3 : ℝ) * Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) (t + 1) *
+          (fun _ : ℕ => (1 : ℝ)) (t + 1)) ∧
+      Tendsto (fun T : ℕ => (2 / 3 : ℝ) ^ T * (fun _ : ℕ => (1 : ℝ)) T *
+        (fun _ : ℕ => (1 : ℝ)) (T + 1)) atTop (𝓝 0) ∧
+      (fun _ : ℕ => (1 : ℝ)) 0 = (fun _ : ℕ => (1 : ℝ)) 0 ∧
+      (∀ t, 0 ≤ (fun _ : ℕ => (1 : ℝ)) t) ∧
+      (∀ t, 0 ≤ hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+        (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t) ∧
+      Tendsto (fun n => ∑ t ∈ range n, (2 / 3 : ℝ) ^ t *
+        (fun y : ℝ => 4 * y - y ^ 2)
+          (RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t))
+        atTop (𝓝 U) ∧
+      Tendsto (fun n => ∑ t ∈ range n, (2 / 3 : ℝ) ^ t *
+        (fun y : ℝ => 4 * y - y ^ 2)
+          (hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+            (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t))
+        atTop (𝓝 U') ∧
+      U' ≤ U ∧
+      ∀ t, hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+          (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t =
+        RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t := by
+  have hconsVal : ∀ t, RamseySufficient.cons (1 / 2) 2 (1 / 2)
+      (fun _ : ℕ => (1 : ℝ)) t = 3 / 2 := by
+    intro t
+    unfold RamseySufficient.cons fK
+    norm_num
+  have hRp : ∀ t, Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t = 3 / 2 := by
+    intro t
+    unfold Rp rgross mpk
+    norm_num
+  have hwp : ∀ t, wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ)) t = 1 := by
+    intro t
+    unfold wp wage
+    norm_num
+  have hhcons : ∀ t, hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+      (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t = 3 / 2 := by
+    intro t
+    unfold hcons
+    rw [hRp t, hwp t]
+    norm_num
+  have hβ : 0 ≤ (2 / 3 : ℝ) := by norm_num
+  have hk : ∀ t, 0 < (fun _ : ℕ => (1 : ℝ)) t := fun _ => by norm_num
+  have hsg : ∀ t x, 0 ≤ x →
+      (fun y : ℝ => 4 * y - y ^ 2) x ≤
+        (fun y : ℝ => 4 * y - y ^ 2)
+            (RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t) +
+          (fun _ : ℕ => (1 : ℝ)) t *
+            (x - RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t) := by
+    intro t x _
+    rw [hconsVal t]
+    show 4 * x - x ^ 2 ≤ 4 * (3 / 2) - (3 / 2 : ℝ) ^ 2 + 1 * (x - 3 / 2)
+    nlinarith [sq_nonneg (x - 3 / 2)]
+  have hd : ∀ t, 0 ≤ (fun _ : ℕ => (1 : ℝ)) t := fun _ => by norm_num
+  have heu : ∀ t, (fun _ : ℕ => (1 : ℝ)) t =
+      (2 / 3 : ℝ) * Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) (t + 1) *
+        (fun _ : ℕ => (1 : ℝ)) (t + 1) := by
+    intro t
+    rw [hRp (t + 1)]
+    norm_num
+  have htvc : Tendsto (fun T : ℕ => (2 / 3 : ℝ) ^ T * (fun _ : ℕ => (1 : ℝ)) T *
+      (fun _ : ℕ => (1 : ℝ)) (T + 1)) atTop (𝓝 0) := by
+    have h := tendsto_pow_atTop_nhds_zero_of_lt_one (show (0 : ℝ) ≤ 2 / 3 by norm_num)
+      (show (2 / 3 : ℝ) < 1 by norm_num)
+    simpa using h
+  have hgeo : Tendsto (fun n => ∑ t ∈ range n, (2 / 3 : ℝ) ^ t * (15 / 4 : ℝ))
+      atTop (𝓝 (45 / 4)) := by
+    have h := ((hasSum_geometric_of_lt_one (show (0 : ℝ) ≤ 2 / 3 by norm_num)
+      (show (2 / 3 : ℝ) < 1 by norm_num)).mul_right (15 / 4 : ℝ)).tendsto_sum_nat
+    norm_num at h
+    exact h
+  have hU : Tendsto (fun n => ∑ t ∈ range n, (2 / 3 : ℝ) ^ t *
+      (fun y : ℝ => 4 * y - y ^ 2)
+        (RamseySufficient.cons (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)) t))
+      atTop (𝓝 (45 / 4)) := by
+    refine hgeo.congr fun n => ?_
+    exact sum_congr rfl fun t _ => by rw [hconsVal t]; norm_num
+  have hU' : Tendsto (fun n => ∑ t ∈ range n, (2 / 3 : ℝ) ^ t *
+      (fun y : ℝ => 4 * y - y ^ 2)
+        (hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+          (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t))
+      atTop (𝓝 (45 / 4)) := by
+    refine hgeo.congr fun n => ?_
+    exact sum_congr rfl fun t _ => by rw [hhcons t]; norm_num
+  have hc' : ∀ t, 0 ≤ hcons (Rp (1 / 2) 2 (1 / 2) (fun _ : ℕ => (1 : ℝ)))
+      (wp (1 / 2) 2 (fun _ : ℕ => (1 : ℝ))) (fun _ : ℕ => (1 : ℝ)) t := by
+    intro t
+    rw [hhcons t]
+    norm_num
+  have hmain := planner_is_equilibrium (α := (1 / 2 : ℝ)) (A := (2 : ℝ))
+    (δ := (1 / 2 : ℝ)) (β := (2 / 3 : ℝ)) hβ (fun y : ℝ => 4 * y - y ^ 2)
+    (k := fun _ : ℕ => (1 : ℝ)) (d := fun _ : ℕ => (1 : ℝ)) hk hsg hd heu htvc
+    (a' := fun _ : ℕ => (1 : ℝ)) rfl hd hc' (45 / 4) (45 / 4) hU hU'
+  exact ⟨45 / 4, 45 / 4, hβ, hk, hsg, hd, heu, htvc, rfl, hd, hc', hU, hU',
+    hmain.1, hmain.2⟩
+
 end ConcaveDecentral
 
 #print axioms ConcaveDecentral.tele_eq
@@ -217,3 +339,4 @@ end ConcaveDecentral
 #print axioms ConcaveDecentral.planner_is_equilibrium
 #print axioms ConcaveDecentral.equilibrium_is_planner
 #print axioms ConcaveDecentral.equilibrium_is_optimum
+#print axioms ConcaveDecentral.planner_is_equilibrium_witness
