@@ -629,8 +629,8 @@ theorem negative_constant_governance (par : DynamicComputeEquilibriumState.Compu
 /-- **Non-vacuity witness for feedback closure.** The Stage
 1256 stationary witness economy — unit stocks, derived regime
 and self-step at the stationary selection, satisfies closure. -/
-theorem feedback_closure_witness : ∃ (par : DynamicComputeEquilibriumState
-        .ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+theorem feedback_closure_witness : ∃ (par :
+      DynamicComputeEquilibriumState.ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))
       (Good : Set (ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1)))
@@ -671,8 +671,8 @@ theorem feedback_closure_witness : ∃ (par : DynamicComputeEquilibriumState
 /-- **Non-vacuity witness with adoption.** The Stage 1270
 witness economy: validity and positive floors hold,
 compatibility holds, and the governed equilibrium adopts the challenger. -/
-theorem governed_feedback_witness : ∃ (par : DynamicComputeEquilibriumState
-        .ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+theorem governed_feedback_witness : ∃ (par :
+      DynamicComputeEquilibriumState.ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (V : DynamicComputeEquilibriumState.ParamsValid (I := Fin 1) (κ := Fin 1) (J := Fin 1) par)
       (b : InvariantDomainAndTruncation.DomainBounds)
       (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))

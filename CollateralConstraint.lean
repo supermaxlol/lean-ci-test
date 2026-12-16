@@ -299,8 +299,8 @@ theorem investment_r1_mono_chi {χ₁ χ₂ : ℝ} (hχ : χ₁ ≤ χ₂)
       ≤ investmentR1At own χ₂ land sought := by
   unfold investmentR1At borrowingBoundAt
   exact max_le_max le_rfl (min_le_min le_rfl
-    (add_le_add_left
-      (mul_le_mul_of_nonneg_right hχ hland) own))
+    (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_right hχ hland)))
 
 /-- R1 investment is monotone in pledgeable land value at a
 non-negative pledgeability share. -/
@@ -311,8 +311,8 @@ theorem investment_r1_mono_land {land₁ land₂ : ℝ}
       ≤ investmentR1At own χ land₂ sought := by
   unfold investmentR1At borrowingBoundAt
   exact max_le_max le_rfl (min_le_min le_rfl
-    (add_le_add_left
-      (mul_le_mul_of_nonneg_left hland hχ) own))
+    (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_left hland hχ)))
 
 /-- **Aggregation, stated explicitly.** Operator debts within
 their collateral bounds sum to at most the pledgeability share

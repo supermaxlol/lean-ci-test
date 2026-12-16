@@ -262,7 +262,7 @@ theorem r0_lifts_to_banned
     ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms,
       eq.base = base ∧ (∀ t, eq.debt t = 0) ∧
         ∀ t, eq.netBorrowing t = 0 := by
-  have hpath : DebtRegimeEquilibrium.DebtPathValid terms T
+  have hpath : DebtRegimeEquilibrium.DebtPathValid (I := I) terms T
       (fun _ => 0) (fun _ _ => 0) (fun _ => 0) :=
     ⟨fun t _ => le_rfl, fun t _ => hcap, fun t _ => by ring,
       fun t _ => by simp, fun i t _ => le_rfl,
@@ -270,7 +270,9 @@ theorem r0_lifts_to_banned
   obtain ⟨eq, hbase, hdebt, hnb⟩ :=
     DebtRegimeEquilibrium.debt_equilibrium_exists par menu b T
       terms base hpath
-  exact ⟨eq, hbase, fun t => by rw [hdebt], fun t => by rw [hnb]⟩
+  have hd : ∀ t, eq.debt t = 0 := fun t => by rw [hdebt]
+  have hn : ∀ t, eq.netBorrowing t = 0 := fun t => by rw [hnb]
+  exact ⟨eq, hbase, hd, hn⟩
 
 /-- The equal-value equity share replacing a debt claim of face
 `D` on receipts `R` under state weights `π`: expected debt
@@ -297,23 +299,36 @@ theorem replacement_preserves_value {S : Type*} [Fintype S]
         (fun s => replacementShare π R D * R s)
       = RiskAdjustedComputeEquityValuation.equityValue π
           (fun s => min D (R s)) := by
-  have hmin_nonneg : 0 ≤ ShockIncidence.E π (fun s => min D (R s)) :=
-    Finset.sum_nonneg fun s _ =>
+  have hmin_nonneg : 0 ≤ ShockIncidence.E π (fun s => min D (R s)) := by
+    unfold ShockIncidence.E
+    exact Finset.sum_nonneg fun s _ =>
       mul_nonneg (hπ s) (le_min hD (hR s))
   have hmin_le : ShockIncidence.E π (fun s => min D (R s))
-      ≤ ShockIncidence.E π R :=
-    Finset.sum_le_sum fun s _ =>
+      ≤ ShockIncidence.E π R := by
+    unfold ShockIncidence.E
+    exact Finset.sum_le_sum fun s _ =>
       mul_le_mul_of_nonneg_left (min_le_right D (R s)) (hπ s)
   have hα : replacementShare π R D * ShockIncidence.E π R
       = ShockIncidence.E π (fun s => min D (R s)) := by
     unfold replacementShare
     exact div_mul_cancel₀ _ (ne_of_gt hE)
-  refine ⟨div_nonneg hmin_nonneg hE.le,
-    (div_le_one hE).2 hmin_le, hα, ?_⟩
-  unfold RiskAdjustedComputeEquityValuation.equityValue
-    StateContingentComputeClaims.priceOf ShockIncidence.E at hα ⊢
-  rw [← hα, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun s _ => by ring
+  have hshare_nonneg : 0 ≤ replacementShare π R D := by
+    unfold replacementShare
+    exact div_nonneg hmin_nonneg hE.le
+  have hshare_le : replacementShare π R D ≤ 1 := by
+    unfold replacementShare
+    exact (div_le_one hE).2 hmin_le
+  have hvalue :
+      RiskAdjustedComputeEquityValuation.equityValue π
+          (fun s => replacementShare π R D * R s)
+        = RiskAdjustedComputeEquityValuation.equityValue π
+            (fun s => min D (R s)) := by
+    unfold RiskAdjustedComputeEquityValuation.equityValue
+      StateContingentComputeClaims.priceOf
+    unfold ShockIncidence.E at hα
+    rw [← hα, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun s _ => by ring
+  exact ⟨hshare_nonneg, hshare_le, hα, hvalue⟩
 
 /-- **Replacement changes incidence.** Equal value is not equal
 incidence: the fixed claimant's loss against capital is exactly
@@ -471,11 +486,15 @@ theorem replacement_not_equilibrium_map :
   rw [hdebt0] at hgap
   unfold DebtRegimeEquilibrium.interestOn at hgap
   norm_num at hgap
-  refine ⟨⟨Unit, par, menu, b, eq, hdebt, hcap, ?_⟩,
+  have hne : (equityReplacement par menu b 2
+        DebtRegimeEquilibrium.witnessTerms hcap
+        eq).invComputeCash 0
+      ≠ eq.invComputeCash 0 := by
+    intro hEqCash
+    rw [hEqCash] at hgap
+    linarith [hsucc]
+  exact ⟨⟨Unit, par, menu, b, eq, hdebt, hcap, hne⟩,
     OwnershipShareMap.vote_cap_changes_rule⟩
-  intro hEqCash
-  rw [hEqCash] at hgap
-  linarith [hsucc]
 
 /-- **Non-vacuity witness.** The Stage 1292 witness economy in
 both arms: the banned and allowed terms form a `SameEconomy`
@@ -531,14 +550,30 @@ theorem regime_comparison_witness :
   rw [hdebt0] at hgap
   unfold DebtRegimeEquilibrium.interestOn at hgap
   norm_num at hgap
-  refine ⟨⟨Unit, par, menu, b,
-    ⟨rfl, rfl, rfl, rfl, rfl⟩, eq, hdebt, hcap, fun t => rfl, rfl, ?_⟩,
-    ?_, by norm_num, by norm_num⟩
-  · linarith [hsucc]
-  · unfold replacementShare ShockIncidence.E
-    rw [Fin.sum_univ_two, Fin.sum_univ_two]
-    norm_num [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+  have hsame : SameEconomy par menu b 2
+      (bannedTerms DebtRegimeEquilibrium.witnessTerms)
+      DebtRegimeEquilibrium.witnessTerms :=
+    ⟨by simp [bannedTerms, Regime.flag,
+        DebtRegimeEquilibrium.witnessTerms],
+      by simp [Regime.flag, DebtRegimeEquilibrium.witnessTerms],
+      rfl, rfl, rfl⟩
+  have hdebt0' : ∀ t, (equityReplacement par menu b 2
+        DebtRegimeEquilibrium.witnessTerms hcap eq).debt t = 0 :=
+    fun t => rfl
+  have hbase' : (equityReplacement par menu b 2
+        DebtRegimeEquilibrium.witnessTerms hcap eq).base
+      = eq.base := rfl
+  have hgap' : eq.invComputeCash 0
+        - (equityReplacement par menu b 2
+            DebtRegimeEquilibrium.witnessTerms hcap
+            eq).invComputeCash 0 = 1 / 4 := by
+    linarith [hgap, hsucc]
+  have hshare : replacementShare ![1 / 2, 1 / 2] ![1, 2] (3 / 2)
+      = 5 / 6 := by
+    norm_num [replacementShare, ShockIncidence.E, Fin.sum_univ_two,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  exact ⟨⟨Unit, par, menu, b, hsame, eq, hdebt, hcap, hdebt0',
+    hbase', hgap'⟩, hshare, by norm_num, by norm_num⟩
 
 #print axioms RegimeComparisonFrame.same_economy_shadow_rate
 #print axioms RegimeComparisonFrame.restriction_recovers_r0
