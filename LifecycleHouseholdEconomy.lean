@@ -1032,4 +1032,77 @@ theorem witness_concrete :
 
 #print axioms LifecycleHouseholdEconomy.witness_concrete
 
+/-- **Headline.** This joins the main lifecycle legs.
+Budget identity, smoothed consumption, dividend retirement,
+labour lifecycle and ownership accumulation hold together.
+PARTIAL. OPEN derivation: hours and saving chosen jointly
+from preferences over the lifecycle. -/
+theorem lifecycle_headline {e : LifecycleHousehold}
+    (c : ℕ → ℝ) (hR : 0 < e.grossReturn)
+    (hR1 : e.grossReturn = 1)
+    (hrev : 0 < (1 - e.wageShare) * e.revenue)
+    (hyw : 0 ≤ e.youngWage) (hpw : 0 ≤ e.peakWage)
+    (hyh0 : 0 ≤ e.youngHours) (hyh1 : e.youngHours < 1)
+    (hph0 : 0 ≤ e.peakHours) (hph1 : e.peakHours < 1)
+    (hpeak : 0 < e.peakWage * e.peakHours)
+    (hK : 0 < e.capitalValue) :
+    (∀ t : ℕ, wealthPath e c (t + 1)
+      = e.grossReturn * savingAt e c t) ∧
+    wealthPath e (fun _t : ℕ => smoothedConsumption e) 3
+      = 0 ∧
+    (e.consumptionFloor ≤ incomeAt e 2
+      ↔ e.consumptionFloor - e.pension ≤ dividend e) ∧
+    labourIncome e 2 = 0 ∧
+    (∀ n : ℕ, sharePath e c n = e.ownershipShare
+      + (∑ t ∈ Finset.range n, netSavingAt e c t)
+        / e.capitalValue) :=
+  ⟨(budget_identity (e := e) (c := c) hR).1,
+    (consumption_smoothing (e := e) hR1).1,
+    (dividend_sustains_retirement (e := e) hrev).1,
+    (labour_lifecycle (e := e) hyw hpw hyh0 hyh1 hph0 hph1
+      hpeak).2.2.2.2.1,
+    (ownership_accumulation (e := e) (c := c) hK).1⟩
+
+#print axioms LifecycleHouseholdEconomy.lifecycle_headline
+
+/-- **Headline witness.** The witness household and witness
+consumption satisfy every headline hypothesis. -/
+theorem headline_witness :
+    (∀ t : ℕ, wealthPath witnessHousehold
+        witnessConsumption (t + 1)
+      = witnessHousehold.grossReturn
+        * savingAt witnessHousehold witnessConsumption t) ∧
+    wealthPath witnessHousehold
+        (fun _t : ℕ => smoothedConsumption witnessHousehold) 3
+      = 0 ∧
+    labourIncome witnessHousehold 2 = 0 :=
+  let h := lifecycle_headline (e := witnessHousehold)
+    witnessConsumption (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+    (by norm_num [witnessHousehold])
+  ⟨h.1, h.2.1, h.2.2.2.1⟩
+
+#print axioms LifecycleHouseholdEconomy.headline_witness
+
+/-- **NEGATIVE.** Drop `grossReturn = 1`. At gross return two
+smoothed consumption does not exhaust wealth at date three. -/
+theorem headline_NEGATIVE :
+    wealthPath { witnessHousehold with grossReturn := 2 }
+        (fun _t : ℕ => smoothedConsumption
+          { witnessHousehold with grossReturn := 2 }) 3
+      ≠ 0 := by
+  norm_num [wealthPath, smoothedConsumption,
+    lifetimeResources, incomeAt, labourIncome, pensionIncome,
+    dividend, witnessHousehold]
+
+#print axioms LifecycleHouseholdEconomy.headline_NEGATIVE
+
 end LifecycleHouseholdEconomy

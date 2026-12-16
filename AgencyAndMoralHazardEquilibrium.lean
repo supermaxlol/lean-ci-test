@@ -1048,4 +1048,43 @@ theorem witness_concrete :
 
 #print axioms AgencyAndMoralHazardEquilibrium.witness_concrete
 
+/-- **Headline witness.** The witness problem satisfies every
+hypothesis of `agency_moral_hazard_equilibrium`.
+Incentive compatibility matches the threshold. A feasible
+contract exists. Agency cost is nonnegative.
+PARTIAL. OPEN derivation: contract menu choice under
+competing principals. -/
+theorem headline_witness :
+    (IncentiveCompatible witnessProblem
+      ↔ thresholdShare witnessProblem
+        ≤ witnessProblem.agentShare) ∧
+    0 ≤ principalAgencyCost witnessProblem ∧
+    (∃ σ : ℝ, ∃ w : ℝ, 0 ≤ σ ∧ σ ≤ 1 ∧ 0 ≤ w ∧
+      IncentiveCompatibleAt witnessProblem σ w ∧
+      ParticipationAt witnessProblem σ w) := by
+  have h := agency_moral_hazard_equilibrium
+    (a := witnessProblem)
+    (by norm_num [outputGain, outputSpread, witnessProblem])
+    (by norm_num [thresholdShare, thresholdShareOf, outputGain,
+      outputSpread, witnessProblem])
+    (by norm_num [Participation, ParticipationAt,
+      utilityHighAt, expectedHigh, expectedOutput,
+      outputSpread, witnessProblem])
+    (by norm_num [monitoringCost, witnessProblem])
+  exact ⟨h.1, h.2.2.2.1, h.2.2.2.2⟩
+
+#print axioms AgencyAndMoralHazardEquilibrium.headline_witness
+
+/-- **NEGATIVE.** Drop the threshold hypothesis. With high
+effort cost incentive compatibility fails at the stated
+share. -/
+theorem headline_NEGATIVE :
+    ¬ IncentiveCompatible
+        { witnessProblem with effortCost := 100 } := by
+  norm_num [IncentiveCompatible, IncentiveCompatibleAt,
+    utilityLowAt, utilityHighAt, expectedLow, expectedHigh,
+    expectedOutput, outputSpread, witnessProblem]
+
+#print axioms AgencyAndMoralHazardEquilibrium.headline_NEGATIVE
+
 end AgencyAndMoralHazardEquilibrium

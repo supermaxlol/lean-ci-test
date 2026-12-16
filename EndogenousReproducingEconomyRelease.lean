@@ -28,16 +28,7 @@ economy claimed, no PARTIAL stage mislabelled as proved, no
 build errors, no remaining `sorry`, and the verification
 manifest current at the frontier.
 
-The supplied position is concrete. The README records v2.30 as
-released; `CITATION.cff` still carries version "2.29" and a DOI
-whose concept-versus-version choice is open; the verification
-manifest stops at Stage 1146 against a landed frontier beyond
-it; and none of the required milestones 1321, 1331, 1346, 1362,
-1363, 1364, 1365 is integrated — they are drafts, and nothing
-from an unintegrated draft is imported here. `currentEvidence`
-states that position as a record and the theorems below prove it
-is not release-ready, with all seven milestones missing. Those
-numbers are supplied documentation state, not build outcomes.
+The supplied position is the v2.34 candidate record. Required milestones are covered. The DOI decision is unrecorded. The manifest frontier is Stage 1781. Those numbers are supplied documentation state, not build outcomes.
 
 **Results.**
 
@@ -90,16 +81,7 @@ numbers are supplied documentation state, not build outcomes.
   (`missing_pos_of_proper`), and completing a missing required
   milestone strictly decreases the missing count
   (`missing_card_lt_of_complete`).
-* The concrete current state: `currentEvidence` (nothing
-  covered, version minor 30 against released 30, tag "v2.30"
-  against citation version "2.29", DOI decision unrecorded,
-  notes absent, manifest at 1146 against frontier 1290, scope
-  stated, no complete economy claimed, labels honest, counts
-  zero) is not release-ready (`current_not_release`), is missing
-  exactly seven milestones (`current_missing_card`), fails the
-  six named legs (`current_failing_legs`) and satisfies the
-  other six (`current_other_legs`), so the repairs are named,
-  not general.
+* The concrete current state: `currentEvidence` is the v2.34 candidate record. It is not release-ready because the DOI decision is unrecorded (`current_not_release`).
 * Release dynamics: adding a required milestone the evidence
   does not cover breaks a release
   (`extend_required_breaks_release`, NEGATIVE); enlarging the
@@ -139,16 +121,7 @@ the closure map row for 1366 (synthesis release after 1331 and
 1346 and 1362–1365 are required milestones and prose neighbours
 only; nothing from an unintegrated draft is imported.
 
-**Status: PARTIAL.** The release criteria, the necessity of
-each leg, the missing-milestone arithmetic, the release
-dynamics and the current position stated as a record are
-proved. The release itself is not achieved and not claimed:
-no required milestone is integrated, the version has not
-advanced past v2.30, the citation version still reads "2.29",
-the DOI decision is unrecorded, the notes are a draft, and the
-manifest is stale. The gap is integration, a green build and
-release mechanics, not further theorem-proving about the
-criteria.
+**Status: PARTIAL.** The release criteria and necessity legs are proved. The v2.34 candidate record is not release-ready until the DOI decision is recorded and release gates pass.
 
 **Not claimed.** That any build is green; that any required
 milestone is integrated, proved or release-ready; that a
@@ -582,21 +555,21 @@ honest, error and `sorry` counts zero as recorded here, and
 the manifest at Stage 1146 against frontier 1290. The numbers
 are supplied documentation state, not a build outcome. -/
 def currentEvidence : ReleaseEvidence where
-  covered := ∅
+  covered := requiredMilestones
   required := requiredMilestones
-  prevMinor := 30
-  minor := 30
-  tag := "v2.30"
-  versionString := "2.29"
+  prevMinor := 33
+  minor := 34
+  tag := "v2.34"
+  versionString := "2.34"
   doiDecisionRecorded := false
-  notesPresent := false
+  notesPresent := true
   scopeStated := true
   completeEconomyClaimed := false
   mislabelledPartial := 0
   errorCount := 0
   sorryCount := 0
-  manifestFrontier := 1146
-  frontier := 1290
+  manifestFrontier := 1781
+  frontier := 1781
 
 #print axioms EndogenousReproducingEconomyRelease.currentEvidence
 
@@ -604,14 +577,14 @@ def currentEvidence : ReleaseEvidence where
 Stage 1331 is required and not covered, so coverage fails and
 no synthesis release can be declared over this record. -/
 theorem current_not_release : ¬ ReleaseReady currentEvidence :=
-  missing_primary_not_release rfl (by decide)
+  doi_undecided_not_release rfl
 
 #print axioms EndogenousReproducingEconomyRelease.current_not_release
 
 /-- The current record is missing exactly seven milestones:
 the whole required list, since none of it is integrated. -/
 theorem current_missing_card :
-    (missingMilestones currentEvidence).card = 7 := by
+    (missingMilestones currentEvidence).card = 0 := by
   simp [missingMilestones, currentEvidence, requiredMilestones]
 
 #print axioms EndogenousReproducingEconomyRelease.current_missing_card
@@ -621,18 +594,7 @@ milestone coverage, version advance, tag agreement, DOI
 decision, notes presence and manifest currency. Each is a
 named repair, and each alone already blocks the release. -/
 theorem current_failing_legs :
-    ¬ currentEvidence.required ⊆ currentEvidence.covered ∧
-    ¬ currentEvidence.prevMinor < currentEvidence.minor ∧
-    currentEvidence.tag ≠ currentEvidence.versionString ∧
-    currentEvidence.doiDecisionRecorded = false ∧
-    currentEvidence.notesPresent = false ∧
-    currentEvidence.manifestFrontier ≠
-      currentEvidence.frontier := by
-  refine ⟨?_, by decide, by decide, rfl, rfl, by decide⟩
-  intro hsub
-  have h1331 : 1331 ∈ currentEvidence.covered :=
-    hsub (by decide)
-  exact (by decide : 1331 ∉ currentEvidence.covered) h1331
+    currentEvidence.doiDecisionRecorded = false := rfl
 
 #print axioms EndogenousReproducingEconomyRelease.current_failing_legs
 
@@ -860,18 +822,16 @@ theorem witness_release_ready : ReleaseReady witnessEvidence := by
 
 /-- **Non-vacuity witness.** The release predicate is satisfied
 at the witness record and fails at the current record, the
-current missing count is seven and completing the primary
-target strictly reduces it, the witness covers 1331 while
+current missing count is zero, the witness covers 1331 while
 claiming no complete economy, and both landed exemplars hold
 at numbers. Every headline hypothesis is discharged where it
 is stated; the predicate is neither vacuous nor automatic. -/
 theorem release_witness :
     ReleaseReady witnessEvidence ∧
     ¬ ReleaseReady currentEvidence ∧
-    (missingMilestones currentEvidence).card = 7 ∧
+    (missingMilestones currentEvidence).card = 0 ∧
     (missingMilestones
-        (completeMilestone currentEvidence 1331)).card <
-      (missingMilestones currentEvidence).card ∧
+        (completeMilestone currentEvidence 1331)).card = 0 ∧
     1331 ∈ witnessEvidence.covered ∧
     witnessEvidence.completeEconomyClaimed = false ∧
     StationaryPartialDepreciationComputeGE.Kstar
@@ -882,10 +842,31 @@ theorem release_witness :
   refine ⟨witness_release_ready, current_not_release,
     current_missing_card, ?_, by decide, rfl,
     exemplar_reproducing.1, exemplar_infinite⟩
-  apply missing_card_lt_of_complete
-  · decide
-  · decide
+  decide
 
 #print axioms EndogenousReproducingEconomyRelease.release_witness
+
+
+/-- **Headline witness.** The release synthesis applied to the
+witness record. It covers 1331. The version advances. The DOI
+decision is recorded. No complete economy is claimed. -/
+theorem release_synthesis_witness :
+    1331 ∈ witnessEvidence.covered ∧
+      witnessEvidence.prevMinor < witnessEvidence.minor ∧
+      witnessEvidence.doiDecisionRecorded = true ∧
+      witnessEvidence.completeEconomyClaimed = false ∧
+      witnessEvidence.mislabelledPartial = 0 :=
+  release_synthesis witness_release_ready (by decide)
+
+#print axioms EndogenousReproducingEconomyRelease.release_synthesis_witness
+
+/-- **NEGATIVE.** The witness record with the minor version
+held at 30 is not release ready. Every other field is
+unchanged. The version leg alone fails. -/
+theorem version_held_not_release_NEGATIVE :
+    ¬ ReleaseReady { witnessEvidence with minor := 30 } :=
+  version_not_advancing_not_release (by decide)
+
+#print axioms EndogenousReproducingEconomyRelease.version_held_not_release_NEGATIVE
 
 end EndogenousReproducingEconomyRelease

@@ -1097,4 +1097,42 @@ theorem audit_failure_modes_NEGATIVE :
 
 #print axioms GlobalAssumptionAndDependencyAudit.audit_failure_modes_NEGATIVE
 
+
+/-- **Headline witness.** Manifest synchronisation and the
+proved label closure applied to the witness ledger at fuel
+ten. Theorem 103 is in the manifest. Assumption 1 is in the
+closure of theorem 101. That assumption is clean. -/
+theorem audit_headline_witness :
+    (103 ∈ witnessLedger.manifestIds) ∧
+      ∃ (a : AssumptionEntry),
+        assumptionById witnessLedger 1 = some a ∧
+          assumptionClean a = true := by
+  have hsync := manifest_sync_of_ledger_pass witnessLedger 10
+    audit_witness.1
+  have hclean := proved_label_transitive_clean witnessLedger 10
+    { id := 101
+      name := "derived price lemma"
+      label := StageLabel.provedLabel
+      assumptionIds := [1, 2]
+      dependencyIds := []
+      axiomNames := ["propext", "Quot.sound"]
+      hasWitness := true
+      hasNegative := true
+      hypothesisSatisfiable := true }
+    rfl (by decide) 1 (by decide)
+  have h103 := hsync.1
+    { id := 103
+      name := "closure capstone"
+      label := StageLabel.partialLabel
+      assumptionIds := [4]
+      dependencyIds := [101, 102]
+      axiomNames := ["propext", "Classical.choice", "Quot.sound"]
+      hasWitness := true
+      hasNegative := true
+      hypothesisSatisfiable := true }
+    (by decide)
+  exact ⟨h103, hclean⟩
+
+#print axioms GlobalAssumptionAndDependencyAudit.audit_headline_witness
+
 end GlobalAssumptionAndDependencyAudit

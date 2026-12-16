@@ -1013,4 +1013,55 @@ theorem witness_concrete :
       capitalPerCapita, ownershipPerCapita, generationAdults, generationPopulation]
 #print axioms DemographyAndMigration.witness_concrete
 
+/-- **Headline.** This joins the main demography legs.
+Population accounting, replacement and dependency hold
+together.
+PARTIAL. OPEN derivation: fertility and migration chosen
+from household preferences and wages. -/
+theorem demography_headline {e : DemographicEconomy}
+    (hf : 0 < e.fertilityRate) (hsc : 0 < e.childSurvival)
+    (hcost : 0 < e.childRearingCost) :
+    (∀ children : ℝ, ∀ adults : ℝ, ∀ old : ℝ,
+      nextPopulation e children adults old
+        = totalPopulation children adults old
+          + births e adults
+          - deaths e children adults old) ∧
+    0 < netReproductionRate e ∧
+    (∀ adults : ℝ, nextAdults e (nextChildren e adults)
+      = generationAdults e adults) ∧
+    (∀ children : ℝ, ∀ adults : ℝ, ∀ old : ℝ,
+      0 < adults → 0 < children + old →
+      dependencyRatio children adults old
+        * supportRatio children adults old = 1) :=
+  ⟨(population_accounting (e := e)).1,
+    (replacement_threshold (e := e) hf hsc).1,
+    (replacement_threshold (e := e) hf hsc).2.1,
+    fun children adults old ha hc =>
+      ((dependency_and_support (e := e) hcost).1 children
+        adults old ha hc).1⟩
+
+#print axioms DemographyAndMigration.demography_headline
+
+/-- **Headline witness.** The witness economy satisfies every
+headline hypothesis. -/
+theorem headline_witness :
+    0 < netReproductionRate witnessEconomy ∧
+    dependencyRatio 10 20 5 * supportRatio 10 20 5 = 1 :=
+  let h := demography_headline (e := witnessEconomy)
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+  ⟨h.2.1, h.2.2.2 10 20 5 (by norm_num) (by norm_num)⟩
+
+#print axioms DemographyAndMigration.headline_witness
+
+/-- **NEGATIVE.** Drop `0 < fertilityRate`. With negative
+fertility the reproduction rate is not positive. -/
+theorem headline_NEGATIVE :
+    ¬ 0 < netReproductionRate
+        { witnessEconomy with fertilityRate := -2 } := by
+  norm_num [netReproductionRate, witnessEconomy]
+
+#print axioms DemographyAndMigration.headline_NEGATIVE
+
 end DemographyAndMigration
