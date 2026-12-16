@@ -141,6 +141,7 @@ def sharePathOf (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EqualPatienceFrozen.sharePathOf
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Equal patience makes the derived log weights constant. -/
 theorem weightsOf_eq_const
     (par : ComputeEquilibriumParams I κ J) {c : ℝ}
@@ -150,6 +151,7 @@ theorem weightsOf_eq_const
 
 #print axioms EqualPatienceFrozen.weightsOf_eq_const
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Saving contributes nothing at equal patience.** The
 joined successor is bare issuance at the used rule: equal
 weights make `saveStep` the identity (Stage 1127
@@ -169,6 +171,7 @@ theorem successor_eq_issue
 
 #print axioms EqualPatienceFrozen.successor_eq_issue
 
+omit [DecidableEq I] [Nonempty I] in
 /-- A constitution with low rule `1` always uses rule `1`,
 whatever the vote: both branches of `votedRule` are `1`. -/
 theorem lamUsed_lo_one
@@ -182,6 +185,7 @@ theorem lamUsed_lo_one
 
 #print axioms EqualPatienceFrozen.lamUsed_lo_one
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Headline: frozen in the no-grant regime.** Equal
 patience and used rule `1` at every date give a constant share
 path at any issuance rate and any initial split. Derived.
@@ -208,6 +212,7 @@ theorem frozen_no_grant
 
 #print axioms EqualPatienceFrozen.frozen_no_grant
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Frozen under a low rule of one.** The sufficient
 constitution condition: `lo = 1` freezes the path with no
 hypothesis on the vote. -/
@@ -220,10 +225,11 @@ theorem frozen_lo_one
     (hx0 : VotedOwnership.Simplex x0) :
     ∀ t, sharePathOf par con γi x0 t = x0 :=
   frozen_no_grant par hc hβeq con γi hγi x0 hx0
-    (fun t => lamUsed_lo_one con hlo _)
+    (fun _t => lamUsed_lo_one con hlo _)
 
 #print axioms EqualPatienceFrozen.frozen_lo_one
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Frozen exactly in two regimes.** At equal patience and a
 constant rule `lam`, one-step constancy at every simplex split
 holds exactly when `lam = 1 ∨ γi = 0`, given at least two
@@ -281,6 +287,7 @@ theorem frozen_iff
 
 #print axioms EqualPatienceFrozen.frozen_iff
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Constant-rule identification.** When the used rule is a
 constant `lam` at every date, the joined path is Stage 893's
 joint path at constant patience. No new path dynamics. -/
@@ -320,6 +327,7 @@ theorem sharePathOf_eq_jointPath
 
 #print axioms EqualPatienceFrozen.sharePathOf_eq_jointPath
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: a grant moves shares.** Equal patience with
 positive issuance and constant used rule below one does not
 freeze shares: deviation from uniform decays exactly by
@@ -374,6 +382,7 @@ theorem grant_moves_shares
 
 #print axioms EqualPatienceFrozen.grant_moves_shares
 
+omit [DecidableEq I] in
 /-- **Only the vote is frozen under grant.** At equal patience
 the share-weighted vote along the constant-rule path equals
 its initial value at every date (Stage 1181
@@ -394,6 +403,7 @@ theorem vote_frozen {γi lam lo c : ℝ} {x0 : I → ℝ}
 
 #print axioms EqualPatienceFrozen.vote_frozen
 
+omit [DecidableEq I] in
 /-- **Retaken-vote form.** Stage 1228
 `equal_patience_regression`, first leg: at constant patience
 the retaken vote is its initial value at every date. Cited in
@@ -449,10 +459,11 @@ theorem grant_rule_attainable :
           (![3 / 5, 1 / 5, 1 / 5] : Fin 3 → ℝ))
         (![3 / 5, 1 / 5, 1 / 5] : Fin 3 → ℝ)
     then (0 : ℝ) else 1) = 0
-  rw [hcapped, if_pos hab]
+  rw [hcapped, ite_eq_left hab]
 
 #print axioms EqualPatienceFrozen.grant_rule_attainable
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: indeterminacy made dynamic.** At low rule `1`
 the stationary share set is the whole simplex: every split is
 a fixed point and a constant path. Under grant the stationary
@@ -485,11 +496,12 @@ theorem indeterminacy_dynamic
       EqualPatienceN.stationary_unique γi lam c hγi hlam1 hc x
         hx hstep i⟩
   ext x
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   exact ⟨fun h => h.1, fun hx => ⟨hx, hfix x hx⟩⟩
 
 #print axioms EqualPatienceFrozen.indeterminacy_dynamic
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **GE regression.** Stage 1131 holdings at the stationary
 aggregate equal initial holdings at every date for any two
 divisions with the same aggregate (Stage 1131
@@ -525,6 +537,7 @@ theorem ge_regression
 
 #print axioms EqualPatienceFrozen.ge_regression
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Curvature does not thaw equal patience.** CRRA weights
 at equal patience are the constant `c ^ (1 / par.σ)`, the CRRA
 successor is bare issuance, and at low rule `1` every split

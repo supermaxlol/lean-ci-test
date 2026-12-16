@@ -244,7 +244,7 @@ collusion persists when the challenger reward does not cover bond plus cost, and
 challenge pays exactly when it does. Recognition is secure only up to the bound. -/
 theorem bribery_bound {A : Type*} [Fintype A] (r : AttestationRegime A)
     (hRS : -r.slash < r.reward) (θ : Bool) (prof : A → Bool)
-    (hcard : (AdversarialEvidenceGE.liars prof θ).card = r.k) (hk1 : 1 ≤ r.k)
+    (hcard : (AdversarialEvidenceGE.liars prof θ).card = r.k) (_hk1 : 1 ≤ r.k)
     (hk2 : 2 ≤ r.k) (hkn : r.k + 1 ≤ Fintype.card A)
     (ρ D_b cst : ℝ) (m : ℕ) (hnoch : ρ * r.slash * m ≤ D_b + cst) :
     (∀ b : A → ℝ,

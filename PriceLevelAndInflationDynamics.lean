@@ -652,7 +652,7 @@ theorem claims_and_real_return {e : PriceEconomy} (hM : 0 < e.moneyStock)
         ring
       rw [h1piEq]
       unfold inflationRate
-      field_simp [hPne, hfactorne] <;> ring
+      field_simp [hPne, hfactorne]
     · have hloss : realClaimValue e (nextPriceLevel e)
           < realClaimValue e (priceLevel e) := by
         rw [show realClaimValue e (nextPriceLevel e)
@@ -799,10 +799,10 @@ with positive target inflation can both return to the anchor next period and hit
 inflation target. The two anchors are different commitments: one promises a level, the
 other a rate of change, and after an overshoot they demand opposite signs. -/
 theorem anchor_conflict_NEGATIVE {e : PriceEconomy} (hM : 0 < e.moneyStock)
-    (hY : 0 < e.realOutput) (hV : 0 < e.velocity) (hanchor : 0 < e.anchorPriceLevel)
+    (hY : 0 < e.realOutput) (hV : 0 < e.velocity) (_hanchor : 0 < e.anchorPriceLevel)
     (habove : e.anchorPriceLevel < priceLevel e) (htarget : 0 < e.targetInflation)
-    (hmu : -1 < e.moneyGrowth) (hg : -1 < e.outputGrowth)
-    (hnu : -1 < e.velocityGrowth) :
+    (_hmu : -1 < e.moneyGrowth) (hg : -1 < e.outputGrowth)
+    (_hnu : -1 < e.velocityGrowth) :
     e.anchorPriceLevel / priceLevel e - 1 < 0 ∧
     ¬ (nextPriceLevel e = e.anchorPriceLevel ∧ inflationRate e = e.targetInflation) ∧
     (nextPriceLevel e = e.anchorPriceLevel
@@ -820,7 +820,7 @@ theorem anchor_conflict_NEGATIVE {e : PriceEconomy} (hM : 0 < e.moneyStock)
       have hnext : nextPriceLevel e = priceLevel e * inflationFactor e := by
         unfold nextPriceLevel nextMoneyStock nextVelocity nextRealOutput priceLevel
           inflationFactor
-        field_simp <;> ring
+        field_simp
       rw [hboth.1] at hnext
       have hfac : inflationFactor e = e.anchorPriceLevel / priceLevel e := by
         rw [eq_div_iff (ne_of_gt hP)]
@@ -832,7 +832,7 @@ theorem anchor_conflict_NEGATIVE {e : PriceEconomy} (hM : 0 < e.moneyStock)
     have hnext : nextPriceLevel e = priceLevel e * inflationFactor e := by
       unfold nextPriceLevel nextMoneyStock nextVelocity nextRealOutput priceLevel
         inflationFactor
-      field_simp <;> ring
+      field_simp
     rw [hnextanchor] at hnext
     have hfac : inflationFactor e = e.anchorPriceLevel / priceLevel e := by
       rw [eq_div_iff (ne_of_gt hP)]

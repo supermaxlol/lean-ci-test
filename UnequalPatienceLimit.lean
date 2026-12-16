@@ -141,6 +141,7 @@ def patientSetOf (par : ComputeEquilibriumParams I κ J) :
 
 #print axioms UnequalPatienceLimit.patientSetOf
 
+omit [DecidableEq I] [Nonempty I] in
 /-- Membership in the patient set is maximality. -/
 theorem mem_patientSetOfW (w : I → ℝ) (i : I) :
     i ∈ patientSetOfW w ↔ ∀ j, w j ≤ w i := by
@@ -148,6 +149,7 @@ theorem mem_patientSetOfW (w : I → ℝ) (i : I) :
 
 #print axioms UnequalPatienceLimit.mem_patientSetOfW
 
+omit [DecidableEq I] in
 /-- The patient set is nonempty: some type is maximally patient. -/
 theorem patientSetOfW_nonempty (w : I → ℝ) :
     (patientSetOfW w).Nonempty := by
@@ -157,6 +159,7 @@ theorem patientSetOfW_nonempty (w : I → ℝ) :
 
 #print axioms UnequalPatienceLimit.patientSetOfW_nonempty
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- The patient set is Stage 1228's `patientSet` at patience
 `par.βi`, definitionally the same filter. -/
 theorem patientSetOf_eq_patientSet
@@ -171,6 +174,7 @@ theorem patientSetOf_eq_patientSet
 
 #print axioms UnequalPatienceLimit.patientSetOf_eq_patientSet
 
+omit [DecidableEq I] [Nonempty I] in
 /-- The Stage 1181 share path is the Stage 885 joint path:
 Stage 909 `unconstrained_is_special` at constant weights. -/
 theorem sharePath_eq_jointPath (γ lam : ℝ) (w x0 : I → ℝ)
@@ -181,6 +185,7 @@ theorem sharePath_eq_jointPath (γ lam : ℝ) (w x0 : I → ℝ)
 
 #print axioms UnequalPatienceLimit.sharePath_eq_jointPath
 
+omit [DecidableEq I] in
 /-- **Ratio identity on the joined path, division form.** Under
 full pro rata the share ratio to a positive holder shrinks by
 the weight ratio every date. Division form of Stage 903
@@ -203,6 +208,7 @@ theorem ratio_step_joined (γ : ℝ) (hγ : 0 ≤ γ) (w x0 : I → ℝ)
 
 #print axioms UnequalPatienceLimit.ratio_step_joined
 
+omit [DecidableEq I] in
 /-- **Explicit no-grant path.** Full pro rata shares are
 initial shares reweighted by weight powers, renormalised. -/
 theorem sharePath_one_explicit (γ : ℝ) (hγ : 0 ≤ γ)
@@ -252,10 +258,11 @@ theorem sharePath_one_explicit (γ : ℝ) (hγ : 0 ≤ γ)
     have hS1 : (∑ k, w k ^ (t + 1) * x0 k) ≠ 0 :=
       (hD (t + 1)).ne'
     rw [hden, pow_succ (w i) t]
-    field_simp <;> ring
+    field_simp
 
 #print axioms UnequalPatienceLimit.sharePath_one_explicit
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Unique maximum, full pro rata: concentration.** Stage 1181
 `patient_concentration` at the joined log weights, with the
 ratio identity attached. -/
@@ -313,7 +320,7 @@ theorem limit_no_grant_tied_max (γ : ℝ) (hγ : 0 ≤ γ)
           ((mem_patientSetOfW w k).mp hk i0)
       simp only [hk, ↓reduceIte]
       rw [hkw, div_self hbpos.ne']
-      simpa using tendsto_const_nhds (x := x0 k)
+      simp
     · have hlt : w k < b := by
         refine lt_of_le_of_ne (hmax k) fun h => hk ?_
         rw [mem_patientSetOfW]
@@ -328,13 +335,13 @@ theorem limit_no_grant_tied_max (γ : ℝ) (hγ : 0 ≤ γ)
   have hden : Tendsto
       (fun t : ℕ => ∑ k, (w k / b) ^ t * x0 k) atTop
       (𝓝 (∑ j ∈ patientSetOfW w, x0 j)) := by
-    have hsum := tendsto_finset_sum Finset.univ
+    have hsum := tendsto_finsetSum Finset.univ
       (fun k _ => hterm k)
     have heq : ∑ k, (if k ∈ patientSetOfW w then x0 k else 0) =
         ∑ j ∈ patientSetOfW w, x0 j := by
       rw [← Finset.sum_subset (Finset.subset_univ _)
-        (fun k _ hk => if_neg hk)]
-      exact Finset.sum_congr rfl fun k hk => if_pos hk
+        (fun k _ hk => ite_eq_right hk)]
+      exact Finset.sum_congr rfl fun k hk => ite_eq_left hk
     rwa [heq] at hsum
   have hform : ∀ t : ℕ,
       UnequalPatienceComputeGE.sharePath γ 1 w x0 t i =
@@ -367,6 +374,7 @@ theorem limit_no_grant_tied_max (γ : ℝ) (hγ : 0 ≤ γ)
 
 #print axioms UnequalPatienceLimit.limit_no_grant_tied_max
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Grant regime, constant form: unique interior limit.**
 Constant issuance rate and constant rule below full pro rata:
 unique stationary split, global convergence, patience order,
@@ -436,6 +444,7 @@ theorem limit_grant_interior
 
 #print axioms UnequalPatienceLimit.limit_grant_interior
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: no floor, no interior.** Full pro rata with
 unequal patience admits no interior stationary division, and
 above-average patience strictly gains share. Stage 1181. -/
@@ -464,6 +473,7 @@ theorem no_floor_no_interior
 
 #print axioms UnequalPatienceLimit.no_floor_no_interior
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **CRRA weights: ranking preserved, ratio powered.**
 Concentration at `weightsCRRA` with ratio base
 `(par.βi j / par.βi i) ^ (1 / par.σ)`; curvature one recovers
@@ -534,6 +544,7 @@ def joinedPath (par : ComputeEquilibriumParams I κ J)
 
 #print axioms UnequalPatienceLimit.joinedPath
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] [DecidableEq I] in
 /-- The joined path stays on the simplex and positive shares
 stay positive, at any constitution with low rule in `[0, 1]`. -/
 theorem joinedPath_simplex_pos
@@ -591,6 +602,7 @@ theorem joinedPath_simplex_pos
 
 #print axioms UnequalPatienceLimit.joinedPath_simplex_pos
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] [DecidableEq I] in
 /-- **Endogenous rule dichotomy at capped weights.** On the
 joined path: eventually full pro rata concentrates ownership on
 the unique most patient type; eventually bounded away from full
@@ -839,7 +851,7 @@ theorem unequal_patience_witness :
       true_and, not_forall]
     exact ⟨0, by norm_num [Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.head_cons]⟩
-  rw [if_neg hP2] at htied
+  rw [ite_eq_right hP2] at htied
   obtain ⟨ss, hss, hfix, -, -, horder, hfloor⟩ :=
     limit_grant_interior (OwnershipShareMap.witnessParamsOf 1)
       (1 / 4) (1 / 2) (by norm_num) (by norm_num) (by norm_num) hβ

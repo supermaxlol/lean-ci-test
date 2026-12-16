@@ -190,7 +190,7 @@ theorem clearing_price_floor (A α γ K L : ℝ) (q a : κ → ℝ)
       Mh x) :
     JointComputeFactorChoice.unitCost q a ≤ p := by
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation (J := J) (ι := κ) q (fun _ => a)
     cap p x).mp h.supply_br
   have hx0 : ∀ j : J, x j = 0 := fun j =>
@@ -242,6 +242,7 @@ theorem clearing_regimes (A α γ K L : ℝ) (q a : κ → ℝ)
 
 #print axioms EndogenousFactorPriceClearing.clearing_regimes
 
+omit [DecidableEq J] in
 /-- **Clearing identities.** Euler exhaustion on gross output,
 household spending pinned to compute's Euler share, the split
 dividing factor incomes plus rent, the marginal product of
@@ -401,6 +402,7 @@ theorem clearing_price_unique (A α γ K L : ℝ) (q a : κ → ℝ)
 
 #print axioms EndogenousFactorPriceClearing.clearing_price_unique
 
+omit [DecidableEq J] in
 /-- **The scarcity price exists and is unique.** When firm
 demand at unit cost exceeds total capacity, exactly one price
 above unit cost equates firm demand to total capacity:
@@ -458,6 +460,7 @@ theorem scarcity_price_exists (A α γ K L : ℝ) (q a : κ → ℝ)
 
 #print axioms EndogenousFactorPriceClearing.scarcity_price_exists
 
+omit [DecidableEq J] in
 /-- Clearing at a named price: given a positive price at or
 above unit cost and a supply best response aggregating to firm
 demand at that price, factor prices, the split and household
@@ -511,6 +514,7 @@ theorem clearing_of_price (A α γ K L : ℝ) (q a : κ → ℝ)
 
 #print axioms EndogenousFactorPriceClearing.clearing_of_price
 
+omit [DecidableEq J] in
 /-- **Slack clearing is Stage 1174 joint clearing.** At price
 equal to unit cost, a clearing here satisfies Stage 1174
 `JointClearing` field by field, and Stage 1174
@@ -613,7 +617,7 @@ theorem endogenous_clearing_exists (A α γ K L : ℝ) (q a : κ → ℝ)
       (JointComputeFactorChoice.unitCost q a) C cons invG Mh x
       hA hK hL hγ hγ1 hclear rfl).1
   · -- Binding regime: the scarcity price, full capacity.
-    push_neg at hfit
+    push Not at hfit
     obtain ⟨p, ⟨hp_gt, hp_eq⟩, -⟩ :=
       scarcity_price_exists A α γ K L q a cap hA hK hL hγ hγ1 huc
         hcapPos hfit

@@ -126,6 +126,7 @@ noncomputable def grantTransfer (γ lam V0 : ℝ) (xs : I → ℝ) (h : I) : ℝ
   V0 * (1 - lam) * γ * (1 + lam * γ) / (1 + γ) *
     (1 / (Fintype.card I : ℝ) - xs h)
 
+omit [Nonempty I] in
 /-- **Interior splits have aggregate patience strictly below the
 maximum.** If every share is positive, some type is strictly less
 patient than `i`, and no type is more patient than `i`, then
@@ -190,7 +191,7 @@ capital intensity ratio against saving share `b` is the power form
 consumption-share factor `(1 - s) / (1 - b)` is strictly above one
 when additionally `b < 1`. Both legs are stated together. -/
 theorem output_cost_conditional {A α δ s b : ℝ}
-    (hA : 0 < A) (hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ)
+    (hA : 0 < A) (_hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ)
     (hs : 0 < s) (hsb : s < b) (hb1 : b < 1) :
     LabourTransition.ks A α s δ / LabourTransition.ks A α b δ
         = (s / b) ^ (1 / (1 - α)) ∧
@@ -212,6 +213,7 @@ theorem output_cost_conditional {A α δ s b : ℝ}
   · rw [lt_div_iff₀ (by linarith : (0 : ℝ) < 1 - b)]
     linarith
 
+omit [Nonempty I] in
 /-- **NEGATIVE: no output cost at fixed aggregates.** At a fixed pool
 `T`, every simplex split pays out exactly `T`; the floor split and
 the concentration vertex distribute the same aggregate. Any output
@@ -340,7 +342,7 @@ theorem incidence_signed {γ lam V0 : ℝ} {xs : I → ℝ}
     constructor
     · intro hlt
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have : 0 ≤ (1 / (Fintype.card I : ℝ) - xs h) := by linarith
       have := mul_nonneg hc.le this
       linarith

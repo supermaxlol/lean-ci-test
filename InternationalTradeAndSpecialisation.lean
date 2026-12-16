@@ -124,8 +124,8 @@ and a foreign-exchange reserve absorbs a trade deficit.
   `3` earn `120`, but transport at `2` per unit costs `80`, leaving net
   earnings `40` against an import bill of `120`. Gross trade gains do not
   survive the transport wedge in this layer.
-* `trade_deficit_reserve_NEGATIVE` (NEGATIVE): export value `90` against
-  import value `150` is a deficit of `60`; a reserve of `40` falls to
+* `trade_deficit_reserve_NEGATIVE` (NEGATIVE): export value `90` against import
+  value `150` is a deficit of `60`; a reserve of `40` falls to
   `-20`. Trade that is not paid for from earnings or reserves is not
   financed in this layer.
 * `terms_collapse_NEGATIVE` (NEGATIVE): with exports `40` and imports
@@ -155,8 +155,8 @@ two specialised outputs, export and import quantities, four autarky
 quantities, two prices, transport charge per unit, tariff rate, imported
 input share, foreign-exchange reserve.
 **Derived:** opportunity costs, maximum outputs, labour used, consumption
-after trade and gains over autarky, world consumption totals, export and
-import values, terms of trade, trade balance, next reserve, transport
+after trade and gains over autarky, world consumption totals, export and import
+values, terms of trade, trade balance, next reserve, transport
 cost and net earnings, tariff revenue and inclusive cost, imported input
 cost and domestic value added, export and import shares, and all four
 NEGATIVEs.
@@ -721,8 +721,8 @@ theorem scale_and_labour_growth (t : TradeSystem) :
 
 #print axioms InternationalTradeAndSpecialisation.scale_and_labour_growth
 
-/-- **Specialisation concentration.** Export share of home output and
-import share of second-good consumption are stated exactly; retained
+/-- **Specialisation concentration.** Export share of home output and import
+share of second-good consumption are stated exactly; retained
 plus export share is one at positive output; losing the full import
 quantity leaves second-good consumption at domestic output alone, which
 is zero in the specialised layer; a larger export share at fixed output
@@ -835,8 +835,8 @@ theorem absolute_advantage_misread_NEGATIVE :
 #print axioms InternationalTradeAndSpecialisation.absolute_advantage_misread_NEGATIVE
 
 /-- **NEGATIVE: transport erases gains.** Exports `40` at price `3` earn
-`120`; transport at `2` per unit costs `80`, leaving net `40` against an
-import bill of `120`, a shortfall of `80`. -/
+`120`; transport at `2` per unit costs `80`, leaving net `40` against an import
+bill of `120`, a shortfall of `80`. -/
 theorem transport_erases_gains_NEGATIVE :
     (tradeValueOf 3 40 = 120) ∧
     ((2 : ℝ) * 40 = 80) ∧

@@ -377,13 +377,13 @@ theorem no_floor_fixed_quota_fails :
   · intro i
     fin_cases i <;> simp <;> linarith
   · simp only [Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_one]
     ring
   · have htot : VotingPower.weight ![((3 + q) / 4), (1 - q) / 4]
         Finset.univ = 1 := by
       unfold VotingPower.weight
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons]
+        Matrix.cons_val_one]
       ring
     unfold VotingPower.Decisive
     rw [htot, mul_one]
@@ -438,6 +438,7 @@ theorem floor_not_stability :
 
 #print axioms Entrenchment.floor_not_stability
 
+omit [DecidableEq I] in
 /-- **NEGATIVE (principal): no self-entrenchment.** A
 coalition decisive at the current amendment quota lowers
 `amendQuota` itself — to any value whatsoever — in one valid

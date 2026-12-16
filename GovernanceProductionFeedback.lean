@@ -135,6 +135,7 @@ def singletonGame (c : ComputeConstitutionalAmendments.Constitution)
 
 #print axioms GovernanceProductionFeedback.singletonGame
 
+omit [Nonempty I] in
 /-- The governance successor on the singleton menu is the status
 quo: both agenda proposals lie outside the menu, so neither
 adoption test can fire, whatever the payoffs. -/
@@ -159,6 +160,7 @@ theorem govSuccessor_singletonGame (c : ComputeConstitutionalAmendments.Constitu
 
 #print axioms GovernanceProductionFeedback.govSuccessor_singletonGame
 
+omit [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Share prescription closes the realised game.** If the
 production path generates exactly the prescribed shares at
 every date, the Stage 1270 realised game is the supplied game. -/
@@ -172,6 +174,7 @@ theorem realisedGame_eq_of_shares (game : AmendmentBackwardInduction.GovernanceG
 
 #print axioms GovernanceProductionFeedback.realisedGame_eq_of_shares
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Principal theorem: compatibility derived from local
 feedback closure.** If the good set lies in the Stage 1254
 invariant domain and the initial state is good, compatibility follows. -/
@@ -224,6 +227,7 @@ theorem compatibility_of_feedback_closure (par : DynamicComputeEquilibriumState.
 
 #print axioms GovernanceProductionFeedback.compatibility_of_feedback_closure
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Governed equilibrium from feedback closure.** Stage 1270
 `governed_equilibrium_exists` with its supplied compatibility
 hypothesis replaced by the local closure condition. -/
@@ -257,6 +261,7 @@ theorem governed_equilibrium_of_feedback_closure
 
 #print axioms GovernanceProductionFeedback.governed_equilibrium_of_feedback_closure
 
+omit [Nonempty I] in
 /-- **Production identification along the governed path.** At
 every date before the horizon the equilibrium derived from
 feedback closure satisfies the spending equation at positive output. -/
@@ -289,6 +294,7 @@ theorem feedback_identification (par : DynamicComputeEquilibriumState.ComputeEqu
 
 #print axioms GovernanceProductionFeedback.feedback_identification
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Necessary production conditions on any compatible path.**
 Compatibility is not only sufficient-side structure: any path
 witnessing it satisfies the derived-step constraints at every date. -/
@@ -334,6 +340,7 @@ theorem compatibility_necessary_conditions (par : DynamicComputeEquilibriumState
 
 #print axioms GovernanceProductionFeedback.compatibility_necessary_conditions
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Constitution version arithmetic of a derived step.** The
 successor constitution is the status quo, or an amendment
 target at version exactly one above the current version. -/
@@ -354,6 +361,7 @@ theorem step_constitution_version (par : DynamicComputeEquilibriumState.ComputeE
 
 #print axioms GovernanceProductionFeedback.step_constitution_version
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Access version arithmetic of a derived step.** The
 successor access regime is the status quo, or an `AdmitsVote`
 application at version exactly one above the current version. -/
@@ -374,6 +382,7 @@ theorem step_access_version (par : DynamicComputeEquilibriumState.ComputeEquilib
 
 #print axioms GovernanceProductionFeedback.step_access_version
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **NEGATIVE: version mismatch blocks realisation.** If the
 governance successor constitution has version neither equal to
 the current version nor one above it, no derived step lands there. -/
@@ -390,6 +399,7 @@ theorem negative_version_mismatch_blocks (par : DynamicComputeEquilibriumState.C
 
 #print axioms GovernanceProductionFeedback.negative_version_mismatch_blocks
 
+omit [Nonempty I] in
 /-- **Production channels at the governance successor.** The
 successor constitution and access regime stay in the menu
 (Stage 1266 `successor_in_menu`), with issuance and gate channels. -/
@@ -439,6 +449,7 @@ theorem successor_production_channels (game : AmendmentBackwardInduction.Governa
 
 #print axioms GovernanceProductionFeedback.successor_production_channels
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Issuance identification.** Stage 1253's
 constitution-indexed issuance rule is the production step's
 ballot under `c.lo = par.lo` and cap at least one. -/
@@ -466,6 +477,7 @@ theorem issuance_identification (par : DynamicComputeEquilibriumState.ComputeEqu
 
 #print axioms GovernanceProductionFeedback.issuance_identification
 
+omit [Nonempty I] in
 /-- **Constitution successor bridge, Stage 1253 to Stage
 1266.** At zero discount the continuation payoff is the Stage
 1253 channel payoff under the named weight/quota identifications. -/
@@ -507,11 +519,12 @@ theorem constitution_successor_bridge (game : AmendmentBackwardInduction.Governa
           ∀ i ∈ S, GovernanceFeedbackAndAmendment.amendmentPayoff (I := I) game.menu (game.shares t) c i
               < GovernanceFeedbackAndAmendment.amendmentPayoff (I := I) game.menu (game.shares t)
                   (game.menu.agenda c) i
-  · rw [if_pos (hcond.mpr h), if_pos h]
-  · rw [if_neg (fun hg => h (hcond.mp hg)), if_neg h]
+  · rw [ite_eq_left (hcond.mpr h), ite_eq_left h]
+  · rw [ite_eq_right (fun hg => h (hcond.mp hg)), ite_eq_right h]
 
 #print axioms GovernanceProductionFeedback.constitution_successor_bridge
 
+omit [Nonempty I] in
 /-- **Access successor bridge, Stage 1268 to Stage 1266.**
 With rule weights equal to Stage 1268 gated weights at the
 current regime and rule quota equal to the regime quota. -/
@@ -542,11 +555,12 @@ theorem access_successor_bridge (game : AmendmentBackwardInduction.GovernanceGam
             AmendmentBackwardInduction.continuationPayoff (I := I) game t k c r i
               < AmendmentBackwardInduction.continuationPayoff
                   (I := I) game t k c (game.menu.agendaAccess r) i
-  · rw [if_pos h, if_pos (hcond.mp h)]
-  · rw [if_neg h, if_neg (fun hg => h (hcond.mpr hg))]
+  · rw [ite_eq_left h, ite_eq_left (hcond.mp h)]
+  · rw [ite_eq_right h, ite_eq_right (fun hg => h (hcond.mpr hg))]
 
 #print axioms GovernanceProductionFeedback.access_successor_bridge
 
+omit [Nonempty I] in
 /-- **Closed access persists in the governed successor.**
 Under the gated-weight identification, a regime closed to the
 complement of incumbents not preferring the agenda proposal persists. -/
@@ -567,6 +581,7 @@ theorem closed_access_persists (game : AmendmentBackwardInduction.GovernanceGame
 
 #print axioms GovernanceProductionFeedback.closed_access_persists
 
+omit [Nonempty I] in
 /-- **NEGATIVE: the preference-blind access successor cannot
 run the loop.** Where the agenda regime is in-menu and some
 `AdmitsVote` coalition exists without strict preference, forms differ. -/
@@ -597,7 +612,7 @@ theorem negative_constant_governance (par : DynamicComputeEquilibriumState.Compu
       (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit) par b GovernedEconomyFinite.govGame
       EndogenousDateConsistency.witnessState) :
     ∃ (state : ℕ → ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1))
-      (sel : ℕ → EndogenousDateConsistency.DerivedSelection (Fin 1)),
+      (_sel : ℕ → EndogenousDateConsistency.DerivedSelection (Fin 1)),
       state 0 = EndogenousDateConsistency.witnessState ∧
       (state 1).constitution = GovernedEconomyFinite.govC1 ∧
       (state 1).access = GovernedEconomyFinite.govR0 ∧ (state 1).constitution ≠ (state 0).constitution ∧
@@ -675,7 +690,7 @@ witness economy: validity and positive floors hold,
 compatibility holds, and the governed equilibrium adopts the challenger. -/
 theorem governed_feedback_witness : ∃ (par :
       DynamicComputeEquilibriumState.ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : DynamicComputeEquilibriumState.ParamsValid (I := Fin 1) (κ := Fin 1) (J := Fin 1) par)
+      (_V : DynamicComputeEquilibriumState.ParamsValid (I := Fin 1) (κ := Fin 1) (J := Fin 1) par)
       (b : InvariantDomainAndTruncation.DomainBounds)
       (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1)), 0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧

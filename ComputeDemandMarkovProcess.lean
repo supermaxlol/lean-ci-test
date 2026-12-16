@@ -149,6 +149,7 @@ theorem clearing_statewise {θ p : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hp : 0 
     (θ := θ) (p := p) (e := d.e s) hθ0 hθ1 hp (d.he s)
   exact ⟨hH, hspend⟩
 
+omit [Fintype S] in
 /-- **The firm leg is statewise (pathwise).** In every state, optimal firm compute
 spending is exactly the compute share `γ` of output value (Stage 1169
 `demand_derived` per state; `γ` is the compute exponent, supplied by name). -/
@@ -242,7 +243,7 @@ theorem spending_not_quantity_stochastic {θ p₁ p₂ : ℝ} (hθ : 0 < θ)
   have hE : 0 < StochasticEconomy.expect d.P d.e s₀ := by
     obtain ⟨s₁, hs₁⟩ : ∃ s, 0 < d.P s₀ s := by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have hzero : ∀ s, d.P s₀ s = 0 :=
         fun s => le_antisymm (hcon s) (d.hP.1 s₀ s)
       have hrow := d.hP.2 s₀
@@ -289,7 +290,7 @@ theorem overload_probability_mass {μ a : S → ℝ} (hμ : MarkovStationary.Law
       ∀ {ε : ℝ}, 0 < ε → (∀ t, Cap t + ε ≤ W t) → ∀ t, B 0 + ε * t ≤ B t := by
   constructor
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hle : ∑ s, μ s * a s ≤ C := by
       calc ∑ s, μ s * a s ≤ ∑ s, μ s * C :=
             Finset.sum_le_sum fun s _ => by
@@ -335,7 +336,7 @@ theorem mean_demand_not_demand :
   · simp [meanSpend, spend, Fin.sum_univ_two]
     norm_num
   · intro s
-    fin_cases s <;> simp [spend] <;> norm_num
+    fin_cases s <;> simp [spend]
 
 /-- **NEGATIVE: flip demand has no limit (in expectation).** With `p = q = 1`
 expected spending alternates forever; from a non-stationary start there is no

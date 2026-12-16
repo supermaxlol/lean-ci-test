@@ -170,6 +170,7 @@ structure MixedStationaryVotingEquilibrium (w : G → I → ℝ) (q : G → ℝ)
 
 #print axioms MarkovGovernance.MixedStationaryVotingEquilibrium
 
+omit [Nonempty I] in
 /-- **Regression to Stage 1265.** At constant share weights and quota
 one half, `BeatsG` is `VotingRulesOnMenu.Beats` under the majority
 rule. -/
@@ -183,6 +184,7 @@ theorem beatsG_regression (x : I → ℝ)
 
 #print axioms MarkovGovernance.beatsG_regression
 
+omit [Fintype G] [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- No decisive coalition strictly prefers a payoff to itself. -/
 theorem no_decisive_self_preference {w : G → I → ℝ} {q : G → ℝ}
     (hw : ∀ c i, 0 ≤ w c i) (hq : ∀ c, 0 ≤ q c) (a : I → ℝ) (c : G) :
@@ -202,6 +204,7 @@ theorem no_decisive_self_preference {w : G → I → ℝ} {q : G → ℝ}
 
 #print axioms MarkovGovernance.no_decisive_self_preference
 
+omit [Fintype G] [DecidableEq G] [Nonempty G] [Nonempty I] in
 /-- **Both directions cannot beat at once at quota at least one
 half.** Decisive coalitions intersect (Stage 1265 `quota_proper`),
 and a common member cannot strictly prefer each side to the other.
@@ -221,6 +224,7 @@ theorem beats_not_both_ways {w : G → I → ℝ} {q : G → ℝ} {prop : G → 
 
 #print axioms MarkovGovernance.beats_not_both_ways
 
+omit [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Unique stationary continuation value.** For `0 ≤ β < 1` and any
 adoption probabilities, exactly one `V` satisfies `V = T p V`, and
 value iteration converges to it from any start (Stage 258
@@ -324,6 +328,7 @@ def bestResponse (w : G → I → ℝ) (q : G → ℝ) (prop : G → G)
 
 #print axioms MarkovGovernance.bestResponse
 
+omit [DecidableEq G] [Nonempty G] [Nonempty I] in
 /-- **Headline: mixed stationary voting equilibrium exists.** At
 quotas at least one half, non-negative weights and `0 ≤ β < 1`, some
 adoption rule and continuation value are mutually consistent.
@@ -343,7 +348,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
   have hM0 : 0 ≤ M := div_nonneg hB0 hβ'.le
   have hBM : B + β * M = M := by
     rw [hM]
-    field_simp [hβ'.ne'] <;> ring
+    field_simp [hβ'.ne']; ring
   set s : Set ((G → ℝ) × (G → I → ℝ)) :=
     Set.Icc (fun _ => 0) (fun _ => 1) ×ˢ
       Set.Icc (fun _ _ => -M) (fun _ _ => M) with hs
@@ -404,8 +409,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
         ⟨fun c i => (abs_le.mp (hbound c i)).1,
           fun c i => (abs_le.mp (hbound c i)).2⟩⟩
     · refine Convex.prod ?_ (convex_singleton _)
-      intro r hr r' hr' a b ha hb hab
-      intro c
+      intro r hr r' hr' a b ha hb hab c
       obtain ⟨hrc, hadopt, hreject⟩ := hr c
       obtain ⟨hr'c, hadopt', hreject'⟩ := hr' c
       refine ⟨?_, ?_, ?_⟩
@@ -514,6 +518,7 @@ theorem mixed_stationary_equilibrium_exists {w : G → I → ℝ} {q : G → ℝ
 
 #print axioms MarkovGovernance.mixed_stationary_equilibrium_exists
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Invariant law of an equilibrium kernel, derived.** Stage 1110
 `exists_stationary` cited, not re-proved. The law is a consequence
 of the equilibrium, not the equilibrium itself. -/
@@ -537,6 +542,7 @@ theorem invariant_law_of_equilibrium {w : G → I → ℝ} {q : G → ℝ}
 
 #print axioms MarkovGovernance.invariant_law_of_equilibrium
 
+omit [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Pure equilibrium at a status-quo agenda.** If the agenda only
 ever proposes the status quo, `p = 0` is a pure stationary
 equilibrium: no decisive coalition strictly prefers a state to
@@ -558,6 +564,7 @@ theorem pure_equilibrium_of_prop_id {w : G → I → ℝ} {q : G → ℝ}
 
 #print axioms MarkovGovernance.pure_equilibrium_of_prop_id
 
+omit [DecidableEq G] [Fintype I] [DecidableEq I] in
 /-- **NEGATIVE: no continuation value at `β = 1`.** Constant unit
 payoff gives `V = 1 + V` at adoption probabilities in `[0, 1]`
 (the bound is essential: outside it the equation can hold).

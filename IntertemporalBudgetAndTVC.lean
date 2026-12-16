@@ -162,6 +162,7 @@ structure LinkedBudgetPath where
 
 #print axioms IntertemporalBudgetAndTVC.LinkedBudgetPath
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The linkage exists on every infinite path.** Each
 Stage 1271 step supplies a recognition fraction and clearing
 quantities updating the dated stocks; choosing them date by
@@ -209,6 +210,7 @@ def budgetOfPath
 
 #print axioms IntertemporalBudgetAndTVC.budgetOfPath
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Iterated stocks are the path's stocks.** Stage 1252
 `stocksPath` from the opening stocks along the extracted
 witnesses equals the equilibrium state's dated stocks at
@@ -231,6 +233,7 @@ theorem stocksPath_eq_state
 
 #print axioms IntertemporalBudgetAndTVC.stocksPath_eq_state
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Budget cash is the dated cash stock.** At every date,
 the linked budget's Stage 1149 cash path equals the
 equilibrium state's cash stock: Stage 1252
@@ -247,6 +250,7 @@ theorem budget_cash_eq_stocks
 
 #print axioms IntertemporalBudgetAndTVC.budget_cash_eq_stocks
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Budget reserve is the dated reserve stock.** The
 reserve half of the linkage, same route: the earmarking in
 the budget is the reserve stock inside the state's cash, not
@@ -263,6 +267,7 @@ theorem budget_reserve_eq_stocks
 
 #print axioms IntertemporalBudgetAndTVC.budget_reserve_eq_stocks
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Budget net flow is the derived net flow.** The linked
 budget's Stage 1149 net at each date is Stage 1252 `netOf`
 of that date's derived budget lines, and the cash stock steps
@@ -292,6 +297,7 @@ theorem budget_net_eq
 
 #print axioms IntertemporalBudgetAndTVC.budget_net_eq
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline identity: the intertemporal budget on the
 state's stocks.** Over every horizon, closing cash stock
 plus cumulative dated outflows (input cost, wages,
@@ -361,6 +367,7 @@ theorem discounted_net_identity (c net : ℕ → ℝ) (β : ℝ)
 
 #print axioms IntertemporalBudgetAndTVC.discounted_net_identity
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Discounted intertemporal budget on the linked path.**
 Summation by parts at the state's cash stocks and the linked
 budget's net flows, every horizon, terminal term explicit. -/
@@ -379,6 +386,7 @@ theorem discounted_budget_identity
 
 #print axioms IntertemporalBudgetAndTVC.discounted_budget_identity
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Bounded cash justifies firm-cash transversality and
 the present-value budget.** If dated cash stocks are bounded
 in absolute value by `B` — a supplied hypothesis, since the
@@ -448,6 +456,7 @@ theorem discounted_budget_limit
 
 #print axioms IntertemporalBudgetAndTVC.discounted_budget_limit
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline: intertemporal budget and justified TVC on one
 linked path.** Jointly: budget cash and reserve equal the
 state's dated stocks at every date; the intertemporal budget
@@ -518,8 +527,7 @@ theorem intertemporal_budget_and_tvc
     fun T : ℕ => discounted_budget_identity L β T,
     fun hB => discounted_budget_limit L β B hβ0 hβ1 hB⟩
 
-#print axioms
-  IntertemporalBudgetAndTVC.intertemporal_budget_and_tvc
+#print axioms IntertemporalBudgetAndTVC.intertemporal_budget_and_tvc
 
 /-- **NEGATIVE: the budget identity alone is not TVC.**
 At any `0 < β < 1` there is a Stage 1149 budget with
@@ -657,7 +665,7 @@ Stage 1272 household and claim TVC hold there. The headline
 hypotheses are therefore satisfiable, not vacuous. -/
 theorem intertemporal_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)

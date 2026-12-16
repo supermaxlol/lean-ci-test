@@ -357,12 +357,12 @@ theorem package_capped_allocation {S κ : Type*} [Fintype S]
   have hfirst : firstBearerLeg P s = min (P.loss s) P.buffer := by
     unfold firstBearerLeg cappedLeg
       ComputeLossIncidence.cappedIncidence
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   have hres : residualBearerLeg P s
       = max (P.loss s - P.buffer) 0 := by
     unfold residualBearerLeg cappedLeg
       ComputeLossIncidence.cappedIncidence
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
   refine ⟨?_, hfirst, hres, by rw [hfirst]; exact min_le_right _ _,
     ?_⟩
   · rw [hfirst, hres]
@@ -758,7 +758,7 @@ theorem not_all_shielded_NEGATIVE {S κ : Type*} [Fintype S]
   intro s
   have hpos : ∃ k, 0 < P.inc k s := by
     by_contra hnone
-    push_neg at hnone
+    push Not at hnone
     have hle : ∑ k, P.inc k s ≤ ∑ _k : κ, (0 : ℝ) :=
       Finset.sum_le_sum fun k _ => hnone k
     rw [P.exhausts s] at hle

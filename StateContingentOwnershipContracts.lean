@@ -592,7 +592,7 @@ payoff is bounded by ownership payoff and cap, equals
 whichever binds, and leaves at least the uncapped
 residual. -/
 theorem floored_and_capped {c : OwnershipContract}
-    (hσ0 : 0 ≤ c.ownershipShare)
+    (_hσ0 : 0 ≤ c.ownershipShare)
     (hσ1 : c.ownershipShare ≤ 1)
     (hR : 0 ≤ c.reserve) :
     ∀ x : ℝ, 0 ≤ x →

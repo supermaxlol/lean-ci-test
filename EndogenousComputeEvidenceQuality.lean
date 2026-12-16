@@ -417,11 +417,11 @@ theorem quality_not_truth (e : EvidenceChoice) {σq : ℝ}
     (∀ {P A : Type*} {auth : Finset A} {k w t : ℕ} {r : A → Bool}
       (b : RecognisedReceipts.DatedBook P)
       (ev : EscPrimitives.Event ComputeEventStateContracts.JobKind)
-      (hdone : ev.kind = .done) (hk : k ≤ EvidenceAdmission.authYes auth r)
-      (h1 : ev.time ≤ t) (h2 : t ≤ ev.time + w)
-      (hhist0 : b.hist 0 = [ev]) (hhist1 : b.hist 1 = [ev])
-      (hpaid0 : (b.state 0).paid = ∅) (hpaid1 : (b.state 1).paid = {ev.id})
-      (hout : RecognisedReceipts.settledOutage b 1
+      (_hdone : ev.kind = .done) (_hk : k ≤ EvidenceAdmission.authYes auth r)
+      (_h1 : ev.time ≤ t) (_h2 : t ≤ ev.time + w)
+      (_hhist0 : b.hist 0 = [ev]) (_hhist1 : b.hist 1 = [ev])
+      (_hpaid0 : (b.state 0).paid = ∅) (_hpaid1 : (b.state 1).paid = {ev.id})
+      (_hout : RecognisedReceipts.settledOutage b 1
         = RecognisedReceipts.settledOutage b 0),
       EvidenceAdmission.Admits auth k w r t ev
         ∧ RecognisedReceipts.receipts b 0 = b.price) ∧

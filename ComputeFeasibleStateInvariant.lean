@@ -142,6 +142,7 @@ structure Truncation where
 def shareSet (I : Type*) [Fintype I] : Set (I → ℝ) :=
   {x | VotedOwnership.Simplex x}
 
+omit [DecidableEq I] in
 /-- **One simplex object.** The share set is Stage 242's price
 simplex: non-negative weights summing to one. Stated once here and
 reused through the wave. -/
@@ -189,6 +190,7 @@ def FeasibleStates (par : ComputeEquilibriumParams I κ J)
     GovRanges s.constitution s.access ∧
     ∀ i, 0 < par.κ i}
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Topology of the truncated projection.** Under `ParamsValid`
 and truncation bounds, the stock/share/price projection is
 nonempty, compact and convex; every feasible state's projection at
@@ -199,7 +201,7 @@ no topology claim. -/
 theorem feasible_nonempty_compact_convex [Nonempty I]
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (tr : Truncation) (hKmax : 0 ≤ tr.Kmax) (hKcmax : 0 ≤ tr.Kcmax)
-    (hpmin : 0 < tr.pmin) (hp : tr.pmin ≤ tr.pmax) :
+    (_hpmin : 0 < tr.pmin) (hp : tr.pmin ≤ tr.pmax) :
     (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax ×ˢ shareSet I
         ×ˢ PriceBox tr).Nonempty ∧
     IsCompact (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
@@ -270,6 +272,7 @@ theorem feasible_nonempty_compact_convex [Nonempty I]
       norm_num [ConstrainedShares.stepK, ConstrainedShares.saveStep,
         VotedOwnership.issue, Fintype.sum_bool]
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Invariance.** A feasible state steps to a feasible state at
 stated selection bounds: non-negative issuance rate, goods
 investment in `[0, δ * Kmax]`, compute investment in
@@ -372,6 +375,7 @@ theorem feasible_invariant [Nonempty I]
   · rw [hbud, hbook]; exact hsrec
   · rw [hbud]; exact hssolv
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **Regressions.** Stationary aggregates are positive with simplex
 shares and unit labour aggregation, in both the Stage 1184 tuple
 form and the Stage 1175 closed form; a one-date feasible split is
@@ -427,6 +431,7 @@ theorem feasible_projection_regressions
       V.hγ V.hγ1 V.hαγ hβ hβ1 V.toValid.hδ V.toValid.hδ1 V.huc
   exact ⟨hK, hbill, hKeq⟩
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Kernel inside feasibility, characterised.** A feasible state
 at or above the floor maps into Stage 1204's viability kernel at
 its own budget net flow with opening cash as the reserve; the
@@ -468,6 +473,7 @@ theorem kernel_inside_feasible
       lt_of_lt_of_le (by linarith : tr.Kcmax < tr.Kcmax + 1)
         (le_max_right 0 (tr.Kcmax + 1))⟩⟩
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Feasibility is not viability (NEGATIVE).** From any feasible
 state with positive compute stock and stationary shares, the
 zero-compute-investment path stays feasible and admissible at every
@@ -479,7 +485,7 @@ theorem feasible_not_viable
     (tr : Truncation) (s0 : DynamicState I P)
     (hs0 : s0 ∈ FeasibleStates par tr)
     (hx : ConstrainedShares.saveStep par.κ s0.x = s0.x)
-    (hKc0 : 0 < s0.Kc) :
+    (_hKc0 : 0 < s0.Kc) :
     ∃ σ : ℕ → DynamicState I P, σ 0 = s0 ∧
       (∀ t, σ t ∈ FeasibleStates par tr) ∧
       (∀ t, Step par (σ t) (σ (t + 1))) ∧
@@ -537,6 +543,7 @@ theorem feasible_not_viable
       (hlim.eventually (gt_mem_nhds hB))
     exact ⟨T, hT T le_rfl⟩
 
+omit [DecidableEq I] in
 /-- **Invariance is not attractivity (NEGATIVE).** The Stage 1185
 boundary two-cycle at `γ = 2 - δc`, exhibited at `δc = 1 / 2`,
 rest point `4`, initial stock `2`, lies in the truncated

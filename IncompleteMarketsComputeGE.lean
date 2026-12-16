@@ -174,6 +174,7 @@ theorem equilibrium_exists_restricted [Nonempty ι] [Nonempty S]
   exact ((StochasticWorkerOwnerGEPartialDepreciation.clearing_every_history
     (S := S) (ι := ι) E hθ0 hθ1 hp hK hL hC).1 h t).2.2.2
 
+omit [Fintype J] in
 /-- **Zero-net-supply clearing, claim by claim.** If endowment portfolios
 sum to zero, equilibrium holdings clear every claim market separately. -/
 theorem zero_net_supply_clearing {θh e : ι → J → ℝ}
@@ -214,6 +215,7 @@ theorem state_prices_exist_not_unique (ψ : S → ℝ) (d : J → S → ℝ)
     IncompleteNegishi.cost_qp (S := S) (J := J) ψ d θh,
     h1, h2, h3, h4, h5, h6⟩
 
+omit [Fintype S] in
 /-- **The marketed span is closed.** Limits of implementable transfers
 are implementable (`IncompleteMarketsExistence.isClosed_Mset`); the
 binding restriction is properness of the span, not its topology. -/
@@ -243,6 +245,7 @@ theorem constrained_inefficiency [DecidableEq S] (π Y : S → ℝ)
     π Y hY hβ0 hβ1 hne hπ₁ hπ₂ hY₁ hY₂ hYne uI uO σI σO hσne
     huI huO
 
+omit [Fintype S] in
 /-- **Span expansion weakly raises value; closing can lose.** Enlarging
 the claim set weakly raises the best attainable value over the span
 (`DynamicIncomplete.span_mono`, `value_mono`), and closing a market can
@@ -303,6 +306,7 @@ theorem euler_inequality_form (β : ℝ) (R w a c : ℕ → ℝ)
   NoBorrowingComputeEquilibrium.constrained_worker_hand_to_mouth β R w a c
     hβ hR hw ha0 ha hc hnb hcond n
 
+omit [Fintype S] in
 /-- **Aggregate risk is unshareable even at the benchmark.** Balanced
 transfers reallocate aggregate income statewise without removing its
 risk (Stage 1194 `aggregate_risk_unshareable`). -/
@@ -362,6 +366,7 @@ theorem incomplete_not_complete_welfare [Nonempty ι] [Nonempty S]
       β Y wage F hY hw₁ hw₂ (fun _ => (0 : ℝ))
   exact ⟨⟨ψ, hψ, θh, hclear, hopt⟩, hnot, hres⟩
 
+omit [Fintype J] in
 /-- **Price indeterminacy is real (NEGATIVE).** Adding any `η` pricing
 every traded claim at zero leaves all traded prices unchanged, and the
 exhibited safe claim's span does not contain the untraded low-state

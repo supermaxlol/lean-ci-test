@@ -242,7 +242,7 @@ shortfall is always the positive part of excess net demand,
 and no project shortfall is negative. -/
 theorem equilibrium_exhaustion {J : Type*} [Fintype J]
     {P : ProjectPortfolio J} {E : PortfolioEquilibrium P}
-    (hnet : ∀ j : J, 0 ≤ netSought P j) :
+    (_hnet : ∀ j : J, 0 ≤ netSought P j) :
     (totalNetSought P ≤ P.savings →
       ∀ j : J, E.alloc j = netSought P j ∧
         E.alloc j + P.retained j = P.sought j ∧
@@ -322,7 +322,7 @@ theorem crowding_out {J : Type*} [Fintype J]
     rw [E.total_eq_min, F.total_eq_min]
   refine ⟨by linarith, ?_⟩
   by_contra hnot
-  push_neg at hnot
+  push Not at hnot
   have hle : ∀ j : J, E.alloc j ≤ F.alloc j := by
     intro j
     by_cases hjk : j = k
@@ -387,7 +387,7 @@ theorem prorata_equilibrium {J : Type*} [Fintype J]
         apply Finset.sum_congr rfl
         intro j _
         unfold prorataAlloc
-        rw [if_pos h]
+        rw [ite_eq_left h]
       rw [hsum, min_eq_right h]
     · have hlt : P.savings < totalNetSought P :=
         lt_of_not_ge h
@@ -399,7 +399,7 @@ theorem prorata_equilibrium {J : Type*} [Fintype J]
               / totalNetSought P := by
           intro j
           unfold prorataAlloc
-          rw [if_neg h]
+          rw [ite_eq_right h]
         rw [Finset.sum_congr rfl (fun j _ => hterm j),
           ← Finset.sum_div, ← Finset.mul_sum,
           show (∑ j : J, netSought P j) = totalNetSought P
@@ -409,11 +409,11 @@ theorem prorata_equilibrium {J : Type*} [Fintype J]
   · show prorataAlloc P j * netSought P k
       = prorataAlloc P k * netSought P j
     unfold prorataAlloc
-    rw [if_neg (not_le.mpr hlt), if_neg (not_le.mpr hlt)]
+    rw [ite_eq_right (not_le.mpr hlt), ite_eq_right (not_le.mpr hlt)]
     ring
   · show prorataAlloc P j = netSought P j
     unfold prorataAlloc
-    rw [if_pos hfit]
+    rw [ite_eq_left hfit]
 
 #print axioms ProductiveProjectPortfolioEquilibrium.prorata_equilibrium
 
@@ -465,9 +465,9 @@ theorem priority_equilibrium {J : Type*} [Fintype J]
   have hprorata_pos : 0 < prorataAlloc P j0 := by
     unfold prorataAlloc
     by_cases h : totalNetSought P ≤ P.savings
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact hj0pos
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       exact hcited.2.2.2.1
   have hprorata_total : ∑ j : J, prorataAlloc P j
       = P.savings := by
@@ -479,14 +479,14 @@ theorem priority_equilibrium {J : Type*} [Fintype J]
         apply Finset.sum_congr rfl
         intro j _
         unfold prorataAlloc
-        rw [if_pos h]
+        rw [ite_eq_left h]
       rw [hsum, heq]
     · have hterm : ∀ j : J, prorataAlloc P j
           = P.savings * netSought P j
             / ∑ k : J, netSought P k := by
         intro j
         unfold prorataAlloc
-        rw [if_neg h]
+        rw [ite_eq_right h]
         rfl
       rw [Finset.sum_congr rfl (fun j _ => hterm j)]
       exact hcited.1
@@ -510,10 +510,10 @@ theorem priority_equilibrium {J : Type*} [Fintype J]
     by_cases hj : j ∈ A <;> simp [hj]
   · show priorityAlloc P A j0 = 0
     unfold priorityAlloc
-    rw [if_neg hj0]
+    rw [ite_eq_right hj0]
   · show priorityAlloc P A j = 0
     unfold priorityAlloc
-    rw [if_neg hj]
+    rw [ite_eq_right hj]
 
 #print axioms ProductiveProjectPortfolioEquilibrium.priority_equilibrium
 
@@ -711,7 +711,7 @@ theorem subscription_competition {ι : Type*} {J : Type*}
     exact hagg
   refine ⟨hper, hagg, hclear_imp, fun hgt => ?_⟩
   by_contra hnot
-  push_neg at hnot
+  push Not at hnot
   have hle := hclear_imp hnot
   linarith
 
@@ -858,7 +858,7 @@ what the pool can fund. -/
 theorem individual_feasibility_not_joint_NEGATIVE
     {J : Type*} [Fintype J] {P : ProjectPortfolio J}
     (hnet : ∀ j : J, 0 ≤ netSought P j)
-    (hindividual : ∀ j : J, netSought P j ≤ P.savings)
+    (_hindividual : ∀ j : J, netSought P j ≤ P.savings)
     (hexcess : P.savings < totalNetSought P) :
     (∀ alloc : J → ℝ,
       ∑ j : J, alloc j ≤ P.savings →
@@ -870,7 +870,7 @@ theorem individual_feasibility_not_joint_NEGATIVE
       ∃ j : J, 0 < shortfall P E.alloc j := by
   refine ⟨fun alloc htotal => ?_, fun E => ?_⟩
   · by_contra hnot
-    push_neg at hnot
+    push Not at hnot
     have hsum : totalNetSought P ≤ ∑ j : J, alloc j :=
       Finset.sum_le_sum fun j _ => hnot j
     linarith
@@ -878,7 +878,7 @@ theorem individual_feasibility_not_joint_NEGATIVE
     have hshort := (hexh.2.1 hexcess.le).2
     refine ⟨by rw [hshort]; linarith, hshort, ?_⟩
     by_contra hnot
-    push_neg at hnot
+    push Not at hnot
     have hsum_nonpos : ∑ j : J, shortfall P E.alloc j ≤ 0 :=
       Finset.sum_nonpos fun j _ => hnot j
     rw [hshort] at hsum_nonpos
@@ -1033,7 +1033,7 @@ theorem witness_two_projects :
       ∑ j : Fin 2,
           EndogenousComputeSubscriptions.subscribed
             (witnessMarket j)
-        ≤ (∑ i : Fin 1, (2 : ℝ))
+        ≤ (∑ _i : Fin 1, (2 : ℝ))
           + ∑ j : Fin 2, (witnessMarket j).retained := by
   have hnet0 : netSought witnessPortfolio 0 = 2 := by
     norm_num [witnessPortfolio, netSought]
@@ -1056,13 +1056,13 @@ theorem witness_two_projects :
   have hE0 : E.alloc 0 = 1 := by
     rw [hEalloc]
     unfold prorataAlloc
-    rw [if_neg (by rw [htotal]; norm_num [witnessPortfolio]),
+    rw [ite_eq_right (by rw [htotal]; norm_num [witnessPortfolio]),
       hnet0, htotal]
     norm_num [witnessPortfolio]
   have hE1 : E.alloc 1 = 1 := by
     rw [hEalloc]
     unfold prorataAlloc
-    rw [if_neg (by rw [htotal]; norm_num [witnessPortfolio]),
+    rw [ite_eq_right (by rw [htotal]; norm_num [witnessPortfolio]),
       hnet1, htotal]
     norm_num [witnessPortfolio]
   have hshort : ∑ j : Fin 2,
@@ -1088,7 +1088,7 @@ theorem witness_two_projects :
   have hF0 : F.alloc 0 = 2 := by
     rw [hFalloc]
     unfold priorityAlloc
-    rw [if_pos (by simp), Finset.sum_singleton, hnet0]
+    rw [ite_eq_left (by simp), Finset.sum_singleton, hnet0]
     norm_num [witnessPortfolio]
   have hpayF : payoff witnessPortfolio F.alloc = 3 := by
     unfold payoff riskAdjustedReturn

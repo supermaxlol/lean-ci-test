@@ -130,6 +130,7 @@ noncomputable def labourMap (par : ComputeEquilibriumParams I κ J)
     (s : DynamicState I P) (C L : ℝ) : ℝ :=
   ∑ i, par.μ i * hoursOf par s L C i
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- Mass-weighted dividend income is exactly the rent bill: shares
 on the simplex distribute the whole rent and nothing else. -/
 theorem dividendIncome_aggregate (par : ComputeEquilibriumParams I κ J)
@@ -146,6 +147,7 @@ theorem dividendIncome_aggregate (par : ComputeEquilibriumParams I κ J)
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.sum_mul, hx.2,
     one_mul]
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **The explicit hours formula.** Output cancels in the ratio of
 dividend income to the wage: chosen hours are the wage-only hours
 `1 / (1 + φ i)` cut down linearly in aggregate labour, with slope
@@ -183,6 +185,7 @@ theorem hoursOf_eq (par : ComputeEquilibriumParams I κ J)
     positivity
   field_simp [hL.ne', (hμ i).ne', hY.ne', hlab.ne', hφ1]
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- The labour map is antitone on positive aggregate labour: more
 aggregate labour means a lower wage and higher dividend income, and
 both reduce every type's hours. -/
@@ -221,6 +224,7 @@ theorem labourMap_antitone (par : ComputeEquilibriumParams I κ J)
     exact mul_le_mul_of_nonneg_left h hc
   linarith
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- The labour map is continuous on `(0, ∞)` and bounded: values
 lie between zero and the wage-only aggregate
 `∑ i, par.μ i / (1 + φ i)`, which is below one when masses sum to
@@ -248,7 +252,7 @@ theorem labourMap_continuousOn_bounds (par : ComputeEquilibriumParams I κ J)
             / (par.μ i * (1 - par.α - par.γ))) / (1 + par.φ i)))
         (Set.Ioi 0) := by
       apply Continuous.continuousOn
-      apply continuous_finset_sum
+      apply continuous_finsetSum
       intro i _
       apply Continuous.mul continuous_const
       apply Continuous.max continuous_const
@@ -299,6 +303,7 @@ theorem labourMap_continuousOn_bounds (par : ComputeEquilibriumParams I κ J)
       _ = 1 := hμsum
   exact ⟨hcont, hbound, hlt⟩
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **The labour fixed point exists and is unique.** Aggregate
 labour is the mass-weighted sum of hours chosen at the wage that
 aggregate labour itself determines, at dividend income from shares.
@@ -405,7 +410,7 @@ theorem labour_fixed_point_exists_unique
     linarith
   have hworks : ∃ i, 0 < hoursOf par s L C i := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hzero : labourMap par s C L = 0 := by
       unfold labourMap
       apply Finset.sum_eq_zero
@@ -425,6 +430,7 @@ theorem labour_fixed_point_exists_unique
   · have hanti := labourMap_antitone par s C V hμ hx hK hC hLpos h.le
     linarith
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- At the fixed point, every type's hours are intratemporally
 optimal at the wage and dividend income, and aggregate to labour:
 the `labour_eq` clause, derived. Successor hours are `hoursOf` at
@@ -460,6 +466,7 @@ theorem hours_optimal (par : ComputeEquilibriumParams I κ J)
       (V.toValid.hφ i) hnn).mpr rfl
   · exact hfix.symm
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- Wage and rent consistency at derived labour: factor prices are
 positive, factor bills exhaust output, and aggregate dividend
 income is the capital share of output. -/
@@ -483,6 +490,7 @@ theorem wage_rent_consistency (par : ComputeEquilibriumParams I κ J)
     ?_⟩
   rw [dividendIncome_aggregate par s L C hμ hx, hfs.1]
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: all-idle is not a fixed point.** At any positive
 candidate labour where every type is at the idle corner, chosen
 aggregate labour is zero, so the candidate is not equilibrium
@@ -491,9 +499,9 @@ labour by the whole unit. Interiority of the fixed point is a
 theorem above, not a hypothesis — this is the boundary that makes
 that content visible. -/
 theorem all_idle_labour_zero (par : ComputeEquilibriumParams I κ J)
-    (s : DynamicState I P) (C L : ℝ) (V : ParamsValid par)
-    (hμ : ∀ i, 0 < par.μ i) (hx : VotedOwnership.Simplex s.x)
-    (hK : 0 < s.K) (hC : 0 < C) (hL : 0 < L)
+    (s : DynamicState I P) (C L : ℝ) (_V : ParamsValid par)
+    (_hμ : ∀ i, 0 < par.μ i) (_hx : VotedOwnership.Simplex s.x)
+    (_hK : 0 < s.K) (_hC : 0 < C) (hL : 0 < L)
     (hidle : ∀ i, hoursOf par s L C i = 0) :
     labourMap par s C L = 0 ∧ L ≠ labourMap par s C L ∧
     (1 : ℝ) - labourMap par s C L = 1 := by
@@ -502,6 +510,7 @@ theorem all_idle_labour_zero (par : ComputeEquilibriumParams I κ J)
     exact Finset.sum_eq_zero fun i _ => by rw [hidle i, mul_zero]
   refine ⟨hzero, by rw [hzero]; exact ne_of_gt hL, by rw [hzero]; norm_num⟩
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- Regressions in their own income concepts, none conflated with
 the dividend-income fixed point: the goods-only equilibrium at
 supplied incomes `par.m` (Stage 1006), the supplied-wage fixed
@@ -521,7 +530,7 @@ theorem labour_regressions (par : ComputeEquilibriumParams I κ J)
       TransitionDividendLabour.labourAgg par.μ w m par.φ t = 0 ∧
       (1 : ℝ) - TransitionDividendLabour.labourAgg par.μ w m par.φ t
         = 1) := by
-  haveI : Nonempty I := ⟨par.i0⟩
+  have : Nonempty I := ⟨par.i0⟩
   refine ⟨?_, ?_, ?_⟩
   · exact LabourEquilibrium.exists_unique_equilibrium par.μ par.m par.φ
       par.A par.α s.K (fun i => (hμ i).le) V.toValid.hm V.toValid.hφ

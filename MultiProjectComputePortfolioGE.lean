@@ -802,7 +802,7 @@ theorem boundaries_wave7 [DecidableEq J] :
       (needS : S → ℝ) (liquidS : ι → S → ℝ) (sstar : S),
       (∀ i s, liquidS i sstar ≤ liquidS i s) →
       ∑ i, liquidS i sstar < needS sstar →
-      ∀ {cap : J' → ℝ} {g μ : S → ℝ} {M0 c0 : ℝ},
+      ∀ {cap : J' → ℝ} {g μ : S → ℝ} {M0 _c0 : ℝ},
       (∀ j, 0 ≤ cap j) → MarkovStationary.Law μ →
       (∀ s, g s ≤ g sstar) → 0 < μ sstar →
       0 < CommonModeComputeFailures.shortCommon cap g

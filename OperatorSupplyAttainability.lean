@@ -151,7 +151,7 @@ structure OperatorData (J κ : Type*) where
 This is an aggregate capacity definition; it does not assert that
 each operator's register serviceable stock equals the equal share. -/
 noncomputable def capOf [Nonempty J]
-    (s : DynamicComputeEquilibriumState.DynamicState I P) (j : J) : ℝ :=
+    (s : DynamicComputeEquilibriumState.DynamicState I P) (_j : J) : ℝ :=
   s.Kc / (Fintype.card J : ℝ)
 
 #print axioms OperatorSupplyAttainability.capOf
@@ -186,6 +186,7 @@ def supplyInterval (c cap : J → ℝ) (p : ℝ) : Set ℝ :=
 
 #print axioms OperatorSupplyAttainability.supplyInterval
 
+omit [DecidableEq I] [Fintype κ] [DecidableEq J] in
 /-- **Equal-split capacities aggregate to the state and register
 stocks.** Non-negativity and the aggregate identity are derived
 from the definition. Coherence identifies the aggregate with the
@@ -220,6 +221,7 @@ theorem cap_total_and_register [Nonempty J]
 
 #print axioms OperatorSupplyAttainability.cap_total_and_register
 
+omit [DecidableEq I] in
 /-- **Slack-regime supply attainability.** At price equal to the
 common unit cost, with identical requirements and capacity
 adequacy, firm demand is attained by a supply best response. The
@@ -323,6 +325,7 @@ theorem slack_supply_attainable [Nonempty J]
 
 #print axioms OperatorSupplyAttainability.slack_supply_attainable
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: capacity adequacy is necessary.** Below the
 required stock, no supply best response at or above unit cost
 aggregates to firm demand, because every bounded selection
@@ -425,24 +428,24 @@ theorem heterogeneous_interval_exact
     refine (hchar _).mpr ⟨fun j => ?_, fun j => ⟨fun hlt => ?_,
       fun hgt => ?_⟩⟩
     · by_cases hlt : c j < p
-      · rw [if_pos hlt]
+      · rw [ite_eq_left hlt]
         exact ⟨hcap j, le_rfl⟩
-      · rw [if_neg hlt]
+      · rw [ite_eq_right hlt]
         exact ⟨le_rfl, hcap j⟩
-    · rw [if_pos hlt]
-    · rw [if_neg (not_lt.mpr hgt.le)]
+    · rw [ite_eq_left hlt]
+    · rw [ite_eq_right (not_lt.mpr hgt.le)]
   have hhigh_mem :
       (fun j => if c j ≤ p then cap j else 0) ∈
         OperatorBestResponseCorrespondence.supplyBR q a cap p := by
     refine (hchar _).mpr ⟨fun j => ?_, fun j => ⟨fun hlt => ?_,
       fun hgt => ?_⟩⟩
     · by_cases hle : c j ≤ p
-      · rw [if_pos hle]
+      · rw [ite_eq_left hle]
         exact ⟨hcap j, le_rfl⟩
-      · rw [if_neg hle]
+      · rw [ite_eq_right hle]
         exact ⟨le_rfl, hcap j⟩
-    · rw [if_pos hlt.le]
-    · rw [if_neg (not_le.mpr hgt)]
+    · rw [ite_eq_left hlt.le]
+    · rw [ite_eq_right (not_le.mpr hgt)]
   have hlow_sum :
       (∑ j, (fun j => if c j < p then cap j else 0) j)
         = ∑ j ∈ Finset.univ.filter (fun j => c j < p), cap j := by
@@ -538,6 +541,7 @@ theorem heterogeneous_interval_exact
 
 #print axioms OperatorSupplyAttainability.heterogeneous_interval_exact
 
+omit [Fintype ι] in
 /-- **NEGATIVE: slack attainability is not entry stability.** At
 price equal to unit cost, an active operator in a Stage 1157 entry
 equilibrium earns zero rent, so positive salvage forces exit;
@@ -592,6 +596,7 @@ theorem slack_not_entry_stable :
 
 #print axioms OperatorSupplyAttainability.slack_not_entry_stable
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **Positive unit cost is an exact extra condition.** With
 non-negative input prices and requirements, unit cost is positive
 exactly when at least one input contributes positively. Stage 1237

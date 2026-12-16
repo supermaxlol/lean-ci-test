@@ -111,7 +111,7 @@ theorem productive_compute_equilibrium (A α β γ uc lam ph δw δr δo : ℝ)
     ∃ eq : ProductiveComputeEq A α β γ uc lam ph δw δr δo q a,
       eq.K = KsC A α β γ uc ∧ eq.C = Cs A α β γ uc ∧
       eq.Kc = Kcs A α β γ uc lam ph (δw + δr + δo) ∧
-      ∀ t : ℕ, JointClearing A α γ eq.K 1 eq.C eq.w eq.r uc eq.cons
+      ∀ _t : ℕ, JointClearing A α γ eq.K 1 eq.C eq.w eq.r uc eq.cons
         eq.K (γ * Y A α γ eq.K 1 eq.C) q a := by
   obtain ⟨hC, hK, hYpos, -, -, -⟩ :=
     stationary_equations A α β γ uc hA hα hβ hγ hγ1 hαγ huc
@@ -191,7 +191,7 @@ spending is not quantity (1172), unfunded investment is impossible
 above available funds is not fundable (1175), and the ownership split
 is not pinned (1146). -/
 theorem boundaries (A α β γ uc lam ph δw δr δo : ℝ) (q a : κ → ℝ)
-    (cons invG θ e p₁ p₂ savings retained : ℝ)
+    (_cons invG θ e p₁ p₂ savings retained : ℝ)
     (σ σ' : J → ℝ) (shares : H → ℝ) (Mt : ℝ) (k : κ) (t : ℕ)
     (hA : 0 < A) (hγ : 0 < γ) (huc : 0 < uc)
     (eq : ProductiveComputeEq A α β γ uc lam ph δw δr δo q a)

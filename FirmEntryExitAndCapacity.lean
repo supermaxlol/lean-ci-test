@@ -201,6 +201,7 @@ structure FirmCapacityEq (c : J → ℝ) (u : J → ℝ) (F : J → ℝ)
   zero_econ_profit : ∀ j : J, (p - (c j + u j)) * cap j = 0
   no_entry_long_run : ∀ j : J, cap j = 0 → p ≤ c j + u j
 
+omit [Fintype ι] in
 /-- Clearing in the joined tuple is unmasked: capacity is already zero
 off the active set, so Stage 1155 clearing holds at `cap` itself. -/
 theorem firm_capacity_eq_clears
@@ -233,6 +234,7 @@ def firm_capacity_eq_to_long_run
   zero_econ_profit := E.zero_econ_profit
   no_entry := E.no_entry_long_run
 
+omit [Fintype ι] in
 /-- **Accounts of the joined equilibrium.** Price times total capacity
 is spending, spending is exactly operating cost plus
 holding/replacement charges, and additions aggregate to the outflow
@@ -250,6 +252,7 @@ theorem firm_capacity_eq_accounts
     (firm_capacity_eq_to_long_run E)
   exact ⟨h.1, h.2.1, h.2.2⟩
 
+omit [Fintype ι] in
 /-- **Active price and salvage cover.** An active firm with positive
 capacity faces price exactly its full unit cost, and amortised salvage
 is covered by holding/replacement rent alone: no-exit is funded by the
@@ -273,6 +276,7 @@ theorem active_price_and_salvage_cover
   rw [hrent] at hnoexit
   exact hnoexit
 
+omit [Fintype ι] in
 /-- **Inactive firm bounds.** An inactive firm holds no capacity, faces
 a price at most its full unit cost, and its post-entry rent at any
 post-entry clearing price is at most amortised entry cost (Stage 1157
@@ -293,6 +297,7 @@ theorem inactive_firm_bounds
     E.entry hT
   exact ⟨hcap, E.no_entry_long_run j hcap, hbound.2.1 j hj⟩
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Entry needs profit and finance.** Entry is taken exactly when
 cumulative post-entry rent exceeds the sunk entry cost and subscriptions
 cover entry cost, the outside option and the buffer (Stage 1157
@@ -314,6 +319,7 @@ theorem cum_rent_const {r : ℝ} :
   unfold ComputeOperatorEntryExit.cumRent
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Amortised entry and exit thresholds coincide with the cumulative
 ones.** At constant per-date rent `r`, entry is profitable and
 financeable exactly in cumulative form (Stage 1157 `entry_threshold`
@@ -342,6 +348,7 @@ theorem entry_exit_thresholds_amortised {j : J} {r : ℝ}
   refine ⟨hentry, hexit, by rw [div_lt_iff₀ hT', mul_comm], ?_⟩
   rw [lt_div_iff₀ hT', mul_comm r (T : ℝ)]
 
+omit [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: rent does not pin activity.** When salvage is below
 entry cost, some per-date rent lies strictly inside the hysteresis band
 and triggers neither entry nor exit, and the band width is exactly
@@ -359,6 +366,7 @@ theorem hysteresis_band_in_firm_eq_NEGATIVE {j : J}
   refine ⟨hband, by rw [sub_div], ?_⟩
   exact div_pos (sub_pos.mpr hSF) hT'
 
+omit [Fintype J] [DecidableEq J] in
 /-- **The band is exactly the sunk-cost wedge.** At salvage equal to
 entry cost the hysteresis band has width zero and the entry and exit
 thresholds coincide; below that, width is strictly increasing in the
@@ -373,6 +381,7 @@ theorem band_collapses_at_equal_salvage {j : J} {F' : ℝ} (hT : 0 < T)
   apply div_lt_div_of_pos_right _ hT'
   linarith
 
+omit [Fintype ι] in
 /-- **No reproduction charge, no positive salvage.** An active firm
 with positive capacity and zero holding/replacement charge faces
 marginal-cost pricing `p = c j`, and then salvage must be nonpositive
@@ -431,6 +440,7 @@ theorem entry_can_destroy_incumbent_viability_NEGATIVE :
   exact ⟨M', s, capj, ci, capi, thresh, hM, hs, hcap, hprice, hbefore,
     hafter⟩
 
+omit [Fintype ι] in
 /-- **Nash capacity sits below the joined equilibrium.** With at least
 two identical firms and some active capacity, the joined equilibrium
 pins price and total capacity at full unit cost and `M / (c₀ + u₀)`
@@ -453,6 +463,7 @@ theorem nash_capacity_below_firm_eq {c₀ : ℝ} {u₀ : ℝ}
   have hagg' : E.p = c₀ + u₀ ∧ ∑ j : J, E.cap j = M / (c₀ + u₀) := hagg
   exact ⟨hagg'.1, hagg'.2, by rw [hagg'.2]; exact hnash.2.2.2⟩
 
+omit [Fintype ι] in
 /-- **The Nash gap is exactly one firm's share.** The joined
 equilibrium total exceeds symmetric Nash total capacity by exactly
 `M / (n * (c₀ + u₀))`, one `n`-th of the long-run total (Stage 1163
@@ -514,6 +525,7 @@ theorem nash_total_leaves_entry_incentive {c₀ : ℝ} {u₀ : ℝ}
     nlinarith [hM, hnR]
   linarith
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Obsolescence raises replacement, shrinks wear-only capacity and
 widens the band.** Required replacement splits by cause (Stage 1150
 `required_decomposition` cited); a step-up in the obsolescence rate
@@ -571,6 +583,7 @@ theorem obsolescence_scraps_capacity_NEGATIVE
   HardwareObsolescenceShocks.scrapped
     (q := q) (u := runCost) (δh := dh) (ρ := rho) (c' := cNew) hr hc
 
+omit [Fintype ι] in
 /-- **NEGATIVE: positive entry cost is uncovered at zero economic
 profit.** In the joined equilibrium an active firm with positive
 capacity and positive sunk entry cost cannot cover that cost from
@@ -594,6 +607,7 @@ theorem fixed_entry_cost_uncovered_NEGATIVE
   refine ⟨fun hle => hfixed.1 ⟨E.zero_econ_profit j, hle⟩, hfixed.2, ?_⟩
   linarith
 
+omit [Fintype ι] in
 /-- **Symmetric existence, any split.** Identical firms with full unit
 cost `c₀ + u₀ > 0` and spending `M > 0`: any supplied nonnegative
 capacity split totalling `M / (c₀ + u₀)`, with shared inputs slack at
@@ -608,7 +622,7 @@ at that price with positive dispatch exists, so the statement as
 first drafted was false. -/
 theorem exists_firm_capacity_eq_symmetric {c₀ : ℝ} {u₀ : ℝ}
     {cap : J → ℝ}
-    (hM : 0 < M) (hw : 0 < c₀ + u₀) (hu₀ : 0 ≤ u₀)
+    (_hM : 0 < M) (hw : 0 < c₀ + u₀) (hu₀ : 0 ≤ u₀)
     (hcap : ∀ j : J, 0 ≤ cap j)
     (hsum : ∑ j : J, cap j = M / (c₀ + u₀))
     (hX : ∀ k : ι, ∑ j : J, a j k * cap j ≤ X k)
@@ -630,7 +644,7 @@ theorem exists_firm_capacity_eq_symmetric {c₀ : ℝ} {u₀ : ℝ}
         fun h => absurd h (lt_irrefl c₀)⟩
     · intro h
       obtain ⟨j, hj⟩ := h
-      simp only [Finset.mem_univ, if_true] at hj
+      simp only [Finset.mem_univ, ite_true] at hj
       exact absurd hj (lt_irrefl (cap j))
     · intro j hj
       exact absurd (Finset.mem_univ j) hj
@@ -693,7 +707,7 @@ theorem split_not_pinned_NEGATIVE :
       (fun j : Fin 2 => by fin_cases j <;> simp)
       hsum₁
       (fun k : Fin 1 => by
-        simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ])
+        simp)
       (fun j : Fin 2 => by fin_cases j <;> simp)
   obtain ⟨E₂, hcap₂, hp₂, -, htot₂⟩ :=
     exists_firm_capacity_eq_symmetric
@@ -706,7 +720,7 @@ theorem split_not_pinned_NEGATIVE :
       (fun j : Fin 2 => by fin_cases j <;> simp)
       hsum₂
       (fun k : Fin 1 => by
-        simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ])
+        simp)
       (fun j : Fin 2 => by fin_cases j <;> simp)
   refine ⟨E₁, E₂, ?_, by rw [hp₁, hp₂], by rw [htot₁, htot₂], ?_⟩
   · rw [hcap₁, hcap₂]
@@ -738,6 +752,7 @@ theorem entry_active_set_not_pinned_NEGATIVE :
           (fun _ : Fin 1 => (0 : ℝ)) 1 1 A' 1 1 x) :=
   ComputeOperatorEntryExit.active_set_not_pinned
 
+omit [Fintype ι] in
 /-- **Headline: entry, exit and capacity at one tuple.** In a joined
 equilibrium with an active firm `j` holding positive capacity and an
 inactive firm `k` whose salvage is below its entry cost: the accounts
@@ -795,7 +810,7 @@ theorem witness_1349 :
       fin_cases j <;> simp
     · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
     · intro k
-      simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
+      simp
     · intro j
       fin_cases j <;> simp
     · intro h
@@ -825,7 +840,8 @@ theorem witness_1349 :
         · rfl
         · simp at hj
       subst hj0
-      simp [ComputeOperatorEntryExit.rent] <;> norm_num
+      simp [ComputeOperatorEntryExit.rent]
+      norm_num
   · intro j hj
     fin_cases j
     · simp at hj
@@ -835,12 +851,13 @@ theorem witness_1349 :
   · intro j
     fin_cases j <;> simp
   · intro j
-    fin_cases j <;> simp <;> norm_num
+    fin_cases j <;> simp
   · intro j
-    fin_cases j <;> simp <;> norm_num
+    fin_cases j <;> simp
+    norm_num
   · intro j _
     norm_num
-  · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ] <;> norm_num
+  · simp [Finset.sum_fin_eq_sum_range, Finset.sum_range_succ]
 
 /-- **The accounts hold on the witness with the stated numbers.**
 Price times total capacity is the spending `2`, and total additions

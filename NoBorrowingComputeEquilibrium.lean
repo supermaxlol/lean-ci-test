@@ -266,7 +266,7 @@ investment still equals household saving plus retained cash, with saving the sum
 of non-negative household saving; there is no external or debt term
 (Stage 1173). -/
 theorem no_debt_needed {H : Type*} [Fintype H]
-    (a : H → ℝ) (ha : ∀ i, 0 ≤ a i)
+    (a : H → ℝ) (_ha : ∀ i, 0 ≤ a i)
     {retained invGoods invComputeCash : ℝ}
     (hfund : FirmComputeInvestmentFunding.Funding (∑ i, a i) retained
       invGoods invComputeCash)
@@ -315,7 +315,7 @@ theorem relaxation_limit {H : Type*} [Fintype H]
 Euler-equality plan borrows and consumes strictly more than wealth in hand.
 Imposing equality overstates consumption and understates saving. -/
 theorem unconstrained_euler_false (β R W y c₀ c₁ a : ℝ)
-    (hβ : 0 < β) (hR : 0 < R) (hW : 0 < W) (hy : 0 < y)
+    (hβ : 0 < β) (hR : 0 < R) (_hW : 0 < W) (_hy : 0 < y)
     (hbind : β * R * W < y) :
     desiredSaving β R W y < 0 ∧ W < W - desiredSaving β R W y ∧
       ¬ (c₀ + a = W ∧ c₁ = R * a + y ∧ 0 ≤ a ∧ c₁ = β * R * c₀) := by

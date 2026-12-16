@@ -79,8 +79,8 @@ shares, limits, reserves and conversion at stated rates.
   home income, within a stated bound exactly when the amount is within the
   bound times home income at positive income; a stressed rate changes the
   home amount by exactly the rate change times the foreign service.
-* `reserve_cover_and_external_balance`: reserve cover is reserve over
-  import payments, at least a stated multiple exactly when the reserve is
+* `reserve_cover_and_external_balance`: reserve cover is reserve over import
+  payments, at least a stated multiple exactly when the reserve is
   at least that multiple of imports at positive imports; the external
   balance is export receipts less import payments less debt service; next
   reserve is reserve plus the balance, non-negative exactly when the deficit
@@ -147,8 +147,8 @@ shares, limits, reserves and conversion at stated rates.
 
 **Supplied:** claim due, assets available, recovery share, requested
 transfer, transfer limit, blocked share, nominal and stressed rates,
-foreign liabilities and assets, home income, foreign debt service, reserve,
-import payments, export receipts, jurisdictional haircut, collateral,
+foreign liabilities and assets, home income, foreign debt service, reserve, import
+payments, export receipts, jurisdictional haircut, collateral,
 maturing claim, rollover share, contingent guarantee, guarantee-call share,
 and domestic revenue. **Derived:** amount paid and shortfall, asset gap,
 allowed and blocked transfers, net transfer, net foreign position, home

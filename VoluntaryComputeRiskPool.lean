@@ -205,7 +205,7 @@ funding leaves a statewise promise unfunded with positive mass
 theorem pool_funds_floor_iff (prem : ι → ℝ) (payout : ι → S → ℝ)
     (reserve F : ℝ) (y : ι → S → ℝ)
     (hpay : ∀ i s, payout i s = max (F - y i s) 0)
-    (μ : S → ℝ) (hμnn : ∀ s, 0 ≤ μ s) (s₀ : S) (hμ0 : 0 < μ s₀)
+    (μ : S → ℝ) (hμnn : ∀ s, 0 ≤ μ s) (s₀ : S) (_hμ0 : 0 < μ s₀)
     (hshort : ∑ i, prem i + reserve < ∑ i, max (F - y i s₀) 0) :
     ((∀ s, ∑ i, payout i s ≤ ∑ i, prem i + reserve) ↔
       ∀ s, ∑ i, max (F - y i s) 0 ≤ ∑ i, prem i + reserve) ∧
@@ -229,7 +229,7 @@ theorem pool_funds_floor_iff (prem : ι → ℝ) (payout : ι → S → ℝ)
         then μ s else 0
     have hterm : (if (∑ i, prem i + reserve) - ∑ i, max (F - y i s₀) 0 < 0
         then μ s₀ else 0) = μ s₀ := by
-      rw [if_pos (by linarith)]
+      rw [ite_eq_left (by linarith)]
     rw [← hterm]
     apply Finset.single_le_sum _ (Finset.mem_univ s₀)
     intro s _
@@ -240,6 +240,7 @@ theorem pool_funds_floor_iff (prem : ι → ℝ) (payout : ι → S → ℝ)
     have := P.hfund s
     rwa [Finset.sum_congr rfl (fun i _ => hP i s)] at this
 
+omit [Fintype S] in
 /-- **Idiosyncratic risk pools away; aggregate risk does not
 (statewise).** If aggregate income is the same in every state, the equal
 split gives every member the same consumption in every state — purely
@@ -334,7 +335,7 @@ high) restore participation for both, at the cost of the redistribution
 the pooled premium was performing. Full-participation pooling is not
 generally voluntary. -/
 theorem voluntary_pool_excludes_worst_risks (μ : S → ℝ)
-    (hμnn : ∀ s, 0 ≤ μ s) (hμ1 : ∑ s, μ s = 1) {a b : ℝ} (hab : a < b) :
+    (_hμnn : ∀ s, 0 ≤ μ s) (hμ1 : ∑ s, μ s = 1) {a b : ℝ} (hab : a < b) :
     ¬ Participates id μ (fun _ => 0) ((a + b) / 2) (fun _ => a) ∧
     Participates id μ (fun _ => 0) ((a + b) / 2) (fun _ => b) ∧
     Participates id μ (fun _ => 0) a (fun _ => a) ∧
@@ -368,7 +369,7 @@ not substitutes. -/
 theorem pool_not_reserve {n : ℕ} (hn : 0 < n) {σ2 ρ : ℝ}
     (hσ : 0 < σ2) (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1)
     (prem : ι → ℝ) (y : ι → S → ℝ) (F : ℝ)
-    (μ : S → ℝ) (hμnn : ∀ s, 0 ≤ μ s) (s₀ : S) (hμ0 : 0 < μ s₀)
+    (μ : S → ℝ) (hμnn : ∀ s, 0 ≤ μ s) (s₀ : S) (_hμ0 : 0 < μ s₀)
     (hshort : ∑ i, prem i < ∑ i, max (F - y i s₀) 0) :
     0 < ρ * σ2 ∧
     ρ * σ2 ≤ CorrelatedPool.share n σ2 ρ ∧
@@ -384,7 +385,7 @@ theorem pool_not_reserve {n : ℕ} (hn : 0 < n) {σ2 ρ : ℝ}
       then μ s else 0
   have hterm : (if (∑ i, prem i) - ∑ i, max (F - y i s₀) 0 < 0
       then μ s₀ else 0) = μ s₀ := by
-    rw [if_pos (by linarith)]
+    rw [ite_eq_left (by linarith)]
   rw [← hterm]
   apply Finset.single_le_sum _ (Finset.mem_univ s₀)
   intro s _
