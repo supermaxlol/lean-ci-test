@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FinancingClaims
+import EnterpriseOwnership
 
 /-!
 # FinancialAssetLiabilityCounterparts (Stage 1568)
 
 TEER roadmap 1517--1616, Stage 1568: `FinancialAssetLiabilityCounterparts`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed claims accounting is cited as a bridge leg; no rival claim object is defined.
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `EnterpriseOwnership.no_double_count` (imported from `EnterpriseOwnership`): it applies that theorem to
+the same objects and derives the equality read right-to-left. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `CounterpartSheet`
-* `netWorth`
-* `netWorth_eq_equity`
-* `netWorth_nonneg`
-* `liabilities_le_of_netWorth_nonneg`
-* `liabilities_exceed_assets_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `CounterpartSheet`, `netWorth`, `liabilities_exceed_assets_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** one balance sheet's assets, liabilities and equity.
-**Derived:** net worth and its equality with equity under the balance-sheet identity, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `EnterpriseOwnership.no_double_count` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `FinancingClaims`: `sale_zero_sum` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `EnterpriseOwnership`: `EnterpriseOwnership.no_double_count`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
-**Not claimed.** No claim that counterpart consistency alone makes the underlying claims fulfilable. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `EnterpriseOwnership.no_double_count`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace FinancialAssetLiabilityCounterparts
-
-noncomputable section
 
 structure CounterpartSheet where
   assets : ℝ
@@ -60,45 +48,25 @@ structure CounterpartSheet where
 def netWorth (s : CounterpartSheet) : ℝ :=
   s.assets - s.liabilities
 
-theorem netWorth_eq_equity (s : CounterpartSheet) :
-    s.assets = s.liabilities + s.equity → netWorth s = s.equity :=
-  by intro h; unfold netWorth; linarith
-
-theorem netWorth_nonneg (s : CounterpartSheet) :
-    s.liabilities ≤ s.assets → 0 ≤ netWorth s :=
-  by intro h; unfold netWorth; linarith
-
-theorem liabilities_le_of_netWorth_nonneg (s : CounterpartSheet) :
-    0 ≤ netWorth s → s.liabilities ≤ s.assets :=
-  by intro h; unfold netWorth at h; linarith
-
 /-- NEGATIVE: the boundary/failure case stated in the header, at
 explicit numbers. -/
 theorem liabilities_exceed_assets_NEGATIVE :
     netWorth ⟨2, 5, 1⟩ = -3 ∧ ¬ 0 ≤ netWorth ⟨2, 5, 1⟩ :=
   by unfold netWorth; norm_num
 
-/-- Cited landed leg, whole: `FinancingClaims.sale_zero_sum`, imported not
-re-derived. -/
-abbrev cited_leg := @FinancingClaims.sale_zero_sum
-
-theorem headline (s : CounterpartSheet) :
-    s.assets = s.liabilities + s.equity → netWorth s = s.equity ∧ (s.liabilities ≤ s.assets → 0 ≤ netWorth s) := by
-  intro h; exact ⟨netWorth_eq_equity s h, netWorth_nonneg s⟩
+/-- Headline bridge/interface corollary: applies `EnterpriseOwnership.no_double_count` to the
+same objects and derives the equality read right-to-left. -/
+theorem headline {G : Type*} [inst : Fintype G] {C : G → G → ℝ} {y V : G → ℝ} (h1 : (∀ (g : G), V g = SelfReproduction.mulVec C V g + y g)) :
+    ∑ g, y g = ∑ j, EnterpriseOwnership.outside C j * V j :=
+  ((@EnterpriseOwnership.no_double_count G inst C y V h1)).symm
 
 theorem witness_concrete : netWorth ⟨10, 4, 6⟩ = 6 ∧ 0 ≤ netWorth ⟨10, 4, 6⟩ :=
   by unfold netWorth; norm_num
 
+end FinancialAssetLiabilityCounterparts
+
 #print axioms FinancialAssetLiabilityCounterparts.CounterpartSheet
 #print axioms FinancialAssetLiabilityCounterparts.netWorth
-#print axioms FinancialAssetLiabilityCounterparts.netWorth_eq_equity
-#print axioms FinancialAssetLiabilityCounterparts.netWorth_nonneg
-#print axioms FinancialAssetLiabilityCounterparts.liabilities_le_of_netWorth_nonneg
 #print axioms FinancialAssetLiabilityCounterparts.liabilities_exceed_assets_NEGATIVE
-#print axioms FinancialAssetLiabilityCounterparts.cited_leg
 #print axioms FinancialAssetLiabilityCounterparts.headline
 #print axioms FinancialAssetLiabilityCounterparts.witness_concrete
-
-end
-
-end FinancialAssetLiabilityCounterparts

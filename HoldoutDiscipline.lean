@@ -67,9 +67,9 @@ theorem unadjusted_pass_adjusted_fail_NEGATIVE :
   norm_num
 
 theorem holdout_discipline (a m e bound : ℝ) (ha : 0 ≤ a) (hm : 1 ≤ m)
-    (he : e ≤ bound) (hb : bound ≤ 1 / 20) {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) {m n : ℕ} (hmono : m ≤ n) :
+    (he : e ≤ bound) (hb : bound ≤ 1 / 20) {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) {mH nH : ℕ} (hmono : mH ≤ nH) :
     (adjustedThreshold a m ≤ a ∧ e ≤ 1 / 20) ∧
-    (FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b n ⊆ FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b m) := by
+    (FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b nH ⊆ FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b mH) := by
   refine ⟨?_, ?_⟩
   ·
     exact ⟨adjusted_le_level ha hm, holdout_error_le he hb⟩

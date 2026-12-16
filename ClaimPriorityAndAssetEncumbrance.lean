@@ -33,7 +33,11 @@ noncomputable section
 theorem headline {r Ps Pj : ℝ}
     (h : 0 < min Pj (max (r - Ps) 0)) : Ps ≤ r ∧ min Ps r - Ps = 0 := by
   have hEq := CreditorPriority.absolute_priority h
-  exact ⟨min_eq_left.mp hEq, by rw [hEq]; ring⟩
+  have hle : Ps ≤ r := by
+    have hmin := min_le_right Ps r
+    rw [hEq] at hmin
+    exact hmin
+  exact ⟨hle, by rw [hEq]; ring⟩
 
 /-- NEGATIVE boundary for the bridge statement. -/
 theorem short_resources_NEGATIVE :

@@ -9,48 +9,36 @@ import WholeDomainSuccessorClosure
 # MaximalReproductiveViabilityKernel (Stage 1590)
 
 TEER roadmap 1517--1616, Stage 1590: `MaximalReproductiveViabilityKernel`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed kernel maximality is cited whole; the kernel is imported, not redefined or enlarged here.
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `WholeDomainSuccessorClosure.kernel_maximal` (imported from `WholeDomainSuccessorClosure`): it applies that theorem to
+the same objects and derives the statement instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `KernelGapPosition`
-* `kernelGap`
-* `kernelGap_nonneg`
-* `candidate_le_of_gap_nonneg`
-* `kernelGap_eq_zero`
-* `candidate_beyond_kernel_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `KernelGapPosition`, `kernelGap`, `candidate_beyond_kernel_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** candidate, kernel and outside margins.
-**Derived:** the gap between kernel margin and candidate margin, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `WholeDomainSuccessorClosure.kernel_maximal` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `WholeDomainSuccessorClosure`: `kernel_maximal` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `WholeDomainSuccessorClosure`: `WholeDomainSuccessorClosure.kernel_maximal`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
-**Not claimed.** No claim that the scalar gap characterises set maximality beyond the cited leg. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `WholeDomainSuccessorClosure.kernel_maximal`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace MaximalReproductiveViabilityKernel
-
-noncomputable section
 
 structure KernelGapPosition where
   candidateMargin : ℝ
@@ -60,45 +48,25 @@ structure KernelGapPosition where
 def kernelGap (s : KernelGapPosition) : ℝ :=
   s.kernelMargin - s.candidateMargin
 
-theorem kernelGap_nonneg (s : KernelGapPosition) :
-    s.candidateMargin ≤ s.kernelMargin → 0 ≤ kernelGap s :=
-  by intro h; unfold kernelGap; linarith
-
-theorem candidate_le_of_gap_nonneg (s : KernelGapPosition) :
-    0 ≤ kernelGap s → s.candidateMargin ≤ s.kernelMargin :=
-  by intro h; unfold kernelGap at h; linarith
-
-theorem kernelGap_eq_zero (s : KernelGapPosition) :
-    s.candidateMargin = s.kernelMargin → kernelGap s = 0 :=
-  by intro h; unfold kernelGap; linarith
-
 /-- NEGATIVE: the boundary/failure case stated in the header, at
 explicit numbers. -/
 theorem candidate_beyond_kernel_NEGATIVE :
     kernelGap ⟨9, 5, 1⟩ = -4 ∧ ¬ 0 ≤ kernelGap ⟨9, 5, 1⟩ :=
   by unfold kernelGap; norm_num
 
-/-- Cited landed leg, whole: `WholeDomainSuccessorClosure.kernel_maximal`, imported not
-re-derived. -/
-abbrev cited_leg := @WholeDomainSuccessorClosure.kernel_maximal
-
-theorem headline (s : KernelGapPosition) :
-    s.candidateMargin ≤ s.kernelMargin → 0 ≤ kernelGap s ∧ s.candidateMargin ≤ s.kernelMargin := by
-  intro h; exact ⟨kernelGap_nonneg s h, candidate_le_of_gap_nonneg s (kernelGap_nonneg s h)⟩
+/-- Headline bridge/interface corollary: applies `WholeDomainSuccessorClosure.kernel_maximal` to the
+same objects and derives the statement instantiated whole. -/
+theorem headline {I : Type*} {κ : Type*} {J : Type*} {P : Type*} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [inst_4 : Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (S : Set (ESCBookBudgetDynamics.EndogenousState I P J)) (h1 : EndogenousFiniteHorizonExistence.GoodStates par menu b S) :
+    S ⊆ WholeDomainSuccessorClosure.SuccessorViabilityKernel par menu b :=
+  (@WholeDomainSuccessorClosure.kernel_maximal I κ J P inst inst_1 inst_2 inst_3 inst_4 par menu b S h1)
 
 theorem witness_concrete : kernelGap ⟨3, 5, 1⟩ = 2 ∧ 0 ≤ kernelGap ⟨3, 5, 1⟩ :=
   by unfold kernelGap; norm_num
 
+end MaximalReproductiveViabilityKernel
+
 #print axioms MaximalReproductiveViabilityKernel.KernelGapPosition
 #print axioms MaximalReproductiveViabilityKernel.kernelGap
-#print axioms MaximalReproductiveViabilityKernel.kernelGap_nonneg
-#print axioms MaximalReproductiveViabilityKernel.candidate_le_of_gap_nonneg
-#print axioms MaximalReproductiveViabilityKernel.kernelGap_eq_zero
 #print axioms MaximalReproductiveViabilityKernel.candidate_beyond_kernel_NEGATIVE
-#print axioms MaximalReproductiveViabilityKernel.cited_leg
 #print axioms MaximalReproductiveViabilityKernel.headline
 #print axioms MaximalReproductiveViabilityKernel.witness_concrete
-
-end
-
-end MaximalReproductiveViabilityKernel

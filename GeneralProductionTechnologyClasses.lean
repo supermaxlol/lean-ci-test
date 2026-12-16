@@ -6,58 +6,42 @@ Authors: Shehzad Ahmed
 import GeneralProductionTechnology
 
 /-!
-# General production technology classes (Stage 1600)
+# GeneralProductionTechnologyClasses (Stage 1600)
 
-Roadmap TEER 1517--1616, Stage 1600: `GeneralProductionTechnologyClasses`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1600: `GeneralProductionTechnologyClasses`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `general_production_technology_classes` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `general_production_technology_classes` is wired directly to the audit-named existing
+theorem `GeneralProductionTechnology.euler_general` (imported from `GeneralProductionTechnology`): it applies that theorem to
+the same objects and derives the Euler identity, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the CES weights, substitution parameter, nonnegative inputs, a positive scale, and the capacity quantities.
-**Derived:** nonnegativity of CES output in the stated class, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `GeneralProductionTechnology`, cited whole through the exact qualified name
-`GeneralProductionTechnology.cesOutput_homogeneous_and_nonneg` in `cited_leg`, which the headline theorem applies.
-Draft 1497 is prose-cited only; no production technology is redefined here.
+**Results.** `technologyMargin`, `technologyMargin_below_required_NEGATIVE`, `general_production_technology_classes`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `GeneralProductionTechnology.euler_general` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim covering all production technology classes or substitution structures; the cited CES leg is one class only. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `GeneralProductionTechnology`: `GeneralProductionTechnology.euler_general`, applied in `general_production_technology_classes`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `GeneralProductionTechnology.euler_general`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace GeneralProductionTechnologyClasses
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @GeneralProductionTechnology.cesOutput_homogeneous_and_nonneg
-
 /-- Stage margin: technology capacity available over capacity required. -/
 def technologyMargin (available required : ℝ) : ℝ := available - required
-
-theorem technologyMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ technologyMargin available required ↔ required ≤ available := by
-  unfold technologyMargin
-  constructor <;> intro h <;> linarith
-
-theorem technologyMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    technologyMargin a₁ required ≤ technologyMargin a₂ required := by
-  unfold technologyMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,16 +52,11 @@ theorem technologyMargin_below_required_NEGATIVE :
   unfold technologyMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem general_production_technology_classes {I : Type*} [Fintype I] (a : I → ℝ) (ρ : ℝ) (hρ : ρ ≠ 0)
-    (ha : ∀ i : I, 0 ≤ a i) (x : I → ℝ) (hx : ∀ i : I, 0 ≤ x i)
-    (c : ℝ) (hc : 0 < c) {available required : ℝ}
-    (hm : required ≤ available) :
-    0 ≤ GeneralProductionTechnology.cesOutput a ρ x ∧
-      0 ≤ technologyMargin available required :=
-  ⟨(cited_leg a ρ hρ ha x hx c hc).2, (technologyMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `GeneralProductionTechnology.euler_general` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
+theorem general_production_technology_classes {I : Type*} [inst : Fintype I] (T : GeneralProductionTechnology.Technology I) (m x : I → ℝ) (h1 : (∀ (i : I), 0 ≤ x i)) (h2 : HasDerivAt (T.output ∘ ((· • x) : ℝ → I → ℝ)) (∑ i, m i * x i) 1) :
+    ∑ i, m i * x i = T.degree * T.output x :=
+  @GeneralProductionTechnology.euler_general I inst T m x h1 h2
 theorem witness_concrete :
     technologyMargin 12 5 = 7 ∧ 0 ≤ technologyMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold technologyMargin
@@ -85,9 +64,7 @@ theorem witness_concrete :
 
 end GeneralProductionTechnologyClasses
 
-#print axioms GeneralProductionTechnologyClasses.cited_leg
-#print axioms GeneralProductionTechnologyClasses.technologyMargin_nonneg_iff
-#print axioms GeneralProductionTechnologyClasses.technologyMargin_mono_available
+#print axioms GeneralProductionTechnologyClasses.technologyMargin
 #print axioms GeneralProductionTechnologyClasses.technologyMargin_below_required_NEGATIVE
 #print axioms GeneralProductionTechnologyClasses.general_production_technology_classes
 #print axioms GeneralProductionTechnologyClasses.witness_concrete

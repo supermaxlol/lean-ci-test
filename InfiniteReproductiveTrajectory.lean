@@ -3,61 +3,45 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ViabilityForever
+import InfiniteReproducingEconomy
 
 /-!
-# Infinite reproductive trajectory (Stage 1592)
+# InfiniteReproductiveTrajectory (Stage 1592)
 
-Roadmap TEER 1517--1616, Stage 1592: `InfiniteReproductiveTrajectory`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1592: `InfiniteReproductiveTrajectory`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `infinite_reproductive_trajectory` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `infinite_reproductive_trajectory` is wired directly to the audit-named existing
+theorem `InfiniteReproducingEconomy.viability_criterion` (imported from `InfiniteReproducingEconomy`): it applies that theorem to
+the same objects and derives the first conjunct. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the dated net-flow sequence, the reserve, all-horizon cumulative nonnegativity, and the buffer quantities.
-**Derived:** that the prefix deficit is bounded by the reserve, the buffer threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `ViabilityForever`, cited whole through the exact qualified name
-`ViabilityForever.reserve_criterion` in `cited_leg`, which the headline theorem applies.
-Draft 1503 (infinite survival) and draft 1499 (TEER bridge) are prose-cited only; this file bridges to the landed reserve criterion and redefines no kernel or state.
+**Results.** `trajectoryBuffer`, `trajectoryBuffer_below_required_NEGATIVE`, `infinite_reproductive_trajectory`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `InfiniteReproducingEconomy.viability_criterion` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that a measured economy has such a trajectory, nor that physical, financial, institutional and coordination legs are jointly discharged here; the cited leg is the reserve criterion only. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `InfiniteReproducingEconomy`: `InfiniteReproducingEconomy.viability_criterion`, applied in `infinite_reproductive_trajectory`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `InfiniteReproducingEconomy.viability_criterion`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace InfiniteReproductiveTrajectory
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @ViabilityForever.reserve_criterion
-
 /-- Stage margin: reserve available over reserve required. -/
 def trajectoryBuffer (available required : ℝ) : ℝ := available - required
-
-theorem trajectoryBuffer_nonneg_iff (available required : ℝ) :
-    0 ≤ trajectoryBuffer available required ↔ required ≤ available := by
-  unfold trajectoryBuffer
-  constructor <;> intro h <;> linarith
-
-theorem trajectoryBuffer_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    trajectoryBuffer a₁ required ≤ trajectoryBuffer a₂ required := by
-  unfold trajectoryBuffer
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,15 +52,11 @@ theorem trajectoryBuffer_below_required_NEGATIVE :
   unfold trajectoryBuffer
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem infinite_reproductive_trajectory {f : ℕ → ℝ} {R available required : ℝ}
-    (h : ∀ t, 0 ≤ R + ∑ s ∈ Finset.range t, f s)
-    (hm : required ≤ available) :
-    ViabilityForever.prefixDeficit f ≤ R ∧
-      0 ≤ trajectoryBuffer available required :=
-  ⟨((cited_leg f R).1 h).2, (trajectoryBuffer_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `InfiniteReproducingEconomy.viability_criterion` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
+theorem infinite_reproductive_trajectory {I : Type*} {κ : Type*} {J : Type*} {P : Type*} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [inst_4 : Nonempty J] (_E : @InfiniteReproducingEconomy I κ J P inst inst_1 inst_2 inst_3 inst_4) :
+    (∀ (bud : ComputeFirmBudgetPath.Budget) (Kc I' δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop) (Bnd : ℝ), (∀ (t : ℕ), Kc (t + 1) = (1 - (δw t + δr t + δo t)) * Kc t + I' t) → (ViabilityForever.ViableForever bud Kc I' δw δr δo Clearing Bnd ↔ (∀ (t : ℕ), Clearing t) ∧ (∀ (t : ℕ), ∑ s ∈ Finset.range t, ComputeReplacementPolicy.shortfall Kc I' δw δr δo s ≤ Kc 0 - Bnd) ∧ (∀ (t : ℕ), 0 ≤ bud.cash0 + ∑ s ∈ Finset.range t, bud.net s) ∧ ∀ (t : ℕ), bud.reserve t ≤ bud.cash t)) :=
+  (@InfiniteReproducingEconomy.viability_criterion I κ J P inst inst_1 inst_2 inst_3 inst_4 _E).1
 theorem witness_concrete :
     trajectoryBuffer 12 5 = 7 ∧ 0 ≤ trajectoryBuffer 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold trajectoryBuffer
@@ -84,9 +64,7 @@ theorem witness_concrete :
 
 end InfiniteReproductiveTrajectory
 
-#print axioms InfiniteReproductiveTrajectory.cited_leg
-#print axioms InfiniteReproductiveTrajectory.trajectoryBuffer_nonneg_iff
-#print axioms InfiniteReproductiveTrajectory.trajectoryBuffer_mono_available
+#print axioms InfiniteReproductiveTrajectory.trajectoryBuffer
 #print axioms InfiniteReproductiveTrajectory.trajectoryBuffer_below_required_NEGATIVE
 #print axioms InfiniteReproductiveTrajectory.infinite_reproductive_trajectory
 #print axioms InfiniteReproductiveTrajectory.witness_concrete

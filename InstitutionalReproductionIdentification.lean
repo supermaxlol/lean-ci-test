@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import IdentificationLimits
+import ObservableImplicationsOfOwnershipEconomies
 
 /-!
-# Institutional reproduction identification (Stage 1610)
+# InstitutionalReproductionIdentification (Stage 1610)
 
-Roadmap TEER 1517--1616, Stage 1610: `InstitutionalReproductionIdentification`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1610: `InstitutionalReproductionIdentification`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `institutional_reproduction_identification` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `institutional_reproduction_identification` is wired directly to the audit-named existing
+theorem `ObservableImplicationsOfOwnershipEconomies.ownership_income_implication` (imported from `ObservableImplicationsOfOwnershipEconomies`): it applies that theorem to
+the same objects and derives the first conjunct. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the identification quantities only; the cited leg itself is unconditional.
-**Derived:** that no estimator from the stated observables separates the two regimes, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `IdentificationLimits`, cited whole through the exact qualified name
-`IdentificationLimits.identification_not_estimation` in `cited_leg`, which the headline theorem applies.
-Drafts 1462 and 1489 are prose-cited only; no identification object is redefined here.
+**Results.** `identificationMargin`, `identificationMargin_nonneg_iff`, `identificationMargin_mono_available`, `identificationMargin_below_required_NEGATIVE`, `institutional_reproduction_identification`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `ObservableImplicationsOfOwnershipEconomies.ownership_income_implication` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No empirical test of recognised rights and productive reproduction is performed or claimed; the cited leg is an identification boundary. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `ObservableImplicationsOfOwnershipEconomies`: `ObservableImplicationsOfOwnershipEconomies.ownership_income_implication`, applied in `institutional_reproduction_identification`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `ObservableImplicationsOfOwnershipEconomies.ownership_income_implication`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace InstitutionalReproductionIdentification
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @IdentificationLimits.identification_not_estimation
 
 /-- Stage margin: identification capacity available over capacity required. -/
 def identificationMargin (available required : ℝ) : ℝ := available - required
@@ -68,20 +63,11 @@ theorem identificationMargin_below_required_NEGATIVE :
   unfold identificationMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem institutional_reproduction_identification {available required : ℝ} (hm : required ≤ available) :
-    (¬ ∃ est : ObservableMap.ObservableVector →
-        IdentificationLimits.Regime,
-      est (IdentificationLimits.regimeObservables
-          IdentificationLimits.r0Economy) =
-        IdentificationLimits.Regime.R0 ∧
-      est (IdentificationLimits.regimeObservables
-          IdentificationLimits.r1Economy) =
-        IdentificationLimits.Regime.R1) ∧
-      0 ≤ identificationMargin available required :=
-  ⟨cited_leg, (identificationMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `ObservableImplicationsOfOwnershipEconomies.ownership_income_implication` to the
+same objects and derives the bound with unit slack. -/
+theorem institutional_reproduction_identification (s : ObservableImplicationsOfOwnershipEconomies.ObservableSystem) :
+    ObservableImplicationsOfOwnershipEconomies.broadIncome s = s.broadShare * s.profit :=
+  (ObservableImplicationsOfOwnershipEconomies.ownership_income_implication s).1
 theorem witness_concrete :
     identificationMargin 12 5 = 7 ∧ 0 ≤ identificationMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold identificationMargin
@@ -89,7 +75,7 @@ theorem witness_concrete :
 
 end InstitutionalReproductionIdentification
 
-#print axioms InstitutionalReproductionIdentification.cited_leg
+#print axioms InstitutionalReproductionIdentification.identificationMargin
 #print axioms InstitutionalReproductionIdentification.identificationMargin_nonneg_iff
 #print axioms InstitutionalReproductionIdentification.identificationMargin_mono_available
 #print axioms InstitutionalReproductionIdentification.identificationMargin_below_required_NEGATIVE

@@ -63,9 +63,9 @@ theorem identity_redesign_no_gain_NEGATIVE (n : ℕ) :
   have h := iterate_fixed_point (g := identityRedesign) (x := 5) rfl n
   exact ⟨h, by rw [h]; norm_num⟩
 
-theorem reflexive_gamma {g : ℝ → ℝ} {x : ℝ} (h : g x = x) (n : ℕ) {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) {m n : ℕ} (hmono : m ≤ n) :
+theorem reflexive_gamma {g : ℝ → ℝ} {x : ℝ} (h : g x = x) (n : ℕ) {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) {mH nH : ℕ} (hmono : mH ≤ nH) :
     (iterateRedesign g n x = x ∧ iterateRedesign identityRedesign n x = x) ∧
-    (FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b n ⊆ FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b m) := by
+    (FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b nH ⊆ FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b mH) := by
   refine ⟨?_, ?_⟩
   ·
     exact ⟨iterate_fixed_point h n,

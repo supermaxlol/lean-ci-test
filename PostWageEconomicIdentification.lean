@@ -130,7 +130,7 @@ theorem headline_bridge :
         IdentificationLimits.r0Economy ≠ IdentificationLimits.r1Economy ∧
           IdentificationLimits.regimeObservables IdentificationLimits.r0Economy =
               IdentificationLimits.regimeObservables IdentificationLimits.r1Economy ∧
-            (¬∃ est,
+            (¬∃ est : ObservableMap.ObservableVector → IdentificationLimits.Regime,
                   est (IdentificationLimits.regimeObservables IdentificationLimits.r0Economy) =
                       IdentificationLimits.Regime.R0 ∧
                     est (IdentificationLimits.regimeObservables IdentificationLimits.r1Economy) =

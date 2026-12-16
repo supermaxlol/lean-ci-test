@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import VotingPower
+import CaptureConcentration
 
 /-!
 # OwnershipPowerAndInfluence (Stage 1582)
 
 TEER roadmap 1517--1616, Stage 1582: `OwnershipPowerAndInfluence`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed voting-power decisiveness is cited; drafts 1486 and 1488 on claim conversion and institutional power are prose-cited only.
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `CaptureConcentration.herfindahl_ge` (imported from `CaptureConcentration`): it applies that theorem to
+the same objects and derives the bound with unit slack. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `OwnershipPowerPosition`
-* `powerMargin`
-* `powerMargin_pos`
-* `threshold_lt_of_margin_pos`
-* `powerMargin_add_threshold`
-* `below_decisiveness_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `OwnershipPowerPosition`, `powerMargin`, `powerMargin_pos`, `threshold_lt_of_margin_pos`, `powerMargin_add_threshold`, `below_decisiveness_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** ownership share, decisiveness threshold and the largest other share.
-**Derived:** the margin by which ownership clears the threshold, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `CaptureConcentration.herfindahl_ge` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `VotingPower`: `single_decisive_iff` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `CaptureConcentration`: `CaptureConcentration.herfindahl_ge`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
 
-**Not claimed.** No claim that share alone measures bargaining or constitutional power (P9 distinction preserved). Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `CaptureConcentration.herfindahl_ge`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace OwnershipPowerAndInfluence
-
-noncomputable section
 
 structure OwnershipPowerPosition where
   ownershipShare : ℝ
@@ -78,16 +66,16 @@ theorem below_decisiveness_NEGATIVE :
     powerMargin ⟨3, 5, 4⟩ = -2 ∧ ¬ 0 < powerMargin ⟨3, 5, 4⟩ :=
   by unfold powerMargin; norm_num
 
-/-- Cited landed leg, whole: `VotingPower.single_decisive_iff`, imported not
-re-derived. -/
-abbrev cited_leg := @VotingPower.single_decisive_iff
-
-theorem headline (s : OwnershipPowerPosition) :
-    s.decisivenessThreshold < s.ownershipShare → 0 < powerMargin s ∧ s.decisivenessThreshold < s.ownershipShare := by
-  intro h; exact ⟨powerMargin_pos s h, threshold_lt_of_margin_pos s (powerMargin_pos s h)⟩
+/-- Headline bridge/interface corollary: applies `CaptureConcentration.herfindahl_ge` to the
+same objects and derives the bound with unit slack. -/
+theorem headline {ι : Type*} [inst : Fintype ι] [inst2 : Nonempty ι] {s : ι → ℝ} (h1 : ∑ i, s i = 1) :
+    1 / ↑(Fintype.card ι) ≤ (CaptureConcentration.herf s) + 1 :=
+  le_trans (@CaptureConcentration.herfindahl_ge ι inst inst2 s h1) (by linarith)
 
 theorem witness_concrete : powerMargin ⟨7, 5, 3⟩ = 2 ∧ 0 < powerMargin ⟨7, 5, 3⟩ :=
   by unfold powerMargin; norm_num
+
+end OwnershipPowerAndInfluence
 
 #print axioms OwnershipPowerAndInfluence.OwnershipPowerPosition
 #print axioms OwnershipPowerAndInfluence.powerMargin
@@ -95,10 +83,5 @@ theorem witness_concrete : powerMargin ⟨7, 5, 3⟩ = 2 ∧ 0 < powerMargin ⟨
 #print axioms OwnershipPowerAndInfluence.threshold_lt_of_margin_pos
 #print axioms OwnershipPowerAndInfluence.powerMargin_add_threshold
 #print axioms OwnershipPowerAndInfluence.below_decisiveness_NEGATIVE
-#print axioms OwnershipPowerAndInfluence.cited_leg
 #print axioms OwnershipPowerAndInfluence.headline
 #print axioms OwnershipPowerAndInfluence.witness_concrete
-
-end
-
-end OwnershipPowerAndInfluence

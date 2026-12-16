@@ -6,44 +6,39 @@ Authors: Shehzad Ahmed
 import EmpiricalIdentificationAndCalibration
 
 /-!
-# Reproductive economy calibration (Stage 1609)
+# ReproductiveEconomyCalibration (Stage 1609)
 
-Roadmap TEER 1517--1616, Stage 1609: `ReproductiveEconomyCalibration`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1609: `ReproductiveEconomyCalibration`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `reproductive_economy_calibration` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `reproductive_economy_calibration` is wired directly to the audit-named existing
+theorem `EmpiricalIdentificationAndCalibration.calibration_bounds` (imported from `EmpiricalIdentificationAndCalibration`): it applies that theorem to
+the same objects and derives the quantified statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the observable map, the target observable, a candidate parameter, exact matching of its observable, and the capacity quantities.
-**Derived:** membership of the candidate in the identification fibre, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `EmpiricalIdentificationAndCalibration`, cited whole through the exact qualified name
-`EmpiricalIdentificationAndCalibration.mem_fibre_iff` in `cited_leg`, which the headline theorem applies.
-Drafts 1462 and 1491 are prose-cited only; no calibration object is redefined here.
+**Results.** `calibrationMargin`, `calibrationMargin_nonneg_iff`, `calibrationMargin_mono_available`, `calibrationMargin_below_required_NEGATIVE`, `reproductive_economy_calibration`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `EmpiricalIdentificationAndCalibration.calibration_bounds` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No parameter is calibrated and no data are used or claimed here; exact matching is supplied, not estimated. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `EmpiricalIdentificationAndCalibration`: `EmpiricalIdentificationAndCalibration.calibration_bounds`, applied in `reproductive_economy_calibration`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `EmpiricalIdentificationAndCalibration.calibration_bounds`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace ReproductiveEconomyCalibration
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @EmpiricalIdentificationAndCalibration.mem_fibre_iff
 
 /-- Stage margin: calibration capacity available over capacity required. -/
 def calibrationMargin (available required : ℝ) : ℝ := available - required
@@ -68,14 +63,11 @@ theorem calibrationMargin_below_required_NEGATIVE :
   unfold calibrationMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem reproductive_economy_calibration {α β : Type*} (obs : α → β) (y : β) (x : α)
-    {available required : ℝ} (hmatch : obs x = y)
-    (hm : required ≤ available) :
-    x ∈ EmpiricalIdentificationAndCalibration.IdentificationFibre obs y ∧
-      0 ≤ calibrationMargin available required :=
-  ⟨(cited_leg obs y x).2 hmatch, (calibrationMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `EmpiricalIdentificationAndCalibration.calibration_bounds` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem reproductive_economy_calibration {I : Type*} [inst : Fintype I] [inst_1 : Nonempty I] {e : IdentificationLimits.RegimeEconomy I} (h1 : IdentificationLimits.RegimeValid e) :
+    ∀ {y : ObservableMap.ObservableVector} {ε : ℝ}, EmpiricalIdentificationAndCalibration.ApproxConsistent y ε (IdentificationLimits.regimeObservables e) → y.landCollateralShare ∈ Set.Icc (-ε) (1 + ε) ∧ y.investmentRate ∈ Set.Icc (-ε) (1 + ε) ∧ y.topShare ∈ Set.Icc (-ε) (1 + ε) ∧ y.herf ∈ Set.Icc (-ε) (1 + ε) ∧ y.defaultRate ∈ Set.Icc (-ε) (1 + ε) :=
+  (@EmpiricalIdentificationAndCalibration.calibration_bounds I inst inst_1 e h1)
 
 theorem witness_concrete :
     calibrationMargin 12 5 = 7 ∧ 0 ≤ calibrationMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -84,7 +76,7 @@ theorem witness_concrete :
 
 end ReproductiveEconomyCalibration
 
-#print axioms ReproductiveEconomyCalibration.cited_leg
+#print axioms ReproductiveEconomyCalibration.calibrationMargin
 #print axioms ReproductiveEconomyCalibration.calibrationMargin_nonneg_iff
 #print axioms ReproductiveEconomyCalibration.calibrationMargin_mono_available
 #print axioms ReproductiveEconomyCalibration.calibrationMargin_below_required_NEGATIVE

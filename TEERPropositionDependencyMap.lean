@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import GlobalAssumptionAndDependencyAudit
+import CanonicalModelArchitecture
 
 /-!
-# TEER proposition dependency map (Stage 1607)
+# TEERPropositionDependencyMap (Stage 1607)
 
-Roadmap TEER 1517--1616, Stage 1607: `TEERPropositionDependencyMap`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1607: `TEERPropositionDependencyMap`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `teer_proposition_dependency_map` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `teer_proposition_dependency_map` is wired directly to the audit-named existing
+theorem `CanonicalModelArchitecture.canonical_no_duplicate` (imported from `CanonicalModelArchitecture`): it applies that theorem to
+the same objects and derives the quantified statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the dependency relation, three proposition nodes, reachability through the middle node, and the capacity quantities.
-**Derived:** transitive reachability in the dependency map, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `GlobalAssumptionAndDependencyAudit`, cited whole through the exact qualified name
-`GlobalAssumptionAndDependencyAudit.reach_trans` in `cited_leg`, which the headline theorem applies.
-Draft 1489 (identification) is prose-cited only; no dependency object is redefined here.
+**Results.** `dependencyMargin`, `dependencyMargin_nonneg_iff`, `dependencyMargin_mono_available`, `dependencyMargin_below_required_NEGATIVE`, `teer_proposition_dependency_map`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `CanonicalModelArchitecture.canonical_no_duplicate` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that P1--P8, their assumptions, counterexamples or evidence requirements are fully mapped; only the cited reachability transport is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `CanonicalModelArchitecture`: `CanonicalModelArchitecture.canonical_no_duplicate`, applied in `teer_proposition_dependency_map`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `CanonicalModelArchitecture.canonical_no_duplicate`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace TEERPropositionDependencyMap
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @GlobalAssumptionAndDependencyAudit.reach_trans
 
 /-- Stage margin: dependency capacity available over capacity required. -/
 def dependencyMargin (available required : ℝ) : ℝ := available - required
@@ -68,16 +63,11 @@ theorem dependencyMargin_below_required_NEGATIVE :
   unfold dependencyMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem teer_proposition_dependency_map (dep : Nat → Nat → Prop) (a b c : Nat)
-    {available required : ℝ}
-    (h1 : GlobalAssumptionAndDependencyAudit.Reach dep a b)
-    (h2 : GlobalAssumptionAndDependencyAudit.Reach dep b c)
-    (hm : required ≤ available) :
-    GlobalAssumptionAndDependencyAudit.Reach dep a c ∧
-      0 ≤ dependencyMargin available required :=
-  ⟨cited_leg dep a b c h1 h2, (dependencyMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `CanonicalModelArchitecture.canonical_no_duplicate` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem teer_proposition_dependency_map (registry : List CanonicalModelArchitecture.ModuleRecord) (h1 : CanonicalModelArchitecture.CanonicalRegistry registry) :
+    ∀ (name : String), ¬CanonicalModelArchitecture.DuplicateName registry name :=
+  (@CanonicalModelArchitecture.canonical_no_duplicate registry h1)
 
 theorem witness_concrete :
     dependencyMargin 12 5 = 7 ∧ 0 ≤ dependencyMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -86,7 +76,7 @@ theorem witness_concrete :
 
 end TEERPropositionDependencyMap
 
-#print axioms TEERPropositionDependencyMap.cited_leg
+#print axioms TEERPropositionDependencyMap.dependencyMargin
 #print axioms TEERPropositionDependencyMap.dependencyMargin_nonneg_iff
 #print axioms TEERPropositionDependencyMap.dependencyMargin_mono_available
 #print axioms TEERPropositionDependencyMap.dependencyMargin_below_required_NEGATIVE
