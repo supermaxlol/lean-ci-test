@@ -130,7 +130,7 @@ the transitions force above and below them.
 (`SystemViable`, `system_viable_iff_cumulative`), Stage 1246
 (`viabilitySlack`, `governanceBudget`,
 `governance_decision_preserves_viability`,
-`viable_equilibrium_exists_iff_cumulative`), Stage 1275
+`viable_iff_cumulative_of_supplied_equilibrium`), Stage 1275
 (`prefixDeficit`, `reserve_criterion`), Stage 1237
 (`ComputeEquilibriumParams`, `ParamsValid`, `outflowRate`,
 `Selection`, `StepWith`), Stage 1252 (`EndogenousState`,
@@ -162,8 +162,8 @@ state is forced viable by anything here, and the NEGATIVEs show
 the transitions alone cannot force it); register and claims
 successors (unpinned in Stage 1317, unread here); regularity of
 the equilibrium correspondence (Stage 1325); existence from the
-characterised domain (Stage 1326). Draft, not yet compiled; CI
-is the first compiler. Manifest, lakefile and axiom-log entries
+characterised domain (Stage 1326). Integrated in the integrated library, compiled in the library; CI
+compiles the integrated library. Manifest, lakefile and axiom-log entries
 follow CI confirmation.
 
 **Not claimed.** Successor closure of the admissible or viable
@@ -955,7 +955,7 @@ omit [DecidableEq I] [DecidableEq J] in
 path viable at its own budget, stock path and clearing predicate
 satisfies the cumulative shortfall, cash and reserve bounds
 along the path: Stage 1246
-`viable_equilibrium_exists_iff_cumulative`, cited. The
+`viable_iff_cumulative_of_supplied_equilibrium`, cited. The
 investment path is the extracted one of Stage 1246
 `equilibrium_paths` at instantiation, not supplied here. -/
 theorem equilibrium_viability_bounds
@@ -990,7 +990,7 @@ theorem equilibrium_viability_bounds
       (eq.state 0).budget.reserve t
         ≤ (eq.state 0).budget.cash t := by
   classical
-  exact (ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative.{_, _, _, _, _, 0}
+  exact (ComputeEquilibriumViability.viable_iff_cumulative_of_supplied_equilibrium.{_, _, _, _, _, 0}
     par tr T Terminal eq inv hinv B).1.mp h
 
 #print axioms ViabilityAndDomainBounds.equilibrium_viability_bounds
