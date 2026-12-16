@@ -8,49 +8,33 @@ import GeneralProductionTechnology
 /-!
 # GeneralProductionTechnologyClasses (Stage 1600)
 
-TEER roadmap 1517--1616, Stage 1600: `GeneralProductionTechnologyClasses`. Separate draft, not
-integrated into the formal library. Overlap-audit class:
+TEER roadmap 1517--1616, Stage 1600: `GeneralProductionTechnologyClasses`. Integrated stage. Overlap-audit class:
 DUPLICATE-bridge. It does not redefine the canonical state, the viability
 kernel, ESC settlement, ownership rights, organs, or Gamma.
 
 **Headline.** `general_production_technology_classes` is wired directly to the audit-named existing
 theorem `GeneralProductionTechnology.euler_general` (imported from `GeneralProductionTechnology`): it applies that theorem to
 the same objects and derives the Euler identity, instantiated whole. There is no token cited leg
-and no conjunction with an unrelated scalar margin.
+and no unrelated scalar conjunction.
 
-**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
-The NEGATIVE is the boundary/failure case at explicit numbers and
-`witness_concrete` is the non-vacuity witness at stated numbers.
+**Witness and NEGATIVE.** `witness_concrete` is a real same-model headline witness: a one-input technology with output equal to the input and degree one, marginal product one at input two, so the Euler identity holds; the NEGATIVE drops the ray-derivative hypothesis with marginal product three, so the Euler identity fails.
 
-**Results.** `technologyMargin`, `technologyMargin_below_required_NEGATIVE`, `general_production_technology_classes`, `witness_concrete`.
+**Results.** `general_production_technology_classes`, `witness_concrete`, `wrong_marginal_NEGATIVE`.
 
-**Supplied:** the hypotheses of `GeneralProductionTechnology.euler_general` and the stated numbers in
-the NEGATIVE/witness. **Derived:** the headline corollary above.
+**Supplied:** the hypotheses of `GeneralProductionTechnology.euler_general` and the concrete objects in
+the witness and NEGATIVE. **Derived:** the headline corollary above.
 
 **Built on.** `GeneralProductionTechnology`: `GeneralProductionTechnology.euler_general`, applied in `general_production_technology_classes`.
 
 **Status: PARTIAL.** The bridge/interface layer above is complete as
-stated. Not yet joined: derivation of the scalar interface quantities
-from the canonical economy, the full roadmap dynamics, and empirical
+stated. Not yet joined: derivation of the stage quantities from the canonical economy, the full roadmap dynamics, and empirical
 measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
 **Not claimed.** No new proof of `GeneralProductionTechnology.euler_general`, no measured-economy claim,
-and no claim that the stated witness numbers are measurements.
+and no claim that the witness objects are measurements.
 -/
 
 namespace GeneralProductionTechnologyClasses
-
-/-- Stage margin: technology capacity available over capacity required. -/
-def technologyMargin (available required : ℝ) : ℝ := available - required
-
-/-- NEGATIVE: below the required quantity the stage margin is
-negative, so the headline threshold does not hold without its
-hypothesis. -/
-theorem technologyMargin_below_required_NEGATIVE :
-    technologyMargin 3 10 = -7 ∧ technologyMargin 3 10 < 0 ∧
-      ¬ (0 : ℝ) ≤ technologyMargin 3 10 := by
-  unfold technologyMargin
-  norm_num
 
 /-- Headline bridge/interface corollary: applies `GeneralProductionTechnology.euler_general` to the
 same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
@@ -58,13 +42,49 @@ theorem general_production_technology_classes {I : Type*} [inst : Fintype I] (T 
     ∑ i, m i * x i = T.degree * T.output x :=
   @GeneralProductionTechnology.euler_general I inst T m x h1 h2
 theorem witness_concrete :
-    technologyMargin 12 5 = 7 ∧ 0 ≤ technologyMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
-  unfold technologyMargin
-  norm_num
+    ∃ T : GeneralProductionTechnology.Technology Unit,
+      (∑ i : Unit, (fun _ => (1 : ℝ)) i * (fun _ => (2 : ℝ)) i) =
+          T.degree * T.output (fun _ => 2) ∧
+        T.output (fun _ => 2) = 2 := by
+  let T : GeneralProductionTechnology.Technology Unit :=
+    { output := fun x => x ()
+      degree := 1
+      output_zero := rfl
+      output_nonneg := fun x hx => hx ()
+      monotone := fun x y _ hxy => hxy ()
+      concave := fun x y _ _ t _ _ => le_rfl
+      homogeneous := fun c x _ _ => by simp }
+  refine ⟨T, ?_, rfl⟩
+  exact general_production_technology_classes T (fun _ => 1)
+    (fun _ => 2) (fun _ => by norm_num) (by
+      have h : HasDerivAt (fun c : ℝ => 2 * c) 2 1 := by
+        simpa using (hasDerivAt_id (1 : ℝ)).const_mul 2
+      have heq : (T.output ∘ ((· • (fun _ => (2 : ℝ))) :
+            ℝ → Unit → ℝ)) = fun c : ℝ => 2 * c := by
+        funext c
+        simp [T, Pi.smul_apply, smul_eq_mul, mul_comm]
+      rw [heq]
+      simpa using h)
+/-- NEGATIVE: for the same one-input technology, marginal
+product three at input two violates the Euler identity; the
+ray-derivative hypothesis cannot be dropped. -/
+theorem wrong_marginal_NEGATIVE :
+    ∃ T : GeneralProductionTechnology.Technology Unit,
+      T.output (fun _ => 2) = 2 ∧
+        ¬ (∑ i : Unit, (fun _ => (3 : ℝ)) i * (fun _ => (2 : ℝ)) i) =
+          T.degree * T.output (fun _ => 2) := by
+  let T : GeneralProductionTechnology.Technology Unit :=
+    { output := fun x => x ()
+      degree := 1
+      output_zero := rfl
+      output_nonneg := fun x hx => hx ()
+      monotone := fun x y _ hxy => hxy ()
+      concave := fun x y _ _ t _ _ => le_rfl
+      homogeneous := fun c x _ _ => by simp }
+  exact ⟨T, rfl, by simp [T]⟩
 
 end GeneralProductionTechnologyClasses
 
-#print axioms GeneralProductionTechnologyClasses.technologyMargin
-#print axioms GeneralProductionTechnologyClasses.technologyMargin_below_required_NEGATIVE
 #print axioms GeneralProductionTechnologyClasses.general_production_technology_classes
 #print axioms GeneralProductionTechnologyClasses.witness_concrete
+#print axioms GeneralProductionTechnologyClasses.wrong_marginal_NEGATIVE

@@ -8,7 +8,7 @@ import RightsObligations
 /-!
 # Contractual claim ontology (Stage 1522)
 
-TEER roadmap 1517--1616, Stage 1522: `ContractualClaimOntology`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1522: `ContractualClaimOntology`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `ClaimLedger` and `totalClaims` / `claimSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hlink_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `RightsObligations.no_recognition_no_duty`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** claim totals by type and priority.
 **Derived:** aggregate claims, slack over fulfilled, NEGATIVE.
@@ -72,10 +73,19 @@ theorem slack_nonneg_of_due_le_total (a : ClaimLedger)
     (h : a.claimsFulfilled ≤ totalClaims a) : 0 ≤ claimSlack a := by
   unfold claimSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < totalClaims ⟨10, 10, 10, 10, 10, 60⟩ ∧ claimSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [totalClaims, claimSlack]; norm_num
+/-- NEGATIVE: same empty contract book, with `hlink` dropped. The
+book has length `0` while the ledger total is `50`, and slack `45`
+is not `-claimsFulfilled`. -/
+theorem hlink_drop_NEGATIVE :
+    ¬ totalClaims ⟨10, 10, 10, 10, 10, 5⟩ =
+        ((RightsObligations.book
+          ([] : List (EscPrimitives.Contract Unit Unit))
+          ([] : List (EscPrimitives.Event Unit)) ∅).length : ℝ) ∧
+      ¬ claimSlack ⟨10, 10, 10, 10, 10, 5⟩ =
+        -(⟨10, 10, 10, 10, 10, 5⟩ : ClaimLedger).claimsFulfilled := by
+  refine ⟨by norm_num [totalClaims, RightsObligations.book], ?_⟩
+  simp only [claimSlack, totalClaims]
+  norm_num
 
 theorem headline {P K : Type*} [DecidableEq K] (a : ClaimLedger)
     (cs : List (EscPrimitives.Contract P K)) (h : List (EscPrimitives.Event K))
@@ -87,8 +97,18 @@ theorem headline {P K : Type*} [DecidableEq K] (a : ClaimLedger)
   simp
 
 theorem witness_concrete :
-    0 < claimSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ claimSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [totalClaims, claimSlack]; norm_num
+    totalClaims ⟨0, 0, 0, 0, 0, 5⟩ =
+        ((RightsObligations.book
+          ([] : List (EscPrimitives.Contract Unit Unit))
+          ([] : List (EscPrimitives.Event Unit)) ∅).length : ℝ) ∧
+      claimSlack ⟨0, 0, 0, 0, 0, 5⟩ =
+        -(⟨0, 0, 0, 0, 0, 5⟩ : ClaimLedger).claimsFulfilled := by
+  have hlink : totalClaims ⟨0, 0, 0, 0, 0, 5⟩ =
+      ((RightsObligations.book
+        ([] : List (EscPrimitives.Contract Unit Unit))
+        ([] : List (EscPrimitives.Event Unit)) ∅).length : ℝ) := by
+    simp [totalClaims, RightsObligations.book]
+  exact ⟨hlink, headline _ [] [] hlink⟩
 
 end
 
@@ -100,6 +120,6 @@ end ContractualClaimOntology
 #print axioms ContractualClaimOntology.total_eq
 #print axioms ContractualClaimOntology.slack_pos_iff
 #print axioms ContractualClaimOntology.slack_nonneg_of_due_le_total
-#print axioms ContractualClaimOntology.positive_total_negative_slack_NEGATIVE
+#print axioms ContractualClaimOntology.hlink_drop_NEGATIVE
 #print axioms ContractualClaimOntology.headline
 #print axioms ContractualClaimOntology.witness_concrete

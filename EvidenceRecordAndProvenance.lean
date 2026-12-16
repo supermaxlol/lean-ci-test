@@ -8,7 +8,7 @@ import EvidenceInterface
 /-!
 # EvidenceRecordAndProvenance (Stage 1548)
 
-TEER roadmap 1517--1616, Stage 1548: `EvidenceRecordAndProvenance`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1548: `EvidenceRecordAndProvenance`. Integrated stage, not
 integrated into the formal library. Overlap class DUPLICATE-bridge in
 `OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
 the existing programme, so this file is reduced to a bridge/interface
@@ -43,9 +43,20 @@ theorem all_false_NEGATIVE :
     EvidenceInterface.accept 1 (Function.const (Fin 1) false) = false := by
   decide
 
+
 theorem witness_concrete :
     EvidenceInterface.accept 1 (Function.const (Fin 1) true) = true := by
-  decide
+  have h := headline (A := Fin 1) (k := 1)
+    (r := Function.const (Fin 1) true)
+    (by
+      have hfilter : (Finset.univ.filter
+          (EvidenceInterface.Honest true
+            (Function.const (Fin 1) true))) = Finset.univ := by
+        ext a
+        simp [EvidenceInterface.Honest]
+      rw [hfilter]
+      simp)
+  exact h.1
 
 #print axioms EvidenceRecordAndProvenance.headline
 #print axioms EvidenceRecordAndProvenance.all_false_NEGATIVE

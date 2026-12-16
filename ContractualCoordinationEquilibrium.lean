@@ -9,8 +9,8 @@ import ContractGovernanceCorrespondence
 # Contractual coordination equilibrium (Stage 1561)
 
 TEER roadmap 1517--1616, Milestone 35 (1557--1566), endogenous economic coordination, Stage 1561: `ContractualCoordinationEquilibrium`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
+Integrated stage in `workspace/drafts-1517-1616/`; integrated into the
+formal library, and neighbouring stages are prose-cited only, not
 imported. Roadmap requirement: Characterise coordination through contracts, contingent claims and negotiated arrangements.
 
 Overlap: landed `ContractFormation`, `ContractGovernanceCorrespondence` and `RiskSharingContracts` already treat contract formation and sharing; this file is a bridge/interface layer joining surplus-split participation to the landed formation example.
@@ -83,10 +83,62 @@ theorem headline {ι K : Type*} [Fintype ι] [DecidableEq K]
     m reg κ r hagree hF hg hc hc1 he0 he1).1.mp hspend
   exact both_gains_nonneg _ share (by linarith) h0 h1
 
+
 theorem witness_concrete :
-    firstGain 100 (1 / 4) = 25 ∧ secondGain 100 (1 / 4) = 75 ∧
-    firstGain 100 (1 / 4) + secondGain 100 (1 / 4) = 100 := by
-  unfold firstGain secondGain; norm_num
+    ∃ m : ComputeAuditBudgetEquilibrium.AuditMarket (Fin 1),
+      ∃ _reg :
+          ComputeCommonModeAttestationEquilibrium.AttestationRegime
+            (Fin 1),
+        ∃ r : ContractGovernanceCorrespondence.RuleSpace (Fin 1),
+          r.1.auditBudget = 10 ∧
+          0 ≤ firstGain
+            (r.1.auditBudget -
+              (m.unitCost * ∑ i, m.gain i) / m.penalty) (1 / 4) ∧
+          0 ≤ secondGain
+            (r.1.auditBudget -
+              (m.unitCost * ∑ i, m.gain i) / m.penalty) (1 / 4) ∧
+          firstGain 9 (1 / 4) = 9 / 4 ∧
+          secondGain 9 (1 / 4) = 27 / 4 := by
+  set m : ComputeAuditBudgetEquilibrium.AuditMarket (Fin 1) :=
+    { gain := fun _ => 2, penalty := 2, unitCost := 1,
+      budget := 10 } with hm
+  set reg :
+      ComputeCommonModeAttestationEquilibrium.AttestationRegime
+        (Fin 1) :=
+    { auth := {0}, k := 1, commonMode := 1 / 2, indepErr := 1 / 2,
+      reward := 1, slash := 1, gain := 1 } with hreg
+  set r : ContractGovernanceCorrespondence.RuleSpace (Fin 1) :=
+    ({ lo := 0, quota := 1 / 2, amendQuota := 1 / 2, voteCap := 1,
+        auditBudget := 10, attestK := 1, attestWindow := 1,
+        version := 0 },
+      { auth := {0}, subscribers := {0}, quota := 1 / 2,
+        version := 0 }) with hr
+  have hagree :
+      ContractGovernanceCorrespondence.ruleAgreement r.1 m reg 1 := by
+    rw [hr, hm, hreg]
+    unfold ContractGovernanceCorrespondence.ruleAgreement
+    exact ⟨rfl, rfl, rfl⟩
+  have hspend :
+      ComputeAuditBudgetEquilibrium.auditSpend m
+          (ComputeAuditBudgetEquilibrium.requiredAudit m) ≤
+        r.1.auditBudget := by
+    rw [hr, hm]
+    simp only [ComputeAuditBudgetEquilibrium.auditSpend,
+      ComputeAuditBudgetEquilibrium.requiredAudit,
+      Fin.sum_univ_one]
+    norm_num
+  have h := headline (ι := Fin 1) (K := Fin 1) m reg 1 (1 / 4) r
+    hagree (by rw [hm]; norm_num)
+    (by intro i; rw [hm]; norm_num)
+    (by rw [hm]; norm_num)
+    (by rw [hreg]; norm_num)
+    (by rw [hreg]; norm_num)
+    (by rw [hreg]; norm_num)
+    hspend (by norm_num) (by norm_num)
+  refine ⟨m, reg, r, ?_, h.1, h.2, ?_, ?_⟩
+  · rw [hr]
+  · unfold firstGain; norm_num
+  · unfold secondGain; norm_num
 
 #print axioms ContractualCoordinationEquilibrium.firstGain
 #print axioms ContractualCoordinationEquilibrium.secondGain
