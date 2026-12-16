@@ -18,9 +18,12 @@ bridge/interface to the existing result it restated.
 * `headline_bridge`: corollary/instantiation of the existing
   `EconomicEventRecognition.package_nothing_unrecognised`, used as the proof. No parallel scalar
   state, kernel, ESC layer or organ architecture is defined here.
-* `recognised_without_production_NEGATIVE (NEGATIVE)`: the boundary at which the claim fails
-  without its hypotheses.
-* `witness_concrete`: a concrete non-vacuity witness at stated numbers.
+* `recognised_without_production_NEGATIVE (NEGATIVE)`: the same witness package and history with
+  recognised set `{0}` trigger a use-contract obligation, so the empty recognised set in the
+  headline cannot be dropped.
+* `headline_bridge_witness`: `EconomicEventRecognition.witnessPackage` and `witnessHist`, with
+  `EconomicEventRecognition.witness` discharging `RecognitionHypotheses`, applying
+  `headline_bridge`.
 
 **Supplied:** exactly the hypotheses of `EconomicEventRecognition.package_nothing_unrecognised`
 (including any supplied prices, shares, packages or parameters in its
@@ -28,7 +31,7 @@ statement). Nothing in this file derives those hypotheses.
 **Derived:** the bridge conclusion, the NEGATIVE and the witness.
 
 **Status: PARTIAL.** Complete only as a bridge to the existing theorem
-named above. Not integrated into the formal library, and no joint
+named above. integrated into the formal library in the integrated library, and no joint
 equilibrium, empirical or real-economy claim is made beyond that
 theorem's own statement.
 
@@ -53,17 +56,68 @@ theorem headline_bridge :
   @EconomicEventRecognition.package_nothing_unrecognised
 #print axioms AutonomousProductionEventRecognition.headline_bridge
 
-/-- NEGATIVE: the stated-numbers boundary for this stage; the bridge
-hypotheses cannot be dropped (illustrative numbers, not measurements). -/
+/-- NEGATIVE (same model, hypothesis dropped): at the witness package
+and witness history, replacing the headline's empty recognised set by
+`{0}` triggers a use-contract obligation. Nothing recognised is the
+hypothesis doing the work; recognised production is owed. -/
 theorem recognised_without_production_NEGATIVE :
-    (0 : ℝ) + 5 - 0 = 5 ∧ ¬ (5 : ℝ) ≤ 0 := by
-  norm_num
+    EscPrimitives.triggered
+        (ComputeEventStateContracts.useContract
+          EconomicEventRecognition.witnessPackage.book.buyer
+          EconomicEventRecognition.witnessPackage.book.op
+          EconomicEventRecognition.witnessPackage.book.price)
+        EconomicEventRecognition.witnessHist {0} ≠ [] ∧
+      EscPrimitives.triggered
+          (ComputeEventStateContracts.useContract
+            EconomicEventRecognition.witnessPackage.book.buyer
+            EconomicEventRecognition.witnessPackage.book.op
+            EconomicEventRecognition.witnessPackage.book.price)
+          EconomicEventRecognition.witnessHist ∅ = [] := by
+  refine ⟨?_, (headline_bridge
+    EconomicEventRecognition.witnessPackage
+    EconomicEventRecognition.witnessHist).1⟩
+  have hmem : (⟨0, 1, 5, 0⟩ :
+        EscPrimitives.Obligation (Fin 2)) ∈
+      EscPrimitives.triggered
+        (ComputeEventStateContracts.useContract
+          EconomicEventRecognition.witnessPackage.book.buyer
+          EconomicEventRecognition.witnessPackage.book.op
+          EconomicEventRecognition.witnessPackage.book.price)
+        EconomicEventRecognition.witnessHist {0} := by
+    simp [EscPrimitives.triggered, EscPrimitives.Fires,
+      EscPrimitives.oblig,
+      ComputeEventStateContracts.useContract,
+      EconomicEventRecognition.witnessHist,
+      EconomicEventRecognition.witnessPackage]
+  intro hempty
+  rw [hempty] at hmem
+  simp at hmem
 #print axioms AutonomousProductionEventRecognition.recognised_without_production_NEGATIVE
 
-/-- Non-vacuity witness at stated numbers (illustrative, not measured). -/
-theorem witness_concrete :
-    (100 : ℝ) + 0 - 0 = 100 ∧ (0 : ℝ) < 100 := by
-  norm_num
-#print axioms AutonomousProductionEventRecognition.witness_concrete
+/-- Non-vacuity witness: the source witness package satisfies every
+`RecognitionHypotheses` field (by `EconomicEventRecognition.witness`),
+and `headline_bridge` applied to that package and the witness history
+gives the headline conclusion on both contracts. -/
+theorem headline_bridge_witness :
+    EconomicEventRecognition.RecognitionHypotheses
+        EconomicEventRecognition.witnessPackage 0
+        (fun _i : ℕ => True) (fun _i : ℕ => False)
+        (fun _i : ℕ => True) ∧
+      EscPrimitives.triggered
+          (ComputeEventStateContracts.useContract
+            EconomicEventRecognition.witnessPackage.book.buyer
+            EconomicEventRecognition.witnessPackage.book.op
+            EconomicEventRecognition.witnessPackage.book.price)
+          EconomicEventRecognition.witnessHist ∅ = [] ∧
+        EscPrimitives.triggered
+            (ComputeEventStateContracts.serviceContract
+              EconomicEventRecognition.witnessPackage.book.op
+              EconomicEventRecognition.witnessPackage.book.buyer
+              EconomicEventRecognition.witnessPackage.book.penalty)
+            EconomicEventRecognition.witnessHist ∅ = [] :=
+  ⟨EconomicEventRecognition.witness.1,
+    headline_bridge EconomicEventRecognition.witnessPackage
+      EconomicEventRecognition.witnessHist⟩
+#print axioms AutonomousProductionEventRecognition.headline_bridge_witness
 
 end AutonomousProductionEventRecognition
