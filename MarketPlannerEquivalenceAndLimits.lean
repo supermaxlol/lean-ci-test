@@ -434,7 +434,6 @@ theorem second_welfare_decentralisation {ι S : Type*}
     (hsupport : ∀ (i : ι) (z : S → ℝ), u i (x i) < u i z →
       value p (x i) < value p z)
     (hfeas : ∀ s : S, ∑ i, x i s = ∑ i, ω i s) :
-    (∀ i : ι, value p (x i) ≤ value p (x i)) ∧
     (∀ (i : ι) (z : S → ℝ), value p z ≤ value p (x i) →
       u i z ≤ u i (x i)) ∧
     (∑ i, (value p (x i) - value p (ω i)) = 0) ∧
@@ -448,7 +447,7 @@ theorem second_welfare_decentralisation {ι S : Type*}
   have htotal : ∑ i, value p (x i) = ∑ i, value p (ω i) := by
     rw [hswap x, hswap ω]
     exact Finset.sum_congr rfl (fun s _ => by rw [hfeas s])
-  refine ⟨fun i => le_refl _, ?_, ?_, htotal⟩
+  refine ⟨?_, ?_, htotal⟩
   · intro i z hz
     by_contra hnot
     push Not at hnot
@@ -814,7 +813,7 @@ theorem market_planner_equivalence_and_limits
   have hcap := price_cap_limit (m := m)
   refine ⟨hplanner, fun y hy => (first_welfare (u := u) (p := p)
       hp ω x hbudget hweak hstrict y hy).1,
-    hsecond.2.1, hsecond.2.2.1, heq.2.2.2.2.1,
+    hsecond.1, hsecond.2.1, heq.2.2.2.2.1,
     heq.2.2.2.2.2.2.2.1, heq.2.2.2.2.2.2.2.2.2.1,
     htransfer.2.1, hcap.2.1⟩
 
@@ -920,5 +919,73 @@ theorem witness_concrete :
 #print axioms MarketPlannerEquivalenceAndLimits.witness_concrete
 
 end
+
+/-- **Headline witness.** Two households and one good.
+Utility is the bundle amount. Each allocation and endowment
+is one unit. Price is one. Every welfare hypothesis in
+`market_planner_equivalence_and_limits` holds. The planner
+allocation is Pareto efficient. Supported bundles are
+optimal in budget. Transfers sum to zero. In `pigouMarket`
+the wedge equals the externality. Market and planner
+quantities agree. Welfare loss is zero. Composition with
+imported supporting prices is in `cited_welfare_legs`.
+PARTIAL. OPEN derivation: supporting prices from convexity
+and local nonsatiation inside this module. -/
+theorem headline_witness :
+    ParetoEfficient
+        (fun (_ : Fin 2) (z : Unit → ℝ) => z ())
+        {y : Fin 2 → Unit → ℝ | ∀ i, y i () ≤ 1}
+        (fun _ _ => 1) ∧
+    (∀ (i : Fin 2) (z : Unit → ℝ),
+      value (fun _ : Unit => (1 : ℝ)) z
+          ≤ value (fun _ : Unit => (1 : ℝ))
+              ((fun _ _ => (1 : ℝ)) i) →
+      z () ≤ 1) ∧
+    marketQuantity pigouMarket = plannerQuantity pigouMarket ∧
+    welfareLoss pigouMarket = 0 := by
+  have h := market_planner_equivalence_and_limits
+    (m := pigouMarket)
+    (fun (_ : Fin 2) (z : Unit → ℝ) => z ())
+    {y : Fin 2 → Unit → ℝ | ∀ i, y i () ≤ 1}
+    (fun _ : Fin 2 => 1) (by intro i; norm_num)
+    (fun _ _ => 1) (by intro i; norm_num)
+    (by
+      intro y hy
+      simp only [Fin.sum_univ_two]
+      have h0 := hy 0
+      have h1 := hy 1
+      norm_num at h0 h1 ⊢
+      linarith)
+    (fun _ : Unit => 1) (by intro s; norm_num)
+    (fun _ _ => 1)
+    (by intro i; simp [value])
+    (by intro i z hz; simp [value] at hz ⊢; exact hz)
+    (by intro i z hz; simp [value] at hz ⊢; exact hz)
+    (by intro i z hz; simp [value] at hz ⊢; exact hz)
+    (by intro s; simp)
+  refine ⟨h.1, ?_, h.2.2.2.2.1.mpr (by norm_num [pigouMarket]),
+    ?_⟩
+  · intro i z hz
+    have hsupp := h.2.2.1 i z hz
+    exact hsupp
+  · rw [h.2.2.2.2.2.1]
+    norm_num [pigouMarket]
+
+#print axioms MarketPlannerEquivalenceAndLimits.headline_witness
+
+/-- **NEGATIVE.** Drop the supporting price hypothesis.
+At price zero a strictly preferred bundle is affordable.
+Budget optimality fails. -/
+theorem headline_NEGATIVE :
+    ¬ ∀ (i : Fin 2) (z : Unit → ℝ),
+      value (fun _ : Unit => (0 : ℝ)) z
+          ≤ value (fun _ : Unit => (0 : ℝ))
+              ((fun _ _ => (1 : ℝ)) i) →
+      z () ≤ 1 := by
+  intro h
+  have h2 := h 0 (fun _ => 2) (by simp [value])
+  norm_num at h2
+
+#print axioms MarketPlannerEquivalenceAndLimits.headline_NEGATIVE
 
 end MarketPlannerEquivalenceAndLimits

@@ -520,4 +520,28 @@ theorem experiment_witness :
 
 #print axioms ReproducibleEconomicExperiments.experiment_witness
 
+
+/-- **Headline witness.** The replay result applied to the
+recorded witness run. The recorded trace is the recomputed
+trace. The check passes. -/
+theorem recorded_run_replays_witness :
+    replayCheck economyStep
+        ⟨witnessSpec, runExperiment economyStep witnessSpec⟩
+        = true :=
+  (recorded_run_replays economyStep
+    ⟨witnessSpec, runExperiment economyStep witnessSpec⟩ rfl).1
+
+#print axioms ReproducibleEconomicExperiments.recorded_run_replays_witness
+
+/-- **NEGATIVE.** The same specification with a wrong recorded
+trace fails the replay check. One recorded state is altered.
+Recomputation does not match it. -/
+theorem wrong_trace_not_replay_NEGATIVE :
+    replayCheck economyStep
+        ⟨witnessSpec, [⟨10000, 1000⟩, ⟨11000, 2043⟩,
+          ⟨11000, 3184⟩, ⟨12100, 4326⟩]⟩ = false := by
+  decide
+
+#print axioms ReproducibleEconomicExperiments.wrong_trace_not_replay_NEGATIVE
+
 end ReproducibleEconomicExperiments

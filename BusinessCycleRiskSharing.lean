@@ -880,6 +880,34 @@ theorem witness_concrete :
 
 #print axioms BusinessCycleRiskSharing.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (0 < witnessEconomy.entrepreneurStake) ∧
+    (0 < witnessEconomy.outsiderStake) ∧
+    (0 < witnessEconomy.bustOutput) ∧
+    (witnessEconomy.bustOutput < witnessEconomy.boomOutput) ∧
+    (0 < witnessEconomy.fixedClaim) ∧
+    (witnessEconomy.fixedClaim < witnessEconomy.bustOutput) ∧
+    (0 ≤ witnessEconomy.hybridWeight) ∧
+    (witnessEconomy.hybridWeight ≤ 1) ∧
+    (0 < ownEntrepreneur witnessEconomy witnessEconomy.boomOutput -
+      ownEntrepreneur witnessEconomy witnessEconomy.bustOutput) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · norm_num [witnessEconomy]
+  · exact (business_cycle_risk_sharing witnessEconomy (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy]) (by norm_num [witnessEconomy])).2.2.1
+#print axioms BusinessCycleRiskSharing.headline_witness
+
 end
 
 end BusinessCycleRiskSharing

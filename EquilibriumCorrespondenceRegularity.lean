@@ -174,8 +174,8 @@ Regularity is proved for the economic product on the truncated
 domain at fixed parameters; the identification of signals with
 choices, containment, successor closure of the domain (Stage
 1324) and existence from the characterised domain (Stage 1326)
-remain supplied or open, as named. Draft, not yet compiled; CI
-is the first compiler.
+remain supplied or open, as named. Integrated in the integrated library, compiled in the library; CI
+compiles the integrated library.
 
 **Not claimed.** Any equilibrium or existence theorem for the
 canonical economy; regularity including governance, CRRA demand
@@ -1263,6 +1263,34 @@ theorem witness_regular :
     ⟨_, hchoice, rfl, rfl⟩, hkak⟩
 
 #print axioms EquilibriumCorrespondenceRegularity.witness_regular
+
+/-- **Headline witness.** Applying
+`economicBR_values_regular` at the concrete signal gives
+nonempty, convex and compact values. -/
+theorem economicBR_values_regular_witness :
+    (economicBR witnessPar witnessSignal).Nonempty ∧
+      Convex ℝ (economicBR witnessPar witnessSignal) ∧
+      IsCompact (economicBR witnessPar witnessSignal) :=
+  economicBR_values_regular witnessPar witnessTruncation
+    witness_supplied witnessSignal witness_regular.1
+
+#print axioms
+  EquilibriumCorrespondenceRegularity.economicBR_values_regular_witness
+
+/-- **NEGATIVE: full household taste empties the values.**
+Changing only the taste share from `1 / 2` to `1` in the same
+witness economy makes the best response set empty. At the
+witness taste share it is nonempty. -/
+theorem negative_full_taste_no_choice :
+    economicBR { witnessPar with householdTheta := 1 }
+        witnessSignal = ∅ ∧
+      (economicBR witnessPar witnessSignal).Nonempty :=
+  ⟨economicBR_empty_of_household_full_taste _ witnessSignal
+      (by norm_num [witnessSignal]) rfl,
+    witness_regular.2.1⟩
+
+#print axioms
+  EquilibriumCorrespondenceRegularity.negative_full_taste_no_choice
 
 end EquilibriumCorrespondenceRegularity
 

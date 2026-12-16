@@ -68,7 +68,7 @@ cash `14`; every headline hypothesis holds.
 **Built on.** Stage 1217 `ComputeEventRevenueLedger`, Stage 1226
 `ESCDerivedComputeFinanceEquilibrium`, Stage 1252
 `ESCBookBudgetDynamics`, through them Stages 1060, 1142 and B1.
-Stages 1342 to 1345 are separate drafts, not composed here; Stage
+Stages 1342 to 1345 are integrated stages, not composed here; Stage
 1290's packages remain separate and are not imported.
 
 **Status: PARTIAL.** Composition and joined accounting are proved.
@@ -981,5 +981,24 @@ theorem witness :
     norm_num
 
 #print axioms ESCIntegratedSettlementEquilibrium.witness
+
+/-- **Headline witness.** Applying
+`esc_integrated_settlement_equilibrium` at the concrete package
+gives equilibrium receipts equal to ledger receipts. Ledger
+receipts are `5`. Owed is `7`. The recognition fraction is
+`1 / 2`. -/
+theorem esc_integrated_settlement_equilibrium_witness :
+    witnessPackage.equilibrium.receipts
+        = ledgerReceipts witnessPackage.ledger 0 ∧
+      ledgerReceipts witnessPackage.ledger 0 = 5 ∧
+      owedAt witnessPackage.ledger 0 = 7 ∧
+      psiOf witnessPackage = 1 / 2 :=
+  ⟨(esc_integrated_settlement_equilibrium witnessPackage 0
+      witness.1).2.2.1,
+    witness.2.2.2.2.1, witness.2.1,
+    witness.2.2.2.2.2.2.1⟩
+
+#print axioms
+  ESCIntegratedSettlementEquilibrium.esc_integrated_settlement_equilibrium_witness
 
 end ESCIntegratedSettlementEquilibrium
