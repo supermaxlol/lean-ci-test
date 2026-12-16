@@ -174,7 +174,7 @@ so tolerance cannot manufacture identification that the exact
 fibre lacks. -/
 theorem approx_fibre_mono [Nonempty I]
     (y : ObservableMap.ObservableVector) {ε δ : ℝ} (hεδ : ε ≤ δ) :
-    approxFibre y ε ⊆ approxFibre y δ := by
+    approxFibre (I := I) y ε ⊆ approxFibre (I := I) y δ := by
   intro e he
   have he' : ApproxConsistent y ε
       (IdentificationLimits.regimeObservables e) := he

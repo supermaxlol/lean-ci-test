@@ -71,6 +71,8 @@ implies beating at full weights; the pure endogenous-rule fixed point always exi
 endogenised; turnout is strategically optimal rather than threshold-rational at supplied costs.
 -/
 
+noncomputable section
+
 namespace EndogenousParticipationAndVoting
 
 open Finset
@@ -582,9 +584,9 @@ theorem witness_carries : Carries witnessEconomy := by
   rw [carries_iff]
   refine ⟨{0}, ?_, ?_⟩
   · unfold VotingPower.Decisive VotingPower.weight
-    rw [witness_effective_total.1]
-    simp [witness_effective_total.2, witnessEconomy, VotingRulesOnMenu.majorityRule]
-    norm_num
+    rw [witness_effective_total.1, Finset.sum_singleton,
+      witness_effective_total.2]
+    norm_num [witnessEconomy, VotingRulesOnMenu.majorityRule]
   · intro i hi
     rw [Finset.mem_singleton] at hi
     subst hi
@@ -684,3 +686,5 @@ theorem participation_witness :
 #print axioms EndogenousParticipationAndVoting.participation_witness
 
 end EndogenousParticipationAndVoting
+
+end

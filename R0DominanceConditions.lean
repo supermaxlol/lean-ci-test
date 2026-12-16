@@ -92,7 +92,7 @@ def BindingCollateral (own χ land sought : ℝ) : Prop :=
 
 /-- The pledgeability threshold: the share at which collateral
 exactly covers the amount sought. Symbolic, for Stage 1314. -/
-def pledgeabilityThreshold (own land sought : ℝ) : ℝ :=
+noncomputable def pledgeabilityThreshold (own land sought : ℝ) : ℝ :=
   (sought - own) / land
 
 /-- Low pledgeability: the share is below the threshold. -/
@@ -156,7 +156,7 @@ theorem aggregate_investment_gap
         (land i) (sought i)
       < ∑ i, CollateralConstraint.investmentR0At (own i)
         (subscribed i) (sought i) := by
-  apply Finset.sum_lt_sum hweak
+  apply Finset.sum_lt_sum (fun i _ => hweak i)
   exact ⟨i₀, Finset.mem_univ i₀,
     (r0_investment_gt_of_binding (own i₀) (χ i₀) (land i₀)
       (sought i₀) (subscribed i₀) hsought hbind hsub).2.1⟩
@@ -196,7 +196,12 @@ theorem default_mass_loss_positive
   · refine ⟨s, Finset.mem_univ s, ?_⟩
     apply mul_pos hmass
     unfold LossIncidenceRegimes.lossOf ShockIncidence.shortfall at *
-    have : s₀ ≤ F - R s := le_trans hshort (le_max_left _ _)
+    have : s₀ ≤ F - R s := by
+      by_cases hcase : F - R s ≤ 0
+      · rw [max_eq_right hcase] at hshort
+        linarith
+      · rw [max_eq_left (le_of_not_ge hcase)] at hshort
+        exact hshort
     linarith [le_max_left ((F + E) - R s) 0]
 
 /-- **Sufficient conditions together.** Binding collateral

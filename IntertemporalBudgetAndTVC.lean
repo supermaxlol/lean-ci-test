@@ -175,8 +175,14 @@ theorem linked_of_infinite
       par menu b) :
     ∃ L : LinkedBudgetPath (I := I) (κ := κ) (J := J) (P := P),
       L.par = par ∧ L.menu = menu ∧ L.b = b ∧ L.eq = eq := by
-  choose ψ q hq using (fun t : ℕ => (eq.steps t).2)
-  exact ⟨⟨par, menu, b, eq, ψ, q, hq⟩, rfl, rfl, rfl, rfl⟩
+  have h2 : ∀ t : ℕ, ∃ (ψ : ℝ)
+      (q : ESCBookBudgetDynamics.ClearingQuantities J),
+      (eq.state (t + 1)).stocks
+        = ESCBookBudgetDynamics.stepStocks ψ q
+          (eq.state t).stocks :=
+    fun t : ℕ => And.right (eq.steps t)
+  choose ψ q hq using h2
+  refine ⟨⟨par, menu, b, eq, ψ, q, hq⟩, ?_, ?_, ?_, ?_⟩ <;> rfl
 
 #print axioms IntertemporalBudgetAndTVC.linked_of_infinite
 
@@ -272,10 +278,6 @@ theorem budget_net_eq
       rfl
     rw [hstep]
     congr 1
-    unfold budgetOfPath ComputeFirmBudgetPath.Budget.net
-      ESCBookBudgetDynamics.budgetOf
-      ESCBookBudgetDynamics.netOf
-    ring
 
 #print axioms IntertemporalBudgetAndTVC.budget_net_eq
 

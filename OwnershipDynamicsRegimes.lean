@@ -330,7 +330,7 @@ theorem lender_share_strictMono_interest
   have hstep := lender_transferStep_strictMono par lender ht₁ ht
     hβ ha hothers
   unfold regimeSuccessor VotedOwnership.issue
-  rw [div_lt_div_right (by linarith : (0:ℝ) < 1 + γi)]
+  rw [div_lt_div_iff_of_pos_right (by linarith : (0:ℝ) < 1 + γi)]
   have hcoef : 0 < 1 + GovernanceFeedbackAndAmendment.lamUsed c x
       * γi := by nlinarith [mul_nonneg hlam.1 hγi]
   have hmul := mul_lt_mul_of_pos_left hstep hcoef
@@ -438,7 +438,7 @@ theorem lender_share_step_mono
         Finset.sum_eq_zero fun i _ =>
           le_antisymm (h i) (hx.1 i)
       rw [hx.2] at hsum
-      exact one_ne_zero hsum.symm
+      exact one_ne_zero hsum
     exact carried_sum_pos par hint lender
       (fun i => (hβ i).le) hx.1
       (mul_pos (hβ i0) hi0)
@@ -508,7 +508,7 @@ theorem regimePath_simplex
         Finset.sum_eq_zero fun i _ =>
           le_antisymm (h i) (ih.1 i)
       rw [ih.2] at hsum
-      exact one_ne_zero hsum.symm
+      exact one_ne_zero hsum
     have hlam := OwnershipShareMap.lamUsed_mem_Icc c _ hlo0 hlo1
     unfold regimeSuccessor
     exact VotedOwnership.issue_simplex γi _ _ hγi hlam.1 hlam.2
