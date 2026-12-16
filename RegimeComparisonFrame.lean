@@ -166,7 +166,7 @@ theorem restriction_recovers_r0
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtRegimeEquilibrium.DebtTerms)
-    (eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b T terms)
+    (eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms)
     (hbanned : terms.allowed = false) :
     (∀ t ≤ T, eq.debt t = 0) ∧
     (∀ t < T, eq.netBorrowing t = 0) ∧
@@ -224,7 +224,7 @@ theorem restriction_governed_recovers_r0
     (b : InvariantDomainAndTruncation.DomainBounds)
     (game : AmendmentBackwardInduction.GovernanceGame I)
     (terms : DebtRegimeEquilibrium.DebtTerms)
-    (eq : DebtRegimeEquilibrium.GovernedDebtEquilibrium par b game
+    (eq : DebtRegimeEquilibrium.GovernedDebtEquilibrium (P := P) par b game
       terms)
     (hbanned : terms.allowed = false) :
     (∀ t ≤ game.horizon, eq.debt t = 0) ∧
@@ -257,9 +257,9 @@ theorem r0_lifts_to_banned
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtRegimeEquilibrium.DebtTerms)
     (hbanned : terms.allowed = false) (hcap : 0 ≤ terms.cap)
-    (base : EndogenousFiniteHorizonExistence.EndogenousEquilibrium
+    (base : EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := P)
       par menu b T) :
-    ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b T terms,
+    ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms,
       eq.base = base ∧ (∀ t, eq.debt t = 0) ∧
         ∀ t, eq.netBorrowing t = 0 := by
   have hpath : DebtRegimeEquilibrium.DebtPathValid terms T
@@ -276,7 +276,7 @@ theorem r0_lifts_to_banned
 `D` on receipts `R` under state weights `π`: expected debt
 payment over expected receipts, Stage 807 `equal_value` in
 closed form. -/
-def replacementShare {S : Type*} [Fintype S] (π R : S → ℝ)
+noncomputable def replacementShare {S : Type*} [Fintype S] (π R : S → ℝ)
     (D : ℝ) : ℝ :=
   ShockIncidence.E π (fun s => min D (R s)) / ShockIncidence.E π R
 
@@ -353,13 +353,13 @@ funding residual, by `replacement_funding_gap`, and with it
 issuance and vote weights — which is why this map need not
 land on an equilibrium of the replaced economy in the
 quantities the regime pins (`replacement_not_equilibrium_map`). -/
-def equityReplacement
+noncomputable def equityReplacement
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtRegimeEquilibrium.DebtTerms) (hcap : 0 ≤ terms.cap)
-    (eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b T terms) :
-    DebtRegimeEquilibrium.DebtEquilibrium par menu b T
+    (eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms) :
+    DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T
       (bannedTerms terms) where
   base := eq.base
   debt := fun _ => 0
@@ -400,7 +400,7 @@ theorem replacement_funding_gap
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtRegimeEquilibrium.DebtTerms) (hcap : 0 ≤ terms.cap)
-    (eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b T terms)
+    (eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms)
     (t : ℕ) (ht : t < T) :
     eq.invComputeCash t
         - (equityReplacement par menu b T terms hcap eq).invComputeCash t
@@ -471,7 +471,7 @@ theorem replacement_not_equilibrium_map :
   rw [hdebt0] at hgap
   unfold DebtRegimeEquilibrium.interestOn at hgap
   norm_num at hgap
-  refine ⟨⟨_, par, menu, b, eq, hdebt, hcap, ?_⟩,
+  refine ⟨⟨Unit, par, menu, b, eq, hdebt, hcap, ?_⟩,
     OwnershipShareMap.vote_cap_changes_rule⟩
   intro hEqCash
   rw [hEqCash] at hgap
@@ -531,7 +531,7 @@ theorem regime_comparison_witness :
   rw [hdebt0] at hgap
   unfold DebtRegimeEquilibrium.interestOn at hgap
   norm_num at hgap
-  refine ⟨⟨_, par, menu, b,
+  refine ⟨⟨Unit, par, menu, b,
     ⟨rfl, rfl, rfl, rfl, rfl⟩, eq, hdebt, hcap, fun t => rfl, rfl, ?_⟩,
     ?_, by norm_num, by norm_num⟩
   · linarith [hsucc]

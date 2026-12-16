@@ -543,7 +543,7 @@ theorem grid_stationary_mean_mem [DecidableEq G] [Nonempty G]
   · exact Finset.sum_nonneg fun a _ =>
       mul_nonneg (hμ.1 a) (grid.point_nonneg a.2)
   · have habs := hbound c.Kmax fun g =>
-      abs_le.mpr ⟨by linarith [grid.point_nonneg g], hgrid g⟩
+      abs_le.mpr ⟨by linarith [grid.point_nonneg g, hgrid g], hgrid g⟩
     exact le_trans (le_abs_self _) habs
 
 #print axioms CompactStochasticCapitalState.grid_stationary_mean_mem

@@ -948,7 +948,7 @@ theorem equilibrium_viability_bounds
     ∀ t : ℕ, t ≤ T →
       (eq.state 0).budget.reserve t
         ≤ (eq.state 0).budget.cash t :=
-  (ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative
+  (ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative.{_, _, _, _, _, 0}
     par tr T Terminal eq inv hinv B).1.mp h
 
 #print axioms ViabilityAndDomainBounds.equilibrium_viability_bounds

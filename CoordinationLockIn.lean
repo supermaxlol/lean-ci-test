@@ -90,6 +90,8 @@ remain open.
 
 namespace CoordinationLockIn
 
+open scoped Classical
+
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Number of agents who switch under profile `s`. -/
@@ -155,7 +157,7 @@ at the lone-switcher value — individual lock-in is the
 `m = 1` slice of coordination lock-in. -/
 theorem all_stay_equilibrium_iff (vA exitCost : ℝ)
     (vB : ℕ → ℝ) [Nonempty I] :
-    Equilibrium vA exitCost vB (fun _ => false) ↔
+    Equilibrium vA exitCost vB (fun _ : I => false) ↔
       vB 1 - exitCost ≤ vA ∧
       ∀ i : I, ExitPrimitive.Stays (fun _ => vA)
         (fun _ => vB 1) (fun _ => exitCost) i := by
@@ -186,7 +188,7 @@ population. A deviator who stays earns `vA` whatever the
 others do, so only the full-coordination value matters. -/
 theorem all_leave_equilibrium_iff (vA exitCost : ℝ)
     (vB : ℕ → ℝ) [Nonempty I] :
-    Equilibrium vA exitCost vB (fun _ => true) ↔
+    Equilibrium vA exitCost vB (fun _ : I => true) ↔
       vA ≤ vB (Fintype.card I) - exitCost := by
   constructor
   · intro h
@@ -216,14 +218,15 @@ theorem two_equilibria (vA exitCost : ℝ) (vB : ℕ → ℝ)
     [Nonempty I] (hcost : 0 ≤ exitCost)
     (hlone : vB 1 - exitCost ≤ vA)
     (hfull : vA < vB (Fintype.card I) - exitCost) :
-    Equilibrium vA exitCost vB (fun _ => false) ∧
-    Equilibrium vA exitCost vB (fun _ => true) ∧
-    (∀ i, payoff vA exitCost vB (fun _ => false) i
-      < payoff vA exitCost vB (fun _ => true) i) ∧
+    Equilibrium vA exitCost vB (fun _ : I => false) ∧
+    Equilibrium vA exitCost vB (fun _ : I => true) ∧
+    (∀ i : I, payoff vA exitCost vB (fun _ : I => false) i
+      < payoff vA exitCost vB (fun _ : I => true) i) ∧
     vA < vB (Fintype.card I) := by
-  refine ⟨(all_stay_equilibrium_iff vA exitCost vB).mpr
+  refine ⟨(all_stay_equilibrium_iff (I := I) vA exitCost vB).mpr
       ⟨hlone, fun i => hlone⟩,
-    (all_leave_equilibrium_iff vA exitCost vB).mpr hfull.le,
+    (all_leave_equilibrium_iff (I := I) vA exitCost vB).mpr
+      hfull.le,
     fun i => ?_, by linarith⟩
   unfold payoff
   rw [switchCount_all_leave]
@@ -244,11 +247,11 @@ theorem no_individual_escape (vA exitCost : ℝ) (vB : ℕ → ℝ)
     (hcard : 2 ≤ Fintype.card I)
     (hlone : vB 1 - exitCost ≤ vA)
     (hfull : vA < vB (Fintype.card I) - exitCost) :
-    (∀ i, payoff vA exitCost vB
-        (Function.update (fun _ => false) i true) i
-      < payoff vA exitCost vB (fun _ => true) i) ∧
-    (∀ i, Function.update (fun _ : I => false) i true
-      ≠ fun _ => true) := by
+    (∀ i : I, payoff vA exitCost vB
+        (Function.update (fun _ : I => false) i true) i
+      < payoff vA exitCost vB (fun _ : I => true) i) ∧
+    (∀ i : I, Function.update (fun _ : I => false) i true
+      ≠ fun _ : I => true) := by
   constructor
   · intro i
     unfold payoff
@@ -288,11 +291,11 @@ positive cost widens the coordination basin. The converse
 fails — see `coordination_not_cost`. -/
 theorem basin_widens_in_cost (vA exitCost exitCost' : ℝ)
     (vB : ℕ → ℝ) [Nonempty I] (hle : exitCost ≤ exitCost')
-    (h : Equilibrium vA exitCost vB (fun _ => false)) :
-    Equilibrium vA exitCost' vB (fun _ => false) := by
+    (h : Equilibrium vA exitCost vB (fun _ : I => false)) :
+    Equilibrium vA exitCost' vB (fun _ : I => false) := by
   rw [all_stay_equilibrium_iff] at h ⊢
   refine ⟨by linarith [h.1], fun i => by
-    unfold ExitPrimitive.Stays; linarith [h.1]⟩
+    show vB 1 - exitCost' ≤ vA; linarith [h.1]⟩
 
 #print axioms CoordinationLockIn.basin_widens_in_cost
 
@@ -307,19 +310,19 @@ a cost reduction would fix. -/
 theorem coordination_not_cost (vA : ℝ) (vB : ℕ → ℝ)
     [Nonempty I] (hlone : vB 1 ≤ vA)
     (hfull : vA < vB (Fintype.card I)) :
-    Equilibrium vA 0 vB (fun _ => false) ∧
-    Equilibrium vA 0 vB (fun _ => true) ∧
-    (∀ i, payoff vA 0 vB (fun _ => false) i
-      < payoff vA 0 vB (fun _ => true) i) ∧
+    Equilibrium vA 0 vB (fun _ : I => false) ∧
+    Equilibrium vA 0 vB (fun _ : I => true) ∧
+    (∀ i : I, payoff vA 0 vB (fun _ : I => false) i
+      < payoff vA 0 vB (fun _ : I => true) i) ∧
     ¬ ExitPrimitive.LockedIn (fun _ : I => vA)
       (fun _ => vB 1) (fun _ => 0)
       (Classical.arbitrary I) := by
-  obtain ⟨h1, h2, h3, -⟩ := two_equilibria vA 0 vB le_rfl
-    (by simpa using hlone) (by simpa using hfull)
+  obtain ⟨h1, h2, h3, -⟩ := two_equilibria (I := I) vA 0 vB
+    le_rfl (by simpa using hlone) (by simpa using hfull)
   refine ⟨h1, h2, h3, ?_⟩
   rw [ExitPrimitive.lockedIn_iff]
-  unfold ExitPrimitive.gain
   rintro ⟨hpos, -⟩
+  have hpos' : (0 : ℝ) < vB 1 - vA := hpos
   linarith
 
 #print axioms CoordinationLockIn.coordination_not_cost

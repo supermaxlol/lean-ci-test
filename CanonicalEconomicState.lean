@@ -686,6 +686,7 @@ theorem canonicalStep_claims_not_pinned
   · exact hdate
   · intro h
     have hi := congrFun (congrArg State.claims h) i0
+    dsimp only [ofEndogenous] at hi
     linarith
 
 #print axioms CanonicalEconomicState.canonicalStep_claims_not_pinned

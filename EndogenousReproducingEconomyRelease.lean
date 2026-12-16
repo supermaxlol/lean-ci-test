@@ -532,7 +532,7 @@ theorem missing_card {e : ReleaseEvidence}
     (h : e.covered ⊆ e.required) :
     (missingMilestones e).card =
       e.required.card - e.covered.card :=
-  Finset.card_sdiff h
+  Finset.card_sdiff_of_subset h
 
 #print axioms EndogenousReproducingEconomyRelease.missing_card
 
@@ -718,7 +718,7 @@ theorem missing_card_lt_of_complete {e : ReleaseEvidence}
     have hs_new := hsuper hs_mem
     simp only [missingMilestones, completeMilestone,
       Finset.mem_sdiff, Finset.mem_insert] at hs_new
-    exact hs_new.2 (Or.inl rfl)
+    exact hs_new.2 (Or.inl trivial)
 
 #print axioms
   EndogenousReproducingEconomyRelease.missing_card_lt_of_complete

@@ -459,7 +459,7 @@ theorem grant_interior_limit_joined
     UnequalPatienceLimit.limit_grant_interior par γ lam hγ hl0
       hl1 hβ
   obtain ⟨htop, hherf, hherf_ge⟩ :=
-    ConcentrationBounds.floor_bounds_top (κ := κ) (J := J)
+    ConcentrationBounds.floor_bounds_top (I := I)
       hsimplex.1 hsimplex.2 (fun i => (hfloor i).1)
   exact ⟨ss, hsimplex, hfix, hconv, huniq, horder, hfloor,
     htop, hherf, hherf_ge⟩
@@ -501,14 +501,14 @@ theorem levy_path_floor_bounds {γi lam τ : ℝ} {w x0 : I → ℝ}
       hwmax hwminpos hx0
   refine ⟨hsimplex, hfloor, fun t => ?_, fun t => ?_,
     fun t => ?_⟩
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).1
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).2.1
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).2.2
 
 #print axioms EndogenousWealthDistribution.levy_path_floor_bounds
@@ -522,7 +522,7 @@ theorem levy_incidence_signed {τ V γi lam : ℝ} {x : I → ℝ}
     (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hV : 0 < V)
     (hx : VotedOwnership.Simplex x)
     (hγi : 0 < γi) (hl1 : lam < 1) :
-    (∑ i, LeviesAndInheritance.grantPerCapita (I := I) τ V)
+    (∑ _i : I, LeviesAndInheritance.grantPerCapita (I := I) τ V)
         = LeviesAndInheritance.levyRevenue τ V
       ∧ (∑ i, LeviesAndInheritance.levyStep τ x i * V) = V
       ∧ (∀ i, x i < 1 / (Fintype.card I : ℝ)
@@ -600,7 +600,7 @@ theorem zero_exit_joined (γi lam : ℝ) (hγi : 0 < γi)
   obtain ⟨hhold, hsum, -, hothers⟩ :=
     ZeroCapitalExit.grant_exit_capital γi lam hγi hl0 hl1 κw x
       hκw hx i hi K hK
-  exact ⟨(ZeroCapitalExit.zero_absorbing_no_grant γi hγi.le κw
+  exact ⟨(ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi.le κw
       x i hi).1,
     hfloor, hpos, hpersist, hhold, hsum, hothers⟩
 
@@ -732,7 +732,7 @@ theorem long_run_distribution_characterisation
       ∧ ∀ c : ℝ, 0 < c → (∀ k, par.βi k = c)
           → con.lo = 1 → 0 ≤ γ
           → ∀ t, EqualPatienceFrozen.sharePathOf par con γ
-              x0 t = x0 := by
+              x0 t = x0) := by
   refine ⟨fun hγ hi0 hmax => ?_, fun hγ hl0 hl1 => ?_,
     fun wmin wmax hγ hl0 hl1 hτ0 hτ1 hwmin hwmax hwminpos =>
       ?_,
@@ -797,7 +797,7 @@ theorem equal_start_unequal_patience_NEGATIVE :
       (fun j => by fin_cases j <;> norm_num) hsimplex
       (by norm_num) hmax
   refine ⟨hmono, hlim, hvanish 0 (by norm_num), fun hhalf => ?_⟩
-  have huniq := tendsto_nhds_unique atTop_neBot hlim hhalf
+  have huniq := tendsto_nhds_unique hlim hhalf
   norm_num at huniq
 
 #print axioms EndogenousWealthDistribution.equal_start_unequal_patience_NEGATIVE
@@ -946,14 +946,17 @@ theorem witness_distribution :
       (by norm_num) (by norm_num) (le_refl 1)
       (fun j => by fin_cases j <;> norm_num) hsimplex).2.2 0
     simp only [zero_add] at h
+    have h0 : UnequalPatienceComputeGE.sharePath (1 / 4) 1
+          ![1 / 2, 5 / 6] ![1 / 2, 1 / 2] 0
+        = ![1 / 2, 1 / 2] := rfl
     funext i
-    rw [h i, VotedOwnership.issue_one (1 / 4) _ (by norm_num)]
+    rw [h i, VotedOwnership.issue_one (1 / 4) _ (by norm_num), h0]
     fin_cases i <;>
       norm_num [ConstrainedShares.saveStep, Fin.sum_univ_two]
   have hfloorbound : CaptureConcentration.herf
         (![3 / 4, 1 / 4] : Fin 2 → ℝ) ≤ 3 / 4 := by
     have h := (ConcentrationBounds.floor_bounds_top
-      (I := Fin 2) (κ := Fin 1) (J := Fin 1)
+      (I := Fin 2)
       (x := ![3 / 4, 1 / 4]) (f := (1 / 4 : ℝ))
       (fun i => by fin_cases i <;> norm_num)
       (by norm_num [Fin.sum_univ_two])

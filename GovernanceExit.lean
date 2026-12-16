@@ -121,6 +121,8 @@ types, which remain open as Stage 1260 states. The capstone
 
 namespace GovernanceExit
 
+open scoped Classical
+
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Both escape channels closed for challenger `c'` against
@@ -485,7 +487,8 @@ theorem safeguard_protects_incumbent :
         govShares {govIncumbent, govChallenger} c :=
     AmendmentCycles.supermajority_stable_choice (I := Fin 3)
       govPay govShares (fun i => by unfold govShares; norm_num)
-      (3 / 4) hlock {govIncumbent, govChallenger} (by simp)
+      (3 / 4) hlock {govIncumbent, govChallenger}
+        ⟨govIncumbent, by simp⟩
   have hagg : (∑ i, govPay govIncumbent i)
       < ∑ i, govPay govChallenger i := by
     rw [Fin.sum_univ_three, Fin.sum_univ_three, hpay0, hpay1,
