@@ -497,7 +497,7 @@ theorem fundamental_witness :
         (fun _ : ℕ => (1 / 2 : ℝ) * 1) 0 = 1 ∧
     requiredDividend
         EndogenousFiniteHorizonExistence.stationaryParams 0 = 1 := by
-  obtain ⟨par, V, menu, b, -, -, -, -, -, -,
+  obtain ⟨par, V, menu, b, -, -, -, -, -, -, -,
     ⟨inf, -, -⟩, -, -⟩ :=
     FiniteToInfinite.finite_to_infinite_witness
   have hprice : FiatNoBubble.Prices

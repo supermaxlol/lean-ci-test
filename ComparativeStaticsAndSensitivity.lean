@@ -546,7 +546,6 @@ theorem requiredExpenditure_lipschitz_theta
   calc gammaC * Y * |theta1 - theta2| =
         (gammaC * Y / thetaMin ^ 2) * |theta1 - theta2| * thetaMin ^ 2 := by
         field_simp [hmin.ne']
-        ring
     _ ≤ (gammaC * Y / thetaMin ^ 2) * |theta1 - theta2| *
           (theta1 * theta2) := by
         apply mul_le_mul_of_nonneg_left hprod

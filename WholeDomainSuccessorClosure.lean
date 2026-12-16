@@ -486,10 +486,12 @@ theorem mem_kernel_iff_path (par : ComputeEquilibriumParams I κ J)
     have hσsucc : ∀ t : ℕ, σ (t + 1) = nextOf (σ t) := by
       intro t
       show nextOf^[t + 1] ⟨s, hs⟩ = nextOf (nextOf^[t] ⟨s, hs⟩)
-      rw [Function.iterate_succ_apply]
+      rw [Function.iterate_succ_apply']
     refine ⟨fun t => (σ t).1, fun t => selOf (σ t), rfl,
       fun t => ⟨(kernel_good par menu b (σ t).1 (σ t).2).1,
         (hsel (σ t)).1, ?_⟩⟩
+    show EndogenousFiniteHorizonExistence.Step' par (selOf (σ t))
+      (σ t).1 (σ (t + 1)).1
     rw [hσsucc t]
     exact (hsel (σ t)).2
   · intro hs
@@ -584,7 +586,7 @@ theorem approx_succ (par : ComputeEquilibriumParams I κ J)
       PredecessorSet (P := P) par menu b
         (KernelApprox (P := P) par menu b n) := by
   unfold KernelApprox
-  rw [Function.iterate_succ_apply]
+  rw [Function.iterate_succ_apply']
 
 #print axioms WholeDomainSuccessorClosure.approx_succ
 
@@ -638,7 +640,8 @@ theorem approx_antitone (par : ComputeEquilibriumParams I κ J)
   | zero => exact Set.Subset.refl _
   | succ k ih =>
     exact Set.Subset.trans
-      (approx_succ_subset par menu b (m + k)) ih
+      (approx_succ_subset par menu b (m + k))
+      (ih (Nat.le_add_right m k))
 
 #print axioms WholeDomainSuccessorClosure.approx_antitone
 

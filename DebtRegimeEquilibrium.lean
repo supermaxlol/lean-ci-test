@@ -373,7 +373,7 @@ permission is not a constitution field the vote can flip. -/
 structure GovernedDebtEquilibrium
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (game : GovernanceGame I) (terms : DebtTerms) where
+    (game : AmendmentBackwardInduction.GovernanceGame I) (terms : DebtTerms) where
   governed : GovernedEquilibrium (P := P) par b game
   debt : ℕ → ℝ
   holdings : I → ℕ → ℝ
@@ -417,7 +417,7 @@ theorem debt_equilibrium_exists
 theorem governed_debt_equilibrium_exists
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (game : GovernanceGame I) (terms : DebtTerms)
+    (game : AmendmentBackwardInduction.GovernanceGame I) (terms : DebtTerms)
     (governed : GovernedEquilibrium (P := P) par b game)
     {debt : ℕ → ℝ} {holdings : I → ℕ → ℝ}
     {netBorrowing : ℕ → ℝ}

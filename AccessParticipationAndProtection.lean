@@ -759,14 +759,17 @@ theorem levy_floor_and_revenue (τ V γi lam : ℝ) (x : ι → ℝ)
       = LeviesAndInheritance.grantPerCapita (I := ι) τ V) ∧
     (∀ i : ι, LeviesAndInheritance.levyStep τ x i - x i
       = τ * (1 / (Fintype.card ι : ℝ) - x i)) := by
-  obtain ⟨hsimplex, hfloor⟩ :=
+  have hstep : VotedOwnership.Simplex
+        (LeviesAndInheritance.levyStep τ x)
+      ∧ ∀ i : ι, τ / (Fintype.card ι : ℝ)
+          ≤ LeviesAndInheritance.levyStep τ x i :=
     LeviesAndInheritance.levyStep_simplex_floor (I := ι) hτ0 hτ1
       hx
-  obtain ⟨hrev, -, hincidence, hzero, -, -⟩ :=
-    LeviesAndInheritance.levy_funds_grant (I := ι) (τ := τ)
-      (V := V) (γi := γi) (lam := lam) (x := x) (j := j) hτ0 hτ1
-      hV hx hγi hl1
-  exact ⟨hsimplex, hfloor, hrev, hzero, hincidence⟩
+  have hfunds := LeviesAndInheritance.levy_funds_grant (I := ι)
+    (τ := τ) (V := V) (γi := γi) (lam := lam) (x := x) (j := j)
+    hτ0 hτ1 hV hx hγi hl1
+  exact ⟨hstep.1, hstep.2, hfunds.1, hfunds.2.2.2.1,
+    hfunds.2.2.1⟩
 
 #print axioms AccessParticipationAndProtection.levy_floor_and_revenue
 
@@ -909,9 +912,9 @@ theorem access_participation_protection_package (a b V τ γi
     (levy_rate_funds_gap_iff a b V τ hV).mpr (by
       unfold minExternal
       linarith)
-  obtain ⟨hsimplex, hlevyfloor, -, -, -⟩ :=
-    levy_floor_and_revenue (ι := Fin 2) τ V γi lam x i hτ0 hτ1
-      hV hx hγi hl1
+  obtain ⟨hsimplex, hlevyfloor⟩ :=
+    LeviesAndInheritance.levyStep_simplex_floor (I := Fin 2) hτ0
+      hτ1 hx
   obtain ⟨hgrantfloor, hgrantpos, -, -⟩ :=
     grant_floor_access (ι := Fin 2) γi lam hγi hl0 hl1 κ x hκ
       hxnn i 1 one_pos

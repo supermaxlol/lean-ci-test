@@ -704,6 +704,7 @@ theorem cited_frontier_no_scalar_ranking :
 
 #print axioms SocialChoiceAndWelfareCriteria.cited_frontier_no_scalar_ranking
 
+open Classical in
 /-- **NEGATIVE: majority rule has no representing score.**
 Stage 1267 `majority_cycle`: on the three-constitution menu at
 equal shares, A majority-beats B, B majority-beats C, C
@@ -729,20 +730,20 @@ theorem majority_cycle_no_score_NEGATIVE :
     VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
         AmendmentCycles.cycleC AmendmentCycles.cycleA ∧
-    ¬ ∃ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
+    (¬ ∃ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
         AmendmentCycles.cycleC} :
         Finset ComputeConstitutionalAmendments.Constitution),
       VotingRulesOnMenu.Unbeaten VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
         {AmendmentCycles.cycleA, AmendmentCycles.cycleB,
-          AmendmentCycles.cycleC} c ∧
-    ¬ ∃ score :
+          AmendmentCycles.cycleC} c) ∧
+    (¬ ∃ score :
         ComputeConstitutionalAmendments.Constitution → ℝ,
       ∀ (c' c : ComputeConstitutionalAmendments.Constitution),
         VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
             AmendmentCycles.cyclePay AmendmentCycles.cycleShares
             c' c →
-          score c < score c' ∧
+          score c < score c') ∧
     (VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         VotingRulesOnMenu.witnessPay VotingRulesOnMenu.witnessShares
         VotingRulesOnMenu.witnessChallenger

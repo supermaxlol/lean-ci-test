@@ -732,7 +732,7 @@ theorem long_run_distribution_characterisation
       ∧ ∀ c : ℝ, 0 < c → (∀ k, par.βi k = c)
           → con.lo = 1 → 0 ≤ γ
           → ∀ t, EqualPatienceFrozen.sharePathOf par con γ
-              x0 t = x0 := by
+              x0 t = x0) := by
   refine ⟨fun hγ hi0 hmax => ?_, fun hγ hl0 hl1 => ?_,
     fun wmin wmax hγ hl0 hl1 hτ0 hτ1 hwmin hwmax hwminpos =>
       ?_,
@@ -797,7 +797,7 @@ theorem equal_start_unequal_patience_NEGATIVE :
       (fun j => by fin_cases j <;> norm_num) hsimplex
       (by norm_num) hmax
   refine ⟨hmono, hlim, hvanish 0 (by norm_num), fun hhalf => ?_⟩
-  have huniq := tendsto_nhds_unique atTop_neBot hlim hhalf
+  have huniq := tendsto_nhds_unique hlim hhalf
   norm_num at huniq
 
 #print axioms EndogenousWealthDistribution.equal_start_unequal_patience_NEGATIVE

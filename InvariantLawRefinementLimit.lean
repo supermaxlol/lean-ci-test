@@ -603,7 +603,7 @@ theorem invariant_law_refinement_limit (Q : GridSequence S) [Nonempty S] :
 at the witness. -/
 theorem lip_abs_sub_quarter : LipschitzBound (fun x : ℝ => |x - 1 / 4|) 1 := by
   intro x y
-  calc |(fun x : ℝ => |x - 1 / 4|) x - (fun x : ℝ => |x - 1 / 4|) y| = | |x - 1 / 4| - |y - 1 / 4| | := rfl
+  calc |(fun x : ℝ => |x - 1 / 4|) x - (fun x : ℝ => |x - 1 / 4|) y| = |(|x - 1 / 4| - |y - 1 / 4|)| := rfl
     _ ≤ |(x - 1 / 4) - (y - 1 / 4)| :=
         abs_abs_sub_abs_le_abs_sub _ _
     _ = 1 * |x - y| := by
@@ -666,10 +666,10 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
         (gridKernel witnessTech witnessPolicy witnessGrid)
         witnessLaw ∧ (∀ g : Fin 2, 0 ≤ witnessGrid.point g ∧ witnessGrid.point g ≤ 1) ∧
       LipschitzBound (fun x : ℝ => |x - 1 / 4|) 1 ∧
-      |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| | = 1 / 4 ∧ ¬ Tendsto (fun _ : ℕ =>
-          |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| |) atTop (𝓝 0) := by
+      |((∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
+          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|)| = 1 / 4 ∧ ¬ Tendsto (fun _ : ℕ =>
+          |((∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
+              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|)|) atTop (𝓝 0) := by
   have hpoint : (∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|) = 1 / 2 := by
     simp [witnessLaw, witnessGrid, Fintype.sum_prod_type, Fin.sum_univ_two]
     norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
@@ -677,9 +677,9 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
             - 1 / 4|) = 1 / 4 := by
     norm_num [witnessLaw, witnessTech, witnessPolicy, witnessGrid, stepKc, δcS, Fintype.sum_prod_type,
       Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-  have hdefect : |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1
+  have hdefect : |((∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1
                 (witnessGrid.point a.2) - 1 / 4|)
-          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| | = 1 / 4 := by
+          - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|)| = 1 / 4 := by
     rw [hstep, hpoint]
     norm_num
   refine ⟨witnessLaw_law, witnessLaw_stationary,
@@ -690,8 +690,8 @@ theorem negative_tight_without_mesh : MarkovStationary.Law witnessLaw ∧ Invari
   intro hlim
   have hconst : Tendsto (fun _ : ℕ => (1 / 4 : ℝ)) atTop (𝓝 0) := by
     have hfun : (fun _ : ℕ =>
-          |(∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
-              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4| |)
+          |((∑ a, witnessLaw a * |stepKc witnessTech witnessPolicy a.1 (witnessGrid.point a.2) - 1 / 4|)
+              - ∑ a, witnessLaw a * |witnessGrid.point a.2 - 1 / 4|)|)
         = fun _ : ℕ => (1 / 4 : ℝ) :=
       funext fun _ => hdefect
     rwa [hfun] at hlim
@@ -707,13 +707,21 @@ with no limit. The headline's subsequence and limit therefore depend on the chos
 a unique limit law needs an ergodicity hypothesis supplied from outside. -/
 theorem negative_selection_matters : MarkovStationary.Law ![1, 0] ∧
       InvariantLaws.Stationary ![![1, 0], ![0, 1]] ![1, 0] ∧ MarkovStationary.Law ![0, 1] ∧
-      InvariantLaws.Stationary ![![1, 0], ![0, 1]] ![0, 1] ∧ gridMean ![1, 0]
-          ⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
-            fun g => by fin_cases g <;> norm_num⟩ = 0 ∧ gridMean ![0, 1]
-          ⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
-            fun g => by fin_cases g <;> norm_num⟩ = 1 ∧ ¬ ∃ L : ℝ, Tendsto (fun n =>
-          gridMean (if Even n then ![1, 0] else ![0, 1]) ⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
-              fun g => by fin_cases g <;> norm_num⟩)
+      InvariantLaws.Stationary ![![1, 0], ![0, 1]] ![0, 1] ∧
+      gridMean (![1, 0] : Fin 2 → ℝ)
+          (⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
+            fun g => by fin_cases g <;> norm_num⟩ :
+            CapitalGrid (Fin 2)) = 0 ∧
+      gridMean (![0, 1] : Fin 2 → ℝ)
+          (⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
+            fun g => by fin_cases g <;> norm_num⟩ :
+            CapitalGrid (Fin 2)) = 1 ∧
+      ¬ ∃ L : ℝ, Tendsto (fun n : ℕ =>
+          gridMean (if Even n then (![1, 0] : Fin 2 → ℝ)
+            else ![0, 1])
+            (⟨![0, 1], fun x => if x < 1 / 2 then 0 else 1,
+              fun g => by fin_cases g <;> norm_num⟩ :
+              CapitalGrid (Fin 2)))
           atTop (𝓝 L) := by
   obtain ⟨hlaw0, hstat0, hlaw1, hstat1, hm0, hm1, -⟩ :=
     grid_stationary_not_unique_not_convergent

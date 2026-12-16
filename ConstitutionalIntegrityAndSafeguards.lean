@@ -650,7 +650,7 @@ theorem integrity_boundaries :
     (∃ sg : ConstitutionalSafeguards.Safeguards (Fin 3),
       (∀ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
           AmendmentCycles.cycleC} :
-          Finset ComputeConstitutionalAmendments.Constitution),
+          Set ComputeConstitutionalAmendments.Constitution),
         ConstitutionalSafeguards.Safeguarded sg
           AmendmentCycles.cycleShares c
           ⟨Finset.univ, Finset.univ, 1 / 2, 0⟩) ∧

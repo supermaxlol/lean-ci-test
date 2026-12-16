@@ -532,7 +532,7 @@ theorem missing_card {e : ReleaseEvidence}
     (h : e.covered ⊆ e.required) :
     (missingMilestones e).card =
       e.required.card - e.covered.card :=
-  Finset.card_sdiff h
+  Finset.card_sdiff_of_subset h
 
 #print axioms EndogenousReproducingEconomyRelease.missing_card
 
