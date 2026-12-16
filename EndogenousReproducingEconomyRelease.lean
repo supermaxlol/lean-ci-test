@@ -532,7 +532,7 @@ theorem missing_card {e : ReleaseEvidence}
     (h : e.covered ⊆ e.required) :
     (missingMilestones e).card =
       e.required.card - e.covered.card :=
-  Finset.card_sdiff h
+  Finset.card_sdiff_of_subset h
 
 #print axioms EndogenousReproducingEconomyRelease.missing_card
 
@@ -810,7 +810,7 @@ version.** Evidence release-ready at an advancing version is
 not release-ready when presented at the already-released
 minor; each release must advance on its predecessor. -/
 theorem release_not_at_released_version {e : ReleaseEvidence}
-    (h : ReleaseReady e) :
+    (_h : ReleaseReady e) :
     ¬ ReleaseReady (withMinor e e.prevMinor) := by
   apply version_not_advancing_not_release
   exact le_refl e.prevMinor
