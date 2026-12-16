@@ -800,60 +800,69 @@ theorem operational_integrity_and_adversarial_resilience
 
 #print axioms OperationalIntegrityAndAdversarialResilience.operational_integrity_and_adversarial_resilience
 
-/-- **NEGATIVE: dishonest quorum.** Quorum `5` with dishonest count `5` leaves
-margin `0`; dishonest count `6` leaves margin `-1`. -/
+/-- **NEGATIVE: dishonest quorum.** The same integrity record with
+dishonest count `6` against quorum `5` fails the headline quorum
+criterion. The quorum margin is negative. The positive margin leg
+fails. -/
 theorem dishonest_quorum_NEGATIVE :
-    ((5 : ℝ) - 5 = 0) ∧ ((5 : ℝ) - 6 = -1) ∧
-    ((9 : ℝ) - 6 = 3) ∧ (¬ ((0 : ℝ) < 5 - 5)) ∧
-    (∀ (quorum : ℝ), ∀ (dishonest : ℝ), quorum ≤ dishonest →
-      quorum - dishonest ≤ 0) := by
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro quorum dishonest hquorum
-  linarith
-
+    (¬ ({ witnessSystem with dishonestCount := 6 } :
+        IntegritySystem).dishonestCount <
+      ({ witnessSystem with dishonestCount := 6 } :
+        IntegritySystem).quorum) ∧
+    (quorumMargin { witnessSystem with dishonestCount := 6 } = -1) ∧
+    (¬ 0 < quorumMargin { witnessSystem with dishonestCount := 6 }) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [quorumMargin, differenceOf, witnessSystem]
 #print axioms OperationalIntegrityAndAdversarialResilience.dishonest_quorum_NEGATIVE
 
-/-- **NEGATIVE: audit budget short.** Checking `40` claims at cost `10` costs `400`
-against a budget of `100`, surplus `-300`, with `30` claims unchecked at `10`
-checked. -/
+/-- **NEGATIVE: audit budget short.** The same integrity record with
+`40` checked claims and audit budget `100` fails the headline budget
+criterion. The audit budget surplus is negative. The non-negative
+surplus leg fails. -/
 theorem audit_budget_short_NEGATIVE :
-    ((40 : ℝ) * 10 = 400) ∧ ((100 : ℝ) - 400 = -300) ∧
-    ((40 : ℝ) - 10 = 30) ∧ ((10 : ℝ) * 10 = 100) ∧
-    (¬ ((400 : ℝ) ≤ 100)) := by
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
-    by norm_num⟩
-
+    (¬ ({ { witnessSystem with checkedClaims := 40 } with auditBudget := 100 } : IntegritySystem).checkedClaims *
+        ({ { witnessSystem with checkedClaims := 40 } with auditBudget := 100 } : IntegritySystem).auditCostPerCheck ≤
+      ({ { witnessSystem with checkedClaims := 40 } with auditBudget := 100 } : IntegritySystem).auditBudget) ∧
+    (auditBudgetSurplus { { witnessSystem with checkedClaims := 40 } with auditBudget := 100 } = -300) ∧
+    (¬ 0 ≤ auditBudgetSurplus { { witnessSystem with checkedClaims := 40 } with auditBudget := 100 }) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [auditBudgetSurplus, differenceOf, witnessSystem]
 #print axioms OperationalIntegrityAndAdversarialResilience.audit_budget_short_NEGATIVE
 
-/-- **NEGATIVE: deterrence fails.** Fraud gain `200` against detection rate `1 / 5`
-and penalty `500` leaves expected penalty `100` and deterrence gap `-100`. -/
+/-- **NEGATIVE: deterrence fails.** The same integrity record with
+detection rate `1 / 5` fails the headline deterrence criterion. The
+deterrence gap is negative. The positive gap leg fails. -/
 theorem deterrence_fails_NEGATIVE :
-    (expectedPenaltyOf (1 / 5) 500 = 100) ∧
-    ((100 : ℝ) - 200 = -100) ∧
-    (expectedPenaltyOf (3 / 5) 500 = 300) ∧
-    ((300 : ℝ) - 200 = 100) ∧
-    (∀ (gain : ℝ), ∀ (expected : ℝ), expected < gain →
-      expected - gain < 0) := by
-  refine ⟨?_, by norm_num, ?_, by norm_num, ?_⟩
-  · norm_num [expectedPenaltyOf]
-  · norm_num [expectedPenaltyOf]
-  · intro gain expected hexpected
-    linarith
-
+    (¬ ({ witnessSystem with detectionRate := 1 / 5 } :
+        IntegritySystem).fraudGain <
+      ({ witnessSystem with detectionRate := 1 / 5 } :
+        IntegritySystem).detectionRate *
+        ({ witnessSystem with detectionRate := 1 / 5 } :
+          IntegritySystem).penalty) ∧
+    (deterrenceGap { witnessSystem with detectionRate := 1 / 5 } =
+      -100) ∧
+    (¬ 0 < deterrenceGap { witnessSystem with
+      detectionRate := 1 / 5 }) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [deterrenceGap, differenceOf, expectedPenaltyOf,
+      witnessSystem]
 #print axioms OperationalIntegrityAndAdversarialResilience.deterrence_fails_NEGATIVE
 
-/-- **NEGATIVE: all backups compromised.** Backup copies `3` with compromised
-copies `3` leave surviving copies `0`; downtime equal to total hours leaves
-uptime share `0`. -/
+/-- **NEGATIVE: all backups compromised.** The same integrity record
+with `3` compromised copies against `3` backup copies fails the
+headline surviving copy criterion. No copy survives. The positive
+surviving copy leg fails. -/
 theorem all_backups_compromised_NEGATIVE :
-    ((3 : ℝ) - 3 = 0) ∧ (uptimeOf 720 720 = 0) ∧
-    ((3 : ℝ) - 1 = 2) ∧ ((1000 : ℝ) - 700 = 300) ∧
-    (∀ (copies : ℝ), copies - copies = 0) := by
-  refine ⟨by norm_num, ?_, by norm_num, by norm_num, ?_⟩
-  · norm_num [uptimeOf]
-  · intro copies
-    ring
-
+    (¬ ({ witnessSystem with compromisedCopies := 3 } :
+        IntegritySystem).compromisedCopies <
+      ({ witnessSystem with compromisedCopies := 3 } :
+        IntegritySystem).backupCopies) ∧
+    (survivingCopies { witnessSystem with compromisedCopies := 3 } =
+      0) ∧
+    (¬ 0 < survivingCopies { witnessSystem with
+      compromisedCopies := 3 }) := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [survivingCopies, differenceOf, witnessSystem]
 #print axioms OperationalIntegrityAndAdversarialResilience.all_backups_compromised_NEGATIVE
 
 /-- **Cited landed legs.** Recognition needing its quorum, recognition without
@@ -990,6 +999,34 @@ theorem witness_concrete :
       netBenefitOf, uptimeOf, ratioOf, differenceOf, witnessSystem]
 
 #print axioms OperationalIntegrityAndAdversarialResilience.witness_concrete
+
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (witnessSystem.dishonestCount < witnessSystem.quorum) ∧
+    (witnessSystem.checkedClaims * witnessSystem.auditCostPerCheck ≤ witnessSystem.auditBudget) ∧
+    (witnessSystem.fraudGain < witnessSystem.detectionRate * witnessSystem.penalty) ∧
+    (witnessSystem.compromisedCopies < witnessSystem.backupCopies) ∧
+    (witnessSystem.incidentLoss ≤ witnessSystem.reserveCover) ∧
+    ((0 < quorumMargin witnessSystem) ∧ (0 < deterrenceGap witnessSystem) ∧
+      (0 ≤ auditBudgetSurplus witnessSystem) ∧
+      (0 ≤ witnessSystem.reserveCover - witnessSystem.incidentLoss) ∧
+      (0 < survivingCopies witnessSystem) ∧
+      (uncheckedClaims witnessSystem = witnessSystem.claimsCount - witnessSystem.checkedClaims) ∧
+      (uncoveredExposure witnessSystem = witnessSystem.lossExposure - witnessSystem.reserveCover) ∧
+      (netBenefitOf witnessSystem.preventedLoss witnessSystem.monitoringCost =
+        witnessSystem.preventedLoss - witnessSystem.monitoringCost)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · exact (operational_integrity_and_adversarial_resilience witnessSystem).1 (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem])
+#print axioms OperationalIntegrityAndAdversarialResilience.headline_witness
 
 end
 

@@ -30,9 +30,9 @@ holding/replacement charge `u`, no inactive firm facing a price above
 full unit cost), with capacity zero off the active set. Entry, exit and
 capacity are then statements about the same equilibrium object, not
 three objects that might not coincide. The canonical economic state of
-Stage 1317, the production network of draft Stage 1347, endogenous
-prices of draft Stage 1348 and firm joint optimality of draft Stage
-1319 are separate drafts and are not imported; binding this tuple into
+Stage 1317, the production network of Stage 1347, endogenous
+prices of Stage 1348 and firm joint optimality of Stage
+1319 are integrated stages and are not imported; binding this tuple into
 that state, with network requirements `a`, shared capacities `X` and
 spending `M` derived there, is a named supplied interface, never a
 conclusion here.
@@ -149,7 +149,7 @@ consequences, symmetric existence, split multiplicity and the witness.
 **Status: PARTIAL.** The entry/exit/capacity join is proved for the
 stated tuple and existence is proved in the symmetric case. Embedding
 in the canonical economic state, heterogeneous existence, and dynamics
-remain open. Draft, not integrated.
+remain open. Integrated.
 
 **Not claimed.** Existence of a joined equilibrium for arbitrary
 heterogeneous costs, entry costs and salvage values; coalitional entry;
@@ -877,6 +877,28 @@ theorem witness_1349_accounts :
   refine ⟨E, hacc.1, ?_, h0, h1⟩
   rw [hacc.2.2, htot]
   norm_num
+
+
+/-- **Headline witness.** The headline theorem applied to the
+two firm witness equilibrium. Firm zero is active. Firm one
+is inactive. Salvage is below entry cost. -/
+theorem firm_entry_exit_capacity_headline_witness :
+    ∃ E : FirmCapacityEq (fun _ : Fin 2 => (1 : ℝ))
+        (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (3 : ℝ))
+        (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (_ : Fin 1) => (0 : ℝ))
+        (fun _ : Fin 1 => (0 : ℝ)) 2 1 (1 / 2),
+      E.p * ∑ j : Fin 2, E.cap j = 2 ∧ E.p = 2 ∧
+        ∃ r : ℝ, (1 : ℝ) < r ∧ r < 3 := by
+  obtain ⟨E, -, -, h0, h1, -, hcap1⟩ := witness_1349
+  have hcap : 0 < E.cap 0 := by linarith
+  have h := firm_entry_exit_capacity_headline E one_pos h0 hcap
+    h1 (show (1 : ℝ) < 3 by norm_num)
+  obtain ⟨r, hr1, hr2, -, -⟩ := h.2.2.2.1
+  exact ⟨E, h.1.1, by linarith [h.2.1.1], r, by simpa using hr1,
+    by simpa using hr2⟩
+
+#print axioms FirmEntryExitAndCapacity.firm_entry_exit_capacity_headline_witness
 
 end FirmEntryExitAndCapacity
 

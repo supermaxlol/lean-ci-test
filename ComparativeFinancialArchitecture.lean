@@ -1012,6 +1012,48 @@ theorem witness_concrete :
 
 #print axioms ComparativeFinancialArchitecture.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (matchingResidualOf witnessSystem.debtBaselineCapital witnessSystem.baselineCapital = 0) ∧
+    (matchingResidualOf witnessSystem.equityBaselineCapital witnessSystem.baselineCapital = 0) ∧
+    (matchingResidualOf witnessSystem.ownershipBaselineCapital witnessSystem.baselineCapital = 0) ∧
+    (matchingResidualOf witnessSystem.mixedBaselineCapital witnessSystem.baselineCapital = 0) ∧
+    (mixedOutputResidual witnessSystem = 0) ∧
+    (witnessSystem.mixedInvestment - weightedMixOf witnessSystem.mixedWeight witnessSystem.ownershipInvestment
+          witnessSystem.debtInvestment = 0) ∧
+    (witnessSystem.ownershipClaims ≤ witnessSystem.assets + witnessSystem.reserves) ∧
+    (witnessSystem.debtClaims ≤ witnessSystem.assets + witnessSystem.reserves) ∧
+    ((witnessSystem.debtBaselineCapital = witnessSystem.baselineCapital ∧
+        witnessSystem.ownershipBaselineCapital = witnessSystem.baselineCapital) ∧
+      (witnessSystem.mixedOutput = weightedMixOf witnessSystem.mixedWeight witnessSystem.ownershipOutput
+        witnessSystem.debtOutput) ∧
+      (0 ≤ coverSurplusOf witnessSystem.assets witnessSystem.reserves witnessSystem.ownershipClaims) ∧
+      (0 ≤ coverSurplusOf witnessSystem.assets witnessSystem.reserves witnessSystem.debtClaims) ∧
+      (outputGap witnessSystem = (witnessSystem.ownershipOutput - witnessSystem.equityOutput) +
+        (witnessSystem.equityOutput - witnessSystem.debtOutput)) ∧
+      (investmentGap witnessSystem = (witnessSystem.ownershipInvestment - witnessSystem.equityInvestment) +
+        (witnessSystem.equityInvestment - witnessSystem.debtInvestment)) ∧
+      (coverSurplusOf witnessSystem.assets witnessSystem.reserves witnessSystem.ownershipClaims -
+          coverSurplusOf witnessSystem.assets witnessSystem.reserves witnessSystem.debtClaims =
+        claimsReduction witnessSystem) ∧
+      (downsideLossReduction witnessSystem =
+        witnessSystem.debtDownsideLoss - witnessSystem.ownershipDownsideLoss)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [matchingResidualOf, differenceOf, witnessSystem]
+  · norm_num [matchingResidualOf, differenceOf, witnessSystem]
+  · norm_num [matchingResidualOf, differenceOf, witnessSystem]
+  · norm_num [matchingResidualOf, differenceOf, witnessSystem]
+  · norm_num [mixedOutputResidual, weightedMixOf, witnessSystem]
+  · norm_num [weightedMixOf, witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · exact (comparative_financial_architecture witnessSystem).1 (by norm_num [matchingResidualOf, differenceOf, witnessSystem]) (by norm_num [matchingResidualOf, differenceOf, witnessSystem]) (by norm_num [matchingResidualOf, differenceOf, witnessSystem]) (by norm_num [matchingResidualOf, differenceOf, witnessSystem]) (by norm_num [mixedOutputResidual, weightedMixOf, witnessSystem]) (by norm_num [weightedMixOf, witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem])
+#print axioms ComparativeFinancialArchitecture.headline_witness
+
 end
 
 end ComparativeFinancialArchitecture

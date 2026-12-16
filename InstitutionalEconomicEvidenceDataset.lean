@@ -980,6 +980,42 @@ theorem witness_concrete :
 
 #print axioms InstitutionalEconomicEvidenceDataset.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (witnessSystem.eligibleRecords - witnessSystem.includedRecords - witnessSystem.excludedRecords = 0) ∧
+    (witnessSystem.includedRecords - witnessSystem.completeRecords - witnessSystem.incompleteRecords = 0) ∧
+    (witnessSystem.includedRecords - witnessSystem.uniqueRecords - witnessSystem.duplicateRecords = 0) ∧
+    (witnessSystem.includedRecords - witnessSystem.validatedRecords - witnessSystem.rejectedRecords = 0) ∧
+    (witnessSystem.includedRecords - witnessSystem.provenanceRecords - witnessSystem.unprovenancedRecords = 0) ∧
+    (witnessSystem.includedRecords - witnessSystem.previousIncludedRecords - witnessSystem.addedRecords +
+          witnessSystem.removedRecords = 0) ∧
+    (reproductionGap witnessSystem = 0) ∧
+    (|coverageResidual witnessSystem| ≤ witnessSystem.tolerance) ∧
+    ((witnessSystem.eligibleRecords = witnessSystem.includedRecords + witnessSystem.excludedRecords) ∧
+      (witnessSystem.includedRecords = witnessSystem.completeRecords + witnessSystem.incompleteRecords) ∧
+      (witnessSystem.includedRecords = witnessSystem.uniqueRecords + witnessSystem.duplicateRecords) ∧
+      (witnessSystem.includedRecords = witnessSystem.validatedRecords + witnessSystem.rejectedRecords) ∧
+      (witnessSystem.includedRecords = witnessSystem.provenanceRecords + witnessSystem.unprovenancedRecords) ∧
+      (witnessSystem.includedRecords = witnessSystem.previousIncludedRecords + witnessSystem.addedRecords -
+        witnessSystem.removedRecords) ∧ (witnessSystem.reproducedRecords = witnessSystem.includedRecords) ∧
+      (-witnessSystem.tolerance ≤ coverageResidual witnessSystem ∧ coverageResidual witnessSystem ≤ witnessSystem.tolerance) ∧
+      (missingFieldCells witnessSystem = expectedFieldCells witnessSystem - witnessSystem.observedFieldCells)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [reproductionGap, witnessSystem]
+  · norm_num [coverageResidual, residualOf, coverageRate, ratioOf, witnessSystem]
+  · exact (institutional_economic_evidence_dataset witnessSystem).1 (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [reproductionGap, witnessSystem]) (by norm_num [coverageResidual, residualOf, coverageRate, ratioOf, witnessSystem])
+#print axioms InstitutionalEconomicEvidenceDataset.headline_witness
+
 end
 
 end InstitutionalEconomicEvidenceDataset

@@ -998,6 +998,39 @@ theorem witness_concrete :
 
 #print axioms StructuralIdentificationAndCalibration.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (witnessSystem.scale ≠ 0) ∧
+    (momentOf witnessSystem.candidateAlpha witnessSystem.scale = witnessSystem.observedMoment) ∧
+    (momentOf witnessSystem.alpha witnessSystem.scale = witnessSystem.observedMoment) ∧
+    (witnessSystem.sumMoment = witnessSystem.alpha + witnessSystem.beta) ∧
+    (witnessSystem.differenceMoment = witnessSystem.alpha - witnessSystem.beta) ∧
+    (|targetResidual witnessSystem| ≤ witnessSystem.tolerance) ∧
+    (0 < witnessSystem.weight) ∧
+    ((witnessSystem.candidateAlpha = witnessSystem.alpha) ∧
+      (recoveredAlphaOf witnessSystem.sumMoment witnessSystem.differenceMoment = witnessSystem.alpha) ∧
+      (recoveredBetaOf witnessSystem.sumMoment witnessSystem.differenceMoment = witnessSystem.beta) ∧
+      (squaredLossOf (calibrationResidual witnessSystem) = 0) ∧
+      (-witnessSystem.tolerance ≤ targetResidual witnessSystem ∧ targetResidual witnessSystem ≤ witnessSystem.tolerance) ∧
+      (∀ (residual₁ : ℝ), ∀ (residual₂ : ℝ),
+        squaredLossOf residual₁ ≤ squaredLossOf residual₂ →
+        weightedLossOf witnessSystem.weight residual₁ ≤
+          weightedLossOf witnessSystem.weight residual₂)) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · norm_num [witnessSystem]
+  · norm_num [momentOf, witnessSystem]
+  · norm_num [momentOf, witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [witnessSystem]
+  · norm_num [targetResidual, momentOf, residualOf, witnessSystem]
+  · norm_num [witnessSystem]
+  · exact (structural_identification_and_calibration witnessSystem).1 (by norm_num [witnessSystem]) (by norm_num [momentOf, witnessSystem]) (by norm_num [momentOf, witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [witnessSystem]) (by norm_num [targetResidual, momentOf, residualOf, witnessSystem]) (by norm_num [witnessSystem])
+#print axioms StructuralIdentificationAndCalibration.headline_witness
+
 end
 
 end StructuralIdentificationAndCalibration
