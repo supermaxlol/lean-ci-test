@@ -108,6 +108,7 @@ operator by operator. -/
 def infraRent (c : J → ℝ) (lam : ℝ) (x : J → ℝ) : ℝ :=
   ∑ j, (lam - c j) * x j
 
+omit [DecidableEq J] in
 /-- **Rent splits into premium plus infra-marginal rent.** For any
 reference marginal cost `λ` and any dispatch serving `D`, total rent is
 exactly the scarcity premium plus infra-marginal rent. The split is an
@@ -122,6 +123,7 @@ theorem rents_decompose {c x : J → ℝ} {p lam D : ℝ}
     Finset.sum_congr rfl fun j _ => by ring
   rw [hterm, Finset.sum_add_distrib, ← Finset.mul_sum, hxD]
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Spending decomposition under dynamic clearing.** Every date of a
 Stage 1155 equilibrium, spending is dispatch cost plus scarcity premium
 plus infra-marginal rent. Extends Stage 1155 `clearing_identities`
@@ -141,6 +143,7 @@ theorem spending_decomposition {c : J → ℕ → ℝ} {a : J → ι → ℝ}
   unfold totalRent ComputeOperatorEntryExit.rent at hsplit
   linarith [hrents, hsplit]
 
+omit [Fintype ι] in
 /-- **Rent bounds at the entry boundary.** At a Stage 1157 entry
 equilibrium, active operators earn at least amortised salvage value and
 no entrant can earn more than amortised entry cost at the post-entry
@@ -158,6 +161,7 @@ theorem entry_rent_bounds {c cap F S : J → ℝ} {a : J → ι → ℝ}
   ⟨(ComputeOperatorEntryExit.zero_profit_boundary hE hT).1,
    (ComputeOperatorEntryExit.zero_profit_boundary hE hT).2.1⟩
 
+omit [Fintype ι] in
 /-- **Entry dissipates operator rent.** Costless entry caps every
 entrant's rent at zero, and any active operator priced at own cost earns
 rent exactly zero (and then salvage must be non-positive, Stage 1157).
@@ -184,6 +188,7 @@ theorem entry_dissipates_rents {c cap F S : J → ℝ} {a : J → ι → ℝ}
     rw [hpj]
     ring
 
+omit [DecidableEq J] in
 /-- **Withholding loss is strictly positive.** In the symmetric Stage
 1158 equilibrium with slack capacity, served output is strictly below
 the competitive quantity `(A - c₀) / B` at a price strictly above cost,
@@ -268,6 +273,7 @@ theorem rationing_welfare_order {d y z : ℕ → ℝ} {C : ℝ} {v : ℕ → ℝ
       · have h1 : z 1 = y 1 := by linarith
         rw [h, h1]
 
+omit [DecidableEq J] in
 /-- **Tied rents inside the decomposition.** With Stage 1160 shadow
 prices, threshold spending splits into dispatch cost, shared-input rent
 and capacity rent, and shared-input rent alone never exceeds total
@@ -299,7 +305,7 @@ theorem competition_funds_replacement_iff {K I : ℕ → ℝ}
     {δ g s p c₀ : ℝ} {t : ℕ}
     (hK : ∀ t, K (t + 1) = (1 - δ) * K t + I t)
     (hgrow : ∀ t, K (t + 1) = (1 + g) * K t)
-    (hKt : 0 < K t) :
+    (_hKt : 0 < K t) :
     (I t ≤ s * ((p - c₀) * K t) ↔
       (δ + g) * K t ≤ s * ((p - c₀) * K t)) ∧
     I t = (δ + g) * K t ∧

@@ -313,6 +313,7 @@ theorem log_benchmark {θ : ι → ℝ} {π Y : S → ℝ} {c : S → ι → ℝ
     CRRAComputeHouseholds.log_not_generic (σ := σ) (θ := θt) (e := e)
       hσ hσ1 hθt0 hθt1 he⟩
 
+omit [Fintype S] in
 /-- **Aggregate risk is unshareable (NEGATIVE, statewise).** Balanced
 transfers reallocate aggregate income, they do not remove its risk:
 total consumption equals aggregate income in every state, and if
@@ -328,7 +329,7 @@ theorem aggregate_risk_unshareable (y : Income S ι) (τ : Transfer S ι)
     rw [Finset.sum_add_distrib, hτ s, add_zero]
   refine ⟨htot, fun s₁ s₂ hlt => ?_⟩
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hsum : ∑ i, (y i s₂ + τ i s₂) ≤ ∑ i, (y i s₁ + τ i s₁) :=
     Finset.sum_le_sum fun i _ => hcon i
   rw [htot s₁, htot s₂] at hsum
@@ -363,6 +364,7 @@ theorem linear_equity_not_insurance (μ w D : S → ℝ) (β : ℝ) :
   unfold CorrelatedComputeShockLaw.cov
   norm_num [Fin.sum_univ_two]
 
+omit [Fintype S] in
 /-- **Constant income, no risk (regression).** State-independent income
 with zero transfers gives state-independent consumption and is balanced:
 the deterministic economy is the degenerate case of the sharing problem. -/

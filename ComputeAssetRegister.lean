@@ -278,6 +278,7 @@ theorem installed_accounting (hr : r.Valid) (t : ℕ) :
       Finset.sum_add_distrib] at key
     linarith [ih, key]
 
+omit [Fintype J] in
 /-- **Idle and degraded stocks are non-negative**, and dispatched
 capacity never exceeds the installed count. -/
 theorem idle_degraded_bounds (hr : r.Valid) (j : J) (t : ℕ) :

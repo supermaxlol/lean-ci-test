@@ -214,6 +214,7 @@ def ClearingSelection
 
 #print axioms ComputeMarketClearingMap.ClearingSelection
 
+omit [DecidableEq I] in
 /-- **Nonempty, convex-valued, sequential closed graph in price.**
 On the price box with positive floor, interior taste and positive
 expenditure, the household and firm components are the Stage
@@ -226,7 +227,7 @@ theorem excessDemand_nonempty_convex_closed
     (tr : ComputeFeasibleStateInvariant.Truncation)
     (ctx : ClearingContext J ι)
     (s : DynamicComputeEquilibriumState.DynamicState I P)
-    (hA : 0 < par.A) (hα : 0 < par.α) (hγ : 0 < par.γ) (hγ1 : par.γ < 1)
+    (hA : 0 < par.A) (_hα : 0 < par.α) (hγ : 0 < par.γ) (hγ1 : par.γ < 1)
     (hK : 0 < s.K) (hL : 0 < ctx.labour)
     (hθ0 : 0 < par.θ) (hθ1 : par.θ < 1) (hpmin : 0 < tr.pmin)
     (he : 0 < ctx.expenditure) (hcap : ∀ j, 0 ≤ ctx.cap j)
@@ -498,6 +499,7 @@ theorem excessDemand_nonempty_convex_closed
 
 #print axioms ComputeMarketClearingMap.excessDemand_nonempty_convex_closed
 
+omit [DecidableEq I] in
 /-- **Clearing identification, field by field.** Zero in the map at
 a boxed price is exactly a best-response tuple satisfying Stage
 1174 `JointClearing` at the state stocks (goods, labour, capital,
@@ -584,7 +586,7 @@ theorem clearing_identification
       refine ⟨hfeas.1, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
       · by_cases hfull : ∀ j, x j = ctx.cap j
         · exact hfull j
-        · push_neg at hfull
+        · push Not at hfull
           obtain ⟨j', hj'⟩ := hfull
           have hple : p = lam := hslack ⟨j', lt_of_le_of_ne (hfeas.1 j').2
             hj'⟩
@@ -615,6 +617,7 @@ theorem clearing_identification
 
 #print axioms ComputeMarketClearingMap.clearing_identification
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **The spending share is derived, not assumed.** At a clearing
 selection, household compute spending `θ * expenditure` equals
 compute's Euler share `γ * Y` at the firm-optimal quantity: Stage
@@ -667,6 +670,7 @@ theorem clearing_spending_share
 
 #print axioms ComputeMarketClearingMap.clearing_spending_share
 
+omit [DecidableEq J] in
 /-- **The funding component.** It vanishes exactly at Stage 1173
 `Funding`, in Stage 1209 residual-claimant `FundingClearing` form;
 aggregated over Stage 1216 projects it is the aggregate identity;
@@ -726,6 +730,7 @@ theorem funding_component
 
 #print axioms ComputeMarketClearingMap.funding_component
 
+omit [DecidableEq I] in
 /-- **Regressions.** (i) Log/singleton regime: interior taste,
 unequal portfolio returns, no operator cost inside the price box
 — the map is the explicit continuous function below on the box,
@@ -831,19 +836,19 @@ theorem clearing_map_regressions
       alloc = (if ctx.Rg < ctx.Rc then 0 else ctx.funds) := by
     intro alloc halloc
     rcases lt_or_gt_of_ne hne with h | h
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       rw [hport.2.1 h] at halloc
       exact Set.mem_singleton_iff.mp halloc
-    · rw [if_neg (not_lt.mpr h.le)]
+    · rw [ite_eq_right (not_lt.mpr h.le)]
       rw [hport.1 h] at halloc
       exact Set.mem_singleton_iff.mp halloc
   have hallocMem : (if ctx.Rg < ctx.Rc then 0 else ctx.funds) ∈
       HouseholdBestResponseCorrespondence.portfolioBR
         ctx.Rg ctx.Rc ctx.funds := by
     rcases lt_or_gt_of_ne hne with h | h
-    · rw [if_pos h, hport.2.1 h]
+    · rw [ite_eq_left h, hport.2.1 h]
       exact Set.mem_singleton _
-    · rw [if_neg (not_lt.mpr h.le), hport.1 h]
+    · rw [ite_eq_right (not_lt.mpr h.le), hport.1 h]
       exact Set.mem_singleton _
   have hxEq : ∀ p ∈ ComputeFeasibleStateInvariant.PriceBox tr,
       ∀ x ∈ OperatorBestResponseCorrespondence.supplyBR
@@ -856,9 +861,9 @@ theorem clearing_map_regressions
     have hchar := (OperatorBestResponseCorrespondence.supplyBR_characterisation
       ctx.inputPrice ctx.req ctx.cap p x).mp hx
     rcases hregime j with hlt | hgt
-    · rw [if_pos hlt]
+    · rw [ite_eq_left hlt]
       exact (hchar.2 j).1 (lt_of_lt_of_le hlt hp.1)
-    · rw [if_neg (not_lt.mpr (le_trans (le_trans hp.1 hp.2) hgt.le))]
+    · rw [ite_eq_right (not_lt.mpr (le_trans (le_trans hp.1 hp.2) hgt.le))]
       exact (hchar.2 j).2 (lt_of_le_of_lt hp.2 hgt)
   have hxMem : ∀ p ∈ ComputeFeasibleStateInvariant.PriceBox tr,
       (fun j => if HeterogeneousComputeOperators.unitCostOp
@@ -871,16 +876,16 @@ theorem clearing_map_regressions
     refine ⟨fun j => ?_, fun j => ⟨fun hlt => ?_, fun hgt => ?_⟩⟩
     · by_cases hj : HeterogeneousComputeOperators.unitCostOp
           ctx.inputPrice ctx.req j < tr.pmin
-      · rw [if_pos hj]
+      · rw [ite_eq_left hj]
         exact ⟨hcap j, le_rfl⟩
-      · rw [if_neg hj]
+      · rw [ite_eq_right hj]
         exact ⟨le_rfl, hcap j⟩
     · rcases hregime j with hlt' | hgt'
-      · rw [if_pos hlt']
+      · rw [ite_eq_left hlt']
       · linarith [hp.2, hgt', hlt]
     · rcases hregime j with hlt' | hgt'
       · linarith [hp.1, hlt', hgt]
-      · rw [if_neg (not_lt.mpr (le_trans (le_trans hp.1 hp.2) hgt'.le))]
+      · rw [ite_eq_right (not_lt.mpr (le_trans (le_trans hp.1 hp.2) hgt'.le))]
   refine ⟨fun p hp => ?_, ?_, fun A α γ uc β δ hA' hα' hγ' hγ1' hαγ'
       hβ' hβ1' hδ' hδ1' huc' => ?_, ?_⟩
   · apply Set.Subset.antisymm
@@ -988,6 +993,7 @@ theorem clearing_map_regressions
 
 #print axioms ComputeMarketClearingMap.clearing_map_regressions
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: the map is not a function.** At equal portfolio
 returns the funding component takes two values at the same state
 and price; at an operator cost tie the compute component does.
@@ -1058,15 +1064,15 @@ theorem clearing_map_not_function
       · by_cases hj : HeterogeneousComputeOperators.unitCostOp
             ctx.inputPrice ctx.req j < p
         · rw [hxbase]
-          simp only [if_pos hj]
+          simp only [ite_eq_left hj]
           exact ⟨hcap j, le_rfl⟩
         · rw [hxbase]
-          simp only [if_neg hj]
+          simp only [ite_eq_right hj]
           exact ⟨le_rfl, hcap j⟩
       · rw [hxbase]
-        simp only [if_pos hlt]
+        simp only [ite_eq_left hlt]
       · rw [hxbase]
-        simp only [if_neg (not_lt.mpr hgt.le)]
+        simp only [ite_eq_right (not_lt.mpr hgt.le)]
     have hxupMem : Function.update xbase j₀ (ctx.cap j₀) ∈
         OperatorBestResponseCorrespondence.supplyBR
           ctx.inputPrice ctx.req ctx.cap p := by
@@ -1114,6 +1120,7 @@ theorem clearing_map_not_function
 
 #print axioms ComputeMarketClearingMap.clearing_map_not_function
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: boundary price is not clearing.** A zero at a
 boundary price different from unit cost satisfies no Stage 1174
 joint-clearing tuple (slack price is pinned); below every operator

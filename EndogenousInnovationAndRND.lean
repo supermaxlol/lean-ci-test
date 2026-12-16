@@ -367,7 +367,7 @@ not internalise the leaked gain, and research is
 underprovided relative to the social maximisation by exactly
 the leaked fraction. -/
 theorem private_underinvestment {e : InnovationEconomy}
-    (hσ0 : 0 < e.spillover) (hσ1 : e.spillover < 1)
+    (hσ0 : 0 < e.spillover) (_hσ1 : e.spillover < 1)
     (hb : 0 < socialMarginalGain e)
     (hc : 0 < e.researchCost) :
     optimalResearch e

@@ -309,7 +309,7 @@ theorem zombie_continuation_cost
   have hfail : (∃ t < T, ¬ Clearing t) ∨ (∃ t ≤ T, Kc t < B) ∨
       ¬ b.Solvent T ∨ (∃ t ≤ T, b.cash t < b.reserve t) := by
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     exact hv ⟨hcon.1, hcon.2.1, hcon.2.2.1, hcon.2.2.2⟩
   have hburn : ∀ T : ℕ, reservePath T ≤ reservePath 0 - T * s := by
     intro T

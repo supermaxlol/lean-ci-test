@@ -138,6 +138,7 @@ structure LongRunEq (c u : J → ℝ) (a : J → ι → ℝ) (X : ι → ℝ)
 
 variable {c u : J → ℝ} {a : J → ι → ℝ} {X : ι → ℝ} {M δc : ℝ}
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Long-run accounts.** In any long-run equilibrium, price times
 total capacity is spending, spending is exactly operating cost plus
 holding/replacement charges, and additions aggregate to the outflow
@@ -172,13 +173,14 @@ theorem long_run_characterisation (E : LongRunEq c u a X M δc) :
     linarith [hsum]
   · rw [sum_congr rfl fun j _ => E.replacement_exact j, ← Finset.mul_sum]
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Existence by construction, any split.** Identical operators with
 full unit cost `c₀ + u₀ > 0`, spending `M > 0`, and shared inputs slack
 at the construction: price `c₀ + u₀`, any nonnegative capacity split
 totalling `M / (c₀ + u₀)`, dispatch at capacity and replacement-exact
 additions form a long-run equilibrium. The split is free; only the
 aggregate is pinned. -/
-theorem long_run_exists_symmetric {c₀ u₀ : ℝ} (hM : 0 < M)
+theorem long_run_exists_symmetric {c₀ u₀ : ℝ} (_hM : 0 < M)
     (hw : 0 < c₀ + u₀) (hu : 0 ≤ u₀)
     (cap : J → ℝ) (hcap : ∀ j, 0 ≤ cap j)
     (hsum : ∑ j, cap j = M / (c₀ + u₀))
@@ -215,6 +217,7 @@ theorem nash_gap_exact {c₀ u₀ n : ℝ} (hM : 0 < M) (hw : 0 < c₀ + u₀)
     simp only [sub_add_cancel] at h
     linarith
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Aggregates pinned, split free.** With identical full costs and
 some active operator, any long-run equilibrium has price `c₀ + u₀` and
 total capacity `M / (c₀ + u₀)`. Combined with
@@ -265,6 +268,7 @@ theorem replacement_funded_in_long_run {p c₀ q holding K : ℝ}
     simp at hle
     nlinarith [mul_pos hpos hK]
 
+omit [DecidableEq J] in
 /-- **NEGATIVE: bottleneck rent survives the long run.** Entry of
 operators does not compete away shared-input rent: in the Stage 1160
 accounts, a shared input with positive shadow price and positive
@@ -348,6 +352,7 @@ theorem cycles_around_long_run {c₀ u₀ δ γ K0 : ℝ}
   · intro h
     exact hstab.mpr h.1
 
+omit [Fintype ι] [DecidableEq J] in
 /-- **Recovery of Stages 1133 and 1137.** At `u₀ = 0` — no holding or
 replacement charge — an active long-run equilibrium is exactly Stage
 1133's long run: `p = c₀`, `D = M / c₀` (`long_run_iff` cited). Stage

@@ -533,8 +533,8 @@ funds the investment, the fair ownership share is genuine, and settlement is fea
 balances; and any equilibrium has price `M / L` and share `(1 + ρ) * I / Π`, so price and share are
 unique. Monetary exchange, liquidity provision and investment coordination clear together, priced by
 real balances and shares of productive outcome, with no interest-bearing debt in any condition. -/
-theorem equilibrium_characterisation {e : MonetaryEconomy} (hM : 0 < e.moneySupply)
-    (hL : 0 < e.liquidityNeed) (hPay : 0 < e.expectedPayoff) :
+theorem equilibrium_characterisation {e : MonetaryEconomy} (_hM : 0 < e.moneySupply)
+    (_hL : 0 < e.liquidityNeed) (hPay : 0 < e.expectedPayoff) :
     ((∃ P : ℝ, ∃ θ : ℝ, IsEquilibrium e P θ) ↔
       e.investmentNeed ≤ e.savingsPool ∧
         (1 + e.ownershipReturn) * e.investmentNeed < e.expectedPayoff ∧
@@ -683,7 +683,7 @@ theorem nominal_indeterminacy_without_anchor_NEGATIVE {e : MonetaryEconomy}
       field_simp
     · show P₁ * e.transactionVolume / (P₁ * e.liquidityNeed)
         = P₂ * e.transactionVolume / (P₂ * e.liquidityNeed)
-      field_simp <;> ring
+      field_simp
 
 #print axioms DebtIndependentMonetaryEquilibrium.nominal_indeterminacy_without_anchor_NEGATIVE
 
@@ -694,7 +694,7 @@ genuine, no nominal choice repairs it. Monetary policy in this architecture sets
 it does not manufacture the savings or the payoff that investment coordination requires. -/
 theorem money_does_not_create_real_resources_NEGATIVE {e : MonetaryEconomy}
     (hgap : e.savingsPool < e.investmentNeed) :
-    (∀ M : ℝ, ∀ P : ℝ, ¬ (e.investmentNeed ≤ e.savingsPool)) ∧
+    (∀ _M : ℝ, ∀ _P : ℝ, ¬ (e.investmentNeed ≤ e.savingsPool)) ∧
     (∀ P : ℝ, ∀ θ : ℝ, ¬ IsEquilibrium e P θ) ∧
     (∀ M : ℝ, ∀ P : ℝ, ∀ θ : ℝ,
       ¬ IsEquilibrium { e with moneySupply := M, priceLevel := P } P θ) := by
@@ -719,7 +719,7 @@ good payoff exceeds the claim. The fixed obligation concentrates the downside on
 truncates the upside; the share does neither. This is a statement about payoff structure, not a claim
 that ownership finance is always available or cheaper. -/
 theorem fixed_claim_defaults_NEGATIVE {e : MonetaryEconomy}
-    (hbad : e.badPayoff < e.fixedClaim) (hθ0 : 0 ≤ ownershipShare e)
+    (hbad : e.badPayoff < e.fixedClaim) (_hθ0 : 0 ≤ ownershipShare e)
     (hθ1 : ownershipShare e ≤ 1) (hg : 0 ≤ e.badPayoff) :
     0 < defaultGap e e.badPayoff ∧
     e.badPayoff - e.fixedClaim < 0 ∧

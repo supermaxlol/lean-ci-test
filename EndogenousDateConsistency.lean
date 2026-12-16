@@ -313,6 +313,7 @@ structure DerivedRegime (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EndogenousDateConsistency.DerivedRegime
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Consistency derived, clause by clause.** On the Stage 1254
 invariant domain, at a derived selection satisfying the regime
 conditions, the literal Stage 1244 `DateConsistency` holds for the
@@ -423,6 +424,7 @@ theorem ctxOf_consistency (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EndogenousDateConsistency.ctxOf_consistency
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **The derived context clears.** Zero is in the Stage 1242
 excess-demand correspondence at unit cost: household demand at
 derived expenditure, firm demand at the slack price, the supply
@@ -519,6 +521,7 @@ theorem derived_clearing (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EndogenousDateConsistency.derived_clearing
 
+omit [Nonempty I] in
 /-- **Identification with hypotheses discharged.** The derived
 clearing tuple satisfies Stage 1174 `JointClearing` at the state
 stocks, Stage 1155 `ClearsAt` dispatch form and Stage 1173
@@ -539,7 +542,7 @@ theorem derived_clearing_identification
     (s : ESCBookBudgetDynamics.EndogenousState I P J)
     (sel : DerivedSelection J)
     (hs : s ∈ InvariantDomainAndTruncation.InvariantStates par menu b)
-    (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin)
+    (hbK : 0 < b.Kmin) (_hbKc : 0 ≤ b.Kcmin)
     (hr : DerivedRegime par b s sel) :
     ∃ (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc w r : ℝ),
       gc ∈ HouseholdBestResponseCorrespondence.householdDemandBR
@@ -675,6 +678,7 @@ theorem derived_clearing_identification
 
 #print axioms EndogenousDateConsistency.derived_clearing_identification
 
+omit [Nonempty I] in
 /-- **A derived selection exists per date, in the stated order.**
 Aggregate labour is the stored-hours aggregate (domain adequacy
 is stated there); the distribution is chosen by the Stage 1249
@@ -880,6 +884,7 @@ theorem derived_selection_exists (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EndogenousDateConsistency.derived_selection_exists
 
+omit [Nonempty I] [DecidableEq I] in
 /-- **The domain and regime conditions are necessary (NEGATIVE).**
 Drop each condition and a clause fails, in exhibited form:
 capacity below firm demand admits no supply best response
@@ -983,6 +988,7 @@ theorem domain_conditions_necessary :
 
 #print axioms EndogenousDateConsistency.domain_conditions_necessary
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Regressions.** Stage 1244's per-date lemma applies with its
 consistency hypothesis discharged by `ctxOf_consistency`: a boxed
 clearing price and an admissible successor exist, at the fixed
@@ -1119,7 +1125,7 @@ clearing conclusions therefore hold at a concrete economy; the
 Stage 1244 vacuity audited in Stage 1247 is not repeated. -/
 theorem consistency_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (s : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit

@@ -437,7 +437,7 @@ theorem posterior_monotonicity {m : ScreeningProblem}
 at the prior and screened gross value at the unscreened value; precision `1`
 separates completely and reaches perfect-information value. -/
 theorem pooling_and_separating {m : ScreeningProblem}
-    (hp0 : 0 < m.prior) (hp1 : m.prior < 1) :
+    (hp0 : 0 < m.prior) (_hp1 : m.prior < 1) :
     posteriorPassAt m (1 / 2) = m.prior ∧
     posteriorFailAt m (1 / 2) = m.prior ∧
     screenedGrossAt m (1 / 2) = unscreenedValue m ∧ posteriorPassAt m 1 = 1 ∧
@@ -572,7 +572,7 @@ theorem acceptance_threshold_rule {m : ScreeningProblem}
 and at most the perfect-information gain; screening pays exactly when its
 cost is at most the gross value, and net value is gross value minus cost. -/
 theorem value_of_information_bounds {m : ScreeningProblem}
-    (hp0 : 0 ≤ m.prior) (hp1 : m.prior ≤ 1)
+    (_hp0 : 0 ≤ m.prior) (_hp1 : m.prior ≤ 1)
     (hq0 : 0 ≤ m.precision) (hq1 : m.precision ≤ 1) :
     unscreenedValue m ≤ screenedGrossAt m m.precision ∧
     screenedGrossAt m m.precision ≤ perfectValue m ∧

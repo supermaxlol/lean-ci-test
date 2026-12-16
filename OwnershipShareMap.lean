@@ -233,6 +233,7 @@ def shareSuccessorCRRA (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipShareMap.shareSuccessorCRRA
 
+omit [DecidableEq I] [Nonempty I] in
 /-- The used rule lies in `[0, 1]` under governance ranges: it
 is the constitution's low rule or full pro rata. -/
 theorem lamUsed_mem_Icc
@@ -248,6 +249,7 @@ theorem lamUsed_mem_Icc
 
 #print axioms OwnershipShareMap.lamUsed_mem_Icc
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Log weights derived.** At `σ = 1` the Stage 1240 saving
 best response at patience `par.βi i` and any positive return is
 the singleton `{par.βi i}`; optimal saving carries that
@@ -311,6 +313,7 @@ theorem weights_derived_log (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipShareMap.weights_derived_log
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- **CRRA weights derived.** At common curvature and return,
 the Stage 1178 saving share factors as the common return factor
 `R ^ ((1 - par.σ) / par.σ)` times `weightsCRRA`; the factor
@@ -409,6 +412,7 @@ theorem gammaI_defined (ph savings retained alloc Kc : ℝ)
 
 #print axioms OwnershipShareMap.gammaI_defined
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- The issuance-rate numerator read off the Stage 1255 derived
 context: funds are saving plus retained at the derived
 selection, so the defined rate at context fields is the rate at
@@ -427,6 +431,7 @@ theorem gammaI_ctxOf [Nonempty J] (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipShareMap.gammaI_ctxOf
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Simplex and floor.** The successor stays on the simplex
 (Stage 985 `step_simplex` at the derived weights), every share
 is at least the equal-part floor (Stage 882
@@ -483,6 +488,7 @@ theorem successor_simplex_floor
 
 #print axioms OwnershipShareMap.successor_simplex_floor
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Vote agreement under a non-binding cap.** When the
 constitution's low rule is the parameter's and the vote cap is
 at least one, capped weights at simplex shares are the shares,
@@ -510,6 +516,7 @@ theorem lamUsed_eq_votedRule
 
 #print axioms OwnershipShareMap.lamUsed_eq_votedRule
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Vote agreement with the parameter's low rule, when the
 constitution's low rule is the parameter's. -/
 theorem lamUsed_agreement (par : ComputeEquilibriumParams I κ J)
@@ -522,6 +529,7 @@ theorem lamUsed_agreement (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipShareMap.lamUsed_agreement
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- **Regression to `StepWith`.** Under the named identification
 `par.κ = weightsOf par` (Stage 1249's modelling choice, adopted
 explicitly), matching issuance rate and vote agreement, the
@@ -589,11 +597,11 @@ theorem vote_cap_changes_rule :
           (DynamicOwnershipVoteCaps.cappedWeights (1 / 4)
             VotedOwnership.ex) VotedOwnership.ex
       then (1 / 2 : ℝ) else 1) = 1 / 2
-    rw [hcapped, if_pos hab]
+    rw [hcapped, ite_eq_left hab]
   refine ⟨⟨1 / 2, 1 / 2, 2 / 3, 1 / 4, 0, 0, 0, 0⟩, rfl, hlam,
     ?_, ?_⟩
   · unfold VotedOwnership.votedRule
-    rw [if_neg (not_lt.2 VotedOwnership.share_weighted_freezes.le)]
+    rw [ite_eq_right (not_lt.2 VotedOwnership.share_weighted_freezes.le)]
   · rw [hlam]
     intro h
     have h0 := congrFun h 0
@@ -601,6 +609,7 @@ theorem vote_cap_changes_rule :
 
 #print axioms OwnershipShareMap.vote_cap_changes_rule
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Regression to bare issuance.** Stage 1253's successor
 `issue γi (lamUsed c x) x` equals the share successor exactly
 when the saving step is the identity, characterised pointwise
@@ -677,6 +686,7 @@ theorem regression_bare_issue
 
 #print axioms OwnershipShareMap.regression_bare_issue
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: labour income breaks multiplicativity.**
 Stage 1249 income is affine in shares: wage income at chosen
 hours plus dividend income, neither proportional to the share,
@@ -742,13 +752,13 @@ theorem labour_income_breaks_multiplicativity
   rw [hden2, hrhs2] at h2
   have hd1 : (w 0 + w 1) / 2 ≠ 0 := ne_of_gt (by linarith)
   have hd2 : (3 * w 0 + w 1) / 4 ≠ 0 := ne_of_gt (by linarith)
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.head_cons] at h1 h2
+  simp only [Matrix.cons_val_zero] at h1 h2
   field_simp at h1 h2
   linarith
 
 #print axioms OwnershipShareMap.labour_income_breaks_multiplicativity
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **NEGATIVE: pro-rata purchase can exceed saving.** At the
 Stage 1144 fair price, keeping a share `s` through issuance
 `γi` costs `s * γi * V0`; exhibited patience, income, share,
@@ -784,6 +794,7 @@ theorem pro_rata_unfinanceable :
 
 #print axioms OwnershipShareMap.pro_rata_unfinanceable
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Regressions.** Stage 1181 `share_dynamics` step form at
 the derived weights; Stage 1228 `patience_path` step with the
 retaken-vote rule identified as `lamUsed` under a non-binding

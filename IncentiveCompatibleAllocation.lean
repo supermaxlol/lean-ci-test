@@ -335,7 +335,7 @@ theorem truthful_efficiency (v : ℝ) (w : ℝ) :
     (v < w → allocTwoAt v w = 1) := by
   by_cases h : w ≤ v
   · have h2 : ¬ v < w := not_lt.mpr h
-    simp [welfareAt, allocOneAt, allocTwoAt, h, h2, max_eq_left h]
+    simp [welfareAt, allocOneAt, allocTwoAt, h, h2]
   · have h2 : v < w := not_le.mp h
     simp [welfareAt, allocOneAt, allocTwoAt, h, h2, max_eq_right h2.le]
     exact h2.le
@@ -382,7 +382,7 @@ theorem individual_rationality_and_rent (v : ℝ) (w : ℝ) :
   by_cases h : w ≤ v
   · have h2 : ¬ v < w := not_lt.mpr h
     simp [utilityOneAt, utilityTwoAt, allocOneAt, allocTwoAt, payOneAt,
-      payTwoAt, h, h2, max_eq_left h, min_eq_right h]
+      payTwoAt, h, h2]
   · have h2 : v < w := not_le.mp h
     simp [utilityOneAt, utilityTwoAt, allocOneAt, allocTwoAt, payOneAt,
       payTwoAt, h, h2, max_eq_right h2.le, min_eq_left h2.le]
@@ -404,7 +404,7 @@ theorem budget_surplus_and_balance
   by_cases h : y ≤ x
   · have h2 : ¬ x < y := not_lt.mpr h
     simp [budgetSurplusAt, payOneAt, payTwoAt, utilityOneAt, utilityTwoAt,
-      welfareAt, allocOneAt, allocTwoAt, h, h2, min_eq_right h]
+      welfareAt, allocOneAt, allocTwoAt, h, h2]
   · have h2 : x < y := not_le.mp h
     simp [budgetSurplusAt, payOneAt, payTwoAt, utilityOneAt, utilityTwoAt,
       welfareAt, allocOneAt, allocTwoAt, h, h2, min_eq_left h2.le]
@@ -527,8 +527,8 @@ theorem collusion_NEGATIVE
   have h3 : ¬ v < w := not_lt.mpr hvw
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [utilityOneAt, utilityTwoAt, allocOneAt, allocTwoAt, payOneAt,
-      payTwoAt, budgetSurplusAt, h1, h2, h3, hvw, min_eq_right hvw] <;>
-    linarith
+      payTwoAt, budgetSurplusAt, h3, hvw]
+  linarith
 
 #print axioms IncentiveCompatibleAllocation.collusion_NEGATIVE
 
@@ -548,8 +548,8 @@ theorem capped_report_NEGATIVE
   have h2 : ¬ cap < cap := lt_irrefl cap
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp [welfareAt, allocOneAt, allocTwoAt, budgetSurplusAt, payOneAt,
-      payTwoAt, h1, h2, max_eq_right hvw.le] <;>
-    linarith
+      payTwoAt, max_eq_right hvw.le]
+  linarith
 
 #print axioms IncentiveCompatibleAllocation.capped_report_NEGATIVE
 
@@ -621,7 +621,7 @@ theorem cited_mechanism_legs
     convert h using 2
     congr 1
     ext k
-    by_cases hk : k = voter <;> simp [Function.update_apply, hk]
+    by_cases hk : k = voter <;> simp [hk]
   · exact @Screening.ps_no_selection S _ π π' y θ μ u0 hμ hμ'
 
 #print axioms IncentiveCompatibleAllocation.cited_mechanism_legs

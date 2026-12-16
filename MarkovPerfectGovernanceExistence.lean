@@ -155,6 +155,7 @@ def PureAdoption
 
 #print axioms MarkovPerfectGovernanceExistence.PureAdoption
 
+omit [Nonempty I] in
 /-- **Headline binding: admissible data has an equilibrium and an
 invariant law.** The equilibrium is Stage 1287's
 `mixed_stationary_equilibrium_exists`; the invariant law of its
@@ -178,6 +179,7 @@ theorem admissible_equilibrium_exists
 
 #print axioms MarkovPerfectGovernanceExistence.admissible_equilibrium_exists
 
+omit [DecidableEq G] [DecidableEq I] in
 /-- **Value bound, derived.** Every equilibrium continuation value
 is at most the payoff bound over one minus the discount. The proof
 takes a state-holder pair maximising the absolute value; there the
@@ -237,6 +239,7 @@ theorem equilibrium_value_bound
 
 #print axioms MarkovPerfectGovernanceExistence.equilibrium_value_bound
 
+omit [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Same adoption rule, same value.** Two equilibria sharing the
 adoption probabilities share the continuation value, by the
 uniqueness clause of Stage 1287
@@ -262,6 +265,7 @@ theorem equilibrium_value_unique_of_same_adoption
 
 #print axioms MarkovPerfectGovernanceExistence.equilibrium_value_unique_of_same_adoption
 
+omit [Fintype G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Kernel entries are non-negative, derived.** The amendment
 kernel of an equilibrium adoption rule only moves to the proposal or
 stays, with probabilities in the unit interval. -/
@@ -286,6 +290,7 @@ theorem kernel_nonneg
 
 #print axioms MarkovPerfectGovernanceExistence.kernel_nonneg
 
+omit [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Kernel rows sum to one, derived.** Together with
 `kernel_nonneg` this is the Markov-kernel property behind the
 invariant law of `admissible_equilibrium_exists`. -/
@@ -301,6 +306,7 @@ theorem kernel_row_sum
 
 #print axioms MarkovPerfectGovernanceExistence.kernel_row_sum
 
+omit [Fintype G] [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Adoption dichotomy, derived.** At an equilibrium the proposal
 is adopted for sure where it beats the status quo at the value,
 rejected for sure where the status quo beats it, and an interior
@@ -333,6 +339,7 @@ theorem adoption_dichotomy
 
 #print axioms MarkovPerfectGovernanceExistence.adoption_dichotomy
 
+omit [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Pure equilibrium at a status-quo agenda** (Stage 1287
 `pure_equilibrium_of_prop_id`): if the agenda only ever proposes
 the status quo, rejecting for sure is a pure stationary equilibrium.
@@ -421,6 +428,7 @@ theorem negative_stationary_law_not_stability :
 
 #print axioms MarkovPerfectGovernanceExistence.negative_stationary_law_not_stability
 
+omit [Nonempty I] in
 /-- **Finite-horizon leg** (Stage 1266
 `backward_induction_exists`): for every initial in-menu constitution
 and access regime, the constructed path stays in-menu at every date,
@@ -452,6 +460,7 @@ theorem finite_horizon_leg
 
 #print axioms MarkovPerfectGovernanceExistence.finite_horizon_leg
 
+omit [Nonempty I] in
 /-- **Combined finite/infinite package.** Admissible infinite-horizon
 data and a supplied finite-horizon governance game, bound in one
 tuple: a mixed stationary equilibrium with an invariant law, and a
@@ -577,6 +586,7 @@ structure BallotRealisation
 
 #print axioms MarkovPerfectGovernanceExistence.BallotRealisation
 
+omit [Fintype G] [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- **Conditional ballot bridge, derived.** Given a supplied ballot
 realisation of an adoption equilibrium, the aggregated successor
 follows the equilibrium's forced choices: where a decisive coalition

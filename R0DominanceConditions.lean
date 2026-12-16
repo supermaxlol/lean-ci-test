@@ -30,8 +30,11 @@ below `pledgeabilityThreshold`. Headline
 `r0_investment_gt_of_binding`: when collateral binds and
 profit-sharing subscriptions cover the amount sought, R0
 investment is the amount sought and strictly exceeds R1
-investment; the gap is at least the collateral shortfall
-`sought - (own + χ * land)`. `aggregate_investment_gap` sums this
+investment; the gap is the shortfall from the floored
+collateral position, `sought - max 0 (own + χ * land)`, which
+at a non-negative collateral position is the raw shortfall
+`sought - (own + χ * land)` (`gap_ge_shortfall_of_nonneg`).
+`aggregate_investment_gap` sums this
 over operators: pointwise weak dominance with one binding
 operator gives a strict aggregate gap. On losses,
 `first_loss_burden_lower` transports Stage 1296
@@ -92,7 +95,7 @@ def BindingCollateral (own χ land sought : ℝ) : Prop :=
 
 /-- The pledgeability threshold: the share at which collateral
 exactly covers the amount sought. Symbolic, for Stage 1314. -/
-def pledgeabilityThreshold (own land sought : ℝ) : ℝ :=
+noncomputable def pledgeabilityThreshold (own land sought : ℝ) : ℝ :=
   (sought - own) / land
 
 /-- Low pledgeability: the share is below the threshold. -/
@@ -111,18 +114,27 @@ theorem binding_iff_low_pledgeability
 
 /-- **Headline, investment leg.** When collateral binds and
 subscriptions cover the amount sought, R0 investment equals the
-amount sought and strictly exceeds R1 investment, by at least
-the collateral shortfall. -/
+amount sought and strictly exceeds R1 investment. The gap is
+exactly the shortfall measured from the floored collateral
+position, `sought - max 0 (own + χ * land)`: R1 investment is
+floored at zero, so when `own + χ * land` is negative the raw
+shortfall `sought - (own + χ * land)` overstates the gap, and
+the floored form is the sharp unconditional bound. At a
+non-negative collateral position it is the raw shortfall
+(`gap_ge_shortfall_of_nonneg`). The amount sought is positive:
+at `sought = 0` both investments are floored at zero and the
+strict leg is equality, so positivity is a hypothesis, not a
+detail. -/
 theorem r0_investment_gt_of_binding
     (own χ land sought subscribed : ℝ)
-    (hsought : 0 ≤ sought)
+    (hsought : 0 < sought)
     (hbind : BindingCollateral own χ land sought)
     (hsub : sought ≤ own + subscribed) :
     CollateralConstraint.investmentR0At own subscribed sought
         = sought ∧
     CollateralConstraint.investmentR1At own χ land sought
         < CollateralConstraint.investmentR0At own subscribed sought ∧
-    sought - (own + χ * land)
+    sought - max 0 (own + χ * land)
       ≤ CollateralConstraint.investmentR0At own subscribed sought
         - CollateralConstraint.investmentR1At own χ land sought := by
   unfold CollateralConstraint.investmentR0At
@@ -132,8 +144,28 @@ theorem r0_investment_gt_of_binding
     min_eq_left hsub
   have hmin1 : min sought (own + χ * land) = own + χ * land :=
     min_eq_right hbind.le
-  rw [hmin0, hmin1, max_eq_right hsought]
-  refine ⟨rfl, ?_, ?_⟩ <;> linarith [le_max_left 0 (own + χ * land)]
+  rw [hmin0, hmin1, max_eq_right hsought.le]
+  refine ⟨rfl, max_lt hsought hbind, ?_⟩
+  exact le_rfl
+
+/-- At a non-negative collateral position the floored bound of
+`r0_investment_gt_of_binding` is the raw collateral shortfall:
+the gap is at least `sought - (own + χ * land)`. The
+non-negativity hypothesis is load-bearing — below zero the
+zero floor on R1 investment caps the gap at `sought`. -/
+theorem gap_ge_shortfall_of_nonneg
+    (own χ land sought subscribed : ℝ)
+    (hsought : 0 < sought)
+    (hbind : BindingCollateral own χ land sought)
+    (hsub : sought ≤ own + subscribed)
+    (hcoll : 0 ≤ own + χ * land) :
+    sought - (own + χ * land)
+      ≤ CollateralConstraint.investmentR0At own subscribed sought
+        - CollateralConstraint.investmentR1At own χ land sought := by
+  have h := (r0_investment_gt_of_binding own χ land sought
+    subscribed hsought hbind hsub).2.2
+  rw [max_eq_right hcoll] at h
+  exact h
 
 /-- Aggregate form: if every operator invests weakly more in R0
 and at least one operator's collateral binds with subscriptions
@@ -148,7 +180,7 @@ theorem aggregate_investment_gap
         ≤ CollateralConstraint.investmentR0At (own i)
           (subscribed i) (sought i))
     (i₀ : ι)
-    (hsought : 0 ≤ sought i₀)
+    (hsought : 0 < sought i₀)
     (hbind : BindingCollateral (own i₀) (χ i₀) (land i₀)
       (sought i₀))
     (hsub : sought i₀ ≤ own i₀ + subscribed i₀) :
@@ -156,7 +188,7 @@ theorem aggregate_investment_gap
         (land i) (sought i)
       < ∑ i, CollateralConstraint.investmentR0At (own i)
         (subscribed i) (sought i) := by
-  apply Finset.sum_lt_sum hweak
+  apply Finset.sum_lt_sum (fun i _ => hweak i)
   exact ⟨i₀, Finset.mem_univ i₀,
     (r0_investment_gt_of_binding (own i₀) (χ i₀) (land i₀)
       (sought i₀) (subscribed i₀) hsought hbind hsub).2.1⟩
@@ -196,7 +228,12 @@ theorem default_mass_loss_positive
   · refine ⟨s, Finset.mem_univ s, ?_⟩
     apply mul_pos hmass
     unfold LossIncidenceRegimes.lossOf ShockIncidence.shortfall at *
-    have : s₀ ≤ F - R s := le_trans hshort (le_max_left _ _)
+    have : s₀ ≤ F - R s := by
+      by_cases hcase : F - R s ≤ 0
+      · rw [max_eq_right hcase] at hshort
+        linarith
+      · rw [max_eq_left (le_of_not_ge hcase)] at hshort
+        exact hshort
     linarith [le_max_left ((F + E) - R s) 0]
 
 /-- **Sufficient conditions together.** Binding collateral
@@ -206,7 +243,7 @@ strictly higher R0 investment and a strictly lower first-loss
 burden. -/
 theorem r0_dominance_of_conditions
     (own χ land sought subscribed E F L : ℝ)
-    (hland : 0 < land) (hsought : 0 ≤ sought)
+    (hland : 0 < land) (hsought : 0 < sought)
     (hlow : LowPledgeability own χ land sought)
     (hsub : sought ≤ own + subscribed)
     (hE : 0 < E) (hF : 0 < F) (hL : 0 < L) (hLV : L < E + F) :
@@ -304,13 +341,16 @@ theorem r0_dominance_witness :
   · unfold ShockSharing.debtEntrepreneur; norm_num
   · unfold ShockSharing.eqEntrepreneur ShockSharing.debtEntrepreneur
       ShockSharing.share; norm_num
-  · apply default_mass_loss_positive _ _ (3 / 2) (1 / 2) (1 / 2)
-      ![1, 2] 0
-    · intro t; fin_cases t <;> norm_num
-    · norm_num
-    · norm_num
-    · unfold ShockIncidence.shortfall; norm_num
-    · norm_num
+  · exact default_mass_loss_positive _ (fun t => by
+        fin_cases t <;> norm_num [Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.head_cons])
+      (3 / 2) (1 / 2) (1 / 2) ![1, 2] 0
+      (by simp only [Matrix.cons_val_zero]; norm_num)
+      (by norm_num)
+      (by simp only [Matrix.cons_val_zero]
+          unfold ShockIncidence.shortfall
+          exact le_max_of_le_left (by norm_num))
+      (by norm_num)
 
 /-- Regression: when no condition binds, Stage 1294 equivalence
 is the boundary case of this stage's region. -/
@@ -325,6 +365,7 @@ end R0DominanceConditions
 #print axioms R0DominanceConditions.LowPledgeability
 #print axioms R0DominanceConditions.binding_iff_low_pledgeability
 #print axioms R0DominanceConditions.r0_investment_gt_of_binding
+#print axioms R0DominanceConditions.gap_ge_shortfall_of_nonneg
 #print axioms R0DominanceConditions.aggregate_investment_gap
 #print axioms R0DominanceConditions.first_loss_burden_lower
 #print axioms R0DominanceConditions.default_mass_loss_positive

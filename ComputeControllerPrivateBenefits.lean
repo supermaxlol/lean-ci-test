@@ -509,7 +509,7 @@ theorem perk_choice_regression :
       ¬ ControlledProduction.Chosen ControlledProduction.menu 1
         (UnilateralControl.capped ControlledProduction.own (3 / 20))
         ControlledProduction.own ControlledProduction.perk 1) ∧
-    (∀ T : ℕ, (∑ t ∈ Finset.range T,
+    (∀ T : ℕ, (∑ _t ∈ Finset.range T,
         (ControlledProduction.own false
             * CycleProduction.profit ControlledProduction.menu 1 1
           + ControlledProduction.perk false 1
@@ -619,7 +619,7 @@ theorem controller_capture_despite_rules :
       c.stake = 1 / 10 ∧ (∀ t, c.benefit t = 1) ∧
       (∀ t, 0 < extractionGain c (-5) t ∧
         c.benefit t - (1 / 4) * 4 = 0) ∧
-      (∀ T : ℕ, (∑ t ∈ Finset.range T, (9 / 10 : ℝ) * 5)
+      (∀ T : ℕ, (∑ _t ∈ Finset.range T, (9 / 10 : ℝ) * 5)
         = T * (9 / 2)) ∧
       ComputeAuditBudgetEquilibrium.requiredAudit
           (⟨fun _ => 1, 4, 1, 1 / 4⟩ :
@@ -630,7 +630,7 @@ theorem controller_capture_despite_rules :
           (ComputeAuditBudgetEquilibrium.requiredAudit
             (⟨fun _ => 1, 4, 1, 1 / 4⟩ :
             ComputeAuditBudgetEquilibrium.AuditMarket (Fin 1))) = 1 / 4 ∧
-      (∀ t : ℕ, DynamicOwnershipVoteCaps.CapHolds (2 / 5) (1 / 2)
+      (∀ _t : ℕ, DynamicOwnershipVoteCaps.CapHolds (2 / 5) (1 / 2)
           ![3 / 5, 1 / 5, 1 / 5] ∧
         ∀ j, ¬ VotingPower.Decisive
           (DynamicOwnershipVoteCaps.cappedWeights (2 / 5)

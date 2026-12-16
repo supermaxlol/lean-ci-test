@@ -90,6 +90,8 @@ sign regions assert nothing, and an observation there neither
 confirms nor refutes a row.
 -/
 
+universe u
+
 namespace BridgeCapstone
 
 /-- Documentation status of a bridge prediction (Stage 1315):
@@ -376,7 +378,7 @@ theorem boundaries_m10 :
       ComparativeStaticsRevaluation.response 0 0 1 2 1 = 0 ∧
       (0 : ℝ) + 0 * 2 < 1 ∧
       CollateralConstraint.investmentR1At 0 0 2 1 = 0) ∧
-    (∀ (β : Type*) (g : ObservableMap.ObservableVector → β),
+    (∀ (β : Type u) (g : ObservableMap.ObservableVector → β),
       g (IdentificationLimits.regimeObservables
           IdentificationLimits.r0Economy)
         = g (IdentificationLimits.regimeObservables
@@ -407,8 +409,8 @@ theorem boundaries_m10 :
   obtain ⟨hfibre, hobs, -, -⟩ :=
     ObservableMap.observable_not_parameter
   exact ⟨ComparativeStaticsRevaluation.null_not_confirmation,
-    IdentificationLimits.more_of_same_data_no_help.1,
-    IdentificationLimits.more_of_same_data_no_help.2,
+    (IdentificationLimits.more_of_same_data_no_help.{u}).1,
+    (IdentificationLimits.more_of_same_data_no_help.{u}).2,
     IdentificationLimits.identification_not_estimation,
     hfibre, hobs,
     fun A α K L p hA hK hL hp =>

@@ -117,11 +117,13 @@ namespace ConcentrationBounds
 
 variable {I κ J : Type*} [Fintype I] [DecidableEq I]
 
+omit [DecidableEq I] in
 /-- Bridge: Stage 1083 `herf` is Stage 422 `hhi`. -/
 theorem herf_eq_hhi (x : I → ℝ) :
     CaptureConcentration.herf x = CycleOwnershipDynamics.hhi x :=
   rfl
 
+omit [DecidableEq I] in
 /-- Bridge: Stage 1083 `herf` is Stage 881 `herf`. -/
 theorem herf_eq_reciprocal (x : I → ℝ) :
     CaptureConcentration.herf x = ReciprocalOwnership.herf x :=
@@ -171,6 +173,7 @@ theorem floor_bounds_top [Nonempty I] {x : I → ℝ} {f : ℝ}
 
 #print axioms ConcentrationBounds.floor_bounds_top
 
+omit [DecidableEq I] in
 /-- **Patience-gap rate along the joined path.** At full pro
 rata (`lamUsed = 1` form of Stage 1259), the ratio of holder
 `j`'s share to a positive holder `i`'s share at date `t` equals
@@ -266,7 +269,7 @@ theorem herf_tendsto_one
     Tendsto (fun t => CaptureConcentration.herf
       (UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t)) atTop (𝓝 1) := by
-  haveI : Nonempty I := ⟨i⟩
+  have : Nonempty I := ⟨i⟩
   have hlim := UnequalPatienceComputeGE.patient_concentration
     (γ := γ) (β := OwnershipShareMap.weightsOf par) (x0 := x0)
     (i := i) hγ (fun j => hβ j) hx0 hi0 (fun j hj => hmax j hj)
@@ -283,7 +286,7 @@ theorem herf_tendsto_one
     · simp only [hj, ↓reduceIte]
       have h := (hlim.2.1 j hj).pow 2
       simpa using h
-  have hsum := tendsto_finset_sum Finset.univ (fun j _ => hterm j)
+  have hsum := tendsto_finsetSum Finset.univ (fun j _ => hterm j)
   have hone : (∑ j, if j = i then (1 : ℝ) else 0) = 1 := by
     rw [Finset.sum_ite_eq' Finset.univ i (fun _ => (1 : ℝ))]
     simp
@@ -398,6 +401,7 @@ theorem no_exact_herf_recursion :
 
 #print axioms ConcentrationBounds.no_exact_herf_recursion
 
+omit [DecidableEq I] in
 /-- Regressions: Stage 1083 static bounds and Stage 1229 link
 restated at joined vocabulary; Stage 1231 splitting (measured
 concentration falls under splitting, identity supplied) and

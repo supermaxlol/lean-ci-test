@@ -235,8 +235,10 @@ theorem menu_values_stay_iff.{uP}
     {par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I K J}
     {b : InvariantDomainAndTruncation.DomainBounds}
     {r : ComputeParticipationAccessGovernance.AccessRegime I}
-    (eqA : ConstitutionMenu.FixedRuleEquilibrium par b menu cA r)
-    (eqB : ConstitutionMenu.FixedRuleEquilibrium par b menu cB r)
+    (eqA : ConstitutionMenu.FixedRuleEquilibrium (P := P)
+      par b menu cA r)
+    (eqB : ConstitutionMenu.FixedRuleEquilibrium (P := P)
+      par b menu cB r)
     (exitCost : I → ℝ) (i : I) :
     Stays (fun i => ConstitutionMenu.equilibriumValue menu β T cA eqA i)
         (fun i => ConstitutionMenu.equilibriumValue menu β T cB eqB i)

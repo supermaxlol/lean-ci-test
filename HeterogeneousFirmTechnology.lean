@@ -417,7 +417,7 @@ shares and raises aggregate productivity by exactly
 productivity gap crossed, no more and no less. -/
 theorem reallocation_gain {J : Type*} [Fintype J] [DecidableEq J]
     {s θ : J → ℝ} {i j : J} {δ : ℝ}
-    (hij : i ≠ j) (hδ : 0 < δ) (hθ : θ i < θ j)
+    (_hij : i ≠ j) (hδ : 0 < δ) (hθ : θ i < θ j)
     (hs : ∑ k : J, s k = 1) :
     (∑ k : J, (s k + (if k = j then δ else 0) -
       (if k = i then δ else 0))) = 1 ∧
@@ -543,16 +543,16 @@ theorem aggregate_not_pinned_by_mean_NEGATIVE :
     fun _j : Fin 2 => 1 / 2,
     fun j : Fin 2 => if j = 0 then 3 / 4 else 1 / 4,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simp [meanProductivity, Fin.sum_univ_two] <;> norm_num
-  · simp [Fin.sum_univ_two] <;> norm_num
-  · simp [Fin.sum_univ_two] <;> norm_num
+  · simp [meanProductivity, Fin.sum_univ_two]
+  · simp
+  · simp [Fin.sum_univ_two]; norm_num
   · intro j
     fin_cases j <;> norm_num
   · intro j
     fin_cases j <;> norm_num
-  · simp [aggregateProductivity, Fin.sum_univ_two] <;> norm_num
-  · simp [aggregateProductivity, Fin.sum_univ_two] <;> norm_num
-  · simp [aggregateProductivity, Fin.sum_univ_two] <;> norm_num
+  · simp [aggregateProductivity, Fin.sum_univ_two]; norm_num
+  · simp [aggregateProductivity, Fin.sum_univ_two]; norm_num
+  · simp [aggregateProductivity, Fin.sum_univ_two]; norm_num
 
 #print axioms HeterogeneousFirmTechnology.aggregate_not_pinned_by_mean_NEGATIVE
 
@@ -650,7 +650,7 @@ theorem witness_two_firm :
   have hshares : (∑ j : Fin 2,
       (fun j : Fin 2 => if j = 0 then (1 : ℝ) / 11 else 10 / 11) j) =
       1 := by
-    simp [Fin.sum_univ_two] <;> norm_num
+    simp [Fin.sum_univ_two]; norm_num
   have hdecomp := aggregate_eq_mean_add_reallocation
     (s := fun j : Fin 2 => if j = 0 then (1 : ℝ) / 11 else 10 / 11)
     (θ := witnessPopulation.productivity) hshares
@@ -670,14 +670,14 @@ theorem witness_two_firm :
     ?_, ?_, ?_, ?_, hband⟩
   · intro j
     fin_cases j <;> norm_num [witnessPopulation]
-  · simp [meanProductivity, Fin.sum_univ_two, witnessPopulation] <;>
+  · simp [meanProductivity, Fin.sum_univ_two, witnessPopulation];
       norm_num
-  · simp [aggregateProductivity, Fin.sum_univ_two, witnessPopulation] <;>
+  · simp [aggregateProductivity, Fin.sum_univ_two, witnessPopulation];
       norm_num
   · simp [aggregateProductivity, meanProductivity, Fin.sum_univ_two,
-      witnessPopulation] <;> norm_num
+      witnessPopulation]; norm_num
   · simp [reallocationTerm, meanProductivity, Fin.sum_univ_two,
-      witnessPopulation] <;> norm_num
+      witnessPopulation]; norm_num
   · norm_num [witnessPopulation]
   · norm_num [witnessPopulation]
   · simpa using hthresholds.1

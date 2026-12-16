@@ -239,6 +239,7 @@ theorem domain_nonempty_witness :
 
 #print axioms InvariantDomainAndTruncation.domain_nonempty_witness
 
+omit [Fintype J] in
 /-- **Successor preservation.** The joined successor — Stage 1237
 `StepWith` on the projected state, Stage 1252 dated-stock update,
 Stage 1253 menu successor for governance — maps the domain to
@@ -359,6 +360,7 @@ def truncationOf (par : ComputeEquilibriumParams I κ J)
 
 #print axioms InvariantDomainAndTruncation.truncationOf
 
+omit [Fintype J] [Nonempty I] in
 /-- **Truncation derived.** Domain states are Stage 1238 feasible
 at the derived truncation (given the budget solvency path clause,
 which the dated-stock floors give date by date in the joined
@@ -404,6 +406,7 @@ theorem truncation_derived
 
 #print axioms InvariantDomainAndTruncation.truncation_derived
 
+omit [Fintype J] [Nonempty I] in
 /-- **Terminal floor.** Domain membership is the terminal condition
 in earned form: capacity at or above the floor, cash and reserve at
 or above their floors with reserve inside cash, and non-negative
@@ -450,6 +453,7 @@ theorem terminal_floor
 
 #print axioms InvariantDomainAndTruncation.terminal_floor
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [Nonempty I] in
 /-- **The domain is not attracting (NEGATIVE).** Feasible stepping
 paths decay below any positive capacity floor — Stage 1238
 `feasible_not_viable` transported to the domain's capacity clause —
@@ -469,7 +473,7 @@ theorem domain_not_attracting
         ∈ ComputeFeasibleStateInvariant.FeasibleStates par tr) ∧
       (∀ t, Step par (σ t) (σ (t + 1))) ∧
       ∃ T, (σ T).Kc < b.Kcmin) ∧
-    ∀ {δc Kcstar Kc0 M : ℝ}, Kc0 ≠ Kcstar →
+    ∀ {δc Kcstar Kc0 _M : ℝ}, Kc0 ≠ Kcstar →
       ¬ Filter.Tendsto
         (fun t => ComputeCapacityCycles.cycleK δc (2 - δc) Kcstar
           Kc0 t)

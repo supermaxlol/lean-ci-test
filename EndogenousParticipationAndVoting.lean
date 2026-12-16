@@ -71,6 +71,8 @@ implies beating at full weights; the pure endogenous-rule fixed point always exi
 endogenised; turnout is strategically optimal rather than threshold-rational at supplied costs.
 -/
 
+noncomputable section
+
 namespace EndogenousParticipationAndVoting
 
 open Finset
@@ -109,6 +111,9 @@ def participates (e : ParticipationEconomy I) (i : I) : Prop :=
   e.cost i < gain e i
 
 #print axioms EndogenousParticipationAndVoting.participates
+
+instance (e : ParticipationEconomy I) (i : I) : Decidable (participates e i) :=
+  inferInstanceAs (Decidable (e.cost i < gain e i))
 
 /-- The derived participant set. -/
 def participantSet (e : ParticipationEconomy I) : Finset I :=
@@ -213,7 +218,7 @@ theorem effectiveWeights_of_participates (e : ParticipationEconomy I) (i : I)
     (h : participates e i) :
     effectiveWeights e i = e.rule.weights e.shares i := by
   unfold effectiveWeights
-  rw [if_pos h]
+  rw [ite_eq_left h]
 
 #print axioms EndogenousParticipationAndVoting.effectiveWeights_of_participates
 
@@ -223,7 +228,7 @@ theorem effectiveWeights_of_not_participates (e : ParticipationEconomy I) (i : I
     (h : ¬ participates e i) :
     effectiveWeights e i = 0 := by
   unfold effectiveWeights
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 #print axioms EndogenousParticipationAndVoting.effectiveWeights_of_not_participates
 
@@ -291,7 +296,7 @@ theorem supporter_decisive_carries (e : ParticipationEconomy I)
 /-- **No participation, no carry**: with no participants and non-negative quota every effective
 weight is zero and no coalition is decisive. Turnout is necessary for amendment. -/
 theorem no_participation_no_carry (e : ParticipationEconomy I)
-    (hq : 0 ≤ e.rule.quota) (hnone : ∀ i, ¬ participates e i) :
+    (_hq : 0 ≤ e.rule.quota) (hnone : ∀ i, ¬ participates e i) :
     ¬ Carries e := by
   rw [carries_iff]
   rintro ⟨S, hdec, -⟩
@@ -379,12 +384,17 @@ def participatesAtDate (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I)
 
 #print axioms EndogenousParticipationAndVoting.participatesAtDate
 
+instance (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I) :
+    Decidable (participatesAtDate gainPath costPath t i) :=
+  inferInstanceAs (Decidable (costPath t i < gainPath t i))
+
 /-- The dated participant set. -/
 def participantSetAt (gainPath costPath : ℕ → I → ℝ) (t : ℕ) : Finset I :=
   Finset.univ.filter (fun i => participatesAtDate gainPath costPath t i)
 
 #print axioms EndogenousParticipationAndVoting.participantSetAt
 
+omit [DecidableEq I] in
 /-- **Dated participation is monotone under improving terms**: gains weakly rising and costs
 weakly falling make the participant set weakly grow. Composes the threshold statics only. -/
 theorem dated_participation_monotone (gainPath costPath : ℕ → I → ℝ)
@@ -408,6 +418,7 @@ def EndogenousRuleSteadyState [Nonempty I] (γ low : ℝ) (β x : I → ℝ) : P
 
 #print axioms EndogenousParticipationAndVoting.EndogenousRuleSteadyState
 
+omit [DecidableEq I] in
 /-- **The endogenous-rule fixed point at this interface**: with unequal patience, positive issue
 size, low rule below one and `ss` the unique grant split, a steady state exists exactly when
 `ss` votes for the grant rule, and any steady state is `ss`. Stage 1285 restated. -/
@@ -426,6 +437,7 @@ theorem endogenous_rule_fixed_point [Nonempty I] (γ low : ℝ) (β ss : I → �
 
 #print axioms EndogenousParticipationAndVoting.endogenous_rule_fixed_point
 
+omit [DecidableEq I] in
 /-- **The smoothed leg**: a supplied continuous rule map into the ballot interval has a simplex
 split stationary under its own smoothed rule, interior when the grant leg is active there.
 Stage 1285 `smoothed_vote_fixed_point` restated; smoothing is a supplied design choice. -/
@@ -582,9 +594,9 @@ theorem witness_carries : Carries witnessEconomy := by
   rw [carries_iff]
   refine ⟨{0}, ?_, ?_⟩
   · unfold VotingPower.Decisive VotingPower.weight
-    rw [witness_effective_total.1]
-    simp [witness_effective_total.2, witnessEconomy, VotingRulesOnMenu.majorityRule]
-    norm_num
+    rw [witness_effective_total.1, Finset.sum_singleton,
+      witness_effective_total.2]
+    norm_num [witnessEconomy, VotingRulesOnMenu.majorityRule]
   · intro i hi
     rw [Finset.mem_singleton] at hi
     subst hi
@@ -684,3 +696,5 @@ theorem participation_witness :
 #print axioms EndogenousParticipationAndVoting.participation_witness
 
 end EndogenousParticipationAndVoting
+
+end

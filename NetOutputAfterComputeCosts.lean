@@ -158,6 +158,7 @@ theorem diversion_eq_spending (w a : κ → ℝ) (σ : ω → ℝ) (Mres : ℝ)
         rw [Finset.sum_mul]
     _ = Mres := by field_simp
 
+omit [Fintype ω] in
 /-- **Each operator's input bill is its revenue** at the unit-cost price,
 and profit is zero: no rent leg hides in the deduction at this price. -/
 theorem operator_input_bill (w a : κ → ℝ) (σ : ω → ℝ) (Mres : ℝ) (j : ω) :

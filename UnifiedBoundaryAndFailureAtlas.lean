@@ -731,15 +731,15 @@ reserve integrity can hold while solvency fails, and likewise for capacity
 and clearing. The landed independence `leg_separability` mirrors. -/
 theorem cited_viability_legs_independent :
     (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t < 1 → Clearing t) ∧
       (∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧ (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧
       ¬ b.Solvent 1) ∧ (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t < 1 → Clearing t) ∧ b.Solvent 1 ∧
       (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧ ¬ ∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧
     (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧ b.Solvent 1 ∧
       (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧ ¬ ∀ t : ℕ, t < 1 → Clearing t) :=
   ComputeProjectViabilityPath.constraints_independent
@@ -873,11 +873,11 @@ theorem cited_recognition_shortfall :
     hs hreach hrecog hresale hfin hout
 #print axioms UnifiedBoundaryAndFailureAtlas.cited_recognition_shortfall
 
+open Classical in
 /-- **Atlas entry, coordination leg: the governance cycle.** Stage 1267
 `majority_cycle`, cited in full: A beats B, B beats C, C beats A, nothing
 on the menu unbeaten. Agenda order, not majority preference, selects the
 outcome. -/
-open Classical in
 theorem cited_governance_cycle :
     VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
@@ -896,6 +896,7 @@ theorem cited_governance_cycle :
   AmendmentCycles.majority_cycle
 #print axioms UnifiedBoundaryAndFailureAtlas.cited_governance_cycle
 
+open Classical in
 /-- **Headline: the atlas package.** Leg coverage and separability; no
 aggregate or single-leg certificate, against the weakest-leg certificate;
 a simultaneous failure that is no single entry; and the sharpest cited
@@ -904,7 +905,6 @@ dishonoured run and expected solvency without law solvency (financial),
 concentration behind a cap and the floor without a fixed point
 (institutional), the unbeaten-free cycle (coordination). Exhaustiveness is
 not part of the package and is not claimed. -/
-open Classical in
 theorem atlas_package :
     (∀ leg : ViabilityLeg, ∃ mode : FailureMode, modeLeg mode = leg) ∧
     (∀ leg : ViabilityLeg, ∃ m : LegMargins, LegFails m leg ∧ ∀ other : ViabilityLeg, other ≠ leg →

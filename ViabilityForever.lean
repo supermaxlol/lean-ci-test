@@ -434,7 +434,7 @@ theorem deficit_boundary_cases :
       have hpos : (0 : ℝ) < (1 / 2) ^ t := by positivity
       linarith
     · by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one
         (show (0 : ℝ) < (2 - prefixDeficit
             (fun s => (-(1 / 2 : ℝ) ^ s))) / 2 by linarith)
@@ -1003,7 +1003,7 @@ theorem viability_forever_witness :
         show (1 : ℝ) ≤ 1 + 1 * ((1 / 4 + 0 + 0) * 4)
             + 0 + 0
             - (if t < 2 then 3 + (1 / 2 : ℝ) ^ t else 0) - 0
-        rw [if_neg (by omega : ¬ t < 2)]
+        rw [ite_eq_right (by omega : ¬ t < 2)]
         norm_num)
 
 #print axioms ViabilityForever.viability_forever_witness

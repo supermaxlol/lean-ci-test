@@ -197,6 +197,7 @@ def datedRule (c : ContingentConstitution S ι) (σ : ℕ → S) (t : ℕ) :
     ComputeConstitutionalAmendments.Constitution :=
   c.rule (σ t)
 
+omit [Fintype S] in
 /-- **Contingent rule validity and nonanticipation.** Ex ante
 amendment state by state is exactly decisiveness at the base
 amendment quota; the realised rule and its version are accounted
@@ -250,6 +251,7 @@ theorem contingent_rule_validity [Nonempty S]
       (ι := ι) hw).2.1 c0 ⟨fun _ => c.rule s0, 0, true⟩ B hblock
       rfl).1 (h s0)
 
+omit [Fintype ι] [DecidableEq ι] in
 /-- **The value of contingency.** A statewise-optimal contingent
 constitution weakly dominates every constant constitution at
 non-negative state prices, strictly at a positive-price state
@@ -339,6 +341,7 @@ theorem value_of_contingency
       ContingentComputePaymentRights.rightClaim
     simp
 
+omit [Fintype S] in
 /-- **Emergency powers.** Relaxation is decisive-coalition
 arithmetic per state: decisive at the bad-state quota but not the
 good-state quota exactly when coalition weight lies in the band
@@ -392,6 +395,7 @@ theorem emergency_powers_form
       ConstitutionTransition.phase_in (L0 := L0) (L1 := L1)
         (T := Tv) t0 k hL0 hL⟩
 
+omit [Fintype S] in
 /-- **State declaration is evidence.** False declaration inherits
 the attestation floor at every attester count, the bribery bound
 for a declaring quorum and its converse, and the exact audit
@@ -479,6 +483,7 @@ theorem state_declaration_is_evidence
       unfold ComputeGovernanceCoalitions.Blocking
       simpa using hdec⟩
 
+omit [Fintype S] [DecidableEq ι] in
 /-- **Contingent capture avoidance, and its converse.**
 Contingency selects the regime per declared state: grant rule in
 every state realises the grant rule at every date, pro rata in the
@@ -559,6 +564,7 @@ theorem contingent_capture_avoidance [Nonempty ι]
       exact UnequalPatienceComputeVoting.grant_floor_protects_rule (I := ι) p hγ hlo0 hlo1 hβ
         hx0 hcard hspread hthresh hregion0⟩
 
+omit [DecidableEq ι] in
 /-- **Constant regression.** A constant contingent constitution
 recovers the Stage 1230 constitution at every state and date with
 its amendment form; a one-state space is constant; a spanned

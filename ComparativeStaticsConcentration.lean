@@ -122,6 +122,7 @@ concentrates nothing. -/
 theorem lenderShare_zero_gap {a Rg : ℝ} (hRg : Rg ≠ 0) :
     lenderShare a Rg 0 = a := by
   unfold lenderShare
+  simp only [add_zero, mul_zero]
   field_simp
 
 #print axioms ComparativeStaticsConcentration.lenderShare_zero_gap
@@ -185,11 +186,11 @@ theorem topShare_successor {a Rg g : ℝ}
     rwa [lenderShare_zero_gap hRg.ne'] at h
   apply le_antisymm
   · apply ObservableMap.topShare_le
-    intro i
-    fin_cases i
+    rw [Fin.forall_fin_two]
+    constructor
     · simp [successorShares]
     · simp only [successorShares, Matrix.cons_val_one,
-        Matrix.head_cons]
+        Matrix.cons_val_zero]
       linarith
   · have h := ObservableMap.le_topShare
       (successorShares a Rg g) 0

@@ -217,6 +217,7 @@ structure EndogenousEquilibrium (par : ComputeEquilibriumParams I κ J)
 
 #print axioms EndogenousFiniteHorizonExistence.EndogenousEquilibrium
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Principal theorem: existence with the context derived.**
 Under parameter validity, domain bounds with positive floors, a
 closed good set and an initial good state, an endogenous
@@ -299,6 +300,7 @@ theorem endogenous_equilibrium_exists
 
 #print axioms EndogenousFiniteHorizonExistence.endogenous_equilibrium_exists
 
+omit [Nonempty I] in
 /-- **Identification at every date.** Along an endogenous
 equilibrium, each date before the horizon carries the Stage
 1174 `JointClearing`, Stage 1155 `ClearsAt` and Stage 1173
@@ -365,6 +367,7 @@ theorem endogenous_identification
 
 #print axioms EndogenousFiniteHorizonExistence.endogenous_identification
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Viability joined to existence.** Every date of an
 equilibrium path, terminal date included, is above the Stage
 1254 floor: compute capacity at or above its floor, cash and
@@ -403,6 +406,7 @@ theorem viability_joined
 
 #print axioms EndogenousFiniteHorizonExistence.viability_joined
 
+omit [Nonempty I] in
 /-- **Acceptance tests for the elimination wave.** Quantified
 headline legs of Stages 1247–1255, each in landed form: the
 Stage 1244 package is contradictory over all feasible states
@@ -548,6 +552,7 @@ theorem acceptance_tests_wave11 :
 
 #print axioms EndogenousFiniteHorizonExistence.acceptance_tests_wave11
 
+omit [Nonempty I] [DecidableEq I] in
 /-- **Boundaries of the elimination (NEGATIVE).** What remains
 open or false outside the regime, bundled in landed form: each
 domain and regime condition is necessary in exhibited form, so
@@ -638,7 +643,7 @@ theorem boundaries_wave11 :
     (∀ (par : ComputeEquilibriumParams I κ J)
         (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
         (Terminal : DynamicState I P → Prop)
-        (eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
+        (_eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
         (b : ComputeFirmBudgetPath.Budget)
         (Kc Iu δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (q B : ℝ),
@@ -669,6 +674,7 @@ theorem boundaries_wave11 :
 
 #print axioms EndogenousFiniteHorizonExistence.boundaries_wave11
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Regressions.** Restriction: an equilibrium at horizon `T`
 restricts to every shorter horizon, same path. Discharge
 corollary: along an equilibrium, literal Stage 1244
@@ -766,7 +772,7 @@ stocks, labour `1/4`, compute quantity `1`, output `4` — and
 Stage 1244's vacuity, audited in Stage 1247, is not repeated. -/
 theorem equilibrium_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (Good : Set (ESCBookBudgetDynamics.EndogenousState (Fin 1)
