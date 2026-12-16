@@ -244,6 +244,7 @@ structure RateBounds
 
 #print axioms ViabilityAndDomainBounds.RateBounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Stage 1237 parameter validity gives the rate ranges. -/
 theorem rateBounds_of_paramsValid
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
@@ -255,6 +256,7 @@ theorem rateBounds_of_paramsValid
 
 #print axioms ViabilityAndDomainBounds.rateBounds_of_paramsValid
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **The interface is inhabited by landed steps.** A path of
 Stage 1252 endogenous states stepping by Stage 1237 `StepWith`
 and Stage 1252 `stepStocks`, with the dated budget identified as
@@ -369,8 +371,10 @@ theorem stock_path_bounds (x inv : ℕ → ℝ) (r : ℝ)
         have h := mul_nonneg hr0 ihpos
         linarith
       linarith [hinv n]
-    refine ⟨by rw [hstep n]
-        exact add_nonneg (mul_nonneg hfactor ihpos) (hinv n), ?_, ?_⟩
+    have hpos : 0 ≤ x (n + 1) := by
+      rw [hstep n]
+      exact add_nonneg (mul_nonneg hfactor ihpos) (hinv n)
+    refine ⟨hpos, ?_, ?_⟩
     · rw [pow_succ']
       calc (1 - r) * (1 - r) ^ n * x 0
           = (1 - r) * ((1 - r) ^ n * x 0) := by ring
@@ -397,6 +401,7 @@ theorem flow_path_eq (x f : ℕ → ℝ)
 
 #print axioms ViabilityAndDomainBounds.flow_path_eq
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **One transition, exact bounds.** At any date of a canonical
 path with rate bounds and non-negative stocks and investment:
 both successor stocks are non-negative, at least the
@@ -461,6 +466,7 @@ theorem step_bounds
 
 #print axioms ViabilityAndDomainBounds.step_bounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Path bounds for both stocks.** Positivity at every date,
 geometric decay lower bounds and cumulative-investment upper
 bounds for goods stock and compute capacity, from non-negative
@@ -509,6 +515,7 @@ theorem path_bounds
 
 #print axioms ViabilityAndDomainBounds.path_bounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Cash, reserve, escrow and receivables formulas.** Each
 dated stock is its opening stock plus cumulative flow along the
 canonical transition. -/
@@ -541,6 +548,7 @@ theorem cash_reserve_formulas
 
 #print axioms ViabilityAndDomainBounds.cash_reserve_formulas
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Solvency and reserve integrity are cumulative bounds.**
 To horizon `T`: cash non-negative at every date and the reserve
 inside cash at every date, exactly when cumulative net flow
@@ -569,7 +577,8 @@ theorem solvency_reserve_iff_cumulative
     intro t
     obtain ⟨hcash, hreserve, -, -⟩ :=
       cash_reserve_formulas par path t
-    rw [hcash, hreserve, Finset.sum_sub_distrib]
+    rw [hcash, hreserve]
+    simp only [Finset.sum_sub_distrib]
     ring
   constructor
   · rintro ⟨hcash, hreserve⟩
@@ -591,6 +600,7 @@ theorem solvency_reserve_iff_cumulative
 
 #print axioms ViabilityAndDomainBounds.solvency_reserve_iff_cumulative
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Escrow and receivables bounds.** Escrow non-negative to a
 horizon exactly when cumulative escrow inflow less outflow
 never falls below opening escrow; receivables are non-negative
@@ -653,6 +663,7 @@ def ViableBoundsForever
 
 #print axioms ViabilityAndDomainBounds.ViableBoundsForever
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- The capacity transition in Stage 1156's dated-rate form at
 constant component rates: total outflow is wear plus retirement
 plus obsolescence, by definition of `outflowRate`. -/
@@ -669,6 +680,7 @@ theorem capacity_step_dated
 
 #print axioms ViabilityAndDomainBounds.capacity_step_dated
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Canonical viability is Stage 1156 viability** at the
 path's own budget, capacity path, investment path, constant
 component rates and clearing predicate. The budget identification
@@ -698,6 +710,7 @@ theorem viableBounds_iff_viable
 
 #print axioms ViabilityAndDomainBounds.viableBounds_iff_viable
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Viability on the canonical path is a cumulative condition
 (headline).** Clearing, plus three cumulative bounds derived
 from the transition rules: cumulative replacement shortfall
@@ -761,6 +774,7 @@ theorem viableBounds_iff_cumulative
 
 #print axioms ViabilityAndDomainBounds.viableBounds_iff_cumulative
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Forever viability on the canonical path is a cumulative
 condition at every date**: clearing everywhere, and the three
 cumulative bounds of the headline at every date. -/
@@ -815,6 +829,7 @@ theorem viableBoundsForever_iff_cumulative
 
 #print axioms ViabilityAndDomainBounds.viableBoundsForever_iff_cumulative
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **The exact opening-cash criterion.** Cash stays
 non-negative forever exactly when the prefix deficits of net
 flow are bounded above and Stage 1275 `prefixDeficit` of net
@@ -846,6 +861,7 @@ theorem opening_cash_exact_forever
 
 #print axioms ViabilityAndDomainBounds.opening_cash_exact_forever
 
+omit [DecidableEq I] [Fintype κ] [DecidableEq J] in
 /-- **A governance cost preserves canonical viability exactly
 when it fits the slack.** Booking a non-negative dated cost path
 on the maintenance line of the path's budget preserves Stage
@@ -868,11 +884,25 @@ theorem governance_cost_bound
           ∑ s ∈ Finset.range t, c s
             ≤ ComputeEquilibriumViability.viabilitySlack
                 path.budget t := by
-  have h := (ComputeEquilibriumViability.governance_decision_preserves_viability
-    (I := I) (κ := κ) (J := J) (P := Unit) (ι := Fin 1)
-    path.budget path.capacity path.invCapacity
-    (fun _ : ℕ => par.δw) (fun _ : ℕ => par.δr)
-    (fun _ : ℕ => par.δo) path.clearing B T c hc).1
+  have h : ComputeProjectViabilityPath.Viable
+          (ComputeEquilibriumViability.governanceBudget
+            path.budget c)
+          path.capacity path.invCapacity (fun _ : ℕ => par.δw)
+          (fun _ : ℕ => par.δr) (fun _ : ℕ => par.δo)
+          path.clearing B T ↔
+        ComputeProjectViabilityPath.Viable path.budget
+            path.capacity path.invCapacity (fun _ : ℕ => par.δw)
+            (fun _ : ℕ => par.δr) (fun _ : ℕ => par.δo)
+            path.clearing B T ∧
+          ∀ t : ℕ, t ≤ T →
+            ∑ s ∈ Finset.range t, c s
+              ≤ ComputeEquilibriumViability.viabilitySlack
+                  path.budget t :=
+    (ComputeEquilibriumViability.governance_decision_preserves_viability.{_, _, _, _, _, 0, 0, 0, 0, 0, 0}
+      (I := I) (κ := κ) (J := J) (P := Unit) (ι := Fin 1)
+      path.budget path.capacity path.invCapacity
+      (fun _ : ℕ => par.δw) (fun _ : ℕ => par.δr)
+      (fun _ : ℕ => par.δo) path.clearing B T c hc).1
   constructor
   · intro hgov
     obtain ⟨hviable, hslack⟩ := h.mp hgov
@@ -910,6 +940,7 @@ theorem system_cash_reserve_bounds {J' : Type*} [Fintype J']
 
 #print axioms ViabilityAndDomainBounds.system_cash_reserve_bounds
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **Equilibrium viability bounds.** A Stage 1244 equilibrium
 path viable at its own budget, stock path and clearing predicate
 satisfies the cumulative shortfall, cash and reserve bounds
@@ -953,6 +984,7 @@ theorem equilibrium_viability_bounds
 
 #print axioms ViabilityAndDomainBounds.equilibrium_viability_bounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Viability forces replacement to be paid for**, read on
 the canonical path: cumulative capex is the hardware price times
 cumulative capacity investment, cumulative required replacement
@@ -992,6 +1024,7 @@ theorem replacement_funded_bounds
 
 #print axioms ViabilityAndDomainBounds.replacement_funded_bounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **First failure date, in canonical readings.** If viability
 of the canonical path fails by `T`, there is a first date at or
 before `T` at which clearing, the capacity floor, solvency or
@@ -1047,6 +1080,7 @@ theorem failure_date_bounds
 
 #print axioms ViabilityAndDomainBounds.failure_date_bounds
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: finite opening cash does not defeat permanently
 positive net upkeep**, read on the canonical path. With capex
 the hardware bill for capacity investment, no finance-in or

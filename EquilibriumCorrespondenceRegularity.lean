@@ -412,6 +412,7 @@ theorem closedGraph_prod_assembly {X V W : Type*}
 #print axioms
   EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly
 
+omit [DecidableEq ι] in
 /-- **Values on the truncated domain are nonempty, convex and
 compact.** Leg by leg from Stages 1239--1240; compactness of
 the dispatch and supply values is derived here from closed
@@ -472,11 +473,31 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
     (hL := h.firm_labour_pos) (hγ := h.firm_gamma_pos)
     (hγ1 := h.firm_gamma_lt_one) (hpmin := h.price_floor_pos)
   have hfirm_eq := hfirm.1 s.2.1 hp
-  have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
-    (θ := par.householdTheta) (pmin := trunc.priceFloor)
-    (pmax := trunc.priceCeiling) (hθ0 := h.household_theta_pos)
-    (hθ1 := h.household_theta_lt_one)
-    (hpmin := h.price_floor_pos)
+  have hhouse :
+      (∀ (p e : ℝ), p ∈ Set.Icc trunc.priceFloor trunc.priceCeiling → 0 < e →
+        HouseholdBestResponseCorrespondence.householdDemandBR
+            par.householdTheta p e =
+          {(HouseholdComputeDemand.goodsDemand par.householdTheta e,
+            HouseholdComputeDemand.computeDemand
+              par.householdTheta p e)} ∧
+          HouseholdComputeDemand.goodsDemand par.householdTheta e +
+              p * HouseholdComputeDemand.computeDemand
+                par.householdTheta p e = e ∧
+            p * HouseholdComputeDemand.computeDemand
+                par.householdTheta p e = par.householdTheta * e) ∧
+      ContinuousOn
+        (fun pe : ℝ × ℝ =>
+          (HouseholdComputeDemand.goodsDemand par.householdTheta pe.2,
+            HouseholdComputeDemand.computeDemand
+              par.householdTheta pe.1 pe.2))
+        (Set.Icc trunc.priceFloor trunc.priceCeiling ×ˢ Set.Ioi 0) :=
+    let hfull :=
+      HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
+        (θ := par.householdTheta) (pmin := trunc.priceFloor)
+        (pmax := trunc.priceCeiling) (hθ0 := h.household_theta_pos)
+        (hθ1 := h.household_theta_lt_one)
+        (hpmin := h.price_floor_pos)
+    ⟨hfull.1, hfull.2.1⟩
   have hhouse_eq := (hhouse.1 s.2.1 s.2.2.1 hp hepos).1
   have hport := HouseholdBestResponseCorrespondence.portfolioBR_interval
     (Rg := s.2.2.2.1) (Rc := s.2.2.2.2.1)
@@ -557,6 +578,7 @@ theorem economicBR_values_regular (par : CanonicalParameters J ι)
 
 #print axioms EquilibriumCorrespondenceRegularity.economicBR_values_regular
 
+omit [DecidableEq ι] in
 /-- **Closed graph on the truncated domain.** The six legs have
 closed graph as functions of the domain subtype -- dispatch,
 supply and portfolio by pullback of the base closed graphs,
@@ -644,11 +666,31 @@ theorem economicBR_domain_closedGraph
       hfirm_base.2.1).comp
       (Continuous.subtype_mk hprice_cont
         (fun s : SignalDomain (J := J) trunc => s.2.2.1))
-  have hhouse_base := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
-    (θ := par.householdTheta) (pmin := trunc.priceFloor)
-    (pmax := trunc.priceCeiling) (hθ0 := h.household_theta_pos)
-    (hθ1 := h.household_theta_lt_one)
-    (hpmin := h.price_floor_pos)
+  have hhouse_base :
+      (∀ (p e : ℝ), p ∈ Set.Icc trunc.priceFloor trunc.priceCeiling → 0 < e →
+        HouseholdBestResponseCorrespondence.householdDemandBR
+            par.householdTheta p e =
+          {(HouseholdComputeDemand.goodsDemand par.householdTheta e,
+            HouseholdComputeDemand.computeDemand
+              par.householdTheta p e)} ∧
+          HouseholdComputeDemand.goodsDemand par.householdTheta e +
+              p * HouseholdComputeDemand.computeDemand
+                par.householdTheta p e = e ∧
+            p * HouseholdComputeDemand.computeDemand
+                par.householdTheta p e = par.householdTheta * e) ∧
+      ContinuousOn
+        (fun pe : ℝ × ℝ =>
+          (HouseholdComputeDemand.goodsDemand par.householdTheta pe.2,
+            HouseholdComputeDemand.computeDemand
+              par.householdTheta pe.1 pe.2))
+        (Set.Icc trunc.priceFloor trunc.priceCeiling ×ˢ Set.Ioi 0) :=
+    let hfull :=
+      HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
+        (θ := par.householdTheta) (pmin := trunc.priceFloor)
+        (pmax := trunc.priceCeiling) (hθ0 := h.household_theta_pos)
+        (hθ1 := h.household_theta_lt_one)
+        (hpmin := h.price_floor_pos)
+    ⟨hfull.1, hfull.2.1⟩
   have hhouse : closedGraph
       (fun s : SignalDomain (J := J) trunc =>
         HouseholdBestResponseCorrespondence.householdDemandBR
@@ -667,7 +709,7 @@ theorem economicBR_domain_closedGraph
     rw [heq]
     apply singleton_closedGraph_of_continuous
     exact ((continuousOn_iff_continuous_domRestrict).mp
-      hhouse_base.2.1).comp
+      hhouse_base.2).comp
       (Continuous.subtype_mk (hprice_cont.prodMk hexp_cont)
         (fun s : SignalDomain (J := J) trunc =>
           ⟨s.2.2.1, lt_of_lt_of_le h.expenditure_floor_pos
@@ -725,7 +767,7 @@ theorem economicBR_domain_closedGraph
       HouseholdBestResponseCorrespondence.householdDemandBR
         par.householdTheta s.1.2.1 s.1.2.2.1 ×ˢ
       HouseholdBestResponseCorrespondence.portfolioBR
-        s.1.2.2.2.1 s.1.2.2.2.1 par.portfolioFunds ×ˢ
+        s.1.2.2.2.1 s.1.2.2.2.2.1 par.portfolioFunds ×ˢ
       HouseholdBestResponseCorrespondence.savingBR
         par.savingSigma par.savingBeta s.1.2.2.2.2.2)
   exact closedGraph_prod_assembly _ _ hdisp
@@ -738,6 +780,7 @@ theorem economicBR_domain_closedGraph
 #print axioms
   EquilibriumCorrespondenceRegularity.economicBR_domain_closedGraph
 
+omit [DecidableEq ι] in
 /-- **Kakutani readiness, supplied clauses named.** Regularity
 alone is not a fixed point: signals are not choices and the
 domain is not compact. Given a supplied compact convex container
@@ -813,6 +856,7 @@ theorem governance_leg_regular (κ : Type*) [Fintype κ]
 
 #print axioms EquilibriumCorrespondenceRegularity.governance_leg_regular
 
+omit [DecidableEq J] [DecidableEq ι] in
 /-- **NEGATIVE: an empty governance menu empties the governed
 product.** However regular the economic factor, adjoining
 governance with no decisive menu item destroys nonemptiness.
@@ -834,6 +878,7 @@ theorem governedBR_empty_menu (κ : Type*) [Fintype κ]
 
 #print axioms EquilibriumCorrespondenceRegularity.governedBR_empty_menu
 
+omit [DecidableEq J] [DecidableEq ι] in
 /-- **NEGATIVE: no fake convexity of the governed product.**
 Stage 1241's exhibit transported to the assembled object: two
 endpoint constitutions are reachable successor rules alongside
@@ -915,6 +960,7 @@ theorem governance_weights_flip :
 
 #print axioms EquilibriumCorrespondenceRegularity.governance_weights_flip
 
+omit [DecidableEq J] [DecidableEq ι] in
 /-- **NEGATIVE: full taste empties the assembled
 correspondence.** At `householdTheta = 1` and positive price the
 household factor is empty (Stage 1240), so the product is
@@ -938,6 +984,7 @@ theorem economicBR_empty_of_household_full_taste
 #print axioms
   EquilibriumCorrespondenceRegularity.economicBR_empty_of_household_full_taste
 
+omit [DecidableEq ι] in
 /-- **NEGATIVE: dispatch demand above total capacity empties
 the assembled correspondence.** The dispatch factor is empty
 (Stage 1239 identification), so the product is empty. The
@@ -963,6 +1010,7 @@ theorem economicBR_empty_of_dispatch_above_capacity
 #print axioms
   EquilibriumCorrespondenceRegularity.economicBR_empty_of_dispatch_above_capacity
 
+omit [DecidableEq ι] in
 /-- **NEGATIVE boundaries of the economic legs.** No continuous
 selection of supply exists at a tie with positive capacity, so
 the correspondence route cannot be replaced by a continuous
@@ -1008,10 +1056,30 @@ theorem regularity_boundaries (par : CanonicalParameters J ι)
       (HouseholdBestResponseCorrespondence.household_demand_no_zero_price_extension
         (θ := par.householdTheta) (e := e)
         (hθ := h.household_theta_pos) (he := he)).1 B
-    have hhouse := HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
-      (θ := par.householdTheta) (pmin := p) (pmax := p)
-      (hθ0 := h.household_theta_pos)
-      (hθ1 := h.household_theta_lt_one) (hpmin := hp)
+    have hhouse :
+          (∀ (q e : ℝ), q ∈ Set.Icc p p → 0 < e →
+            HouseholdBestResponseCorrespondence.householdDemandBR
+                par.householdTheta q e =
+              {(HouseholdComputeDemand.goodsDemand par.householdTheta e,
+                HouseholdComputeDemand.computeDemand
+                  par.householdTheta q e)} ∧
+              HouseholdComputeDemand.goodsDemand par.householdTheta e +
+                  q * HouseholdComputeDemand.computeDemand
+                    par.householdTheta q e = e ∧
+                q * HouseholdComputeDemand.computeDemand
+                    par.householdTheta q e = par.householdTheta * e) ∧
+          ContinuousOn
+            (fun pe : ℝ × ℝ =>
+              (HouseholdComputeDemand.goodsDemand par.householdTheta pe.2,
+                HouseholdComputeDemand.computeDemand
+                  par.householdTheta pe.1 pe.2))
+            (Set.Icc p p ×ˢ Set.Ioi 0) :=
+      let hfull :=
+        HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
+          (θ := par.householdTheta) (pmin := p) (pmax := p)
+          (hθ0 := h.household_theta_pos)
+          (hθ1 := h.household_theta_lt_one) (hpmin := hp)
+      ⟨hfull.1, hfull.2.1⟩
     have hmem : (HouseholdComputeDemand.goodsDemand
           par.householdTheta e,
         HouseholdComputeDemand.computeDemand
