@@ -731,15 +731,15 @@ reserve integrity can hold while solvency fails, and likewise for capacity
 and clearing. The landed independence `leg_separability` mirrors. -/
 theorem cited_viability_legs_independent :
     (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t < 1 → Clearing t) ∧
       (∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧ (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧
       ¬ b.Solvent 1) ∧ (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t < 1 → Clearing t) ∧ b.Solvent 1 ∧
       (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧ ¬ ∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧
     (∃ (b : ComputeFirmBudgetPath.Budget)
-        (Kc I δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (Kc _I _δw _δr _δo : ℕ → ℝ) (Clearing : ℕ → Prop)
         (B : ℝ), (∀ t : ℕ, t ≤ 1 → B ≤ Kc t) ∧ b.Solvent 1 ∧
       (∀ t : ℕ, t ≤ 1 → b.reserve t ≤ b.cash t) ∧ ¬ ∀ t : ℕ, t < 1 → Clearing t) :=
   ComputeProjectViabilityPath.constraints_independent
