@@ -268,7 +268,7 @@ reserve equal the dated stocks by Stage 1252
 `budgetOf_cash_reserve`, cited. The clearing predicate is
 supplied: which dates clear is Stage 1320/1321 content, not a
 bound. -/
-theorem canonicalPath_of_steps
+theorem canonicalPath_of_steps [Fintype J]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
     (σ : ℕ → ESCBookBudgetDynamics.EndogenousState I P J)
@@ -870,6 +870,7 @@ theorem opening_cash_exact_forever
 #print axioms ViabilityAndDomainBounds.opening_cash_exact_forever
 
 omit [DecidableEq I] [DecidableEq J] in
+omit [Fintype κ] in
 /-- **A governance cost preserves canonical viability exactly
 when it fits the slack.** Booking a non-negative dated cost path
 on the maintenance line of the path's budget preserves Stage
