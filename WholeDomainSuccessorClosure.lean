@@ -270,6 +270,7 @@ structure WholeDomainClosureClauses
 
 #print axioms WholeDomainSuccessorClosure.WholeDomainClosureClauses
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The predecessor operator is monotone: a larger successor
 set allows at least the same predecessors. -/
 theorem predecessorSet_mono (par : ComputeEquilibriumParams I κ J)
@@ -284,6 +285,7 @@ theorem predecessorSet_mono (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.predecessorSet_mono
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Stage 1256 goodness is the post-fixed-point property of
 the predecessor operator, clause for clause. -/
 theorem goodStates_iff_subset_predecessor
@@ -301,9 +303,9 @@ theorem goodStates_iff_subset_predecessor
     obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hsub hs
     exact ⟨hdom, sel, s', hr, hstep, hs'⟩
 
-#print axioms
-  WholeDomainSuccessorClosure.goodStates_iff_subset_predecessor
+#print axioms WholeDomainSuccessorClosure.goodStates_iff_subset_predecessor
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Kernel membership, unfolded: some good set contains the
 state. The good set is existentially quantified over, never
 supplied as a hypothesis of the characterisation. -/
@@ -325,6 +327,7 @@ theorem mem_kernel_iff (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.mem_kernel_iff
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The kernel is good.** Every kernel state lies in some
 good set, whose regime selection and successor serve it, and
 the successor is again in that good set, hence in the kernel.
@@ -333,8 +336,8 @@ constructed one. -/
 theorem kernel_good (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    EndogenousFiniteHorizonExistence.GoodStates par menu b
-      (SuccessorViabilityKernel par menu b) := by
+    EndogenousFiniteHorizonExistence.GoodStates (P := P) par menu b
+      (SuccessorViabilityKernel (P := P) par menu b) := by
   intro s hs
   obtain ⟨S, hS, hsS⟩ := hs
   obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hS s hsS
@@ -342,6 +345,7 @@ theorem kernel_good (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_good
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Maximality.** Every good set is contained in the
 kernel: the kernel is the largest successor-closed subset of
 the domain, and any supplied Stage 1256 good set is a subset
@@ -357,6 +361,7 @@ theorem kernel_maximal (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_maximal
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Coinduction: every post-fixed point of the predecessor
 operator is contained in the kernel. To show a set of states
 viable it suffices to show each of its states steps, in the
@@ -373,18 +378,21 @@ theorem subset_kernel_of_postfixed
 
 #print axioms WholeDomainSuccessorClosure.subset_kernel_of_postfixed
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Kernel states are domain states: the kernel restricts
 the Stage 1254 domain, it does not extend it. -/
 theorem kernel_subset_domain (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    SuccessorViabilityKernel par menu b ⊆
-      InvariantDomainAndTruncation.InvariantStates par menu b := by
+    SuccessorViabilityKernel (P := P) par menu b ⊆
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b := by
   intro s hs
   exact (kernel_good par menu b s hs).1
 
 #print axioms WholeDomainSuccessorClosure.kernel_subset_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The kernel is the greatest fixed point** of the
 predecessor operator: it equals its own predecessor set, and
 by coinduction every post-fixed point is contained in it.
@@ -393,9 +401,9 @@ to any supplied good set. -/
 theorem kernel_eq_predecessor (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    SuccessorViabilityKernel par menu b =
-      PredecessorSet par menu b
-        (SuccessorViabilityKernel par menu b) := by
+    SuccessorViabilityKernel (P := P) par menu b =
+      PredecessorSet (P := P) par menu b
+        (SuccessorViabilityKernel (P := P) par menu b) := by
   apply Set.Subset.antisymm
   · exact (goodStates_iff_subset_predecessor par menu b
       (SuccessorViabilityKernel par menu b)).1
@@ -408,6 +416,7 @@ theorem kernel_eq_predecessor (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_eq_predecessor
 
+omit [DecidableEq J] [Nonempty I] in
 /-- One-step characterisation: a state is in the kernel if
 and only if it is a domain state with a regime selection
 stepping to a kernel state. The reverse direction is
@@ -446,6 +455,7 @@ theorem mem_kernel_iff_successor
 
 #print axioms WholeDomainSuccessorClosure.mem_kernel_iff_successor
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Path characterisation.** Kernel membership is exactly
 an infinite derived path from the state: domain membership,
 the Stage 1255 regime and a derived step at every date. The
@@ -470,9 +480,9 @@ theorem mem_kernel_iff_path (par : ComputeEquilibriumParams I κ J)
             (state t) (state (t + 1)) := by
   constructor
   · intro hs
-    have hnext : ∀ x : SuccessorViabilityKernel par menu b,
+    have hnext : ∀ x : SuccessorViabilityKernel (P := P) par menu b,
         ∃ (sel : DerivedSelection J)
-          (x' : SuccessorViabilityKernel par menu b),
+          (x' : SuccessorViabilityKernel (P := P) par menu b),
           DerivedRegime par b x.1 sel ∧
           EndogenousFiniteHorizonExistence.Step' par sel x.1 x'.1 := by
       intro x
@@ -480,15 +490,17 @@ theorem mem_kernel_iff_path (par : ComputeEquilibriumParams I κ J)
         kernel_good par menu b x.1 x.2
       exact ⟨sel, ⟨x', hx'⟩, hr, hstep⟩
     choose selOf nextOf hsel using hnext
-    set σ : ℕ → SuccessorViabilityKernel par menu b :=
+    set σ : ℕ → SuccessorViabilityKernel (P := P) par menu b :=
       fun t => nextOf^[t] ⟨s, hs⟩ with hσ
     have hσsucc : ∀ t : ℕ, σ (t + 1) = nextOf (σ t) := by
       intro t
       show nextOf^[t + 1] ⟨s, hs⟩ = nextOf (nextOf^[t] ⟨s, hs⟩)
-      rw [Function.iterate_succ_apply]
+      rw [Function.iterate_succ_apply']
     refine ⟨fun t => (σ t).1, fun t => selOf (σ t), rfl,
       fun t => ⟨(kernel_good par menu b (σ t).1 (σ t).2).1,
         (hsel (σ t)).1, ?_⟩⟩
+    show EndogenousFiniteHorizonExistence.Step' par (selOf (σ t))
+      (σ t).1 (σ (t + 1)).1
     rw [hσsucc t]
     exact (hsel (σ t)).2
   · intro hs
@@ -505,6 +517,7 @@ theorem mem_kernel_iff_path (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.mem_kernel_iff_path
 
+omit [DecidableEq J] [Nonempty I] in
 /-- A necessary condition the domain does not impose: kernel
 states have positive stored-hours aggregate labour, since the
 regime's positive labour equals that aggregate. Zero-hours
@@ -523,6 +536,7 @@ theorem kernel_labour_pos (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_labour_pos
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Kernel states sit above the Stage 1254 viability floor:
 compute capacity, cash and reserve floors, reserve inside
 cash, non-negative escrow. -/
@@ -542,6 +556,7 @@ theorem kernel_floors (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_floors
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Kernel states carry non-negative Stage 1246 viability
 slack at any date where the budget path is identified with
 the dated stocks, by Stage 1254 `terminal_floor`. Successor
@@ -563,28 +578,33 @@ theorem kernel_viability_slack (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_viability_slack
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The zeroth approximant is the domain itself. -/
 theorem approx_zero (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    KernelApprox par menu b 0 =
-      InvariantDomainAndTruncation.InvariantStates par menu b :=
+    KernelApprox (P := P) par menu b 0 =
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b :=
   rfl
 
 #print axioms WholeDomainSuccessorClosure.approx_zero
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Each approximant is the predecessor set of the previous
 one. -/
 theorem approx_succ (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (n : ℕ) :
-    KernelApprox par menu b (n + 1) =
-      PredecessorSet par menu b (KernelApprox par menu b n) := by
+    KernelApprox (P := P) par menu b (n + 1) =
+      PredecessorSet (P := P) par menu b
+        (KernelApprox (P := P) par menu b n) := by
   unfold KernelApprox
-  rw [Function.iterate_succ_apply]
+  rw [Function.iterate_succ_apply']
 
 #print axioms WholeDomainSuccessorClosure.approx_succ
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Predecessors are domain states, whatever the successor
 set: the operator never leaves the domain. -/
 theorem predecessor_subset_domain
@@ -599,12 +619,14 @@ theorem predecessor_subset_domain
 
 #print axioms WholeDomainSuccessorClosure.predecessor_subset_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Approximants shrink at every step: viability for one
 more derived step is a stronger condition. -/
 theorem approx_succ_subset (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (n : ℕ) :
-    KernelApprox par menu b (n + 1) ⊆ KernelApprox par menu b n := by
+    KernelApprox (P := P) par menu b (n + 1) ⊆
+      KernelApprox (P := P) par menu b n := by
   induction n with
   | zero =>
     rw [approx_succ, approx_zero]
@@ -622,21 +644,25 @@ theorem approx_succ_subset (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.approx_succ_subset
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Approximants are antitone in the horizon. -/
 theorem approx_antitone (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
     {m n : ℕ} (hmn : m ≤ n) :
-    KernelApprox par menu b n ⊆ KernelApprox par menu b m := by
+    KernelApprox (P := P) par menu b n ⊆
+      KernelApprox (P := P) par menu b m := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hmn
   induction k with
   | zero => exact Set.Subset.refl _
   | succ k ih =>
     exact Set.Subset.trans
-      (approx_succ_subset par menu b (m + k)) ih
+      (approx_succ_subset par menu b (m + k))
+      (ih (Nat.le_add_right m k))
 
 #print axioms WholeDomainSuccessorClosure.approx_antitone
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The kernel lies inside every approximant: infinite
 viability implies viability at every finite horizon. The
 converse is the compactness question of Stages 1325/1327
@@ -644,8 +670,8 @@ and is not claimed. -/
 theorem kernel_subset_approx (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (n : ℕ) :
-    SuccessorViabilityKernel par menu b ⊆
-      KernelApprox par menu b n := by
+    SuccessorViabilityKernel (P := P) par menu b ⊆
+      KernelApprox (P := P) par menu b n := by
   induction n with
   | zero =>
     rw [approx_zero]
@@ -656,6 +682,7 @@ theorem kernel_subset_approx (par : ComputeEquilibriumParams I κ J)
 
 #print axioms WholeDomainSuccessorClosure.kernel_subset_approx
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Whole-domain closure, exact criterion.** The whole
 Stage 1254 domain is Stage 1256 good if and only if it is
 contained in the kernel. The Stage 1256 remnant is thereby
@@ -665,23 +692,26 @@ theorem whole_domain_good_iff_subset_kernel
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    EndogenousFiniteHorizonExistence.GoodStates par menu b
-        (InvariantDomainAndTruncation.InvariantStates par menu b) ↔
-      InvariantDomainAndTruncation.InvariantStates par menu b ⊆
-        SuccessorViabilityKernel par menu b := by
+    EndogenousFiniteHorizonExistence.GoodStates (P := P) par menu b
+        (InvariantDomainAndTruncation.InvariantStates (P := P)
+          par menu b) ↔
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+          par menu b ⊆
+        SuccessorViabilityKernel (P := P) par menu b := by
   constructor
   · intro hgood
     exact kernel_maximal par menu b _ hgood
   · intro hsub
     have heq : InvariantDomainAndTruncation.InvariantStates
-        par menu b = SuccessorViabilityKernel par menu b :=
+        (P := P) par menu b =
+        SuccessorViabilityKernel (P := P) par menu b :=
       Set.Subset.antisymm hsub (kernel_subset_domain par menu b)
     rw [heq]
     exact kernel_good par menu b
 
-#print axioms
-  WholeDomainSuccessorClosure.whole_domain_good_iff_subset_kernel
+#print axioms WholeDomainSuccessorClosure.whole_domain_good_iff_subset_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Whole-domain closure holds if and only if kernel and
 domain coincide: closure of the whole domain and maximality
 of the kernel leave no room between them. -/
@@ -689,10 +719,12 @@ theorem whole_domain_good_iff_kernel_eq_domain
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    EndogenousFiniteHorizonExistence.GoodStates par menu b
-        (InvariantDomainAndTruncation.InvariantStates par menu b) ↔
-      SuccessorViabilityKernel par menu b =
-        InvariantDomainAndTruncation.InvariantStates par menu b := by
+    EndogenousFiniteHorizonExistence.GoodStates (P := P) par menu b
+        (InvariantDomainAndTruncation.InvariantStates (P := P)
+          par menu b) ↔
+      SuccessorViabilityKernel (P := P) par menu b =
+        InvariantDomainAndTruncation.InvariantStates (P := P)
+          par menu b := by
   constructor
   · intro hgood
     exact Set.Subset.antisymm (kernel_subset_domain par menu b)
@@ -701,9 +733,9 @@ theorem whole_domain_good_iff_kernel_eq_domain
     rw [← heq]
     exact kernel_good par menu b
 
-#print axioms
-  WholeDomainSuccessorClosure.whole_domain_good_iff_kernel_eq_domain
+#print axioms WholeDomainSuccessorClosure.whole_domain_good_iff_kernel_eq_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The named closure clauses suffice for whole-domain
 closure. The clauses are supplied hypotheses here; proving
 them at strengthened domain definitions is the remaining
@@ -713,9 +745,10 @@ theorem kernel_eq_domain_of_clauses
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (hclauses : WholeDomainClosureClauses par menu b) :
-    SuccessorViabilityKernel par menu b =
-      InvariantDomainAndTruncation.InvariantStates par menu b := by
+    (hclauses : WholeDomainClosureClauses (P := P) par menu b) :
+    SuccessorViabilityKernel (P := P) par menu b =
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b := by
   apply (whole_domain_good_iff_kernel_eq_domain par menu b).1
   intro s hs
   obtain ⟨sel, hr⟩ := hclauses.regime_at_every_domain_state s hs
@@ -725,6 +758,7 @@ theorem kernel_eq_domain_of_clauses
 
 #print axioms WholeDomainSuccessorClosure.kernel_eq_domain_of_clauses
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Conversely, if kernel and domain coincide then a derived
 regime exists at every domain state: the regime clause is
 necessary for whole-domain closure, so its failure at zero
@@ -734,8 +768,9 @@ theorem regime_everywhere_of_kernel_eq_domain
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (heq : SuccessorViabilityKernel par menu b =
-      InvariantDomainAndTruncation.InvariantStates par menu b)
+    (heq : SuccessorViabilityKernel (P := P) par menu b =
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b)
     (s : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs : s ∈
       InvariantDomainAndTruncation.InvariantStates par menu b) :
@@ -746,9 +781,9 @@ theorem regime_everywhere_of_kernel_eq_domain
   obtain ⟨-, sel, -, hr, -, -⟩ := kernel_good par menu b s hsk
   exact ⟨sel, hr⟩
 
-#print axioms
-  WholeDomainSuccessorClosure.regime_everywhere_of_kernel_eq_domain
+#print axioms WholeDomainSuccessorClosure.regime_everywhere_of_kernel_eq_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Existence from the kernel, no supplied good set.**
 Stage 1256 applied with the kernel as the good set: from a
 kernel state, equilibria at every finite horizon and the
@@ -790,11 +825,12 @@ theorem equilibrium_from_kernel
           (state t) (state (t + 1)) :=
   EndogenousFiniteHorizonExistence.endogenous_equilibrium_exists
     (I := I) (κ := κ) (J := J) (P := P) par V menu b
-    (SuccessorViabilityKernel par menu b)
+    (SuccessorViabilityKernel (P := P) par menu b)
     (kernel_good par menu b) s0 hs0 hbK hbKc
 
 #print axioms WholeDomainSuccessorClosure.equilibrium_from_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Zero stored hours at every household type excludes kernel
 membership at any parameters, menu and bounds: the regime's
 positive labour would have to equal the zero aggregate. This

@@ -226,8 +226,8 @@ menu constitutions, staying is gain in equilibrium value at most
 exit cost. The values are selection-dependent (Stage 1264
 `menu_value_not_unique`); the selection is named data here, and
 the cost is a further named input, not absorbed into the value. -/
-theorem menu_values_stay_iff
-    {K J P : Type*} [Fintype I] [DecidableEq I] [Fintype K]
+theorem menu_values_stay_iff.{uP}
+    {K J : Type*} {P : Type uP} [Fintype I] [DecidableEq I] [Fintype K]
     [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J]
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (β : ℝ) (T : ℕ)
@@ -235,8 +235,10 @@ theorem menu_values_stay_iff
     {par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I K J}
     {b : InvariantDomainAndTruncation.DomainBounds}
     {r : ComputeParticipationAccessGovernance.AccessRegime I}
-    (eqA : ConstitutionMenu.FixedRuleEquilibrium par b menu cA r)
-    (eqB : ConstitutionMenu.FixedRuleEquilibrium par b menu cB r)
+    (eqA : ConstitutionMenu.FixedRuleEquilibrium (P := P)
+      par b menu cA r)
+    (eqB : ConstitutionMenu.FixedRuleEquilibrium (P := P)
+      par b menu cB r)
     (exitCost : I → ℝ) (i : I) :
     Stays (fun i => ConstitutionMenu.equilibriumValue menu β T cA eqA i)
         (fun i => ConstitutionMenu.equilibriumValue menu β T cB eqB i)
@@ -359,9 +361,19 @@ theorem exit_primitive_witness :
       Stays (fun _ => 11) (fun _ => 10) (fun _ => 2) i) := by
   refine ⟨fun i => by unfold gain; norm_num, fun i => ?_,
     fun i => ?_, fun i => ?_, fun i => ?_,
-    fun i => ⟨?_, ?_⟩⟩ <;>
-    · unfold LockedIn Stays Leaves gain
-      norm_num
+    fun i => ⟨?_, ?_⟩⟩
+  · unfold LockedIn Stays gain
+    norm_num
+  · unfold Stays
+    norm_num
+  · unfold Leaves
+    norm_num
+  · unfold Leaves
+    norm_num
+  · unfold Stays
+    norm_num
+  · unfold Stays
+    norm_num
 
 #print axioms ExitPrimitive.exit_primitive_witness
 

@@ -277,7 +277,7 @@ theorem coalition_dynamics [Nonempty ι] {γ : ℝ} {β x0 : ι → ℝ} {i : ι
     have hsum : Filter.Tendsto
         (fun t => weight (UnequalPatienceComputeGE.sharePath γ 1 β x0 t) S)
         Filter.atTop (𝓝 0) := by
-      have h := tendsto_finset_sum S
+      have h := tendsto_finsetSum S
         (fun j hj => hvanish j (fun hji => hiS (hji ▸ hj)))
       simpa [weight] using h
     filter_upwards [hsum.eventually
@@ -413,6 +413,7 @@ theorem quota_tradeoff {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) :
       rw [htot2, h1]
       norm_num
 
+omit [DecidableEq ι] in
 /-- **Concentration and coalition structure.** At shares summing to
 one, singleton decisiveness is share above quota; a majority holder
 decides and forces the Herfindahl index above `1/4`; no singleton
@@ -459,10 +460,10 @@ theorem core_boundary_join :
       show weight (fun _ : Fin 3 => (1 : ℝ)) S = (S.card : ℝ) from by
         simp [weight]]
     by_cases hcard : 2 ≤ S.card
-    · rw [if_pos hcard, if_pos]
+    · rw [ite_eq_left hcard, ite_eq_left]
       have h2 : (2 : ℝ) ≤ S.card := by exact_mod_cast hcard
       linarith
-    · rw [if_neg hcard, if_neg]
+    · rw [ite_eq_right hcard, ite_eq_right]
       push Not
       have h1 : S.card ≤ 1 := by omega
       have h1' : (S.card : ℝ) ≤ 1 := by exact_mod_cast h1
@@ -531,7 +532,7 @@ theorem coalition_not_stable_aux.{u} {κ : Type u} [Fintype κ] [DecidableEq κ]
     (q : ℝ) (hq1 : 1 / 2 ≤ q) (hq2 : q < 1) :
     ∀ᶠ t in Filter.atTop,
       ¬ Decisive (UnequalPatienceComputeGE.sharePath γ 1 β x0 t) q S := by
-  haveI : Nonempty κ := ⟨i⟩
+  have : Nonempty κ := ⟨i⟩
   obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
     (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
     (le_refl 1) hβ hx0
@@ -577,7 +578,7 @@ theorem coalition_not_stable :
       refine ⟨fun j => ?_, by norm_num [Fin.sum_univ_two]⟩
       fin_cases j <;> norm_num
     have hi0 : 0 < (![3 / 5, 2 / 5] : Fin 2 → ℝ) 1 := by
-      simp only [Matrix.cons_val_one, Matrix.head_cons]
+      simp only [Matrix.cons_val_one]
       norm_num
     have hmax : ∀ j : Fin 2, j ≠ 1 →
         (![1, 2] : Fin 2 → ℝ) j < (![1, 2] : Fin 2 → ℝ) 1 := by

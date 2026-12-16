@@ -742,7 +742,7 @@ theorem fixed_cost_no_support_NEGATIVE :
     · exact Or.inr h0
     · left
       unfold fixedCostWelfare
-      rw [if_neg h0]
+      rw [ite_eq_right h0]
       have hsq : 0 < (q - 2) ^ 2 :=
         sq_pos_of_ne_zero (sub_ne_zero.mpr hq)
       nlinarith [hsq]

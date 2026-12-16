@@ -257,7 +257,7 @@ theorem majority_beats_characterisation
             GovernanceFeedbackAndAmendment.amendmentPayoff menu x c i
               < GovernanceFeedbackAndAmendment.amendmentPayoff
                   menu x (menu.agenda c) i
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       constructor
       · intro _
         refine ⟨h1.1, ?_⟩
@@ -268,7 +268,7 @@ theorem majority_beats_characterisation
           exact ⟨S, by rwa [hwx, hq] at hdec, hpref⟩
       · intro _
         rfl
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
       constructor
       · intro hsucc
         exact ⟨by rw [← hsucc]; exact hc, Or.inl hsucc.symm⟩
@@ -584,7 +584,7 @@ theorem voting_rules_witness :
     by_contra hne
     rw [Finset.mem_singleton] at hne
     simp only [witnessPay, witnessStatusQuo, witnessChallenger,
-      if_neg hne] at h
+      ite_eq_right hne] at h
     norm_num at h
   have hsub0 : ∀ S : Finset (Fin 3),
       (∀ i ∈ S, witnessPay witnessChallenger i
@@ -593,8 +593,7 @@ theorem voting_rules_witness :
     have h := hS i hi
     by_cases hi0 : i = 0
     · subst hi0
-      simp only [witnessPay, witnessStatusQuo, witnessChallenger,
-        if_pos rfl] at h
+      simp only [witnessPay, witnessStatusQuo, witnessChallenger] at h
       norm_num at h
     · fin_cases i
       · exact absurd rfl hi0
@@ -653,8 +652,7 @@ theorem voting_rules_witness :
       norm_num
     · rw [Finset.mem_singleton] at hi
       subst hi
-      simp only [witnessPay, witnessStatusQuo, witnessChallenger,
-        if_pos rfl]
+      simp only [witnessPay, witnessStatusQuo, witnessChallenger]
       norm_num
   · exact hnot0 (1 / 2) (by norm_num)
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc'

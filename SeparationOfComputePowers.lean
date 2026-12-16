@@ -439,12 +439,12 @@ theorem acceptance_tests_wave9 :
         ∀ t, RepeatedComputeIssuanceVoting.lamAt
           (UnequalPatienceComputeVoting.toRepeated p) t = p.lo)) ∧
     ((∀ {ι : Type*} [Fintype ι] [DecidableEq ι] {w : ι → ℝ}
-        (hw : ∀ i, 0 ≤ w i) {q : ℝ} {S : Finset ι},
+        (_hw : ∀ i, 0 ≤ w i) {q : ℝ} {S : Finset ι},
         ComputeGovernanceCoalitions.Blocking w q S ↔
           (1 - q) * VotingPower.weight w Finset.univ
             ≤ VotingPower.weight w S) ∧
      (∀ {ι : Type*} [Fintype ι] [DecidableEq ι] {w : ι → ℝ}
-        (hw : ∀ i, 0 ≤ w i) {q : ℝ} {S : Finset ι},
+        (_hw : ∀ i, 0 ≤ w i) {q : ℝ} {S : Finset ι},
         VotingPower.Decisive w q S →
         ∃ T : Finset ι, T ⊆ S ∧
           ComputeGovernanceCoalitions.MinimalWinning w q T)) ∧
@@ -489,7 +489,7 @@ theorem acceptance_tests_wave9 :
           ∑ k, x0 k = 1 → ∀ n : ℕ,
           HeterogeneousIssuance.path g 0 c A s x0 n h ≤
             (κ / (1 + g)) ^ n * x0 h) ∧
-    (∀ {I : Type*} (a : ComputeGovernanceAppeals.GovernanceAppeal I)
+    (∀ {I : Type*} (_a : ComputeGovernanceAppeals.GovernanceAppeal I)
         (f b q S : ℝ),
         ArbiterIncentives.wrong f b q S
             ≤ ArbiterIncentives.honest f ↔ b ≤ q * S) ∧
@@ -498,7 +498,7 @@ theorem acceptance_tests_wave9 :
         (c : StateContingentComputeGovernance.ContingentConstitution
           S ι)
         (ψ : S → ℝ), (∀ s, 0 ≤ ψ s) →
-        (∀ s k, u s k ≤ u s (c.rule s)) → ∀ (i0 : ι)
+        (∀ s k, u s k ≤ u s (c.rule s)) → ∀ (_i0 : ι)
         (k : ComputeConstitutionalAmendments.Constitution),
         StateContingentComputeClaims.priceOf ψ (fun s => u s k)
           ≤ StateContingentComputeClaims.priceOf ψ

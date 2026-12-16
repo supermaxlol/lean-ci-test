@@ -370,7 +370,7 @@ available. Valuation marks do not fund capex. -/
 theorem issue_price_not_funding (e e' : EquityIssue) (hgi : 0 < e.gi)
     (hlam : 0 < e.lam) (hlam1 : e.lam ≤ 1)
     (hgi' : e'.gi = e.gi) (hlam' : e'.lam = e.lam)
-    (hcash' : e'.cash = e.cash) (hV : e.V0 < e'.V0)
+    (hcash' : e'.cash = e.cash) (_hV : e.V0 < e'.V0)
     (hshort : e.cash
       < e.lam * e.gi * NoArbitrageIssue.pstar e.V0 e.gi e.lam)
     (hshort' : e'.cash

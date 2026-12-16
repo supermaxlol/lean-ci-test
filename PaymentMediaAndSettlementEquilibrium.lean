@@ -359,7 +359,7 @@ theorem acceptance_threshold {e : PaymentEconomy} (hb : 0 < e.acceptanceBenefit)
     constructor
     · intro h
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have hnonpos : e.acceptanceBenefit * (a - acceptanceThreshold e) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos hb.le (by linarith)
       linarith
@@ -379,7 +379,7 @@ theorem acceptance_threshold {e : PaymentEconomy} (hb : 0 < e.acceptanceBenefit)
     constructor
     · intro h
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have hnonpos : (e.acceptanceCost + expectedLossRate e) / e.acceptanceBenefit ≤ 0 :=
         div_nonpos_of_nonpos_of_nonneg hle hb.le
       linarith
@@ -489,7 +489,7 @@ theorem netting_and_settlement_liquidity {e : PaymentEconomy} (hT : 0 < e.paymen
     constructor
     · intro h
       by_contra hq
-      push_neg at hq
+      push Not at hq
       nlinarith [mul_nonpos_of_nonpos_of_nonneg hq hT.le]
     · intro hq
       nlinarith [mul_pos hq hT]
@@ -509,7 +509,7 @@ exactly under full backing, issuing an extra amount against fixed backing raises
 that amount, and backing that covers gross volume also covers net obligations after netting. Backing is a
 stock condition against the stock issued, not against the volume settled. -/
 theorem backing_and_redemption {e : PaymentEconomy} (hT : 0 < e.paymentVolume)
-    (hq0 : 0 ≤ e.nettingShare) (hq1 : e.nettingShare ≤ 1) :
+    (hq0 : 0 ≤ e.nettingShare) (_hq1 : e.nettingShare ≤ 1) :
     (∀ M : ℝ, 0 < M → (1 ≤ backingRatio e M ↔ M ≤ e.reserveBacking)) ∧
     (∀ M : ℝ, redemptionShortfall e M = M - e.reserveBacking ∧
       (redemptionShortfall e M ≤ 0 ↔ M ≤ e.reserveBacking)) ∧
@@ -631,7 +631,7 @@ theorem issuer_sustainability {e : PaymentEconomy} :
     constructor
     · intro h
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       have hneg : (e.settlementFee - breakEvenFee e a M) * settledVolume e a M < 0 :=
         mul_neg_of_neg_of_pos (by linarith) hS
       linarith
@@ -677,7 +677,7 @@ cost rises by `Δ`, rises with issuer risk, and falls with recovery rate and wit
 discount rises with issuer risk and falls with recovery; required stock rises with payment volume; net
 obligations fall as the netting share rises, by the rise times volume. Cheaper handling, safer issuers
 and better recovery all lower the coordination barrier; none of them is acceptance itself. -/
-theorem comparative_statics {e : PaymentEconomy} (hT : 0 < e.paymentVolume)
+theorem comparative_statics {e : PaymentEconomy} (_hT : 0 < e.paymentVolume)
     (hb : 0 < e.acceptanceBenefit) (hv : 0 < e.turnoverRate)
     (hρ1 : e.recoveryRate < 1) (hθ : 0 < e.issuerRisk)
     (hnum : 0 < e.acceptanceCost + expectedLossRate e) :
@@ -853,7 +853,7 @@ the netting share leaves gross volume's settlement requirement, media value and 
 exactly where they were. Netting economises final settlement liquidity. It does not make anyone accept the
 medium, does not raise its value, and does not settle the unoffset remainder. -/
 theorem netting_does_not_create_NEGATIVE {e : PaymentEconomy} (hT : 0 < e.paymentVolume)
-    (hq0 : 0 ≤ e.nettingShare) (hq1 : e.nettingShare < 1) :
+    (_hq0 : 0 ≤ e.nettingShare) (hq1 : e.nettingShare < 1) :
     0 < netObligations e ∧ nettingSaving e < e.paymentVolume ∧
     (∀ q₂ : ℝ, mediaValue { e with nettingShare := q₂ } = mediaValue e ∧
       acceptanceThreshold { e with nettingShare := q₂ }

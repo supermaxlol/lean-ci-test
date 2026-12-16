@@ -1071,7 +1071,7 @@ theorem audit_failure_modes_NEGATIVE :
         derivationDeps := [] } = false ∧
     axiomsClean
       { id := 104
-        name := "entry with extra axiom"
+        name := "entry with extra foundation"
         label := StageLabel.provedLabel
         assumptionIds := []
         dependencyIds := []

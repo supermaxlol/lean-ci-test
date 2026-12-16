@@ -205,6 +205,7 @@ structure SettlementHypotheses (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.SettlementHypotheses
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: gate fraction bounds** (Stage 1252
 `recognitionFraction_bounds`): in `[0, 1]`, one exactly at perfect
 gates, below one if any factor is imperfect. -/
@@ -219,6 +220,7 @@ theorem package_psi_bounds (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_psi_bounds
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: receipts from clearing** (Stage 1252
 `receipts_from_clearing`): recognised share plus false leg,
 receivables accrual, exhaustion of sales, shortfall form. -/
@@ -240,6 +242,7 @@ theorem package_receipts_split (pkg : SettlementPackage P J H) :
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_receipts_split
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Derived budget lines:** every line is its clearing bill and
 net flow is retained cash plus finance-in less capex. -/
 theorem package_lines (pkg : SettlementPackage P J H) :
@@ -259,6 +262,7 @@ theorem package_lines (pkg : SettlementPackage P J H) :
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_lines
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: settled ≤ final ≤ owed** at a reachable record, with
 non-negative ledger receivables (Stage 1217). -/
 theorem package_ledger_order (pkg : SettlementPackage P J H) (t : ℕ)
@@ -278,6 +282,7 @@ theorem package_ledger_order (pkg : SettlementPackage P J H) (t : ℕ)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_ledger_order
 
+omit [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: ledger decomposition** by contract and by party; the
 ledger creates no net claim (Stage 1217). -/
 theorem package_ledger_decomposition (pkg : SettlementPackage P J H)
@@ -306,6 +311,7 @@ theorem package_ledger_decomposition (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_ledger_decomposition
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: receipts telescope, owed increments split** into
 receipts plus receivables change (Stage 1217). -/
 theorem package_ledger_telescope (pkg : SettlementPackage P J H)
@@ -320,6 +326,7 @@ theorem package_ledger_telescope (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_ledger_telescope
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: equilibrium accounting** (Stage 1226): uses exhaust
 receipts plus proceeds; distribution is the residual. -/
 theorem package_equilibrium_accounting (pkg : SettlementPackage P J H)
@@ -341,6 +348,7 @@ theorem package_equilibrium_accounting (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_equilibrium_accounting
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Cited: institutional cost decomposition** (Stage 1226); cost
 share vanishes at zero friction. -/
 theorem package_institutional_cost (pkg : SettlementPackage P J H)
@@ -358,6 +366,7 @@ theorem package_institutional_cost (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_institutional_cost
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: receipts three ways.** Equilibrium receipts, ledger
 receipts and gate share of sales are one number under the supplied
 interfaces; the interfaces themselves are not derived. -/
@@ -381,6 +390,7 @@ theorem package_receipts_three_ways (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_receipts_three_ways
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: funding identity in clearing terms.** Operating
 bills, capex, distributions and institutional cost exhaust ledger
 receipts plus finance-in at this transition. -/
@@ -402,6 +412,7 @@ theorem package_funding_identity (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_funding_identity
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: distribution is the settlement residual** in
 clearing terms, not a free choice at this transition. -/
 theorem package_distribution_residual (pkg : SettlementPackage P J H)
@@ -418,6 +429,7 @@ theorem package_distribution_residual (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_distribution_residual
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: successor cash in clearing terms.** Only settled
 receipts, resale and finance-in fund it; escrow and receivables
 do not enter. -/
@@ -439,6 +451,7 @@ theorem package_successor_cash (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_successor_cash
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Cited: one-date solvency preservation** (Stage 1252
 `solvency_preserved`); escrow never enters successor cash. -/
 theorem package_solvency (pkg : SettlementPackage P J H)
@@ -456,6 +469,7 @@ theorem package_solvency (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_solvency
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: ownership exhausts** the distribution and successor
 stock; holder distributions are non-negative. -/
 theorem package_ownership_exhaustion (pkg : SettlementPackage P J H)
@@ -474,6 +488,7 @@ theorem package_ownership_exhaustion (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_ownership_exhaustion
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived: successor coherence** against ledger history,
 dispute record and serviceable aggregate; receivables accrual
 stated. Stocks accrual and ledger gap are not identified. -/
@@ -497,6 +512,7 @@ theorem package_successor_coherence (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_successor_coherence
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **Derived boundary: par ledger receipts exactly at perfect
 gates** in the named regime. -/
 theorem package_par_boundary (pkg : SettlementPackage P J H)
@@ -527,6 +543,7 @@ theorem package_par_boundary (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.package_par_boundary
 
+omit [DecidableEq P] [Fintype P] [Nonempty H] in
 /-- **NEGATIVE (derived): imperfect gates cannot settle at par;**
 shortfall is exactly the receivables accrual. -/
 theorem negative_imperfect_gates (pkg : SettlementPackage P J H)
@@ -553,6 +570,7 @@ theorem negative_imperfect_gates (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_imperfect_gates
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **NEGATIVE: a full ledger is not cash** (Stage 1217
 `ledger_not_cash`). The paid set, not recognition, funds it. -/
 theorem negative_ledger_not_cash (pkg : SettlementPackage P J H)
@@ -569,9 +587,10 @@ theorem negative_ledger_not_cash (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_ledger_not_cash
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **NEGATIVE: a duplicated event is owed twice** (Stage 1217);
 `history_wf` is a real hypothesis. -/
-theorem negative_duplicate_event (pkg : SettlementPackage P J H)
+theorem negative_duplicate_event (_pkg : SettlementPackage P J H)
     (c : Contract P JobKind) (e : Event JobKind)
     (hkind : e.kind = c.trigger) :
     RightsObligations.total (triggered c [e, e] {e.id})
@@ -583,6 +602,7 @@ theorem negative_duplicate_event (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_duplicate_event
 
+omit [Fintype J] in
 /-- **NEGATIVE: recognition gap can be unfundable,** escrow no
 rescue (Stage 1252 `recognition_gap_unfundable`). -/
 theorem negative_recognition_gap :
@@ -601,6 +621,7 @@ theorem negative_recognition_gap :
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_recognition_gap
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **NEGATIVE: escrow is not cash;** successor cash ignores it. -/
 theorem negative_escrow_not_cash (pkg : SettlementPackage P J H)
     (x : ℝ) :
@@ -611,6 +632,7 @@ theorem negative_escrow_not_cash (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_escrow_not_cash
 
+omit [DecidableEq P] [Fintype P] in
 /-- **NEGATIVE: ownership cannot put every holder above one.** -/
 theorem negative_shares_not_all_above_one (pkg : SettlementPackage P J H)
     (t : ℕ) {adm : ℕ → Prop} {upholds : ℕ → Prop} {closed : ℕ → Prop}
@@ -626,6 +648,7 @@ theorem negative_shares_not_all_above_one (pkg : SettlementPackage P J H)
 
 #print axioms ESCIntegratedSettlementEquilibrium.negative_shares_not_all_above_one
 
+omit [Nonempty H] in
 /-- **Headline: ESC integrated settlement equilibrium** at one
 package, date and supplied hypothesis record; recognition,
 contracts, finance, ownership and settlement close together. -/
@@ -700,6 +723,7 @@ theorem esc_integrated_settlement_equilibrium
 
 #print axioms ESCIntegratedSettlementEquilibrium.esc_integrated_settlement_equilibrium
 
+omit [DecidableEq P] [Fintype P] [Fintype J] [Fintype H] [Nonempty H] in
 /-- **Boundary bundle: no complete ESC economy claim.** Unpaid
 settles nothing, duplicates double and break well-formedness, the
 gap can be unfundable, escrow never enters successor cash. -/
@@ -898,8 +922,7 @@ theorem witness :
         refine List.Pairwise.cons ?_
           (List.Pairwise.cons ?_ List.Pairwise.nil)
         · intro a ha
-          simp only [witnessHist, List.mem_cons, List.mem_singleton,
-            List.not_mem_nil, or_false] at ha
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
           rw [ha]
         · intro a ha
           simp at ha

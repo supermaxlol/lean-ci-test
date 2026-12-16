@@ -198,7 +198,7 @@ def ownershipPayoff (share Y : ℝ) : ℝ :=
 
 /-- The payoff of a fixed claim of face value `d` in a state with output `Y`: independent
 of the state. -/
-def debtPayoff (d Y : ℝ) : ℝ :=
+def debtPayoff (d _Y : ℝ) : ℝ :=
   d
 #print axioms BenchmarkEconomicModels.debtPayoff
 
@@ -290,7 +290,7 @@ Stage 922's `others_d` (cited in `less_patient_le` below). -/
 theorem less_patient_strict (alpha prodA betaI beta delta : ℝ)
     (halpha : 0 < alpha) (halpha1 : alpha < 1) (hA : 0 < prodA)
     (hbeta : 0 < beta) (hbeta1 : beta < 1) (hdelta : 0 ≤ delta)
-    (hlt : betaI < beta) (hbetaI : 0 ≤ betaI) :
+    (hlt : betaI < beta) (_hbetaI : 0 ≤ betaI) :
     betaI * grossReturn alpha prodA delta
         (ramseyStock alpha prodA beta delta) < 1 := by
   rw [ramsey_gross_eq_inv_beta alpha prodA beta delta
@@ -1069,8 +1069,8 @@ theorem witness_1359 :
     have h := incomplete_net_rate_bounds (S := Fin 2) (I := Fin 2)
       (fun _ => 1 / 2) ![1 / 2, 2]
       (fun s => by norm_num) 0 1
-      (fun s => by fin_cases s <;> simp <;> norm_num)
-      (fun s => by fin_cases s <;> simp <;> norm_num)
+      (fun s => by fin_cases s <;> simp; norm_num)
+      (fun s => by fin_cases s <;> simp; norm_num)
       (by simp; norm_num) (by simp)
       (fun _ => 1) (fun _ => 1)
       (fun i => by norm_num) (fun i => by norm_num)

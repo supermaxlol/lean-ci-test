@@ -207,6 +207,7 @@ def grantPerCapita (τ V : ℝ) : ℝ :=
 
 #print axioms LeviesAndInheritance.grantPerCapita
 
+omit [DecidableEq I] in
 /-- Identification, not new algebra: the levy step is one step
 of Stage 1086 `Inheritance.levy`, is Stage 1087
 `TaxRedistribution.post` on simplex shares, and is Stage 1088
@@ -222,7 +223,6 @@ theorem levyStep_identifications (τ : ℝ) (x : I → ℝ)
   refine ⟨?_, ?_, ?_⟩
   · show (1 - τ) * x i + τ / (Fintype.card I : ℝ) = _
     rw [Inheritance.levy, Inheritance.levy]
-    ring
   · unfold levyStep TaxRedistribution.post TaxRedistribution.mean
     rw [hx.2]
     ring
@@ -231,6 +231,7 @@ theorem levyStep_identifications (τ : ℝ) (x : I → ℝ)
 
 #print axioms LeviesAndInheritance.levyStep_identifications
 
+omit [DecidableEq I] in
 /-- The levy step preserves the simplex and floors every share
 at `τ / card I`. Sum preservation is Stage 1086 `levy_total`. -/
 theorem levyStep_simplex_floor {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
@@ -253,6 +254,7 @@ theorem levyStep_simplex_floor {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
 
 #print axioms LeviesAndInheritance.levyStep_simplex_floor
 
+omit [DecidableEq I] in
 /-- One composed step preserves the simplex: Stage 909 saving
 step, Stage 882 issuance, then the levy floor. -/
 theorem levySuccessor_simplex_floor {γi lam τ : ℝ} {w x : I → ℝ}
@@ -264,7 +266,7 @@ theorem levySuccessor_simplex_floor {γi lam τ : ℝ} {w x : I → ℝ}
           ≤ levySuccessor γi lam w τ x i := by
   obtain ⟨i0, hi0⟩ : ∃ i, 0 < x i := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hsum : ∑ i, x i = 0 :=
       sum_eq_zero fun i _ => le_antisymm (h i) (hx.1 i)
     rw [hx.2] at hsum
@@ -284,6 +286,7 @@ theorem levySuccessor_simplex_floor {γi lam τ : ℝ} {w x : I → ℝ}
 
 #print axioms LeviesAndInheritance.levySuccessor_simplex_floor
 
+omit [DecidableEq I] in
 /-- Sup-norm Lipschitz bound for the saving step on the
 simplex, in bound form: coordinate differences bounded by `B`
 before the step are bounded by `L * B` after it, with
@@ -327,13 +330,15 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
       rw [heq]
       exact Finset.abs_sum_le_sum_abs _ _
     refine le_trans h1 ?_
-    refine le_trans (sum_le_sum fun j _ => ?_) ?_
+    refine le_trans (sum_le_sum (g := fun _ => wmax * B)
+      fun j _ => ?_) ?_
     · rw [abs_mul, abs_sub_comm (y j) (x j)]
-      exact mul_le_mul (le_trans (le_abs_self (w j))
+      exact mul_le_mul
         (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin j))]
-            exact hwmax j)) (hdiff j) (abs_nonneg _)
+            exact hwmax j) (hdiff j) (abs_nonneg _)
         hwmaxpos.le
-    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    · rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+        mul_assoc]
   have hident : ConstrainedShares.saveStep w x i
         - ConstrainedShares.saveStep w y i
       = w i * (x i - y i) / Dx
@@ -343,24 +348,24 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
     field_simp
     ring
   rw [hident]
-  refine le_trans (abs_add _ _) ?_
+  refine le_trans (abs_add_le _ _) ?_
   have hterm1 : |w i * (x i - y i) / Dx| ≤ wmax * B / wmin := by
     rw [abs_div, abs_of_pos hDxpos]
-    refine div_le_div ?_ hDxlo hwminpos (mul_nonneg hwmaxpos.le hB)
+    refine div_le_div₀ (mul_nonneg hwmaxpos.le hB) ?_ hwminpos hDxlo
     rw [abs_mul]
-    exact mul_le_mul (le_trans (le_abs_self (w i))
+    exact mul_le_mul
       (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
-          exact hwmax i)) (hdiff i) (abs_nonneg _) hwmaxpos.le
+          exact hwmax i) (hdiff i) (abs_nonneg _) hwmaxpos.le
   have hterm2 : |w i * y i * (Dy - Dx) / (Dx * Dy)|
       ≤ (Fintype.card I : ℝ) * wmax ^ 2 * B / wmin ^ 2 := by
     rw [abs_div, abs_of_pos (mul_pos hDxpos hDypos)]
-    refine div_le_div ?_ ?_ (by positivity)
-      (by positivity)
+    refine div_le_div₀
+      (mul_nonneg (mul_nonneg hcard.le (pow_nonneg hwmaxpos.le 2))
+        hB) ?_ (pow_pos hwminpos 2) ?_
     · rw [abs_mul, abs_mul]
-      have hwi : |w i| ≤ wmax :=
-        le_trans (le_abs_self (w i))
-          (by rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
-              exact hwmax i)
+      have hwi : |w i| ≤ wmax := by
+        rw [abs_of_pos (lt_of_lt_of_le hwminpos (hwmin i))]
+        exact hwmax i
       have hyi' : |y i| ≤ 1 := by
         rw [abs_of_nonneg (hy.1 i)]; exact hyi
       calc |w i| * |y i| * |Dy - Dx|
@@ -373,18 +378,19 @@ theorem saveStep_diff_bound {w x y : I → ℝ} {wmin wmax B : ℝ}
         _ ≤ Dx * Dy :=
             mul_le_mul hDxlo hDylo hwminpos.le hDxpos.le
   refine le_trans (add_le_add hterm1 hterm2) (le_of_eq ?_)
+  have hwminne : wmin ≠ 0 := hwminpos.ne'
   field_simp
-  ring
 
 #print axioms LeviesAndInheritance.saveStep_diff_bound
 
+omit [DecidableEq I] in
 /-- Coordinate-difference bound for the composed successor:
 issuance is affine with factor at most one, the levy scales
 differences by `1 - τ`. -/
 theorem levySuccessor_diff_bound {γi lam τ : ℝ} {w x y : I → ℝ}
     {wmin wmax B : ℝ}
     (hγi : 0 ≤ γi) (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1)
-    (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
+    (_hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
     (hwmin : ∀ i, wmin ≤ w i) (hwmax : ∀ i, w i ≤ wmax)
     (hwminpos : 0 < wmin)
     (hx : VotedOwnership.Simplex x)
@@ -443,6 +449,7 @@ theorem levySuccessor_diff_bound {γi lam τ : ℝ} {w x y : I → ℝ}
 
 #print axioms LeviesAndInheritance.levySuccessor_diff_bound
 
+omit [DecidableEq I] in
 /-- **Interior limit.** Any constant levy `τ ∈ (0, 1]` floors
 every share at `τ / card I` from the first date, at any patience
 ranking and any rule including full pro rata; an interior
@@ -493,17 +500,22 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       exact add_nonneg (mul_nonneg ha (hx.1 i))
         (mul_nonneg hb (hy.1 i))
     · have h : ∑ i, (a • x + b • y) i = a + b := by
+        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         rw [Finset.sum_add_distrib, ← Finset.mul_sum,
-          ← Finset.mul_sum, hx.2, hy.2]
-        simp [Pi.smul_apply, smul_eq_mul]
+          ← Finset.mul_sum, hx.2, hy.2, mul_one, mul_one]
       rw [h, hab]
   have hclosed : IsClosed S := by
-    have h1 : IsClosed {x : I → ℝ | ∀ i, 0 ≤ x i} :=
-      isClosed_iInter fun i =>
+    have h1 : IsClosed {x : I → ℝ | ∀ i, 0 ≤ x i} := by
+      have he : {x : I → ℝ | ∀ i, 0 ≤ x i}
+          = ⋂ i, {x : I → ℝ | 0 ≤ x i} := by
+        ext x
+        simp
+      rw [he]
+      exact isClosed_iInter fun i =>
         isClosed_le continuous_const (continuous_apply i)
     have h2 : IsClosed {x : I → ℝ | ∑ i, x i = 1} :=
       isClosed_eq
-        (continuous_finset_sum _ fun i _ => continuous_apply i)
+        (continuous_finsetSum _ fun i _ => continuous_apply i)
         continuous_const
     have heq : S = {x : I → ℝ | ∀ i, 0 ≤ x i}
         ∩ {x : I → ℝ | ∑ i, x i = 1} := rfl
@@ -521,12 +533,11 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
     refine ⟨2, fun x hx y hy => ?_⟩
     calc dist x y ≤ ‖x‖ + ‖y‖ := by
           rw [dist_eq_norm]
-          exact le_trans (norm_sub_le x y)
-            (by rw [norm_neg])
+          exact norm_sub_le x y
       _ ≤ 1 + 1 := add_le_add (hnorm1 x hx) (hnorm1 y hy)
       _ = 2 := by norm_num
   have hcomp : IsCompact S :=
-    isCompact_of_isClosed_isBounded hclosed hbounded
+    Metric.isCompact_of_isClosed_isBounded hclosed hbounded
   have hne : S.Nonempty := by
     refine ⟨fun _ => 1 / (Fintype.card I : ℝ), ?_, ?_⟩
     · intro i
@@ -535,8 +546,8 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       field_simp
   have hcont : ContinuousOn (levySuccessor γi lam w τ) S := by
     have hD : ContinuousOn (fun x : I → ℝ => ∑ j, w j * x j) S :=
-      continuousOn_finset_sum _ fun j _ =>
-        continuousOn_const.mul (continuousOn_apply j)
+      continuousOn_finsetSum _ fun j _ =>
+        continuousOn_const.mul (continuousOn_apply j S)
     have hDne : ∀ x ∈ S, (∑ j, w j * x j) ≠ 0 := by
       intro x hx
       have hge : wmin ≤ ∑ j, w j * x j := by
@@ -549,7 +560,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
     intro i
     have hsave : ContinuousOn
         (fun x : I → ℝ => w i * x i / ∑ j, w j * x j) S :=
-      (continuousOn_const.mul (continuousOn_apply i)).div hD hDne
+      (continuousOn_const.mul (continuousOn_apply i S)).div hD hDne
     have hstep : ContinuousOn
         (fun x : I → ℝ => ((1 + lam * γi)
             * (w i * x i / ∑ j, w j * x j)
@@ -607,7 +618,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
       induction t with
       | zero =>
         intro i
-        have h1 : levyPath γi lam w τ x0 0 i ≤ 1 := by
+        have h1 : x0 i ≤ 1 := by
           have h := single_le_sum (fun j _ => hx0.1 j)
             (mem_univ i)
           rwa [hx0.2] at h
@@ -616,8 +627,10 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
             (mem_univ i)
           rwa [hxstar.2] at h
         rw [pow_zero]
-        exact abs_le.mpr ⟨by linarith [hx0.1 i, hxstar.1 i],
-          by linarith⟩
+        show |x0 i - xstar i| ≤ 1
+        exact abs_le.mpr
+          ⟨by linarith [hx0.1 i, hxstar.1 i],
+            by linarith [hx0.1 i, hxstar.1 i]⟩
       | succ t ih =>
         intro i
         have hstep := hdiffbound (hpath t) hxstar
@@ -666,6 +679,7 @@ theorem levy_interior_limit {γi lam τ : ℝ} {w x0 : I → ℝ}
 
 #print axioms LeviesAndInheritance.levy_interior_limit
 
+omit [DecidableEq I] in
 /-- **Levy revenue funds the grant.** Gross take equals the
 aggregate equal-part pool; the zero-share worker's floor share
 is financed exactly; net incidence is signed. Budget closes
@@ -674,7 +688,7 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
     (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) (hV : 0 < V)
     (hx : VotedOwnership.Simplex x)
     (hγi : 0 < γi) (hl1 : lam < 1) :
-    (∑ i, grantPerCapita (I := I) τ V) = levyRevenue τ V
+    (∑ _i : I, grantPerCapita (I := I) τ V) = levyRevenue τ V
       ∧ (∑ i, levyStep τ x i * V) = V
       ∧ (∀ i, levyStep τ x i - x i
           = τ * (1 / (Fintype.card I : ℝ) - x i))
@@ -687,11 +701,11 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
             * (1 / (Fintype.card I : ℝ) - x j) / (1 + γi) := by
   have hcard : (0 : ℝ) < (Fintype.card I : ℝ) :=
     VotedOwnership.card_pos_real
+  have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold grantPerCapita levyRevenue
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     field_simp
-    ring
   · rw [← Finset.sum_mul]
     have hsum : ∑ i, levyStep τ x i = 1 :=
       (levyStep_simplex_floor hτ0 hτ1 hx).1.2
@@ -713,6 +727,7 @@ theorem levy_funds_grant {τ V γi lam : ℝ} {x : I → ℝ} {j : I}
 
 #print axioms LeviesAndInheritance.levy_funds_grant
 
+omit [DecidableEq I] [Nonempty I] in
 /-- At zero levy the composed path is the Stage 1181 share
 path. -/
 theorem levyPath_zero (γi lam : ℝ) (w x0 : I → ℝ) (t : ℕ) :
@@ -731,6 +746,7 @@ theorem levyPath_zero (γi lam : ℝ) (w x0 : I → ℝ) (t : ℕ) :
 
 #print axioms LeviesAndInheritance.levyPath_zero
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: a small levy does not stop concentration.**
 On `Fin 2` with weights `a < b`, every stationary top share is
 at least any bound `B ∈ (1/2, 1)` when the levy is at or below
@@ -764,12 +780,12 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
         ConstrainedShares.saveStep at h
       rw [VotedOwnership.issue_one γi _ hγi] at h
       simp only [Fin.sum_univ_two, Matrix.cons_val_one,
-        Matrix.head_cons, Matrix.cons_val_zero] at h
+        Matrix.cons_val_zero] at h
       have hcard : (Fintype.card (Fin 2) : ℝ) = 2 := by norm_num
       rw [hcard] at h
       linarith [h]
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     set D := a * x 0 + b * x 1 with hDdef
     set DB := a * (1 - B) + b * B with hDBdef
     have hDpos : 0 < D := by
@@ -777,7 +793,7 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
       have h1 : 0 ≤ a * x 0 := mul_nonneg ha.le (hx.1 0)
       have h2 : 0 ≤ b * x 1 := mul_nonneg hb.le hx1nn
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have e1 : a * x 0 = 0 := le_antisymm (by linarith) h1
       have e2 : b * x 1 = 0 := le_antisymm (by linarith) h2
       have : x 0 = 0 := by
@@ -795,11 +811,14 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
     have hDle : D ≤ DB := by
       rw [hDdef, hDBdef]
       have e : a * x 0 + b * x 1 = a + (b - a) * x 1 := by
-        linarith [hsum]
+        have hx0eq : x 0 = 1 - x 1 := by linarith
+        rw [hx0eq]
+        ring
       have e' : a * (1 - B) + b * B = a + (b - a) * B := by ring
       rw [e, e']
-      exact add_le_add_left
-        (mul_le_mul_of_nonneg_left hlt.le (by linarith)) a
+      have hmul : (b - a) * x 1 ≤ (b - a) * B :=
+        mul_le_mul_of_nonneg_left hlt.le (by linarith)
+      exact add_le_add_right hmul a
     have hsave : b * x 1 / DB ≤ b * x 1 / D :=
       div_le_div_of_nonneg_left (mul_nonneg hb.le hx1nn) hDpos hDle
     have hthresh : DB ≤ (1 - τ) * b := by
@@ -809,7 +828,9 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
       rw [hDBdef]
       linarith
     have hge : x 1 ≤ (1 - τ) * (b * x 1 / DB) := by
-      rw [← div_le_iff₀ hDBpos]
+      rw [show (1 - τ) * (b * x 1 / DB)
+          = ((1 - τ) * (b * x 1)) / DB by ring,
+        le_div_iff₀ hDBpos]
       calc x 1 * DB ≤ x 1 * ((1 - τ) * b) :=
             mul_le_mul_of_nonneg_left hthresh hx1nn
         _ = (1 - τ) * (b * x 1) := by ring
@@ -821,10 +842,12 @@ theorem small_levy_concentration {a b B τ γi : ℝ}
     have : x 1 + τ / 2 ≤ x 1 := by
       calc x 1 + τ / 2
           ≤ (1 - τ) * (b * x 1 / DB) + τ / 2 := by linarith
-        _ ≤ (1 - τ) * (b * x 1 / D) + τ / 2 :=
-            add_le_add_right
-              (mul_le_mul_of_nonneg_left hsave (by linarith)) _
-        _ = x 1 := by rw [← hcoord]; ring_nf; rw [hDdef]
+        _ ≤ (1 - τ) * (b * x 1 / D) + τ / 2 := by
+            have hmul : (1 - τ) * (b * x 1 / DB)
+                ≤ (1 - τ) * (b * x 1 / D) :=
+              mul_le_mul_of_nonneg_left hsave (by linarith)
+            exact add_le_add_left hmul _
+        _ = x 1 := by rw [← hcoord]
     linarith
   · intro w x0 i hγi' hw hx0 hi0 hmax
     have h := (UnequalPatienceComputeGE.patient_concentration
@@ -843,7 +866,7 @@ tends to zero in that regime. Pure division (Stage 1086
 theorem inheritance_division_limit {k wmin wmax : ℝ}
     {x : ℕ → ℝ}
     (hk : wmax < k * wmin) (hk2 : 2 ≤ k) (hwminpos : 0 < wmin)
-    (hwmaxpos : 0 < wmax) (hx0 : 0 ≤ x 0)
+    (hwmaxpos : 0 < wmax) (_hx0 : 0 ≤ x 0)
     (hstep : ∀ t, x (t + 1) ≤ (wmax / (k * wmin)) * x t)
     (hxnn : ∀ t, 0 ≤ x t) :
     Tendsto x atTop (𝓝 0)
@@ -852,7 +875,7 @@ theorem inheritance_division_limit {k wmin wmax : ℝ}
           → ControlInheritance.iter g 0 (1 / 2) s0 n = s0 := by
   have hkpos : 0 < k := by
     by_contra h
-    push_neg at h
+    push Not at h
     have : k * wmin ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg h hwminpos.le
     linarith
@@ -902,25 +925,35 @@ theorem levy_vs_grant_equivalence {τ γi lam : ℝ}
         · rw [hk, Pi.single_eq_same]
           norm_num
         · rw [Pi.single_eq_of_ne hk]
-      · rw [Finset.sum_pi_single i (fun _ => (1 : ℝ))
-          (fun _ _ => rfl)]
+      · rw [Finset.sum_eq_single i
+          (fun b _ hb => by simp [Pi.single_eq_of_ne hb])
+          (fun h => absurd (Finset.mem_univ i) h),
+          Pi.single_eq_same]
     have hcoord := congrFun (h (Pi.single i 1) hsingle) j
     unfold levyStep VotedOwnership.issue at hcoord
-    rw [Pi.single_eq_of_ne hij] at hcoord
-    simp only at hcoord
+    rw [Pi.single_eq_of_ne (Ne.symm hij)] at hcoord
+    simp only [mul_zero, zero_add] at hcoord
     have h1γ : (0 : ℝ) < 1 + γi := by linarith
-    field_simp at hcoord
-    linarith [hcoord]
+    have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
+    have h1γne : (1 + γi) ≠ 0 := h1γ.ne'
+    rw [eq_div_iff h1γne]
+    have hmul := congrArg
+      (fun t => t * ((Fintype.card I : ℝ) * (1 + γi))) hcoord
+    field_simp at hmul
+    linarith [hmul]
   · intro hτ x hx
     funext k
     unfold levyStep VotedOwnership.issue
     rw [hτ]
     have h1γ : (0 : ℝ) < 1 + γi := by linarith
+    have hcne : (Fintype.card I : ℝ) ≠ 0 := hcard.ne'
+    have h1γne : (1 + γi) ≠ 0 := h1γ.ne'
     field_simp
     ring
 
 #print axioms LeviesAndInheritance.levy_vs_grant_equivalence
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: the levy rate is not selected by the model.**
 Distinct rates both satisfy the simplex and floor conclusions;
 no equation in this stage derives `τ` from voting or welfare,
@@ -993,5 +1026,3 @@ theorem levy_witness :
 #print axioms LeviesAndInheritance.levy_witness
 
 end LeviesAndInheritance
-
-end

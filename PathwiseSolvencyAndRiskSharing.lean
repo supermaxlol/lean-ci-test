@@ -279,6 +279,7 @@ theorem pathwise_solvency_and_risk_sharing
   exact ⟨hlaw, hexpected, hmass, hconserve, hsome, hstate,
     hexp_inc, hbearer, hcanonical⟩
 
+omit [Fintype S] in
 /-- **Reserve sizing, cited at the common state type.** Stage
 1192 `reserve_sizing_worst_run` in landed form: solvency to
 horizon `T` on every history holds exactly when opening cash
@@ -367,11 +368,11 @@ theorem floor_shortfall_positive_mass (μ Y B : S → ℝ)
         if min F (Y s + B s) - F < 0 then μ s else 0)
       (fun (s : S) (_ : s ∈ Finset.univ) => by
         by_cases hs : min F (Y s + B s) - F < 0
-        · rw [if_pos hs]
+        · rw [ite_eq_left hs]
           exact hμ.1 s
-        · rw [if_neg hs])
+        · rw [ite_eq_right hs])
       (Finset.mem_univ s₀)
-  rw [if_pos hneg] at hterm
+  rw [ite_eq_left hneg] at hterm
   refine ⟨lt_of_lt_of_le hμs₀ hterm, fun hlaw => ?_⟩
   have hge := hlaw s₀ (ne_of_gt hμs₀)
   dsimp only at hge
@@ -423,6 +424,7 @@ theorem wage_risk_binding (μ w : S → ℝ)
   exact ⟨hconst, hcov, hcov_le, hnecessary, hshare, hnonneg,
     hlaw, hexpected⟩
 
+omit [Fintype ι] in
 /-- **A statewise sharing floor gives solvency in every
 quantifier (new glue).** If post-transfer consumption
 `income i s + transfer i s` is bounded below by a non-negative
@@ -462,6 +464,7 @@ theorem sharing_floor_solvency (μ : S → ℝ)
       (fun s : S => ⟨fun _ : ℕ => s, 0, rfl⟩) μ hμ
   exact ⟨hlaw, hlaw_expected hlaw, hlaw_mass hlaw⟩
 
+omit [Fintype S] in
 /-- **Bearer capacities covering incidence cover the loss (new
 glue).** If an incidence structure exhausts the loss statewise
 (Stage 1201 `Exhausts`) and each bearer's incidence is within
@@ -678,7 +681,7 @@ theorem boundaries_negative :
     fun (c : ℝ) =>
       ComputeLossIncidence.equal_expected_incidence_not_equal_risk
         c,
-    StochasticCapstone.boundaries_m6.2.2.1⟩
+    StochasticCapstone.boundaries_m6.{0, 0}.2.2.1⟩
 
 /-- **NEGATIVE (new): balanced transfers are not solvency.**
 Two households with constant unit income in both states and
@@ -722,7 +725,7 @@ theorem degenerate_regression (μ : S → ℝ)
       ∧ (StochasticComputeSolvency.PathwiseSolvent
           (fun (_ : ℕ → S) (_ : ℕ) => c) ↔ 0 ≤ c)
       ∧ StochasticComputeSolvency.insolventMass μ
-          (fun _ : S => c) = if c < 0 then 1 else 0
+          (fun _ : S => c) = (if c < 0 then 1 else 0)
       ∧ ComputeIncomeRiskSharing.Balanced
           (fun (_ : ι) (_ : S) => 0 :
             ComputeIncomeRiskSharing.Transfer S ι)

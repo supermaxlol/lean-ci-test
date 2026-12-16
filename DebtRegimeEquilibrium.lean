@@ -206,6 +206,7 @@ theorem debt_funding_nonneg (terms : DebtTerms)
       0 ≤ retainedAfterInterest terms retained debt :=
   ⟨hfund.savings_nonneg, hfund.retained_nonneg⟩
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Banned-arm unfolding.** With debt banned and the path valid,
 debt and net borrowing vanish, interest is zero, funds are Stage
 1251 `fundsOf` saving and retained, and the overlay identity is
@@ -237,6 +238,7 @@ debt within the cap. Cash alone is not solvency once debt exists. -/
 def SolventWithDebt (terms : DebtTerms) (cash debt : ℝ) : Prop :=
   0 ≤ cash ∧ 0 ≤ debt ∧ debt ≤ terms.cap
 
+omit [Fintype J] [DecidableEq J] [Nonempty J] in
 /-- **Strengthened solvency preserved.** Through the Stage 1252
 stock update, under its solvency hypotheses, successor cash is
 non-negative (`solvency_preserved`); with the successor debt stock
@@ -355,7 +357,7 @@ structure DebtEquilibrium (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (terms : DebtTerms) where
-  base : EndogenousEquilibrium par menu b T
+  base : EndogenousEquilibrium (P := P) par menu b T
   debt : ℕ → ℝ
   holdings : I → ℕ → ℝ
   netBorrowing : ℕ → ℝ
@@ -373,8 +375,8 @@ permission is not a constitution field the vote can flip. -/
 structure GovernedDebtEquilibrium
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (game : GovernanceGame I) (terms : DebtTerms) where
-  governed : GovernedEquilibrium par b game
+    (game : AmendmentBackwardInduction.GovernanceGame I) (terms : DebtTerms) where
+  governed : GovernedEquilibrium (P := P) par b game
   debt : ℕ → ℝ
   holdings : I → ℕ → ℝ
   netBorrowing : ℕ → ℝ
@@ -387,6 +389,7 @@ structure GovernedDebtEquilibrium
       (governed.eq.sel t).retained (debt t) (netBorrowing t)
       (governed.eq.sel t).alloc (invComputeCash t)
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Overlay existence.** Any Stage 1256 equilibrium extends to a
 debt equilibrium by any valid debt path compute investment cash
 taken as the funding residual. The good-set closure remnant is
@@ -396,11 +399,12 @@ theorem debt_equilibrium_exists
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (terms : DebtTerms) (base : EndogenousEquilibrium par menu b T)
+    (terms : DebtTerms)
+    (base : EndogenousEquilibrium (P := P) par menu b T)
     {debt : ℕ → ℝ} {holdings : I → ℕ → ℝ}
     {netBorrowing : ℕ → ℝ}
     (hpath : DebtPathValid terms T debt holdings netBorrowing) :
-    ∃ eq : DebtEquilibrium par menu b T terms,
+    ∃ eq : DebtEquilibrium (P := P) par menu b T terms,
       eq.base = base ∧ eq.debt = debt ∧
         eq.netBorrowing = netBorrowing := by
   refine ⟨⟨base, debt, holdings, netBorrowing,
@@ -411,18 +415,19 @@ theorem debt_equilibrium_exists
     hpath, fun t _ => ⟨by ring⟩⟩,
     rfl, rfl, rfl⟩
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Governed overlay existence, same construction over Stage
 1270: governance succession is untouched by the debt path. -/
 theorem governed_debt_equilibrium_exists
     (par : ComputeEquilibriumParams I κ J)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (game : GovernanceGame I) (terms : DebtTerms)
-    (governed : GovernedEquilibrium par b game)
+    (game : AmendmentBackwardInduction.GovernanceGame I) (terms : DebtTerms)
+    (governed : GovernedEquilibrium (P := P) par b game)
     {debt : ℕ → ℝ} {holdings : I → ℕ → ℝ}
     {netBorrowing : ℕ → ℝ}
     (hpath : DebtPathValid terms game.horizon debt holdings
       netBorrowing) :
-    ∃ eq : GovernedDebtEquilibrium par b game terms,
+    ∃ eq : GovernedDebtEquilibrium (P := P) par b game terms,
       eq.governed = governed ∧ eq.debt = debt := by
   refine ⟨⟨governed, debt, holdings, netBorrowing,
     fun t => fundsWithDebt terms
@@ -432,6 +437,7 @@ theorem governed_debt_equilibrium_exists
     hpath, fun t _ => ⟨by ring⟩⟩,
     rfl, rfl⟩
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: a rate above the return means no debt.** In an R1
 equilibrium whose net borrowing at each date is gain-optimal among
 non-negative scales, a quoted rate above the goods return forces
@@ -441,7 +447,8 @@ theorem rate_above_return_no_debt
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (terms : DebtTerms) (eq : DebtEquilibrium par menu b T terms)
+    (terms : DebtTerms)
+    (eq : DebtEquilibrium (P := P) par menu b T terms)
     (Rg : ℝ) (hRg : Rg < terms.grossRate)
     (hopt : ∀ t < T, ∀ x : ℝ, 0 ≤ x →
       borrowGain terms.grossRate Rg x
@@ -454,8 +461,8 @@ theorem rate_above_return_no_debt
     hRg (eq.netBorrowing t) (hnb t ht))
   have hgain : borrowGain terms.grossRate Rg (eq.netBorrowing t)
       = 0 := by
-    unfold borrowGain at h0
-    simp at h0
+    rw [show borrowGain terms.grossRate Rg 0 = 0 by
+      unfold borrowGain; ring] at h0
     linarith [hle.1]
   exact (hle.2).1 hgain
 
@@ -551,7 +558,7 @@ theorem debt_regime_witness :
   obtain ⟨par, V, menu, b, Good, s0, sel, hGood, hs0, hbK, hbKc,
     hdom, hregime, hstep, heq, hL, hC, hY, hK, hKc⟩ :=
     equilibrium_witness
-  have hbase : EndogenousEquilibrium par menu b 2 :=
+  have hbase : EndogenousEquilibrium (P := Unit) par menu b 2 :=
     ⟨fun _ => s0, fun _ => sel,
       fun _ => JointComputeFactorChoice.unitCost par.q par.a,
       fun _ _ => hdom, fun _ _ => hregime,

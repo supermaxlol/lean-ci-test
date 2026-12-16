@@ -185,6 +185,7 @@ def zeroBudget : ComputeFirmBudgetPath.Budget where
 
 #print axioms EconomicEventRecognition.zeroBudget
 
+omit [Fintype J] in
 /-- **Glue: ledger owed is the two book legs.** At the derived
 ledger, Stage 1217's decomposition over the two contracts is
 exactly buyer-owed plus operator-owed at the recognised set. -/
@@ -196,6 +197,7 @@ theorem package_owed_eq (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_owed_eq
 
+omit [Fintype J] in
 /-- **Glue: ledger settled is the two settled book legs**, at the
 paid set in place of the recognised set. -/
 theorem package_settled_eq (pkg : RecognitionPackage P J) (t : ℕ) :
@@ -207,6 +209,7 @@ theorem package_settled_eq (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_settled_eq
 
+omit [Fintype J] in
 /-- **Glue: ledger owed in count form.** Recognised finished jobs
 at the price plus recognised outages at the penalty (Stage 1142
 `buyer_owes` and `operator_owes` through `package_owed_eq`). -/
@@ -224,6 +227,7 @@ theorem package_owed_count (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_owed_count
 
+omit [Fintype J] in
 /-- **Glue: ledger receivables are the two legs' gap.** Recognised
 minus settled, leg by leg, cast once to the reals. -/
 theorem package_receivables_eq (pkg : RecognitionPackage P J) (t : ℕ) :
@@ -234,6 +238,7 @@ theorem package_receivables_eq (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_receivables_eq
 
+omit [Fintype J] in
 /-- **Cited: the ledger decomposes by party.** Payee fibres and
 payer fibres of the recognised book both exhaust ledger owed; the
 ledger creates no net claim (Stage 1217 `ledger_decomposition`). -/
@@ -252,6 +257,7 @@ theorem package_decomposition (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_decomposition
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: ledger receipts telescope and owed increments split**
 into receipts plus the receivables change, with no other term
 (Stage 1217 `ledger_telescope`). -/
@@ -267,6 +273,7 @@ theorem package_telescope (pkg : RecognitionPackage P J) (T : ℕ) :
 
 #print axioms EconomicEventRecognition.package_telescope
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: settled never exceeds final, final never exceeds
 recognised**, at a reachable dispute record, and receivables are
 the non-negative recognised-unsettled gap (Stage 1217
@@ -289,6 +296,7 @@ theorem package_settled_le_owed (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_settled_le_owed
 
+omit [Fintype P] [Fintype J] in
 /-- **Cited: the operator's net ledger receipts are Stage B1
 receipts** at distinct buyer and operator (Stage 1217
 `ledger_budget_join`, second leg). -/
@@ -301,6 +309,7 @@ theorem package_net_receipts (pkg : RecognitionPackage P J) (t : ℕ)
 
 #print axioms EconomicEventRecognition.package_net_receipts
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: nothing is owed for what is not recognised**, on both
 contracts of the package (Stage 1142 `nothing_unrecognised`). -/
 theorem package_nothing_unrecognised (pkg : RecognitionPackage P J)
@@ -314,6 +323,7 @@ theorem package_nothing_unrecognised (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_nothing_unrecognised
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: more recognition never lowers what is owed**, on both
 contracts of the package (Stage 1142 `more_recognised_more_owed`). -/
 theorem package_more_recognised (pkg : RecognitionPackage P J)
@@ -338,6 +348,7 @@ theorem package_more_recognised (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_more_recognised
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: full recognition pays for every finished job**
 (Stage 1142 `all_metered` at the package book). -/
 theorem package_all_metered (pkg : RecognitionPackage P J) (t : ℕ)
@@ -351,6 +362,7 @@ theorem package_all_metered (pkg : RecognitionPackage P J) (t : ℕ)
 
 #print axioms EconomicEventRecognition.package_all_metered
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: settled never exceeds recognised**, leg by leg, at a
 reachable dispute record (Stage B1 `settled_le_recognised`). -/
 theorem package_settled_le_recognised (pkg : RecognitionPackage P J)
@@ -364,6 +376,7 @@ theorem package_settled_le_recognised (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_settled_le_recognised
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: paid, final and recognised are ordered** on the
 package's two contracts (Stage 1142 `reach_consistent`). -/
 theorem package_reach_consistent (pkg : RecognitionPackage P J)
@@ -398,6 +411,7 @@ theorem package_recognised_job_done {auth : Finset A}
 
 #print axioms EconomicEventRecognition.package_recognised_job_done
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: gate fraction bounds.** The package recognition
 fraction lies in `[0, 1]`, equals `1` exactly at perfect gates, and
 any imperfect factor forces it below `1` (Stage 1252
@@ -413,6 +427,7 @@ theorem package_psi_bounds (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_psi_bounds
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: receipts generated from clearing** (Stage 1252
 `receipts_from_clearing` at the package): recognised share plus
 false leg, unrecognised share to receivables, split exhausts
@@ -442,6 +457,7 @@ theorem package_receipts_from_clearing (pkg : RecognitionPackage P J) :
 
 #print axioms EconomicEventRecognition.package_receipts_from_clearing
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Cited: budget lines derived, nothing free**, at the
 package's constant paths (Stage 1252 `budget_lines_derived`). -/
 theorem package_budget_lines (pkg : RecognitionPackage P J) (t : ℕ) :
@@ -470,6 +486,7 @@ theorem package_budget_lines (pkg : RecognitionPackage P J) (t : ℕ) :
 
 #print axioms EconomicEventRecognition.package_budget_lines
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Glue: successor coherence.** Under the supplied coherence of
 stocks with the book at date `t`, the successor stocks carry the
 book history extended by the date's new events and the clearing
@@ -488,6 +505,7 @@ theorem package_successor_coherence (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_successor_coherence
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **Derived boundary: par receipts only at perfect gates**
 (no false leg, nonzero sales); zero recognition pays only the
 false leg. -/
@@ -530,6 +548,7 @@ theorem package_par_boundary (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.package_par_boundary
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: certified is not done.** An on-time authorised
 quorum gets a job recognised, and the buyer then owes the price
 for it, whatever happened (Stage 1142 `certified_not_done`).
@@ -550,6 +569,7 @@ theorem negative_certified_not_done {auth : Finset A}
 
 #print axioms EconomicEventRecognition.negative_certified_not_done
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: a certified false job funds the project.** Once
 paid, it contributes exactly the price to receipts, identically to
 a real job (Stage B1 `false_job_funds`). Financeability from
@@ -571,6 +591,7 @@ theorem negative_false_job_funds {auth : Finset A}
 
 #print axioms EconomicEventRecognition.negative_false_job_funds
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: unrecognised work is unpaid work.** If nothing is
 ever recognised, receipts are exactly `0` at every date, however
 much work was recorded (Stage B1 `unrecognised_unpaid`). -/
@@ -585,6 +606,7 @@ theorem negative_unrecognised_unpaid (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.negative_unrecognised_unpaid
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: recognised but unsettled is not cash.** A date on
 which settled amounts do not move has receipts exactly `0`,
 however much recognition grew (Stage B1
@@ -599,6 +621,7 @@ theorem negative_recognised_unsettled_not_cash
 
 #print axioms EconomicEventRecognition.negative_recognised_unsettled_not_cash
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: a full ledger is not cash** (Stage 1217
 `ledger_not_cash` at the derived ledger). -/
 theorem negative_ledger_not_cash (pkg : RecognitionPackage P J)
@@ -617,6 +640,7 @@ theorem negative_ledger_not_cash (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.negative_ledger_not_cash
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE: a duplicated event is owed twice** without
 identifier uniqueness, and the duplicated history is not
 well-formed (Stage 1217); `history_wf` is a real hypothesis. -/
@@ -640,6 +664,7 @@ theorem negative_duplicate_event (pkg : RecognitionPackage P J)
 
 #print axioms EconomicEventRecognition.negative_duplicate_event
 
+omit [Fintype J] in
 /-- **NEGATIVE: the recognition gap can be unfundable, and
 escrow does not rescue it** (Stage 1252 boundary instance). -/
 theorem negative_recognition_gap :
@@ -659,6 +684,7 @@ theorem negative_recognition_gap :
 
 #print axioms EconomicEventRecognition.negative_recognition_gap
 
+omit [DecidableEq P] [Fintype P] [Fintype J] in
 /-- **NEGATIVE (derived): imperfect gates cannot yield par
 receipts**; shortfall is exactly the receivables increment. -/
 theorem negative_imperfect_gates_shortfall
@@ -683,6 +709,7 @@ theorem negative_imperfect_gates_shortfall
 
 #print axioms EconomicEventRecognition.negative_imperfect_gates_shortfall
 
+omit [Fintype J] in
 /-- **Headline: economic event recognition at one package.**
 At one package, date and supplied hypothesis record, the contract,
 ledger, book and gate legs hold together; every leg is cited or
@@ -886,8 +913,7 @@ theorem witness :
         refine List.Pairwise.cons ?_
           (List.Pairwise.cons ?_ List.Pairwise.nil)
         · intro a ha
-          simp only [witnessHist, List.mem_cons, List.mem_singleton,
-            List.not_mem_nil, or_false] at ha
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
           rw [ha]
         · intro a ha
           simp at ha

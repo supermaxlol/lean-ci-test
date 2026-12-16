@@ -174,6 +174,7 @@ structure SuppliedCaps where
 
 #print axioms UniformFiniteHorizonBounds.SuppliedCaps
 
+omit [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Domain bounds, uniform by construction.** Every state in
 the Stage 1254 invariant domain satisfies capital bounds from
 `b`, share bounds from the simplex, cash and reserve floors
@@ -207,6 +208,7 @@ theorem state_uniform_bounds
 
 #print axioms UniformFiniteHorizonBounds.state_uniform_bounds
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- **Regime bounds, uniform by construction.** Every
 Stage 1255 derived-regime selection has positive labour,
 non-negative distribution, retained cash and issuance, an
@@ -234,6 +236,7 @@ theorem selection_uniform_bounds
 
 #print axioms UniformFiniteHorizonBounds.selection_uniform_bounds
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Uniform bounds for a coherent family, with consistent
 restrictions.** Supplied: a finite family, an infinite
 equilibrium, and projection agreement of each finite member
@@ -249,11 +252,11 @@ theorem uniform_bounds_of_coherent_family
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
-      FiniteToInfinite.projState (eq T).state t
+      FiniteToInfinite.projState ((eq T).state t)
         = FiniteToInfinite.projState (inf.state t)) :
     (∀ (T t : ℕ), t ≤ T →
       b.Kmin ≤ ((eq T).state t).K ∧
@@ -278,8 +281,8 @@ theorem uniform_bounds_of_coherent_family
       inf.price t
         = JointComputeFactorChoice.unitCost par.q par.a) ∧
     ∀ (T T' t : ℕ), t ≤ min T T' →
-      FiniteToInfinite.projState (eq T).state t
-        = FiniteToInfinite.projState (eq T').state t := by
+      FiniteToInfinite.projState ((eq T).state t)
+        = FiniteToInfinite.projState ((eq T').state t) := by
   have hKB : ∀ (y : ℝ), b.Kmin ≤ y → y ≤ b.Kmax →
       |y| ≤ uniformConstant par b := by
     intro y hlo hhi
@@ -322,13 +325,13 @@ theorem uniform_bounds_of_coherent_family
         par menu b (inf.state t) hdom
     exact ⟨h1, h2, h3, h4, h5, hKB _ h1 h2, hKcB _ h3 h4,
       inf.price_eq t⟩
-  · have htT : t ≤ T := le_trans (min_le_left T T') ht
-    have htT' : t ≤ T' := le_trans (min_le_right T T') ht
+  · have htT : t ≤ T := le_trans ht (min_le_left T T')
+    have htT' : t ≤ T' := le_trans ht (min_le_right T T')
     rw [hagree T t htT, hagree T' t htT']
 
-#print axioms
-  UniformFiniteHorizonBounds.uniform_bounds_of_coherent_family
+#print axioms UniformFiniteHorizonBounds.uniform_bounds_of_coherent_family
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline: canonical uniform bounds with consistent
 finite restrictions.** Supplied: parameters and validity,
 menu, domain bounds with positive floors, a closed good set,
@@ -349,16 +352,16 @@ theorem canonical_uniform_bounds
     (rule : FiniteToInfinite.SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
         par menu b),
       inf.state 0 = s0 ∧
       (∀ (T t : ℕ), t ≤ T →
-        FiniteToInfinite.projState (eq T).state t
+        FiniteToInfinite.projState ((eq T).state t)
           = FiniteToInfinite.projState (inf.state t)) ∧
       (∀ (T T' t : ℕ), t ≤ min T T' →
-        FiniteToInfinite.projState (eq T).state t
-          = FiniteToInfinite.projState (eq T').state t) ∧
+        FiniteToInfinite.projState ((eq T).state t)
+          = FiniteToInfinite.projState ((eq T').state t)) ∧
       (∀ (T t : ℕ), t ≤ T →
         |((eq T).state t).K| ≤ uniformConstant par b ∧
         |((eq T).state t).Kc| ≤ uniformConstant par b ∧
@@ -385,6 +388,7 @@ theorem canonical_uniform_bounds
 
 #print axioms UniformFiniteHorizonBounds.canonical_uniform_bounds
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Diagonal extraction for the deterministic family, with
 the limit identified.** The horizon-truncated goods-capital
 family — capital up to the horizon, domain floor beyond it —
@@ -400,11 +404,11 @@ theorem truncated_diagonal_limit
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
-      FiniteToInfinite.projState (eq T).state t
+      FiniteToInfinite.projState ((eq T).state t)
         = FiniteToInfinite.projState (inf.state t)) :
     ∃ (φ : ℕ → ℕ) (L : ℕ → ℝ), StrictMono φ ∧
       ∀ t : ℕ,
@@ -421,17 +425,16 @@ theorem truncated_diagonal_limit
         ≤ uniformConstant par b := by
     intro T t
     by_cases ht : t ≤ T
-    · rw [if_pos ht]
+    · rw [ite_eq_left ht]
       exact (hfin T t ht).2.2.2.2.2.1
-    · rw [if_neg ht]
+    · rw [ite_eq_right ht]
       unfold uniformConstant
       have hnonneg : (0 : ℝ) ≤ |b.Kmax| + |b.Kcmin| + |b.Kcmax|
           + |JointComputeFactorChoice.unitCost par.q par.a|
           + 1 := by positivity
       linarith [hnonneg]
   obtain ⟨φ, L, hφ, hlim⟩ :=
-    StochasticCRRAInfinite.diagonal_subsequence (S := Fin 1)
-      (I := Fin 1)
+    StochasticCRRAInfinite.diagonal_subsequence
       (a := fun (T t : ℕ) =>
         if t ≤ T then ((eq T).state t).K else b.Kmin)
       (B := uniformConstant par b) hbound
@@ -443,7 +446,7 @@ theorem truncated_diagonal_limit
       hφ.tendsto_atTop
     rw [Filter.tendsto_atTop] at htop
     filter_upwards [htop t] with n hn
-    rw [if_pos hn]
+    rw [ite_eq_left hn]
     have hproj := hagree (φ n) t hn
     have hK := congrArg FiniteToInfinite.StateProjection.K hproj
     simpa [FiniteToInfinite.projState] using hK
@@ -451,11 +454,13 @@ theorem truncated_diagonal_limit
       (fun n : ℕ =>
         if t ≤ φ n then ((eq (φ n)).state t).K else b.Kmin)
       Filter.atTop (nhds ((inf.state t).K)) :=
-    Filter.Tendsto.congr' hev tendsto_const_nhds
+    Filter.Tendsto.congr' (Filter.EventuallyEq.symm hev)
+      tendsto_const_nhds
   exact (tendsto_nhds_unique hlim' (hlim t)).symm
 
 #print axioms UniformFiniteHorizonBounds.truncated_diagonal_limit
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Supplied ceilings extend the derived bounds.** Given
 supplied ceilings for cash, escrow, retained cash and labour
 along a finite family, every date before the horizon carries
@@ -468,7 +473,7 @@ theorem supplied_caps_extend
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
     (caps : SuppliedCaps)
     (hcash : ∀ (T t : ℕ), t ≤ T →
       ((eq T).state t).stocks.cash ≤ caps.cashCap)
@@ -503,19 +508,19 @@ uniformity in `canonical_uniform_bounds` comes from
 horizon-free domain constants, and this exhibit is why that
 source matters. -/
 theorem per_horizon_bounds_not_uniform :
-    (∀ T : ℕ, ∃ B : ℝ, ∀ t : ℕ, |(T : ℝ)| ≤ B) ∧
+    (∀ T : ℕ, ∃ B : ℝ, ∀ _t : ℕ, |(T : ℝ)| ≤ B) ∧
     ¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B := by
   constructor
   · intro T
-    exact ⟨(T : ℝ), fun (_ : ℕ) => le_abs_self (T : ℝ)⟩
+    exact ⟨(T : ℝ), fun (_ : ℕ) => by
+      rw [abs_of_nonneg (Nat.cast_nonneg T)]⟩
   · rintro ⟨B, hB⟩
     obtain ⟨T, hT⟩ := exists_nat_gt B
     have hle := hB T
     rw [abs_of_nonneg (Nat.cast_nonneg T)] at hle
     linarith [hT, hle]
 
-#print axioms
-  UniformFiniteHorizonBounds.per_horizon_bounds_not_uniform
+#print axioms UniformFiniteHorizonBounds.per_horizon_bounds_not_uniform
 
 /-- **NEGATIVE: a floor is not a ceiling.** No constant caps
 every quantity above a given floor. The Stage 1254 domain
@@ -548,7 +553,7 @@ theorem boundaries_negative :
         (fun T : ℕ => if t ≤ T then (1 : ℝ) else 0)
         Filter.atTop (nhds 1)) ∧
       ∀ T : ℕ, |(if T + 1 ≤ T then (1 : ℝ) else 0) - 1| = 1) ∧
-    ¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B ∧
+    (¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B) ∧
     ∀ floor : ℝ, ¬ ∃ B : ℝ, ∀ c : ℝ, floor ≤ c → c ≤ B := by
   exact ⟨FiniteToInfinite.zero_filling_not_uniform,
     per_horizon_bounds_not_uniform.2,
@@ -563,19 +568,18 @@ of the stage at explicit numbers; it is not a cash ceiling
 for the canonical economy, whose cash path Stage 1256 does
 not expose. -/
 theorem abstract_supplied_cap_witness :
-    (∀ (n t : ℕ), |(1 : ℝ)| ≤ 1) ∧
+    (∀ (_n _t : ℕ), |(1 : ℝ)| ≤ 1) ∧
     ∃ (φ : ℕ → ℕ) (L : ℕ → ℝ), StrictMono φ ∧
-      ∀ t : ℕ, Filter.Tendsto (fun n : ℕ => (1 : ℝ))
+      ∀ t : ℕ, Filter.Tendsto (fun _n : ℕ => (1 : ℝ))
         Filter.atTop (nhds (L t)) := by
   refine ⟨fun (_ _ : ℕ) => by norm_num, ?_⟩
   obtain ⟨φ, L, hφ, hlim⟩ :=
-    StochasticCRRAInfinite.diagonal_subsequence (S := Fin 1)
-      (I := Fin 1) (a := fun (_ _ : ℕ) => (1 : ℝ)) (B := 1)
+    StochasticCRRAInfinite.diagonal_subsequence
+      (a := fun (_ _ : ℕ) => (1 : ℝ)) (B := 1)
       (fun (_ _ : ℕ) => by norm_num)
   exact ⟨φ, L, hφ, hlim⟩
 
-#print axioms
-  UniformFiniteHorizonBounds.abstract_supplied_cap_witness
+#print axioms UniformFiniteHorizonBounds.abstract_supplied_cap_witness
 
 /-- **Non-vacuity witness.** The Stage 1256 stationary
 economy — one type, one input, one operator, unit stocks,
@@ -589,7 +593,7 @@ constant at every horizon and date, and the diagonal limit
 at date zero is the initial unit stock. -/
 theorem uniform_bounds_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
@@ -600,12 +604,13 @@ theorem uniform_bounds_witness :
       GoodStates par menu b Good ∧ s0 ∈ Good ∧
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
       s0.K = 1 ∧ s0.Kc = 1 ∧
-      (∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+      (∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := Unit)
+          par menu b T)
         (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
-          par menu b),
+          (P := Unit) par menu b),
         inf.state 0 = s0 ∧
         (∀ (T t : ℕ), t ≤ T →
-          FiniteToInfinite.projState (eq T).state t
+          FiniteToInfinite.projState ((eq T).state t)
             = FiniteToInfinite.projState (inf.state t)) ∧
         (∀ (T t : ℕ), t ≤ T →
           |((eq T).state t).K| ≤ uniformConstant par b) ∧
@@ -624,9 +629,11 @@ theorem uniform_bounds_witness :
       (J := Fin 1) (P := Unit) par V menu b Good hGood rule s0
       hs0 hbK hbKc
   refine ⟨par, V, menu, b, Good, s0, hGood, hs0, hbK, hbKc,
-    hK, hKc, eq, inf, hinf0, hagree,
-    fun (T t : ℕ) (ht : t ≤ T) => (hfin T t ht).1,
-    fun (t : ℕ) => ⟨(hinf t).1, (hinf t).2.2⟩⟩
+    hK, hKc, ⟨eq, inf, hinf0, hagree, ?_, ?_⟩⟩
+  · intro T t ht
+    exact (hfin T t ht).1
+  · intro t
+    exact ⟨(hinf t).1, (hinf t).2.2⟩
 
 #print axioms UniformFiniteHorizonBounds.uniform_bounds_witness
 
@@ -634,7 +641,39 @@ theorem uniform_bounds_witness :
 boundaries, in force unchanged; uniform bounds here do not
 repair pointwise-not-uniform, bubble, or concentration
 legs. -/
-def regression1276Boundaries :=
+theorem regression1276Boundaries :
+    ((∀ t : ℕ, Filter.Tendsto
+        (fun T : ℕ => if t ≤ T then (1 : ℝ) else 0)
+        Filter.atTop (nhds 1)) ∧
+      ∀ T : ℕ, |(if T + 1 ≤ T then (1 : ℝ) else 0) - 1| = 1) ∧
+    (FiatNoBubble.Prices (fun t => (1 / 2 : ℝ) ^ t)
+        (fun t => 1 * (1 / 2 : ℝ)⁻¹ ^ t) (fun _ => 0) ∧
+      ¬ FiatNoBubble.TVC (fun t => (1 / 2 : ℝ) ^ t)
+        (fun t => 1 * (1 / 2 : ℝ)⁻¹ ^ t)) ∧
+    ¬ Filter.Tendsto
+        (fun t => ComputeCapacityCycles.cycleK (1 / 2)
+          (2 - 1 / 2) 1 2 t) Filter.atTop (nhds 1) ∧
+    (∃ T : ℕ, ¬ ComputeProjectViabilityPath.Viable
+        ViabilityForever.witnessBudgetShocked (fun _ => 4)
+        (fun _ => 1) (fun _ => 1 / 4) (fun _ => 0) (fun _ => 0)
+        (fun _ => True) 4 (2 + T)) ∧
+    Filter.Tendsto (fun t =>
+        UnequalPatienceComputeGE.sharePath (1 / 4) 1
+          (OwnershipShareMap.weightsOf
+            (OwnershipShareMap.witnessParamsOf 1))
+          (![1 / 2, 1 / 2] : Fin 2 → ℝ) t 1) Filter.atTop (nhds 1) ∧
+    (∃ (bud : Unit → ComputeFirmBudgetPath.Budget)
+      (cons : ℕ → ℝ),
+      (∀ T, ComputeSystemViability.SystemViable bud
+          (fun _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
+          (fun _ => 0) (fun _ => True) 0 0 T) ∧
+      ∀ t, cons t < 1) ∧
+    (1 / 2 : ℝ) < ![3 / 5, 1 / 5, 1 / 5] 0 ∧
+      CaptureConcentration.herf ![3 / 5, 1 / 5, 1 / 5]
+        = 11 / 25 ∧
+      ∀ i, ¬ VotingPower.Decisive
+        (DynamicOwnershipVoteCaps.cappedWeights (2 / 5)
+          ![3 / 5, 1 / 5, 1 / 5]) (1 / 2) {i} :=
   InfiniteCapstone.boundaries_m5
 
 #print axioms UniformFiniteHorizonBounds.regression1276Boundaries

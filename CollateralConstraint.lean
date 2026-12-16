@@ -136,6 +136,7 @@ def investmentR0 (subscribed : ℝ) (op : OperatorFunds ι)
     (i : ι) : ℝ :=
   investmentR0At (op.ownFunds i) subscribed (op.sought i)
 
+omit [Fintype ι] in
 /-- The borrowing bound is non-negative at a valid toggle and
 non-negative land value. -/
 theorem borrowingBound_nonneg
@@ -146,6 +147,7 @@ theorem borrowingBound_nonneg
     0 ≤ borrowingBound terms op i :=
   mul_nonneg hvalid.collateral_mem.1 hland
 
+omit [Fintype ι] in
 /-- **Zero land, zero borrowing bound.** An operator with no
 pledgeable land may borrow nothing against collateral, at any
 pledgeability share. -/
@@ -157,6 +159,7 @@ theorem zero_land_zero_borrowing
   unfold borrowingBound borrowingBoundAt
   rw [hland, mul_zero]
 
+omit [Fintype ι] in
 /-- Any non-negative debt within the bound of a zero-land
 operator is zero. -/
 theorem zero_land_debt_zero
@@ -169,6 +172,7 @@ theorem zero_land_debt_zero
   rw [zero_land_zero_borrowing terms op i hland] at hbound
   linarith
 
+omit [Fintype ι] in
 /-- **Headline, R1 arm: a zero-land operator with zero own
 funds invests zero in R1**, however large the amount sought and
 whatever the pledgeability share. The hypotheses are about
@@ -210,6 +214,7 @@ theorem investment_r1_eq_sought_of_bound
   unfold investmentR1At
   rw [min_eq_left hcover, max_eq_right hsought]
 
+omit [Fintype ι] in
 /-- **Headline, R0 arm: the same zero-land, zero-own-funds
 operator invests the full amount sought, positively, in R0**
 when profit-sharing subscriptions clear in the Stage 1207 sense:
@@ -220,7 +225,7 @@ theorem zero_land_investment_r0_positive
     {κ : Type*} [Fintype κ]
     (m : EndogenousComputeSubscriptions.SubscriptionMarket κ)
     (op : OperatorFunds ι) (i : ι)
-    (hland : op.landValue i = 0)
+    (_hland : op.landValue i = 0)
     (hown : op.ownFunds i = 0)
     (hsought : op.sought i = m.sought)
     (hpos : 0 < m.sought)
@@ -271,6 +276,7 @@ theorem r0_financeable_of_clearing
     (EndogenousComputeSubscriptions.subscribed m) K R xs).mpr
     (by rw [hsub]; exact hreq)
 
+omit [Fintype ι] in
 /-- **The gap quantified.** At zero land and zero own funds,
 with subscribed funds at least the amount sought, R0 investment
 exceeds R1 investment by exactly the amount sought. -/
@@ -296,10 +302,11 @@ as a prediction. -/
 theorem investment_r1_mono_chi {χ₁ χ₂ : ℝ} (hχ : χ₁ ≤ χ₂)
     (own land sought : ℝ) (hland : 0 ≤ land) :
     investmentR1At own χ₁ land sought
-      ≤ investmentR1At own χ₂ land sought :=
-  max_le_max le_rfl (min_le_min le_rfl
-    (add_le_add_left
-      (mul_le_mul_of_nonneg_right hχ hland) own))
+      ≤ investmentR1At own χ₂ land sought := by
+  unfold investmentR1At borrowingBoundAt
+  exact max_le_max le_rfl (min_le_min le_rfl
+    (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_right hχ hland)))
 
 /-- R1 investment is monotone in pledgeable land value at a
 non-negative pledgeability share. -/
@@ -307,10 +314,11 @@ theorem investment_r1_mono_land {land₁ land₂ : ℝ}
     (hland : land₁ ≤ land₂)
     (own χ sought : ℝ) (hχ : 0 ≤ χ) :
     investmentR1At own χ land₁ sought
-      ≤ investmentR1At own χ land₂ sought :=
-  max_le_max le_rfl (min_le_min le_rfl
-    (add_le_add_left
-      (mul_le_mul_of_nonneg_left hland hχ) own))
+      ≤ investmentR1At own χ land₂ sought := by
+  unfold investmentR1At borrowingBoundAt
+  exact max_le_max le_rfl (min_le_min le_rfl
+    (add_le_add le_rfl
+      (mul_le_mul_of_nonneg_left hland hχ)))
 
 /-- **Aggregation, stated explicitly.** Operator debts within
 their collateral bounds sum to at most the pledgeability share
@@ -329,6 +337,7 @@ theorem aggregate_borrowing_bound
         unfold borrowingBound borrowingBoundAt
         rw [Finset.mul_sum]
 
+omit [Fintype ι] in
 /-- **NEGATIVE: collateral is not productivity.** Two operators
 identical in gross return, own funds and amount sought, the
 first with zero land and the second with land whose bound
@@ -358,6 +367,7 @@ theorem collateral_not_productivity
       exact hcover
   exact ⟨hi, hj, by rw [hi, hj, ← hsought]; exact hpos, hreturn⟩
 
+omit [Fintype ι] in
 /-- **NEGATIVE: R0 access is not free.** With zero aggregate
 saving and zero retained cash, no subscription issue of
 positive size clears (Stage 1207
@@ -410,7 +420,7 @@ theorem pledgeable_coverage_necessary
 
 /-- Witness toggle: debt allowed, quoted gross rate `3 / 2`,
 cap `1`, pledgeability share `χ = 1 / 2`. -/
-def witnessTerms : DebtRegimeEquilibrium.DebtTerms where
+noncomputable def witnessTerms : DebtRegimeEquilibrium.DebtTerms where
   allowed := true
   grossRate := 3 / 2
   cap := 1
@@ -419,7 +429,7 @@ def witnessTerms : DebtRegimeEquilibrium.DebtTerms where
 /-- Witness operators: land `(0, 2)`, own funds `(0, 0)`,
 amount sought `(1 / 2, 1 / 2)`, gross return `(3 / 2, 3 / 2)`
 — identical returns, differing only in land. -/
-def witnessOp : OperatorFunds (Fin 2) where
+noncomputable def witnessOp : OperatorFunds (Fin 2) where
   landValue := ![0, 2]
   ownFunds := ![0, 0]
   sought := ![1 / 2, 1 / 2]
@@ -428,7 +438,7 @@ def witnessOp : OperatorFunds (Fin 2) where
 /-- Witness subscription market: one household type with saving
 `1 / 2`, retained cash `0`, amount sought `1 / 2` — aggregate
 saving exactly covers the issue. -/
-def witnessMarket :
+noncomputable def witnessMarket :
     EndogenousComputeSubscriptions.SubscriptionMarket (Fin 1)
     where
   saving := ![1 / 2]

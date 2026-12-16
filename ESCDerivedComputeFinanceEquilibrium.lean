@@ -540,7 +540,7 @@ theorem acceptance_tests_wave8 :
           (r.payoff s) = 0) ∧
     (∀ {A : Type*} [Fintype A] [DecidableEq A]
         (X : ComputeEscrowReserveWaterfall.EscrowReserveState A),
-        X.escrow.phase = .released → ∀ seed : A,
+        X.escrow.phase = .released → ∀ _seed : A,
         X.escrow.funds.builderPaid = X.terms.construction ∧
         X.escrow.funds.escrow = 0 ∧ X.budget.freeCash 0 = 0 ∧
         X.terms.reserve ≤ X.budget.reserve0) ∧
@@ -797,7 +797,7 @@ existence (Stage 1244), metering truth and almost-sure ruin remain
 open; no complete-ESC-economy claim is made. -/
 theorem boundaries_wave8 :
     (∀ {P K : Type*} [DecidableEq K]
-        {adm upholds closed : ℕ → Prop}
+        {_adm _upholds _closed : ℕ → Prop}
         (L : ComputeEventRevenueLedger.RevenueLedger P K),
         (∀ t, (L.state t).paid = ∅) → ∀ t : ℕ,
         ComputeEventRevenueLedger.settledAt L t = 0 ∧

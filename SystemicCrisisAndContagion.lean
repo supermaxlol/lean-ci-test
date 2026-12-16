@@ -377,7 +377,7 @@ distress at node two is the shortfall of the loss against the first two
 buffers together and distress at node three is the shortfall against all
 three buffers: buffers in series add. -/
 theorem cascade_propagation_thresholds (c : CrisisSystem) (loss : ℝ)
-    (hb1 : 0 ≤ c.buffer1) (hb2 : 0 ≤ c.buffer2) (hb3 : 0 ≤ c.buffer3) :
+    (_hb1 : 0 ≤ c.buffer1) (hb2 : 0 ≤ c.buffer2) (hb3 : 0 ≤ c.buffer3) :
     (0 < distress2 c loss ↔ c.buffer2 < transmitted12 c loss) ∧
     (0 < distress3 c loss ↔ c.buffer3 < transmitted23 c loss) ∧
     (distress1 c loss ≤ c.exposure12 →
@@ -473,7 +473,7 @@ gross transmitted loss is at most the sum of the exposures at non-negative
 exposures, distress is non-negative at every node, and every distress and
 transmitted loss is monotone in the initial loss. -/
 theorem gross_amplification_bounds (c : CrisisSystem)
-    (he12 : 0 ≤ c.exposure12) (he23 : 0 ≤ c.exposure23) :
+    (_he12 : 0 ≤ c.exposure12) (_he23 : 0 ≤ c.exposure23) :
     (∀ loss : ℝ, transmitted12 c loss ≤ distress1 c loss) ∧
     (∀ loss : ℝ, transmitted12 c loss ≤ c.exposure12) ∧
     (∀ loss : ℝ, transmitted23 c loss ≤ distress2 c loss) ∧

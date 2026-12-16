@@ -134,6 +134,7 @@ def SupportCompatibility (d : Data S G I) : Prop :=
   ∀ (p : G → ℝ), (∀ (c : G), p c ∈ Set.Icc (0 : ℝ) 1) →
     Compatible d p
 
+omit [Nonempty G] in
 /-- The Stage 1287 adoption kernel is a Stage 1040 stochastic
 kernel whenever the adoption rule lies in the unit interval. This
 is the governance marginal of the joint kernel, stated in the
@@ -156,6 +157,7 @@ theorem govKernel_stochastic (prop : G → G) (p : G → ℝ)
     rw [Finset.sum_add_distrib]
     simp
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- Every entry of the joint kernel is non-negative when the
 economic kernel is stochastic and the adoption rule lies in the
 unit interval: a product of two non-negative transition weights. -/
@@ -168,6 +170,7 @@ theorem jointKernel_nonneg (P : S → S → ℝ)
   exact mul_nonneg (hP.1 x.1 y.1)
     ((govKernel_stochastic (G := G) prop p hp).1 x.2 y.2)
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- Each row of the joint kernel sums to one: the double sum over
 successor pairs factorises into the economic row sum and the
 governance row sum, each of which is one. -/
@@ -185,6 +188,7 @@ theorem jointKernel_row_sum (P : S → S → ℝ)
   simp_rw [← Finset.mul_sum, hgov, mul_one]
   exact hP.2 x.1
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- The joint kernel is a stochastic kernel in the Stage 1040
 sense. This is the sense in which the governance successor is
 compatible with the stochastic economic successor at the level of
@@ -197,6 +201,7 @@ theorem jointKernel_stochastic (P : S → S → ℝ)
   ⟨jointKernel_nonneg (S := S) (G := G) P hP prop p hp,
     jointKernel_row_sum (S := S) (G := G) P hP prop p hp⟩
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [Nonempty G] in
 /-- No third branch: a successor governance state that is neither
 the status quo nor the agenda proposal is reached with joint
 probability zero, whatever the shock does. The governance
@@ -208,6 +213,7 @@ theorem jointKernel_apply_of_neither (P : S → S → ℝ)
   unfold jointKernel MarkovGovernance.kernelOf
   simp [h1, h2]
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- The economic marginal of the joint kernel is the economic
 kernel: summing the joint weight over successor governance
 states returns the shock transition weight exactly. Governance
@@ -223,6 +229,7 @@ theorem jointKernel_marginal_econ (P : S → S → ℝ)
   dsimp only
   rw [← Finset.mul_sum, hgov, mul_one]
 
+omit [DecidableEq S] [Nonempty S] [Fintype G] [Nonempty G] in
 /-- The governance marginal of the joint kernel is the adoption
 kernel: summing the joint weight over successor shocks returns
 the adoption transition weight exactly, provided the economic
@@ -237,6 +244,7 @@ theorem jointKernel_marginal_gov (P : S → S → ℝ)
   dsimp only
   rw [← Finset.sum_mul, hP.2 s, one_mul]
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- Expectations of shock-only quantities under the joint kernel
 factor through the economic kernel: governance is irrelevant to
 the expected value of a function of the successor shock alone. -/
@@ -258,6 +266,7 @@ theorem joint_expect_econ (P : S → S → ℝ) (prop : G → G)
     (fun (c' : G) (_ : c' ∈ Finset.univ) => by ring),
     ← Finset.mul_sum, hgov c, mul_one]
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- Expectations of governance-only quantities under the joint
 kernel factor through the adoption kernel: the shock is
 irrelevant to the expected value of a function of the successor
@@ -278,6 +287,7 @@ theorem joint_expect_gov (P : S → S → ℝ)
     (fun (s' : S) (_ : s' ∈ Finset.univ) => by ring),
     ← Finset.mul_sum, hP.2 s, mul_one]
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- The Stage 1040 expectation algebra applies to the joint
 kernel: constants are preserved. Cited, not re-proved. -/
 theorem joint_expect_const (P : S → S → ℝ)
@@ -289,6 +299,7 @@ theorem joint_expect_const (P : S → S → ℝ)
   StochasticEconomy.expect_const (S := S × G)
     (jointKernel_stochastic (S := S) (G := G) P hP prop p hp) k x
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- Monotonicity of joint expectation, by Stage 1040 applied to
 the joint kernel. -/
 theorem joint_expect_mono (P : S → S → ℝ)
@@ -301,6 +312,7 @@ theorem joint_expect_mono (P : S → S → ℝ)
   StochasticEconomy.expect_mono (S := S × G)
     (jointKernel_stochastic (S := S) (G := G) P hP prop p hp) h x
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- A pointwise cap on a successor quantity caps its joint
 expectation, by Stage 1040 `expect_le_max` on the joint kernel. -/
 theorem joint_expect_le_of_le (P : S → S → ℝ)
@@ -312,6 +324,7 @@ theorem joint_expect_le_of_le (P : S → S → ℝ)
   StochasticEconomy.expect_le_max (S := S × G)
     (jointKernel_stochastic (S := S) (G := G) P hP prop p hp) hM x
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- A pointwise floor on a successor quantity floors its joint
 expectation, from monotonicity against the constant floor. -/
 theorem joint_expect_ge_of_ge (P : S → S → ℝ)
@@ -325,6 +338,7 @@ theorem joint_expect_ge_of_ge (P : S → S → ℝ)
   rwa [joint_expect_const (S := S) (G := G) P hP prop p hp m x]
     at hmono
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [Nonempty G] [Fintype I] [DecidableEq I] [Nonempty I] in
 /-- Sufficient condition for the supplied interface, derived:
 if the menu embedding and the contingent rule agree in issuance
 low rule and quota at every governance state and every shock,
@@ -344,6 +358,7 @@ theorem supportCompatibility_of_coherence (d : Data S G I)
     (_ : 0 < jointKernel d.econKernel d.prop p (s, c) (s', c')) =>
     ⟨hlo c' s', hq c' s'⟩
 
+omit [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- A positive-probability joint successor forces both marginal
 weights to be positive: the shock transition and the adoption
 transition each carry positive weight. Compatibility therefore
@@ -361,43 +376,47 @@ theorem pos_joint_imp_pos_marginals (P : S → S → ℝ)
     (govKernel_stochastic (G := G) prop p hp).1 c c'
   constructor
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have heq : P s s' = 0 := le_antisymm hcon h1
     rw [heq, zero_mul] at hpos
     exact lt_irrefl 0 hpos
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have heq : MarkovGovernance.kernelOf prop p c c' = 0 :=
       le_antisymm hcon h2
     rw [heq, mul_zero] at hpos
     exact lt_irrefl 0 hpos
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [DecidableEq G] [Nonempty G] [Fintype I] [DecidableEq I] [Nonempty I] in
 /-- The dated contingent rule is nonanticipating along any
-declared-shock path, cited from Stage 1235
-`contingent_rule_validity`: agreement of declared shocks up to a
+declared-shock path (Stage 1235 `contingent_rule_validity`,
+proved here by unfolding `datedRule`, since citing that
+conjunction leaves its unused closed-run leg's universe
+levels undetermined): agreement of declared shocks up to a
 date gives agreement of realised constitutions up to that date.
 In the joined economy this says the constitution in force never
 depends on shocks not yet realised. -/
 theorem dated_rule_nonanticipating (d : Data S G I)
-    (c0 : ComputeConstitutionalAmendments.Constitution)
-    (w : I → ℝ) (hw : ∀ (i : I), 0 ≤ w i) (T : Finset I)
+    (_c0 : ComputeConstitutionalAmendments.Constitution)
+    (w : I → ℝ) (_hw : ∀ (i : I), 0 ≤ w i) (_T : Finset I)
     (σ : ℕ → S) (σ' : ℕ → S) (t : ℕ)
     (hagree : ∀ (k : ℕ), k ≤ t → σ k = σ' k)
     (k : ℕ) (hk : k ≤ t) :
     StateContingentComputeGovernance.datedRule d.contingent σ k =
-      StateContingentComputeGovernance.datedRule d.contingent σ' k :=
-  (StateContingentComputeGovernance.contingent_rule_validity
-    (S := S) (ι := I) c0 d.contingent w hw T).2.2.1 σ σ' t hagree
-    k hk
+      StateContingentComputeGovernance.datedRule d.contingent σ' k := by
+  unfold StateContingentComputeGovernance.datedRule
+  rw [hagree k hk]
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [DecidableEq G] [Nonempty G] [Fintype I] [DecidableEq I] [Nonempty I] in
 /-- Version accounting and the realised issuance low rule along a
-declared-shock path, cited from Stage 1235: when every contingent
+declared-shock path (Stage 1235, by unfolding `datedRule`
+for the same universe reason): when every contingent
 rule carries the contingent version, the dated rule carries it at
 every date and its low rule is the contingent low rule at the
 declared shock. -/
 theorem dated_rule_version_and_lam (d : Data S G I)
-    (c0 : ComputeConstitutionalAmendments.Constitution)
-    (w : I → ℝ) (hw : ∀ (i : I), 0 ≤ w i) (T : Finset I)
+    (_c0 : ComputeConstitutionalAmendments.Constitution)
+    (w : I → ℝ) (_hw : ∀ (i : I), 0 ≤ w i) (_T : Finset I)
     (hvers : ∀ (s : S),
       (d.contingent.rule s).version = d.contingent.version)
     (σ : ℕ → S) (t : ℕ) :
@@ -409,9 +428,9 @@ theorem dated_rule_version_and_lam (d : Data S G I)
           d.contingent (σ t) =
         (StateContingentComputeGovernance.datedRule
           d.contingent σ t).lo :=
-  (StateContingentComputeGovernance.contingent_rule_validity
-    (S := S) (ι := I) c0 d.contingent w hw T).2.1 hvers σ t
+  ⟨rfl, hvers (σ t), rfl⟩
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [DecidableEq G] [Nonempty G] [Nonempty I] in
 /-- Emergency sunset, cited from Stage 1235
 `emergency_powers_form`: once the good shock is declared at every
 date from some date on, the dated rule is the good-shock
@@ -430,6 +449,7 @@ theorem emergency_sunset (d : Data S G I) (w : I → ℝ)
     (S := S) (ι := I) d.contingent w hw b g T).2.2.2.2.2.1 σ T0 hσ
     t ht
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [Fintype G] [DecidableEq G] [Nonempty G] [Nonempty I] in
 /-- At quotas at least one half, the proposal and the status quo
 cannot both beat each other at the same payoff, cited from Stage
 1287. In the joined economy this is what keeps the adoption rule
@@ -445,6 +465,7 @@ theorem beats_not_both_ways_joint (d : Data S G I)
     (w := d.weights) (q := d.quota) (prop := d.prop)
     (pay := d.pay) hw hq c
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- The continuation value at any fixed adoption rule exists, is
 unique, and is the limit of value iteration, cited from Stage
 1287. The value leg of the joined economy is therefore pinned
@@ -465,6 +486,7 @@ theorem stationary_value_unique_joint (d : Data S G I)
   MarkovGovernance.stationary_value_exists_unique (G := G) (I := I)
     d.prop d.pay hβ hβ1 (p := p) hp
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [DecidableEq G] [Nonempty G] [DecidableEq I] [Nonempty I] in
 /-- Pure equilibrium at a status-quo agenda, cited from Stage
 1287: if the agenda only ever proposes the status quo, never
 adopting is a stationary voting equilibrium. Pure existence
@@ -480,6 +502,7 @@ theorem pure_status_quo_equilibrium (d : Data S G I)
     (w := d.weights) (q := d.quota) (pay := d.pay) (β := d.beta)
     hw hq hβ hβ1
 
+omit [Fintype I] [DecidableEq I] [Nonempty I] [DecidableEq S] [Nonempty S] [Nonempty G] in
 /-- The expected successor capital quantity under the joint
 kernel lies between any supplied floor and cap that bound it
 pointwise. This is the economic quantity leg of the headline,
@@ -506,6 +529,7 @@ theorem capital_expectation_between (d : Data S G I)
       p hp (fun (y : S × G) => d.capitalNext y.1 y.2) M
       (fun (y : S × G) => hM y.1 y.2) (s, c)⟩
 
+omit [DecidableEq S] [Nonempty S] [Nonempty I] in
 /-- **Headline: one stochastic governed economy.** Under
 non-negative weights, quotas at least one half, a discount factor
 in the unit interval, bounded payoffs, a stochastic economic
@@ -636,6 +660,7 @@ theorem negative_no_universal_compatibility :
     negative_incompatible_successor_positive_prob
   exact hbad (huniv d hP (fun (_ : Fin 2) => 1) hp 0 0 1 1 hpos)
 
+omit [Fintype S] [DecidableEq S] [Nonempty S] [DecidableEq G] [Fintype I] [DecidableEq I] in
 /-- **NEGATIVE: no continuation value at discount factor one,**
 cited from Stage 1287. The discount strengthening in the
 headline is essential in the joined economy exactly as in the
@@ -677,14 +702,14 @@ quota fixed at one half, audit budget and version varying with
 the state so the witness is not a constant menu in every field.
 Compatibility in the witness is through the two compared fields,
 exactly as the definition requires. -/
-def witnessConstitutionOf (c : Fin 2) :
+noncomputable def witnessConstitutionOf (c : Fin 2) :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1 / 2, 1 / 2, 2 / 3, 1, (c.val : ℝ) + 2, 2, 2, c.val + 1⟩
 
 /-- The witness contingent rule at a shock: low rule and quota
 fixed at one half, audit budget and version varying with the
 shock. The declaring coalition is holder zero at each shock. -/
-def witnessContingent :
+noncomputable def witnessContingent :
     StateContingentComputeGovernance.ContingentConstitution
       (Fin 2) (Fin 2) :=
   ⟨fun (s : Fin 2) =>
@@ -698,7 +723,7 @@ state index, discount one half, and successor capital one plus
 the successor shock index. Every headline hypothesis is verified
 numerically below; nothing is vacuous and the shock, payoff and
 capital components are non-degenerate. -/
-def witnessData : Data (Fin 2) (Fin 2) (Fin 2) where
+noncomputable def witnessData : Data (Fin 2) (Fin 2) (Fin 2) where
   econKernel := fun (_ : Fin 2) (_ : Fin 2) => 1 / 2
   prop := id
   weights := fun (_ : Fin 2) (_ : Fin 2) => 1 / 2

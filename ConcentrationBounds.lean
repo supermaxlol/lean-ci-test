@@ -40,7 +40,8 @@ redefined. No fourth Herfindahl is introduced.
   bounded by that quantity, and the top holder's share is at
   least `1 / (1 + ∑ j, (β j / β i) ^ t * (x0 j / x0 i))` along
   the path. In the unique-maximum regime `herf → 1` along the
-  path (`herf_tendsto_one`): the base implies this (Stage 1259
+  path (`herf_tendsto_one`): the base implies this (Stage 1181
+  `patient_concentration`, wrapped by Stage 1259
   `limit_no_grant_unique_max`) but does not state it.
 * `cap_bounds_vote_not_shares` (NEGATIVE): a vote cap bounds
   capped voting weight, not cash-flow concentration. At
@@ -80,7 +81,11 @@ redefined. No fourth Herfindahl is introduced.
   joined saving step; not applied here).
 
 **Built on.** Stages 1257 (`weightsOf`), 1259
-(`ratio_step_joined`, `limit_no_grant_unique_max`), 1083
+(`ratio_step_joined`), 1181 (`patient_concentration`, cited
+directly in place of its Stage 1259 wrapper
+`limit_no_grant_unique_max`, whose statement carries
+`[Fintype κ] [Fintype J] [DecidableEq J]` instances this
+stage does not assume), 1083
 (`herf`, `herfindahl_ge`, `herfindahl_le_max`), 1229
 (`concentration_power_link`), 1231 (`CapHolds`,
 `cappedWeights`, `cap_not_decentralisation`,
@@ -112,11 +117,13 @@ namespace ConcentrationBounds
 
 variable {I κ J : Type*} [Fintype I] [DecidableEq I]
 
+omit [DecidableEq I] in
 /-- Bridge: Stage 1083 `herf` is Stage 422 `hhi`. -/
 theorem herf_eq_hhi (x : I → ℝ) :
     CaptureConcentration.herf x = CycleOwnershipDynamics.hhi x :=
   rfl
 
+omit [DecidableEq I] in
 /-- Bridge: Stage 1083 `herf` is Stage 881 `herf`. -/
 theorem herf_eq_reciprocal (x : I → ℝ) :
     CaptureConcentration.herf x = ReciprocalOwnership.herf x :=
@@ -166,6 +173,7 @@ theorem floor_bounds_top [Nonempty I] {x : I → ℝ} {f : ℝ}
 
 #print axioms ConcentrationBounds.floor_bounds_top
 
+omit [DecidableEq I] in
 /-- **Patience-gap rate along the joined path.** At full pro
 rata (`lamUsed = 1` form of Stage 1259), the ratio of holder
 `j`'s share to a positive holder `i`'s share at date `t` equals
@@ -245,8 +253,14 @@ theorem patience_gap_rate [Nonempty I]
 #print axioms ConcentrationBounds.patience_gap_rate
 
 /-- **Unique patience maximum: the index tends to one.** New
-statement; the share limits are Stage 1259
-`limit_no_grant_unique_max`. -/
+statement; the share limits are Stage 1181
+`patient_concentration` at the joined weights, the result
+Stage 1259 `limit_no_grant_unique_max` wraps. The Stage 1259
+statement itself carries `[Fintype κ] [Fintype J]
+[DecidableEq J]` instances (its module's `variable` line)
+that this stage does not assume, so the Stage 1181 form,
+which needs only `[Nonempty I]`, is cited directly and the
+statement below is unchanged. -/
 theorem herf_tendsto_one
     (par : ComputeEquilibriumParams I κ J) (γ : ℝ)
     (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < par.βi j) (x0 : I → ℝ)
@@ -255,8 +269,10 @@ theorem herf_tendsto_one
     Tendsto (fun t => CaptureConcentration.herf
       (UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t)) atTop (𝓝 1) := by
-  have hlim := UnequalPatienceLimit.limit_no_grant_unique_max par γ
-    hγ hβ x0 hx0 i hi0 hmax
+  have : Nonempty I := ⟨i⟩
+  have hlim := UnequalPatienceComputeGE.patient_concentration
+    (γ := γ) (β := OwnershipShareMap.weightsOf par) (x0 := x0)
+    (i := i) hγ (fun j => hβ j) hx0 hi0 (fun j hj => hmax j hj)
   have hterm : ∀ j, Tendsto (fun t =>
       (UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t j) ^ 2) atTop
@@ -265,12 +281,12 @@ theorem herf_tendsto_one
     by_cases hj : j = i
     · subst hj
       simp only [↓reduceIte]
-      have h := hlim.2.2.1.pow 2
+      have h := hlim.2.2.pow 2
       simpa using h
     · simp only [hj, ↓reduceIte]
       have h := (hlim.2.1 j hj).pow 2
       simpa using h
-  have hsum := tendsto_finset_sum Finset.univ (fun j _ => hterm j)
+  have hsum := tendsto_finsetSum Finset.univ (fun j _ => hterm j)
   have hone : (∑ j, if j = i then (1 : ℝ) else 0) = 1 := by
     rw [Finset.sum_ite_eq' Finset.univ i (fun _ => (1 : ℝ))]
     simp
@@ -328,8 +344,10 @@ theorem cap_holds_pathwise_joined [Nonempty I]
 
 /-- **Converse regime: full pro rata breaks every quota below
 one.** With a unique patience maximum the top share tends to
-one (Stage 1259), so eventually the top holder is decisive at
-raw shares for any `q < 1` (Stage 1229 link) and the index
+one (Stage 1181 `patient_concentration` at the joined
+weights, as in `herf_tendsto_one` above, for the instance
+reason given there), so eventually the top holder is decisive
+at raw shares for any `q < 1` (Stage 1229 link) and the index
 eventually exceeds `q`. -/
 theorem cap_breaks_joined [Nonempty I]
     (par : ComputeEquilibriumParams I κ J) (γ : ℝ)
@@ -344,12 +362,13 @@ theorem cap_breaks_joined [Nonempty I]
       q < CaptureConcentration.herf
         (UnequalPatienceComputeGE.sharePath γ 1
           (OwnershipShareMap.weightsOf par) x0 t) := by
-  have hlim := UnequalPatienceLimit.limit_no_grant_unique_max par γ
-    hγ hβ x0 hx0 i hi0 hmax
+  have hlim := UnequalPatienceComputeGE.patient_concentration
+    (γ := γ) (β := OwnershipShareMap.weightsOf par) (x0 := x0)
+    (i := i) hγ (fun j => hβ j) hx0 hi0 (fun j hj => hmax j hj)
   have htop : ∀ᶠ t in atTop, q <
       UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t i :=
-    hlim.2.2.1.eventually (eventually_gt_nhds hq)
+    hlim.2.2.eventually (eventually_gt_nhds hq)
   have hherf : ∀ᶠ t in atTop, q < CaptureConcentration.herf
       (UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t) :=
@@ -382,6 +401,7 @@ theorem no_exact_herf_recursion :
 
 #print axioms ConcentrationBounds.no_exact_herf_recursion
 
+omit [DecidableEq I] in
 /-- Regressions: Stage 1083 static bounds and Stage 1229 link
 restated at joined vocabulary; Stage 1231 splitting (measured
 concentration falls under splitting, identity supplied) and

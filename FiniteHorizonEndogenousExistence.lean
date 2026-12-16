@@ -230,14 +230,16 @@ def prependSel (sel : DerivedSelection J)
 
 #print axioms FiniteHorizonEndogenousExistence.prependSel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The kernel at every horizon sits inside the invariant domain:
 at horizon `0` by definition, at longer horizons by the first
 kernel clause. -/
 theorem kernelAt_subset_domain (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) :
-    KernelAt par menu b T ⊆
-      InvariantDomainAndTruncation.InvariantStates par menu b := by
+    KernelAt (P := P) par menu b T ⊆
+      InvariantDomainAndTruncation.InvariantStates (P := P)
+        par menu b := by
   cases T with
   | zero => exact fun (s : ESCBookBudgetDynamics.EndogenousState
       I P J) (hs : s ∈ KernelAt par menu b 0) => hs
@@ -246,13 +248,15 @@ theorem kernelAt_subset_domain (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_subset_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The kernel shrinks as the horizon grows: a state viable for
 `T + 1` dates steps to a state viable for `T` dates, hence is
 itself viable for `T` dates, by induction on `T`. -/
 theorem kernelAt_succ_subset (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) :
-    KernelAt par menu b (T + 1) ⊆ KernelAt par menu b T := by
+    KernelAt (P := P) par menu b (T + 1) ⊆
+      KernelAt (P := P) par menu b T := by
   induction T with
   | zero =>
     intro (s : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -266,21 +270,25 @@ theorem kernelAt_succ_subset (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_succ_subset
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Monotonicity of the kernel in the horizon. -/
 theorem kernelAt_mono (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) {m n : ℕ}
     (h : m ≤ n) :
-    KernelAt par menu b n ⊆ KernelAt par menu b m := by
+    KernelAt (P := P) par menu b n ⊆
+      KernelAt (P := P) par menu b m := by
   induction h with
   | refl => exact Set.Subset.refl _
   | step _ ih =>
     exact Set.Subset.trans
-      (kernelAt_succ_subset (par := par) (menu := menu) (b := b) _)
+      (kernelAt_succ_subset (P := P) (par := par) (menu := menu)
+        (b := b) _)
       ih
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_mono
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Principal characterisation, finite horizon.** Kernel
 membership at horizon `T` is exactly being the initial state of a
 Stage 1256 endogenous equilibrium at horizon `T`. Forward is
@@ -318,7 +326,7 @@ theorem kernelAt_iff_exists_equilibrium
     | succ T ih =>
       intro (hs : s ∈ KernelAt par menu b (T + 1))
       obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hs
-      obtain ⟨eq', h0⟩ := ih hs'
+      obtain ⟨eq', h0⟩ := ih s' hs'
       refine ⟨⟨prependState s eq'.state, prependSel sel eq'.sel,
         fun _ => JointComputeFactorChoice.unitCost par.q par.a,
         fun (t : ℕ) (ht : t ≤ T + 1) => ?_,
@@ -337,7 +345,10 @@ theorem kernelAt_iff_exists_equilibrium
         | zero =>
           exact derived_clearing (par := par) (V := V) (menu := menu)
             (b := b) (s := s) (sel := sel) hdom hbK hbKc hr
-        | succ t => exact eq'.clears t (by omega)
+        | succ t =>
+          have hclears := eq'.clears t (by omega)
+          rw [eq'.price_eq t (by omega)] at hclears
+          exact hclears
       · cases t with
         | zero =>
           show Step' par sel s (eq'.state 0)
@@ -355,7 +366,7 @@ theorem kernelAt_iff_exists_equilibrium
       | zero =>
         intro (t : ℕ) (ht : t + 0 = T)
         have htT : t = T := by omega
-        subst htT
+        rw [htT]
         exact eq.inDomain T (le_refl T)
       | succ n ih =>
         intro (t : ℕ) (ht : t + (n + 1) = T)
@@ -366,9 +377,9 @@ theorem kernelAt_iff_exists_equilibrium
     rw [h0] at hkey
     exact hkey
 
-#print axioms
-  FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
+#print axioms FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Finite-horizon existence from the characterised kernel.**
 Every kernel state starts a Stage 1256 equilibrium at its
 horizon, and every viable-forever state starts one at every
@@ -396,9 +407,9 @@ theorem finite_existence_from_kernel
       (kernelAt_iff_exists_equilibrium (par := par) (V := V)
         (menu := menu) (b := b) hbK hbKc T s0).mp (hs T)⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.finite_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.finite_existence_from_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Kernel maximality.** Every Stage 1256 supplied good set is
 contained in the characterised kernel: good states are in the
 domain, and their good successors are in the kernel at every
@@ -421,9 +432,9 @@ theorem good_subset_viableForever
     obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hGood s hs
     exact ⟨hdom, sel, s', hr, hstep, ih hs'⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.good_subset_viableForever
+#print axioms FiniteHorizonEndogenousExistence.good_subset_viableForever
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The Stage 1324 hypothesis, exactly.** Successor closure of
 the characterised kernel is equivalent to `ViableForever` being a
 Stage 1256 good set: closure gives the good-set clauses directly
@@ -435,8 +446,9 @@ theorem successorClosure1324_iff
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) :
-    SuccessorClosure1324 par menu b ↔
-      GoodStates par menu b (ViableForever par menu b) := by
+    SuccessorClosure1324 (P := P) par menu b ↔
+      GoodStates (P := P) par menu b
+        (ViableForever (P := P) par menu b) := by
   constructor
   · intro (h1324 : SuccessorClosure1324 par menu b)
       (s : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -452,6 +464,7 @@ theorem successorClosure1324_iff
 
 #print axioms FiniteHorizonEndogenousExistence.successorClosure1324_iff
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Under the named Stage 1324 closure, the characterised kernel
 is the greatest Stage 1256 good set: it is good itself, and every
 good set is contained in it. -/
@@ -459,10 +472,12 @@ theorem viableForever_greatest_good_of_closure
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (h1324 : SuccessorClosure1324 par menu b) :
-    GoodStates par menu b (ViableForever par menu b) ∧
+    (h1324 : SuccessorClosure1324 (P := P) par menu b) :
+    GoodStates (P := P) par menu b
+        (ViableForever (P := P) par menu b) ∧
     ∀ Good : Set (ESCBookBudgetDynamics.EndogenousState I P J),
-      GoodStates par menu b Good → Good ⊆ ViableForever par menu b :=
+      GoodStates par menu b Good →
+        Good ⊆ ViableForever (P := P) par menu b :=
   ⟨(successorClosure1324_iff (par := par) (menu := menu)
       (b := b)).mp h1324,
     fun (Good : Set (ESCBookBudgetDynamics.EndogenousState I P J))
@@ -470,9 +485,9 @@ theorem viableForever_greatest_good_of_closure
       good_subset_viableForever (par := par) (menu := menu) (b := b)
         Good hGood⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.viableForever_greatest_good_of_closure
+#print axioms FiniteHorizonEndogenousExistence.viableForever_greatest_good_of_closure
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Principal theorem: coherent existence from the characterised
 kernel.** Under parameter validity, positive domain floors, the
 named Stage 1324 successor closure and an initial viable-forever
@@ -490,7 +505,7 @@ theorem endogenous_existence_from_kernel
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (h1324 : SuccessorClosure1324 par menu b)
+    (h1324 : SuccessorClosure1324 (P := P) par menu b)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ ViableForever par menu b)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
@@ -514,14 +529,14 @@ theorem endogenous_existence_from_kernel
           (JointComputeFactorChoice.unitCost par.q par.a) ∧
         Step' par (sel t) (state t) (state (t + 1)) :=
   endogenous_equilibrium_exists (par := par) (V := V) (menu := menu)
-    (b := b) (Good := ViableForever par menu b)
+    (b := b) (Good := ViableForever (P := P) par menu b)
     ((successorClosure1324_iff (par := par) (menu := menu)
       (b := b)).mp h1324)
     s0 hs0 hbK hbKc
 
-#print axioms
-  FiniteHorizonEndogenousExistence.endogenous_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.endogenous_existence_from_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Governed existence at a kernel initial state.** Stage 1270's
 governed equilibrium from an initial state in the characterised
 kernel, under Stage 1270's own named `GovernedCompatibility` for
@@ -551,8 +566,7 @@ theorem governed_existence_from_kernel
       (V := V) (b := b) (game := game) (s0 := s0) hbK hbKc hcomp
   exact ⟨ge, h0, hsp, hs0⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.governed_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.governed_existence_from_kernel
 
 /-- The idle-hours variant of the Stage 1255/1256 witness state:
 unit stocks and full ownership as there, stored hours zero. It is
@@ -628,6 +642,8 @@ theorem domain_not_viable :
           = 1 / 2 by norm_num [stationaryParams],
         Real.zero_rpow (by norm_num : (1 / 2 : ℝ) ≠ 0)]
       simp [idleState, witnessState]
+      rw [Real.zero_rpow (by norm_num [stationaryParams])]
+      norm_num
     · funext t
       simp [idleState, witnessState, RecognisedReceipts.receipts,
         RecognisedReceipts.settledDone,
@@ -665,7 +681,7 @@ in Stage 1247, is not repeated: consistency is derived, and the
 finite principal theorem's hypotheses hold at a concrete economy. -/
 theorem kernel_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
@@ -689,6 +705,7 @@ theorem kernel_witness :
 
 #print axioms FiniteHorizonEndogenousExistence.kernel_witness
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Acceptance tests.** The finite characterisation at every
 horizon, kernel maximality over supplied good sets, the Stage
 1324 equivalence, the NEGATIVE (domain membership is not
@@ -697,7 +714,7 @@ non-vacuity witness, bundled in landed form. The worked example
 is `kernel_witness`; the coherent-path principal theorem is
 `endogenous_existence_from_kernel`. -/
 theorem acceptance_tests :
-    (∀ (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
+    (∀ (par : ComputeEquilibriumParams I κ J) (_V : ParamsValid par)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
         (b : InvariantDomainAndTruncation.DomainBounds),
       0 < b.Kmin → 0 ≤ b.Kcmin → ∀ (T : ℕ)
@@ -713,14 +730,15 @@ theorem acceptance_tests :
     (∀ (par : ComputeEquilibriumParams I κ J)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
         (b : InvariantDomainAndTruncation.DomainBounds),
-      SuccessorClosure1324 par menu b ↔
-        GoodStates par menu b (ViableForever par menu b)) ∧
+      SuccessorClosure1324 (P := P) par menu b ↔
+        GoodStates (P := P) par menu b
+          (ViableForever (P := P) par menu b)) ∧
     (idleState ∈ InvariantDomainAndTruncation.InvariantStates
         stationaryParams witnessMenu witnessBounds ∧
       idleState ∉ ViableForever stationaryParams witnessMenu
         witnessBounds) ∧
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-        (V : ParamsValid par)
+        (_V : ParamsValid par)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
           (Fin 1))
         (b : InvariantDomainAndTruncation.DomainBounds)
@@ -749,7 +767,8 @@ theorem acceptance_tests :
     fun (par : ComputeEquilibriumParams I κ J)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
       (b : InvariantDomainAndTruncation.DomainBounds) =>
-      successorClosure1324_iff (par := par) (menu := menu) (b := b),
+      successorClosure1324_iff (P := P) (par := par) (menu := menu)
+        (b := b),
     ⟨domain_not_viable.1, domain_not_viable.2.2.1⟩,
     ⟨par, V, menu, b, s0, hviable, heq⟩⟩
 

@@ -215,7 +215,8 @@ funding exactly cover the cost. It is a function of the three
 primitives `cost`, `external`, `premium` only; no floor is
 supplied. `funded_iff_threshold` is the statement that this
 number is the exact minimum. -/
-def participationThreshold (cost external premium : ℝ) : ℝ :=
+noncomputable def participationThreshold (cost external
+    premium : ℝ) : ℝ :=
   (cost - external) / premium
 
 #print axioms AccessParticipationAndProtection.participationThreshold
@@ -234,11 +235,12 @@ def minExternal (a b : ℝ) : ℝ :=
 funding on aggregate claims value `V`: `(b - a) / V`. The rate
 actually charged remains supplied (Stage 1261); this is the
 least rate at which a stated protection promise is funded. -/
-def minLevyRate (a b V : ℝ) : ℝ :=
+noncomputable def minLevyRate (a b V : ℝ) : ℝ :=
   (b - a) / V
 
 #print axioms AccessParticipationAndProtection.minLevyRate
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Minimum participation, derived.** At positive premium, a
 scheme is funded if and only if its participant count reaches
 the threshold `(cost - external) / premium`. The threshold is
@@ -264,6 +266,7 @@ theorem funded_iff_threshold (sch : Scheme ι)
 
 #print axioms AccessParticipationAndProtection.funded_iff_threshold
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: below the derived threshold, protection is not
 funded.** A participant count strictly below
 `(cost - external) / premium` cannot fund the cost at that
@@ -322,6 +325,7 @@ theorem threshold_mono_cost (C1 C2 external premium : ℝ)
 
 #print axioms AccessParticipationAndProtection.threshold_mono_cost
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Zero participation suffices exactly when external funding
 covers the cost.** The derived threshold is nonpositive if and
 only if `cost ≤ external`, and in that case the empty
@@ -374,6 +378,7 @@ theorem integer_participation_threshold (cost external
 
 #print axioms AccessParticipationAndProtection.integer_participation_threshold
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Lowering the premium never loses a voluntary
 participant.** If every participant's value covers the current
 premium, it covers any lower premium. The tension of the
@@ -389,6 +394,7 @@ theorem voluntary_antitone_premium (sch : Scheme ι) (p' : ℝ)
 
 #print axioms AccessParticipationAndProtection.voluntary_antitone_premium
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **More participants or more external funding never loses
 funding.** If a participant set `A` funds the cost at premium
 `p` with external funding `E`, any superset `B` funds it at the
@@ -408,6 +414,7 @@ theorem funded_mono_external_and_participants (A B : Finset ι)
 
 #print axioms AccessParticipationAndProtection.funded_mono_external_and_participants
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: a premium above every value empties the
 pool.** If the uniform premium strictly exceeds every member's
 willingness value, the voluntary participant set is empty, and
@@ -465,7 +472,7 @@ all premiums, since a voluntary premium `p ≤ a` gives
 `2 * p + E < a + b`. Full-participation pooling at one premium
 is impossible below the gap, not merely unchosen. -/
 theorem no_uniform_premium_below_gap_NEGATIVE (a b E : ℝ)
-    (hab : a < b) (hE : E < minExternal a b) :
+    (_hab : a < b) (hE : E < minExternal a b) :
     ∀ p : ℝ, ¬ (p ≤ a ∧ a + b ≤ 2 * p + E) := by
   intro p h
   unfold minExternal at hE
@@ -486,7 +493,7 @@ theorem minimum_external_attained (a b : ℝ) (ha : 0 ≤ a)
     (∀ E : ℝ,
       (∃ p : ℝ, 0 ≤ p ∧ p ≤ a ∧ p ≤ b ∧ a + b ≤ 2 * p + E) →
       minExternal a b ≤ E) := by
-  refine ⟨ha, le_refl a, hab.le, by unfold minExternal; ring,
+  refine ⟨ha, le_refl a, hab.le, (by unfold minExternal; ring),
     fun E hE => ?_⟩
   exact (two_type_feasible_iff_min_external a b E ha hab).mp hE
 
@@ -544,7 +551,7 @@ the minimum external funding. Full levy of the entire claims
 value still leaves full voluntary participation underfunded;
 the shortfall is structural, not a matter of rate choice. -/
 theorem levy_cap_insufficient_NEGATIVE (a b V τ : ℝ)
-    (hab : a < b) (hV : 0 < V) (hgap : V < minExternal a b)
+    (_hab : a < b) (hV : 0 < V) (hgap : V < minExternal a b)
     (hτ : τ ≤ 1) :
     τ * V < minExternal a b ∧ ¬ minExternal a b ≤ τ * V := by
   have hτV : τ * V ≤ V := by
@@ -613,6 +620,7 @@ theorem participation_premium_bound_cited (u : ℝ → ℝ)
 
 #print axioms AccessParticipationAndProtection.participation_premium_bound_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **Cited: the pool funds the floor statewise or not at all
 (Stage 1198).** With payouts equal to member shortfalls below
 floor `F`, every member is lifted to at least `F` in every
@@ -646,6 +654,7 @@ theorem pool_floor_statewise_cited (prem : ι → ℝ)
 
 #print axioms AccessParticipationAndProtection.pool_floor_statewise_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: protection promised without participation
 funding fails with positive insolvent mass.** If premiums plus
 reserve fall short of the aggregate shortfall below floor `F`
@@ -681,6 +690,7 @@ theorem protection_without_funding_NEGATIVE (prem : ι → ℝ)
 
 #print axioms AccessParticipationAndProtection.protection_without_funding_NEGATIVE
 
+omit [DecidableEq ι] in
 /-- **Cited: the grant floor gives access (Stage 1260).** One
 grant date with issuance `γi > 0` and rule `lam < 1` lifts
 every share to at least the equal-part floor
@@ -713,6 +723,7 @@ theorem grant_floor_access (γi lam : ℝ) (hγi : 0 < γi)
 
 #print axioms AccessParticipationAndProtection.grant_floor_access
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: without the grant, zero stays zero (Stage
 1260).** At full pro rata (`lam = 1`) a zero share stays zero
 at every date, and its holdings at any aggregate capital stay
@@ -727,7 +738,7 @@ theorem zero_without_grant_NEGATIVE (γi : ℝ) (hγi : 0 ≤ γi)
     (∀ t : ℕ, ZeroCapitalExit.holdings
       (ConstrainedShares.pathK γi 1 (fun _ => κ) x0 t) K i
       = 0) := by
-  have hzero := (ZeroCapitalExit.zero_absorbing_no_grant
+  have hzero := (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0}
     (I := ι) γi hγi κ x0 i hi).1
   refine ⟨hzero, fun t => ?_⟩
   unfold ZeroCapitalExit.holdings
@@ -736,6 +747,7 @@ theorem zero_without_grant_NEGATIVE (γi : ℝ) (hγi : 0 ≤ γi)
 
 #print axioms AccessParticipationAndProtection.zero_without_grant_NEGATIVE
 
+omit [DecidableEq ι] in
 /-- **Cited: the levy floors shares and its revenue is the
 grant pool (Stage 1261).** The levy step preserves the simplex
 and floors every share at `τ / card I`; gross levy revenue
@@ -753,20 +765,23 @@ theorem levy_floor_and_revenue (τ V γi lam : ℝ) (x : ι → ℝ)
     VotedOwnership.Simplex (LeviesAndInheritance.levyStep τ x) ∧
     (∀ i : ι, τ / (Fintype.card ι : ℝ)
       ≤ LeviesAndInheritance.levyStep τ x i) ∧
-    (∑ i, LeviesAndInheritance.grantPerCapita (I := ι) τ V)
+    (∑ _i : ι, LeviesAndInheritance.grantPerCapita (I := ι) τ V)
       = LeviesAndInheritance.levyRevenue τ V ∧
     (x j = 0 → LeviesAndInheritance.levyStep τ x j * V
       = LeviesAndInheritance.grantPerCapita (I := ι) τ V) ∧
     (∀ i : ι, LeviesAndInheritance.levyStep τ x i - x i
       = τ * (1 / (Fintype.card ι : ℝ) - x i)) := by
-  obtain ⟨hsimplex, hfloor⟩ :=
+  have hstep : VotedOwnership.Simplex
+        (LeviesAndInheritance.levyStep τ x)
+      ∧ ∀ i : ι, τ / (Fintype.card ι : ℝ)
+          ≤ LeviesAndInheritance.levyStep τ x i :=
     LeviesAndInheritance.levyStep_simplex_floor (I := ι) hτ0 hτ1
       hx
-  obtain ⟨hrev, -, hincidence, hzero, -, -⟩ :=
-    LeviesAndInheritance.levy_funds_grant (I := ι) (τ := τ)
-      (V := V) (γi := γi) (lam := lam) (x := x) (j := j) hτ0 hτ1
-      hV hx hγi hl1
-  exact ⟨hsimplex, hfloor, hrev, hzero, hincidence⟩
+  have hfunds := LeviesAndInheritance.levy_funds_grant (I := ι)
+    (τ := τ) (V := V) (γi := γi) (lam := lam) (x := x) (j := j)
+    hτ0 hτ1 hV hx hγi hl1
+  exact ⟨hstep.1, hstep.2, hfunds.1, hfunds.2.2.2.1,
+    hfunds.2.2.1⟩
 
 #print axioms AccessParticipationAndProtection.levy_floor_and_revenue
 
@@ -791,6 +806,7 @@ theorem levy_vs_grant_equivalence_cited (τ γi lam : ℝ)
 
 #print axioms AccessParticipationAndProtection.levy_vs_grant_equivalence_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **Cited: fractional and pooled access, whole-unit
 exclusion (Stage 1085).** Wealth `m` below a whole-unit price
 `P` buys zero whole units; positive wealth buys a positive
@@ -841,7 +857,7 @@ theorem access_boundary_control_cited :
     (∀ i : Fin 3, ¬ VotingPower.Decisive
       (fun _ => (1 : ℝ) / 3) (1 / 2) {i}) := by
   obtain ⟨hsingle, -, hpair, hversion, hauth, hsubs, -, -⟩ :=
-    ComputeParticipationAccessGovernance.access_control_is_control
+    ComputeParticipationAccessGovernance.access_control_is_control.{0, 0}
   exact ⟨hpair, hversion, hauth, hsubs, hsingle⟩
 
 #print axioms AccessParticipationAndProtection.access_boundary_control_cited
@@ -889,7 +905,7 @@ theorem access_participation_protection_package (a b V τ γi
   unfold minExternal at hgap
   have hvol : Voluntary ⟨a, τ * V, a + b, ![a, b],
       Finset.univ⟩ := by
-    intro j -
+    intro j _
     fin_cases j
     · show a ≤ a
       exact le_refl a
@@ -909,9 +925,9 @@ theorem access_participation_protection_package (a b V τ γi
     (levy_rate_funds_gap_iff a b V τ hV).mpr (by
       unfold minExternal
       linarith)
-  obtain ⟨hsimplex, hlevyfloor, -, -, -⟩ :=
-    levy_floor_and_revenue (ι := Fin 2) τ V γi lam x i hτ0 hτ1
-      hV hx hγi hl1
+  obtain ⟨hsimplex, hlevyfloor⟩ :=
+    LeviesAndInheritance.levyStep_simplex_floor (I := Fin 2) hτ0
+      hτ1 hx
   obtain ⟨hgrantfloor, hgrantpos, -, -⟩ :=
     grant_floor_access (ι := Fin 2) γi lam hγi hl0 hl1 κ x hκ
       hxnn i 1 one_pos
@@ -986,14 +1002,15 @@ theorem witness_access_participation_protection :
     VoluntaryComputeRiskPool.voluntary_pool_excludes_worst_risks
       (S := Fin 1) (fun _ => 1) (fun s => by norm_num) (by simp)
       (show (1 : ℝ) < 3 by norm_num)
-  refine ⟨by norm_num, by norm_num, by unfold minExternal;
-      norm_num, by unfold minLevyRate; norm_num,
-    by unfold participationThreshold; norm_num, ?_, ?_,
+  refine ⟨by norm_num, by norm_num,
+    (by unfold minExternal; norm_num),
+    (by unfold minLevyRate; norm_num),
+    (by unfold participationThreshold; norm_num), ?_, ?_,
     hthresh, hrate, ?_, hstep, hholdings,
     fun k hk => AccessFinance.whole_unit_excludes (P := 2)
       (m := 1) (by norm_num) (k := k) hk (by norm_num),
     by norm_num, by norm_num, hlow, hhigh⟩
-  · intro j -
+  · intro j _
     fin_cases j <;> norm_num
   · unfold Funded
     simp only [Finset.card_univ, Fintype.card_fin]

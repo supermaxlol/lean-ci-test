@@ -207,8 +207,7 @@ theorem settlement_eq_investment_of_funding (ph : ℝ) (savings : ℝ)
   unfold FundingPortfolioAndGoodsClosure.fundsOf
   ring
 
-#print axioms
-  DeterministicEndogenousEquilibrium.settlement_eq_investment_of_funding
+#print axioms DeterministicEndogenousEquilibrium.settlement_eq_investment_of_funding
 
 /-- One deterministic endogenous equilibrium: Stage 1256's tuple --
 state path, derived selection path, price path, domain membership,
@@ -240,8 +239,7 @@ def HouseholdBindingInterface (par : ComputeEquilibriumParams I κ J)
       (∀ i : I, 0 ≤ wedge i) ∧
       (∀ i : I, wedge i * wealth i = 0)
 
-#print axioms
-  DeterministicEndogenousEquilibrium.HouseholdBindingInterface
+#print axioms DeterministicEndogenousEquilibrium.HouseholdBindingInterface
 
 omit [DecidableEq J] [Nonempty I] in
 /-- Successor legs of the tuple, read off the derived step: goods
@@ -504,8 +502,7 @@ theorem exact_replacement_of_stationary
   rw [hstat] at hsuccK hsuccKc
   constructor <;> linarith [hsuccK, hsuccKc]
 
-#print axioms
-  DeterministicEndogenousEquilibrium.exact_replacement_of_stationary
+#print axioms DeterministicEndogenousEquilibrium.exact_replacement_of_stationary
 
 omit [Nonempty I] in
 /-- **Acceptance tests.** The acceptance table in theorem form:
@@ -718,8 +715,7 @@ theorem regression1256Boundaries :    ((∀ (par : ComputeEquilibriumParams I κ
   exact EndogenousFiniteHorizonExistence.boundaries_wave11
     (I := I) (κ := κ) (J := J) (P := P) (ι := ι)
 
-#print axioms
-  DeterministicEndogenousEquilibrium.regression1256Boundaries
+#print axioms DeterministicEndogenousEquilibrium.regression1256Boundaries
 
 /-- Regression by citation: Stage 1186's worked example, the
 stationary package whose supplied consistency this stage replaces

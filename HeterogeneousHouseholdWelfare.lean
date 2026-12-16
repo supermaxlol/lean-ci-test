@@ -289,17 +289,17 @@ theorem ranking_flips_with_weights_NEGATIVE {u : Fin 2 → ℝ → ℝ} {c d : F
     rw [Fin.sum_univ_two]
   refine ⟨![(n : ℝ) + 1, 1], ![1, (m : ℝ) + 1], ?_, ?_, ?_, ?_⟩
   · intro i
-    fin_cases i <;> simp <;> positivity
+    fin_cases i <;> simp
+    positivity
   · intro i
-    fin_cases i <;> simp <;> positivity
+    fin_cases i <;> simp
+    positivity
   · rw [hsum, hsum]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     have hnpos : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     nlinarith [hn', hgain, hnpos]
   · rw [hsum, hsum]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     have hmpos : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
     nlinarith [hm', hloss, hmpos]
 
@@ -468,8 +468,7 @@ theorem equal_not_optimal_heterogeneous_NEGATIVE {a : ℝ} (ha : 1 < a) : aggreg
     intro x y
     unfold aggregateWelfare
     rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     ring
   rw [hagg, hagg, hwelfare, hwelfare]
   constructor <;> linarith
@@ -532,13 +531,12 @@ theorem share_weighted_welfare_concentrates {I : Type*} [Fintype I] [Nonempty I]
     intro j
     by_cases hji : j = i
     · subst hji
-      simp only [if_pos rfl]
       have h := hlimi.mul_const (u j (c j))
       simpa using h
-    · simp only [if_neg hji]
+    · simp only [ite_eq_right hji]
       have h := (hvanish j hji).mul_const (u j (c j))
       simpa using h
-  have hsum := tendsto_finset_sum Finset.univ
+  have hsum := tendsto_finsetSum Finset.univ
     (fun j : I => fun _ : j ∈ Finset.univ => hterm j)
   have hEq : (∑ j : I, (if j = i then u i (c i) else 0))
       = u i (c i) := by
@@ -713,8 +711,7 @@ theorem witness_two_types : witnessTypes.curvature 0 = 1 / 2 ∧ witnessTypes.cu
     intro w₀ w₁ x y
     unfold aggregateWelfare witnessUtility
     rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   have hpareto_comp : ParetoDominates witnessUtility
       witnessCompensated witnessBaseline := by
     refine ⟨fun i : Fin 2 => by

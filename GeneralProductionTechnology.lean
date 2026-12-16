@@ -351,7 +351,7 @@ theorem degree_le_one_of_pos_output {I : Type*} [Fintype I]
   have h2 : (2 : ℝ) ^ T.degree ≤ 2 :=
     le_of_mul_le_mul_right hle hxpos
   by_contra h
-  push_neg at h
+  push Not at h
   have hlt : (2 : ℝ) ^ (1 : ℝ) < (2 : ℝ) ^ T.degree :=
     Real.rpow_lt_rpow_of_exponent_lt (by norm_num) h
   rw [Real.rpow_one] at hlt

@@ -232,7 +232,7 @@ def weightedScore (w : ι → ℝ) (c : ι → ℝ) : ℝ :=
 /-- The maximin floor score: the worst-off agent's allocation.
 Only the minimum counts; every other agent's allocation is
 invisible to this criterion. -/
-def floorScore [Nonempty ι] (c : ι → ℝ) : ℝ :=
+def floorScore (c : ι → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty c
 
 #print axioms SocialChoiceAndWelfareCriteria.floorScore
@@ -262,13 +262,13 @@ def weightedCriterion (w : ι → ℝ) (hw : ∀ i : ι, 0 ≤ w i) :
 monotone because raising every allocation weakly raises the
 minimum. Strictness fails; see
 `floor_weak_not_strict_NEGATIVE`. -/
-def floorCriterion [Nonempty ι] : Criterion ι where
+def floorCriterion : Criterion ι where
   score := floorScore
   monotone := fun (c d : ι → ℝ) (h : ∀ i : ι, d i ≤ c i) =>
-    Finset.le_inf' Finset.univ_nonempty
+    Finset.le_inf' Finset.univ_nonempty c
       (fun (i : ι) (_ : i ∈ Finset.univ) =>
         le_trans
-          (Finset.inf'_le Finset.univ_nonempty
+          (Finset.inf'_le d
             (Finset.mem_univ i))
           (h i))
 
@@ -283,6 +283,7 @@ def StrictlyRespectsPareto (crit : Criterion ι) : Prop :=
 
 #print axioms SocialChoiceAndWelfareCriteria.StrictlyRespectsPareto
 
+omit [Nonempty ι] in
 /-- **Agreement is forced on Pareto-comparable pairs, weak
 form.** If `c` is weakly better than `d` for every agent, then
 every monotone criterion — utilitarian, weighted, floor, or any
@@ -298,6 +299,7 @@ theorem pareto_weak_agreement (c d : ι → ℝ)
 
 #print axioms SocialChoiceAndWelfareCriteria.pareto_weak_agreement
 
+omit [Nonempty ι] in
 /-- **Agreement is forced on Pareto-comparable pairs, strict
 form.** If `c` Pareto-dominates `d`, every strictly
 Pareto-respecting criterion strictly ranks `c` above `d`. The
@@ -312,6 +314,7 @@ theorem pareto_strict_agreement (c d : ι → ℝ)
 
 #print axioms SocialChoiceAndWelfareCriteria.pareto_strict_agreement
 
+omit [Nonempty ι] in
 /-- **The utilitarian sum strictly respects Pareto dominance.**
 A weak improvement for every agent with a strict improvement
 for some agent strictly raises the sum. The utilitarian
@@ -327,6 +330,7 @@ theorem utilitarian_strict :
 
 #print axioms SocialChoiceAndWelfareCriteria.utilitarian_strict
 
+omit [Nonempty ι] in
 /-- **A weighted sum with strictly positive weights strictly
 respects Pareto dominance.** Positivity of every weight is the
 supplied judgement that every agent counts; at a zero weight
@@ -353,9 +357,9 @@ score. -/
 theorem floorScore_bounds (c : ι → ℝ) (a : ℝ)
     (ha : ∀ i : ι, a ≤ c i) :
     (∀ i : ι, floorScore c ≤ c i) ∧ a ≤ floorScore c := by
-  refine ⟨fun i : ι => Finset.inf'_le Finset.univ_nonempty
+  refine ⟨fun i : ι => Finset.inf'_le c
     (Finset.mem_univ i), ?_⟩
-  exact Finset.le_inf' Finset.univ_nonempty
+  exact Finset.le_inf' Finset.univ_nonempty c
     (fun (i : ι) (_ : i ∈ Finset.univ) => ha i)
 
 #print axioms SocialChoiceAndWelfareCriteria.floorScore_bounds
@@ -376,19 +380,19 @@ theorem floor_weak_not_strict_NEGATIVE :
   have hfloor1 : floorScore (![2, 1] : Fin 2 → ℝ) = 1 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![2, 1] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![2, 1] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   have hfloor2 : floorScore (![1, 1] : Fin 2 → ℝ) = 1 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![1, 1] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![1, 1] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   have hdom : ParetoDominates (![2, 1] : Fin 2 → ℝ)
@@ -417,7 +421,7 @@ decided by comparing `t` with the threshold
 placed on agent `0` relative to agent `1` is the supplied
 judgement that selects the ranking. -/
 theorem weight_threshold_flip (c d : Fin 2 → ℝ)
-    (h0 : d 0 < c 0) (h1 : c 1 < d 1) :
+    (h0 : d 0 < c 0) (_h1 : c 1 < d 1) :
     (∀ t : ℝ, t < (d 1 - c 1) / (c 0 - d 0) →
       weightedScore ![t, 1] c < weightedScore ![t, 1] d) ∧
     weightedScore ![(d 1 - c 1) / (c 0 - d 0), 1] c
@@ -450,6 +454,7 @@ theorem weight_threshold_flip (c d : Fin 2 → ℝ)
 
 #print axioms SocialChoiceAndWelfareCriteria.weight_threshold_flip
 
+omit [Nonempty ι] in
 /-- **Strict disagreement certifies Pareto incomparability.** If
 one monotone criterion strictly ranks `c` above `d` and another
 strictly ranks `d` above `c`, then neither allocation is weakly
@@ -497,23 +502,23 @@ theorem criteria_disagree_NEGATIVE :
   have hfloorc : floorScore (![4, 1] : Fin 2 → ℝ) = 1 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![4, 1] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![4, 1] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   have hfloord : floorScore (![2, 2] : Fin 2 → ℝ) = 2 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![2, 2] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![2, 2] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   refine ⟨by norm_num [utilitarianScore, Fin.sum_univ_two],
-    by rw [hfloorc, hfloord]; norm_num,
+    (by rw [hfloorc, hfloord]; norm_num),
     by norm_num [weightedScore, Fin.sum_univ_two],
     by norm_num [weightedScore, Fin.sum_univ_two],
     fun h => by
@@ -562,7 +567,7 @@ theorem frontier_point_no_scalarisation_NEGATIVE :
       norm_num at hle,
     fun w hw => ?_⟩
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   obtain ⟨hA, hC⟩ := hcon
   simp only [weightedScore, Fin.sum_univ_two] at hA hC
   norm_num at hA hC
@@ -691,7 +696,7 @@ theorem cited_frontier_no_scalar_ranking :
             < ComputeResilienceWelfareBoundary.consAt Y L κ pol s) ∧
       (∀ (inc : ComputeLossIncidence.Incidence S ι'),
         ComputeLossIncidence.Exhausts L inc →
-        ∀ (y : ComputeIncomeRiskSharing.Income S ι')
+        ∀ (_y : ComputeIncomeRiskSharing.Income S ι')
           (τ : ComputeIncomeRiskSharing.Transfer S ι'),
         ComputeIncomeRiskSharing.Balanced τ →
         ∀ s : S, ¬ ∑ k, inc k s < L s)) := by
@@ -704,6 +709,7 @@ theorem cited_frontier_no_scalar_ranking :
 
 #print axioms SocialChoiceAndWelfareCriteria.cited_frontier_no_scalar_ranking
 
+open Classical in
 /-- **NEGATIVE: majority rule has no representing score.**
 Stage 1267 `majority_cycle`: on the three-constitution menu at
 equal shares, A majority-beats B, B majority-beats C, C
@@ -729,20 +735,20 @@ theorem majority_cycle_no_score_NEGATIVE :
     VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
         AmendmentCycles.cycleC AmendmentCycles.cycleA ∧
-    ¬ ∃ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
+    (¬ ∃ c ∈ ({AmendmentCycles.cycleA, AmendmentCycles.cycleB,
         AmendmentCycles.cycleC} :
         Finset ComputeConstitutionalAmendments.Constitution),
       VotingRulesOnMenu.Unbeaten VotingRulesOnMenu.majorityRule
         AmendmentCycles.cyclePay AmendmentCycles.cycleShares
         {AmendmentCycles.cycleA, AmendmentCycles.cycleB,
-          AmendmentCycles.cycleC} c ∧
-    ¬ ∃ score :
+          AmendmentCycles.cycleC} c) ∧
+    (¬ ∃ score :
         ComputeConstitutionalAmendments.Constitution → ℝ,
       ∀ (c' c : ComputeConstitutionalAmendments.Constitution),
         VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
             AmendmentCycles.cyclePay AmendmentCycles.cycleShares
             c' c →
-          score c < score c' ∧
+          score c < score c') ∧
     (VotingRulesOnMenu.Beats VotingRulesOnMenu.majorityRule
         VotingRulesOnMenu.witnessPay VotingRulesOnMenu.witnessShares
         VotingRulesOnMenu.witnessChallenger
@@ -829,28 +835,28 @@ theorem witness_criteria :
   have hfloorc : floorScore (![4, 1] : Fin 2 → ℝ) = 1 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![4, 1] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![4, 1] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   have hfloord : floorScore (![2, 2] : Fin 2 → ℝ) = 2 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![2, 2] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![2, 2] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   have hfloore : floorScore (![3, 3] : Fin 2 → ℝ) = 3 := by
     apply le_antisymm
     · exact le_trans
-        (Finset.inf'_le Finset.univ_nonempty
+        (Finset.inf'_le (![3, 3] : Fin 2 → ℝ)
           (Finset.mem_univ (1 : Fin 2)))
         (by norm_num)
-    · exact Finset.le_inf' Finset.univ_nonempty
+    · exact Finset.le_inf' Finset.univ_nonempty (![3, 3] : Fin 2 → ℝ)
         (fun (i : Fin 2) (_ : i ∈ Finset.univ) => by
           fin_cases i <;> norm_num)
   obtain ⟨hbelow, htie, habove⟩ :=
@@ -869,7 +875,7 @@ theorem witness_criteria :
     by norm_num [weightedScore, Fin.sum_univ_two],
     hthresh, ?_, ?_, ?_, ?_,
     by norm_num [utilitarianScore, Fin.sum_univ_two],
-    by rw [hfloord, hfloore]; norm_num,
+    (by rw [hfloord, hfloore]; norm_num),
     by norm_num [weightedScore, Fin.sum_univ_two],
     by norm_num [weightedScore, Fin.sum_univ_two]⟩
   · have h := hbelow (1 / 4) (by rw [hthresh]; norm_num)

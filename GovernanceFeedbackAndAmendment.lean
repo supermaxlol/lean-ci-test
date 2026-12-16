@@ -215,22 +215,23 @@ theorem menu_successor_valid (menu : GovernanceMenu I) (x : I → ℝ)
   · by_cases h2 : menu.agendaAccess r ∈ menu.accessRegimes ∧
         ∃ S : Finset I,
           ComputeParticipationAccessGovernance.AdmitsVote x r S
-    · rw [if_pos h1, if_pos h2]
+    · rw [ite_eq_left h1, ite_eq_left h2]
       exact ⟨h1.1, h2.1, hranges _ h1.1 _ h2.1,
         fun h => absurd h1.1 h, fun _ => Or.inr h1.2⟩
-    · rw [if_pos h1, if_neg h2]
+    · rw [ite_eq_left h1, ite_eq_right h2]
       exact ⟨h1.1, hr, hranges _ h1.1 _ hr,
         fun h => absurd h1.1 h, fun _ => Or.inr h1.2⟩
   · by_cases h2 : menu.agendaAccess r ∈ menu.accessRegimes ∧
         ∃ S : Finset I,
           ComputeParticipationAccessGovernance.AdmitsVote x r S
-    · rw [if_neg h1, if_pos h2]
+    · rw [ite_eq_right h1, ite_eq_left h2]
       refine ⟨hc, h2.1, hranges _ hc _ h2.1, fun _ => rfl,
         fun h => Or.inl h.symm⟩
-    · rw [if_neg h1, if_neg h2]
+    · rw [ite_eq_right h1, ite_eq_right h2]
       refine ⟨hc, hr, hranges _ hc _ hr, fun _ => rfl,
         fun h => Or.inl h.symm⟩
 
+omit [DecidableEq I] in
 /-- **Capped decisive amendment.** Amendment decisiveness at capped
 weights: under the Stage 1231 cap condition no singleton amends, at
 cap at least one the capped weights of simplex shares are the shares
@@ -300,6 +301,7 @@ noncomputable def lamUsed (c : ComputeConstitutionalAmendments.Constitution)
 
 #print axioms GovernanceFeedbackAndAmendment.lamUsed
 
+omit [DecidableEq I] in
 /-- **`lo` identified, issuance from clearing.** The used rule is
 the ballot outcome `c.lo` or `1`, in `[0, 1]` under governance
 ranges; the share successor under it stays on the simplex; the
@@ -426,7 +428,7 @@ theorem access_gates_activity :
   obtain ⟨h1, -, -, h4, -, -⟩ :=
     EndogenousComputeSubscriptions.rationing_rule_incidence
       (ι := I) (cap := cap) d A hcap hD hDA j hjA hjd
-  refine ⟨h1, ?_, h4, if_neg hjA⟩
+  refine ⟨h1, ?_, h4, ite_eq_right hjA⟩
   rw [Finset.sum_ite_mem, Finset.univ_inter, ← Finset.sum_div,
     ← Finset.mul_sum, div_eq_iff hDA.ne']
 
@@ -572,6 +574,7 @@ theorem median_blocks_clearing :
       linarith
     · simp at hi
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: amendment without preferences is permissive.** At
 quota below one with simplex weights the whole electorate is
 decisive, so under landed `Amends` every target amendment passes:
@@ -643,12 +646,12 @@ theorem governance_regressions :
             c.amendQuota S ∧
           ∀ i ∈ S, amendmentPayoff menu x c i
             < amendmentPayoff menu x (menu.agenda c) i
-    · rw [if_pos h1]
+    · rw [ite_eq_left h1]
       have : menu.agenda c ∈ ({c} : Finset
           ComputeConstitutionalAmendments.Constitution) := by
         rw [← hmenu]; exact h1.1
       exact Finset.mem_singleton.mp this
-    · rw [if_neg h1]
+    · rw [ite_eq_right h1]
   · obtain ⟨h1, h2, h3, -, -⟩ :=
       StateContingentComputeGovernance.constant_regression.{u_2, u_1, 0}
         (S := S) (ι := I) (J := Fin 1) cc k hconst

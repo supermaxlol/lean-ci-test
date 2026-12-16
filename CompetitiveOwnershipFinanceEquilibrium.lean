@@ -783,8 +783,8 @@ theorem crowding_out_projects {m : CompetitiveMarket}
     · exact (div_lt_div_iff_of_pos_right hK).mpr (mul_lt_mul_of_pos_right hαβ hS)
     · exact (div_lt_div_iff_of_pos_right hK).mpr
         (mul_lt_mul_of_pos_right (by linarith) hS)
-    · field_simp; ring
     · field_simp
+    · field_simp; ring
   · intro D hD α
     rw [halloc α]
     exact ⟨hD, by linarith⟩

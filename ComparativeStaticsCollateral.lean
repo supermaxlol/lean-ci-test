@@ -95,7 +95,7 @@ def investmentAtRequirement (own req land sought : ℝ) : ℝ :=
 plus the borrowing bound exactly cover the amount sought.
 Below it collateral binds; above it investment is the amount
 sought. -/
-def kinkChi (own land sought : ℝ) : ℝ :=
+noncomputable def kinkChi (own land sought : ℝ) : ℝ :=
   (sought - own) / land
 
 /-- Leakage-adjusted R0 investment at audit rate `a`: subscribed
@@ -103,7 +103,7 @@ funds are scaled by the deterrence ratio `a * F / price`,
 capped at one. Below the deterrence bound `a * F < price`
 false reports pay (Stage 1143) and effective subscriptions
 shrink with the audit rate. Used only for the NEGATIVE. -/
-def r0AuditedInvestment
+noncomputable def r0AuditedInvestment
     (own subscribed sought price F a : ℝ) : ℝ :=
   CollateralConstraint.investmentR0At own
     (subscribed * min 1 (a * F / price)) sought
@@ -234,7 +234,7 @@ theorem observable_rate_antitone
     hland
   show (0 + investmentAtRequirement own req₂ land sought) / output
       ≤ (0 + investmentAtRequirement own req₁ land sought) / output
-  exact (div_le_div_right houtput).mpr (by simpa using h)
+  exact (div_le_div_iff_of_pos_right houtput).mpr (by simpa using h)
 
 /-- **The prediction, bundled.** Sign (antitone in the
 requirement), region (strict exactly on the binding region at

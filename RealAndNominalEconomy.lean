@@ -495,7 +495,7 @@ theorem wage_share_and_surplus {e : NominalEconomy}
     constructor
     · intro h
       by_contra hneg
-      push_neg at hneg
+      push Not at hneg
       have hle := mul_nonpos_of_nonneg_of_nonpos hP.le hneg
       linarith
     · intro h
@@ -641,7 +641,7 @@ theorem seigniorage_and_dilution {e : NominalEconomy}
     have h1πne : (1 + e.inflationRate) ≠ 0 := ne_of_gt h1π
     unfold realBalances seigniorageReal newMoney nextPriceLevel
     rw [hμ]
-    field_simp <;> ring
+    field_simp; ring
 
 #print axioms RealAndNominalEconomy.seigniorage_and_dilution
 
@@ -667,8 +667,7 @@ theorem nominal_units_create_nothing_NEGATIVE
   unfold nominalOutput
   nlinarith [mul_pos (sub_pos.mpr hc) (mul_pos hP hY)]
 
-#print axioms
-  RealAndNominalEconomy.nominal_units_create_nothing_NEGATIVE
+#print axioms RealAndNominalEconomy.nominal_units_create_nothing_NEGATIVE
 
 /-- **NEGATIVE: claims cannot exceed production.** Nominal
 claims exceed nominal output exactly when real claims exceed
@@ -705,7 +704,7 @@ theorem claims_exceed_output_NEGATIVE {e : NominalEconomy}
       exact h2
   · intro hexcess x y hpay
     by_contra hboth
-    push_neg at hboth
+    push Not at hboth
     linarith
 
 #print axioms RealAndNominalEconomy.claims_exceed_output_NEGATIVE
@@ -760,8 +759,7 @@ theorem positive_nominal_rate_NEGATIVE {e : NominalEconomy}
     rw [hnet]
     exact div_pos (by linarith) h1π
 
-#print axioms
-  RealAndNominalEconomy.positive_nominal_rate_NEGATIVE
+#print axioms RealAndNominalEconomy.positive_nominal_rate_NEGATIVE
 
 /-- **NEGATIVE: the quantity identity determines no price
 level.** Every positive level fits at some velocity; doubled

@@ -247,6 +247,7 @@ structure FormationHypotheses (pkg : FormationPackage P S J)
 
 #print axioms StateContingentContractFormation.FormationHypotheses
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **Formation reads settlement, not recognition.** -/
 theorem payoff_eq_receipts_and_split (pkg : FormationPackage P S J) (s : S) : payoffOf pkg s
     = receipts pkg.book (pkg.dateOf s) ∧ (((owedDone pkg.book (pkg.dateOf s + 1) : ℤ) -
@@ -257,15 +258,17 @@ theorem payoff_eq_receipts_and_split (pkg : FormationPackage P S J) (s : S) : pa
 
 #print axioms StateContingentContractFormation.payoff_eq_receipts_and_split
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- The derived right's projections and claim, state by state: holder and share are the
 package's, the claim is the share of derived settled receipts. -/
 theorem claim_eq_share_payoff (pkg : FormationPackage P S J) : (rightOf pkg).holder =
     pkg.holder ∧ (rightOf pkg).share = pkg.share ∧ (rightOf pkg).payoff = payoffOf pkg ∧ ∀ s
     : S, claimOf pkg s = pkg.share * payoffOf pkg s :=
-  ⟨rfl, rfl, rfl, fun s : S => rfl⟩
+  ⟨rfl, rfl, rfl, fun _s : S => rfl⟩
 
 #print axioms StateContingentContractFormation.claim_eq_share_payoff
 
+omit [Fintype S] [Fintype J] in
 /-- **Glue: ledger owed is the two book legs** at the derived ledger (Stage 1217
 `ledger_decomposition`). -/
 theorem ledger_owed_eq (pkg : FormationPackage P S J) (t : ℕ) : owedAt (ledgerOf pkg) t =
@@ -276,6 +279,7 @@ theorem ledger_owed_eq (pkg : FormationPackage P S J) (t : ℕ) : owedAt (ledger
 
 #print axioms StateContingentContractFormation.ledger_owed_eq
 
+omit [Fintype S] [Fintype J] in
 /-- **Glue: ledger settled is the two settled book legs.** -/
 theorem ledger_settled_eq (pkg : FormationPackage P S J) (t : ℕ) : settledAt (ledgerOf pkg)
     t = settledDone pkg.book t + settledOutage pkg.book t := by
@@ -285,6 +289,7 @@ theorem ledger_settled_eq (pkg : FormationPackage P S J) (t : ℕ) : settledAt (
 
 #print axioms StateContingentContractFormation.ledger_settled_eq
 
+omit [Fintype S] [Fintype J] in
 /-- **Glue: ledger receivables are the two legs' gap**, recognised minus settled, cast once to
 the reals. -/
 theorem ledger_receivables_eq (pkg : FormationPackage P S J) (t : ℕ) : ledgerReceivables
@@ -294,6 +299,7 @@ theorem ledger_receivables_eq (pkg : FormationPackage P S J) (t : ℕ) : ledgerR
 
 #print axioms StateContingentContractFormation.ledger_receivables_eq
 
+omit [Fintype P] [Fintype S] [Fintype J] in
 /-- **Glue: the operator's net ledger receipts are B1 receipts** at distinct buyer and operator
 (Stage 1217 `ledger_budget_join`), hence the derived payoff at any state dated at that
 transition. -/
@@ -311,6 +317,7 @@ theorem net_receipts_eq_receipts (pkg : FormationPackage P S J) (t : ℕ) (hne :
 
 #print axioms StateContingentContractFormation.net_receipts_eq_receipts
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **Obligations form the claims the right is a share of.** -/
 theorem obligations_form_claims (pkg : FormationPackage P S J) (t : ℕ) (sold :
     FinancingClaims.Claim P → Prop) [DecidablePred sold] (funder : P) :
@@ -335,6 +342,7 @@ theorem obligations_form_claims (pkg : FormationPackage P S J) (t : ℕ) (sold :
 
 #print axioms StateContingentContractFormation.obligations_form_claims
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **The derived right is priced at its share of receipt value** -/
 theorem priced_from_recognised (pkg : FormationPackage P S J) (μ : S → ℝ) (g : S → ℝ) (hμ :
     MarkovStationary.Law μ) (hg : ∑ s : S, μ s * g s = 1) {H : Type*} [Fintype H] (α : H →
@@ -355,6 +363,7 @@ theorem priced_from_recognised (pkg : FormationPackage P S J) (μ : S → ℝ) (
 
 #print axioms StateContingentContractFormation.priced_from_recognised
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **The derived right never defaults** -/
 theorem never_defaults_from_recognised (pkg : FormationPackage P S J) (hshare0 : 0 ≤
     pkg.share) (hshare1 : pkg.share ≤ 1) (hpay : ∀ s : S, 0 ≤ payoffOf pkg s) : (∀ s : S,
@@ -368,6 +377,7 @@ theorem never_defaults_from_recognised (pkg : FormationPackage P S J) (hshare0 :
 
 #print axioms StateContingentContractFormation.never_defaults_from_recognised
 
+omit [Fintype P] [DecidableEq P] in
 /-- **Span, and the recognition residual outside it** -/
 theorem span_and_residual_at_package (pkg : FormationPackage P S J) (d : J →
     StateContingentComputeClaims.Claim S) (hr : claimOf pkg ∈
@@ -406,6 +416,7 @@ theorem waterfall_formation (pool : ℕ) (cs : List ℕ) : (FinancingClaims.wate
 
 #print axioms StateContingentContractFormation.waterfall_formation
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **The formed right sits in the ESC budget** -/
 theorem budget_from_recognised (pkg : FormationPackage P S J) (t : ℕ) (T : ℕ) :
     (EscFinancedProject.escBudget pkg.book pkg.lines).cash (t + 1) =
@@ -425,6 +436,7 @@ theorem budget_from_recognised (pkg : FormationPackage P S J) (t : ℕ) (T : ℕ
 
 #print axioms StateContingentContractFormation.budget_from_recognised
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **Reserve first, owners last, at formation** -/
 theorem reserve_first_formation (pkg : FormationPackage P S J) {H : Type*} [Fintype H] (α :
     H → ℝ) (hα : ∀ i : H, 0 ≤ α i) (hsum : ∑ i : H, α i = 1) (t : ℕ) (xs : List ℝ) (hd0 : 0
@@ -448,6 +460,7 @@ theorem reserve_first_formation (pkg : FormationPackage P S J) {H : Type*} [Fint
 
 #print axioms StateContingentContractFormation.reserve_first_formation
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **Gate fraction and clearing receipts at the package** -/
 theorem psi_bounds_and_receipts (pkg : FormationPackage P S J) (hg : GateValid pkg.gates) :
     0 ≤ psiOf pkg ∧ psiOf pkg ≤ 1 ∧ (psiOf pkg = 1 ↔ pkg.gates.quality = 1 ∧ pkg.gates.audit
@@ -467,6 +480,7 @@ theorem psi_bounds_and_receipts (pkg : FormationPackage P S J) (hg : GateValid p
 
 #print axioms StateContingentContractFormation.psi_bounds_and_receipts
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **Successor coherence of the transition** -/
 theorem successor_coherence (pkg : FormationPackage P S J) {adm : ℕ → Prop} {upholds : ℕ →
     Prop} {closed : ℕ → Prop} (t : ℕ) (h : FormationHypotheses pkg t adm upholds closed) :
@@ -481,6 +495,7 @@ theorem successor_coherence (pkg : FormationPackage P S J) {adm : ℕ → Prop} 
 
 #print axioms StateContingentContractFormation.successor_coherence
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **Settled never exceeds recognised at the package** -/
 theorem settled_le_owed_at_package (pkg : FormationPackage P S J) {adm : ℕ → Prop} {upholds
     : ℕ → Prop} {closed : ℕ → Prop} (t : ℕ) (ht : DisputeFinality.Reach adm upholds closed
@@ -498,6 +513,7 @@ theorem settled_le_owed_at_package (pkg : FormationPackage P S J) {adm : ℕ →
 
 #print axioms StateContingentContractFormation.settled_le_owed_at_package
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **Value and haircut bounds** -/
 theorem haircut_escrow_bounds (pkg : FormationPackage P S J) (hshare : 0 ≤ pkg.share) (hpay
     : ∀ s : S, 0 ≤ payoffOf pkg s) (hprice : ∀ s : S, 0 < pkg.statePrice s) (hh0 : 0 ≤
@@ -531,6 +547,7 @@ theorem haircut_escrow_bounds (pkg : FormationPackage P S J) (hshare : 0 ≤ pkg
 
 #print axioms StateContingentContractFormation.haircut_escrow_bounds
 
+omit [Fintype J] in
 /-- **Headline: state-contingent contract formation from recognised states.** -/
 theorem formation_from_recognised_states (pkg : FormationPackage P S J) {adm : ℕ → Prop}
     {upholds : ℕ → Prop} {closed : ℕ → Prop} (t : ℕ) (h : FormationHypotheses pkg t adm
@@ -581,6 +598,7 @@ theorem formation_from_recognised_states (pkg : FormationPackage P S J) {adm : �
 
 #print axioms StateContingentContractFormation.formation_from_recognised_states
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **NEGATIVE: a formed contingent right is not cash.** -/
 theorem negative_right_not_cash_at_package (pkg : FormationPackage P S J) (hprice : ∀ s : S,
     0 < pkg.statePrice s) (hshare : 0 < pkg.share) (hpay : ∀ s : S, 0 ≤ payoffOf pkg s) (s₀
@@ -595,6 +613,7 @@ theorem negative_right_not_cash_at_package (pkg : FormationPackage P S J) (hpric
 
 #print axioms StateContingentContractFormation.negative_right_not_cash_at_package
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **NEGATIVE: fixing the amount reintroduces default.** -/
 theorem negative_fixed_amount_reintroduces_default (pkg : FormationPackage P S J) (hshare0 :
     0 ≤ pkg.share) (hshare1 : pkg.share ≤ 1) (hpay : ∀ s : S, 0 ≤ payoffOf pkg s) (D : ℝ) (s
@@ -609,6 +628,7 @@ theorem negative_fixed_amount_reintroduces_default (pkg : FormationPackage P S J
 
 #print axioms StateContingentContractFormation.negative_fixed_amount_reintroduces_default
 
+omit [Fintype P] [DecidableEq P] [Fintype J] in
 /-- **NEGATIVE (derived): unrecognised work forms no right.** -/
 theorem negative_unrecognised_forms_no_right (pkg : FormationPackage P S J) {adm : ℕ → Prop}
     {upholds : ℕ → Prop} {closed : ℕ → Prop} (hreach : ∀ t : ℕ, DisputeFinality.Reach adm
@@ -627,6 +647,7 @@ theorem negative_unrecognised_forms_no_right (pkg : FormationPackage P S J) {adm
 
 #print axioms StateContingentContractFormation.negative_unrecognised_forms_no_right
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **NEGATIVE (derived): unsettled recognition forms no payoff.** -/
 theorem negative_unsettled_recognition_forms_no_payoff (pkg : FormationPackage P S J) (s :
     S) (hdone : settledDone pkg.book (pkg.dateOf s + 1) = settledDone pkg.book (pkg.dateOf
@@ -646,6 +667,7 @@ theorem negative_unsettled_recognition_forms_no_payoff (pkg : FormationPackage P
 
 #print axioms StateContingentContractFormation.negative_unsettled_recognition_forms_no_payoff
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **NEGATIVE (derived): recognition does not pin the share, hence not the right or its value.** -/
 theorem negative_recognition_does_not_pin_share_or_price (pkg : FormationPackage P S J) (a :
     ℝ) (b : ℝ) (hab : a ≠ b) (s : S) (hs : payoffOf pkg s ≠ 0) : payoffOf { pkg with share
@@ -683,6 +705,7 @@ theorem negative_unspanned_price_not_unique : (fun s : Fin 2 => if s = (0 : Fin 
 
 #print axioms StateContingentContractFormation.negative_unspanned_price_not_unique
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **NEGATIVE: a duplicated recognised event is owed twice** without identifier uniqueness, and
 the duplicated history is not well-formed (Stage 1217 `duplicate_event_double_counts` at the
 package use contract). -/
@@ -699,6 +722,7 @@ theorem negative_duplicate_event_double_counts (pkg : FormationPackage P S J) (e
 
 #print axioms StateContingentContractFormation.negative_duplicate_event_double_counts
 
+omit [Fintype P] [DecidableEq P] [Fintype S] [Fintype J] in
 /-- **NEGATIVE: paying owners before the reserve unfunds replacement** -/
 theorem negative_payout_before_reserve (pkg : FormationPackage P S J) (c : ℝ) (Q : ℝ) (hc :
     0 < c) (hQ : 0 ≤ Q) (k : ℕ) (n : ℕ) (hdist : ∀ t : ℕ, pkg.lines.distributions t =
@@ -886,10 +910,10 @@ theorem witness : FormationHypotheses witnessPackage 0 (fun _i : ℕ => True) (f
       rw [Fin.forall_fin_two]
       constructor
       · show 0 < (if (0 : Fin 2) = 0 then (3 / 5 : ℝ) else 2 / 5)
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         norm_num
       · show 0 < (if (1 : Fin 2) = 0 then (3 / 5 : ℝ) else 2 / 5)
-        rw [if_neg (by decide)]
+        rw [ite_eq_right (by decide)]
         norm_num
     gate_valid := by
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
@@ -918,7 +942,7 @@ theorem witness : FormationHypotheses witnessPackage 0 (fun _i : ℕ => True) (f
           * ((1 / 2) * 5)
         + (if (1 : Fin 2) = 0 then (3 / 5 : ℝ) else 2 / 5)
           * ((1 / 2) * 5) = 5 / 2
-    rw [if_pos rfl, if_neg (by decide)]
+    rw [ite_eq_left rfl, ite_eq_right (by decide)]
     norm_num
   have hhair : haircutValueOf witnessPackage = 2 := by
     show (1 - witnessPackage.haircut)

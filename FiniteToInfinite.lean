@@ -190,6 +190,7 @@ structure SelectionRule (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteToInfinite.SelectionRule
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **A selection rule exists on any closed good set**, by
 dependent choice on the Stage 1256 good-set closure. Existence
 is not uniqueness: different rules give different paths
@@ -201,7 +202,7 @@ theorem selection_rule_exists
     (b : InvariantDomainAndTruncation.DomainBounds)
     (Good : Set (ESCBookBudgetDynamics.EndogenousState I P J))
     (hGood : GoodStates par menu b Good) :
-    ∃ rule : SelectionRule par b Good, True := by
+    ∃ _rule : SelectionRule par b Good, True := by
   have hex : ∀ s : ESCBookBudgetDynamics.EndogenousState I P J,
       ∃ (sel : DerivedSelection J)
         (s' : ESCBookBudgetDynamics.EndogenousState I P J),
@@ -233,6 +234,7 @@ def canonicalState
 
 #print axioms FiniteToInfinite.canonicalState
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **The canonical path is an equilibrium path at every
 date**: good and in domain, derived regime, literal Stage 1244
 `DateConsistency` for the defined context, clearing at unit
@@ -277,7 +279,7 @@ theorem canonical_path
           rule.nextOf (canonicalState par b Good rule s0 t) := by
         show rule.nextOf^[t + 1] s0 =
           rule.nextOf (rule.nextOf^[t] s0)
-        rw [Function.iterate_succ_apply]
+        rw [Function.iterate_succ_apply']
       rw [hsucc]
       exact (rule.good _ iht).2.2
   intro t
@@ -292,7 +294,7 @@ theorem canonical_path
         rule.nextOf (canonicalState par b Good rule s0 t) := by
       show rule.nextOf^[t + 1] s0 =
         rule.nextOf (rule.nextOf^[t] s0)
-      rw [Function.iterate_succ_apply]
+      rw [Function.iterate_succ_apply']
     rw [hsucc]
     exact (rule.good _ ht).2.1
   exact ⟨ht, hdom, hregime,
@@ -329,6 +331,7 @@ structure InfiniteEndogenousEquilibrium
 
 #print axioms FiniteToInfinite.InfiniteEndogenousEquilibrium
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Headline: the canonical finite family is coherent.**
 Under a named selection rule, the finite equilibria at horizons
 `T, T'` from the same initial state agree on state, selection
@@ -350,12 +353,12 @@ theorem finite_family_coherent
     (rule : SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T,
+    ∃ eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T,
       (∀ T : ℕ, (eq T).state 0 = s0) ∧
       ∀ (T T' t : ℕ), t ≤ min T T' →
         (eq T).state t = (eq T').state t ∧
         (eq T).sel t = (eq T').sel t ∧
-        projState (eq T).state t = projState (eq T').state t := by
+        projState ((eq T).state t) = projState ((eq T').state t) := by
   have hpath := canonical_path par V menu b Good hGood rule s0
     hs0 hbK hbKc
   refine ⟨fun T => ⟨canonicalState par b Good rule s0,
@@ -372,6 +375,7 @@ theorem finite_family_coherent
 
 #print axioms FiniteToInfinite.finite_family_coherent
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **The coherent family converges to an infinite
 equilibrium.** Componentwise at each fixed date — goods and
 compute capital, cash, reserve, shares, hours and serviceable
@@ -391,11 +395,11 @@ theorem finite_to_infinite_limit
     (rule : SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-      (inf : InfiniteEndogenousEquilibrium par menu b),
+    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+      (inf : InfiniteEndogenousEquilibrium (P := P) par menu b),
       inf.state 0 = s0 ∧
       (∀ (T t : ℕ), t ≤ T →
-        projState (eq T).state t = projState (inf.state t)) ∧
+        projState ((eq T).state t) = projState (inf.state t)) ∧
       ∀ t : ℕ,
         Filter.Tendsto (fun T : ℕ => ((eq T).state t).K)
           Filter.atTop (nhds (inf.state t).K) ∧
@@ -440,6 +444,7 @@ theorem finite_to_infinite_limit
 
 #print axioms FiniteToInfinite.finite_to_infinite_limit
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The infinite equilibrium restricts to every finite
 horizon**, with state, selection and price unchanged, so Stage
 1256 `endogenous_identification` applies to the infinite path
@@ -448,8 +453,8 @@ theorem infinite_restricts_finite
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (inf : InfiniteEndogenousEquilibrium par menu b) (T : ℕ) :
-    ∃ eq : EndogenousEquilibrium par menu b T,
+    (inf : InfiniteEndogenousEquilibrium (P := P) par menu b) (T : ℕ) :
+    ∃ eq : EndogenousEquilibrium (P := P) par menu b T,
       eq.state = inf.state ∧ eq.sel = inf.sel ∧
       eq.price = inf.price :=
   ⟨⟨inf.state, inf.sel, inf.price,
@@ -463,6 +468,7 @@ theorem infinite_restricts_finite
 
 #print axioms FiniteToInfinite.infinite_restricts_finite
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Identification of the limit.** At every date of an
 infinite equilibrium the price is unit cost in the slack
 regime — stated, not dressed as price discovery — literal
@@ -477,7 +483,7 @@ theorem limit_identification
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (inf : InfiniteEndogenousEquilibrium par menu b)
+    (inf : InfiniteEndogenousEquilibrium (P := P) par menu b)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) (t : ℕ) :
     inf.price t =
         JointComputeFactorChoice.unitCost par.q par.a ∧
@@ -496,6 +502,7 @@ theorem limit_identification
 
 #print axioms FiniteToInfinite.limit_identification
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **NEGATIVE: coherence is conditional on the selection
 rule.** If one initial state has two good successors with
 different projections, there are two horizon-one equilibria
@@ -525,7 +532,7 @@ theorem selection_dependence
     (hstep' : Step' par sel' s0 s1')
     (hne : projState s1 ≠ projState s1')
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ eq eq' : EndogenousEquilibrium par menu b 1,
+    ∃ eq eq' : EndogenousEquilibrium (P := P) par menu b 1,
       eq.state 0 = s0 ∧ eq'.state 0 = s0 ∧
       projState (eq.state 1) ≠ projState (eq'.state 1) := by
   have hmk : ∀ (s' : ESCBookBudgetDynamics.EndogenousState I P J)
@@ -534,7 +541,7 @@ theorem selection_dependence
           par menu b →
       DerivedRegime par b s0 sel'' →
       Step' par sel'' s0 s' →
-      ∃ eq : EndogenousEquilibrium par menu b 1,
+      ∃ eq : EndogenousEquilibrium (P := P) par menu b 1,
         eq.state 0 = s0 ∧ eq.state 1 = s' := by
     intro s' sel'' hs' hr'' hstep''
     refine ⟨⟨fun t => if t = 0 then s0 else s',
@@ -590,6 +597,7 @@ theorem zero_filling_not_uniform :
 
 #print axioms FiniteToInfinite.zero_filling_not_uniform
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Existence, and the exact scope of uniqueness.** From
 every good initial state an infinite equilibrium exists, and
 any two infinite paths generated by the same selection rule
@@ -608,10 +616,10 @@ theorem infinite_existence_uniqueness_scope
     (hGood : GoodStates par menu b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    (∃ inf : InfiniteEndogenousEquilibrium par menu b,
+    (∃ inf : InfiniteEndogenousEquilibrium (P := P) par menu b,
       inf.state 0 = s0) ∧
     ∀ (rule : SelectionRule par b Good)
-      (inf inf' : InfiniteEndogenousEquilibrium par menu b),
+      (inf inf' : InfiniteEndogenousEquilibrium (P := P) par menu b),
       inf.state = canonicalState par b Good rule s0 →
       inf'.state = canonicalState par b Good rule s0 →
       ∀ t : ℕ, inf.state t = inf'.state t ∧
@@ -621,6 +629,7 @@ theorem infinite_existence_uniqueness_scope
     menu b Good hGood rule s0 hs0 hbK hbKc
   refine ⟨⟨inf, hinf0⟩, fun rule inf inf' h h' t => ?_⟩
   rw [h, h']
+  exact ⟨rfl, rfl⟩
 
 #print axioms FiniteToInfinite.infinite_existence_uniqueness_scope
 
@@ -634,7 +643,7 @@ date, and initial goods and compute capital are both one.
 Stage 1244's vacuity is not repeated. -/
 theorem finite_to_infinite_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
@@ -644,12 +653,12 @@ theorem finite_to_infinite_witness :
         (Fin 1)),
       GoodStates par menu b Good ∧ s0 ∈ Good ∧
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
-      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T,
+      (∃ eq : ∀ T : ℕ, EndogenousEquilibrium (P := Unit) par menu b T,
         (∀ T : ℕ, (eq T).state 0 = s0) ∧
         ∀ (T T' t : ℕ), t ≤ min T T' →
-          projState (eq T).state t =
-            projState (eq T').state t) ∧
-      (∃ inf : InfiniteEndogenousEquilibrium par menu b,
+          projState ((eq T).state t) =
+            projState ((eq T').state t)) ∧
+      (∃ inf : InfiniteEndogenousEquilibrium (P := Unit) par menu b,
         inf.state 0 = s0 ∧
         ∀ t : ℕ, inf.price t =
           JointComputeFactorChoice.unitCost par.q par.a) ∧

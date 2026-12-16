@@ -251,7 +251,7 @@ def JoinedConclusion (E : JoinedEconomy S I κ J P SG G) : Prop :=
     ∧ (∃ p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧ p₁ ≠ p₂
         ∧ CRRAMultiplicity.exhibitExcess p₁ = 0
         ∧ CRRAMultiplicity.exhibitExcess p₂ = 0)
-    ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
+    ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
     ∧ ((∀ t : ℕ, ∀ q : ↥(MaximumTheorem.simplex S),
           ∀ x ∈ StochasticFiniteCRRA.aggregateExcessDemand
               (E.cap.E t) q,
@@ -415,6 +415,7 @@ theorem reserve_blend_accounting
 
 #print axioms StochasticEndogenousEquilibrium.reserve_blend_accounting
 
+omit [Fintype S] [Nonempty S] in
 /-- **Reserve sized by the worst run, not the mean.** Pathwise
 solvency to horizon `T` for a net flow `f` on histories holds
 exactly when opening reserve `R0` covers every cumulative prefix
@@ -488,7 +489,7 @@ theorem negative_zeros_not_equilibria :
       ∧ 0 < CRRAMultiplicity.goodsExcess p₁
       ∧ CRRAMultiplicity.goodsExcess p₂ = p₂ / 2
       ∧ 0 < CRRAMultiplicity.goodsExcess p₂
-      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0 := by
+      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0) := by
   obtain ⟨p₁, p₂, hp₁, hp₂, hne, h₁, h₂, -, -, -, -, -⟩ :=
     CRRAMultiplicity.multiplicity_exhibit
   obtain ⟨hg₁, hpos₁⟩ :=
@@ -561,6 +562,7 @@ theorem negative_expected_reserve_not_pathwise :
 
 #print axioms StochasticEndogenousEquilibrium.negative_expected_reserve_not_pathwise
 
+omit [Nonempty S] [Fintype J] [DecidableEq J] [Nonempty J] in
 /-- **NEGATIVE: traded prices do not determine untraded
 state-risk prices.** Adding any state-price perturbation pricing
 every traded claim at zero leaves all traded prices unchanged,
@@ -651,7 +653,7 @@ theorem deterministic_regression [DecidableEq S]
           (E.returns s = fun _ => c) → nextShares E s = E.shares)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1)
               (Fin 1))
-            (V : ParamsValid par)
+            (_V : ParamsValid par)
             (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
               (Fin 1))
             (b : InvariantDomainAndTruncation.DomainBounds)
@@ -675,11 +677,12 @@ theorem deterministic_regression [DecidableEq S]
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1) :=
   ⟨StochasticFiniteCRRA.degenerate_kernel_regression (S := S),
-    fun c s hc hret => ownership_equal_returns_frozen E s hc hret,
+    fun _c s hc hret => ownership_equal_returns_frozen E s hc hret,
     StochasticCapstone.deterministic_regression.2.1⟩
 
 #print axioms StochasticEndogenousEquilibrium.deterministic_regression
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Acceptance tests.** Quantified headline legs in landed
 form: finite-state CRRA clearing existence at general curvature
 (Stage 1278); the reserve quantifier chain for every cash, link

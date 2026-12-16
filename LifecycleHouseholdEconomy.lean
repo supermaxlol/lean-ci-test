@@ -817,7 +817,7 @@ statements, separated by capital growth. -/
 theorem dilution_NEGATIVE {e : LifecycleHousehold}
     {saving : ℝ} {growth : ℝ}
     (hK : 0 < e.capitalValue) (hg : 0 < growth)
-    (hθ : 0 < e.ownershipShare) :
+    (_hθ : 0 < e.ownershipShare) :
     (dilutedShare e saving growth < e.ownershipShare
       ↔ saving < e.ownershipShare * growth) ∧
     (0 < saving → saving < e.ownershipShare * growth →

@@ -138,6 +138,7 @@ structure StationaryIntegrated
 
 #print axioms StationaryIntegratedPath.StationaryIntegrated
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Headline: the stationary path exists in the named
 regime.** A stationary regime point — domain state, derived
 selection, Stage 1255 regime, self-step — yields a
@@ -159,13 +160,13 @@ theorem stationary_integrated_exists
       par menu b)
     (hr : DerivedRegime par b s sel)
     (hstep : Step' par sel s s) :
-    ∃ st : StationaryIntegrated par menu b,
+    ∃ st : StationaryIntegrated (P := P) par menu b,
       st.sStar = s ∧ st.sel = sel ∧
-      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium par menu b T,
+      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := P) par menu b T,
         (∀ t : ℕ, eq.state t = s) ∧
         (∀ t : ℕ, eq.sel t = sel) ∧
         ∀ t : ℕ, projState (eq.state t) = projState s) ∧
-      ∀ t : ℕ,
+      ∀ _t : ℕ,
         s ∈ InvariantDomainAndTruncation.InvariantStates
             par menu b ∧
         DerivedRegime par b s sel ∧
@@ -191,6 +192,7 @@ theorem stationary_integrated_exists
 
 #print axioms StationaryIntegratedPath.stationary_integrated_exists
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Stock-flow balances.** At a stationary point the
 allocation exactly replaces depreciated goods capital, the
 residual compute investment exactly replaces total outflow,
@@ -202,7 +204,7 @@ theorem stationary_balances
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b) :
+    (st : StationaryIntegrated (P := P) par menu b) :
     st.sel.alloc = par.δ * st.sStar.K ∧
     FundingPortfolioAndGoodsClosure.invCOf par.ph
         (FundingPortfolioAndGoodsClosure.fundsOf
@@ -217,10 +219,18 @@ theorem stationary_balances
     st.sStar.stocks = st.sStar.stocks := by
   obtain ⟨hstep, -⟩ := st.step_self
   obtain ⟨-, hK, hKc, hx, -, -, -, -, -⟩ := hstep
+  change st.sStar.K = (1 - par.δ) * st.sStar.K + st.sel.alloc
+    at hK
+  change st.sStar.Kc = (1 - outflowRate par) * st.sStar.Kc
+      + FundingPortfolioAndGoodsClosure.invCOf par.ph
+          (FundingPortfolioAndGoodsClosure.fundsOf
+            (savingsAt par st.sStar st.sel) st.sel.retained)
+          st.sel.alloc at hKc
   refine ⟨by linarith, by linarith, hx, rfl, rfl, rfl, rfl⟩
 
 #print axioms StationaryIntegratedPath.stationary_balances
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Identification where regimes overlap.** The derived
 spending share holds at derived labour with no normalisation:
 `θ * expenditure = γ * Y`. Identification with the Stage 1184
@@ -234,14 +244,14 @@ theorem stationary_identification
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (st : StationaryIntegrated par menu b)
+    (st : StationaryIntegrated (P := P) par menu b)
     (β : ℝ)
     (hA : 0 < par.A) (hα : 0 < par.α) (hγ : 0 < par.γ)
     (hγ1 : par.γ < 1) (hαγ : par.α + par.γ < 1)
     (hβ : 0 < β) (hβ1 : β < 1)
     (hδ : 0 < par.δ) (hδ1 : par.δ < 1)
     (huc : 0 < JointComputeFactorChoice.unitCost par.q par.a)
-    (hL1 : st.sel.L = 1)
+    (_hL1 : st.sel.L = 1)
     (hK : 0 < st.sStar.K)
     (hC : 0 < computeQty par st.sStar st.sel.L)
     (hbill : JointComputeFactorChoice.unitCost par.q par.a
@@ -276,8 +286,7 @@ theorem stationary_identification
     rw [st.regime.hspend, mul_comm par.θ _,
       div_mul_cancel₀ _ st.regime.hθ0.ne']
   obtain ⟨hKstar, hCstar⟩ :=
-    StationaryPartialDepreciationComputeGE
-      .stationary_unique_aggregates par.A par.α par.γ
+    StationaryPartialDepreciationComputeGE.stationary_unique_aggregates par.A par.α par.γ
       (JointComputeFactorChoice.unitCost par.q par.a) β par.δ
       st.sStar.K (computeQty par st.sStar st.sel.L)
       hA hα hγ hγ1 hαγ hβ hβ1 hδ hδ1 huc hK hC hbill hKeq
@@ -316,17 +325,16 @@ theorem stationary_unique_aggregates
     K = StationaryPartialDepreciationComputeGE.Kstar A α γ uc β δ ∧
     C = StationaryPartialDepreciationComputeGE.Cstar A α γ uc β δ := by
   obtain ⟨h1, h2⟩ :=
-    StationaryPartialDepreciationComputeGE
-      .stationary_unique_aggregates A α γ uc β δ K C
+    StationaryPartialDepreciationComputeGE.stationary_unique_aggregates A α γ uc β δ K C
       hA hα hγ hγ1 hαγ hβ hβ1 hδ hδ1 huc hK hC hbill hKeq
   obtain ⟨h3, h4⟩ :=
-    StationaryPartialDepreciationComputeGE
-      .stationary_unique_aggregates A α γ uc β δ K' C'
+    StationaryPartialDepreciationComputeGE.stationary_unique_aggregates A α γ uc β δ K' C'
       hA hα hγ hγ1 hαγ hβ hβ1 hδ hδ1 huc hK' hC' hbill' hKeq'
   exact ⟨h1.trans h3.symm, h2.trans h4.symm, h1, h2⟩
 
 #print axioms StationaryIntegratedPath.stationary_unique_aggregates
 
+omit [DecidableEq I] in
 /-- **Stationary is not free (NEGATIVE).** Outside the regime
 there is no stationary path to find: replacement bills above
 saving plus retained cash admit no internal funding identity at
@@ -339,7 +347,7 @@ without a floor regime (Stage 1184 `distribution_leg`). The
 1186 aggregates' adequacy failure is the exhibited instance
 behind the first leg's region: stationarity in the derived
 economy is a restriction, not a default. -/
-theorem stationary_not_free_integrated [Nonempty I]
+theorem stationary_not_free_integrated
     (A α γ uc β δ δc lam ph savings retained : ℝ)
     (hα : 0 < α) (hβ : 0 < β) (hβ1 : β < 1)
     (hδ : 0 < δ) (hδ1 : δ < 1) (hA : 0 < A)
@@ -364,11 +372,9 @@ theorem stationary_not_free_integrated [Nonempty I]
     (lamI = 1 → (∀ i, 0 < x i) →
       ConstrainedShares.stepK γi lamI βi x = x →
       ∀ i j, βi i = βi j) := by
-  refine ⟨StationaryPartialDepreciationComputeGE
-      .stationary_not_free_wave4 A α γ uc β δ δc lam ph
+  refine ⟨StationaryPartialDepreciationComputeGE.stationary_not_free_wave4 A α γ uc β δ δc lam ph
       savings retained hsav hret hbill, fun K C hK hC hαγ =>
-    (StationaryPartialDepreciationComputeGE
-      .parameter_region_boundary A α γ β δ K C 0
+    (StationaryPartialDepreciationComputeGE.parameter_region_boundary A α γ β δ K C 0
       hα hβ hβ1 hδ hδ1 hA hK hC).1 hαγ, fun hlam hxpos hfix =>
     (StationaryPartialDepreciationComputeGE.distribution_leg
       (γi := γi) (lamI := lamI) (βi := βi) (x := x)
@@ -417,12 +423,12 @@ normalisation of Stages 1175/1184), compute quantity `1`,
 output `4`. Nothing is proved vacuously. -/
 theorem stationary_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
-      (st : StationaryIntegrated par menu b),
+      (st : StationaryIntegrated (P := Unit) par menu b),
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
-      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium par menu b T,
+      (∀ T : ℕ, ∃ eq : EndogenousEquilibrium (P := Unit) par menu b T,
         ∀ t : ℕ, eq.state t = st.sStar) ∧
       st.sel.L = 1 / 4 ∧
       computeQty par st.sStar st.sel.L = 1 ∧

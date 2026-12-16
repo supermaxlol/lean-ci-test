@@ -209,7 +209,7 @@ theorem price_regimes (A α γ K L C w r p cons invG Mh : ℝ)
 /-- **The `γ = 0` regression.** Wage and rent are Stage 1005's factor
 prices and Euler exhaustion is Stage 1005's identity. -/
 theorem labour_price_consistent (A α K L C : ℝ) (hK : 0 < K) (hL : 0 < L)
-    (hC : 0 < C) :
+    (_hC : 0 < C) :
     wageC A α 0 K L C = FactorPrices.wage A α K L ∧
       rentC A α 0 K L C = FactorPrices.rent A α K L ∧
       FactorPrices.wage A α K L * L + FactorPrices.rent A α K L * K =
@@ -289,6 +289,7 @@ theorem clearing_without_funding (A α γ K L C w r p cons invG Mh : ℝ)
   have hbill : 0 < p * C := mul_pos hp hC
   linarith [hfund.identity, h.goods.invG_nonneg, hbill]
 
+omit [Fintype κ] [DecidableEq J] in
 /-- **Price cannot clear a physical shortage (NEGATIVE).** Demand
 above total operator capacity admits no feasible dispatch, whatever
 price is posted; the shortage is backlog or rationing within the

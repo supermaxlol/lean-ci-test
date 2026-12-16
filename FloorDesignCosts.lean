@@ -111,21 +111,22 @@ variable {I : Type*} [Fintype I] [Nonempty I]
 welfare of a split `x` of pool `T` over background `y`. The base
 contains no such object; the cross-`β` scale `1 / (1 - β i)` is a
 normative choice. -/
-def patienceWelfare (β : I → ℝ) (y T : ℝ) (x : I → ℝ) : ℝ :=
+noncomputable def patienceWelfare (β : I → ℝ) (y T : ℝ) (x : I → ℝ) : ℝ :=
   ∑ i, Real.log (y + x i * T) / (1 - β i)
 
 /-- Utilitarian log welfare of a split `x` of pool `T` over
 background `y`, for comparison against the supplied criterion. -/
-def utilWelfare (y T : ℝ) (x : I → ℝ) : ℝ :=
+noncomputable def utilWelfare (y T : ℝ) (x : I → ℝ) : ℝ :=
   ∑ i, Real.log (y + x i * T)
 
 /-- The grant transfer of Stage 1026, as a function of the
 post-saving holdings `xs`: value `V0`, issue size `γ`, sold share
 `lam`. Positive exactly below the equal share. -/
-def grantTransfer (γ lam V0 : ℝ) (xs : I → ℝ) (h : I) : ℝ :=
+noncomputable def grantTransfer (γ lam V0 : ℝ) (xs : I → ℝ) (h : I) : ℝ :=
   V0 * (1 - lam) * γ * (1 + lam * γ) / (1 + γ) *
     (1 / (Fintype.card I : ℝ) - xs h)
 
+omit [Nonempty I] in
 /-- **Interior splits have aggregate patience strictly below the
 maximum.** If every share is positive, some type is strictly less
 patient than `i`, and no type is more patient than `i`, then
@@ -147,6 +148,7 @@ theorem aggPatience_lt_of_interior {β ss : I → ℝ} {i : I}
   unfold UnequalPatienceComputeGE.aggPatience
   rwa [htot] at hsum
 
+open Classical in
 /-- **The floor lowers aggregate patience, endpoints exact.** Under
 an active grant leg (`γ > 0`, `0 ≤ lam < 1`) with a uniquely most
 patient type `i`, the unique stationary split is interior and its
@@ -189,7 +191,7 @@ capital intensity ratio against saving share `b` is the power form
 consumption-share factor `(1 - s) / (1 - b)` is strictly above one
 when additionally `b < 1`. Both legs are stated together. -/
 theorem output_cost_conditional {A α δ s b : ℝ}
-    (hA : 0 < A) (hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ)
+    (hA : 0 < A) (_hα0 : 0 < α) (hα1 : α < 1) (hδ : 0 < δ)
     (hs : 0 < s) (hsb : s < b) (hb1 : b < 1) :
     LabourTransition.ks A α s δ / LabourTransition.ks A α b δ
         = (s / b) ^ (1 / (1 - α)) ∧
@@ -211,6 +213,7 @@ theorem output_cost_conditional {A α δ s b : ℝ}
   · rw [lt_div_iff₀ (by linarith : (0 : ℝ) < 1 - b)]
     linarith
 
+omit [Nonempty I] in
 /-- **NEGATIVE: no output cost at fixed aggregates.** At a fixed pool
 `T`, every simplex split pays out exactly `T`; the floor split and
 the concentration vertex distribute the same aggregate. Any output
@@ -299,6 +302,7 @@ theorem welfare_sign_not_unambiguous :
       unfold patienceWelfare
       rw [Fin.sum_univ_two]
       norm_num
+      ring
     rw [e1, e2]
     have key : Real.log ((5 / 4 : ℝ) ^ 2 * (7 / 4) ^ 6)
         < Real.log ((2 : ℝ) ^ 6) :=
@@ -333,12 +337,12 @@ theorem incidence_signed {γ lam V0 : ℝ} {xs : I → ℝ}
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, ?_⟩
   · unfold grantTransfer
     rw [mul_pos_iff_of_pos_left hc]
-    exact sub_pos.symm
+    exact sub_pos
   · unfold grantTransfer
     constructor
     · intro hlt
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have : 0 ≤ (1 / (Fintype.card I : ℝ) - xs h) := by linarith
       have := mul_nonneg hc.le this
       linarith

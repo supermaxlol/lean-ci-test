@@ -455,7 +455,7 @@ theorem maintenance_threshold_iff
         linarith
       have hle : e.depreciation ≤ e.learningRate * ed := by
         by_contra hcon
-        push_neg at hcon
+        push Not at hcon
         have hneg : (e.learningRate * ed
             - e.depreciation) * e.skill < 0 :=
           mul_neg_of_neg_of_pos (by linarith) hh
@@ -656,7 +656,7 @@ of the return, and investment is underprovided relative to
 the social maximisation by exactly the captured amount,
 priced through the cost curvature. -/
 theorem capture_wedge {e : HumanCapitalEconomy}
-    (hτ0 : 0 < e.capture) (hτ1 : e.capture < 1)
+    (hτ0 : 0 < e.capture) (_hτ1 : e.capture < 1)
     (hb : 0 < socialGrossReturn e)
     (hc : 0 < e.investmentCost) :
     socialOptimalInvestment e - optimalInvestment e

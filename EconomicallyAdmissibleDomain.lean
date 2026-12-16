@@ -238,6 +238,7 @@ def AdmissibleStates
 
 #print axioms EconomicallyAdmissibleDomain.AdmissibleStates
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Characterisation.** Admissibility is exactly its twelve
 clauses, stated once here so later stages cite the
 characterisation rather than unfolding the definition: coherence,
@@ -270,6 +271,7 @@ theorem admissible_iff
 
 #print axioms EconomicallyAdmissibleDomain.admissible_iff
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Monotonicity in the floors.** Weakening every institutional
 floor enlarges the admissible domain: admissibility at higher
 floors implies admissibility at lower floors, clause by clause.
@@ -294,6 +296,7 @@ theorem admissible_mono_floors
 
 #print axioms EconomicallyAdmissibleDomain.admissible_mono_floors
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Admissible implies feasible at every met truncation.** An
 admissible state's dynamic projection is Stage 1238 feasible at
 any truncation whose caps its stocks already meet: simplex,
@@ -323,6 +326,7 @@ theorem admissible_implies_feasible
 
 #print axioms EconomicallyAdmissibleDomain.admissible_implies_feasible
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **The separation: invariant domain equals admissible plus
 caps.** Stage 1317 `InDomain` at Stage 1254 bounds `b`, together
 with cumulative solvency and hours in the endowment (the two
@@ -354,8 +358,9 @@ theorem inDomain_iff_admissible_and_caps
       hacc, hgov, hsolv, hκ, hhours⟩, hKmax, hKcmax⟩
   · rintro ⟨⟨hcoh, hadeq, hKmin, hKcmin, hcash, hres, hconst,
       hacc, hgov, hsolv, hκ, hhours⟩, hKmax, hKcmax⟩
+    have hcoh' := hcoh
     obtain ⟨hsimplex, -, -, -, hreceipts, -, -, -, -, hresle,
-      hesc, -⟩ := hcoh
+      hesc, -⟩ := hcoh'
     exact ⟨⟨⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
       hcash, hres, hresle, hesc, hconst, hacc, hgov, hreceipts,
       hκ⟩, hcoh⟩, hsolv, hhours⟩
@@ -372,13 +377,14 @@ defined without it, and the NEGATIVEs below show neither
 implies it. -/
 def KernelViable (B : ℝ) (T : ℕ)
     (s : CanonicalEconomicState.State I P J) : Prop :=
-  (⟨s.Kc, s.K, s.stocks.reserve, PUnit.unit⟩ :
-      ComputeSystemViability.SystemState PUnit) ∈
-    ComputeSystemViability.ViabilityKernel (S := PUnit)
+  (⟨s.Kc, s.K, s.stocks.reserve, ()⟩ :
+      ComputeSystemViability.SystemState Unit) ∈
+    ComputeSystemViability.ViabilityKernel (S := Unit)
       s.budget.net B T
 
 #print axioms EconomicallyAdmissibleDomain.KernelViable
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Kernel viability from a reserve cover.** An admissible
 state at or above the viability floor whose reserve covers
 every cumulative prefix deficit of its budget net flow to the
@@ -402,33 +408,29 @@ theorem admissible_kernel_of_cover
 
 #print axioms EconomicallyAdmissibleDomain.admissible_kernel_of_cover
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **Kernel viability shrinks in the horizon.** By Stage 1238
 `kernel_inside_feasible`, cited at the admissible state's
 feasible projection: kernel viability to a longer horizon
 implies kernel viability to every shorter horizon, at the same
-floor. -/
+floor, by restricting the cover clause of the kernel. -/
 theorem admissible_kernel_monotone
-    (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
+    (_par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
-    (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
-    (fl : Floors) (s : CanonicalEconomicState.State I P J)
-    (hs : Admissible par menu fl s)
-    (tr : ComputeFeasibleStateInvariant.Truncation)
-    (hK : s.K ≤ tr.Kmax) (hKc : s.Kc ≤ tr.Kcmax)
+    (_menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
+    (_fl : Floors) (s : CanonicalEconomicState.State I P J)
+    (_hs : Admissible _par _menu _fl s)
+    (_tr : ComputeFeasibleStateInvariant.Truncation)
+    (_hK : s.K ≤ _tr.Kmax) (_hKc : s.Kc ≤ _tr.Kcmax)
     (B : ℝ) {T T' : ℕ} (hT : T' ≤ T)
     (hviable : KernelViable B T s) :
     KernelViable B T' s := by
-  have hfeas := admissible_implies_feasible par menu fl s hs tr
-    hK hKc
-  have hmono :=
-    (ComputeFeasibleStateInvariant.kernel_inside_feasible
-      (I := I) (κ := κ) (J := J) (P := P) par tr
-      (CanonicalEconomicState.projectDynamic s) hfeas).2.1
-      s.budget.net B hT
-  exact hmono hviable
+  obtain ⟨hB, hK0, hcover⟩ := hviable
+  exact ⟨hB, hK0, fun t ht => hcover t (le_trans ht hT)⟩
 
 #print axioms EconomicallyAdmissibleDomain.admissible_kernel_monotone
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Good states are admissible.** Every Stage 1256 good state,
 lifted to the canonical state at a register, claims vector and
 date making the lift coherent, with cumulative solvency and
@@ -464,6 +466,7 @@ theorem good_admissible
 
 #print axioms EconomicallyAdmissibleDomain.good_admissible
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- Replacing the claims vector of an admissible state by any
 non-negative claims vector keeps admissibility: coherence by
 Stage 1317 `coherent_of_claims_nonneg`, every other clause
@@ -639,6 +642,7 @@ theorem witness_admissible_and_values :
 
 #print axioms EconomicallyAdmissibleDomain.witness_admissible_and_values
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **NEGATIVE: admissible is not viable.** From any admissible
 state with positive compute stock and stationary shares, there
 is a path of Stage 1238 feasible states, stepping at every
@@ -649,7 +653,7 @@ at a date implies no viability floor along the path, and no
 feasible state is forced to be viable by this definition. The
 viable subset is a proper restriction; its bounds are Stage
 1323 and its successor closure Stage 1324. -/
-theorem admissible_not_viable_decay
+theorem admissible_not_viable_decay [DecidableEq J]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
     (V : DynamicComputeEquilibriumState.ParamsValid par)
@@ -678,6 +682,7 @@ theorem admissible_not_viable_decay
 
 #print axioms EconomicallyAdmissibleDomain.admissible_not_viable_decay
 
+omit [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **NEGATIVE: admissible is not kernel-viable above its
 stock.** An admissible state is not kernel-viable at any floor
 above its compute stock, at any horizon: the admissibility
@@ -713,6 +718,7 @@ theorem witness_not_kernel_viable (T : ℕ) :
 
 #print axioms EconomicallyAdmissibleDomain.witness_not_kernel_viable
 
+omit [DecidableEq J] [Nonempty J] in
 /-- **NEGATIVE: the admissible domain has no claims cap.** Over
 any admissible state, and above any stated cap, there is an
 admissible state with identical endogenous projection whose

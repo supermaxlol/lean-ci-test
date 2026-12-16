@@ -215,6 +215,7 @@ def applyAccess (r : AccessRegime ι) (auth' subscribers' : Finset ι) :
     AccessRegime ι :=
   ⟨auth', subscribers', r.quota, r.version + 1⟩
 
+omit [DecidableEq ι] in
 /-- **Admission and exclusion are governance decisions (attest
 margin).** The decision form is decisiveness at the regime quota;
 application increments the version by one and preserves the quota;
@@ -232,12 +233,12 @@ theorem admission_decision_form :
       (applyAccess r auth' subscribers').auth = auth' ∧
       (applyAccess r auth' subscribers').subscribers = subscribers' ∧
       (applyAccess r auth' subscribers').quota = r.quota) ∧
-    (∀ (K : Type*) (auth auth' : Finset ι) (k w t : ℕ)
+    (∀ (K : Type*) (auth _auth' : Finset ι) (k w t : ℕ)
         (r r' : ι → Bool) (e : EscPrimitives.Event K),
       (∀ a ∈ auth, r a = r' a) →
         (EvidenceAdmission.Admits auth k w r t e ↔
           EvidenceAdmission.Admits auth k w r' t e)) ∧
-    (∀ (K : Type*) (auth auth' : Finset ι) (k w t : ℕ)
+    (∀ (K : Type*) (_auth auth' : Finset ι) (k w t : ℕ)
         (r r' : ι → Bool) (e : EscPrimitives.Event K),
       (∀ a ∈ auth', r a = r' a) →
         (EvidenceAdmission.Admits auth' k w r t e ↔
@@ -452,8 +453,9 @@ theorem rationing_rule_governed :
       EndogenousComputeSubscriptions.rationing_rule_incidence
         (ι := ι) (cap := cap) d A hcap hD hDA j hjA hjd
     refine ⟨h1, ?_, h4, ?_⟩
-    · convert h2 using 2 <;> simp [hjA]
-    · convert h5 using 2 <;> simp [hjA]
+    · convert h2 using 2
+      simp
+    · convert h5 using 2
   · obtain ⟨h1, -, h3, -⟩ :=
       EndogenousComputeSubscriptions.post_subscription_shares
         (ι := ι) m hB
@@ -540,12 +542,13 @@ theorem participation_margin :
       EndogenousComputeSubscriptions.rationing_rule_incidence
         (ι := ι) (cap := cap) d A hcap hD hDA j hjA hjd
     refine ⟨h1, ?_, h4⟩
-    convert h5 using 2 <;> simp [hjA]
+    convert h5 using 2
   · obtain ⟨h1, h2, h3, -⟩ :=
       EndogenousComputeSubscriptions.fractional_access_leg
         (ι := ι) m (P := P) hP hsav hagg
     exact ⟨h1, h2, h3⟩
 
+omit [DecidableEq ι] in
 /-- **Exit rights and their governance (exit margin).** Exit at NAV
 is honoured exactly when the reserve covers exits plus the loss
 share; a short reserve gives stayers a run incentive and a full

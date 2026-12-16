@@ -230,6 +230,7 @@ variable {J κ : Type*} [Fintype J] [Fintype κ] [DecidableEq J]
 variable {c : J → ℕ → ℝ} {a : J → κ → ℝ} {X : κ → ℕ → ℝ}
 variable {M I' : ℕ → ℝ} {q : ℝ} {serv : J → ℕ → ℝ}
 
+omit [Fintype κ] [DecidableEq J] in
 /-- **Price response, slack side.** In a Stage 1155 equilibrium, demand
 below total capacity forces the slack regime: price equals marginal cost
 `lam`, and no dispatched operator sells below cost. Combined with
@@ -247,6 +248,7 @@ theorem slack_price_of_demand_lt_capacity
   · rw [hDcap] at hlt
     exact absurd hlt (lt_irrefl _)
 
+omit [Fintype κ] [DecidableEq J] in
 /-- **Price response, binding side.** Full dispatch prices so that price
 times total capacity equals spending (product form, as in Stage 1155
 `price_regimes`; the division form `p = M / ∑ cap` is false at zero total
