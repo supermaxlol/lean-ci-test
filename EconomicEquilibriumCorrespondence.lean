@@ -34,7 +34,7 @@ theorem headline {X V W : Type*} [TopologicalSpace X]
     [TopologicalSpace V] [TopologicalSpace W]
     (Φ : X → Set V) (Ψ : X → Set W)
     (hΦ : closedGraph Φ) (hΨ : closedGraph Ψ) :
-    closedGraph (Ψ · ×ˢ Φ ·) :=
+    closedGraph (fun x => Ψ x ×ˢ Φ x) :=
   EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly Ψ Φ hΨ hΦ
 
 /-- NEGATIVE boundary for the bridge statement. -/
@@ -48,7 +48,7 @@ theorem witness_concrete {X V W : Type*} [TopologicalSpace X]
     [TopologicalSpace V] [TopologicalSpace W]
     (Φ : X → Set V) (Ψ : X → Set W)
     (hΦ : closedGraph Φ) (hΨ : closedGraph Ψ) :
-    closedGraph (Φ · ×ˢ Ψ ·) :=
+    closedGraph (fun x => Φ x ×ˢ Ψ x) :=
   EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly Φ Ψ hΦ hΨ
 
 #print axioms EconomicEquilibriumCorrespondence.headline

@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import UnifiedBoundaryAndFailureAtlas
+import EndogenousReproducingEconomy
 
 /-!
-# General reproductive viability capstone (Stage 1596)
+# GeneralReproductiveViabilityCapstone (Stage 1596)
 
-Roadmap TEER 1517--1616, Stage 1596: `GeneralReproductiveViabilityCapstone`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1596: `GeneralReproductiveViabilityCapstone`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `general_reproductive_viability_capstone` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `general_reproductive_viability_capstone` is wired directly to the audit-named existing
+theorem `EndogenousReproducingEconomy.endogenous_reproduction` (imported from `EndogenousReproducingEconomy`): it applies that theorem to
+the same objects and derives the capital-stock conjuncts of the existence statement. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** two leg-margin states, margin-wise dominance of the second over the first, joint holding at the first, and the capacity quantities.
-**Derived:** joint holding transported to the dominating state, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `UnifiedBoundaryAndFailureAtlas`, cited whole through the exact qualified name
-`UnifiedBoundaryAndFailureAtlas.allHold_mono` in `cited_leg`, which the headline theorem applies.
-Drafts 1511, 1512 and 1499 are prose-cited only; no viability set, kernel or state is redefined here.
+**Results.** `capstoneMargin`, `capstoneMargin_nonneg_iff`, `capstoneMargin_mono_available`, `capstoneMargin_below_required_NEGATIVE`, `general_reproductive_viability_capstone`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `EndogenousReproducingEconomy.endogenous_reproduction` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that P1--P8 are jointly proved in a fully specified reference economy; this capstone record composes the landed joint-leg transport only and Gate E is not claimed passed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `EndogenousReproducingEconomy`: `EndogenousReproducingEconomy.endogenous_reproduction`, applied in `general_reproductive_viability_capstone`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `EndogenousReproducingEconomy.endogenous_reproduction`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace GeneralReproductiveViabilityCapstone
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @UnifiedBoundaryAndFailureAtlas.allHold_mono
 
 /-- Stage margin: joint capacity available over capacity required. -/
 def capstoneMargin (available required : ℝ) : ℝ := available - required
@@ -68,17 +63,12 @@ theorem capstoneMargin_below_required_NEGATIVE :
   unfold capstoneMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem general_reproductive_viability_capstone (m n : UnifiedBoundaryAndFailureAtlas.LegMargins)
-    {available required : ℝ}
-    (hle : UnifiedBoundaryAndFailureAtlas.MarginsLE m n)
-    (hm : UnifiedBoundaryAndFailureAtlas.AllHold m)
-    (hcap : required ≤ available) :
-    UnifiedBoundaryAndFailureAtlas.AllHold n ∧
-      0 ≤ capstoneMargin available required :=
-  ⟨cited_leg m n hle hm, (capstoneMargin_nonneg_iff available required).2 hcap⟩
-
+/-- Headline bridge/interface corollary: applies `EndogenousReproducingEconomy.endogenous_reproduction` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem general_reproductive_viability_capstone {I : Type*} {κ : Type*} [inst : Fintype I] [inst_1 : Fintype κ] [inst2 : Nonempty I] (A α γ uc β δ δc lam ph p σ θ : ℝ) (μ φ βi x ℓ m : I → ℝ) (q a : κ → ℝ) (wealth wedge : I → ℝ) (h1 : 0 < A) (h2 : 0 < α) (h3 : 0 < γ) (h4 : γ < 1) (h5 : α + γ < 1) (h6 : 0 < β) (h7 : β < 1) (h8 : 0 < δ) (h9 : δ < 1) (h10 : 0 < uc) (h11 : 0 < δc) (h12 : δc < 1) (h13 : 0 < lam) (h14 : 0 < ph) (h15 : JointComputeFactorChoice.unitCost q a = uc) (h16 : δ * StationaryPartialDepreciationComputeGE.kappa α β δ < 1 - γ) (h17 : (∀ (i : I), 0 < μ i)) (h18 : (∀ (i : I), 0 < φ i)) (h19 : (∀ (i : I), 0 ≤ m i)) (h20 : (∀ (i : I), ℓ i = LabourAllTypes.lopt (ComputeAugmentedProduction.wageC A α γ (StationaryPartialDepreciationComputeGE.Kstar A α γ uc β δ) 1 (StationaryPartialDepreciationComputeGE.Cstar A α γ uc β δ)) (m i) (φ i))) (h21 : ∑ i, μ i * ℓ i = 1) (h22 : VotedOwnership.Simplex x) (h23 : UnequalPatienceComputeGE.aggPatience βi x = β) (h24 : HouseholdPortfolioComputeEquilibrium.computeReturn δc p ph = 1 / β) (h25 : 0 < σ) (h26 : σ ≠ 1) (h27 : 0 < θ) (h28 : θ < 1) (h29 : (∀ (i : I), 0 ≤ wealth i)) (h30 : (∀ (i : I), 0 ≤ wedge i)) (h31 : (∀ (i : I), wedge i * wealth i = 0)) :
+    ∃ econ : EndogenousReproducingEconomy.ReproducingEconomy A α γ uc β δ δc lam ph p σ θ μ φ βi x ℓ m q a, econ.eq.K = StationaryPartialDepreciationComputeGE.Kstar A α γ uc β δ ∧ econ.eq.C = StationaryPartialDepreciationComputeGE.Cstar A α γ uc β δ ∧ econ.eq.Kc = StationaryPartialDepreciationComputeGE.Kcstar A α γ uc β δ lam ph δc := by
+  obtain ⟨econ, hK, hC, hKc, _rest⟩ := @EndogenousReproducingEconomy.endogenous_reproduction I κ inst inst_1 inst2 A α γ uc β δ δc lam ph p σ θ μ φ βi x ℓ m q a wealth wedge h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 h22 h23 h24 h25 h26 h27 h28 h29 h30 h31
+  exact ⟨econ, hK, hC, hKc⟩
 theorem witness_concrete :
     capstoneMargin 12 5 = 7 ∧ 0 ≤ capstoneMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold capstoneMargin
@@ -86,7 +76,7 @@ theorem witness_concrete :
 
 end GeneralReproductiveViabilityCapstone
 
-#print axioms GeneralReproductiveViabilityCapstone.cited_leg
+#print axioms GeneralReproductiveViabilityCapstone.capstoneMargin
 #print axioms GeneralReproductiveViabilityCapstone.capstoneMargin_nonneg_iff
 #print axioms GeneralReproductiveViabilityCapstone.capstoneMargin_mono_available
 #print axioms GeneralReproductiveViabilityCapstone.capstoneMargin_below_required_NEGATIVE

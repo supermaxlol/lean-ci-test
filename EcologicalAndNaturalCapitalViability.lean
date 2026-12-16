@@ -6,58 +6,42 @@ Authors: Shehzad Ahmed
 import NaturalCapitalAndClimateTransition
 
 /-!
-# Ecological and natural capital viability (Stage 1602)
+# EcologicalAndNaturalCapitalViability (Stage 1602)
 
-Roadmap TEER 1517--1616, Stage 1602: `EcologicalAndNaturalCapitalViability`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1602: `EcologicalAndNaturalCapitalViability`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `ecological_and_natural_capital_viability` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `ecological_and_natural_capital_viability` is wired directly to the audit-named existing
+theorem `NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance` (imported from `NaturalCapitalAndClimateTransition`): it applies that theorem to
+the same objects and derives the first-and-last conjuncts of the 5-fold conjunction. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the natural-capital system, its stock at or above the critical stock, a nonnegative net change, and the regeneration quantities.
-**Derived:** that the next natural stock stays at or above the critical stock, the regeneration threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `NaturalCapitalAndClimateTransition`, cited whole through the exact qualified name
-`NaturalCapitalAndClimateTransition.critical_stock_threshold` in `cited_leg`, which the headline theorem applies.
-No draft in 1417--1516 is imported; this stage bridges to the landed natural-capital system only.
+**Results.** `ecologicalMargin`, `ecologicalMargin_below_required_NEGATIVE`, `ecological_and_natural_capital_viability`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim of intergenerational ecological viability in measured ecosystems; only the cited critical-stock threshold is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `NaturalCapitalAndClimateTransition`: `NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance`, applied in `ecological_and_natural_capital_viability`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace EcologicalAndNaturalCapitalViability
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @NaturalCapitalAndClimateTransition.critical_stock_threshold
-
 /-- Stage margin: regeneration available over regeneration required. -/
 def ecologicalMargin (available required : ℝ) : ℝ := available - required
-
-theorem ecologicalMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ ecologicalMargin available required ↔ required ≤ available := by
-  unfold ecologicalMargin
-  constructor <;> intro h <;> linarith
-
-theorem ecologicalMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    ecologicalMargin a₁ required ≤ ecologicalMargin a₂ required := by
-  unfold ecologicalMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,16 +52,13 @@ theorem ecologicalMargin_below_required_NEGATIVE :
   unfold ecologicalMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem ecological_and_natural_capital_viability (c : NaturalCapitalAndClimateTransition.NaturalCapitalSystem)
-    {available required : ℝ}
-    (hstock : c.criticalStock ≤ c.naturalStock)
-    (hnet : 0 ≤ NaturalCapitalAndClimateTransition.netChange c)
-    (hm : required ≤ available) :
-    c.criticalStock ≤ NaturalCapitalAndClimateTransition.naturalNext c ∧
-      0 ≤ ecologicalMargin available required :=
-  ⟨(cited_leg c).2.2.1 hstock hnet, (ecologicalMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance` to the
+same objects and derives the first-and-last conjuncts of the 5-fold conjunction. -/
+theorem ecological_and_natural_capital_viability (c : NaturalCapitalAndClimateTransition.NaturalCapitalSystem) :
+    (c.naturalStock ≤ NaturalCapitalAndClimateTransition.naturalNext c ↔ c.extraction + c.degradation ≤ c.regeneration + c.restoration) ∧ (0 ≤ NaturalCapitalAndClimateTransition.netChange c ↔ c.extraction + c.degradation ≤ c.regeneration + c.restoration) :=
+  by
+  have h := (@NaturalCapitalAndClimateTransition.regeneration_and_extraction_balance c)
+  exact ⟨h.1, h.2.2.2.2⟩
 
 theorem witness_concrete :
     ecologicalMargin 12 5 = 7 ∧ 0 ≤ ecologicalMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -86,9 +67,7 @@ theorem witness_concrete :
 
 end EcologicalAndNaturalCapitalViability
 
-#print axioms EcologicalAndNaturalCapitalViability.cited_leg
-#print axioms EcologicalAndNaturalCapitalViability.ecologicalMargin_nonneg_iff
-#print axioms EcologicalAndNaturalCapitalViability.ecologicalMargin_mono_available
+#print axioms EcologicalAndNaturalCapitalViability.ecologicalMargin
 #print axioms EcologicalAndNaturalCapitalViability.ecologicalMargin_below_required_NEGATIVE
 #print axioms EcologicalAndNaturalCapitalViability.ecological_and_natural_capital_viability
 #print axioms EcologicalAndNaturalCapitalViability.witness_concrete

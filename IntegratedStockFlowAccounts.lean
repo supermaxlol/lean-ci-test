@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ESCIntegratedSettlementEquilibrium
+import ESCBookBudgetDynamics
 
 /-!
 # IntegratedStockFlowAccounts (Stage 1567)
 
 TEER roadmap 1517--1616, Stage 1567: `IntegratedStockFlowAccounts`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Draft 1510 (ledger/contestability) is prose-cited only; the landed ledger telescope is the bridge leg, not re-derived.
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `ESCBookBudgetDynamics.budget_lines_derived` (imported from `ESCBookBudgetDynamics`): it applies that theorem to
+the same objects and derives the first-and-last conjuncts of the 8-fold conjunction. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `StockFlowAccount`
-* `closingStock`
-* `closingStock_eq`
-* `closingStock_nonneg`
-* `closingStock_le_of_no_inflow`
-* `outflow_exceeds_stock_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `StockFlowAccount`, `closingStock`, `closingStock_eq`, `closingStock_nonneg`, `closingStock_le_of_no_inflow`, `outflow_exceeds_stock_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** opening stock and the period inflow/outflow of one actor-sector account.
-**Derived:** the closing stock and its non-negativity criterion, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `ESCBookBudgetDynamics.budget_lines_derived` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `ESCIntegratedSettlementEquilibrium`: `package_ledger_telescope` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `ESCBookBudgetDynamics`: `ESCBookBudgetDynamics.budget_lines_derived`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
 
-**Not claimed.** No claim that a balanced ledger proves physical sustainability, or that every sector account is instantiated here. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `ESCBookBudgetDynamics.budget_lines_derived`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace IntegratedStockFlowAccounts
-
-noncomputable section
 
 structure StockFlowAccount where
   openingStock : ℝ
@@ -78,16 +66,18 @@ theorem outflow_exceeds_stock_NEGATIVE :
     closingStock ⟨1, 1, 5⟩ = -3 ∧ ¬ 0 ≤ closingStock ⟨1, 1, 5⟩ :=
   by unfold closingStock; norm_num
 
-/-- Cited landed leg, whole: `ESCIntegratedSettlementEquilibrium.package_ledger_telescope`, imported not
-re-derived. -/
-abbrev cited_leg := @ESCIntegratedSettlementEquilibrium.package_ledger_telescope
-
-theorem headline (s : StockFlowAccount) :
-    s.outflow ≤ s.openingStock + s.inflow → 0 ≤ closingStock s ∧ closingStock s = s.openingStock + s.inflow - s.outflow := by
-  intro h; exact ⟨closingStock_nonneg s h, closingStock_eq s⟩
+/-- Headline bridge/interface corollary: applies `ESCBookBudgetDynamics.budget_lines_derived` to the
+same objects and derives the first-and-last conjuncts of the 8-fold conjunction. -/
+theorem headline {J : Type*} (s0 : ESCBookBudgetDynamics.DatedStocks J) (ψ : ℕ → ℝ) (q : ℕ → ESCBookBudgetDynamics.ClearingQuantities J) (t : ℕ) :
+    (ESCBookBudgetDynamics.budgetOf s0 ψ q).receipts t = ψ t * (q t).p * (q t).C + (q t).falseSettled ∧ ESCBookBudgetDynamics.netOf (ESCBookBudgetDynamics.budgetLinesOf (ψ t) (q t)) = ESCBookBudgetDynamics.retainedOfLines (ESCBookBudgetDynamics.budgetLinesOf (ψ t) (q t)) + (q t).financeIn - (q t).capex :=
+  by
+  have h := (@ESCBookBudgetDynamics.budget_lines_derived J s0 ψ q t)
+  exact ⟨h.1, h.2.2.2.2.2.2.2⟩
 
 theorem witness_concrete : closingStock ⟨10, 3, 4⟩ = 9 ∧ 0 ≤ closingStock ⟨10, 3, 4⟩ :=
   by unfold closingStock; norm_num
+
+end IntegratedStockFlowAccounts
 
 #print axioms IntegratedStockFlowAccounts.StockFlowAccount
 #print axioms IntegratedStockFlowAccounts.closingStock
@@ -95,10 +85,5 @@ theorem witness_concrete : closingStock ⟨10, 3, 4⟩ = 9 ∧ 0 ≤ closingStoc
 #print axioms IntegratedStockFlowAccounts.closingStock_nonneg
 #print axioms IntegratedStockFlowAccounts.closingStock_le_of_no_inflow
 #print axioms IntegratedStockFlowAccounts.outflow_exceeds_stock_NEGATIVE
-#print axioms IntegratedStockFlowAccounts.cited_leg
 #print axioms IntegratedStockFlowAccounts.headline
 #print axioms IntegratedStockFlowAccounts.witness_concrete
-
-end
-
-end IntegratedStockFlowAccounts

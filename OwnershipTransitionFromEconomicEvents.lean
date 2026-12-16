@@ -67,11 +67,11 @@ theorem unrecognised_event_no_rights_NEGATIVE :
 theorem headline {P K : Type*} [DecidableEq K] [DecidableEq P] [Fintype P]
     (cs : List (EscPrimitives.Contract P K)) (h : List (EscPrimitives.Event K))
     (R : Finset ℕ) :
-    rightsIncrement (∑ p, RightsObligations.duty (RightsObligations.book cs h R) p) 1 =
-      ∑ p, RightsObligations.right (RightsObligations.book cs h R) p := by
+    rightsIncrement (((∑ p, RightsObligations.duty (RightsObligations.book cs h R) p) : ℕ) : ℝ) 1 =
+      (((∑ p, RightsObligations.right (RightsObligations.book cs h R) p) : ℕ) : ℝ) := by
   unfold rightsIncrement
   rw [StatesToRights.rights_balance cs h R]
-  ring
+  simp
 
 theorem witness_concrete :
     rightsIncrement 12 3 = 36 ∧ shareAfterEvent 10 12 3 = 46 := by

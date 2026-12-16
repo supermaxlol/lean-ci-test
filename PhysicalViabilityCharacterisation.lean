@@ -78,9 +78,9 @@ theorem positive_total_negative_slack_NEGATIVE :
   simp only [viabilityTotal, viabilitySlack]; norm_num
 
 theorem headline (a : ViabilityLedger) (f : ℕ → ℝ)
-    (h∀ : ∀ t, 0 ≤ viabilityTotal a + ∑ s ∈ Finset.range t, f s) :
+    (hall : ∀ t, 0 ≤ viabilityTotal a + ∑ s ∈ Finset.range t, f s) :
     ViabilityForever.prefixDeficit f ≤ viabilityTotal a := by
-  have h := (ViabilityForever.reserve_criterion f (viabilityTotal a)).mp h∀
+  have h := (ViabilityForever.reserve_criterion f (viabilityTotal a)).mp hall
   exact h.2
 
 theorem witness_concrete :

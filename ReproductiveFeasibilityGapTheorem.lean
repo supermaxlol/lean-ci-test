@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import UnifiedBoundaryAndFailureAtlas
+import ViabilityForever
 
 /-!
-# Reproductive feasibility gap (Stage 1595)
+# ReproductiveFeasibilityGapTheorem (Stage 1595)
 
-Roadmap TEER 1517--1616, Stage 1595: `ReproductiveFeasibilityGapTheorem`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1595: `ReproductiveFeasibilityGapTheorem`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `reproductive_feasibility_gap_theorem` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `reproductive_feasibility_gap_theorem` is wired directly to the audit-named existing
+theorem `ViabilityForever.shock_below_upkeep_kills_forever` (imported from `ViabilityForever`): it applies that theorem to
+the same objects and derives the quantified statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the four leg margins, a nonnegative physical margin, failure of at least one leg, and the capacity quantities.
-**Derived:** that joint reproductive feasibility fails despite the physical leg holding, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `UnifiedBoundaryAndFailureAtlas`, cited whole through the exact qualified name
-`UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold` in `cited_leg`, which the headline theorem applies.
-Draft 1504 (boundary crisis gap) is prose-cited only; the leg-margin frame is the landed one, not a rival definition.
+**Results.** `feasibilityGapMargin`, `feasibilityGapMargin_nonneg_iff`, `feasibilityGapMargin_mono_available`, `feasibilityGapMargin_below_required_NEGATIVE`, `reproductive_feasibility_gap_theorem`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `ViabilityForever.shock_below_upkeep_kills_forever` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that the gap set is nonempty in a measured economy; nonemptiness here is the supplied failing-leg instance transported through the cited equivalence. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `ViabilityForever`: `ViabilityForever.shock_below_upkeep_kills_forever`, applied in `reproductive_feasibility_gap_theorem`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `ViabilityForever.shock_below_upkeep_kills_forever`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace ReproductiveFeasibilityGapTheorem
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold
 
 /-- Stage margin: reproductive capacity available over capacity required. -/
 def feasibilityGapMargin (available required : ℝ) : ℝ := available - required
@@ -68,17 +63,11 @@ theorem feasibilityGapMargin_below_required_NEGATIVE :
   unfold feasibilityGapMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem reproductive_feasibility_gap_theorem (m : UnifiedBoundaryAndFailureAtlas.LegMargins)
-    {available required : ℝ}
-    (hphys : 0 ≤ m.physicalMargin)
-    (hfail : UnifiedBoundaryAndFailureAtlas.SomeFail m)
-    (hm : required ≤ available) :
-    0 ≤ m.physicalMargin ∧
-      ¬ UnifiedBoundaryAndFailureAtlas.AllHold m ∧
-      0 ≤ feasibilityGapMargin available required :=
-  ⟨hphys, (cited_leg m).1 hfail, (feasibilityGapMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `ViabilityForever.shock_below_upkeep_kills_forever` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem reproductive_feasibility_gap_theorem {b : ComputeFirmBudgetPath.Budget} {Kc I δw δr δo : ℕ → ℝ} {Clearing : ℕ → Prop} {q B : ℝ} (h1 : (∀ (t : ℕ), Kc (t + 1) = (1 - (δw t + δr t + δo t)) * Kc t + I t)) (h2 : (∀ (t : ℕ), b.capex t = q * I t)) (h3 : 0 ≤ q) (h4 : (∀ (t : ℕ), b.financeIn t = 0 ∧ b.distributions t = 0)) :
+    ∀ {s : ℝ}, 0 < s → ∀ (t₀ : ℕ), (∀ t ≥ t₀, s ≤ ComputeProjectViabilityPath.netUpkeep b Kc δw δr δo q t) → ∃ T, ¬ComputeProjectViabilityPath.Viable b Kc I δw δr δo Clearing B (t₀ + T) ∧ b.cash t₀ + q * (Kc t₀ - B) < ↑T * s :=
+  (@ViabilityForever.shock_below_upkeep_kills_forever b Kc I δw δr δo Clearing q B h1 h2 h3 h4)
 
 theorem witness_concrete :
     feasibilityGapMargin 12 5 = 7 ∧ 0 ≤ feasibilityGapMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -87,7 +76,7 @@ theorem witness_concrete :
 
 end ReproductiveFeasibilityGapTheorem
 
-#print axioms ReproductiveFeasibilityGapTheorem.cited_leg
+#print axioms ReproductiveFeasibilityGapTheorem.feasibilityGapMargin
 #print axioms ReproductiveFeasibilityGapTheorem.feasibilityGapMargin_nonneg_iff
 #print axioms ReproductiveFeasibilityGapTheorem.feasibilityGapMargin_mono_available
 #print axioms ReproductiveFeasibilityGapTheorem.feasibilityGapMargin_below_required_NEGATIVE

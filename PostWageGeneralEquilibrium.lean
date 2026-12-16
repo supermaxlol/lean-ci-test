@@ -54,14 +54,15 @@ theorem headline_bridge :
           0 < b.Kmin →
             0 ≤ b.Kcmin →
               (∀ (T : ℕ),
-                  ∃ eq,
+                  ∃ eq : DeterministicEndogenousEquilibrium.DeterministicEquilibrium (P := P) par menu b T,
                     eq.eq.state 0 = s0 ∧
                       ∀ t < T,
                         DeterministicEndogenousEquilibrium.settlementCash par (eq.eq.state t) (eq.eq.sel t) =
                             DeterministicEndogenousEquilibrium.investmentCash par (eq.eq.state t) (eq.eq.sel t) ∧
                           VotedOwnership.Simplex (eq.eq.state t).x ∧
                             eq.eq.price t = JointComputeFactorChoice.unitCost par.q par.a) ∧
-                ∃ state sel,
+                ∃ (state : ℕ → ESCBookBudgetDynamics.EndogenousState I P J)
+                  (sel : ℕ → EndogenousDateConsistency.DerivedSelection J),
                   state 0 = s0 ∧
                     ∀ (t : ℕ),
                       state t ∈ InvariantDomainAndTruncation.InvariantStates par menu b ∧
