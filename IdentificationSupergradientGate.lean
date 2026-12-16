@@ -132,10 +132,17 @@ theorem m47_gate_PARTIAL {κ β x : I → ℝ}
   have hlam1 : (∑ j, κ j * x j) / (∑ j, β j * x j) = 1 := by
     have hsum : ((∑ j, κ j * x j) / (∑ j, β j * x j))
         * (∑ i, β i) = ∑ i, β i := by
-      rw [Finset.mul_sum, ← hlevel]
-      exact Finset.sum_congr rfl fun i _ => (hκ i).symm
-    apply mul_left_cancel₀ hsumβ
-    rw [mul_comm (∑ i, β i) _, hsum, mul_one]
+      calc ((∑ j, κ j * x j) / (∑ j, β j * x j)) * (∑ i, β i)
+          = ∑ i, ((∑ j, κ j * x j) / (∑ j, β j * x j)) * β i :=
+            Finset.mul_sum
+        _ = ∑ i, κ i :=
+            Finset.sum_congr rfl fun i _ => (hκ i).symm
+        _ = ∑ i, β i := hlevel
+    have hmul : (∑ i, β i)
+          * ((∑ j, κ j * x j) / (∑ j, β j * x j))
+        = (∑ i, β i) * 1 := by
+      linear_combination hsum
+    exact mul_left_cancel₀ hsumβ hmul
   refine ⟨funext fun i => by rw [hκ i, hlam1, one_mul], fun y hy => ?_,
     (ConcaveDecentral.planner_is_equilibrium hβd u hk hsg hd heu
       htvc h0 ha' hc' U U' hU hU').1⟩
@@ -188,10 +195,10 @@ theorem witness_concrete :
         ≤ 1 / (1 - 1 / 2 : ℝ) * (4 : ℝ) ^ (1 - 1 / 2 : ℝ)
           + (4 : ℝ) ^ (-(1 / 2) : ℝ) * (y - 4) := by
   intro y hy
-  have h := LucasTransversality.power_sg_nonneg (1 - 1 / 2) y 4
+  have h := LucasTransversality.power_sg_nonneg (1 - 1 / 2 : ℝ) y 4
     (by norm_num) (by norm_num) hy (by norm_num)
-  rw [show (1 : ℝ) - 1 / 2 - 1 = -(1 / 2) by norm_num] at h
-  exact h
+  have hexp : (1 : ℝ) - 1 / 2 - 1 = -(1 / 2) := by norm_num
+  simpa only [hexp] using h
 
 end IdentificationSupergradientGate
 
