@@ -322,7 +322,7 @@ theorem kernelAt_iff_exists_equilibrium
     | succ T ih =>
       intro (hs : s ∈ KernelAt par menu b (T + 1))
       obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hs
-      obtain ⟨eq', h0⟩ := ih hs'
+      obtain ⟨eq', h0⟩ := ih s' hs'
       refine ⟨⟨prependState s eq'.state, prependSel sel eq'.sel,
         fun _ => JointComputeFactorChoice.unitCost par.q par.a,
         fun (t : ℕ) (ht : t ≤ T + 1) => ?_,
@@ -341,7 +341,10 @@ theorem kernelAt_iff_exists_equilibrium
         | zero =>
           exact derived_clearing (par := par) (V := V) (menu := menu)
             (b := b) (s := s) (sel := sel) hdom hbK hbKc hr
-        | succ t => exact eq'.clears t (by omega)
+        | succ t =>
+          have hclears := eq'.clears t (by omega)
+          rw [eq'.price_eq t (by omega)] at hclears
+          exact hclears
       · cases t with
         | zero =>
           show Step' par sel s (eq'.state 0)
@@ -359,7 +362,7 @@ theorem kernelAt_iff_exists_equilibrium
       | zero =>
         intro (t : ℕ) (ht : t + 0 = T)
         have htT : t = T := by omega
-        subst htT
+        rw [htT]
         exact eq.inDomain T (le_refl T)
       | succ n ih =>
         intro (t : ℕ) (ht : t + (n + 1) = T)
@@ -635,6 +638,8 @@ theorem domain_not_viable :
           = 1 / 2 by norm_num [stationaryParams],
         Real.zero_rpow (by norm_num : (1 / 2 : ℝ) ≠ 0)]
       simp [idleState, witnessState]
+      rw [Real.zero_rpow (by norm_num [stationaryParams])]
+      norm_num
     · funext t
       simp [idleState, witnessState, RecognisedReceipts.receipts,
         RecognisedReceipts.settledDone,

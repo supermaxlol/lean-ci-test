@@ -446,7 +446,7 @@ successor. Equal initial value implies neither equal quantities
 nor equal governance; Stage 1294's equivalence must be proved
 through the funding identity, not read off this map. -/
 theorem replacement_not_equilibrium_map :
-    (∃ (P : Type*)
+    (∃ (P : Type)
       (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),
@@ -508,7 +508,7 @@ replacement of the witness equilibrium has zero debt, the same
 base path, and date-0 compute investment cash lower by exactly
 the `1 / 4` borrowed. -/
 theorem regime_comparison_witness :
-    (∃ (P : Type*)
+    (∃ (P : Type)
       (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),

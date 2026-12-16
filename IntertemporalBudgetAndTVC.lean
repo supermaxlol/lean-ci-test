@@ -179,10 +179,18 @@ theorem linked_of_infinite
       (q : ESCBookBudgetDynamics.ClearingQuantities J),
       (eq.state (t + 1)).stocks
         = ESCBookBudgetDynamics.stepStocks ψ q
-          (eq.state t).stocks :=
-    fun t : ℕ => And.right (eq.steps t)
+          (eq.state t).stocks := by
+    intro t
+    obtain ⟨-, ψ, q, hψq⟩ := eq.steps t
+    exact ⟨ψ, q, hψq⟩
   choose ψ q hq using h2
-  refine ⟨⟨par, menu, b, eq, ψ, q, hq⟩, ?_, ?_, ?_, ?_⟩ <;> rfl
+  exact ⟨{ par := par
+            menu := menu
+            b := b
+            eq := eq
+            ψ := ψ
+            q := q
+            stocks_step := hq }, rfl, rfl, rfl, rfl⟩
 
 #print axioms IntertemporalBudgetAndTVC.linked_of_infinite
 

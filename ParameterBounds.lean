@@ -127,7 +127,7 @@ def cappedInvestment (desired cap : ℝ) : ℝ := min desired cap
 
 /-- Collateral-capped investment: capacity is land value over the
 required collateral ratio `rho`. -/
-def collateralInvestment (desired land rho : ℝ) : ℝ :=
+noncomputable def collateralInvestment (desired land rho : ℝ) : ℝ :=
   cappedInvestment desired (land / rho)
 
 /-- Revaluation-capped investment: capacity is pledgeability
@@ -137,11 +137,11 @@ def revaluationInvestment (desired chi land : ℝ) : ℝ :=
 
 /-- One-step return-weighted lender share: initial share `s`,
 lender gross return `Rd`, borrower gross return `Rg`. -/
-def lenderShare (s Rd Rg : ℝ) : ℝ :=
+noncomputable def lenderShare (s Rd Rg : ℝ) : ℝ :=
   s * Rd / (s * Rd + (1 - s) * Rg)
 
 /-- Price elasticity of derived compute demand, Stage 1169 form. -/
-def elasticity (gamma : ℝ) : ℝ := -(1 / (1 - gamma))
+noncomputable def elasticity (gamma : ℝ) : ℝ := -(1 / (1 - gamma))
 
 theorem cappedInvestment_binding {desired cap : ℝ} (h : cap ≤ desired) :
     cappedInvestment desired cap = cap :=
@@ -247,9 +247,10 @@ theorem floor_cap_region {I : Type*} [Fintype I] [Nonempty I]
     (hx0 : ∀ i, 0 ≤ x i) (hx : ∑ i, x i = 1) (hf : ∀ i, f ≤ x i) :
     (∀ i, x i ≤ 1 - ((Fintype.card I : ℝ) - 1) * f)
       ∧ CaptureConcentration.herf x
-        ≤ 1 - ((Fintype.card I : ℝ) - 1) * f :=
-  ⟨(ConcentrationBounds.floor_bounds_top hx0 hx hf).1,
-   (ConcentrationBounds.floor_bounds_top hx0 hx hf).2.1⟩
+        ≤ 1 - ((Fintype.card I : ℝ) - 1) * f := by
+  classical
+  exact ⟨(ConcentrationBounds.floor_bounds_top hx0 hx hf).1,
+    (ConcentrationBounds.floor_bounds_top hx0 hx hf).2.1⟩
 
 /-- Revaluation sign region: on the binding region, investment
 is strictly increasing in land value. -/

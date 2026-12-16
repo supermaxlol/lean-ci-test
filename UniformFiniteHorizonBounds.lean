@@ -322,8 +322,8 @@ theorem uniform_bounds_of_coherent_family
         par menu b (inf.state t) hdom
     exact ⟨h1, h2, h3, h4, h5, hKB _ h1 h2, hKcB _ h3 h4,
       inf.price_eq t⟩
-  · have htT : t ≤ T := le_trans (min_le_left T T') ht
-    have htT' : t ≤ T' := le_trans (min_le_right T T') ht
+  · have htT : t ≤ T := le_trans ht (min_le_left T T')
+    have htT' : t ≤ T' := le_trans ht (min_le_right T T')
     rw [hagree T t htT, hagree T' t htT']
 
 #print axioms

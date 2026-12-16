@@ -142,11 +142,9 @@ theorem switchCount_lone_deviation (i : I) :
     switchCount (Function.update (fun _ : I => false) i true)
       = 1 := by
   unfold switchCount
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hji
-    simp [Function.update_noteq hji]
-  · simp
+  rw [Fintype.sum_eq_single i (fun j hji => by
+    simp [Function.update_of_ne hji])]
+  simp
 
 #print axioms CoordinationLockIn.switchCount_lone_deviation
 
@@ -166,6 +164,7 @@ theorem all_stay_equilibrium_iff (vA exitCost : ℝ)
     obtain ⟨i₀⟩ := ‹Nonempty I›
     have hi := h i₀
     unfold payoff at hi
+    simp only [Bool.not_false] at hi
     rw [switchCount_lone_deviation] at hi
     simp only [Function.update_self, Bool.not_false, if_true,
       if_false] at hi
@@ -174,6 +173,7 @@ theorem all_stay_equilibrium_iff (vA exitCost : ℝ)
     exact hi
   · rintro ⟨h, -⟩ i
     unfold payoff
+    simp only [Bool.not_false]
     rw [switchCount_lone_deviation]
     simp only [Function.update_self, Bool.not_false, if_true,
       if_false]
@@ -293,7 +293,8 @@ theorem basin_widens_in_cost (vA exitCost exitCost' : ℝ)
     (vB : ℕ → ℝ) [Nonempty I] (hle : exitCost ≤ exitCost')
     (h : Equilibrium vA exitCost vB (fun _ : I => false)) :
     Equilibrium vA exitCost' vB (fun _ : I => false) := by
-  rw [all_stay_equilibrium_iff] at h ⊢
+  rw [all_stay_equilibrium_iff] at h
+  rw [all_stay_equilibrium_iff]
   refine ⟨by linarith [h.1], fun i => by
     show vB 1 - exitCost' ≤ vA; linarith [h.1]⟩
 
