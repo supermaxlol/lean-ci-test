@@ -214,6 +214,7 @@ def levyRegimePath (r : Regime I) : ℕ → I → ℝ :=
 
 #print axioms EndogenousWealthDistribution.levyRegimePath
 
+omit [DecidableEq I] [Nonempty I] in
 /-- The plain path is Stage 1181 `sharePath` at the regime
 parameters, by definition. -/
 theorem plainPath_eq_sharePath (r : Regime I) :
@@ -223,6 +224,7 @@ theorem plainPath_eq_sharePath (r : Regime I) :
 
 #print axioms EndogenousWealthDistribution.plainPath_eq_sharePath
 
+omit [DecidableEq I] [Nonempty I] in
 /-- The levy regime path is Stage 1261 `levyPath` at the
 regime parameters, by definition. -/
 theorem levyRegimePath_eq_levyPath (r : Regime I) :
@@ -232,6 +234,7 @@ theorem levyRegimePath_eq_levyPath (r : Regime I) :
 
 #print axioms EndogenousWealthDistribution.levyRegimePath_eq_levyPath
 
+omit [Fintype I] [DecidableEq I] [Nonempty I] in
 /-- `wealthOf` is Stage 1260 `holdings`, holder by holder. -/
 theorem wealthOf_eq_holdings (x : I → ℝ) (V : ℝ) (i : I) :
     wealthOf x V i = ZeroCapitalExit.holdings x V i :=
@@ -239,6 +242,7 @@ theorem wealthOf_eq_holdings (x : I → ℝ) (V : ℝ) (i : I) :
 
 #print axioms EndogenousWealthDistribution.wealthOf_eq_holdings
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Wealth conservation at a split.** Holdings at a simplex
 split sum to exactly aggregate value, each between zero and
 the whole at positive value. -/
@@ -262,6 +266,7 @@ theorem wealth_conservation {x : I → ℝ} {V : ℝ}
 
 #print axioms EndogenousWealthDistribution.wealth_conservation
 
+omit [DecidableEq I] in
 /-- **Conservation along the plain path.** Simplex at every
 date, positive shares stay positive (Stage 1181
 `share_dynamics`), aggregate wealth constant along the path. -/
@@ -284,6 +289,7 @@ theorem plainPath_conservation (r : Regime I) (V : ℝ)
 
 #print axioms EndogenousWealthDistribution.plainPath_conservation
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **One joined step floors every holder.** Stage 1257
 `successor_simplex_floor` in exact form. -/
 theorem successor_floor_joined
@@ -311,6 +317,7 @@ theorem successor_floor_joined
 
 #print axioms EndogenousWealthDistribution.successor_floor_joined
 
+omit [DecidableEq I] in
 /-- **Drift direction.** Above-mean patience strictly gains at
 full pro rata; unequal patience admits no interior stationary
 split; interior stationarity exactly at equal patience.
@@ -336,6 +343,7 @@ theorem drift_direction {γ : ℝ} {β x : I → ℝ}
 
 #print axioms EndogenousWealthDistribution.drift_direction
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Concentration limit, joined.** Unique patience maximum
 at full pro rata: top share monotone to one, others to zero,
 exact ratio rate, index to one, caps eventually exceeded.
@@ -401,6 +409,7 @@ theorem tied_max_limit_joined (γ : ℝ) (hγ : 0 ≤ γ)
 
 #print axioms EndogenousWealthDistribution.tied_max_limit_joined
 
+omit [DecidableEq I] [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Equal patience regime.** Low rule one freezes the joined
 path at the initial split; the successor is bare issuance.
 Stage 1258 composed. -/
@@ -423,6 +432,7 @@ theorem equal_patience_regime
 
 #print axioms EndogenousWealthDistribution.equal_patience_regime
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Grant regime: interior long-run distribution.** Unique
 interior stationary split, global convergence, patience
 order, issuance floor, Stage 1262 floor bound on top share
@@ -513,6 +523,7 @@ theorem levy_path_floor_bounds {γi lam τ : ℝ} {w x0 : I → ℝ}
 
 #print axioms EndogenousWealthDistribution.levy_path_floor_bounds
 
+omit [DecidableEq I] in
 /-- **Signed levy incidence.** Below-mean holders gain,
 above-mean lose, gaps contract by `1 - τ`, revenue funds the
 grant, zero holder receives the per-capita grant. Signs
@@ -606,6 +617,7 @@ theorem zero_exit_joined (γi lam : ℝ) (hγi : 0 < γi)
 
 #print axioms EndogenousWealthDistribution.zero_exit_joined
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Stochastic leg.** Return map preserves the simplex,
 equal returns freeze shares, luck concentrates on every
 realised path while the expected split is frozen.
@@ -660,6 +672,7 @@ theorem stochastic_joined {R x : I → ℝ}
 
 #print axioms EndogenousWealthDistribution.stochastic_joined
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Long-run distribution characterisation.** Four regimes
 in one statement: vertex limit, grant interior limit, floored
 levy stationary distribution with contraction-threshold
@@ -861,6 +874,7 @@ theorem floor_on_one_holder_NEGATIVE :
 
 #print axioms EndogenousWealthDistribution.floor_on_one_holder_NEGATIVE
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: the levy rate is not selected by the model.**
 Distinct positive rates satisfy the same conclusions.
 Stage 1261 `levy_not_voted_not_optimal` in exact form. -/

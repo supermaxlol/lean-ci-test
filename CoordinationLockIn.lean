@@ -119,6 +119,7 @@ def Equilibrium (vA exitCost : ℝ) (vB : ℕ → ℝ)
 
 #print axioms CoordinationLockIn.Equilibrium
 
+omit [DecidableEq I] in
 /-- Nobody switches: count zero. -/
 theorem switchCount_all_stay :
     switchCount (fun _ : I => false) = 0 := by
@@ -127,6 +128,7 @@ theorem switchCount_all_stay :
 
 #print axioms CoordinationLockIn.switchCount_all_stay
 
+omit [DecidableEq I] in
 /-- Everybody switches: count is the population. -/
 theorem switchCount_all_leave :
     switchCount (fun _ : I => true) = Fintype.card I := by
@@ -166,8 +168,7 @@ theorem all_stay_equilibrium_iff (vA exitCost : ℝ)
     unfold payoff at hi
     simp only [Bool.not_false] at hi
     rw [switchCount_lone_deviation] at hi
-    simp only [Function.update_self, Bool.not_false, if_true,
-      if_false] at hi
+    simp only [Function.update_self, ite_true] at hi
     refine ⟨hi, fun i => ?_⟩
     unfold ExitPrimitive.Stays
     exact hi
@@ -175,8 +176,7 @@ theorem all_stay_equilibrium_iff (vA exitCost : ℝ)
     unfold payoff
     simp only [Bool.not_false]
     rw [switchCount_lone_deviation]
-    simp only [Function.update_self, Bool.not_false, if_true,
-      if_false]
+    simp only [Function.update_self, ite_true]
     exact h
 
 #print axioms CoordinationLockIn.all_stay_equilibrium_iff
@@ -196,14 +196,12 @@ theorem all_leave_equilibrium_iff (vA exitCost : ℝ)
     have hi := h i₀
     unfold payoff at hi
     rw [switchCount_all_leave] at hi
-    simp only [Function.update_self, Bool.not_true, if_false,
-      if_true] at hi
+    simp only [Function.update_self, Bool.not_true, ite_true] at hi
     exact hi
   · intro h i
     unfold payoff
     rw [switchCount_all_leave]
-    simp only [Function.update_self, Bool.not_true, if_false,
-      if_true]
+    simp only [Function.update_self, Bool.not_true, ite_true]
     exact h
 
 #print axioms CoordinationLockIn.all_leave_equilibrium_iff
@@ -230,7 +228,7 @@ theorem two_equilibria (vA exitCost : ℝ) (vB : ℕ → ℝ)
     fun i => ?_, by linarith⟩
   unfold payoff
   rw [switchCount_all_leave]
-  simp only [if_false, if_true]
+  simp only [ite_true]
   exact hfull
 
 #print axioms CoordinationLockIn.two_equilibria
@@ -256,7 +254,7 @@ theorem no_individual_escape (vA exitCost : ℝ) (vB : ℕ → ℝ)
   · intro i
     unfold payoff
     rw [switchCount_lone_deviation, switchCount_all_leave]
-    simp only [Function.update_self, if_true]
+    simp only [Function.update_self, ite_true]
     linarith
   · intro i hEq
     have hcard' : Fintype.card I ≤ 1 := by
@@ -397,7 +395,7 @@ theorem coordination_witness :
     norm_num
   · unfold payoff
     rw [switchCount_lone_deviation]
-    simp only [Function.update_self, if_true]
+    simp only [Function.update_self, ite_true]
     norm_num
   · exact (coordination_not_cost (I := Fin 3) 10
       (fun m => 8 + 2 * (m : ℝ)) (by norm_num)

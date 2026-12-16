@@ -222,13 +222,14 @@ structure MenuEquilibrium
   valueOf : ComputeConstitutionalAmendments.Constitution →
     ComputeParticipationAccessGovernance.AccessRegime I → I → ℝ
   value_mem : ∀ (c : ComputeConstitutionalAmendments.Constitution)
-    (hc : c ∈ menu.constitutions)
+    (_hc : c ∈ menu.constitutions)
     (r : ComputeParticipationAccessGovernance.AccessRegime I)
-    (hr : r ∈ menu.accessRegimes) (i : I),
+    (_hr : r ∈ menu.accessRegimes) (i : I),
     valueOf c r i ∈ menuEquilibriumValues (P := P) par b menu β T c r i
 
 #print axioms ConstitutionMenu.MenuEquilibrium
 
+omit [Nonempty I] in
 /-- **The singleton successor is fixed.** At a singleton menu the
 Stage 1253 rule successor returns the menu item itself, whatever
 coalitions prefer: the agenda is the identity and the only
@@ -246,6 +247,7 @@ theorem singleton_successor_fixed
 
 #print axioms ConstitutionMenu.singleton_successor_fixed
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Per-constitution equilibrium exists (fixed rule).** A state
 in the Stage 1254 invariant domain at the ambient menu, sitting
 at constitution `c` and access regime `r`, with a derived
@@ -297,6 +299,7 @@ theorem menu_constitution_equilibrium_exists
 
 #print axioms ConstitutionMenu.menu_constitution_equilibrium_exists
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **The value correspondence is inhabited.** At every menu
 item where the existence hypotheses hold, the set of discounted
 fixed-rule values is nonempty: governance choice over the menu
@@ -328,6 +331,7 @@ theorem menu_values_nonempty
 -- Classical decidability for the menu finset membership tests
 -- in the selection below; statement unchanged.
 open Classical in
+omit [DecidableEq J] [Nonempty I] in
 /-- **A selection over the finite menu exists.** Given a
 fixed-rule equilibrium at every menu item, choice over the
 finite menu gives one equilibrium and one value per item, the
@@ -344,7 +348,7 @@ theorem value_selection_exists
       c ∈ menu.constitutions →
       ∀ (r : ComputeParticipationAccessGovernance.AccessRegime I),
         r ∈ menu.accessRegimes →
-        ∃ eq : FixedRuleEquilibrium (P := P) par b menu c r, True) :
+        ∃ _eq : FixedRuleEquilibrium (P := P) par b menu c r, True) :
     ∃ _sel : MenuEquilibrium (P := P) par b menu β T, True := by
   choose eqOf _heq using h
   refine ⟨⟨eqOf,
@@ -360,11 +364,12 @@ theorem value_selection_exists
         (hc : c ∈ menu.constitutions)
         (r : ComputeParticipationAccessGovernance.AccessRegime I)
         (hr : r ∈ menu.accessRegimes) (i : I) => ?_⟩, trivial⟩
-  simp only [dif_pos hc, dif_pos hr]
+  simp only [dite_eq_left hc, dite_eq_left hr]
   exact ⟨eqOf c hc r hr, rfl⟩
 
 #print axioms ConstitutionMenu.value_selection_exists
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Value formula at the fixed rule.** The discounted value is
 the annuity factor times the per-date payoff, because neither
 the constitution nor the shares move inside the sum; at discount
@@ -395,6 +400,7 @@ theorem equilibrium_value_formula
 
 #print axioms ConstitutionMenu.equilibrium_value_formula
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: selection is not unique, and fixed-rule value is
 not governed value.** Four legs. (1) At any fixed-rule
 equilibrium, raising the derived selection's issuance rate by
@@ -463,6 +469,7 @@ theorem menu_value_not_unique
 
 #print axioms ConstitutionMenu.menu_value_not_unique
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Regressions.** (1) Null case: constant payoff channels
 make every constitution payoff-equal at the same shares, so menu
 choice is payoff-irrelevant exactly when the channels are — the

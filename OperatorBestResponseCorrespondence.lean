@@ -691,7 +691,7 @@ theorem strategic_identification (c cap : J → ℝ) (A B M w u : ℝ)
     rw [hK j, hsum]
     simp
   · intro hinst c₀ hcA hc hcap
-    haveI := hinst
+    have := hinst
     exact (StrategicComputeCompetition.symmetric_equilibrium
       (c := c) (cap := cap) (A := A) (B := B) hB hcA hc hcap).1
 

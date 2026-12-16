@@ -424,8 +424,7 @@ theorem state_price_identified_set :
           linarith [hy.2]
       · unfold StateContingentComputeClaims.priceOf
         rw [Fin.sum_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.head_cons, mul_one]
+        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, mul_one]
         ring
       · unfold StateContingentComputeClaims.priceOf
         rw [Fin.sum_univ_two]
@@ -609,7 +608,7 @@ theorem multiplicity_not_identification_failure :
     simp [IdentifiedSet]
   · exact fun h => hne' h.symm
   · ext w
-    simp only [IdentifiedSet, Set.mem_setOf_eq, Set.mem_singleton_iff,
+    simp only [IdentifiedSet, Set.mem_ofPred_eq, Set.mem_singleton_iff,
       Prod.mk.injEq]
     constructor
     · rintro ⟨-, h⟩

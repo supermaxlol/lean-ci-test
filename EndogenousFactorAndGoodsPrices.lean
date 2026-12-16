@@ -331,7 +331,7 @@ theorem wage_net_pos (Anet : G → G → ℝ) (π wnet : ℝ)
     rw [← hbasket, hscale, Finset.mul_sum]
     exact Finset.sum_congr rfl fun g _ => by ring
   by_contra hle
-  push_neg at hle
+  push Not at hle
   have hnonpos : wnet * (∑ g : G, p₁ g * d g) ≤ 0 :=
     mul_nonpos_of_nonpos_of_nonneg hle hS.le
   linarith
@@ -402,7 +402,7 @@ of patience, no separate markup parameter. Here `β` is
 patience only; the compute exponent `γ` of Stage 1167 is a
 different object and no curvature parameter appears. -/
 theorem input_price_eq_at_patience (Anet : G → G → ℝ)
-    (β wnet : ℝ) (l q : G → ℝ) (hβ : 0 < β)
+    (β wnet : ℝ) (l q : G → ℝ) (_hβ : 0 < β)
     (hprices : NetworkPrices.Prices Anet (1 / β - 1) wnet l q)
     (j : G) :
     q j = (1 / β) * SelfReproduction.vecMul q Anet j

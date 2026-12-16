@@ -194,6 +194,7 @@ def basinEquilibrium
 
 #print axioms InfiniteCapstone.basinEquilibrium
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Regime matching.** Under constant issuance rate and rule
 along the basin path and the identification
 `par.κ = weightsOf par`, the path's shares are exactly the
@@ -219,6 +220,7 @@ theorem basin_shares_eq_sharePath
 
 #print axioms InfiniteCapstone.basin_shares_eq_sharePath
 
+omit [DecidableEq J] in
 /-- **Headline.** Milestones 2 and 5 joined in the restricted
 model, in the grant regime named in the header: infinite
 derived-clearing path with per-date consistency, derived
@@ -390,7 +392,7 @@ theorem acceptance_tests_m5 :
             FiniteToInfinite.projState ((eq T').state t)) ∧
       s0.K = 1 ∧ s0.Kc = 1) ∧
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
@@ -507,6 +509,7 @@ theorem boundaries_m5 :
 
 #print axioms InfiniteCapstone.boundaries_m5
 
+omit [DecidableEq J] in
 /-- **Regressions.** Finite restriction recovers the Stage
 1256 equilibrium object at every horizon; the Stage 1021
 constant-saving-share economy retains existence and uniqueness

@@ -234,7 +234,7 @@ theorem demand_drop_bounded_compute {A : J → J → ℝ} {c c' : J → ℝ}
 demand drop divided by the productivity margin `1 - ρ`. -/
 theorem propagation_bound_margin {A : J → J → ℝ} {c c' x x' : J → ℝ}
     {ρ : ℝ}
-    (hA : ∀ g j, 0 ≤ A g j) (hP : Productive A) (hρ : ρ < 1)
+    (hA : ∀ g j, 0 ≤ A g j) (hP : Productive A) (_hρ : ρ < 1)
     (hcol : ∀ j, ∑ g, A g j ≤ ρ)
     (hcc : ∀ g, c' g ≤ c g)
     (hx : Serves A c x) (hx' : Serves A c' x') :
@@ -391,7 +391,7 @@ theorem network_amplification :
     · refine ⟨fun _ => 1, fun _ => one_pos, fun j => ?_⟩
       have hmul : mulVec (fun _ _ : Unit => |B| / (|B| + 1))
           (fun _ => (1 : ℝ)) j = |B| / (|B| + 1) := by
-        simp [mulVec, Fintype.sum_unique]
+        simp [mulVec]
       rw [hmul, div_lt_one (by have := abs_nonneg B; linarith)]
       have := abs_nonneg B; linarith
     · intro j
@@ -427,7 +427,7 @@ theorem local_viability_not_system_viability :
   intro h
   have h1 := h (fun _ => 1) (fun _ _ => 0) (fun _ => 0) (fun _ => 1)
     (fun j s _ => le_refl 0)
-  simp [StochasticComputeDispatch.shortfallMass, Fintype.sum_unique] at h1
+  simp [StochasticComputeDispatch.shortfallMass] at h1
 
 end ComputeNetworkShockPropagation
 

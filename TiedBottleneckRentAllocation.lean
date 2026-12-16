@@ -274,10 +274,10 @@ theorem shadow_prices_exist_aggregate {M p Q Q₀ : ℝ} {w : ι → ℝ}
     (hmin : ∀ k, Q₀ ≤ X k) (hmin' : ∃ k, X k = Q₀)
     (E : ShortRun X M p Q w) :
     ShadowPrices (fun _ : Fin 1 => 0) (fun _ : Fin 1 => Q₀)
-        (fun _ k => 1) X (fun _ : Fin 1 => Q₀) w p ∧
-    FeasibleDispatch (fun _ : Fin 1 => Q₀) (fun _ k => 1) X Q₀
+        (fun _ _k => 1) X (fun _ : Fin 1 => Q₀) w p ∧
+    FeasibleDispatch (fun _ : Fin 1 => Q₀) (fun _ _k => 1) X Q₀
         (fun _ : Fin 1 => Q₀) ∧
-    ∀ y, FeasibleDispatch (fun _ : Fin 1 => Q₀) (fun _ k => 1) X Q₀ y →
+    ∀ y, FeasibleDispatch (fun _ : Fin 1 => Q₀) (fun _ _k => 1) X Q₀ y →
       dispatchCost (fun _ : Fin 1 => 0) (fun _ : Fin 1 => Q₀) ≤
         dispatchCost (fun _ : Fin 1 => 0) y := by
   obtain ⟨-, hp, hw, hsupp, hsum⟩ :=

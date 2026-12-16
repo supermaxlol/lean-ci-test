@@ -742,7 +742,7 @@ above one and each generation grows. Fertility then falls to `fLow`, far enough 
 `fLow * scHigh < 1`: the rate ends strictly below one and each generation shrinks. The growth of the
 transition is exactly the interval between the two threshold crossings, in that order. -/
 theorem demographic_transition {fHigh : ℝ} {fLow : ℝ} {scLow : ℝ} {scHigh : ℝ}
-    (hfHigh : 0 < fHigh) (hfLow : 0 < fLow) (hscLow : 0 < scLow) (hscHigh : 0 < scHigh)
+    (hfHigh : 0 < fHigh) (_hfLow : 0 < fLow) (hscLow : 0 < scLow) (hscHigh : 0 < scHigh)
     (hfert : fLow < fHigh) (hsurv : scLow < scHigh) (hstart : fHigh * scLow = 1)
     (hend : fLow * scHigh < 1) :
     1 < fHigh * scHigh ∧ fLow * scLow < 1 ∧ fLow * scHigh < fHigh * scHigh ∧
@@ -815,7 +815,7 @@ inherited from past fertility, and no fertility policy that stops at replacement
 already embodied in the child cohort. -/
 theorem population_momentum_NEGATIVE {e : DemographicEconomy}
     (hf : 0 < e.fertilityRate) (hR : netReproductionRate e = 1)
-    {children : ℝ} {adults : ℝ} (hadults : 0 < adults)
+    {children : ℝ} {adults : ℝ} (_hadults : 0 < adults)
     (hcohort : adults < nextAdults e children) :
     generationAdults e adults = adults ∧ adults < nextAdults e children ∧
     births e adults < births e (nextAdults e children) ∧
@@ -836,7 +836,7 @@ the stock after any number of generations is the no-inflow stock plus the contra
 perpetual inflow holds the stock constant, at `inflow / (1 - R)`, where generational decline exactly
 equals the inflow. Migration offsets below-replacement fertility only while it keeps arriving. -/
 theorem one_off_migration_NEGATIVE {e : DemographicEconomy}
-    (hRpos : 0 < netReproductionRate e) (hR : netReproductionRate e < 1)
+    (_hRpos : 0 < netReproductionRate e) (hR : netReproductionRate e < 1)
     {adults : ℝ} {inflow : ℝ} (hadults : 0 < adults) (hinflow : 0 < inflow) :
     adults < adults + inflow ∧
     generationAdults e (adults + inflow) < adults + inflow ∧

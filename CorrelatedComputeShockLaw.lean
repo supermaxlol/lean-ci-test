@@ -248,7 +248,7 @@ theorem adverse_correlation {μS μT f g : Fin 2 → ℝ} {κ D : ℝ}
         = (∑ x : Fin 2 × Fin 2, (μS x.1 * μT x.2) * max (f x.1 + g x.2 - D) 0)
           + κ * (max (f 0 + g 0 - D) 0 + max (f 1 + g 1 - D) 0
               - max (f 0 + g 1 - D) 0 - max (f 1 + g 0 - D) 0) := by
-      simp [Fintype.sum_prod_type, Fin.sum_univ_two] <;> ring
+      simp [Fintype.sum_prod_type, Fin.sum_univ_two]; ring
     rw [hexp]
     have : 0 ≤ κ * (max (f 0 + g 0 - D) 0 + max (f 1 + g 1 - D) 0
         - max (f 0 + g 1 - D) 0 - max (f 1 + g 0 - D) 0) :=
@@ -424,10 +424,11 @@ theorem correlation_not_hedge_by_default :
     (∑ x, μadv x * (if h x = 0 then 1 else 0)) = 1 / 2 := by
   dsimp only
   refine ⟨fun s => ?_, fun t => ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · fin_cases s <;> simp [margLawL, Fin.sum_univ_two] <;> norm_num
-  · fin_cases t <;> simp [margLawR, Fin.sum_univ_two] <;> norm_num
+  · fin_cases s <;> simp [margLawL] <;> norm_num
+  · fin_cases t <;> simp [margLawR] <;> norm_num
   all_goals
-    simp [Fintype.sum_prod_type, Fin.sum_univ_two] <;> norm_num
+    simp [Fintype.sum_prod_type, Fin.sum_univ_two]
+  all_goals norm_num
 
 end CorrelatedComputeShockLaw
 

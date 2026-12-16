@@ -415,6 +415,7 @@ theorem reserve_blend_accounting
 
 #print axioms StochasticEndogenousEquilibrium.reserve_blend_accounting
 
+omit [Fintype S] [Nonempty S] in
 /-- **Reserve sized by the worst run, not the mean.** Pathwise
 solvency to horizon `T` for a net flow `f` on histories holds
 exactly when opening reserve `R0` covers every cumulative prefix
@@ -561,6 +562,7 @@ theorem negative_expected_reserve_not_pathwise :
 
 #print axioms StochasticEndogenousEquilibrium.negative_expected_reserve_not_pathwise
 
+omit [Nonempty S] [Fintype J] [DecidableEq J] [Nonempty J] in
 /-- **NEGATIVE: traded prices do not determine untraded
 state-risk prices.** Adding any state-price perturbation pricing
 every traded claim at zero leaves all traded prices unchanged,
@@ -651,7 +653,7 @@ theorem deterministic_regression [DecidableEq S]
           (E.returns s = fun _ => c) → nextShares E s = E.shares)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1)
               (Fin 1))
-            (V : ParamsValid par)
+            (_V : ParamsValid par)
             (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
               (Fin 1))
             (b : InvariantDomainAndTruncation.DomainBounds)
@@ -675,11 +677,12 @@ theorem deterministic_regression [DecidableEq S]
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1) :=
   ⟨StochasticFiniteCRRA.degenerate_kernel_regression (S := S),
-    fun c s hc hret => ownership_equal_returns_frozen E s hc hret,
+    fun _c s hc hret => ownership_equal_returns_frozen E s hc hret,
     StochasticCapstone.deterministic_regression.2.1⟩
 
 #print axioms StochasticEndogenousEquilibrium.deterministic_regression
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Acceptance tests.** Quantified headline legs in landed
 form: finite-state CRRA clearing existence at general curvature
 (Stage 1278); the reserve quantifier chain for every cash, link

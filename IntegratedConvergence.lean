@@ -200,6 +200,7 @@ structure Basin (par : ComputeEquilibriumParams I κ J)
 
 #print axioms IntegratedConvergence.Basin
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The stationary stock is a fixed point of the reduced map, from
 the basin allocation clause: allocation exactly replaces depreciated
 goods capital there (Stage 1273 `stationary_balances` form). -/
@@ -215,6 +216,7 @@ theorem reducedMap_fix (par : ComputeEquilibriumParams I κ J)
 
 #print axioms IntegratedConvergence.reducedMap_fix
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline: convergence from the basin.** Every component of
 the Stage 1273 projection converges to the stationary projection:
 goods capital by Stage 999's monotone-map machinery, the remaining
@@ -262,6 +264,7 @@ theorem integrated_converges (par : ComputeEquilibriumParams I κ J)
 
 #print axioms IntegratedConvergence.integrated_converges
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Rate.** Under the basin contraction clause the goods gap
 decays at least geometrically at rate `q`; the decoupled legs keep
 their exact landed rates — goods log gap at `α` (Stage 1185) and
@@ -295,6 +298,7 @@ theorem convergence_rate (par : ComputeEquilibriumParams I κ J)
 
 #print axioms IntegratedConvergence.convergence_rate
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Limit identification.** A convergent reduced path with
 positive limit limits at a fixed point of the reduced map; under
 the basin crossing clauses the only such limit is the stationary
@@ -388,7 +392,7 @@ the first reduced iterate at the stationary stock is computed.
 Nothing is proved vacuously. -/
 theorem convergence_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (st : StationaryIntegrated (P := Unit) par menu b)

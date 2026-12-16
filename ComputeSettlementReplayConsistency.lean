@@ -320,11 +320,11 @@ theorem snapshot_roundtrip {n : ℕ} (s : EscrowSnapshot.Snapshot n) :
                     (IntegerEscrow.moneyMap delta s.initialCash)
                     (IntegerEscrow.decode delta t.state)) :=
   ⟨EscrowSnapshot.decode_encode s,
-    fun wire t h => EscrowSnapshot.accepted_canonical h,
+    fun _wire _t h => EscrowSnapshot.accepted_canonical h,
     EscrowSnapshot.encode_injective,
     fun expected h => EscrowSnapshot.mismatched_context_rejected expected s h,
     fun cc sc events => EscrowSnapshot.saved_run_restores s cc sc events,
-    fun delta hd consent settled cc sc hc hs events hi =>
+    fun _delta hd consent settled cc sc hc hs events hi =>
       EscrowSnapshot.restored_initial_valid hd s consent settled cc sc hc hs
         events hi⟩
 
@@ -376,12 +376,12 @@ theorem dispatch_soundness {A : Type*} [Fintype A] [DecidableEq A]
           → PrimaryEscrow.Valid (IntegerEscrow.decodeTerms delta hd T)
               (IntegerEscrow.moneyMap delta cash)
               (IntegerEscrow.decode delta t))
-      ∧ (∀ (delta : ℝ) (hd : 0 < delta) (cash : A → ℕ)
+      ∧ (∀ (delta : ℝ) (_hd : 0 < delta) (cash : A → ℕ)
           (t : IntegerEscrow.State A),
           IntegerEscrow.Reachable T consent settled cash t
           → (∑ a, t.funds.wallet a) + t.funds.escrow + t.funds.operating
               + t.funds.builderPaid = ∑ a, cash a)
-      ∧ (∀ (delta : ℝ) (hd : 0 < delta) (cash : A → ℕ)
+      ∧ (∀ (delta : ℝ) (_hd : 0 < delta) (cash : A → ℕ)
           (t : IntegerEscrow.State A),
           IntegerEscrow.Reachable T consent settled cash t
           → t.phase = .released
@@ -403,15 +403,15 @@ theorem dispatch_soundness {A : Type*} [Fintype A] [DecidableEq A]
     fun events =>
       EscrowDispatcher.run_receipts_monotone T consent settled cc sc hc hs s
         events,
-    fun delta hd t h =>
+    fun _delta hd t h =>
       IntegerEscrow.step_refines hd T consent settled s t h,
-    fun delta hd cash t hr =>
+    fun _delta hd cash t hr =>
       IntegerEscrow.reachable_refines hd T consent settled cash t hr,
-    fun delta hd cash t hr =>
+    fun _delta hd cash t hr =>
       IntegerEscrow.reachable_valid hd T consent settled cash t hr,
-    fun delta hd cash t hr =>
+    fun _delta hd cash t hr =>
       IntegerEscrow.total_cash_conservation hd T consent settled cash t hr,
-    fun delta hd cash t hr hp =>
+    fun _delta hd cash t hr hp =>
       IntegerEscrow.released_accounting hd T consent settled cash t hr hp⟩
 
 /-- **Replay joins the ledger.** The replayed settled total of a Stage
@@ -593,7 +593,7 @@ theorem consistency_not_liveness {H J S A : Type*} [Fintype H] [Fintype J]
           then CanonicalState.step hN (x t)
             (EvidenceGate.gatedRun hN G x s0 t)
           else EvidenceGate.gatedRun hN G x s0 t) = s0
-      rw [if_neg (hnever t), ih]
+      rw [ite_eq_right (hnever t), ih]
   have hlog : ∀ t, EvidenceGate.log G x t = [] := by
     intro t
     induction t with
@@ -602,7 +602,7 @@ theorem consistency_not_liveness {H J S A : Type*} [Fintype H] [Fintype J]
       show (if EvidenceGate.Cert G t
           then EvidenceGate.log G x t ++ [(t, x t)]
           else EvidenceGate.log G x t) = []
-      rw [if_neg (hnever t), ih]
+      rw [ite_eq_right (hnever t), ih]
   exact ⟨hrun, hlog, fun t => by simp [hlog t, EvidenceGate.replay],
     fun t => EvidenceGate.replay_log hN G x s0 t,
     fun t k => EvidenceGate.log_prefix G x t k⟩

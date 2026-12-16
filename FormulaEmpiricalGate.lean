@@ -1,0 +1,84 @@
+/-
+Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Shehzad Ahmed
+-/
+import CanonicalEconomicState
+
+/-!
+# Empirical gate (Stage 1514)
+
+Roadmap 1467--1516 (Full Formula), Stage 1514: `FormulaEmpiricalGate`. This is a
+separate draft for that roadmap; it is not integrated into the formal
+library and it does not claim the neighbouring draft stages, which are
+cited in prose only where named. The formula is
+S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel
+V-infinity, the intersection of the finite-horizon approximations
+V_{n+1} = V_n intersect Pre(V_n). This stage composes the landed base
+only: it imports existing formal modules and cites a landed result
+whole through `citedAccessors`; it does not redefine the canonical state,
+the viability kernel, the ESC layer or the organs.
+
+**Results.** The stage theorems below derive, in order, the stated
+quantities for this stage, their monotonicity or threshold form, a
+NEGATIVE showing the headline does not hold without its hypotheses,
+the headline assembly, and a concrete non-vacuity witness at stated
+numbers. The cited landed leg is composed, not re-derived.
+
+**Supplied:** stated persistence, detachment and enlargement scores with stated thresholds.
+**Derived:** the gate implication from all legs passing and the NEGATIVE.
+
+**Built on.** `CanonicalEconomicState`, cited whole
+through the qualified name in `citedAccessors`; neighbouring draft stages
+1467--1516 are prose-cited only, not imported.
+
+**Status: PARTIAL.** The stated layer of this stage is complete as
+stated. Joining to measured quantities, where the roadmap requires
+it, is not done in this file and is not claimed.
+
+**Not claimed.** No claim that the empirical gate is passed; this formalises the gate, the measurements that would pass it are not supplied here. The witness numbers are
+illustrative stated numbers, not measurements.
+-/
+
+namespace FormulaEmpiricalGate
+
+noncomputable section
+
+abbrev citedAccessors := @CanonicalEconomicState.accessors_eq_fields
+
+/-- Empirical gate: all three stated legs meet their thresholds. -/
+def empiricalGate (persistence detachmentScore enlargement : ℝ) : Prop :=
+  1 / 2 ≤ persistence ∧ detachmentScore ≤ 1 / 10 ∧ 0 < enlargement
+
+theorem gate_legs {p d e : ℝ} (h : empiricalGate p d e) :
+    1 / 2 ≤ p ∧ d ≤ 1 / 10 ∧ 0 < e := h
+
+theorem gate_of_legs {p d e : ℝ} (hp : 1 / 2 ≤ p) (hd : d ≤ 1 / 10)
+    (he : 0 < e) : empiricalGate p d e := ⟨hp, hd, he⟩
+
+/-- NEGATIVE: two legs passing with enlargement absent fails the gate. -/
+theorem two_legs_not_gate_NEGATIVE :
+    (1:ℝ) / 2 ≤ 3 / 4 ∧ (1:ℝ) / 20 ≤ 1 / 10 ∧
+    ¬ empiricalGate (3 / 4) (1 / 20) 0 := by
+  refine ⟨by norm_num, by norm_num, ?_⟩
+  intro h
+  exact lt_irrefl 0 h.2.2
+
+theorem formula_empirical_gate {p d e : ℝ} (h : empiricalGate p d e) :
+    1 / 2 ≤ p ∧ d ≤ 1 / 10 ∧ 0 < e := gate_legs h
+
+theorem witness_concrete :
+    empiricalGate (3 / 4) (1 / 20) 2 := by
+  unfold empiricalGate
+  norm_num
+
+end
+
+end FormulaEmpiricalGate
+
+#print axioms FormulaEmpiricalGate.empiricalGate
+#print axioms FormulaEmpiricalGate.gate_legs
+#print axioms FormulaEmpiricalGate.two_legs_not_gate_NEGATIVE
+#print axioms FormulaEmpiricalGate.formula_empirical_gate
+#print axioms FormulaEmpiricalGate.witness_concrete
+#print axioms FormulaEmpiricalGate.citedAccessors

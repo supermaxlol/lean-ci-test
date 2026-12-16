@@ -178,8 +178,7 @@ theorem dividend_nonneg_of_regime
     0 ≤ TransversalityNoBubble.dividendOf par menu b eq t :=
   (eq.regime t).hD
 
-#print axioms
-  FundamentalClaimValuation.dividend_nonneg_of_regime
+#print axioms FundamentalClaimValuation.dividend_nonneg_of_regime
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **The pricing regime, derived per date.** For type `i` in
@@ -276,8 +275,7 @@ theorem pricing_unique_patience
   field_simp [(V.hβi i).ne', (V.hβi j).ne'] at hdiv
   linarith [hdiv]
 
-#print axioms
-  FundamentalClaimValuation.pricing_unique_patience
+#print axioms FundamentalClaimValuation.pricing_unique_patience
 
 /-- The supplied package for fundamental valuation: a
 canonical equilibrium, the pricing type, and the per-date
@@ -366,8 +364,7 @@ theorem fundamental_claim_valuation
     fun j hj => pricing_unique_patience par V menu b F.eq F.i j
       hprice hj⟩
 
-#print axioms
-  FundamentalClaimValuation.fundamental_claim_valuation
+#print axioms FundamentalClaimValuation.fundamental_claim_valuation
 
 /-- **The bubble boundary, in finite form.** Under pricing at
 discount `β`, the discounted price is the first `n` discounted
@@ -440,8 +437,7 @@ theorem bubble_boundary_negative :
        norm_num [EndogenousFiniteHorizonExistence.stationaryParams],
     rfl, by norm_num⟩
 
-#print axioms
-  FundamentalClaimValuation.bubble_boundary_negative
+#print axioms FundamentalClaimValuation.bubble_boundary_negative
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: distinct patience cannot both price.** The
@@ -463,8 +459,7 @@ theorem distinct_patience_not_both_priced
   fun h => hne (pricing_unique_patience par V menu b eq i j
     h.1 h.2)
 
-#print axioms
-  FundamentalClaimValuation.distinct_patience_not_both_priced
+#print axioms FundamentalClaimValuation.distinct_patience_not_both_priced
 
 /-- **Non-vacuity witness.** The Stage 1271 witness
 equilibrium carries derived transversality and non-negative

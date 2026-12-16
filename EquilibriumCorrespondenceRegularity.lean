@@ -366,8 +366,7 @@ theorem singleton_closedGraph_of_continuous {X Y : Type*}
   rw [heq]
   exact isClosed_eq continuous_snd (hf.comp continuous_fst)
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.singleton_closedGraph_of_continuous
+#print axioms EquilibriumCorrespondenceRegularity.singleton_closedGraph_of_continuous
 
 /-- **Closed graph pulls back along continuous signal maps.**
 Each leg of the product is a base correspondence composed with
@@ -409,8 +408,7 @@ theorem closedGraph_prod_assembly {X V W : Type*}
   rw [heq]
   exact h1.inter h2
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly
+#print axioms EquilibriumCorrespondenceRegularity.closedGraph_prod_assembly
 
 omit [DecidableEq ι] in
 /-- **Values on the truncated domain are nonempty, convex and
@@ -777,8 +775,7 @@ theorem economicBR_domain_closedGraph
           (closedGraph_prod_assembly _ _ hport
             hsaving))))
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.economicBR_domain_closedGraph
+#print axioms EquilibriumCorrespondenceRegularity.economicBR_domain_closedGraph
 
 omit [DecidableEq ι] in
 /-- **Kakutani readiness, supplied clauses named.** Regularity
@@ -823,8 +820,7 @@ theorem kakutani_ready_of_supplied_identification
   exact kakutani_fixed_point K hKcvx hKcmp hKne
     (fun x : K => economicBR par (signalOf x.1)) hcg hval
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.kakutani_ready_of_supplied_identification
+#print axioms EquilibriumCorrespondenceRegularity.kakutani_ready_of_supplied_identification
 
 /-- **The governance leg, exactly as regular as it is.** Finite
 values, nonempty exactly when a menu item has a decisive
@@ -940,8 +936,7 @@ theorem governance_no_fake_convexity_governed
   exact ⟨fun y hy => ⟨hy, hg₁⟩, fun y hy => ⟨hy, hg₂⟩,
     fun y hy => hgmid hy.2⟩
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.governance_no_fake_convexity_governed
+#print axioms EquilibriumCorrespondenceRegularity.governance_no_fake_convexity_governed
 
 /-- **NEGATIVE: governance flips under arbitrarily small weight
 movements.** Stage 1241's exhibit, restated at the assembled
@@ -981,8 +976,7 @@ theorem economicBR_empty_of_household_full_taste
       (p := s.2.1) (e := s.2.2.1) hp] at hmem
   exact hmem
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.economicBR_empty_of_household_full_taste
+#print axioms EquilibriumCorrespondenceRegularity.economicBR_empty_of_household_full_taste
 
 omit [DecidableEq ι] in
 /-- **NEGATIVE: dispatch demand above total capacity empties
@@ -1007,8 +1001,7 @@ theorem economicBR_empty_of_dispatch_above_capacity
     (D := par.dispatchDemand)).2.2.2.2.1 hcap] at hmem
   exact hmem
 
-#print axioms
-  EquilibriumCorrespondenceRegularity.economicBR_empty_of_dispatch_above_capacity
+#print axioms EquilibriumCorrespondenceRegularity.economicBR_empty_of_dispatch_above_capacity
 
 omit [DecidableEq ι] in
 /-- **NEGATIVE boundaries of the economic legs.** No continuous

@@ -300,11 +300,11 @@ theorem access_successor_preference_based
     (0 ≤ r.quota → (∀ i, 0 ≤ x i) →
       (∀ i, pay r i = pay (menu.agendaAccess r) i) →
       accessSuccessor menu pay x r = r) := by
-  refine ⟨fun h => by unfold accessSuccessor; rw [if_pos h],
-    fun h => by unfold accessSuccessor; rw [if_neg h],
+  refine ⟨fun h => by unfold accessSuccessor; rw [ite_eq_left h],
+    fun h => by unfold accessSuccessor; rw [ite_eq_right h],
     fun hq hx hconst => ?_⟩
   unfold accessSuccessor
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro ⟨-, S, hdec, hpref⟩
   by_cases hS : S.Nonempty
   · obtain ⟨i, hi⟩ := hS
@@ -359,7 +359,7 @@ theorem preference_blind_superseded
         ComputeParticipationAccessGovernance.AdmitsVote x r S :=
     ⟨hmem, hadmits⟩
   unfold GovernanceFeedbackAndAmendment.ruleSuccessor
-  rw [if_pos hcond]
+  rw [ite_eq_left hcond]
 
 #print axioms EndogenousAccess.preference_blind_superseded
 
@@ -386,13 +386,13 @@ theorem closed_no_reopening
   by_cases hmeet : ∃ i ∈ T, i ∈ S
   · obtain ⟨i, hiT, hiS⟩ := hmeet
     exact hinc i hiS (hpref i hiT)
-  · push_neg at hmeet
+  · push Not at hmeet
     have hT : VotingPower.weight (gatedWeights r x) T = 0 := by
       unfold VotingPower.weight
       apply Finset.sum_eq_zero
       intro i hiT
       unfold gatedWeights
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hiauth
       exact hmeet i hiT (hclosed.1 hiauth)
     have htot : 0 ≤ VotingPower.weight (gatedWeights r x)
@@ -692,7 +692,7 @@ theorem endogenous_access_witness :
       = 1 := by
     intro i
     unfold witnessRegimeValue
-    rw [if_neg (by decide : ¬ witnessOpen.auth = {0, 1})]
+    rw [ite_eq_right (by decide : ¬ witnessOpen.auth = {0, 1})]
   have hrv_closed_inc : ∀ i : Fin 3, i = 0 ∨ i = 1 →
       witnessRegimeValue witnessClosed i = 2 := by
     intro i hi

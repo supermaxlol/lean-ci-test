@@ -230,7 +230,7 @@ theorem filter_sort_partition (l : List ModuleRecord) :
   induction l with
   | nil => simp
   | cons a l ih =>
-      cases h : a.declaredSort <;> simp [List.filter_cons, h] <;> omega
+      cases h : a.declaredSort <;> simp [h] <;> omega
 
 #print axioms CanonicalModelArchitecture.filter_sort_partition
 
@@ -730,7 +730,7 @@ theorem budgetU_not_boxed_NEGATIVE {S : Type*} [Fintype S] [Nonempty S] :
   have hmem : (fun _ : S => (2 : ℝ))
       ∈ ArrowDebreu.budgetU (S := S) (0 : S → ℝ) 0 :=
     ⟨fun s => by norm_num, by
-      simp [ArrowDebreu.budgetU, MaximumTheorem.val]⟩
+      simp [MaximumTheorem.val]⟩
   have hle := h _ hmem s0
   norm_num at hle
 
@@ -750,7 +750,7 @@ theorem budgetU_unbounded_NEGATIVE {S : Type*} [Fintype S] [Nonempty S]
   refine ⟨fun _ : S => max M 0 + 1, ⟨fun s => ?_, ?_⟩, s0, ?_⟩
   · have h := le_max_right M (0 : ℝ)
     linarith
-  · simp [ArrowDebreu.budgetU, MaximumTheorem.val]
+  · simp [MaximumTheorem.val]
   · have h := le_max_left M (0 : ℝ)
     linarith
 
@@ -1027,7 +1027,7 @@ theorem witness_1362 :
   · simp [canonicalVal, MaximumTheorem.val, Fin.sum_univ_two]
   · refine ⟨fun s => ?_, ?_⟩
     · fin_cases s <;> simp
-    · simp [canonicalVal, MaximumTheorem.val, Fin.sum_univ_two]
+    · simp [MaximumTheorem.val, Fin.sum_univ_two]
   · refine ⟨hsimplex, fun q hq => ?_⟩
     have hsum : q 0 + q 1 = 1 := by
       have h := hq.2

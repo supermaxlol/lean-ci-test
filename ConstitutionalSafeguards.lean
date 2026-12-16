@@ -325,7 +325,7 @@ theorem floor_weight_intact
       hr).2
   have hweight : EndogenousAccess.gatedWeights r x i = x i := by
     unfold EndogenousAccess.gatedWeights
-    rw [if_pos (hfloor hi)]
+    rw [ite_eq_left (hfloor hi)]
   refine ⟨hweight, fun hdec => ?_⟩
   have htot : VotingPower.weight
         (EndogenousAccess.gatedWeights r x) Finset.univ
@@ -422,7 +422,7 @@ bounds, and the name of the theorem is the design's, with this
 scope stated. -/
 theorem appeal_overturns_exclusion
     (sg : Safeguards I) (x : I → ℝ)
-    (i : I) (hi : i ∈ sg.entryFloor)
+    (i : I) (_hi : i ∈ sg.entryFloor)
     (a : ComputeGovernanceAppeals.GovernanceAppeal I)
     (happellant : a.appellant = i)
     (liquid : I → ℝ) (filed : ℕ)
@@ -471,6 +471,7 @@ theorem appeal_overturns_exclusion
 
 #print axioms ConstitutionalSafeguards.appeal_overturns_exclusion
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: safeguards are amendable, and priced.** Any
 coalition decisive at the current amendment quota passes an
 entrenched amendment lowering that quota to any value at all,

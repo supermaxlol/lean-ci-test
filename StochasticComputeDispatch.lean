@@ -170,6 +170,7 @@ def meanS (μ : S → ℝ) (f : S → ℝ) : ℝ := ∑ s, μ s * f s
 def shortfallMass (μ : S → ℝ) (capTot M : S → ℝ) : ℝ :=
   ∑ s, μ s * max (M s - capTot s) 0
 
+omit [DecidableEq J] in
 /-- **Statewise optimality lifts to expectation (statewise, in
 expectation, stationary-law).** A state-contingent merit-order dispatch
 minimises cost in every state against any dispatch within bounds
@@ -226,6 +227,7 @@ theorem dispatch_optimal_statewise {c cap : J → S → ℝ} {M : S → ℝ}
       ComputeWorkloadScheduling.idle_capacity_cannot_be_banked
         (W := W) (C := Ccap) (S := Srv) (B := B) hSched ht⟩
 
+omit [DecidableEq J] in
 /-- **Expected cost decomposition (stationary-law).** Mean dispatch
 cost is mean revenue at the marginal price minus mean infra-marginal
 rent (Stage 1154 `aggregate_identities` in every state), and mean
@@ -281,6 +283,7 @@ theorem expected_cost_decomposition {c cap : J → S → ℝ} {M : S → ℝ}
     hcov
   rw [hrev]
 
+omit [DecidableEq J] in
 /-- **Shortfall states (statewise, stationary-law).** Served quantity
 is the smaller of demand and total capacity; unserved demand is
 `max (M s - capTot cap s) 0`; expected shortfall is `shortfallMass`,
@@ -351,6 +354,7 @@ theorem shortfall_states {c cap : J → S → ℝ} {M : S → ℝ}
         (fun s' _ => mul_nonneg (hμ s') (le_max_right _ _))
         (Finset.mem_univ s)
 
+omit [Fintype S] [DecidableEq J] in
 /-- **Price is state-contingent (statewise).** At spending `Mspend s`
 and price `lam s > 0` serving `Mspend s / lam s`, revenue exhausts
 spending and aggregate rent is spending minus dispatch cost,
@@ -389,6 +393,7 @@ theorem price_state_contingent {c cap : J → S → ℝ} {M Mspend : S → ℝ}
       (fun _ _ => (0 : ℝ)) (fun _ => (0 : ℝ)) (Mspend s) (M s)
       hshort).1 p z
 
+omit [Nonempty ι] [DecidableEq J] in
 /-- **Value of flexibility (stationary-law).** Mean cost under
 state-contingent dispatch is at most mean cost under any fixed dispatch
 serving the same quantity in every state, and strictly less when the
@@ -455,6 +460,7 @@ theorem flexibility_value {c cap : J → S → ℝ} {M : S → ℝ}
     · rw [← hcost j₁ s₂, ← hcost k s₂]; exact hcheap k
     · rw [← hcost j₂ s₁, ← hcost k s₁]; exact hcheap k
 
+omit [DecidableEq J] in
 /-- **Expected idle splits by cause (stationary-law).** Mean total
 idle capacity is mean bottleneck idle plus mean demand idle, where the
 dated register quantities are read at the date `t s` attached to each
@@ -479,6 +485,7 @@ theorem idle_decomposition_stochastic
     (t := t s) (fun j => hQ s j)
   linear_combination μ s * h
 
+omit [DecidableEq J] in
 /-- **Degenerate-kernel regression.** With state-independent costs,
 capacities, demand, threshold and dispatch, state-contingent dispatch
 is Stage 1154 merit order serving `min M₀ (∑ j, cap₀ j)`, and mean
@@ -490,7 +497,7 @@ theorem degenerate_recovers [Nonempty S] {c₀ cap₀ x₀ : J → ℝ} {M₀ la
       (fun _ => M₀) (fun j _ => x₀ j) (fun _ => lam₀)) :
     CostBasedComputeDispatch.MeritOrder c₀ cap₀ x₀ lam₀ ∧
     ∑ j, x₀ j = min M₀ (∑ j, cap₀ j) ∧
-    meanS μ (fun s => CostBasedComputeDispatch.dispatchCost
+    meanS μ (fun _s => CostBasedComputeDispatch.dispatchCost
         (fun j => c₀ j) (fun j => x₀ j))
       = CostBasedComputeDispatch.dispatchCost c₀ x₀ := by
   obtain ⟨hmerit, hserved⟩ := hx (Classical.arbitrary S)
@@ -532,6 +539,7 @@ theorem expected_dispatch_not_feasible_dispatch :
   · fin_cases s <;> refine ⟨?_, ?_⟩ <;>
       norm_num [CostBasedComputeDispatch.dispatchCost, Fin.sum_univ_two]
 
+omit [Fintype S] in
 /-- **NEGATIVE (retained): ties remain unpinned statewise.** Two
 operators tied at the same cost in a state, with room to swap `ε`
 between them, give a distinct dispatch in that state with the same

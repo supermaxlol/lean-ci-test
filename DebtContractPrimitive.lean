@@ -471,7 +471,7 @@ theorem debt_contract_witness :
     by unfold debtPayoff; rw [hface]; norm_num,
     by unfold residual; rw [hface]; norm_num,
     fun s => ?_⟩
-  fin_cases s <;> simp [debtPayoff, hface] <;> norm_num
+  fin_cases s <;> simp [debtPayoff, hface]; norm_num
 
 #print axioms DebtContractPrimitive.debt_split_agree
 #print axioms DebtContractPrimitive.default_iff

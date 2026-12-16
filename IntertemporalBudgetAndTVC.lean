@@ -527,8 +527,7 @@ theorem intertemporal_budget_and_tvc
     fun T : ℕ => discounted_budget_identity L β T,
     fun hB => discounted_budget_limit L β B hβ0 hβ1 hB⟩
 
-#print axioms
-  IntertemporalBudgetAndTVC.intertemporal_budget_and_tvc
+#print axioms IntertemporalBudgetAndTVC.intertemporal_budget_and_tvc
 
 /-- **NEGATIVE: the budget identity alone is not TVC.**
 At any `0 < β < 1` there is a Stage 1149 budget with

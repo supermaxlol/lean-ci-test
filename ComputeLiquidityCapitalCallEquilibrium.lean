@@ -184,7 +184,7 @@ theorem call_clears_iff_liquid (c : CapitalCall ι)
         rw [← hpaid_sum, hsumneed]
         exact hclear
       by_contra hgt
-      push_neg at hgt
+      push Not at hgt
       have hlt : ∑ i, min (c.share i * c.need) (c.liquid i)
           < ∑ i, c.share i * c.need :=
         Finset.sum_lt_sum
@@ -277,7 +277,7 @@ theorem reserve_pool_call_stack (c : CapitalCall ι) (R P : ℝ)
   unfold StochasticComputeSolvency.insolventMass
   apply Finset.sum_eq_zero
   intro s _
-  rw [if_neg (by linarith [hpath s] : ¬ R - L s < 0)]
+  rw [ite_eq_right (by linarith [hpath s] : ¬ R - L s < 0)]
 
 /-- **Non-payment dilutes.** Call payments buy new units at the issue price:
 post-call shares sum to one, a non-payer with positive share is strictly

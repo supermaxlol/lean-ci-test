@@ -235,7 +235,7 @@ cash `B` below value `v * u` transacts at `B / u < v`. The discount
 `u * v - B` is a signed transfer: the buyer's value gain, the
 seller's value loss, and the buyer's share rises by `u`. -/
 theorem liquidity_discount (v u B shareB shareS : ℝ)
-    (hu : 0 < u) (hB : 0 ≤ B) (hshort : B < v * u) :
+    (hu : 0 < u) (_hB : 0 ≤ B) (hshort : B < v * u) :
     B / u < v ∧
       u * (v - B / u) = u * v - B ∧
       0 < u * v - B ∧
@@ -305,10 +305,9 @@ theorem secondary_creates_no_funding (m : SecondaryMarket ι)
   refine ⟨⟨fun _ => 0, ![t, -t], p⟩, ?_, rfl, ?_⟩
   · unfold grossVolume
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, abs_neg]
+      abs_neg]
     ring
-  · simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+  · simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     ring
 
 /-- **NEGATIVE: price signal is not capacity.** With no saving and no

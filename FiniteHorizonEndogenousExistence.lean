@@ -377,8 +377,7 @@ theorem kernelAt_iff_exists_equilibrium
     rw [h0] at hkey
     exact hkey
 
-#print axioms
-  FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
+#print axioms FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Finite-horizon existence from the characterised kernel.**
@@ -408,8 +407,7 @@ theorem finite_existence_from_kernel
       (kernelAt_iff_exists_equilibrium (par := par) (V := V)
         (menu := menu) (b := b) hbK hbKc T s0).mp (hs T)⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.finite_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.finite_existence_from_kernel
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Kernel maximality.** Every Stage 1256 supplied good set is
@@ -434,8 +432,7 @@ theorem good_subset_viableForever
     obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hGood s hs
     exact ⟨hdom, sel, s', hr, hstep, ih hs'⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.good_subset_viableForever
+#print axioms FiniteHorizonEndogenousExistence.good_subset_viableForever
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **The Stage 1324 hypothesis, exactly.** Successor closure of
@@ -488,8 +485,7 @@ theorem viableForever_greatest_good_of_closure
       good_subset_viableForever (par := par) (menu := menu) (b := b)
         Good hGood⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.viableForever_greatest_good_of_closure
+#print axioms FiniteHorizonEndogenousExistence.viableForever_greatest_good_of_closure
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Principal theorem: coherent existence from the characterised
@@ -538,8 +534,7 @@ theorem endogenous_existence_from_kernel
       (b := b)).mp h1324)
     s0 hs0 hbK hbKc
 
-#print axioms
-  FiniteHorizonEndogenousExistence.endogenous_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.endogenous_existence_from_kernel
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Governed existence at a kernel initial state.** Stage 1270's
@@ -571,8 +566,7 @@ theorem governed_existence_from_kernel
       (V := V) (b := b) (game := game) (s0 := s0) hbK hbKc hcomp
   exact ⟨ge, h0, hsp, hs0⟩
 
-#print axioms
-  FiniteHorizonEndogenousExistence.governed_existence_from_kernel
+#print axioms FiniteHorizonEndogenousExistence.governed_existence_from_kernel
 
 /-- The idle-hours variant of the Stage 1255/1256 witness state:
 unit stocks and full ownership as there, stored hours zero. It is

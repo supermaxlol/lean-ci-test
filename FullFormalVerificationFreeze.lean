@@ -60,7 +60,7 @@ theorems proved here, and the frontier has since moved past
   cannot freeze (`missing_audit_not_freeze`,
   `extra_audit_not_freeze`), a non-standard axiom cannot freeze
   (`nonstandard_axiom_not_freeze`, with `sorryAx` as the concrete
-  case `sorryAx_not_freeze`), and an unpinned toolchain cannot
+  case `sorry_axiom_not_freeze`), and an unpinned toolchain cannot
   freeze (`toolchain_not_freeze`).
 * `missingStages` and its cardinality: the missing set is the
   frontier minus the manifest; under coverage its card is the
@@ -88,7 +88,7 @@ theorems proved here, and the frontier has since moved past
 * `standardAxioms` with its membership characterisation
   (`mem_standardAxioms_iff`): exactly `propext`,
   `Classical.choice` and `Quot.sound`; `sorryAx` is not among
-  them (`sorryAx_not_standard`).
+  them (`sorry_axiom_not_standard`).
 * `exemplar_width`: one landed audited declaration at numbers,
   Stage 1090 `CertifiedAlgorithms.bisection_width` giving width
   `8 / 2 ^ 3 = 1`, as the kind of endpoint a harvest records.
@@ -147,10 +147,10 @@ theorem mem_standardAxioms_iff (a : String) :
 
 /-- `sorryAx` is not a standard axiom: a declaration depending on
 it can never pass the harvest whitelist. -/
-theorem sorryAx_not_standard : "sorryAx" ∉ standardAxioms := by
+theorem sorry_axiom_not_standard : "sorryAx" ∉ standardAxioms := by
   decide
 
-#print axioms FullFormalVerificationFreeze.sorryAx_not_standard
+#print axioms FullFormalVerificationFreeze.sorry_axiom_not_standard
 
 /-- The evidence record a freeze is judged on. Stage and
 declaration sets are finite sets of natural-number identifiers;
@@ -324,11 +324,11 @@ theorem nonstandard_axiom_not_freeze {e : FreezeEvidence}
 non-standard axiom a `sorry` leaves behind: its presence among
 the used axioms disqualifies the record, matching the
 `sorryAx` rejection in `check_build_log.py`. -/
-theorem sorryAx_not_freeze {e : FreezeEvidence}
+theorem sorry_axiom_not_freeze {e : FreezeEvidence}
     (ha : "sorryAx" ∈ e.axiomsUsed) : ¬ FreezeReady e :=
-  nonstandard_axiom_not_freeze ha sorryAx_not_standard
+  nonstandard_axiom_not_freeze ha sorry_axiom_not_standard
 
-#print axioms FullFormalVerificationFreeze.sorryAx_not_freeze
+#print axioms FullFormalVerificationFreeze.sorry_axiom_not_freeze
 
 /-- **NEGATIVE: an unpinned toolchain cannot freeze.** A build
 under any toolchain other than the pinned one is evidence about
@@ -509,8 +509,7 @@ theorem extend_frontier_breaks_freeze {e : FreezeEvidence}
   · simp [extendFrontier]
   · exact hs
 
-#print axioms
-  FullFormalVerificationFreeze.extend_frontier_breaks_freeze
+#print axioms FullFormalVerificationFreeze.extend_frontier_breaks_freeze
 
 /-- Extending frontier and manifest together preserves a
 freeze: the same evidence, carried forward in step, still
@@ -532,8 +531,7 @@ theorem extend_both_preserves_freeze {e : FreezeEvidence}
     · exact Or.inl rfl
     · exact Or.inr (h.manifest_exact hx)
 
-#print axioms
-  FullFormalVerificationFreeze.extend_both_preserves_freeze
+#print axioms FullFormalVerificationFreeze.extend_both_preserves_freeze
 
 /-- Re-heading a record: the same evidence presented at a
 different build head. -/
@@ -557,7 +555,7 @@ Evidence freeze-ready at its own head is not freeze-ready when
 presented at any different build head; a freeze must be
 re-earned at each head it is claimed for. -/
 theorem freeze_not_transferable {e : FreezeEvidence}
-    (h : FreezeReady e) {k : ℕ} (hk : k ≠ e.manifestHead) :
+    (_h : FreezeReady e) {k : ℕ} (hk : k ≠ e.manifestHead) :
     ¬ FreezeReady (rehead e k) := by
   apply head_mismatch_not_freeze
   exact hk
@@ -604,8 +602,7 @@ theorem print_more_preserves_complete {e : FreezeEvidence}
     e.declared ⊆ insert d e.printed :=
   h.trans (Finset.subset_insert d e.printed)
 
-#print axioms
-  FullFormalVerificationFreeze.print_more_preserves_complete
+#print axioms FullFormalVerificationFreeze.print_more_preserves_complete
 
 /-- **NEGATIVE: printing an undeclared endpoint breaks
 exactness.** Completeness is monotone in the printed set, but
@@ -617,8 +614,7 @@ theorem extra_print_breaks_exactness {e : FreezeEvidence}
   intro h
   exact hd (h (Finset.mem_insert_self d e.printed))
 
-#print axioms
-  FullFormalVerificationFreeze.extra_print_breaks_exactness
+#print axioms FullFormalVerificationFreeze.extra_print_breaks_exactness
 
 /-- Coverage is monotone in the manifest: enlarging the
 manifest toward the frontier never uncovers a covered stage.
@@ -628,8 +624,7 @@ theorem manifest_growth_preserves_coverage
     (s : ℕ) : e.frontier ⊆ insert s e.manifest :=
   h.trans (Finset.subset_insert s e.manifest)
 
-#print axioms
-  FullFormalVerificationFreeze.manifest_growth_preserves_coverage
+#print axioms FullFormalVerificationFreeze.manifest_growth_preserves_coverage
 
 /-- An interval record: manifest through stage `m`, frontier
 through stage `f`, every other leg satisfied. The stale record

@@ -420,7 +420,7 @@ integration. -/
 theorem escrow_release_leg :
     ∀ (A : Type*) [Fintype A] [DecidableEq A]
       (X : ComputeEscrowReserveWaterfall.EscrowReserveState A),
-      X.escrow.phase = .released → ∀ seed : A,
+      X.escrow.phase = .released → ∀ _seed : A,
         X.escrow.funds.builderPaid = X.terms.construction
           ∧ X.terms.reserve ≤ X.escrow.funds.operating
           ∧ X.escrow.funds.escrow = 0
@@ -430,9 +430,9 @@ theorem escrow_release_leg :
           ∧ X.budget.reserve0 = X.escrow.funds.operating
           ∧ X.terms.reserve ≤ X.budget.reserve0
           ∧ X.budget.freeCash 0 = 0 := by
-  intro A instF instD X hp seed
+  intro A instF instD X hp _seed
   obtain ⟨h1, h2, h3, -, -, -, h7, h8, h9, h10, h11, -, -, -, -, -⟩ :=
-    ComputeEscrowReserveWaterfall.release_join_identity (A := A) X hp seed
+    ComputeEscrowReserveWaterfall.release_join_identity (A := A) X hp _seed
   exact ⟨h1, h2, h3, h7, h8, h9, h10, h11⟩
 
 /-- **Limited-liability accounting at the package.** Assets plus the write-off equal dues plus the

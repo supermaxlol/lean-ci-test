@@ -390,7 +390,7 @@ signed margin `(s - share) * Y`. In particular the full-depreciation share
 depreciation needs less saving than Stage 1130's fixed share, because part
 of the stock survives. -/
 theorem fixed_share_suboptimal {A α γ s β δ K L C : ℝ}
-    (hβ : 0 < β) (hβ1 : β < 1) (hδ1 : δ < 1) (hA : 0 < A)
+    (_hβ : 0 < β) (hβ1 : β < 1) (hδ1 : δ < 1) (hA : 0 < A)
     (hK : 0 < K) (hL : 0 < L) (hC : 0 < C) :
     (s * ComputeAugmentedProduction.Y A α γ K L C + (1 - δ) * K
         - β * grossReturn A α γ δ K L C * K

@@ -390,7 +390,7 @@ theorem eventual_rule_capture [Nonempty I] (p : PatienceVote I)
     intro t ht
     rw [hlameq t]
     unfold VotedOwnership.votedRule
-    rw [if_neg]
+    rw [ite_eq_right]
     set x := RepeatedComputeIssuanceVoting.votePath (toRepeated p) t with hx
     classical
     have hsum_le : VotedOwnership.below x x + VotedOwnership.above x x
@@ -638,7 +638,7 @@ theorem grant_floor_protects_rule [Nonempty I] [DecidableEq I]
       rw [hfilter, Finset.sum_singleton]
     rw [hlameq t]
     unfold VotedOwnership.votedRule
-    rw [if_pos (by rw [habove, hbelow]; linarith)]
+    rw [ite_eq_left (by rw [habove, hbelow]; linarith)]
   have hregion : ∀ t, (∀ j, j ≠ i → x t j < 1 / n) ∧ x t i < 1 / 2 := by
     intro t
     induction t with
@@ -1084,7 +1084,7 @@ theorem captured_rule_incidence [Nonempty I] (p : PatienceVote I)
       · subst hji
         simpa using tendsto_const_nhds.mul hlim
       · simpa [hji] using tendsto_const_nhds.mul (hvanish j hji)
-    have hsum := tendsto_finset_sum Finset.univ
+    have hsum := tendsto_finsetSum Finset.univ
       (fun j _ => hterm j)
     have hlimval : ∑ j, p.β j * (if j = i then (1 : ℝ) else 0) = p.β i := by
       rw [Finset.sum_eq_single i]
@@ -1273,7 +1273,7 @@ theorem no_interior_governance_steady_state [Nonempty I]
       · exact absurd (by
           rw [hlam]
           unfold VotedOwnership.votedRule
-          rw [if_neg h]) hlam_ne
+          rw [ite_eq_right h]) hlam_ne
     refine ⟨hlam_lo, by rw [← hlam_lo]; exact hlam_lt, fun hγpos i => ?_⟩
     exact (UnequalPatienceComputeGE.stationary_distribution (γ := p.γ)
       (lam := lam) (β := p.β) (x := x) hγ hlam0 hlam1 hβ hx).2.2

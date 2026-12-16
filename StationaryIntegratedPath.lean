@@ -138,6 +138,7 @@ structure StationaryIntegrated
 
 #print axioms StationaryIntegratedPath.StationaryIntegrated
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Headline: the stationary path exists in the named
 regime.** A stationary regime point — domain state, derived
 selection, Stage 1255 regime, self-step — yields a
@@ -165,7 +166,7 @@ theorem stationary_integrated_exists
         (∀ t : ℕ, eq.state t = s) ∧
         (∀ t : ℕ, eq.sel t = sel) ∧
         ∀ t : ℕ, projState (eq.state t) = projState s) ∧
-      ∀ t : ℕ,
+      ∀ _t : ℕ,
         s ∈ InvariantDomainAndTruncation.InvariantStates
             par menu b ∧
         DerivedRegime par b s sel ∧
@@ -191,6 +192,7 @@ theorem stationary_integrated_exists
 
 #print axioms StationaryIntegratedPath.stationary_integrated_exists
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Stock-flow balances.** At a stationary point the
 allocation exactly replaces depreciated goods capital, the
 residual compute investment exactly replaces total outflow,
@@ -228,6 +230,7 @@ theorem stationary_balances
 
 #print axioms StationaryIntegratedPath.stationary_balances
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Identification where regimes overlap.** The derived
 spending share holds at derived labour with no normalisation:
 `θ * expenditure = γ * Y`. Identification with the Stage 1184
@@ -248,7 +251,7 @@ theorem stationary_identification
     (hβ : 0 < β) (hβ1 : β < 1)
     (hδ : 0 < par.δ) (hδ1 : par.δ < 1)
     (huc : 0 < JointComputeFactorChoice.unitCost par.q par.a)
-    (hL1 : st.sel.L = 1)
+    (_hL1 : st.sel.L = 1)
     (hK : 0 < st.sStar.K)
     (hC : 0 < computeQty par st.sStar st.sel.L)
     (hbill : JointComputeFactorChoice.unitCost par.q par.a
@@ -331,6 +334,7 @@ theorem stationary_unique_aggregates
 
 #print axioms StationaryIntegratedPath.stationary_unique_aggregates
 
+omit [DecidableEq I] in
 /-- **Stationary is not free (NEGATIVE).** Outside the regime
 there is no stationary path to find: replacement bills above
 saving plus retained cash admit no internal funding identity at
@@ -419,7 +423,7 @@ normalisation of Stages 1175/1184), compute quantity `1`,
 output `4`. Nothing is proved vacuously. -/
 theorem stationary_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (st : StationaryIntegrated (P := Unit) par menu b),

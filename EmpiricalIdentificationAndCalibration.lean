@@ -166,8 +166,7 @@ theorem exact_fibre_subset_approx [Nonempty I]
   have hobs : IdentificationLimits.regimeObservables e = y := he
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> rw [hobs] <;> simp [hε]
 
-#print axioms
-  EmpiricalIdentificationAndCalibration.exact_fibre_subset_approx
+#print axioms EmpiricalIdentificationAndCalibration.exact_fibre_subset_approx
 
 /-- **Tolerance monotonicity.** Widening the tolerance widens the
 fibre. A looser calibration target admits weakly more economies,
@@ -247,8 +246,7 @@ theorem approx_fibre_empty_outside_band [Nonempty I]
   have hbound := (calibration_bounds he hclose').1.2
   linarith
 
-#print axioms
-  EmpiricalIdentificationAndCalibration.approx_fibre_empty_outside_band
+#print axioms EmpiricalIdentificationAndCalibration.approx_fibre_empty_outside_band
 
 /-- **Pledgeability calibration bounds.** The land-share coordinate
 bounds `chi` to an interval: with positive land value and debt, a
@@ -321,8 +319,7 @@ theorem consistent_not_confirmed :
       IdentificationLimits.r0_valid ho0
     simp [IdentificationLimits.r0Economy] at h
 
-#print axioms
-  EmpiricalIdentificationAndCalibration.consistent_not_confirmed
+#print axioms EmpiricalIdentificationAndCalibration.consistent_not_confirmed
 
 /-- **NEGATIVE (headline): the regime is not identified from the
 observables.** Cited from Stage 1313, not re-derived: both
@@ -370,8 +367,7 @@ theorem regime_not_identified_from_observables :
     IdentificationLimits.identification_not_estimation,
     IdentificationLimits.more_of_same_data_no_help.1⟩
 
-#print axioms
-  EmpiricalIdentificationAndCalibration.regime_not_identified_from_observables
+#print axioms EmpiricalIdentificationAndCalibration.regime_not_identified_from_observables
 
 /-- **Nothing in hand, stated plainly.** Stage 1316's bridge
 table, cited: three prediction rows (Stages 1310–1312), every
@@ -391,8 +387,7 @@ theorem nothing_in_hand_status :
         BridgeCapstone.Status.untested] :=
   BridgeCapstone.bridge_table_shape
 
-#print axioms
-  EmpiricalIdentificationAndCalibration.nothing_in_hand_status
+#print axioms EmpiricalIdentificationAndCalibration.nothing_in_hand_status
 
 /-- **Non-vacuity witness.** The Stage 1313 pair at numbers: both
 valid, identical observables `(1, 1/2, 3/4, 5/8, 1/4)`, both in

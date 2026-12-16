@@ -568,6 +568,7 @@ theorem integrity_not_self_enforcing (pkg : IntegrityPackage I)
 
 #print axioms ConstitutionalIntegrityAndSafeguards.integrity_not_self_enforcing
 
+omit [Fintype I] [DecidableEq I] in
 /-- **NEGATIVE (principal): a cap alone is not Sybil
 resistance, at any cap level.** For every positive cap and
 every holder above it, splitting over sufficiently many

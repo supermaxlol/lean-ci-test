@@ -314,7 +314,7 @@ budget receipts exactly the book's settled receipts, and
 non-negative stocks. The three accounting systems — register,
 budget, book — are required to agree; `register_budget_book_coherence`
 derives what that agreement implies. -/
-def Coherent (par : ComputeEquilibriumParams I κ J)
+def Coherent (_par : ComputeEquilibriumParams I κ J)
     (s : DynamicState I P) (r : ComputeAssetRegister.Register J)
     (t : ℕ) : Prop :=
   VotedOwnership.Simplex s.x ∧
@@ -322,6 +322,7 @@ def Coherent (par : ComputeEquilibriumParams I κ J)
   s.budget.receipts = RecognisedReceipts.receipts s.book ∧
   0 ≤ s.K ∧ 0 ≤ s.Kc
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Projection to and lift from Stage 1024.** Forgetting the
 compute, ESC and governance fields, a `Step` path whose selections
 are the goods-only ones — investment the saving share of output,
@@ -424,6 +425,7 @@ theorem state_projection_1024 (par : ComputeEquilibriumParams I κ J)
           (par.toProductiveOwnershipEconomy.sharesPath t)
       exact hfin.shares t (Nat.lt_succ_self t)
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **Stationary embedding.** A Stage 1184 `Wave4Eq` tuple embeds as
 a constant state with `Step s s`: goods replacement `δ * K` and
 compute replacement `outflowRate par * Kc` are the selected
@@ -532,6 +534,7 @@ theorem stationary_state_embedding (par : ComputeEquilibriumParams I κ J)
     · show (4 : ℝ) = econ.eq.Kc
       rw [hKc4]
 
+omit [DecidableEq I] [Fintype κ] in
 /-- **Determinacy boundary.** The scalar outflow rate is Stage
 1147's `δc` at constant component paths. Given a selection, `Step`
 determines the next stocks, shares, budget and book — two admissible
@@ -597,6 +600,7 @@ theorem step_determinacy_boundary (par : ComputeEquilibriumParams I κ J) :
     exact ⟨Function.update (Function.update x i (x i + ε)) j (x j - ε),
       hne, hfeas', hcost', hopt, hstep⟩
 
+omit [DecidableEq I] [Fintype κ] [DecidableEq J] in
 /-- **Register, budget and book coherence.** In a coherent state the
 three accounting systems agree on one position: shares are on the
 simplex; owner claims reconcile to the compute stock, the claims
@@ -666,6 +670,7 @@ theorem register_budget_book_coherence
       (P := P) (K := K') L lines t s.book hne
     exact ⟨h.1, h.2.1⟩
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] [DecidableEq I] in
 /-- **Governance fields are live.** The constitution field is Stage
 1230's object: an amendment step is exactly decisiveness at the
 applicable quota (`Amends`) plus `applyAmendment`, version
@@ -796,7 +801,7 @@ theorem state_not_equilibrium :
         ConstrainedShares.stepK 0 (1 / 2) (fun _ => 1) (fun _ => 1)
       funext i
       simp [ConstrainedShares.stepK, ConstrainedShares.saveStep,
-        VotedOwnership.issue, Fin.sum_univ_one]
+        VotedOwnership.issue]
   · show (2 : ℝ) ≠ JointComputeFactorChoice.unitCost (fun _ => 1)
       (fun _ => 1)
     unfold JointComputeFactorChoice.unitCost
@@ -806,7 +811,7 @@ theorem state_not_equilibrium :
     have huc : JointComputeFactorChoice.unitCost (fun _ : Fin 1 => (1 : ℝ))
         (fun _ => 1) = 1 := by
       unfold JointComputeFactorChoice.unitCost
-      simp [Fin.sum_univ_one]
+      simp
     have hp2 : (2 : ℝ) = 1 := hp.trans huc
     norm_num at hp2
 
