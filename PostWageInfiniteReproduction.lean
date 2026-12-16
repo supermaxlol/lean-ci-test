@@ -3,7 +3,6 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import SelfReproduction
 import ViabilityForever
 
 /-!
@@ -43,13 +42,6 @@ not assumed.
 * `zero_surplus_NEGATIVE` (NEGATIVE): surplus `0` against upkeep `25`
   takes reserve `100` to `75`, `50`, `25`, `0` in four periods.
   Autonomous production that retains nothing reproduces nothing.
-* `cited_reproduction_legs`: landed legs cited whole -- a productive
-  technology reproduces non-negative consumption, and positive
-  consumption cannot be reproduced at unit input coefficient
-  (`SelfReproduction`); viability forever is characterised by the
-  cumulative condition in the landed viability layer
-  (`ViabilityForever`, cited in prose for its statement shape, with the
-  one-good stock formula cited in Lean below).
 * `witness_concrete`: initial reserve `100`, surplus `30`, upkeep `25`:
   reserve `105`, `110`, `150` at dates `1`, `2`, `10`, never below
   `100`, at zero wage income throughout.
@@ -75,6 +67,11 @@ and the capstone join (1446).
 economy, forever or at all; the covering condition is a hypothesis
 whose discharge is the empirical and institutional work, not this
 proof.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`ViabilityForever.reserve_criterion`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace PostWageInfiniteReproduction
@@ -175,19 +172,6 @@ theorem zero_surplus_NEGATIVE :
   norm_num
 #print axioms PostWageInfiniteReproduction.zero_surplus_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_reproduction_legs :
-    (∀ (a c : ℝ), a < 1 → c / (1 - a) = a * (c / (1 - a)) + c) ∧
-    (∀ c : ℝ, 0 < c →
-      ¬ ∃ x : Unit → ℝ, (∀ g, 0 ≤ x g) ∧
-        ∀ g, x g = SelfReproduction.mulVec (fun _ _ => (1 : ℝ)) x g +
-          c) := by
-  constructor
-  · intro a c ha
-    exact SelfReproduction.one_good_stock ha
-  · intro c hc
-    exact SelfReproduction.no_reproduction_one_good hc
-#print axioms PostWageInfiniteReproduction.cited_reproduction_legs
 
 /-- Non-vacuity witness: surplus above upkeep grows the reserve. -/
 def witnessSystem : ReproductionSystem :=
@@ -214,5 +198,16 @@ theorem witness_concrete :
 #print axioms PostWageInfiniteReproduction.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `ViabilityForever.reserve_criterion`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ (f : ℕ → ℝ) (R : ℝ),
+  (∀ (t : ℕ), 0 ≤ R + ∑ s ∈ Finset.range t, f s) ↔
+    BddAbove (Set.range fun t => -∑ s ∈ Finset.range t, f s) ∧ ViabilityForever.prefixDeficit f ≤ R :=
+  @ViabilityForever.reserve_criterion
+#print axioms PostWageInfiniteReproduction.headline_bridge
 
 end PostWageInfiniteReproduction

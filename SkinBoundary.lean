@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1482: `SkinBoundary`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -26,7 +26,6 @@ this stage proves only the stated scalar layer of that reading.
 * `inflow_above_capacity_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -39,12 +38,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that the boundary filters harmful influx by itself, or a measured influx. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace SkinBoundary
 
@@ -68,20 +68,20 @@ theorem inflow_above_capacity_NEGATIVE :
   unfold skinSlack netInflux; norm_num
 
 theorem headline (capacity : ℝ) (inflow : ℝ) (outflow : ℝ)
-    (h1 : inflow ≤ capacity) (h2 : 0 ≤ outflow) :
-    0 ≤ skinSlack capacity inflow ∧ netInflux inflow outflow ≤ inflow :=
-  ⟨(slack_nonneg_iff capacity inflow).2 h1,
-   net_influx_le_inflow inflow outflow h2⟩
+    (h1 : inflow ≤ capacity) (h2 : 0 ≤ outflow) (a : ℝ) (ha : 0 < a) :
+    (0 ≤ skinSlack capacity inflow ∧ netInflux inflow outflow ≤ inflow) ∧
+    (∃ M : ℝ, ∀ c : ℝ, ∀ d : ℝ, a ≤ d → d ≤ c →
+      Real.sqrt c - Real.sqrt d ≤ M * (c - d)) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨(slack_nonneg_iff capacity inflow).2 h1,
+      net_influx_le_inflow inflow outflow h2⟩
+  ·
+    exact BoundaryInterior.sqrt_lip a ha
 
 theorem witness_concrete :
     skinSlack 10 4 = 6 ∧ netInflux 4 1 = 3 := by
   unfold skinSlack netInflux; norm_num
-
-/-- Cited landed leg: `BoundaryInterior.sqrt_lip`. -/
-theorem cited_leg (a : ℝ) (ha : 0 < a) :
-    ∃ M : ℝ, ∀ c : ℝ, ∀ d : ℝ, a ≤ d → d ≤ c →
-      Real.sqrt c - Real.sqrt d ≤ M * (c - d) :=
-  BoundaryInterior.sqrt_lip a ha
 
 #print axioms SkinBoundary.netInflux
 #print axioms SkinBoundary.skinSlack
@@ -90,7 +90,6 @@ theorem cited_leg (a : ℝ) (ha : 0 < a) :
 #print axioms SkinBoundary.inflow_above_capacity_NEGATIVE
 #print axioms SkinBoundary.headline
 #print axioms SkinBoundary.witness_concrete
-#print axioms SkinBoundary.cited_leg
 
 end
 

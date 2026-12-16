@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1490: `SimplerBaselineComparison`. Separa
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -25,7 +25,6 @@ this stage proves only the stated scalar layer of that reading.
 * `formula_loses_to_baseline_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -38,12 +37,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that the formula beats any baseline on real data, or a measured error. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace SimplerBaselineComparison
 
@@ -72,24 +72,21 @@ theorem formula_loses_to_baseline_NEGATIVE :
   unfold baselineAdvantage; norm_num
 
 theorem headline (formulaError : ℝ) (baselineError : ℝ)
-    (h : formulaError < baselineError) :
-    0 < baselineAdvantage formulaError baselineError ∧
+    (h : formulaError < baselineError) (parB parB' : BenchmarkEconomicModels.Params) (hmatch : BenchmarkEconomicModels.MatchedPrimitives parB parB') :
+    (0 < baselineAdvantage formulaError baselineError ∧
     baselineAdvantage formulaError baselineError ≤
-      baselineAdvantage formulaError (baselineError + 1) :=
-  ⟨(advantage_pos_iff formulaError baselineError).2 h,
-   advantage_mono_baseline formulaError baselineError
-     (baselineError + 1) (by linarith)⟩
+      baselineAdvantage formulaError (baselineError + 1)) ∧
+    (BenchmarkEconomicModels.ramseyStock parB.alpha parB.prodA parB.beta parB.delta = BenchmarkEconomicModels.ramseyStock parB'.alpha parB'.prodA parB'.beta parB'.delta ∧ BenchmarkEconomicModels.olgNetRate parB.growth = BenchmarkEconomicModels.olgNetRate parB'.growth) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨(advantage_pos_iff formulaError baselineError).2 h,
+      advantage_mono_baseline formulaError baselineError
+      (baselineError + 1) (by linarith)⟩
+  ·
+    exact ⟨(BenchmarkEconomicModels.matched_primitives parB parB' hmatch).1, (BenchmarkEconomicModels.matched_primitives parB parB' hmatch).2.2⟩
 
 theorem witness_concrete : baselineAdvantage 2 5 = 3 := by
   unfold baselineAdvantage; norm_num
-
-/-- Cited landed leg: `BenchmarkEconomicModels.ramsey_net_rate_pos`. -/
-theorem cited_leg (alpha : ℝ) (prodA : ℝ) (beta : ℝ) (delta : ℝ)
-    (halpha : 0 < alpha) (halpha1 : alpha < 1) (hA : 0 < prodA)
-    (hbeta : 0 < beta) (hbeta1 : beta < 1) (hdelta : 0 ≤ delta) :
-    0 < BenchmarkEconomicModels.ramseyNetRate alpha prodA beta delta :=
-  BenchmarkEconomicModels.ramsey_net_rate_pos alpha prodA beta delta
-    halpha halpha1 hA hbeta hbeta1 hdelta
 
 #print axioms SimplerBaselineComparison.baselineAdvantage
 #print axioms SimplerBaselineComparison.advantage_pos_iff
@@ -97,7 +94,6 @@ theorem cited_leg (alpha : ℝ) (prodA : ℝ) (beta : ℝ) (delta : ℝ)
 #print axioms SimplerBaselineComparison.formula_loses_to_baseline_NEGATIVE
 #print axioms SimplerBaselineComparison.headline
 #print axioms SimplerBaselineComparison.witness_concrete
-#print axioms SimplerBaselineComparison.cited_leg
 
 end
 

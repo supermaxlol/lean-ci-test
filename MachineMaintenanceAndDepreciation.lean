@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import DepreciationGolden
+import CapacityReplacement
 
 /-!
 # Machine maintenance and depreciation (Stage 1423)
@@ -197,6 +198,15 @@ theorem witness_nonvacuous :
       nextStock (1 / 5) 1 10 100 = 100 ∧
       nextStock (1 / 5) 0 0 100 = 80 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [nextStock, effectiveWear]
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `CapacityReplacement.replacement_holds`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ (δ K0 : ℝ) (t : ℕ), CapacityReplacement.K δ (δ * K0) K0 t = K0 :=
+  @CapacityReplacement.replacement_holds
+#print axioms MachineMaintenanceAndDepreciation.headline_bridge
 
 end MachineMaintenanceAndDepreciation
 

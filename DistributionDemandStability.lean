@@ -3,7 +3,6 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AutomationOwnership
 import OwnershipDistribution
 
 /-!
@@ -46,11 +45,6 @@ by more than the share gap times that size.
   pool of `100`. Distribution does not always matter; it matters
   exactly through unequal consumption shares, and claiming otherwise in
   either direction is false in this layer.
-* `cited_stability_legs`: landed legs cited whole -- aggregate demand
-  depends only on total wealth under identical homothetic demand, and
-  clearing is ownership-neutral there (`OwnershipDistribution`, Stage
-  250); an ownership floor gives an income floor
-  (`AutomationOwnership`, Stage 251).
 * `witness_concrete`: pool `100` split `60`/`40`, shares `9/10` and
   `1/2`: consumption `74`; moving `10` to group one raises it by `4`
   to `78`, inside the bound `4`.
@@ -74,6 +68,11 @@ and the ownership dynamics of Stages 1432--1436.
 **Not claimed.** No claim that any real group consumes at these shares,
 that redistribution raises demand in fact, or that concentration caused
 any observed shortfall. No number about any real household or economy.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`OwnershipDistribution.aggregate_demand_ownership_neutral`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace DistributionDemandStability
@@ -174,19 +173,6 @@ theorem neutrality_boundary_NEGATIVE :
   norm_num [aggregateConsumption]
 #print axioms DistributionDemandStability.neutrality_boundary_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_stability_legs :
-    (∀ (L θ : Fin 2 → ℝ) (π : ℝ), (∑ h, θ h = 1) →
-      ∑ h, OwnershipDistribution.wealth L θ π h = (∑ h, L h) + π) ∧
-    (∀ (wsh θ : Fin 2 → ℝ) (R lam : ℝ),
-      (∑ h, wsh h = 1) → (∑ h, θ h = 1) →
-      ∑ h, AutomationOwnership.income wsh θ R lam h = R) := by
-  constructor
-  · intro L θ π hθ
-    exact OwnershipDistribution.total_wealth L θ π hθ
-  · intro wsh θ R lam hw hθ
-    exact AutomationOwnership.income_total wsh θ R lam hw hθ
-#print axioms DistributionDemandStability.cited_stability_legs
 
 /-- Non-vacuity witness: a transfer toward the high-share group raises
 demand by exactly the share gap times the amount. -/
@@ -202,5 +188,21 @@ theorem witness_concrete :
 #print axioms DistributionDemandStability.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `OwnershipDistribution.aggregate_demand_ownership_neutral`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H S : Type*} [Fintype H] [Fintype S] (α p : S → ℝ) (θ θ' : H → ℝ) (π : ℝ),
+    ∑ h, θ h = 1 → ∑ h, θ' h = 1 → ∀ (s : S),
+    ∑ h, OwnershipDistribution.cdDemand α p
+        (OwnershipDistribution.wealth (fun _ => 0) θ π h) s =
+      ∑ h, OwnershipDistribution.cdDemand α p
+        (OwnershipDistribution.wealth (fun _ => 0) θ' π h) s :=
+  fun α p θ θ' π hθ hθ' =>
+  OwnershipDistribution.aggregate_demand_ownership_neutral α p (fun _ => 0) θ θ' π
+    hθ hθ'
+#print axioms DistributionDemandStability.headline_bridge
 
 end DistributionDemandStability

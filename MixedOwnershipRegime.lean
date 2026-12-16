@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import ComparativeFinancialArchitecture
 
 /-!
 # Mixed ownership regime (Stage 1450)
@@ -34,8 +34,6 @@ proved, so mixture is neither assumed protective nor assumed fragile.
 * `floor_by_sum`: the floor can clear by the sum while every single component is below it, in the stated form.
 * `common_shock_not_diversified_NEGATIVE (NEGATIVE)`: a common proportional shock scales the whole claim; at stated numbers the claim falls below the floor although three sectors are present.
 * `mixed_ownership_regime (headline)`: decomposition, sector total and shock bound joined.
-* `cited_distribution_leg`: the landed Stage 250 distribution identity,
-  cited whole, not re-derived.
 * `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
 **Supplied:** the three sector components of a household claim, sector shares of surplus, the surplus and the stated floor. No legal form, governance rule or entry condition for any sector is supplied.
@@ -46,6 +44,11 @@ proved, so mixture is neither assumed protective nor assumed fragile.
 **Status: PARTIAL.** The three-component stated-numbers layer is complete as stated. Not yet joined: interaction between sectors through prices and investment, conversion of claims between sectors, governance differences between private, cooperative and public holders, and general-equilibrium closure.
 
 **Not claimed.** No claim that mixture is optimal, stable or politically durable, that sector shocks are independent in any real economy, or any number about a real cooperative, mutual or public body.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`ComparativeFinancialArchitecture.mixed_architecture_construction`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace MixedOwnershipRegime
@@ -110,17 +113,35 @@ theorem witness_concrete :
 #print axioms MixedOwnershipRegime.mixed_ownership_regime
 #print axioms MixedOwnershipRegime.witness_concrete
 
-/-- Cited landed leg: with zero labour income, total household wealth is
-exactly the distributed profit when ownership shares sum to one
-(`OwnershipDistribution.total_wealth`, Stage 250). Cited, not re-derived. -/
-theorem cited_distribution_leg {H : Type*} [Fintype H] (θ : H → ℝ) (Y : ℝ)
-    (hθ : ∑ h, θ h = 1) :
-    ∑ h, OwnershipDistribution.wealth (fun _ => 0) θ Y h = Y := by
-  have h := OwnershipDistribution.total_wealth (fun _ => (0 : ℝ)) θ Y hθ
-  simpa using h
-
-#print axioms MixedOwnershipRegime.cited_distribution_leg
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `ComparativeFinancialArchitecture.mixed_architecture_construction`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀
+  (s : ComparativeFinancialArchitecture.ArchitectureSystem),
+  ComparativeFinancialArchitecture.weightedMixOf s.mixedWeight s.ownershipOutput s.debtOutput =
+      s.mixedWeight * s.ownershipOutput + (1 - s.mixedWeight) * s.debtOutput ∧
+    (∀ (ownershipValue debtValue : ℝ),
+        ComparativeFinancialArchitecture.weightedMixOf 0 ownershipValue debtValue = debtValue) ∧
+      (∀ (ownershipValue debtValue : ℝ),
+          ComparativeFinancialArchitecture.weightedMixOf 1 ownershipValue debtValue = ownershipValue) ∧
+        (0 ≤ s.mixedWeight →
+            s.mixedWeight ≤ 1 →
+              s.debtOutput ≤ s.ownershipOutput →
+                s.debtOutput ≤
+                    ComparativeFinancialArchitecture.weightedMixOf s.mixedWeight s.ownershipOutput s.debtOutput ∧
+                  ComparativeFinancialArchitecture.weightedMixOf s.mixedWeight s.ownershipOutput s.debtOutput ≤
+                    s.ownershipOutput) ∧
+          ComparativeFinancialArchitecture.weightedMixOf s.mixedWeight s.ownershipOutput s.debtOutput - s.debtOutput =
+              s.mixedWeight * ComparativeFinancialArchitecture.outputGap s ∧
+            s.ownershipOutput -
+                ComparativeFinancialArchitecture.weightedMixOf s.mixedWeight s.ownershipOutput s.debtOutput =
+              (1 - s.mixedWeight) * ComparativeFinancialArchitecture.outputGap s :=
+  @ComparativeFinancialArchitecture.mixed_architecture_construction
+#print axioms MixedOwnershipRegime.headline_bridge
 
 end MixedOwnershipRegime

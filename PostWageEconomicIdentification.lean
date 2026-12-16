@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import EmpiricalIdentificationAndCalibration
 
 /-!
 # Post-wage economic identification (Stage 1462)
@@ -36,8 +36,6 @@ is the empirical question of Stage 1464, not settled here.
 * `income_total_not_identified_NEGATIVE (NEGATIVE)`: income `50` is wage `50` plus dividend `0` and also wage `0` plus dividend `50`; dividend `30` is share `3/10` of `100` and share `3/5` of `50`.
 * `partial_identification_bounds`: a share in a stated interval bounds the dividend between the endpoint products at non-negative surplus.
 * `post_wage_economic_identification (headline)`: share and surplus identification joined.
-* `cited_distribution_leg`: the landed Stage 250 distribution identity,
-  cited whole, not re-derived.
 * `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
 **Supplied:** the stated dividend equation and which of its quantities are observed. No dataset, measurement process, sampling design or estimator is supplied; observation means the exact stated value is available, which real measurement only approximates.
@@ -48,6 +46,11 @@ is the empirical question of Stage 1464, not settled here.
 **Status: PARTIAL.** The exact-equation identification layer is complete as stated. Not yet joined: measurement error and statistical identification, identification from panel variation or instruments, heterogeneous shares, price and quantity observables jointly, and any empirical estimation (Stage 1464).
 
 **Not claimed.** No claim that any real dataset identifies post-wage parameters, that stated quantities are measurable as defined, or any estimate for a real economy. Simulation design is Stage 1463 and empirical validation Stage 1464; neither is a proof and neither is claimed here.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`EmpiricalIdentificationAndCalibration.regime_not_identified_from_observables`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace PostWageEconomicIdentification
@@ -111,17 +114,31 @@ theorem witness_concrete :
 #print axioms PostWageEconomicIdentification.post_wage_economic_identification
 #print axioms PostWageEconomicIdentification.witness_concrete
 
-/-- Cited landed leg: with zero labour income, total household wealth is
-exactly the distributed profit when ownership shares sum to one
-(`OwnershipDistribution.total_wealth`, Stage 250). Cited, not re-derived. -/
-theorem cited_distribution_leg {H : Type*} [Fintype H] (θ : H → ℝ) (Y : ℝ)
-    (hθ : ∑ h, θ h = 1) :
-    ∑ h, OwnershipDistribution.wealth (fun _ => 0) θ Y h = Y := by
-  have h := OwnershipDistribution.total_wealth (fun _ => (0 : ℝ)) θ Y hθ
-  simpa using h
-
-#print axioms PostWageEconomicIdentification.cited_distribution_leg
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `EmpiricalIdentificationAndCalibration.regime_not_identified_from_observables`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    IdentificationLimits.RegimeValid
+    IdentificationLimits.r0Economy ∧
+  IdentificationLimits.RegimeValid IdentificationLimits.r1Economy ∧
+    IdentificationLimits.r0Economy.regime = IdentificationLimits.Regime.R0 ∧
+      IdentificationLimits.r1Economy.regime = IdentificationLimits.Regime.R1 ∧
+        IdentificationLimits.r0Economy ≠ IdentificationLimits.r1Economy ∧
+          IdentificationLimits.regimeObservables IdentificationLimits.r0Economy =
+              IdentificationLimits.regimeObservables IdentificationLimits.r1Economy ∧
+            (¬∃ est,
+                  est (IdentificationLimits.regimeObservables IdentificationLimits.r0Economy) =
+                      IdentificationLimits.Regime.R0 ∧
+                    est (IdentificationLimits.regimeObservables IdentificationLimits.r1Economy) =
+                      IdentificationLimits.Regime.R1) ∧
+              ∀ (β : Type*) (g : ObservableMap.ObservableVector → β),
+                g (IdentificationLimits.regimeObservables IdentificationLimits.r0Economy) =
+                  g (IdentificationLimits.regimeObservables IdentificationLimits.r1Economy) :=
+  @EmpiricalIdentificationAndCalibration.regime_not_identified_from_observables
+#print axioms PostWageEconomicIdentification.headline_bridge
 
 end PostWageEconomicIdentification

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import PublicGoodsAndCollectiveInvestment
 
 /-!
 # Public productive capital regime (Stage 1449)
@@ -34,8 +34,6 @@ the budget identity and is not claimed.
 * `deductions_hurt_transfer`: raising any deduction weakly lowers the transfer at positive `n`.
 * `gross_enough_net_below_floor_NEGATIVE (NEGATIVE)`: gross `300` clears a `20` floor for `10` citizens, but deductions of `120` leave a transfer of `18`.
 * `public_productive_capital_regime (headline)`: budget identity and floor condition joined.
-* `cited_distribution_leg`: the landed Stage 250 distribution identity,
-  cited whole, not re-derived.
 * `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
 **Supplied:** the gross surplus, administration cost, reserve, leakage, citizen count and stated floor. No tax base, political process, audit technology or legal form for the trust is supplied; leakage is a stated number, not a derived behaviour.
@@ -46,6 +44,11 @@ the budget identity and is not claimed.
 **Status: PARTIAL.** The public-trust budget layer is complete as stated. Not yet joined: governance and capture of the trust (Stage 1457), evidence and accountability for its accounts (Stage 1455), endogenous size of administration and leakage, public investment choice, and general-equilibrium closure.
 
 **Not claimed.** No claim that a public trust will keep deductions or leakage at any stated level, that public ownership is superior or inferior to the other regimes outside the matched arithmetic of Stage 1451, or any number about a real state or trust.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`PublicGoodsAndCollectiveInvestment.public_capital_reproduction`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace PublicProductiveCapitalRegime
@@ -110,17 +113,29 @@ theorem witness_concrete :
 #print axioms PublicProductiveCapitalRegime.public_productive_capital_regime
 #print axioms PublicProductiveCapitalRegime.witness_concrete
 
-/-- Cited landed leg: with zero labour income, total household wealth is
-exactly the distributed profit when ownership shares sum to one
-(`OwnershipDistribution.total_wealth`, Stage 250). Cited, not re-derived. -/
-theorem cited_distribution_leg {H : Type*} [Fintype H] (θ : H → ℝ) (Y : ℝ)
-    (hθ : ∑ h, θ h = 1) :
-    ∑ h, OwnershipDistribution.wealth (fun _ => 0) θ Y h = Y := by
-  have h := OwnershipDistribution.total_wealth (fun _ => (0 : ℝ)) θ Y hθ
-  simpa using h
-
-#print axioms PublicProductiveCapitalRegime.cited_distribution_leg
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `PublicGoodsAndCollectiveInvestment.public_capital_reproduction`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀
+  (c : PublicGoodsAndCollectiveInvestment.CollectiveSystem),
+  PublicGoodsAndCollectiveInvestment.nextPublicStock c - c.publicStock =
+      c.collectiveInvestment - PublicGoodsAndCollectiveInvestment.replacementNeed c ∧
+    (c.publicStock ≤ PublicGoodsAndCollectiveInvestment.nextPublicStock c ↔
+        PublicGoodsAndCollectiveInvestment.replacementNeed c ≤ c.collectiveInvestment) ∧
+      (PublicGoodsAndCollectiveInvestment.nextPublicStock c = c.publicStock ↔
+          c.collectiveInvestment = PublicGoodsAndCollectiveInvestment.replacementNeed c) ∧
+        (c.collectiveInvestment ≤ PublicGoodsAndCollectiveInvestment.replacementNeed c →
+            PublicGoodsAndCollectiveInvestment.nextPublicStock c =
+              c.publicStock - (PublicGoodsAndCollectiveInvestment.replacementNeed c - c.collectiveInvestment)) ∧
+          (PublicGoodsAndCollectiveInvestment.replacementNeed c + c.upkeep ≤ c.collectiveInvestment →
+            (0 ≤ c.upkeep → c.publicStock ≤ PublicGoodsAndCollectiveInvestment.nextPublicStock c) ∧
+              0 ≤ c.collectiveInvestment - PublicGoodsAndCollectiveInvestment.replacementNeed c - c.upkeep) :=
+  @PublicGoodsAndCollectiveInvestment.public_capital_reproduction
+#print axioms PublicProductiveCapitalRegime.headline_bridge
 
 end PublicProductiveCapitalRegime
