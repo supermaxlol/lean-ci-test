@@ -23,6 +23,8 @@ final demand.
 * `unified_economy`: the institutional layer is consistent and, at the same time, the
   productive layer has exactly one gross output for each demand and non-negative ownership
   prices.
+* `paid_without_reach_NEGATIVE` (NEGATIVE): without reachability, a paid event need not be
+  final. The paid total can exceed the final total.
 
 **Built on.** Stages 1063, 1064, 1068 (`reach_inv`), 1069 (`total_mono`), 1079
 (`network_equilibrium`).
@@ -71,8 +73,36 @@ theorem unified_economy {adm upholds closed : ℕ → Prop} {s : St}
   ⟨institutional_consistent hs cs h,
     IntegratedNetwork.network_equilibrium hA hP hπ hPπ hw hl hc⟩
 
+/-- NEGATIVE. Drop reachability in `institutional_consistent`.
+The state pays event `0`. It does not recognise or finalise it.
+The contract pays one unit on that event. So the paid total exceeds the final total. -/
+theorem paid_without_reach_NEGATIVE :
+    ¬ Reach (fun _ => True) (fun _ => True) (fun _ => True)
+        (⟨∅, ∅, ∅, {0}⟩ : St) ∧
+      ¬ (payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+            ([⟨0, 0, ()⟩] : List (Event Unit)) ({0} : Finset ℕ) ≤
+          payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+            ([⟨0, 0, ()⟩] : List (Event Unit)) (∅ : Finset ℕ)) := by
+  have hpay : payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+        ([⟨0, 0, ()⟩] : List (Event Unit)) ({0} : Finset ℕ) = 1 := by
+    decide
+  have hfin : payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+        ([⟨0, 0, ()⟩] : List (Event Unit)) (∅ : Finset ℕ) = 0 := by
+    decide
+  refine ⟨fun hs => ?_, by rw [hpay, hfin]; norm_num⟩
+  have h := (institutional_consistent hs
+    ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+    ([⟨0, 0, ()⟩] : List (Event Unit))).1
+  change payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+      ([⟨0, 0, ()⟩] : List (Event Unit)) ({0} : Finset ℕ) ≤
+    payable ([⟨(), (), (), 1⟩] : List (Contract Unit Unit))
+      ([⟨0, 0, ()⟩] : List (Event Unit)) (∅ : Finset ℕ) at h
+  rw [hpay, hfin] at h
+  norm_num at h
+
 end EventEconomy
 
+#print axioms EventEconomy.paid_without_reach_NEGATIVE
 #print axioms EventEconomy.total_append
 #print axioms EventEconomy.payable_mono
 #print axioms EventEconomy.institutional_consistent

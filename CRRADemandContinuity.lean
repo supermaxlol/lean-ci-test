@@ -25,6 +25,8 @@ state. It faces state prices `ψ s > 0`, so asset `j` costs `∑ ψ s d j s`.
 * `payoff_continuous`: if state prices `ψ_n → ψ` (all positive), the optimal payoffs at `ψ_n`
   converge to the optimal payoff at `ψ`.
 * `portfolio_continuous`: with non-redundant assets the optimal portfolios themselves converge.
+* `payoff_without_probability_NEGATIVE` (NEGATIVE): without positive state probabilities,
+  optimal payoffs need not converge. Every affordable payoff is then optimal.
 
 **What this closes.** Stage 380 proved the optimum exists and is unique at each price, and left
 continuity in the state prices OPEN. That is the second of the three ingredients that Stages
@@ -367,8 +369,67 @@ theorem portfolio_continuous [Nonempty S] (π : S → ℝ) (hπ : ∀ s, 0 < π 
       rw [div_lt_iff₀ (by positivity)]
       nlinarith
 
+/-- NEGATIVE. Drop positive state probabilities in `payoff_continuous`.
+There is one state and one asset. The state probability is zero.
+Utility is log. The asset and endowment payoffs are one and three.
+State prices are constant at one. Every affordable positive payoff is optimal.
+Choose payoffs alternating between one and two. They do not converge to one. -/
+theorem payoff_without_probability_NEGATIVE :
+    ¬ (∀ s : Unit, 0 < (fun _ : Unit => (0 : ℝ)) s) ∧
+      (∀ c, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+      (∀ s : Unit, 0 < pay (fun _ _ : Unit => (1 : ℝ)) (fun _ : Unit => (3 : ℝ)) s) ∧
+      (∀ s : Unit, 0 < (fun _ : Unit => (1 : ℝ)) s) ∧
+      (∀ (n : ℕ) (s : Unit), 0 < (fun (_ : ℕ) (_ : Unit) => (1 : ℝ)) n s) ∧
+      Tendsto (fun (_ : ℕ) (_ : Unit) => (1 : ℝ)) atTop
+        (𝓝 fun _ : Unit => (1 : ℝ)) ∧
+      Opt (fun _ : Unit => (0 : ℝ)) Real.log (fun _ _ : Unit => (1 : ℝ))
+        (fun _ : Unit => (3 : ℝ)) (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ)) ∧
+      (∀ n : ℕ, Opt (fun _ : Unit => (0 : ℝ)) Real.log (fun _ _ : Unit => (1 : ℝ))
+        (fun _ : Unit => (3 : ℝ)) (fun _ : Unit => (1 : ℝ))
+        (fun _ : Unit => if Even n then (1 : ℝ) else 2)) ∧
+      ¬ Tendsto (fun n : ℕ => fun s : Unit => pay (fun _ _ : Unit => (1 : ℝ))
+          (fun _ : Unit => if Even n then (1 : ℝ) else 2) s) atTop
+        (𝓝 fun s : Unit => pay (fun _ _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ)) s) := by
+  have hopt : ∀ θ : Unit → ℝ, θ () ≤ 3 → 0 < θ () →
+      Opt (fun _ : Unit => (0 : ℝ)) Real.log (fun _ _ : Unit => (1 : ℝ))
+        (fun _ : Unit => (3 : ℝ)) (fun _ : Unit => (1 : ℝ)) θ := by
+    intro θ hle hpos
+    unfold Opt
+    refine ⟨?_, fun s => ?_, fun θ' _ _ => ?_⟩
+    · simpa [cost, qp] using hle
+    · simpa [pay] using hpos
+    · simp [EU]
+  refine ⟨by simp, fun c hc => ?_, fun s => by simp [pay], fun s => one_pos,
+    fun n s => one_pos, tendsto_const_nhds, hopt _ (by norm_num) one_pos,
+    fun n => hopt _ ?_ ?_, ?_⟩
+  · rw [Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  · by_cases hn : Even n <;> simp only [hn, ↓reduceIte] <;> norm_num
+  · by_cases hn : Even n <;> simp [hn]
+  · intro hlim
+    have hcomp := hlim.comp
+      (tendsto_atTop_mono (fun n : ℕ => by omega : ∀ n : ℕ, n ≤ 2 * n + 1)
+        tendsto_id)
+    have heq : (fun n => fun s => pay (fun _ _ : Unit => (1 : ℝ))
+        (fun _ => if Even (2 * n + 1) then (1 : ℝ) else 2) s) =
+        fun _ => fun _ : Unit => (2 : ℝ) := by
+      funext n
+      funext s
+      have hn : ¬ Even (2 * n + 1) := Nat.not_even_iff_odd.mpr ⟨n, rfl⟩
+      simp [pay, hn]
+    have hlimθ : (fun s => pay (fun _ _ : Unit => (1 : ℝ))
+        (fun _ : Unit => (1 : ℝ)) s) = fun _ : Unit => (1 : ℝ) := by
+      funext s
+      simp [pay]
+    simp only [Function.comp_def] at hcomp
+    rw [heq, hlimθ] at hcomp
+    have huniq := tendsto_nhds_unique hcomp tendsto_const_nhds
+    have hval := congrFun huniq ()
+    norm_num at hval
+
 end CRRADemandContinuity
 
+#print axioms CRRADemandContinuity.payoff_without_probability_NEGATIVE
 #print axioms CRRADemandContinuity.opt_exists
 #print axioms CRRADemandContinuity.upper_bound
 #print axioms CRRADemandContinuity.floor_bound

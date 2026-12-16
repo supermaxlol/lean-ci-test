@@ -73,6 +73,10 @@ condition under which competition still funds replacement.
   horizon. The welfare-maximal price path need not be viability-feasible
   when replacement was rent-funded.
 
+* `reversed_class_values_NEGATIVE` (NEGATIVE): dropping the
+  class-value order reverses the rationing order. Priority
+  allocation is then strictly worse at equal totals.
+
 **Built on:** Stage 1154 dispatch, Stage 1155 `DynamicEq` and
 `clearing_not_reproduction`, Stage 1156 `Viable`, Stage 1157
 `zero_profit_boundary`, Stage 1158 `withholding` and `markup_equation`,
@@ -357,6 +361,35 @@ theorem competition_not_viability {b : ComputeFirmBudgetPath.Budget}
       hc hrent hcapex hzero
   exact ⟨T, fun hviable => hT hviable.2.2.1⟩
 
+/-- **NEGATIVE: reversed class values reverse the rationing order.**
+`rationing_welfare_order` needs the value-order hypothesis
+`hv : v 1 ≤ v 0`. Priority allocation, feasible rival allocation
+and equal totals are retained. Class values `2` and `5` reverse
+the order. The priority allocation is then strictly worse. -/
+theorem reversed_class_values_NEGATIVE :
+    ∃ (d y z : ℕ → ℝ) (C : ℝ) (v : ℕ → ℝ),
+      ComputeCapacityRationing.PriorityAlloc 2 d C y ∧
+      (∀ i, 0 ≤ z i ∧ z i ≤ d i) ∧
+      z 0 + z 1 = y 0 + y 1 ∧
+      ¬ v 1 ≤ v 0 ∧
+      ¬ v 0 * z 0 + v 1 * z 1 ≤ v 0 * y 0 + v 1 * y 1 := by
+  refine ⟨fun _ => 4, fun i => if i = 0 then 4 else 0,
+    fun i => if i = 1 then 4 else 0, 4,
+    fun i => if i = 0 then 2 else 5,
+    ⟨?_, ?_, ?_, ?_⟩, ?_, by norm_num, by norm_num, by norm_num⟩
+  · intro i
+    by_cases hi : i = 0 <;> simp [hi]
+  · norm_num [Finset.sum_range_succ]
+  · intro i k hk hi
+    by_cases hi0 : i = 0
+    · subst hi0
+      exact absurd hk (Nat.not_lt_zero k)
+    · simp [hi0] at hi
+  · intro hsum
+    norm_num [Finset.sum_range_succ] at hsum
+  · intro i
+    by_cases hi : i = 1 <;> simp [hi]
+
 end ComputeCompetitionWelfare
 
 #print axioms ComputeCompetitionWelfare.rents_decompose
@@ -370,3 +403,4 @@ end ComputeCompetitionWelfare
 #print axioms ComputeCompetitionWelfare.competition_funds_replacement_iff
 #print axioms ComputeCompetitionWelfare.scarcity_rent_survives_entry
 #print axioms ComputeCompetitionWelfare.competition_not_viability
+#print axioms ComputeCompetitionWelfare.reversed_class_values_NEGATIVE
