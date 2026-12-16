@@ -102,7 +102,6 @@ theorem headline_bridge :
 theorem herfindahl_eq_herf (x : ℝ) :
     herfindahl x = CaptureConcentration.herf ![x, 1 - x] := by
   simp [herfindahl, CaptureConcentration.herf, Fin.sum_univ_two]
-  ring
 #print axioms OwnershipConcentrationUnderAutomation.herfindahl_eq_herf
 
 end OwnershipConcentrationUnderAutomation

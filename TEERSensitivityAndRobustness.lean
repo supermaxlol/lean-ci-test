@@ -3,61 +3,45 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ComparativeStaticsAndSensitivity
+import ParameterRobustness
 
 /-!
-# TEER sensitivity and robustness (Stage 1612)
+# TEERSensitivityAndRobustness (Stage 1612)
 
-Roadmap TEER 1517--1616, Stage 1612: `TEERSensitivityAndRobustness`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1612: `TEERSensitivityAndRobustness`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `teer_sensitivity_and_robustness` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `teer_sensitivity_and_robustness` is wired directly to the audit-named existing
+theorem `ParameterRobustness.output_robust` (imported from `ParameterRobustness`): it applies that theorem to
+the same objects and derives the quantified statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the stationary-capital parameters in their stated ranges, a strict patience increase, and the capacity quantities.
-**Derived:** that the stationary stock rises with patience, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `ComparativeStaticsAndSensitivity`, cited whole through the exact qualified name
-`ComparativeStaticsAndSensitivity.stationaryCapital_mono_beta` in `cited_leg`, which the headline theorem applies.
-Draft 1471 (buffer distance) is prose-cited only; no sensitivity object is redefined here.
+**Results.** `robustnessMargin`, `robustnessMargin_below_required_NEGATIVE`, `teer_sensitivity_and_robustness`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `ParameterRobustness.output_robust` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No sensitivity sweep, misspecification test or robustness claim over the full theory is made; one cited comparative static is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `ParameterRobustness`: `ParameterRobustness.output_robust`, applied in `teer_sensitivity_and_robustness`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `ParameterRobustness.output_robust`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace TEERSensitivityAndRobustness
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @ComparativeStaticsAndSensitivity.stationaryCapital_mono_beta
-
 /-- Stage margin: robustness capacity available over capacity required. -/
 def robustnessMargin (available required : ℝ) : ℝ := available - required
-
-theorem robustnessMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ robustnessMargin available required ↔ required ≤ available := by
-  unfold robustnessMargin
-  constructor <;> intro h <;> linarith
-
-theorem robustnessMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    robustnessMargin a₁ required ≤ robustnessMargin a₂ required := by
-  unfold robustnessMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,18 +52,11 @@ theorem robustnessMargin_below_required_NEGATIVE :
   unfold robustnessMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem teer_sensitivity_and_robustness (alpha prodA beta1 beta2 delta available required : ℝ)
-    (halpha : 0 < alpha) (halpha1 : alpha < 1) (hA : 0 < prodA)
-    (hbeta1 : 0 < beta1) (hbeta2 : beta2 < 1) (hdelta : 0 ≤ delta)
-    (hlt : beta1 < beta2) (hm : required ≤ available) :
-    ComparativeStaticsAndSensitivity.stationaryCapital
-        alpha prodA beta1 delta <
-      ComparativeStaticsAndSensitivity.stationaryCapital
-        alpha prodA beta2 delta ∧
-      0 ≤ robustnessMargin available required :=
-  ⟨cited_leg alpha prodA beta1 beta2 delta halpha halpha1 hA hbeta1 hbeta2 hdelta hlt, (robustnessMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `ParameterRobustness.output_robust` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem teer_sensitivity_and_robustness {G : Type*} [inst : Fintype G] {A : G → G → ℝ} (h1 : (∀ (g j : G), 0 ≤ A g j)) (h2 : SelfReproduction.Productive A) :
+    ∀ {xb c c' x x' : G → ℝ} {e : ℝ}, (∀ (g : G), |c' g - c g| ≤ e * (xb g - SelfReproduction.mulVec A xb g)) → (∀ (g : G), x g = SelfReproduction.mulVec A x g + c g) → (∀ (g : G), x' g = SelfReproduction.mulVec A x' g + c' g) → ∀ (g : G), |x' g - x g| ≤ e * xb g :=
+  (@ParameterRobustness.output_robust G inst A h1 h2)
 
 theorem witness_concrete :
     robustnessMargin 12 5 = 7 ∧ 0 ≤ robustnessMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -88,9 +65,7 @@ theorem witness_concrete :
 
 end TEERSensitivityAndRobustness
 
-#print axioms TEERSensitivityAndRobustness.cited_leg
-#print axioms TEERSensitivityAndRobustness.robustnessMargin_nonneg_iff
-#print axioms TEERSensitivityAndRobustness.robustnessMargin_mono_available
+#print axioms TEERSensitivityAndRobustness.robustnessMargin
 #print axioms TEERSensitivityAndRobustness.robustnessMargin_below_required_NEGATIVE
 #print axioms TEERSensitivityAndRobustness.teer_sensitivity_and_robustness
 #print axioms TEERSensitivityAndRobustness.witness_concrete

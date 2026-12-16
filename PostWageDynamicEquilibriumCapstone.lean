@@ -45,7 +45,7 @@ its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
   [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [Nonempty I]
-  [Nonempty J] (E : InfiniteReproducingEconomy),
+  [Nonempty J] (E : InfiniteReproducingEconomy (I := I) (κ := κ) (J := J) (P := P)),
   (∀ (T t : ℕ),
       (E.finite T).state t = E.inf.state t ∧ (E.finite T).sel t = E.inf.sel t ∧ (E.finite T).price t = E.inf.price t) ∧
     (∀ (t : ℕ),

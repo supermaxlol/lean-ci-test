@@ -88,7 +88,9 @@ theorem crisis_gap_disjoint_kernel {I κ J P : Type*} [Fintype I] [DecidableEq I
     Disjoint (crisisGapOfKernel par menu b)
       (WholeDomainSuccessorClosure.SuccessorViabilityKernel (P := P) par menu b) := by
   unfold crisisGapOfKernel
-  exact Set.disjoint_sdiff
+  rw [Set.disjoint_left]
+  intro s hs
+  exact hs.2
 
 #print axioms BoundaryCrisisGap.crisisGap
 #print axioms BoundaryCrisisGap.gap_subset_practical

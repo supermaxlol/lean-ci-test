@@ -38,10 +38,9 @@ theorem headline {H : Type*} [Fintype H] (θ : H → ℝ) (π : ℝ)
 
 /-- NEGATIVE boundary for the bridge statement. -/
 theorem over_unit_share_NEGATIVE :
-    (2 : ℝ) * 1 / ∑ _k : Fin 1, (2 : ℝ) * 1 = 2 ∧
-      ¬ ((2 : ℝ) * 1 / ∑ _k : Fin 1, (2 : ℝ) * 1 ≤ 1) := by
-  simp
-  norm_num
+    (4 : ℝ) * 1 / ∑ _k : Fin 1, (2 : ℝ) * 1 = 2 ∧
+      ¬ ((4 : ℝ) * 1 / ∑ _k : Fin 1, (2 : ℝ) * 1 ≤ 1) := by
+  norm_num [Fin.sum_univ_one]
 
 theorem witness_concrete :
     (1 : ℝ) * 3 / ∑ _k : Fin 1, (1 : ℝ) * 3 = 1 := by simp

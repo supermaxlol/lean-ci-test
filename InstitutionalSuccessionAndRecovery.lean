@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AppealsCorrection
+import ConstitutionTransition
 
 /-!
 # InstitutionalSuccessionAndRecovery (Stage 1585)
 
 TEER roadmap 1517--1616, Stage 1585: `InstitutionalSuccessionAndRecovery`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed appeals-correction convergence is the bridge leg; succession procedures are not redefined.
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `ConstitutionTransition.phase_in` (imported from `ConstitutionTransition`): it applies that theorem to
+the same objects and derives the statement instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `RecoveryPosition`
-* `recoveredCapacity`
-* `recovered_gt_damaged`
-* `recovered_eq_damaged`
-* `recovered_lt_damaged`
-* `recovery_below_decay_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `RecoveryPosition`, `recoveredCapacity`, `recovered_gt_damaged`, `recovered_eq_damaged`, `recovered_lt_damaged`, `recovery_below_decay_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** damaged institutional capacity, recovery investment and decay loss.
-**Derived:** recovered capacity and its improvement criterion, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `ConstitutionTransition.phase_in` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `AppealsCorrection`: `rounds_vanish` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `ConstitutionTransition`: `ConstitutionTransition.phase_in`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
 
-**Not claimed.** No claim that correction rounds converge beyond the cited landed leg. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `ConstitutionTransition.phase_in`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace InstitutionalSuccessionAndRecovery
-
-noncomputable section
 
 structure RecoveryPosition where
   damagedCapacity : ℝ
@@ -78,16 +66,16 @@ theorem recovery_below_decay_NEGATIVE :
     recoveredCapacity ⟨10, 2, 6⟩ = 6 ∧ recoveredCapacity ⟨10, 2, 6⟩ < 10 :=
   by unfold recoveredCapacity; norm_num
 
-/-- Cited landed leg, whole: `AppealsCorrection.rounds_vanish`, imported not
-re-derived. -/
-abbrev cited_leg := @AppealsCorrection.rounds_vanish
-
-theorem headline (s : RecoveryPosition) :
-    s.decayLoss < s.recoveryInvestment → s.damagedCapacity < recoveredCapacity s ∧ recoveredCapacity s = s.damagedCapacity + s.recoveryInvestment - s.decayLoss := by
-  intro h; exact ⟨recovered_gt_damaged s h, rfl⟩
+/-- Headline bridge/interface corollary: applies `ConstitutionTransition.phase_in` to the
+same objects and derives the statement instantiated whole. -/
+theorem headline {L0 L1 T : ℝ} (t0 k : ℕ) (h1 : 0 ≤ L0) (h2 : L0 < L1) :
+    (ConstitutionTransition.coversTV (ConstitutionTransition.Lb t0 L0 L1) (ConstitutionTransition.Cp t0 k L0 L1) T ↔ ↑k * (L1 - L0) ≤ T) :=
+  (@ConstitutionTransition.phase_in L0 L1 T t0 k h1 h2)
 
 theorem witness_concrete : recoveredCapacity ⟨10, 6, 2⟩ = 14 ∧ 10 < recoveredCapacity ⟨10, 6, 2⟩ :=
   by unfold recoveredCapacity; norm_num
+
+end InstitutionalSuccessionAndRecovery
 
 #print axioms InstitutionalSuccessionAndRecovery.RecoveryPosition
 #print axioms InstitutionalSuccessionAndRecovery.recoveredCapacity
@@ -95,10 +83,5 @@ theorem witness_concrete : recoveredCapacity ⟨10, 6, 2⟩ = 14 ∧ 10 < recove
 #print axioms InstitutionalSuccessionAndRecovery.recovered_eq_damaged
 #print axioms InstitutionalSuccessionAndRecovery.recovered_lt_damaged
 #print axioms InstitutionalSuccessionAndRecovery.recovery_below_decay_NEGATIVE
-#print axioms InstitutionalSuccessionAndRecovery.cited_leg
 #print axioms InstitutionalSuccessionAndRecovery.headline
 #print axioms InstitutionalSuccessionAndRecovery.witness_concrete
-
-end
-
-end InstitutionalSuccessionAndRecovery

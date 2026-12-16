@@ -73,11 +73,11 @@ theorem headline {P K : Type*} [DecidableEq K]
     {adm upholds closed : ℕ → Prop} {s t : DisputeFinality.St}
     (hrun : DisputeFinality.Run adm upholds closed s t)
     (cs : List (EscPrimitives.Contract P K)) (hh : List (EscPrimitives.Event K)) :
-    paidAmount (EventEconomy.payable cs hh t.paid)
-        (EventEconomy.payable cs hh s.paid) =
-      EventEconomy.payable cs hh s.paid := by
+    paidAmount (((EventEconomy.payable cs hh t.paid) : ℕ) : ℝ)
+        (((EventEconomy.payable cs hh s.paid) : ℕ) : ℝ) =
+      (((EventEconomy.payable cs hh s.paid) : ℕ) : ℝ) := by
   unfold paidAmount
-  exact min_eq_right (StatesToRights.settled_mono hrun cs hh)
+  exact min_eq_right (by exact_mod_cast StatesToRights.settled_mono hrun cs hh)
 
 theorem witness_concrete :
     paidAmount 80 100 = 80 ∧ outstandingAmount 80 100 = 0 := by

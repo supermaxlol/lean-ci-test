@@ -32,8 +32,8 @@ noncomputable section
 
 theorem headline {P : Type*} [DecidableEq P] [Fintype P]
     (os : List (EscPrimitives.Obligation P)) :
-    (∑ p, RightsObligations.duty os p : ℤ) -
-        (∑ p, RightsObligations.right os p : ℤ) = 0 := by
+    (((∑ p, RightsObligations.duty os p) : ℕ) : ℤ) -
+        (((∑ p, RightsObligations.right os p) : ℕ) : ℤ) = 0 := by
   have h := RightsObligations.duty_eq_right os
   rw [h]
   simp

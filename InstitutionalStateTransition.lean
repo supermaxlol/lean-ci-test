@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import GovernanceProductionFeedback
+import MarkovGovernance
 
 /-!
 # InstitutionalStateTransition (Stage 1577)
 
 TEER roadmap 1517--1616, Stage 1577: `InstitutionalStateTransition`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed governance-feedback step is cited; the institutional state itself is not redefined, and draft 1457 is prose-cited only.
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `MarkovGovernance.stationary_value_exists_unique` (imported from `MarkovGovernance`): it applies that theorem to
+the same objects and derives the existence and uniqueness conjuncts. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `InstitutionalMargins`
-* `weakestInstitutionalMargin`
-* `weakest_le_rule`
-* `weakest_le_legitimacy`
-* `weakest_pos_of_all_pos`
-* `zero_legitimacy_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `InstitutionalMargins`, `weakestInstitutionalMargin`, `weakest_le_rule`, `weakest_le_legitimacy`, `weakest_pos_of_all_pos`, `zero_legitimacy_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** rule quality, enforcement capacity and legitimacy margins at a transition.
-**Derived:** the weakest institutional margin after the transition, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `MarkovGovernance.stationary_value_exists_unique` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `GovernanceProductionFeedback`: `step_constitution_version` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `MarkovGovernance`: `MarkovGovernance.stationary_value_exists_unique`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
 
-**Not claimed.** No claim that positive margins make the transition the landed governed equilibrium. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `MarkovGovernance.stationary_value_exists_unique`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace InstitutionalStateTransition
-
-noncomputable section
 
 structure InstitutionalMargins where
   ruleMargin : ℝ
@@ -78,16 +66,16 @@ theorem zero_legitimacy_NEGATIVE :
     weakestInstitutionalMargin ⟨2, 2, 0⟩ = 0 ∧ ¬ 0 < weakestInstitutionalMargin ⟨2, 2, 0⟩ :=
   by unfold weakestInstitutionalMargin; norm_num
 
-/-- Cited landed leg, whole: `GovernanceProductionFeedback.step_constitution_version`, imported not
-re-derived. -/
-abbrev cited_leg := @GovernanceProductionFeedback.step_constitution_version
-
-theorem headline (s : InstitutionalMargins) :
-    0 < s.ruleMargin → 0 < s.enforcementMargin → 0 < s.legitimacyMargin → 0 < weakestInstitutionalMargin s ∧ weakestInstitutionalMargin s ≤ s.ruleMargin := by
-  intro h1 h2 h3; exact ⟨weakest_pos_of_all_pos s h1 h2 h3, weakest_le_rule s⟩
-
+/-- Headline bridge/interface corollary: applies `MarkovGovernance.stationary_value_exists_unique` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
+theorem headline {G : Type*} {I : Type*} [inst : Fintype G] [inst2 : Fintype I] (prop : G → G) (pay : G → I → ℝ) {β : ℝ} {p : G → ℝ} (h1 : 0 ≤ β) (h2 : β < 1) (h3 : (∀ (c : G), p c ∈ Set.Icc 0 1)) :
+    ∃ V, V = MarkovGovernance.valueOp prop pay β p V ∧ ∀ (W : G → I → ℝ), W = MarkovGovernance.valueOp prop pay β p W → W = V := by
+  obtain ⟨V, hV, huniq, _htend⟩ := @MarkovGovernance.stationary_value_exists_unique G I inst inst2 prop pay β h1 h2 p h3
+  exact ⟨V, hV, huniq⟩
 theorem witness_concrete : weakestInstitutionalMargin ⟨3, 2, 4⟩ = 2 ∧ 0 < weakestInstitutionalMargin ⟨3, 2, 4⟩ :=
   by unfold weakestInstitutionalMargin; norm_num
+
+end InstitutionalStateTransition
 
 #print axioms InstitutionalStateTransition.InstitutionalMargins
 #print axioms InstitutionalStateTransition.weakestInstitutionalMargin
@@ -95,10 +83,5 @@ theorem witness_concrete : weakestInstitutionalMargin ⟨3, 2, 4⟩ = 2 ∧ 0 < 
 #print axioms InstitutionalStateTransition.weakest_le_legitimacy
 #print axioms InstitutionalStateTransition.weakest_pos_of_all_pos
 #print axioms InstitutionalStateTransition.zero_legitimacy_NEGATIVE
-#print axioms InstitutionalStateTransition.cited_leg
 #print axioms InstitutionalStateTransition.headline
 #print axioms InstitutionalStateTransition.witness_concrete
-
-end
-
-end InstitutionalStateTransition

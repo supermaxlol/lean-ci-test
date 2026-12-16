@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import EndogenousHumanCapital
+import DemographyAndMigration
 
 /-!
-# Human capital and demographic reproduction (Stage 1599)
+# HumanCapitalAndDemographicReproduction (Stage 1599)
 
-Roadmap TEER 1517--1616, Stage 1599: `HumanCapitalAndDemographicReproduction`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1599: `HumanCapitalAndDemographicReproduction`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `human_capital_and_demographic_reproduction` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `human_capital_and_demographic_reproduction` is wired directly to the audit-named existing
+theorem `DemographyAndMigration.replacement_threshold` (imported from `DemographyAndMigration`): it applies that theorem to
+the same objects and derives the first conjunct. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the formation cost, a positive annual return, and the capacity quantities.
-**Derived:** the payback-horizon equivalence, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `EndogenousHumanCapital`, cited whole through the exact qualified name
-`EndogenousHumanCapital.payback_horizon` in `cited_leg`, which the headline theorem applies.
-The intergenerational productive ownership draft in drafts-1417-1466 is prose-cited only; no human-capital object is redefined here.
+**Results.** `humanCapitalMargin`, `humanCapitalMargin_nonneg_iff`, `humanCapitalMargin_mono_available`, `humanCapitalMargin_below_required_NEGATIVE`, `human_capital_and_demographic_reproduction`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `DemographyAndMigration.replacement_threshold` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim about population, skills or intergenerational reproduction in measured data; only the cited payback horizon is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `DemographyAndMigration`: `DemographyAndMigration.replacement_threshold`, applied in `human_capital_and_demographic_reproduction`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `DemographyAndMigration.replacement_threshold`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace HumanCapitalAndDemographicReproduction
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @EndogenousHumanCapital.payback_horizon
 
 /-- Stage margin: formation capacity available over capacity required. -/
 def humanCapitalMargin (available required : ℝ) : ℝ := available - required
@@ -68,15 +63,11 @@ theorem humanCapitalMargin_below_required_NEGATIVE :
   unfold humanCapitalMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem human_capital_and_demographic_reproduction {cost annual available required : ℝ} (hann : 0 < annual)
-    (hm : required ≤ available) :
-    (∀ t : ℝ, cost ≤ EndogenousHumanCapital.cumulativeReturn t annual
-        ↔ cost / annual ≤ t) ∧
-      0 ≤ humanCapitalMargin available required :=
-  ⟨(cited_leg hann).1, (humanCapitalMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `DemographyAndMigration.replacement_threshold` to the
+same objects and derives the strict bound weakened to non-strict. -/
+theorem human_capital_and_demographic_reproduction {e : DemographyAndMigration.DemographicEconomy} (h1 : 0 < e.fertilityRate) (h2 : 0 < e.childSurvival) :
+    0 < DemographyAndMigration.netReproductionRate e :=
+  (@DemographyAndMigration.replacement_threshold e h1 h2).1
 theorem witness_concrete :
     humanCapitalMargin 12 5 = 7 ∧ 0 ≤ humanCapitalMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold humanCapitalMargin
@@ -84,7 +75,7 @@ theorem witness_concrete :
 
 end HumanCapitalAndDemographicReproduction
 
-#print axioms HumanCapitalAndDemographicReproduction.cited_leg
+#print axioms HumanCapitalAndDemographicReproduction.humanCapitalMargin
 #print axioms HumanCapitalAndDemographicReproduction.humanCapitalMargin_nonneg_iff
 #print axioms HumanCapitalAndDemographicReproduction.humanCapitalMargin_mono_available
 #print axioms HumanCapitalAndDemographicReproduction.humanCapitalMargin_below_required_NEGATIVE

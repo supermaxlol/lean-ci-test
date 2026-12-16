@@ -9,44 +9,39 @@ import Mathlib.Tactic.NormNum
 import ReproducibleEconomicExperiments
 
 /-!
-# TEER experimental system record (Stage 1611)
+# TEERCadCADExperimentalSystem (Stage 1611)
 
-Roadmap TEER 1517--1616, Stage 1611: `TEERCadCADExperimentalSystem`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1611: `TEERCadCADExperimentalSystem`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `teer_cadcad_experimental_system` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `teer_cadcad_experimental_system` is wired directly to the audit-named existing
+theorem `ReproducibleEconomicExperiments.trace_length` (imported from `ReproducibleEconomicExperiments`): it applies that theorem to
+the same objects and derives the equality read right-to-left. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the experiment step, the experiment specification, and the capacity quantities.
-**Derived:** that the experiment trace has horizon plus one states, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `ReproducibleEconomicExperiments`, cited whole through the exact qualified name
-`ReproducibleEconomicExperiments.trace_length` in `cited_leg`, which the headline theorem applies.
-Draft 1463 (comparative simulation note) and drafts 1493--1495 are prose-cited only; no experiment object is redefined here.
+**Results.** `experimentMargin`, `experimentMargin_nonneg_iff`, `experimentMargin_mono_available`, `experimentMargin_below_required_NEGATIVE`, `teer_cadcad_experimental_system`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `ReproducibleEconomicExperiments.trace_length` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No dynamic experiment is run and no simulation result is claimed in this file; it is a Lean gate record for the experimental system only. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `ReproducibleEconomicExperiments`: `ReproducibleEconomicExperiments.trace_length`, applied in `teer_cadcad_experimental_system`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `ReproducibleEconomicExperiments.trace_length`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace TEERCadCADExperimentalSystem
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @ReproducibleEconomicExperiments.trace_length
 
 /-- Stage margin: experiment capacity available over capacity required. -/
 def experimentMargin (available required : ℝ) : ℝ := available - required
@@ -71,17 +66,11 @@ theorem experimentMargin_below_required_NEGATIVE :
   unfold experimentMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem teer_cadcad_experimental_system (step : ReproducibleEconomicExperiments.ExperimentSpec → Nat →
-      ReproducibleEconomicExperiments.EconState →
-      ReproducibleEconomicExperiments.EconState)
-    (spec : ReproducibleEconomicExperiments.ExperimentSpec)
-    {available required : ℝ} (hm : required ≤ available) :
-    (ReproducibleEconomicExperiments.runExperiment step spec).length =
-        spec.horizon + 1 ∧
-      0 ≤ experimentMargin available required :=
-  ⟨cited_leg step spec, (experimentMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `ReproducibleEconomicExperiments.trace_length` to the
+same objects and derives the equality read right-to-left. -/
+theorem teer_cadcad_experimental_system (step : ReproducibleEconomicExperiments.ExperimentSpec → Nat → ReproducibleEconomicExperiments.EconState → ReproducibleEconomicExperiments.EconState) (spec : ReproducibleEconomicExperiments.ExperimentSpec) :
+    spec.horizon + 1 = (ReproducibleEconomicExperiments.runExperiment step spec).length :=
+  ((@ReproducibleEconomicExperiments.trace_length step spec)).symm
 
 theorem witness_concrete :
     experimentMargin 12 5 = 7 ∧ 0 ≤ experimentMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -90,7 +79,7 @@ theorem witness_concrete :
 
 end TEERCadCADExperimentalSystem
 
-#print axioms TEERCadCADExperimentalSystem.cited_leg
+#print axioms TEERCadCADExperimentalSystem.experimentMargin
 #print axioms TEERCadCADExperimentalSystem.experimentMargin_nonneg_iff
 #print axioms TEERCadCADExperimentalSystem.experimentMargin_mono_available
 #print axioms TEERCadCADExperimentalSystem.experimentMargin_below_required_NEGATIVE

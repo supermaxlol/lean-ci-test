@@ -30,8 +30,10 @@ namespace EvidenceRecordAndProvenance
 
 noncomputable section
 
+open scoped Classical
+
 theorem headline {A : Type*} [Fintype A] {k : ℕ} {r : A → Bool}
-    (hk : k ≤ {a | EvidenceInterface.Honest true r a}.card) :
+    (hk : k ≤ (Finset.univ.filter (EvidenceInterface.Honest true r)).card) :
     EvidenceInterface.accept k r = true ∧ EvidenceInterface.accept k r ≠ false := by
   have h := EvidenceInterface.honest_accepts hk
   exact ⟨h, by rw [h]; simp⟩

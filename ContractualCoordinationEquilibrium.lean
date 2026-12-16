@@ -79,7 +79,7 @@ theorem headline {ι K : Type*} [Fintype ι] [DecidableEq K]
     (h0 : 0 ≤ share) (h1 : share ≤ 1) :
     0 ≤ firstGain (r.1.auditBudget - (m.unitCost * ∑ i, m.gain i) / m.penalty) share ∧
     0 ≤ secondGain (r.1.auditBudget - (m.unitCost * ∑ i, m.gain i) / m.penalty) share := by
-  have h := (ContractGovernanceCorrespondence.fixed_rule_esc_determinate
+  have h := (ContractGovernanceCorrespondence.fixed_rule_esc_determinate.{_, _, 0} (K := K)
     m reg κ r hagree hF hg hc hc1 he0 he1).1.mp hspend
   exact both_gains_nonneg _ share (by linarith) h0 h1
 
