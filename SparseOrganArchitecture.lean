@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1479: `SparseOrganArchitecture`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -26,7 +26,6 @@ this stage proves only the stated scalar layer of that reading.
 * `memory_weight_no_contribution_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -39,12 +38,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that memory or reflexive feedback helps in integrated context (that claim stands withdrawn), or that separation alone gives stability. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace SparseOrganArchitecture
 
@@ -76,23 +76,22 @@ theorem memory_weight_no_contribution_NEGATIVE :
     sparseScore ⟨1, 10, 1, 1, 1⟩ = sparseScore ⟨1, 0, 1, 1, 1⟩ := by
   unfold sparseScore; norm_num
 
-theorem headline (w : OrganWeights) (m : ℝ) :
-    sparseScore ⟨w.skinWeight, m, w.spotlightWeight, w.brakeWeight,
+theorem headline (w : OrganWeights) (m : ℝ)  :
+    (sparseScore ⟨w.skinWeight, m, w.spotlightWeight, w.brakeWeight,
       w.watcherWeight⟩ = sparseScore w ∧
     sparseScore w = w.skinWeight + w.spotlightWeight +
-      w.brakeWeight + w.watcherWeight :=
-  ⟨sparse_score_memory_independent w m, sparse_score_eq w⟩
+      w.brakeWeight + w.watcherWeight) ∧
+    (SeparationOfComputePowers.Separated
+      (⟨{0}, 1, 2, 3, {2}⟩ :
+        SeparationOfComputePowers.Powers (Fin 4))) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨sparse_score_memory_independent w m, sparse_score_eq w⟩
+  ·
+    exact SeparationOfComputePowers.separation_not_stability.1
 
 theorem witness_concrete : sparseScore ⟨2, 5, 3, 1, 1⟩ = 7 := by
   unfold sparseScore; norm_num
-
-/-- Cited landed leg, whole: separation is not stability
-(`SeparationOfComputePowers.separation_not_stability`). -/
-theorem cited_leg :
-    SeparationOfComputePowers.Separated
-      (⟨{0}, 1, 2, 3, {2}⟩ :
-        SeparationOfComputePowers.Powers (Fin 4)) :=
-  SeparationOfComputePowers.separation_not_stability.1
 
 #print axioms SparseOrganArchitecture.OrganWeights
 #print axioms SparseOrganArchitecture.sparseScore
@@ -101,7 +100,6 @@ theorem cited_leg :
 #print axioms SparseOrganArchitecture.memory_weight_no_contribution_NEGATIVE
 #print axioms SparseOrganArchitecture.headline
 #print axioms SparseOrganArchitecture.witness_concrete
-#print axioms SparseOrganArchitecture.cited_leg
 
 end
 

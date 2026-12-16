@@ -3,7 +3,6 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AutomationOwnership
 import OwnershipDistribution
 
 /-!
@@ -45,11 +44,6 @@ case is exhibited as a NEGATIVE.
 * `small_pool_NEGATIVE` (NEGATIVE): a dividend pool of `10` consumed at
   share `4/5` with investment `20` against output `100` leaves gap `72`.
   Some ownership income is not enough ownership income.
-* `cited_demand_legs`: landed legs cited whole -- total household income
-  equals revenue at every labour share and an ownership floor gives an
-  income floor (`AutomationOwnership`, Stage 251); aggregate demand
-  depends only on total wealth and an assetless household with no labour
-  income demands zero (`OwnershipDistribution`, Stage 250).
 * `witness_concrete`: output `100`, dividends `60`, rent `10`,
   transfers `10`, consumption share `3/4`, investment share `2/5`:
   non-wage income `80`, consumption `60`, investment `40`, demand `100`,
@@ -76,6 +70,12 @@ derivation of the dividend pool from ownership of autonomous capital.
 has these pools or shares, that demand in fact clears or collapses, or
 that the consumption share is behaviourally derived. No number about
 any real country, firm or household.
+
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`OwnershipDistribution.aggregate_demand_eq`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace PostWageAggregateDemand
@@ -194,19 +194,6 @@ theorem small_pool_NEGATIVE :
     demandGap]
 #print axioms PostWageAggregateDemand.small_pool_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_demand_legs :
-    (∀ (wsh θ : Fin 2 → ℝ) (R lam : ℝ),
-      (∑ h, wsh h = 1) → (∑ h, θ h = 1) →
-      ∑ h, AutomationOwnership.income wsh θ R lam h = R) ∧
-    (∀ (L θ : Fin 2 → ℝ) (π : ℝ), (∑ h, θ h = 1) →
-      ∑ h, OwnershipDistribution.wealth L θ π h = (∑ h, L h) + π) := by
-  constructor
-  · intro wsh θ R lam hw hθ
-    exact AutomationOwnership.income_total wsh θ R lam hw hθ
-  · intro L θ π hθ
-    exact OwnershipDistribution.total_wealth L θ π hθ
-#print axioms PostWageAggregateDemand.cited_demand_legs
 
 /-- Non-vacuity witness: demand clears output exactly at zero wages. -/
 def witnessSystem : DemandSystem :=
@@ -224,5 +211,21 @@ theorem witness_concrete :
 #print axioms PostWageAggregateDemand.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `OwnershipDistribution.aggregate_demand_eq`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H S : Type*} [Fintype H] [Fintype S] (α p : S → ℝ) (θ : H → ℝ) (π : ℝ),
+    ∑ h, θ h = 1 → ∀ (s : S),
+    ∑ h, OwnershipDistribution.cdDemand α p
+        (OwnershipDistribution.wealth (fun _ => 0) θ π h) s =
+      OwnershipDistribution.cdDemand α p π s :=
+  by
+  intro H S _ _ α p θ π hθ s
+  have h := OwnershipDistribution.aggregate_demand_eq α p (fun _ => 0) θ π hθ s
+  simpa using h
+#print axioms PostWageAggregateDemand.headline_bridge
 
 end PostWageAggregateDemand

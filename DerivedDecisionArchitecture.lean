@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1468: `DerivedDecisionArchitecture`. Sepa
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -27,7 +27,8 @@ this stage proves only the stated scalar layer of that reading.
 * `retained_not_determine_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
+* `componentsOfSelection`
+* `headline_of_selection`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -40,12 +41,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that the score is a welfare function, or that one component determines the architecture. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace DerivedDecisionArchitecture
 
@@ -92,9 +94,17 @@ theorem witness_concrete :
     nonRetainedPart ⟨1 / 4, 1, 1, 1, 1 / 2⟩ = 13 / 4 := by
   unfold jointScore nonRetainedPart; norm_num
 
-/-- Cited landed leg, whole: the derived selection exists at named
-conditions (`derived_selection_exists`), it is not supplied. -/
-abbrev cited_leg := @EndogenousDateConsistency.derived_selection_exists
+def componentsOfSelection {J : Type*} (sel : EndogenousDateConsistency.DerivedSelection J) : JointComponents :=
+  ⟨sel.L, sel.D, sel.alloc, sel.γi, sel.retained⟩
+
+theorem headline_of_selection {J : Type*} (sel : EndogenousDateConsistency.DerivedSelection J) :
+    jointScore (componentsOfSelection sel) =
+        nonRetainedPart (componentsOfSelection sel) + sel.retained ∧
+      (componentsOfSelection sel).labour = sel.L ∧
+      (componentsOfSelection sel).allocation = sel.alloc := by
+  refine ⟨?_, rfl, rfl⟩
+  have h := headline (componentsOfSelection sel)
+  exact h.1
 
 #print axioms DerivedDecisionArchitecture.JointComponents
 #print axioms DerivedDecisionArchitecture.jointScore
@@ -104,7 +114,8 @@ abbrev cited_leg := @EndogenousDateConsistency.derived_selection_exists
 #print axioms DerivedDecisionArchitecture.retained_not_determine_NEGATIVE
 #print axioms DerivedDecisionArchitecture.headline
 #print axioms DerivedDecisionArchitecture.witness_concrete
-#print axioms DerivedDecisionArchitecture.cited_leg
+#print axioms DerivedDecisionArchitecture.componentsOfSelection
+#print axioms DerivedDecisionArchitecture.headline_of_selection
 
 end
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
+import CaptureConcentration
 
 /-!
 # Ownership concentration under automation (Stage 1433)
@@ -40,6 +41,11 @@ shares, market power from concentration, political feedback.
 
 **Not claimed.** No claim about concentration in any real economy or
 that returns are equal across holders.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`CaptureConcentration.herfindahl_ge`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace OwnershipConcentrationUnderAutomation
@@ -80,6 +86,23 @@ theorem witness_concrete :
   refine ⟨by norm_num [herfindahl], by norm_num, by norm_num⟩
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `CaptureConcentration.herfindahl_ge`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {ι : Type*} [Fintype ι] [Nonempty ι] {s : ι → ℝ},
+  ∑ i, s i = 1 → 1 / ↑(Fintype.card ι) ≤ CaptureConcentration.herf s :=
+  @CaptureConcentration.herfindahl_ge
+#print axioms OwnershipConcentrationUnderAutomation.headline_bridge
+
+/-- The local two-household index is the existing concentration index
+`CaptureConcentration.herf` at the two-household share vector. -/
+theorem herfindahl_eq_herf (x : ℝ) :
+    herfindahl x = CaptureConcentration.herf ![x, 1 - x] := by
+  simp [herfindahl, CaptureConcentration.herf, Fin.sum_univ_two]
+#print axioms OwnershipConcentrationUnderAutomation.herfindahl_eq_herf
 
 end OwnershipConcentrationUnderAutomation
 

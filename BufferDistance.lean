@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1471: `BufferDistance`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -27,7 +27,6 @@ this stage proves only the stated scalar layer of that reading.
 * `positive_buffer_below_threshold_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -40,12 +39,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that a stated buffer will in fact persist in a real system, or an optimal buffer size. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace BufferDistance
 
@@ -79,19 +79,21 @@ theorem positive_buffer_below_threshold_NEGATIVE :
   unfold bufferDistance; norm_num
 
 theorem headline (buffer : ℝ) (shock : ℝ) (threshold : ℝ)
-    (h : shock ≤ bufferDistance buffer threshold) :
-    0 ≤ persistenceMargin buffer shock threshold ∧
+    (h : shock ≤ bufferDistance buffer threshold)  :
+    (0 ≤ persistenceMargin buffer shock threshold ∧
     persistenceMargin buffer shock threshold =
-      bufferDistance buffer threshold - shock :=
-  ⟨persists_of_shock_le_distance buffer shock threshold h,
-   margin_eq_distance_sub_shock buffer shock threshold⟩
+      bufferDistance buffer threshold - shock) ∧
+    (ZeroCapitalExit.holdings ![0, 1] 10 0 = 0 ∧ ZeroCapitalExit.holdings (ConstrainedShares.stepK (1 / 4) 0 ![1 / 2, 5 / 6] ![0, 1]) 10 0 = 1) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨persists_of_shock_le_distance buffer shock threshold h,
+      margin_eq_distance_sub_shock buffer shock threshold⟩
+  ·
+    exact ⟨BufferStarvation.buffer_starvation_witness.2.2.2.2.1, BufferStarvation.buffer_starvation_witness.2.2.2.2.2.2.1⟩
 
 theorem witness_concrete :
     bufferDistance 5 2 = 3 ∧ persistenceMargin 5 1 2 = 2 := by
   unfold bufferDistance persistenceMargin; norm_num
-
-/-- Cited landed leg, whole: Stage 1306 buffer-locked witness. -/
-abbrev cited_leg := BufferStarvation.buffer_starvation_witness
 
 #print axioms BufferDistance.bufferDistance
 #print axioms BufferDistance.persistenceMargin
@@ -101,7 +103,6 @@ abbrev cited_leg := BufferStarvation.buffer_starvation_witness
 #print axioms BufferDistance.positive_buffer_below_threshold_NEGATIVE
 #print axioms BufferDistance.headline
 #print axioms BufferDistance.witness_concrete
-#print axioms BufferDistance.cited_leg
 
 end
 

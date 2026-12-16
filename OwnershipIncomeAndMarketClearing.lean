@@ -3,7 +3,6 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AutomationOwnership
 import OwnershipDistribution
 
 /-!
@@ -39,13 +38,6 @@ creating purchasing power.
 * `price_rise_NEGATIVE` (NEGATIVE): a nominal pool of `80` consumed in
   full commands `80` units at price `1` and `40` at price `2`. A price
   rise is not an income policy.
-* `cited_clearing_legs`: landed legs cited whole -- aggregate demand
-  depends only on total wealth, and clearing is ownership-neutral under
-  identical homothetic demand (`OwnershipDistribution`, Stage 250);
-  total income equals revenue at every labour share
-  (`AutomationOwnership`, Stage 251). The neutrality leg is exactly why
-  this stage must state consumption shares explicitly: with one share,
-  distribution cannot move aggregate demand (see Stage 1439).
 * `witness_concrete`: price `2`, supply `50`, dividends `60`, rent `10`,
   transfers `10`, consumption share `3/4`, investment `20` units:
   consumption `30` units, unit demand `50`, excess demand `0`, required
@@ -69,6 +61,11 @@ many goods, firm supply decisions, heterogeneous consumption shares
 **Not claimed.** No claim that markets clear in fact, that prices adjust
 to clear them, that the required dividend pool is attainable from any
 ownership structure, or about any real market.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`OwnershipDistribution.clearing_ownership_neutral`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace OwnershipIncomeAndMarketClearing
@@ -195,19 +192,6 @@ theorem price_rise_NEGATIVE :
   norm_num [consumptionUnits, nonWageIncome]
 #print axioms OwnershipIncomeAndMarketClearing.price_rise_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_clearing_legs :
-    (∀ (wsh θ : Fin 2 → ℝ) (R lam : ℝ),
-      (∑ h, wsh h = 1) → (∑ h, θ h = 1) →
-      ∑ h, AutomationOwnership.income wsh θ R lam h = R) ∧
-    (∀ (L θ : Fin 2 → ℝ) (π : ℝ), (∑ h, θ h = 1) →
-      ∑ h, OwnershipDistribution.wealth L θ π h = (∑ h, L h) + π) := by
-  constructor
-  · intro wsh θ R lam hw hθ
-    exact AutomationOwnership.income_total wsh θ R lam hw hθ
-  · intro L θ π hθ
-    exact OwnershipDistribution.total_wealth L θ π hθ
-#print axioms OwnershipIncomeAndMarketClearing.cited_clearing_legs
 
 /-- Non-vacuity witness: the market clears at its stated dividend pool. -/
 def witnessSystem : ClearingSystem :=
@@ -224,5 +208,21 @@ theorem witness_concrete :
 #print axioms OwnershipIncomeAndMarketClearing.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `OwnershipDistribution.clearing_ownership_neutral`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H S : Type*} [Fintype H] [Fintype S] (α p y : S → ℝ) (θ θ' : H → ℝ) (π : ℝ),
+    ∑ h, θ h = 1 → ∑ h, θ' h = 1 →
+    (∀ (s : S), ∑ h, OwnershipDistribution.cdDemand α p
+        (OwnershipDistribution.wealth (fun _ => 0) θ π h) s = y s) →
+    ∀ (s : S), ∑ h, OwnershipDistribution.cdDemand α p
+        (OwnershipDistribution.wealth (fun _ => 0) θ' π h) s = y s :=
+  fun α p y θ θ' π hθ hθ' hclear =>
+  OwnershipDistribution.clearing_ownership_neutral α p y (fun _ => 0) θ θ' π
+    hθ hθ' hclear
+#print axioms OwnershipIncomeAndMarketClearing.headline_bridge
 
 end OwnershipIncomeAndMarketClearing

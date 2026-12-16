@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1469: `AssembledTransition`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -27,7 +27,6 @@ this stage proves only the stated scalar layer of that reading.
 * `one_exact_layer_not_exact_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -40,12 +39,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that any layer error is small in practice, or a multi-step error bound. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace AssembledTransition
 
@@ -80,29 +80,28 @@ theorem one_exact_layer_not_exact_NEGATIVE :
 
 theorem headline (e : LayerErrors)
     (h1 : 0 ≤ e.stateError) (h2 : 0 ≤ e.regimeError)
-    (h3 : 0 ≤ e.settlementError) :
-    0 ≤ totalError e ∧ e.stateError ≤ totalError e :=
-  ⟨total_error_nonneg e h1 h2 h3, state_error_le_total e h2 h3⟩
-
-theorem witness_concrete :
-    totalError ⟨1 / 10, 1 / 10, 1 / 10⟩ = 3 / 10 := by
-  unfold totalError; norm_num
-
-/-- Cited landed leg, whole: a canonical step projects to the Stage 1237
-step with dated stocks advancing (`canonicalStep_projects`). -/
-theorem cited_leg {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
+    (h3 : 0 ≤ e.settlementError) {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
     [Fintype I]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
     (s : CanonicalEconomicState.State I P J)
     (s' : CanonicalEconomicState.State I P J)
     (h : CanonicalEconomicState.CanonicalStep par s s') :
-    DynamicComputeEquilibriumState.Step par
+    (0 ≤ totalError e ∧ e.stateError ≤ totalError e) ∧
+    (DynamicComputeEquilibriumState.Step par
         (CanonicalEconomicState.projectDynamic s)
         (CanonicalEconomicState.projectDynamic s') ∧
       ∃ ψ : ℝ, ∃ q : ESCBookBudgetDynamics.ClearingQuantities J,
         s'.stocks = ESCBookBudgetDynamics.stepStocks ψ q s.stocks ∧
-        s'.date = s.date + 1 :=
-  CanonicalEconomicState.canonicalStep_projects par s s' h
+        s'.date = s.date + 1) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨total_error_nonneg e h1 h2 h3, state_error_le_total e h2 h3⟩
+  ·
+    exact CanonicalEconomicState.canonicalStep_projects par s s' h
+
+theorem witness_concrete :
+    totalError ⟨1 / 10, 1 / 10, 1 / 10⟩ = 3 / 10 := by
+  unfold totalError; norm_num
 
 #print axioms AssembledTransition.LayerErrors
 #print axioms AssembledTransition.totalError
@@ -112,7 +111,6 @@ theorem cited_leg {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
 #print axioms AssembledTransition.one_exact_layer_not_exact_NEGATIVE
 #print axioms AssembledTransition.headline
 #print axioms AssembledTransition.witness_concrete
-#print axioms AssembledTransition.cited_leg
 
 end
 
