@@ -8,7 +8,7 @@ import SelfReproduction
 /-!
 # MaterialBalanceEquilibrium (Stage 1530)
 
-TEER roadmap 1517--1616, Stage 1530: `MaterialBalanceEquilibrium`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1530: `MaterialBalanceEquilibrium`. Integrated stage, not
 integrated into the formal library. Overlap class DUPLICATE-bridge in
 `OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
 the existing programme, so this file is reduced to a bridge/interface
@@ -19,7 +19,7 @@ settlement, organs, and Gamma are not redefined.
 **Results.**
 
 * `headline` (bridge corollary; proof uses `SelfReproduction.one_good_stock`)
-* `unit_coefficient_NEGATIVE` (NEGATIVE)
+* `ha_drop_NEGATIVE` (NEGATIVE)
 * `witness_concrete`
 
 **Status: PARTIAL.** Bridge/interface only as stated; no independent
@@ -30,19 +30,29 @@ namespace MaterialBalanceEquilibrium
 
 noncomputable section
 
-theorem headline {a c : ℝ} (ha : a < 1) :
-    c / (1 - a) - c = a * (c / (1 - a)) := by
+theorem headline {a c : ℝ} (ha : a < 1) (hc : 0 < c) :
+    c / (1 - a) - c = a * (c / (1 - a)) ∧ 0 < c / (1 - a) := by
   have h := SelfReproduction.one_good_stock (a := a) (c := c) ha
-  linarith
+  exact ⟨by linarith, div_pos hc (by linarith)⟩
 
-/-- NEGATIVE boundary for the bridge statement. -/
-theorem unit_coefficient_NEGATIVE :
-    ¬ ((1 : ℝ) / (1 - 1) = 1 * ((1 : ℝ) / (1 - 1)) + 1) := by norm_num
+/-- NEGATIVE: same consumption `c = 3`, with `ha` dropped. At
+`a = 2` the stock `3 / (1 - 2)` is negative, so the headline
+conjunction fails. No division by zero is used. -/
+theorem ha_drop_NEGATIVE :
+    ¬ (2 : ℝ) < 1 ∧ 0 < (3 : ℝ) ∧
+      ¬ ((3 : ℝ) / (1 - 2) - 3 = 2 * ((3 : ℝ) / (1 - 2)) ∧
+        0 < (3 : ℝ) / (1 - 2)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num⟩
 
-theorem witness_concrete : (3 : ℝ) / (1 - 1 / 2) = 6 := by norm_num
+theorem witness_concrete :
+    (1 / 2 : ℝ) < 1 ∧ 0 < (3 : ℝ) ∧
+      ((3 : ℝ) / (1 - 1 / 2) - 3 = 1 / 2 * ((3 : ℝ) / (1 - 1 / 2)) ∧
+        0 < (3 : ℝ) / (1 - 1 / 2)) := by
+  exact ⟨by norm_num, by norm_num,
+    headline (a := 1 / 2) (c := 3) (by norm_num) (by norm_num)⟩
 
 #print axioms MaterialBalanceEquilibrium.headline
-#print axioms MaterialBalanceEquilibrium.unit_coefficient_NEGATIVE
+#print axioms MaterialBalanceEquilibrium.ha_drop_NEGATIVE
 #print axioms MaterialBalanceEquilibrium.witness_concrete
 
 end
