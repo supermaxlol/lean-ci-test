@@ -220,19 +220,15 @@ theorem observable_rate_response (own χ sought output : ℝ)
     (∀ land land' : ℝ, own + χ * land' ≤ sought →
       0 ≤ own + χ * land → 0 < χ → land < land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land sought output)).investmentRate
         < (ObservableMap.observableMap
-            (quantitiesAtLand own χ land' sought output))
-            .investmentRate) ∧
+            (quantitiesAtLand own χ land' sought output)).investmentRate) ∧
     (∀ land land' : ℝ, 0 ≤ sought →
       sought ≤ own + χ * land → 0 ≤ χ → land ≤ land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land' sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land' sought output)).investmentRate
         = (ObservableMap.observableMap
-            (quantitiesAtLand own χ land sought output))
-            .investmentRate) := by
+            (quantitiesAtLand own χ land sought output)).investmentRate) := by
   constructor
   · intro land land' hbind hpos hχ hland
     have hresp := (binding_response own χ land land' sought
@@ -276,11 +272,9 @@ theorem revaluation_prediction (own χ sought output : ℝ)
     (∀ land land' : ℝ, own + χ * land' ≤ sought →
       0 ≤ own + χ * land → land < land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land sought output)).investmentRate
         < (ObservableMap.observableMap
-            (quantitiesAtLand own χ land' sought output))
-            .investmentRate) := by
+            (quantitiesAtLand own χ land' sought output)).investmentRate) := by
   refine ⟨fun land land' hland =>
       investment_mono_revaluation hland own χ sought hχ.le,
     fun land land' hbind hpos hland =>
@@ -371,14 +365,11 @@ theorem revaluation_witness :
     CollateralConstraint.borrowingBoundAt (1 / 2) 2 = 1 ∧
     CollateralConstraint.borrowingBoundAt (1 / 2) 4 = 2 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) (1 / 2) (1 / 2) 2))
-        .investmentRate = 1 / 8 ∧
+        (quantitiesAtLand 0 (1 / 2) (1 / 2) (1 / 2) 2)).investmentRate = 1 / 8 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) 1 (1 / 2) 2))
-        .investmentRate = 1 / 4 ∧
+        (quantitiesAtLand 0 (1 / 2) 1 (1 / 2) 2)).investmentRate = 1 / 4 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) 4 (1 / 2) 2))
-        .investmentRate = 1 / 4 := by
+        (quantitiesAtLand 0 (1 / 2) 4 (1 / 2) 2)).investmentRate = 1 / 4 := by
   norm_num [response, quantitiesAtLand,
     ObservableMap.observableMap,
     CollateralConstraint.investmentR1At,

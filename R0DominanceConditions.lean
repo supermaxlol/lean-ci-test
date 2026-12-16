@@ -112,10 +112,12 @@ theorem binding_iff_low_pledgeability
 /-- **Headline, investment leg.** When collateral binds and
 subscriptions cover the amount sought, R0 investment equals the
 amount sought and strictly exceeds R1 investment, by at least
-the collateral shortfall. -/
+the collateral shortfall. The amount sought is positive: at
+`sought = 0` both investments are floored at zero and the strict
+leg is equality, so positivity is a hypothesis, not a detail. -/
 theorem r0_investment_gt_of_binding
     (own χ land sought subscribed : ℝ)
-    (hsought : 0 ≤ sought)
+    (hsought : 0 < sought)
     (hbind : BindingCollateral own χ land sought)
     (hsub : sought ≤ own + subscribed) :
     CollateralConstraint.investmentR0At own subscribed sought
@@ -132,8 +134,9 @@ theorem r0_investment_gt_of_binding
     min_eq_left hsub
   have hmin1 : min sought (own + χ * land) = own + χ * land :=
     min_eq_right hbind.le
-  rw [hmin0, hmin1, max_eq_right hsought]
-  refine ⟨rfl, ?_, ?_⟩ <;> linarith [le_max_left 0 (own + χ * land)]
+  rw [hmin0, hmin1, max_eq_right hsought.le]
+  refine ⟨rfl, max_lt hsought hbind, ?_⟩
+  linarith [le_max_right 0 (own + χ * land)]
 
 /-- Aggregate form: if every operator invests weakly more in R0
 and at least one operator's collateral binds with subscriptions
@@ -148,7 +151,7 @@ theorem aggregate_investment_gap
         ≤ CollateralConstraint.investmentR0At (own i)
           (subscribed i) (sought i))
     (i₀ : ι)
-    (hsought : 0 ≤ sought i₀)
+    (hsought : 0 < sought i₀)
     (hbind : BindingCollateral (own i₀) (χ i₀) (land i₀)
       (sought i₀))
     (hsub : sought i₀ ≤ own i₀ + subscribed i₀) :
@@ -211,7 +214,7 @@ strictly higher R0 investment and a strictly lower first-loss
 burden. -/
 theorem r0_dominance_of_conditions
     (own χ land sought subscribed E F L : ℝ)
-    (hland : 0 < land) (hsought : 0 ≤ sought)
+    (hland : 0 < land) (hsought : 0 < sought)
     (hlow : LowPledgeability own χ land sought)
     (hsub : sought ≤ own + subscribed)
     (hE : 0 < E) (hF : 0 < F) (hL : 0 < L) (hLV : L < E + F) :
@@ -309,13 +312,16 @@ theorem r0_dominance_witness :
   · unfold ShockSharing.debtEntrepreneur; norm_num
   · unfold ShockSharing.eqEntrepreneur ShockSharing.debtEntrepreneur
       ShockSharing.share; norm_num
-  · apply default_mass_loss_positive _ _ (3 / 2) (1 / 2) (1 / 2)
-      ![1, 2] 0
-    · intro t; fin_cases t <;> norm_num
-    · norm_num
-    · norm_num
-    · unfold ShockIncidence.shortfall; norm_num
-    · norm_num
+  · exact default_mass_loss_positive _ (fun t => by
+        fin_cases t <;> norm_num [Matrix.cons_val_zero,
+          Matrix.cons_val_one, Matrix.head_cons])
+      (3 / 2) (1 / 2) (1 / 2) ![1, 2] 0
+      (by simp only [Matrix.cons_val_zero]; norm_num)
+      (by norm_num)
+      (by simp only [Matrix.cons_val_zero]
+          unfold ShockIncidence.shortfall
+          exact le_max_of_le_left (by norm_num))
+      (by norm_num)
 
 /-- Regression: when no condition binds, Stage 1294 equivalence
 is the boundary case of this stage's region. -/

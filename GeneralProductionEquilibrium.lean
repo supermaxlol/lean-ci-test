@@ -524,7 +524,8 @@ theorem leontief_equilibrium {e : EquilibriumEconomy}
     le_min hcap hdem, ?_, ?_, ?_, ?_⟩
   · rcases le_total e.capacity (demand e e.unitCost)
       with h | h
-    · rw [hprice_cases h, min_eq_left h]
+    · unfold leontiefQuantity
+      rw [hprice_cases h, min_eq_left h]
       unfold demand
       have hb' : e.b ≠ 0 := hb.ne'
       field_simp <;> ring
