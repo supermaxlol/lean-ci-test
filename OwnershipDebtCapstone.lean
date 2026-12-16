@@ -255,7 +255,7 @@ theorem acceptance_tests_m8 :
           (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),
-      ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b 2 DebtRegimeEquilibrium.witnessTerms,
+      ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium (P := Unit) par menu b 2 DebtRegimeEquilibrium.witnessTerms,
         eq.debt = DebtRegimeEquilibrium.witnessDebt ∧ eq.debt 1 = 1 / 4 ∧
           eq.debt 2 ≤ eq.debt 0))
       ∧

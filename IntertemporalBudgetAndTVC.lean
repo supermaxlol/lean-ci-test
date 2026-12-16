@@ -166,7 +166,9 @@ structure LinkedBudgetPath where
 Stage 1271 step supplies a recognition fraction and clearing
 quantities updating the dated stocks; choosing them date by
 date gives a `LinkedBudgetPath` over the same equilibrium.
-Nothing is assumed beyond the equilibrium's own fields. -/
+The equilibrium equality is heterogeneous because its type
+depends on the parameters, menu and bounds. Nothing is
+assumed beyond the equilibrium's own fields. -/
 theorem linked_of_infinite
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -174,7 +176,7 @@ theorem linked_of_infinite
     (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) :
     ∃ L : LinkedBudgetPath (I := I) (κ := κ) (J := J) (P := P),
-      L.par = par ∧ L.menu = menu ∧ L.b = b ∧ L.eq = eq := by
+      L.par = par ∧ L.menu = menu ∧ L.b = b ∧ HEq L.eq eq := by
   have h2 : ∀ t : ℕ, ∃ (ψ : ℝ)
       (q : ESCBookBudgetDynamics.ClearingQuantities J),
       (eq.state (t + 1)).stocks
@@ -191,7 +193,7 @@ theorem linked_of_infinite
             eq := eq
             ψ := ψ
             q := q
-            stocks_step := hq }, rfl, rfl, rfl, rfl⟩
+            stocks_step := hq }, rfl, rfl, rfl, HEq.rfl⟩
 
 #print axioms IntertemporalBudgetAndTVC.linked_of_infinite
 
