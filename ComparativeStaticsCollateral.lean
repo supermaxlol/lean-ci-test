@@ -234,7 +234,7 @@ theorem observable_rate_antitone
     hland
   show (0 + investmentAtRequirement own req₂ land sought) / output
       ≤ (0 + investmentAtRequirement own req₁ land sought) / output
-  exact (div_le_div_right houtput).mpr (by simpa using h)
+  exact (div_le_div_iff_of_pos_right houtput).mpr (by simpa using h)
 
 /-- **The prediction, bundled.** Sign (antitone in the
 requirement), region (strict exactly on the binding region at

@@ -166,7 +166,9 @@ structure LinkedBudgetPath where
 Stage 1271 step supplies a recognition fraction and clearing
 quantities updating the dated stocks; choosing them date by
 date gives a `LinkedBudgetPath` over the same equilibrium.
-Nothing is assumed beyond the equilibrium's own fields. -/
+The equilibrium equality is heterogeneous because its type
+depends on the parameters, menu and bounds. Nothing is
+assumed beyond the equilibrium's own fields. -/
 theorem linked_of_infinite
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -174,15 +176,24 @@ theorem linked_of_infinite
     (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) :
     ∃ L : LinkedBudgetPath (I := I) (κ := κ) (J := J) (P := P),
-      L.par = par ∧ L.menu = menu ∧ L.b = b ∧ L.eq = eq := by
+      L.par = par ∧ L.menu = menu ∧ L.b = b ∧ HEq L.eq eq := by
   have h2 : ∀ t : ℕ, ∃ (ψ : ℝ)
       (q : ESCBookBudgetDynamics.ClearingQuantities J),
       (eq.state (t + 1)).stocks
         = ESCBookBudgetDynamics.stepStocks ψ q
-          (eq.state t).stocks :=
-    fun t : ℕ => And.right (eq.steps t)
+          (eq.state t).stocks := by
+    intro t
+    obtain ⟨-, ψ, q, hψq⟩ := eq.steps t
+    exact ⟨ψ, q, hψq⟩
   choose ψ q hq using h2
-  refine ⟨⟨par, menu, b, eq, ψ, q, hq⟩, ?_, ?_, ?_, ?_⟩ <;> rfl
+  exact ⟨{
+            par := par
+            menu := menu
+            b := b
+            eq := eq
+            ψ := ψ
+            q := q
+            stocks_step := hq }, rfl, rfl, rfl, HEq.rfl⟩
 
 #print axioms IntertemporalBudgetAndTVC.linked_of_infinite
 

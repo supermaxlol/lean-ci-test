@@ -509,7 +509,8 @@ theorem regimePath_simplex
           le_antisymm (h i) (ih.1 i)
       rw [ih.2] at hsum
       exact one_ne_zero hsum
-    have hlam := OwnershipShareMap.lamUsed_mem_Icc c _ hlo0 hlo1
+    have hlam := OwnershipShareMap.lamUsed_mem_Icc c
+      (regimePath par c γi interest lender x0 t) hlo0 hlo1
     unfold regimeSuccessor
     exact VotedOwnership.issue_simplex γi _ _ hγi hlam.1 hlam.2
       (transferStep_simplex par hint lender

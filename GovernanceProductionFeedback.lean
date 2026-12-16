@@ -327,7 +327,8 @@ theorem compatibility_necessary_conditions (par : DynamicComputeEquilibriumState
   obtain ⟨state, sel, h0, hpath⟩ := hcomp
   refine ⟨state, sel, h0, fun t => ?_⟩
   obtain ⟨hdom, hreg, hstep, hsucc⟩ := hpath t
-  obtain ⟨hstepWith, -⟩ := hstep
+  have hstepCopy := hstep
+  obtain ⟨hstepWith, -⟩ := hstepCopy
   exact ⟨hdom, hreg, hstep, hsucc, hstepWith.2.2.2.2.2.2.2.1, hstepWith.2.2.2.2.2.2.2.2,
     hstepWith.2.2.2.1, hstepWith.2.2.2.2.1⟩
 
@@ -349,6 +350,7 @@ theorem step_constitution_version (par : DynamicComputeEquilibriumState.ComputeE
   · exact Or.inl heq
   · refine Or.inr ⟨a, S, ham, heq, ?_⟩
     rw [heq]
+    rfl
 
 #print axioms GovernanceProductionFeedback.step_constitution_version
 
@@ -368,6 +370,7 @@ theorem step_access_version (par : DynamicComputeEquilibriumState.ComputeEquilib
   · exact Or.inl heq
   · refine Or.inr ⟨S, auth', subscribers', hadm, heq, ?_⟩
     rw [heq]
+    rfl
 
 #print axioms GovernanceProductionFeedback.step_access_version
 
@@ -429,9 +432,10 @@ theorem successor_production_channels (game : AmendmentBackwardInduction.Governa
   · rcases hlam with h | h <;> rw [h]
     · exact hloSucc.1
     · exact zero_le_one
-  · rcases hlam with h | h <;> rw [h]
-    · exact hloSucc.2
-    · exact le_rfl
+  · rcases hlam with h | h
+    · rw [h]
+      exact hloSucc.2
+    · rw [h]
 
 #print axioms GovernanceProductionFeedback.successor_production_channels
 
@@ -491,13 +495,11 @@ theorem constitution_successor_bridge (game : AmendmentBackwardInduction.Governa
     · rintro ⟨hmem, S, hdec, hpref⟩
       refine ⟨hmem, S, ?_, fun i hi => ?_⟩
       · rwa [hw, hq] at hdec
-      · have h := hpref i hi
-        rwa [hpay c i, hpay (game.menu.agenda c) i] at h
+      · simpa only [hpay] using hpref i hi
     · rintro ⟨hmem, S, hdec, hpref⟩
       refine ⟨hmem, S, ?_, fun i hi => ?_⟩
       · rwa [hw, hq]
-      · have h := hpref i hi
-        rwa [hpay c i, hpay (game.menu.agenda c) i]
+      · simpa only [hpay] using hpref i hi
   unfold AmendmentBackwardInduction.govSuccessor AmendmentBackwardInduction.adoptStep
     GovernanceFeedbackAndAmendment.ruleSuccessor
   by_cases h : game.menu.agenda c ∈ game.menu.constitutions ∧ ∃ S : Finset I, VotingPower.Decisive
@@ -640,25 +642,25 @@ theorem feedback_closure_witness : ∃ (par :
             (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit) par game.menu b ∧ s0.x = game.shares 0 ∧
         GovernedEconomyFinite.GovernedCompatibility (I := Fin 1)
           (κ := Fin 1) (J := Fin 1) (P := Unit) par b game s0 := by
-  obtain ⟨par, -, -, b, -, s0, sel, -, -, -, -, hdom, hreg, hstep, -, -, -, -, -, -⟩ :=
+  obtain ⟨par, -, menu0, b, -, s0, sel, -, -, -, -, hdom0, hreg, hstep, -, -, -, -, -, -⟩ :=
     EndogenousFiniteHorizonExistence.equilibrium_witness
+  obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+    hcash, hres, hresle, hesc, -, -, hgov, hreceipts, hκpos⟩ := hdom0
   have hclosure : FeedbackClosure (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit) par b
       (singletonGame s0.constitution s0.access s0.x) {s0} := by
-    intro t s hs -
+    intro t s hs _hx
     have hsEq : s = s0 := Set.mem_singleton_iff.mp hs
-    subst hsEq
+    rw [hsEq]
     refine ⟨sel, s0, hreg, hstep, Set.mem_singleton s0, ?_, ?_, rfl⟩
-    · rw [govSuccessor_singletonGame]
-    · rw [govSuccessor_singletonGame]
+    · simp [govSuccessor_singletonGame]
+    · simp [govSuccessor_singletonGame]
   have hdom' : ({s0} : Set (ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1)))
       ⊆ InvariantDomainAndTruncation.InvariantStates (I := Fin 1)
           (κ := Fin 1) (J := Fin 1) (P := Unit) par (singletonGame s0.constitution s0.access s0.x).menu
           b := by
     intro s hs
-    have hsEq : s = s0 := Set.mem_singleton_iff.mp hs
+    have hsEq : s0 = s := (Set.mem_singleton_iff.mp hs).symm
     subst hsEq
-    obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
-      hcash, hres, hresle, hesc, -, -, hgov, hreceipts, hκpos⟩ := hdom
     exact ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
       hcash, hres, hresle, hesc, Finset.mem_singleton_self _,
       Finset.mem_singleton_self _, hgov, hreceipts, hκpos⟩

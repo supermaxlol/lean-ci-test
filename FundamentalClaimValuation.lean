@@ -353,7 +353,6 @@ theorem fundamental_claim_valuation
     unfold requiredDividend
     rw [div_eq_iff (sub_pos.mpr (V.hβi1 F.i)).ne']
     field_simp [(V.hβi F.i).ne']
-    ring
   refine ⟨hprice, htvc.2 F.i, htvc.1,
     fun t => TransversalityNoBubble.claim_price_fundamental
       (par := par) (V := V) (menu := menu) (b := b) (eq := F.eq)

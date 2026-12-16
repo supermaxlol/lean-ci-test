@@ -120,26 +120,26 @@ def lenderConsumption (base principal face gross inv : ℝ) : ℝ :=
 /-- Exhibit one, R0 consumption: base `1` each, gross return
 `3 / 2`, investment `1 / 2` (Stage 1295 witness), funder share
 `2 / 3`, amount funded `1 / 2`. Operator first, funder second. -/
-def exhibitR0Consumption : Fin 2 → ℝ :=
+noncomputable def exhibitR0Consumption : Fin 2 → ℝ :=
   ![operatorConsumption 1 (3 / 2) (1 / 2) (2 / 3),
     funderConsumption 1 (1 / 2) (3 / 2) (1 / 2) (2 / 3)]
 
 /-- Exhibit one, R1 consumption: the zero-land operator invests
 `0` (Stage 1295 witness), so both agents consume base `1`. -/
-def exhibitR1Consumption : Fin 2 → ℝ :=
+noncomputable def exhibitR1Consumption : Fin 2 → ℝ :=
   ![operatorConsumption 1 (3 / 2) 0 (2 / 3),
     funderConsumption 1 0 (3 / 2) 0 (2 / 3)]
 
 /-- Exhibit two, R1 consumption: base `1` each, principal
 `1 / 2`, gross rate `5 / 4` so face `5 / 8`, gross return
 `3 / 2`, investment `1 / 2`. Borrower first, lender second. -/
-def exhibitDebtConsumption : Fin 2 → ℝ :=
+noncomputable def exhibitDebtConsumption : Fin 2 → ℝ :=
   ![borrowerConsumption 1 (5 / 8) (3 / 2) (1 / 2),
     lenderConsumption 1 (1 / 2) (5 / 8) (3 / 2) (1 / 2)]
 
 /-- Exhibit two, R0 consumption: no subscription saving is
 offered, investment is `0`, both agents consume base `1`. -/
-def exhibitNoSubscriptionConsumption : Fin 2 → ℝ :=
+noncomputable def exhibitNoSubscriptionConsumption : Fin 2 → ℝ :=
   ![operatorConsumption 1 (3 / 2) 0 (2 / 3),
     funderConsumption 1 0 (3 / 2) 0 (2 / 3)]
 

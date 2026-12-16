@@ -112,6 +112,9 @@ def participates (e : ParticipationEconomy I) (i : I) : Prop :=
 
 #print axioms EndogenousParticipationAndVoting.participates
 
+instance (e : ParticipationEconomy I) (i : I) : Decidable (participates e i) :=
+  inferInstanceAs (Decidable (e.cost i < gain e i))
+
 /-- The derived participant set. -/
 def participantSet (e : ParticipationEconomy I) : Finset I :=
   Finset.univ.filter (fun i => participates e i)
@@ -380,6 +383,10 @@ def participatesAtDate (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I)
   costPath t i < gainPath t i
 
 #print axioms EndogenousParticipationAndVoting.participatesAtDate
+
+instance (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I) :
+    Decidable (participatesAtDate gainPath costPath t i) :=
+  inferInstanceAs (Decidable (costPath t i < gainPath t i))
 
 /-- The dated participant set. -/
 def participantSetAt (gainPath costPath : ℕ → I → ℝ) (t : ℕ) : Finset I :=
