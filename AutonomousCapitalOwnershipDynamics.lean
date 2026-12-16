@@ -18,17 +18,17 @@ bridge/interface to the existing result it restated.
 * `headline_bridge`: corollary/instantiation of the existing
   `AutomationOwnership.universal_issuance_converges`, used as the proof. No parallel scalar
   state, kernel, ESC layer or organ architecture is defined here.
-* `pro_rata_frozen_NEGATIVE (NEGATIVE)`: the boundary at which the claim fails
-  without its hypotheses.
-* `witness_concrete`: a concrete non-vacuity witness at stated numbers.
+* `pro_rata_frozen_NEGATIVE (NEGATIVE)`: dropping the equal-issuance hypothesis `0 < σ` at `σ = 0` freezes a zero share at zero, so convergence to the target `1 / 4` fails.
+* `headline_bridge_witness`: concrete values `g = 1`, `σ = 1 / 2`, `c = 1 / 4`, `x0 = 0` satisfy every headline hypothesis, and the proof applies `headline_bridge` to get convergence to `1 / 4`.
 
 **Supplied:** exactly the hypotheses of `AutomationOwnership.universal_issuance_converges`
 (including any supplied prices, shares, packages or parameters in its
 statement). Nothing in this file derives those hypotheses.
-**Derived:** the bridge conclusion, the NEGATIVE and the witness.
+**Derived:** the bridge conclusion, its concrete witness
+instance, and the NEGATIVE boundary stated above.
 
 **Status: PARTIAL.** Complete only as a bridge to the existing theorem
-named above. Not integrated into the formal library, and no joint
+named above. integrated into the formal library, and no joint
 equilibrium, empirical or real-economy claim is made beyond that
 theorem's own statement.
 
@@ -78,17 +78,43 @@ theorem shares_sum_preserved {H : Type*} [Fintype H] [Nonempty H]
       ring
 #print axioms AutonomousCapitalOwnershipDynamics.shares_sum_preserved
 
-/-- NEGATIVE: pro-rata issuance freezes the distribution forever. -/
-theorem pro_rata_frozen_NEGATIVE (growth target start : ℝ)
-    (hg : 1 + growth ≠ 0) (t : ℕ) :
-    AutomationOwnership.shareAt growth 0 target start t = start :=
-  AutomationOwnership.pro_rata_preserves growth target start hg t
+/-- NEGATIVE (hypothesis drop): the equal-issuance hypothesis
+`0 < σ` cannot be dropped. At `g = 1`, `σ = 0`, target `c = 1 / 4`
+and starting share `0`, the other hypotheses hold, `0 < σ` fails,
+the share stays at `0` at every date by pro-rata issuance, and the
+headline conclusion that the share tends to `1 / 4` fails. -/
+theorem pro_rata_frozen_NEGATIVE :
+    (0 : ℝ) < 1 ∧ ¬ (0 : ℝ) < 0 ∧ (0 : ℝ) ≤ 1 ∧
+      (∀ t : ℕ, AutomationOwnership.shareAt 1 0 (1 / 4) 0 t = 0) ∧
+      ¬ Filter.Tendsto (AutomationOwnership.shareAt 1 0 (1 / 4) 0)
+          Filter.atTop (nhds (1 / 4)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun t => AutomationOwnership.pro_rata_preserves 1 (1 / 4) 0
+      (by norm_num) t, ?_⟩
+  intro hlim
+  have hconst : Filter.Tendsto
+      (AutomationOwnership.shareAt 1 0 (1 / 4) 0) Filter.atTop
+      (nhds 0) := by
+    have heq : AutomationOwnership.shareAt 1 0 (1 / 4) (0 : ℝ) =
+        fun _ => 0 :=
+      funext fun t => AutomationOwnership.pro_rata_preserves 1
+        (1 / 4) 0 (by norm_num) t
+    rw [heq]
+    exact tendsto_const_nhds
+  have huniq := tendsto_nhds_unique hlim hconst
+  norm_num at huniq
 #print axioms AutonomousCapitalOwnershipDynamics.pro_rata_frozen_NEGATIVE
 
-theorem witness_concrete :
-    AutomationOwnership.nextShare 1 (1 / 2) (1 / 4) 1 = 13 / 16 ∧
-    AutomationOwnership.nextShare 1 (1 / 2) (1 / 4) 1 - 1 / 4 = 9 / 16 := by
-  constructor <;> norm_num [AutomationOwnership.nextShare]
-#print axioms AutonomousCapitalOwnershipDynamics.witness_concrete
+/-- Non-vacuity witness: concrete values satisfying every headline
+hypothesis, with the headline conclusion obtained by applying
+`headline_bridge`. -/
+theorem headline_bridge_witness :
+    (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) ≤ 1 ∧
+      Filter.Tendsto (AutomationOwnership.shareAt 1 (1 / 2) (1 / 4) 0)
+        Filter.atTop (nhds (1 / 4)) :=
+  ⟨by norm_num, by norm_num, by norm_num,
+    headline_bridge 1 (1 / 2) (1 / 4) 0
+      (by norm_num) (by norm_num) (by norm_num)⟩
+#print axioms AutonomousCapitalOwnershipDynamics.headline_bridge_witness
 
 end AutonomousCapitalOwnershipDynamics

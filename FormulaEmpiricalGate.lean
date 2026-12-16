@@ -9,8 +9,8 @@ import CanonicalEconomicState
 # Empirical gate (Stage 1514)
 
 Roadmap 1467--1516 (Full Formula), Stage 1514: `FormulaEmpiricalGate`. This is a
-separate draft for that roadmap; it is not integrated into the formal
-library and it does not claim the neighbouring draft stages, which are
+Integrated stage for that roadmap; it is integrated into the formal
+library and it does not claim the neighbouring stages, which are
 headline in prose only where named. The formula is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel
 V-infinity, the intersection of the finite-horizon approximations
@@ -27,7 +27,7 @@ numbers. The headline landed leg is composed, not re-derived.
 **Supplied:** stated persistence, detachment and enlargement scores with stated thresholds.
 **Derived:** the gate implication from all legs passing and the NEGATIVE.
 
-**Built on.** `CanonicalEconomicState`, wired into the headline; neighbouring draft stages
+**Built on.** `CanonicalEconomicState`, wired into the headline; neighbouring stages
 1467--1516 are prose-headline only, not imported.
 
 **Status: PARTIAL.** Bridge/interface layer only; the headline is wired to the existing theorem named under Built on, and no duplicate scalar stage is claimed. Joining to measured quantities, where the roadmap requires
@@ -35,6 +35,8 @@ it, is not done in this file and is not claimed.
 
 **Not claimed.** No claim that the empirical gate is passed; this formalises the gate, the measurements that would pass it are not supplied here. The witness numbers are
 illustrative stated numbers, not measurements.
+
+**Priority 3 fix.** `gate_of_legs` is the scalar headline. `two_legs_not_gate_NEGATIVE` drops `he : 0 < e` only, now stated explicitly. `witness_concrete` applies `gate_of_legs`. `bridge_witness` applies `formula_empirical_gate` at the landed witness state. Status remains PARTIAL.
 -/
 
 
@@ -52,11 +54,12 @@ theorem gate_legs {p d e : ℝ} (h : empiricalGate p d e) :
 theorem gate_of_legs {p d e : ℝ} (hp : 1 / 2 ≤ p) (hd : d ≤ 1 / 10)
     (he : 0 < e) : empiricalGate p d e := ⟨hp, hd, he⟩
 
-/-- NEGATIVE: two legs passing with enlargement absent fails the gate. -/
+/-- NEGATIVE: `he : 0 < e` is dropped from `gate_of_legs`.
+Persistence and detachment legs hold; the empirical gate fails. -/
 theorem two_legs_not_gate_NEGATIVE :
-    (1:ℝ) / 2 ≤ 3 / 4 ∧ (1:ℝ) / 20 ≤ 1 / 10 ∧
+    (1:ℝ) / 2 ≤ 3 / 4 ∧ (1:ℝ) / 20 ≤ 1 / 10 ∧ ¬ (0:ℝ) < 0 ∧
     ¬ empiricalGate (3 / 4) (1 / 20) 0 := by
-  refine ⟨by norm_num, by norm_num, ?_⟩
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
   intro h
   exact lt_irrefl 0 h.2.2
 
@@ -69,10 +72,20 @@ theorem formula_empirical_gate {p d e : ℝ} (h : empiricalGate p d e) {I P J : 
   ·
     exact ⟨(CanonicalEconomicState.accessors_eq_fields sstate).1, (CanonicalEconomicState.accessors_eq_fields sstate).2.1, (CanonicalEconomicState.accessors_eq_fields sstate).2.2.1, (CanonicalEconomicState.accessors_eq_fields sstate).2.2.2.1⟩
 
-theorem witness_concrete :
-    empiricalGate (3 / 4) (1 / 20) 2 := by
-  unfold empiricalGate
-  norm_num
+/-- Witness: `gate_of_legs` at stated numbers. -/
+theorem witness_concrete : empiricalGate (3 / 4) (1 / 20) 2 :=
+  gate_of_legs (by norm_num) (by norm_num) (by norm_num)
+
+/-- Bridge witness: `formula_empirical_gate` at stated numbers and
+the landed witness state. -/
+theorem bridge_witness :
+    ((1:ℝ) / 2 ≤ 3 / 4 ∧ (1:ℝ) / 20 ≤ 1 / 10 ∧ (0:ℝ) < 2) ∧
+    (CanonicalEconomicState.capital CanonicalEconomicState.witnessState = CanonicalEconomicState.witnessState.K ∧
+      CanonicalEconomicState.computeCapacity CanonicalEconomicState.witnessState = CanonicalEconomicState.witnessState.Kc ∧
+      CanonicalEconomicState.cash CanonicalEconomicState.witnessState = CanonicalEconomicState.witnessState.stocks.cash ∧
+      CanonicalEconomicState.reserve CanonicalEconomicState.witnessState = CanonicalEconomicState.witnessState.stocks.reserve) :=
+  formula_empirical_gate
+    (gate_of_legs (by norm_num) (by norm_num) (by norm_num)) CanonicalEconomicState.witnessState
 
 #print axioms FormulaEmpiricalGate.empiricalGate
 #print axioms FormulaEmpiricalGate.gate_legs
@@ -80,6 +93,8 @@ theorem witness_concrete :
 #print axioms FormulaEmpiricalGate.two_legs_not_gate_NEGATIVE
 #print axioms FormulaEmpiricalGate.formula_empirical_gate
 #print axioms FormulaEmpiricalGate.witness_concrete
+
+#print axioms FormulaEmpiricalGate.bridge_witness
 
 end
 
