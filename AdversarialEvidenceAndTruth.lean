@@ -68,7 +68,7 @@ unbounded scale while the budget is spent),
 subscriptions; uncorrecting rounds leave residual error unchanged).
 
 **Built on.** Stage 1143 (`AdversarialComputeEvidence.false_job_unprofitable`,
-`underaudit_profits`, `common_mode_floor`, `collusion_threshold`,
+`underaudit_profits`, `common_mode_floor`, `authorised_threshold_admits_and_pays`,
 `independent_meters`), Stage 1218 (`EndogenousComputeEvidenceQuality`
 `quality_moves_receipts`, `optimal_quality_exists`, `quality_deterrence_joint`,
 `quality_not_truth`, `perfect_evidence_not_free`), Stage 1219
@@ -759,7 +759,7 @@ theorem recognition_not_truth_at_package {P : Type*} (p : TruthPackage ι A)
     RightsObligations.total (EscPrimitives.triggered
         (ComputeEventStateContracts.useContract buyer op price) [e] {e.id})
       = price :=
-  AdversarialComputeEvidence.collusion_threshold (P := P) (A := A)
+  AdversarialComputeEvidence.authorised_threshold_admits_and_pays (P := P) (A := A)
     (auth := p.regime.auth) (k := p.regime.k) (w := w) (t := t) (r := r) buyer op
     price e hdone hk h1 h2
 
