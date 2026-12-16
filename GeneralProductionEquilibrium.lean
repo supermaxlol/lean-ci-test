@@ -444,23 +444,18 @@ theorem drs_equilibrium {e : EquilibriumEconomy}
     exact div_pos ha hden
   refine ⟨?_, ?_, hp, hq, ?_, ?_, ?_, ?_, ?_⟩
   · unfold demand drsPrice drsQuantity
-    field_simp
-    ring
+    field_simp <;> ring
   · unfold drsSupply drsPrice drsQuantity
-    field_simp
-    ring
+    field_simp <;> ring
   · unfold drsPrice drsQuantity
-    field_simp
-    ring
+    field_simp <;> ring
   · unfold drsPrice drsQuantity
-    field_simp
-    ring
+    field_simp <;> ring
   · have hprofit : drsPrice e * drsQuantity e
         - e.curvature / 2 * drsQuantity e ^ 2
         = drsPrice e ^ 2 / (2 * e.curvature) := by
       unfold drsPrice drsQuantity
-      field_simp
-      ring
+      field_simp <;> ring
     rw [hprofit]
     exact div_pos (sq_pos_of_pos hp) (by linarith)
   · unfold drsPrice
@@ -532,8 +527,7 @@ theorem leontief_equilibrium {e : EquilibriumEconomy}
     · rw [hprice_cases h, min_eq_left h]
       unfold demand
       have hb' : e.b ≠ 0 := hb.ne'
-      field_simp
-      ring
+      field_simp <;> ring
     · rw [hprice_cases' h]
       unfold leontiefQuantity
       rw [min_eq_right h]
@@ -597,8 +591,7 @@ theorem heterogeneous_selection {e : EquilibriumEconomy}
       = e.wage * (e.prodHigh - e.prodLow)
         / (e.prodLow * e.prodHigh) := by
     unfold cutoffLow cutoffHigh
-    field_simp
-    ring
+    field_simp <;> ring
   refine ⟨hcut, fun p : ℝ => fun hp : p < cutoffHigh e =>
     ⟨by linarith, by linarith⟩,
     fun p : ℝ => fun hp1 : cutoffHigh e ≤ p =>

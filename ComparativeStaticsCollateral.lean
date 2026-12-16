@@ -95,7 +95,7 @@ def investmentAtRequirement (own req land sought : ℝ) : ℝ :=
 plus the borrowing bound exactly cover the amount sought.
 Below it collateral binds; above it investment is the amount
 sought. -/
-def kinkChi (own land sought : ℝ) : ℝ :=
+noncomputable def kinkChi (own land sought : ℝ) : ℝ :=
   (sought - own) / land
 
 /-- Leakage-adjusted R0 investment at audit rate `a`: subscribed
@@ -103,7 +103,7 @@ funds are scaled by the deterrence ratio `a * F / price`,
 capped at one. Below the deterrence bound `a * F < price`
 false reports pay (Stage 1143) and effective subscriptions
 shrink with the audit rate. Used only for the NEGATIVE. -/
-def r0AuditedInvestment
+noncomputable def r0AuditedInvestment
     (own subscribed sought price F a : ℝ) : ℝ :=
   CollateralConstraint.investmentR0At own
     (subscribed * min 1 (a * F / price)) sought
