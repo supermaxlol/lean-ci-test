@@ -310,7 +310,7 @@ structure Binding (par : ComputeEquilibriumParams I κ J)
 
 #print axioms HouseholdOptimalityBinding.Binding
 
-omit [DecidableEq J] [Nonempty I] in
+omit [Nonempty I] in
 /-- **The binding package at a regime date.** On the Stage 1254
 invariant domain, at a selection satisfying the Stage 1255
 regime, labour, consumption demand, saving with no-borrowing
@@ -540,7 +540,7 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
 
 #print axioms HouseholdOptimalityBinding.binding_of_regime
 
-omit [DecidableEq J] [Nonempty I] in
+omit [Nonempty I] in
 /-- **Binding on the equilibrium path tuple.** At every date
 before the horizon of a Stage 1256 equilibrium, the household
 package holds at that date's own state and selection — not at
@@ -571,7 +571,6 @@ theorem equilibrium_household_binding
 
 #print axioms HouseholdOptimalityBinding.equilibrium_household_binding
 
-omit [DecidableEq J] in
 /-- **Pinning `κ` from household choices, under the named
 identification.** If `par.κ = OwnershipShareMap.weightsOf par`
 (Stage 1257) and the used rule agrees with the capped voted
