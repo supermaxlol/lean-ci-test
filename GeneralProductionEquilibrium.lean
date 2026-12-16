@@ -358,7 +358,7 @@ theorem complementary_equilibrium_exists
       p * excess e supply p = 0 := by
   by_cases hlo : excess e supply 0 ≤ 0
   · exact ⟨0, le_rfl, hlo, by ring⟩
-  · push_neg at hlo
+  · push Not at hlo
     have hcont' : ContinuousOn (excess e supply)
         (Set.Icc 0 pbar) := by
       unfold excess demand
@@ -444,18 +444,18 @@ theorem drs_equilibrium {e : EquilibriumEconomy}
     exact div_pos ha hden
   refine ⟨?_, ?_, hp, hq, ?_, ?_, ?_, ?_, ?_⟩
   · unfold demand drsPrice drsQuantity
-    field_simp <;> ring
+    field_simp; ring
   · unfold drsSupply drsPrice drsQuantity
-    field_simp <;> ring
+    field_simp
   · unfold drsPrice drsQuantity
-    field_simp <;> ring
+    field_simp
   · unfold drsPrice drsQuantity
-    field_simp <;> ring
+    field_simp; ring
   · have hprofit : drsPrice e * drsQuantity e
         - e.curvature / 2 * drsQuantity e ^ 2
         = drsPrice e ^ 2 / (2 * e.curvature) := by
       unfold drsPrice drsQuantity
-      field_simp <;> ring
+      field_simp; ring
     rw [hprofit]
     exact div_pos (sq_pos_of_pos hp) (by linarith)
   · unfold drsPrice
@@ -528,7 +528,7 @@ theorem leontief_equilibrium {e : EquilibriumEconomy}
       rw [hprice_cases h, min_eq_left h]
       unfold demand
       have hb' : e.b ≠ 0 := hb.ne'
-      field_simp <;> ring
+      field_simp; ring
     · rw [hprice_cases' h]
       unfold leontiefQuantity
       rw [min_eq_right h]
@@ -592,7 +592,7 @@ theorem heterogeneous_selection {e : EquilibriumEconomy}
       = e.wage * (e.prodHigh - e.prodLow)
         / (e.prodLow * e.prodHigh) := by
     unfold cutoffLow cutoffHigh
-    field_simp <;> ring
+    field_simp
   refine ⟨hcut, fun p : ℝ => fun hp : p < cutoffHigh e =>
     ⟨by linarith, by linarith⟩,
     fun p : ℝ => fun hp1 : cutoffHigh e ≤ p =>
@@ -636,7 +636,7 @@ theorem innovation_shift {e : EquilibriumEconomy}
   have hsave : e.unitCost - postInnovationCost e
       = e.unitCost * (1 - 1 / e.step) := by
     unfold postInnovationCost
-    field_simp <;> ring
+    field_simp
   have hpos : 0 < e.unitCost * (1 - 1 / e.step) := by
     have h1 : (1 : ℝ) / e.step < 1 := by
       rw [div_lt_one hs]
@@ -646,7 +646,7 @@ theorem innovation_shift {e : EquilibriumEconomy}
   · have hdem : demand e (postInnovationCost e)
         - crsQuantity e
         = e.b * (e.unitCost - postInnovationCost e) := by
-      simp only [demand, crsQuantity] <;> ring
+      simp only [demand, crsQuantity] ; ring
     rw [hdem, hsave]
     ring
   · intro hcap
@@ -738,17 +738,17 @@ theorem discontinuous_supply_no_equilibrium_NEGATIVE :
   constructor
   · rintro ⟨p, hp⟩
     by_cases h : p < 2
-    · rw [if_pos h] at hp
+    · rw [ite_eq_left h] at hp
       linarith
-    · rw [if_neg h] at hp
-      push_neg at h
+    · rw [ite_eq_right h] at hp
+      push Not at h
       linarith
   · rintro ⟨p, hp0, hle, hcomp⟩
     by_cases h : p < 2
-    · rw [if_pos h] at hle hcomp
+    · rw [ite_eq_left h] at hle hcomp
       nlinarith
-    · rw [if_neg h] at hle hcomp
-      push_neg at h
+    · rw [ite_eq_right h] at hle hcomp
+      push Not at h
       nlinarith
 
 #print axioms GeneralProductionEquilibrium.discontinuous_supply_no_equilibrium_NEGATIVE

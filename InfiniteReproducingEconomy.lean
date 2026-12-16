@@ -172,8 +172,6 @@ any number about a real economy.
 
 noncomputable section
 
-namespace InfiniteReproducingEconomy
-
 open Filter Topology
 open DynamicComputeEquilibriumState
 open EndogenousDateConsistency
@@ -206,7 +204,9 @@ structure InfiniteReproducingEconomy where
   convergence1330 : Prop
   convergence1330_holds : convergence1330
 
-#print axioms InfiniteReproducingEconomy.InfiniteReproducingEconomy
+#print axioms InfiniteReproducingEconomy
+
+namespace InfiniteReproducingEconomy
 
 /-- **Construction from the assumptions.** The infinite object
 is Stage 1276 `basinEquilibrium`; each finite object is Stage
@@ -249,6 +249,7 @@ def ofAssumptions
 
 #print axioms InfiniteReproducingEconomy.ofAssumptions
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Finite restrictions equal the infinite limit.** At every
 horizon and every date the finite equilibrium's state,
 selection, price and Stage 1273 projection equal the infinite
@@ -281,6 +282,7 @@ theorem finite_restriction_eq_infinite
 #print axioms
   InfiniteReproducingEconomy.finite_restriction_eq_infinite
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Same tuple, every leg, at every date.** Domain
 membership, derived regime, literal consistency and clearing
 for the defined context at unit cost, production with the
@@ -375,6 +377,7 @@ theorem same_tuple_legs
 
 #print axioms InfiniteReproducingEconomy.same_tuple_legs
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The limit is the stationary tuple of the same economy.**
 The one path converges componentwise to the Stage 1273
 stationary tuple — goods and compute stocks, shares, hours,
@@ -440,6 +443,7 @@ theorem limit_is_stationary_tuple
 
 #print axioms InfiniteReproducingEconomy.limit_is_stationary_tuple
 
+omit [DecidableEq J] in
 /-- **Ownership limit in the grant regime, identified with the
 stationary shares.** Under constant issuance `γ > 0` and
 constant rule `lam < 1` along the path and the identification
@@ -488,6 +492,7 @@ theorem ownership_grant_limit
 
 #print axioms InfiniteReproducingEconomy.ownership_grant_limit
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Viability criterion, quantified over budgets.** Forever
 viability iff every date clears, cumulative shortfall is
 bounded by the opening compute stock above the floor, cumulative
@@ -498,7 +503,7 @@ quantified over budgets: joining a budget to this economy's
 dated stocks is not a landed identification and is not asserted
 here. -/
 theorem viability_criterion
-    (E : InfiniteReproducingEconomy (I := I) (κ := κ) (J := J)
+    (_E : InfiniteReproducingEconomy (I := I) (κ := κ) (J := J)
       (P := P)) :
     (∀ (bud : ComputeFirmBudgetPath.Budget)
         (Kc I' δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
@@ -527,6 +532,7 @@ theorem viability_criterion
 
 #print axioms InfiniteReproducingEconomy.viability_criterion
 
+omit [DecidableEq J] in
 /-- **Headline: one infinite reproducing economy.** Finite
 restrictions equal the infinite path at every date; every date
 of the one tuple carries the production, household, investment,
@@ -639,6 +645,7 @@ theorem infinite_reproducing_economy
 #print axioms
   InfiniteReproducingEconomy.infinite_reproducing_economy
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Boundaries (NEGATIVE).** The price on this tuple is the
 unit-cost pin at every date, so no price discovery away from
 unit cost is part of this economy; accumulation without
@@ -683,6 +690,7 @@ theorem boundaries_negative
 
 #print axioms InfiniteReproducingEconomy.boundaries_negative
 
+omit [DecidableEq J] in
 /-- **Acceptance tests.** The acceptance table in theorem
 form for one economy: finite restriction equals infinite at
 horizon `0` and at every horizon, same-tuple legs at date `0`,
