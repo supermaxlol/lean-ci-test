@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
+import HouseholdOptimalityBinding
 
 /-!
 # Non-employment household equilibrium (Stage 1430)
@@ -45,6 +46,11 @@ subsistence constraints.
 **Not claimed.** No claim that households optimise this way, that
 prices take supplied values, or that ownership income suffices for
 subsistence.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`HouseholdOptimalityBinding.equilibrium_household_binding`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace NonEmploymentHouseholdEquilibrium
@@ -103,6 +109,27 @@ theorem witness_concrete :
     norm_num [OwnershipDistribution.cdDemand]
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `HouseholdOptimalityBinding.equilibrium_household_binding`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {I : Type*} {κ : Type*} {J : Type*}
+  {P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J]
+  [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
+  DynamicComputeEquilibriumState.ParamsValid par →
+    ∀ (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
+      (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium par menu b T),
+      0 < b.Kmin →
+        0 ≤ b.Kcmin →
+          ∀ t < T,
+            HouseholdOptimalityBinding.Binding par (eq.state t) (eq.sel t) ∧
+              eq.price t = JointComputeFactorChoice.unitCost par.q par.a ∧
+                (eq.state (t + 1)).x = ConstrainedShares.stepK (eq.sel t).γi (eq.sel t).lamUsed par.κ (eq.state t).x ∧
+                  (t + 1 < T → ∑ i, par.μ i * (eq.state (t + 1)).ℓ i = (eq.sel (t + 1)).L) :=
+  @HouseholdOptimalityBinding.equilibrium_household_binding
+#print axioms NonEmploymentHouseholdEquilibrium.headline_bridge
 
 end NonEmploymentHouseholdEquilibrium
 

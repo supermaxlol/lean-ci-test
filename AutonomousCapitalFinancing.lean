@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import FinancingClaims
+import EscReplacementAndDistribution
 
 /-!
 # Autonomous capital financing (Stage 1425)
@@ -180,6 +181,26 @@ theorem witness_nonvacuous :
     residual 100 40 25 35 = 0 ∧ gap 100 40 25 50 = 15 ∧
       investable 100 40 25 (1 / 5) = 40 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [residual, gap, investable]
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `EscReplacementAndDistribution.distributions_only_free`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {P : Type*} {b : RecognisedReceipts.DatedBook P}
+  {lines : ComputeFirmBudgetPath.Budget} {H : Type*} [Fintype H] (α : H → ℝ),
+  (∀ (i : H), 0 ≤ α i) →
+    ∑ i, α i = 1 →
+      ∀ (t : ℕ) (xs : List ℝ),
+        0 ≤ lines.distributions t →
+          lines.distributions t ≤
+              (EscFinancedProject.escBudget b lines).freeCash t - FormationLedgerCore.bufferNeeded xs →
+            lines.distributions t ≤ (EscFinancedProject.escBudget b lines).freeCash t ∧
+              FormationLedgerCore.CashSafe ((EscFinancedProject.escBudget b lines).freeCash t - lines.distributions t)
+                  xs ∧
+                ∑ i, α i * lines.distributions t = lines.distributions t ∧ ∀ (i : H), 0 ≤ α i * lines.distributions t :=
+  @EscReplacementAndDistribution.distributions_only_free
+#print axioms AutonomousCapitalFinancing.headline_bridge
 
 end AutonomousCapitalFinancing
 

@@ -12,22 +12,19 @@ Full Formula roadmap 1467--1516, Stage 1472: `RegimeComparisonKernel`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is bridge_headline as a bridge leg
+(`bridge_headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
-this stage proves only the stated scalar layer of that reading.
+this file is a bridge/interface file only: duplicate scalar content is removed, and only the bridge corollary, NEGATIVE and witness remain.
 
 **Results.**
 
 * `RegimeMargins`
 * `weakestRegimeMargin`
 * `ownershipAdvantage`
-* `weakest_le_ownership`
-* `advantage_pos_iff`
 * `ownership_positive_weakest_negative_NEGATIVE`
-* `headline`
 * `witness_concrete`
-* `cited_leg`
+* `bridge_headline`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -40,12 +37,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-mentioned only and not
 imported here.
 
 **Not claimed.** No claim a welfare ranking of regimes, or that the margins are measured. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace RegimeComparisonKernel
 
@@ -64,14 +62,6 @@ def weakestRegimeMargin (r : RegimeMargins) : ℝ :=
 def ownershipAdvantage (r : RegimeMargins) : ℝ :=
   r.ownershipMargin - r.debtMargin
 
-theorem weakest_le_ownership (r : RegimeMargins) :
-    weakestRegimeMargin r ≤ r.ownershipMargin :=
-  le_trans (min_le_right _ _) (min_le_left _ _)
-
-theorem advantage_pos_iff (r : RegimeMargins) :
-    0 < ownershipAdvantage r ↔ r.debtMargin < r.ownershipMargin := by
-  unfold ownershipAdvantage; constructor <;> intro h <;> linarith
-
 /-- NEGATIVE: positive ownership margin does not make every regime
 margin positive. -/
 theorem ownership_positive_weakest_negative_NEGATIVE :
@@ -79,20 +69,13 @@ theorem ownership_positive_weakest_negative_NEGATIVE :
     ownershipAdvantage ⟨-1, 1, 2, 1⟩ = 1 := by
   unfold weakestRegimeMargin ownershipAdvantage; norm_num
 
-theorem headline (r : RegimeMargins)
-    (h : r.debtMargin < r.ownershipMargin) :
-    0 < ownershipAdvantage r ∧
-    weakestRegimeMargin r ≤ r.ownershipMargin :=
-  ⟨(advantage_pos_iff r).2 h, weakest_le_ownership r⟩
-
 theorem witness_concrete :
     weakestRegimeMargin ⟨1, 2, 3, 4⟩ = 1 ∧
     ownershipAdvantage ⟨1, 2, 3, 4⟩ = 1 := by
   unfold weakestRegimeMargin ownershipAdvantage; norm_num
 
-/-- Cited landed leg, whole: Stage regime-comparison witness at matched
-primitives (`regime_comparison_witness`). -/
-theorem cited_leg :
+/-- Bridge headline: corollary/instantiation of the existing theorem named in the audit; duplicate scalar content removed. PARTIAL interface only. -/
+theorem bridge_headline  :
     RegimeComparisonFrame.replacementShare ![1 / 2, 1 / 2] ![1, 2]
         (3 / 2) = 5 / 6 ∧
       (5 / 6 : ℝ) * 1 ≠ min (3 / 2) 1 :=
@@ -102,12 +85,9 @@ theorem cited_leg :
 #print axioms RegimeComparisonKernel.RegimeMargins
 #print axioms RegimeComparisonKernel.weakestRegimeMargin
 #print axioms RegimeComparisonKernel.ownershipAdvantage
-#print axioms RegimeComparisonKernel.weakest_le_ownership
-#print axioms RegimeComparisonKernel.advantage_pos_iff
 #print axioms RegimeComparisonKernel.ownership_positive_weakest_negative_NEGATIVE
-#print axioms RegimeComparisonKernel.headline
 #print axioms RegimeComparisonKernel.witness_concrete
-#print axioms RegimeComparisonKernel.cited_leg
+#print axioms RegimeComparisonKernel.bridge_headline
 
 end
 

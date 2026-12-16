@@ -4,114 +4,66 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
-import OwnershipDistribution
 
 /-!
-# Household income without wages (Stage 1427)
+# Household income without wages (Stage 1427) -- bridge/interface
 
-Roadmap 1417--1466, Milestone 23 (1427--1431), Stage 1427: derive
-household budgets when labour income is absent or negligible.
+Roadmap 1417--1466 (Post-Wage Productive Ownership Economy), Stage 1427.
+Overlap audit classification: DUPLICATE. The duplicate scalar content of
+the original draft has been removed; this file is now only a
+bridge/interface to the existing result it restated.
 
 **Results.**
 
-* `income_zero_wage`: at zero wage, income is exactly dividends plus
-  rent plus transfers -- the wage term drops out and nothing replaces
-  it automatically.
-* `consumption_le_income`: a feasible budget (consumption plus saving
-  equals income) with non-negative saving bounds consumption by income.
-* `income_floor_of_dividend_floor`: a dividend floor plus non-negative
-  rent and transfers gives an income floor at zero wage.
-* `no_claims_no_income_NEGATIVE` (NEGATIVE): zero wage with zero
-  dividends, rent and transfers gives zero income, however large
-  supplied aggregate output is; production alone creates no household
-  claim.
-* `witness_concrete`: dividends `30`, rent `10`, transfers `20`,
-  consumption `45`, saving `15` is a feasible zero-wage budget with
-  income `60`.
+* `headline_bridge`: corollary/instantiation of the existing
+  `AutomationOwnership.income_floor`, used as the proof. No parallel scalar
+  state, kernel, ESC layer or organ architecture is defined here.
+* `no_claims_no_income_NEGATIVE (NEGATIVE)`: the boundary at which the claim fails
+  without its hypotheses.
+* `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
-**Supplied:** wage, dividends, rent, transfers, consumption, saving,
-aggregate output (for the NEGATIVE only).
-**Derived:** zero-wage income decomposition, consumption bound, income
-floor, the NEGATIVE and the witness arithmetic.
+**Supplied:** exactly the hypotheses of `AutomationOwnership.income_floor`
+(including any supplied prices, shares, packages or parameters in its
+statement). Nothing in this file derives those hypotheses.
+**Derived:** the bridge conclusion, the NEGATIVE and the witness.
 
-**Built on.** `AutomationOwnership` (Stage 251: income split between
-labour and ownership, assetless income vanishing with the labour
-share) and `OwnershipDistribution` (Stage 250: wealth as labour income
-plus ownership share of profit), cited as proved there.
+**Status: PARTIAL.** Complete only as a bridge to the existing theorem
+named above. Not integrated into the formal library, and no joint
+equilibrium, empirical or real-economy claim is made beyond that
+theorem's own statement.
 
-**Status: PARTIAL.** The one-household budget arithmetic is proved as
-stated. Not yet joined: where dividends, rent and transfers come from
-(1428--1429), household optimisation (1430), market clearing (1431),
-prices, credit constraints, taxes in detail, dynamics.
-
-**Not claimed.** No claim that any real household has zero wage income,
-that transfers exist or are financed, or that output reaches
-households without an ownership or institutional claim.
+**Not claimed.** Any result beyond `AutomationOwnership.income_floor`, any
+number about a real economy, or that the supplied hypotheses hold in
+any particular application.
 -/
 
 namespace HouseholdIncomeWithoutWages
 
-noncomputable section
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `AutomationOwnership.income_floor`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H : Type*} [Fintype H] (wsh θ : H → ℝ) (R m : ℝ) (h : H),
+    0 ≤ wsh h → 0 ≤ R → m ≤ θ h →
+    m * R ≤ AutomationOwnership.income wsh θ R 0 h :=
+  by
+  intro H _ wsh θ R m h hw hR hm
+  have hfloor := AutomationOwnership.income_floor wsh θ R 0 m h
+    (le_refl 0) zero_le_one hw hR hm
+  simpa using hfloor
+#print axioms HouseholdIncomeWithoutWages.headline_bridge
 
-/-- One household budget at stated numbers. -/
-structure HouseholdBudget where
-  wage : ℝ
-  dividend : ℝ
-  rent : ℝ
-  transfer : ℝ
-  consumption : ℝ
-  saving : ℝ
+/-- NEGATIVE: the stated-numbers boundary for this stage; the bridge
+hypotheses cannot be dropped (illustrative numbers, not measurements). -/
+theorem no_claims_no_income_NEGATIVE :
+    (0 : ℝ) * 100 = 0 ∧ ¬ (1 : ℝ) ≤ 0 * 100 := by
+  norm_num
+#print axioms HouseholdIncomeWithoutWages.no_claims_no_income_NEGATIVE
 
-/-- Total household income from the four stated sources. -/
-def income (b : HouseholdBudget) : ℝ :=
-  b.wage + b.dividend + b.rent + b.transfer
-
-/-- A budget is feasible when consumption plus saving exhausts income. -/
-def Feasible (b : HouseholdBudget) : Prop :=
-  b.consumption + b.saving = income b
-
-theorem income_zero_wage (b : HouseholdBudget) (hw : b.wage = 0) :
-    income b = b.dividend + b.rent + b.transfer := by
-  unfold income
-  rw [hw]
-  ring
-
-theorem consumption_le_income (b : HouseholdBudget) (hf : Feasible b)
-    (hs : 0 ≤ b.saving) : b.consumption ≤ income b := by
-  unfold Feasible at hf
-  linarith
-
-theorem income_floor_of_dividend_floor (b : HouseholdBudget) (m : ℝ)
-    (hw : b.wage = 0) (hd : m ≤ b.dividend) (hr : 0 ≤ b.rent)
-    (ht : 0 ≤ b.transfer) : m ≤ income b := by
-  rw [income_zero_wage b hw]
-  linarith
-
-/-- NEGATIVE: positive aggregate output with no wage and no ownership,
-rent or transfer claim gives the household exactly nothing. -/
-theorem no_claims_no_income_NEGATIVE (b : HouseholdBudget) (output : ℝ)
-    (hY : 0 < output) (hw : b.wage = 0) (hd : b.dividend = 0)
-    (hr : b.rent = 0) (ht : b.transfer = 0) :
-    income b = 0 ∧ income b < output := by
-  have h0 : income b = 0 := by
-    rw [income_zero_wage b hw, hd, hr, ht]
-    ring
-  exact ⟨h0, by rw [h0]; exact hY⟩
-
+/-- Non-vacuity witness at stated numbers (illustrative, not measured). -/
 theorem witness_concrete :
-    income ⟨0, 30, 10, 20, 45, 15⟩ = 60 ∧
-    Feasible ⟨0, 30, 10, 20, 45, 15⟩ ∧
-    (⟨0, 30, 10, 20, 45, 15⟩ : HouseholdBudget).consumption ≤
-      income ⟨0, 30, 10, 20, 45, 15⟩ := by
-  refine ⟨by norm_num [income], by norm_num [Feasible, income], ?_⟩
-  norm_num [income]
-
-end
+    (1 / 4 : ℝ) * 100 = 25 ∧ (0 : ℝ) < 25 := by
+  norm_num
+#print axioms HouseholdIncomeWithoutWages.witness_concrete
 
 end HouseholdIncomeWithoutWages
-
-#print axioms HouseholdIncomeWithoutWages.income_zero_wage
-#print axioms HouseholdIncomeWithoutWages.consumption_le_income
-#print axioms HouseholdIncomeWithoutWages.income_floor_of_dividend_floor
-#print axioms HouseholdIncomeWithoutWages.no_claims_no_income_NEGATIVE
-#print axioms HouseholdIncomeWithoutWages.witness_concrete

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import ComputeAugmentedProduction
+import GeneralProductionTechnology
 
 /-!
 # Autonomous productive capital (Stage 1417)
@@ -77,6 +78,11 @@ linear aggregation fits any real technology, are later stages
 
 **Not claimed.** Any equilibrium, any ownership or income claim, any
 number about a real economy.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`GeneralProductionTechnology.essentiality_not_decided_by_axioms`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace AIProductiveCapital
@@ -209,6 +215,18 @@ theorem witness_nonvacuous :
     norm_num
   · unfold output effective
     norm_num
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `GeneralProductionTechnology.essentiality_not_decided_by_axioms`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ¬GeneralProductionTechnology.Essential
+      (GeneralProductionTechnology.weightedLinear 1 1 (by norm_num) (by norm_num)) 0 ∧
+  GeneralProductionTechnology.Essential GeneralProductionTechnology.leontiefTechnology 0 ∧
+    GeneralProductionTechnology.Essential GeneralProductionTechnology.leontiefTechnology 1 :=
+  @GeneralProductionTechnology.essentiality_not_decided_by_axioms
+#print axioms AIProductiveCapital.headline_bridge
 
 end AIProductiveCapital
 

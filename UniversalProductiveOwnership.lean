@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
+import EndogenousWealthDistribution
 
 /-!
 # Universal productive ownership (Stage 1429)
@@ -43,6 +44,11 @@ rights attached to shares.
 
 **Not claimed.** No claim that equal issuance is adopted, lawful, or
 stable under trading; no claim about any real distribution.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`EndogenousWealthDistribution.grant_interior_limit_joined`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace UniversalProductiveOwnership
@@ -91,6 +97,40 @@ theorem witness_concrete :
   norm_num [equalShare, Finset.sum_const, Finset.card_univ]
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `EndogenousWealthDistribution.grant_interior_limit_joined`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {I : Type*} {κ : Type*} {J : Type*}
+  [Fintype I] [DecidableEq I] [Nonempty I] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
+  (γ lam : ℝ),
+  0 < γ →
+    0 ≤ lam →
+      lam < 1 →
+        (∀ (j : I), 0 < par.βi j) →
+          ∃ ss,
+            VotedOwnership.Simplex ss ∧
+              ConstrainedShares.stepK γ lam (OwnershipShareMap.weightsOf par) ss = ss ∧
+                (∀ (x0 : I → ℝ),
+                    VotedOwnership.Simplex x0 →
+                      ∀ (i : I),
+                        Filter.Tendsto
+                          (fun t => UnequalPatienceComputeGE.sharePath γ lam (OwnershipShareMap.weightsOf par) x0 t i)
+                          Filter.atTop (nhds (ss i))) ∧
+                  (∀ (ss' : I → ℝ),
+                      VotedOwnership.Simplex ss' →
+                        ConstrainedShares.stepK γ lam (OwnershipShareMap.weightsOf par) ss' = ss' → ss' = ss) ∧
+                    (∀ (i j : I), par.βi i < par.βi j → ss i < ss j) ∧
+                      (∀ (i : I), (1 - lam) * γ / ↑(Fintype.card I) / (1 + γ) ≤ ss i ∧ 0 < ss i) ∧
+                        (∀ (i : I),
+                            ss i ≤ 1 - (↑(Fintype.card I) - 1) * ((1 - lam) * γ / ↑(Fintype.card I) / (1 + γ))) ∧
+                          CaptureConcentration.herf ss ≤
+                              1 - (↑(Fintype.card I) - 1) * ((1 - lam) * γ / ↑(Fintype.card I) / (1 + γ)) ∧
+                            1 / ↑(Fintype.card I) ≤ CaptureConcentration.herf ss :=
+  @EndogenousWealthDistribution.grant_interior_limit_joined
+#print axioms UniversalProductiveOwnership.headline_bridge
 
 end UniversalProductiveOwnership
 
