@@ -364,6 +364,7 @@ theorem coherent_register_book
           s.budget.financeIn s.date - s.budget.inputCost s.date -
           s.budget.wages s.date - s.budget.maintenance s.date -
           s.budget.capex s.date - s.budget.distributions s.date := by
+  classical
   have h : VotedOwnership.Simplex s.x ∧
         (∀ (α : I → ℝ), ∑ i, α i = 1 → ∀ (p q c δct : ℝ),
           δct * s.Kc = (∑ j, s.register.wear j s.date) +

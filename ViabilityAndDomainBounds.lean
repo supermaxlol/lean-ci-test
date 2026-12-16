@@ -884,6 +884,7 @@ theorem governance_cost_bound
           ∑ s ∈ Finset.range t, c s
             ≤ ComputeEquilibriumViability.viabilitySlack
                 path.budget t := by
+  classical
   have h : ComputeProjectViabilityPath.Viable
           (ComputeEquilibriumViability.governanceBudget
             path.budget c)
@@ -978,8 +979,9 @@ theorem equilibrium_viability_bounds
         + ∑ s ∈ Finset.range t, (eq.state 0).budget.net s) ∧
     ∀ t : ℕ, t ≤ T →
       (eq.state 0).budget.reserve t
-        ≤ (eq.state 0).budget.cash t :=
-  (ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative.{_, _, _, _, _, 0}
+        ≤ (eq.state 0).budget.cash t := by
+  classical
+  exact (ComputeEquilibriumViability.viable_equilibrium_exists_iff_cumulative.{_, _, _, _, _, 0}
     par tr T Terminal eq inv hinv B).1.mp h
 
 #print axioms ViabilityAndDomainBounds.equilibrium_viability_bounds

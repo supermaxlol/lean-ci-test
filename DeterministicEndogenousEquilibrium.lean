@@ -373,18 +373,24 @@ theorem same_tuple_legs (par : ComputeEquilibriumParams I κ J)
     (eq.eq.state (t + 1)).x
         = ConstrainedShares.stepK (eq.eq.sel t).γi
             (eq.eq.sel t).lamUsed par.κ (eq.eq.state t).x := by
-  obtain ⟨hid, hspend, hYpos, hprice⟩ :=
-    endogenous_identification (par := par) (V := V) (menu := menu)
-      (b := b) (T := T) (eq := eq.eq) (hbK := hbK) (hbKc := hbKc)
-      (t := t) (ht := ht)
-  obtain ⟨gc, C, x, alloc, w, r, hgc, hallocBR, hjoint, hclears,
-    hfund⟩ := hid
   have hr : DerivedRegime par b (eq.eq.state t) (eq.eq.sel t) :=
     eq.eq.regime t ht
   have hdom : (eq.eq.state t)
       ∈ InvariantDomainAndTruncation.InvariantStates par menu b :=
     eq.eq.inDomain t ht.le
   have hsimplex := hdom.2.2.2.2.2.1
+  have : Nonempty I := by
+    by_contra hne
+    have : IsEmpty I := ⟨fun i => hne ⟨i⟩⟩
+    have hsum : ∑ i, (eq.eq.state t).x i = 1 := hsimplex.2
+    rw [Fintype.sum_empty] at hsum
+    exact zero_ne_one hsum
+  obtain ⟨hid, hspend, hYpos, hprice⟩ :=
+    endogenous_identification (par := par) (V := V) (menu := menu)
+      (b := b) (T := T) (eq := eq.eq) (hbK := hbK) (hbKc := hbKc)
+      (t := t) (ht := ht)
+  obtain ⟨gc, C, x, alloc, w, r, hgc, hallocBR, hjoint, hclears,
+    hfund⟩ := hid
   have hfund' : FirmComputeInvestmentFunding.Funding
       (savingsAt par (eq.eq.state t) (eq.eq.sel t))
       (eq.eq.sel t).retained (eq.eq.sel t).alloc
@@ -451,6 +457,13 @@ theorem deterministic_exists (par : ComputeEquilibriumParams I κ J)
           (ctxOf par (state t) (sel t)) (state t).toDynamicState
           (JointComputeFactorChoice.unitCost par.q par.a) ∧
         Step' par (sel t) (state t) (state (t + 1)) := by
+  have hsimplex := (hGood s0 hs0).1.2.2.2.2.2.1
+  have : Nonempty I := by
+    by_contra hne
+    have : IsEmpty I := ⟨fun i => hne ⟨i⟩⟩
+    have hsum : ∑ i, s0.x i = 1 := hsimplex.2
+    rw [Fintype.sum_empty] at hsum
+    exact zero_ne_one hsum
   obtain ⟨hfin, hinf⟩ :=
     endogenous_equilibrium_exists (par := par) (V := V)
       (menu := menu) (b := b) (Good := Good) (hGood := hGood)
@@ -700,8 +713,9 @@ theorem regression1256Boundaries :    ((∀ (par : ComputeEquilibriumParams I κ
         ∃ T' : ℕ,
           ¬ ComputeProjectViabilityPath.Viable b Kc Iu δw δr
               δo Clearing B T' ∧
-          b.cash0 + q * (Kc 0 - B) < T' * s) :=
-  EndogenousFiniteHorizonExistence.boundaries_wave11
+          b.cash0 + q * (Kc 0 - B) < T' * s) := by
+  classical
+  exact EndogenousFiniteHorizonExistence.boundaries_wave11
     (I := I) (κ := κ) (J := J) (P := P) (ι := ι)
 
 #print axioms

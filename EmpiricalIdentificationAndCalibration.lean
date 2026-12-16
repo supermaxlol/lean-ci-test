@@ -103,7 +103,7 @@ is not confirmed, and here not even the regime is selected.
 
 namespace EmpiricalIdentificationAndCalibration
 
-variable {I : Type*} [Fintype I] [DecidableEq I]
+variable {I : Type*} [Fintype I]
 
 /-- The identification fibre of an observable map over a target:
 every point the map sends exactly to the target. Calibration to a
@@ -159,7 +159,8 @@ nonnegative tolerance the exact fibre sits inside the approximate
 fibre: tolerance only ever adds economies. -/
 theorem exact_fibre_subset_approx [Nonempty I]
     (y : ObservableMap.ObservableVector) {ε : ℝ} (hε : 0 ≤ ε) :
-    IdentificationFibre IdentificationLimits.regimeObservables y ⊆
+    IdentificationFibre
+        (IdentificationLimits.regimeObservables (I := I)) y ⊆
       approxFibre y ε := by
   intro e he
   have hobs : IdentificationLimits.regimeObservables e = y := he
