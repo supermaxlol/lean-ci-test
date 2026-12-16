@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL supplied-assignment result. Separation is a property of a supplied role assignment. Arising or persistence of separated assignments in equilibrium is OPEN.
+
 -/
 import RepeatedComputeIssuanceVoting
 import UnequalPatienceComputeVoting
@@ -174,8 +177,7 @@ assignment with the gate legs carried in quantified form, not as a
 general equilibrium existence theorem with endogenous rules (Wave
 10). The assignment, quotas, ballot, agenda and identity assignment
 are supplied; that separated assignments arise, persist, or are
-chosen is not claimed. Draft, not yet compiled; CI is the first
-compiler.
+chosen is not claimed. Integrated in the integrated library, compiled in the library; CI compiles the integrated library.
 
 **Not claimed.** Any number about a real economy; that separation
 is stable over dates; that identities are unique in the world; that

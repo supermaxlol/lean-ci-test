@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL corollary bundle. Audit, budget, meter and appeal formulas are cited arithmetic or probability legs. Collusion and job falsity are not modelled in the threshold result.
+
 -/
 import ComputeEventStateContracts
 import TruthfulReporting
@@ -38,7 +41,7 @@ report jobs it did not run, meters may fail together, and buyers may appeal.
 1055 (`all_wrong_vanishes`), Stage 1056 (`rounds_error`, `rounds_vanish`), Stage 1062
 (`false_recognised`), Stage 1142 (`certified_not_done`).
 
-**Status: PROVED** for the stated model: risk-neutral operator, known audit rate and fine.
+**Status: PARTIAL. Corollary bundle. Arithmetic and probability formulas only. Collusion and falsity of a job are not modelled in the threshold theorem.
 
 **Not claimed.** That real fines can be collected. Any number about real meters.
 -/

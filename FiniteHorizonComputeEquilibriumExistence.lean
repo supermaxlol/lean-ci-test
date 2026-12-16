@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** NEGATIVE-superseded. VACUOUS headline. Consistency hypothesis is unsatisfiable by Stage 1247. Existence is OPEN. Per-date clearing remains conditional on supplied attainability and boundary signs.
+
 -/
 import ComputeBudgetWalrasConsistency
 import ContractGovernanceCorrespondence
@@ -10,10 +13,10 @@ import TiedBottleneckRentAllocation
 import StationaryProductiveComputePath
 
 /-!
+Status: NEGATIVE-superseded. VACUOUS. Existence is OPEN. Stage 1247 audit shows the consistency hypothesis is unsatisfiable. This is not a former headline.
 # Finite-horizon compute equilibrium existence (Stage 1244)
 
-The principal existence theorem of the programme, in restricted
-form. Stages 1237–1243 built the joined state, the feasible set
+The former existence headline, in restricted form. It is VACUOUS as stated. Stage 1247 proves its consistency hypothesis unsatisfiable. Existence is OPEN. Stages 1237–1243 built the joined state, the feasible set
 and its invariance, the best-response correspondences, the
 excess-demand map and its Walras identity. This stage joins them
 over a finite horizon: feasible states, a clearing price at every
@@ -22,8 +25,8 @@ access fixed throughout, and a named terminal condition.
 
 **The engine, and why it is scalar.** Stage 1242's map has one
 price: the compute price, with goods as numéraire. Stage 1243's
-Walras weights are `(1, p, p, -1)` — the funding component enters
-with a minus sign, since it is investment less funds — so the
+Walras weights are `(1, p, p, -1)`: the funding component enters
+with a minus sign, since it is investment less funds: so the
 weights are not a simplex price vector, and the set-valued
 Gale–Nikaido–Debreu engine, whose hypothesis is Walras at simplex
 prices for a correspondence on price vectors, does not apply to
@@ -51,7 +54,7 @@ deliver, and its distance from exact clearing, is stated in
 their validity, the truncation, the initial feasible state, the
 per-date clearing contexts, the terminal condition form, and —
 per date and feasible state, as the named `DateConsistency`
-structure — labour aggregation, positivity, the two boundary
+structure: labour aggregation, positivity, the two boundary
 signs for the compute market, and attainability at any
 compute-clearing price: a supply best response aggregating to
 firm demand, a portfolio split funding the investment legs, the
@@ -66,36 +69,36 @@ force (Stage 1243 `walras_not_clearing`), and truncation caps
 every date, the successor state, feasibility and fixed rule
 along the whole path by Stage 1238 invariance, and the
 identification of the resulting path with the programme's
-economy — Stage 1174 `JointClearing`, Stage 1155 `ClearsAt`,
+economy: Stage 1174 `JointClearing`, Stage 1155 `ClearsAt`,
 Stage 1173 `Funding`, the derived spending share, and the Stage
 1024 finite-horizon projection.
 
 **Results.**
 * `FiniteHorizonEquilibrium`: data plus proof fields over the
-  Stage 1237 state — state and price paths, the supplied context
+  Stage 1237 state: state and price paths, the supplied context
   path, feasibility, boxed prices, Stage 1242 clearing selections,
   Stage 1237 steps, constitution and access fixed, terminal
   condition named. No new economy bundle.
 * `DateConsistency`: the per-date named hypotheses, each field
   on its own line with its own type.
 * `per_date_clearing_exists`: one date of the joined economy
-  clears — intermediate value on household-versus-firm compute
+  clears: intermediate value on household-versus-firm compute
   excess demand over the price box, attainability for the supply,
   goods and funding components, and an explicit successor state
   stepping at the supplied issuance rule with constitution and
   access unchanged.
-* `finite_horizon_equilibrium_exists` (principal): induction
+* `finite_horizon_equilibrium_of_unsatisfiable_consistency` (VACUOUS, not a former headline): induction
   over the horizon through Stage 1238 invariance. Every
   hypothesis is named; the hypothesis list is part of the
   theorem's honesty.
 * `equilibrium_identification`: a finite-horizon equilibrium is
-  the programme's economy, not an abstract fixed point — per-date
+  the programme's economy, not an abstract fixed point: per-date
   `JointClearing` / `ClearsAt` / `Funding` under the Stage 1242
   identification hypotheses, the spending share derived, and the
   Stage 1024 `Finite T` projection under its named legs.
 * `stationary_regression`: a constant feasible clearing state is
   a finite-horizon equilibrium at every horizon, and stationary
-  aggregates are unique in the Stage 1175 form — the distribution
+  aggregates are unique in the Stage 1175 form: the distribution
   is not pinned, which is Stage 1245's question.
 * `existence_scope`: the boundary stated as theorems —
   restriction to shorter horizons, boundary prices are not joint
@@ -105,9 +108,9 @@ Stage 1173 `Funding`, the derived spending share, and the Stage
   are essential, not conveniences.
 * `existence_not_uniqueness` (NEGATIVE): dispatch ties and tied
   bottleneck rents persist alongside one and the same equilibrium
-  transition — existence does not pin the equilibrium.
+  transition: existence does not pin the equilibrium.
 * `existence_not_viability` (NEGATIVE): clearing at every date
-  of the horizon does not imply surviving — finite reserve with
+  of the horizon does not imply surviving: finite reserve with
   negative upkeep exits viability at some horizon (Stage 1156),
   which is Stage 1246's question.
 
@@ -134,7 +137,7 @@ per date, but attainability and goods consistency are supplied
 where Stage 1216 supplies its demand system. Neither is general
 equilibrium existence.
 
-**Status: PARTIAL.** Restricted form throughout: fixed
+**Status: NEGATIVE-superseded. VACUOUS headline. Existence OPEN.** Restricted form throughout: fixed
 constitution and access within the horizon (endogenous amendment
 is Stage 1241's discrete correspondence, where convexity fails);
 supplied context path, shock and history path inside the budget
@@ -202,7 +205,7 @@ labour, expenditure and funds are positive or non-negative as
 the correspondences require; goods investment is non-negative
 and within the Stage 1238 invariance bound; saving and retained
 cash are non-negative; the compute market has the boundary
-signs on the price box — household compute demand covers firm
+signs on the price box: household compute demand covers firm
 demand at the floor and is covered by it at the cap, the
 truncation hypothesis in named form; and at any price where
 household and firm compute demand agree, the remaining
@@ -212,7 +215,7 @@ identity, the funding identity, and compute investment in units
 non-negative, within the invariance bound, and costing exactly
 the compute allocation of funds at the hardware price. Every
 clause traces to a Stage 1239–1243 boundary failure; none is
-hidden in the principal theorem's proof. Each field carries its
+hidden in the former headline's proof. Each field carries its
 own type on its own line. -/
 structure DateConsistency
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
@@ -386,7 +389,7 @@ induction through Stage 1238 invariance; constitution and
 access never change, so the fixed-rule hypothesis is met by
 construction rather than by amendment. Every hypothesis is
 named; none is discharged by the fixed point. -/
-theorem finite_horizon_equilibrium_exists [Nonempty I]
+theorem finite_horizon_equilibrium_of_unsatisfiable_consistency [Nonempty I]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
     (V : DynamicComputeEquilibriumState.ParamsValid par)
@@ -484,14 +487,14 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
       fun t _ => ⟨(hinv t).2.1, (hinv t).2.2⟩,
       hterm _ (hinv T).1⟩, rfl, rfl⟩
 
-#print axioms FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_exists
+#print axioms FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_of_unsatisfiable_consistency
 
 omit [DecidableEq I] in
 /-- **Identification.** A finite-horizon equilibrium is the
 programme's economy: at every date before the horizon, under
-the Stage 1242 identification hypotheses — price at unit cost,
+the Stage 1242 identification hypotheses: price at unit cost,
 non-negative investment, saving and retained cash, operator
-costs identified, attainable dispatch — its tuple satisfies
+costs identified, attainable dispatch: its tuple satisfies
 Stage 1174 `JointClearing`, Stage 1155 `ClearsAt` and Stage
 1173 `Funding`; the household spending share is derived, not
 assumed; and under the Stage 1237 within-period legs its goods
@@ -595,7 +598,7 @@ steps to itself and clears at a boxed price is a
 finite-horizon equilibrium at every horizon, with constant
 state and price paths; and stationary aggregates are unique in
 the Stage 1175 form, so a constant equilibrium's aggregates are
-pinned while its distribution is not — Stage 1245's question,
+pinned while its distribution is not: Stage 1245's question,
 not settled here. -/
 theorem stationary_regression
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
@@ -637,7 +640,7 @@ theorem stationary_regression
 #print axioms FiniteHorizonComputeEquilibriumExistence.stationary_regression
 
 omit [DecidableEq I] in
-/-- **Existence scope.** The boundary of the principal theorem,
+/-- **Existence scope.** The boundary of the former headline,
 stated as theorems: an equilibrium restricts to every shorter
 horizon at which the terminal condition holds; a boundary
 price away from unit cost is not joint clearing, and below
@@ -744,7 +747,7 @@ two distinct feasible dispatches of identical cost are both
 optimal alongside one and the same state transition (Stage
 1237 determinacy boundary); and tied bottleneck rents form a
 segment of short-run equilibria at identical aggregates (Stage
-1160). The principal theorem's path exists; its dispatch, rent
+1160). The former headline's path exists; its dispatch, rent
 split and ownership split are not pinned by existence. -/
 theorem existence_not_uniqueness
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
