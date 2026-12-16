@@ -9,11 +9,11 @@ import AppealsCorrection
 # Recognition error and contestation (Stage 1550)
 
 TEER roadmap 1517--1616, Milestone 34 (1547--1556), events, recognition and contractual claims, Stage 1550: `RecognitionErrorAndContestation`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
+Integrated stage in `workspace/drafts-1517-1616/`; integrated into the
+formal library, and neighbouring stages are prose-cited only, not
 imported. Roadmap requirement: Model false records, uncertain recognition, conflicting evidence and contested states.
 
-Overlap: landed `AppealsCorrection` and `DisputeAppealAndResolution`, and the separate Full Formula draft stage 1477 on contestability, already treat error shrinkage under appeal; this file is a bridge/interface layer joining contested-error accounting to the landed appeal bound.
+Overlap: landed `AppealsCorrection` and `DisputeAppealAndResolution`, and the separate Full Formula Stage 1477 on contestability, already treat error shrinkage under appeal; this file is a bridge/interface layer joining contested-error accounting to the landed appeal bound.
 
 **Results.**
 
@@ -76,9 +76,13 @@ theorem headline (errorValue factor : ℝ)
   unfold contestGain contestedError
   linarith
 
+
 theorem witness_concrete :
+    0 ≤ contestGain 8 (1 / 2) ∧
     contestedError 8 (1 / 2) = 4 ∧ contestGain 8 (1 / 2) = 4 := by
-  unfold contestGain contestedError; norm_num
+  refine ⟨headline 8 (1 / 2) (by norm_num) (by norm_num), ?_, ?_⟩
+  · unfold contestedError; norm_num
+  · unfold contestGain contestedError; norm_num
 
 #print axioms RecognitionErrorAndContestation.contestedError
 #print axioms RecognitionErrorAndContestation.contestGain

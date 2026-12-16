@@ -8,7 +8,7 @@ import OwnershipComposition
 /-!
 # Productive ownership matrix (Stage 1537)
 
-TEER roadmap 1517--1616, Stage 1537: `ProductiveOwnershipMatrix`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1537: `ProductiveOwnershipMatrix`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `OwnershipMatrixLedger` and `matrixTotal` / `matrixSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hx_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `OwnershipComposition.vec_sum`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** owner-by-asset shares.
 **Derived:** matrix total, slack over claims due, NEGATIVE.
@@ -72,10 +73,22 @@ theorem slack_nonneg_of_due_le_total (a : OwnershipMatrixLedger)
     (h : a.claimsDue ≤ matrixTotal a) : 0 ≤ matrixSlack a := by
   unfold matrixSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < matrixTotal ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 2⟩ ∧ matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 2⟩ < 0 := by
-  simp only [matrixTotal, matrixSlack]; norm_num
+/-- NEGATIVE: same share path and same link, with `hx` dropped.
+Initial shares `(1, 1)` sum to `2`, the linked matrix total is
+`2`, and the slack identity at target `1` fails. -/
+theorem hx_drop_NEGATIVE :
+    (∀ t : ℕ, 0 ≤ (fun _ => (0 : ℝ)) t) ∧
+      matrixTotal ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2, 0, 1 / 2⟩ =
+        ∑ i : Fin 2, ShareConvergence.path (fun _ => 0) 0
+          (Fintype.card (Fin 2) : ℝ) ((fun _ => (1 : ℝ)) i) 0 ∧
+      ¬ ∑ i : Fin 2, (fun _ => (1 : ℝ)) i = 1 ∧
+      ¬ matrixSlack ⟨1 / 2, 1 / 2, 1 / 2, 1 / 2, 0, 1 / 2⟩ =
+        1 - (⟨1 / 2, 1 / 2, 1 / 2, 1 / 2, 0, 1 / 2⟩ :
+          OwnershipMatrixLedger).claimsDue := by
+  refine ⟨fun t => by norm_num,
+    by norm_num [matrixTotal, ShareConvergence.path, Fin.sum_univ_two],
+    by norm_num [Fin.sum_univ_two], ?_⟩
+  norm_num [matrixSlack, matrixTotal]
 
 /-- Matrix entries at the witness sum to one. -/
 theorem matrix_entries_sum :
@@ -92,8 +105,23 @@ theorem headline {H : Type*} [Fintype H] [Nonempty H]
   linarith
 
 theorem witness_concrete :
-    0 < matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ ∧ 0 ≤ matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ := by
-  simp only [matrixTotal, matrixSlack]; norm_num
+    (∀ t : ℕ, 0 ≤ (fun _ => (0 : ℝ)) t) ∧
+      matrixTotal ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ =
+        ∑ i : Fin 2, ShareConvergence.path (fun _ => 0) 0
+          (Fintype.card (Fin 2) : ℝ) ((fun _ => (1 / 2 : ℝ)) i) 0 ∧
+      ∑ i : Fin 2, (fun _ => (1 / 2 : ℝ)) i = 1 ∧
+      matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ =
+        1 - (⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ :
+          OwnershipMatrixLedger).claimsDue := by
+  have hγ : ∀ t : ℕ, 0 ≤ (fun _ => (0 : ℝ)) t := fun t => by norm_num
+  have hx : ∑ i : Fin 2, (fun _ => (1 / 2 : ℝ)) i = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hlink : matrixTotal ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ =
+      ∑ i : Fin 2, ShareConvergence.path (fun _ => 0) 0
+        (Fintype.card (Fin 2) : ℝ) ((fun _ => (1 / 2 : ℝ)) i) 0 := by
+    norm_num [matrixTotal, ShareConvergence.path, Fin.sum_univ_two]
+  exact ⟨hγ, hlink, hx,
+    headline _ (fun _ => 0) hγ 0 (fun _ => 1 / 2) hx 0 hlink⟩
 
 end
 
@@ -105,6 +133,6 @@ end ProductiveOwnershipMatrix
 #print axioms ProductiveOwnershipMatrix.total_eq
 #print axioms ProductiveOwnershipMatrix.slack_pos_iff
 #print axioms ProductiveOwnershipMatrix.slack_nonneg_of_due_le_total
-#print axioms ProductiveOwnershipMatrix.positive_total_negative_slack_NEGATIVE
+#print axioms ProductiveOwnershipMatrix.hx_drop_NEGATIVE
 #print axioms ProductiveOwnershipMatrix.headline
 #print axioms ProductiveOwnershipMatrix.witness_concrete

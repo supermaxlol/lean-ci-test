@@ -8,7 +8,7 @@ import EscPrimitives
 /-!
 # Financial stock ontology (Stage 1524)
 
-TEER roadmap 1517--1616, Stage 1524: `FinancialStockOntology`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1524: `FinancialStockOntology`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `StockLedger` and `totalStocks` / `stockSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hpos_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `EscPrimitives.price_not_probability`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** financial stock totals by type.
 **Derived:** aggregate stocks, slack over settlement due, NEGATIVE.
@@ -72,18 +73,31 @@ theorem slack_nonneg_of_due_le_total (a : StockLedger)
     (h : a.settlementDue ≤ totalStocks a) : 0 ≤ stockSlack a := by
   unfold stockSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < totalStocks ⟨10, 10, 10, 10, 10, 60⟩ ∧ stockSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [totalStocks, stockSlack]; norm_num
+/-- NEGATIVE: same ledger shape with `hpos` dropped. The total is
+`-10`, and no strictly positive price vector has first component
+`-10`. -/
+theorem hpos_drop_NEGATIVE :
+    ¬ 0 < totalStocks ⟨-10, 0, 0, 0, 0, 0⟩ ∧
+      ¬ ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧
+        q 0 = totalStocks ⟨-10, 0, 0, 0, 0, 0⟩ := by
+  refine ⟨by norm_num [totalStocks], ?_⟩
+  rintro ⟨q, hq, hq0⟩
+  have h0 := hq 0
+  simp only [totalStocks] at hq0
+  norm_num at hq0
+  linarith
 
 theorem headline (a : StockLedger) (hpos : 0 < totalStocks a) :
     ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧ q 0 = totalStocks a :=
   EscPrimitives.price_not_probability (totalStocks a) hpos
 
 theorem witness_concrete :
-    0 < stockSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ stockSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [totalStocks, stockSlack]; norm_num
+    0 < totalStocks ⟨10, 10, 10, 10, 10, 40⟩ ∧
+      ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧
+        q 0 = totalStocks ⟨10, 10, 10, 10, 10, 40⟩ := by
+  have hpos : 0 < totalStocks ⟨10, 10, 10, 10, 10, 40⟩ := by
+    norm_num [totalStocks]
+  exact ⟨hpos, headline _ hpos⟩
 
 end
 
@@ -95,6 +109,6 @@ end FinancialStockOntology
 #print axioms FinancialStockOntology.total_eq
 #print axioms FinancialStockOntology.slack_pos_iff
 #print axioms FinancialStockOntology.slack_nonneg_of_due_le_total
-#print axioms FinancialStockOntology.positive_total_negative_slack_NEGATIVE
+#print axioms FinancialStockOntology.hpos_drop_NEGATIVE
 #print axioms FinancialStockOntology.headline
 #print axioms FinancialStockOntology.witness_concrete
