@@ -2,6 +2,10 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL funding split. Saving, retained cash, subscription quantity and issue terms are supplied inputs to the split. Funding does not create saving or capacity. Endogenous fund supply is OPEN.
+ Exact construction: residual investment leg is defined as savings plus retained minus the priority leg. Market clearing, proceeds and return legs are supplied on disconnected objects. Identification with subscribed funds and operator retained cash is OPEN.
+
 -/
 import ComputeCapitalTransition
 import ComputeEquityIssueClearing
@@ -51,7 +55,7 @@ under either priority, replacement funding status and priced shortfall,
 frontier location, the distribution margin and channel incidence, the
 stationary regression, maximal solvent investment.
 
-* `funding_clearing_exists`: under either supplied priority a clearing
+* `funding_split_of_supplied_funds`: under either supplied priority a clearing
   split exists — the priority leg at its desired level, the other leg
   residual claimant on saving plus retained cash — with the Stage 1207
   market clearing, Stage 1208 proceeds inside subscriber cash, and an
@@ -145,7 +149,7 @@ residual claimant on saving plus retained cash; the Stage 1207
 subscription market clears, Stage 1208 proceeds fit inside subscriber
 cash, and at return equalisation an interior portfolio split of the
 funds is optimal (Stage 1182). -/
-theorem funding_clearing_exists {ι : Type*} [Fintype ι]
+theorem funding_split_of_supplied_funds {ι : Type*} [Fintype ι]
     (m : EndogenousComputeSubscriptions.SubscriptionMarket ι)
     (hclear : EndogenousComputeSubscriptions.Clears m)
     (e : ComputeEquityIssueClearing.EquityIssue)
@@ -433,7 +437,7 @@ theorem cheap_equity_not_cheap_capacity {ι : Type*} [Fintype ι]
 end ComputeInvestmentFundingClearing
 
 #print axioms ComputeInvestmentFundingClearing.FundingClearing
-#print axioms ComputeInvestmentFundingClearing.funding_clearing_exists
+#print axioms ComputeInvestmentFundingClearing.funding_split_of_supplied_funds
 #print axioms ComputeInvestmentFundingClearing.multi_issue_template
 #print axioms ComputeInvestmentFundingClearing.replacement_funded_at_clearing
 #print axioms ComputeInvestmentFundingClearing.frontier_form

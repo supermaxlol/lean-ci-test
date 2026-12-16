@@ -49,7 +49,7 @@ quantified here rather than asserted.
 `full_audit_dominated`), Stage 1142
 (`ComputeEventStateContracts.certified_not_done`), Stage 1143
 (`AdversarialComputeEvidence.false_job_unprofitable`,
-`underaudit_profits`, `audit_budget_iff`), Stage 1220
+`underaudit_profits`, `audit_budget_sum_form`), Stage 1220
 (`ComputeAuditBudgetEquilibrium.deterrence_budget_exact`,
 `audit_not_self_financing`).
 
