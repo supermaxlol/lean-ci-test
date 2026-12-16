@@ -653,7 +653,7 @@ at a date implies no viability floor along the path, and no
 feasible state is forced to be viable by this definition. The
 viable subset is a proper restriction; its bounds are Stage
 1323 and its successor closure Stage 1324. -/
-theorem admissible_not_viable_decay
+theorem admissible_not_viable_decay [DecidableEq J]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
     (V : DynamicComputeEquilibriumState.ParamsValid par)

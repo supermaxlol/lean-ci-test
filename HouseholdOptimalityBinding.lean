@@ -645,7 +645,7 @@ tuple's shares (Stage 1249). Household choices pin `par.κ`
 only up to positive scale; `par.κ = par.βi` is the named
 identification of `kappa_pinned`, not a consequence of the
 path. -/
-theorem kappa_not_identified_on_path
+theorem kappa_not_identified_on_path [DecidableEq J]
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)

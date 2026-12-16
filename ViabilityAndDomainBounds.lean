@@ -877,7 +877,7 @@ on the maintenance line of the path's budget preserves Stage
 1156 viability exactly when the path is viable and cumulative
 cost never exceeds Stage 1246 `viabilitySlack` at any date to
 the horizon: Stage 1246, cited. -/
-theorem governance_cost_bound
+theorem governance_cost_bound [Fintype κ]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κ J)
     (path : CanonicalPath par) (B : ℝ) (T : ℕ) (c : ℕ → ℝ)
