@@ -418,9 +418,17 @@ theorem discounted_budget_limit
       (𝓝 (-(L.eq.state 0).stocks.cash
         + (1 - β) * ∑' t : ℕ,
             β ^ t * (L.eq.state (t + 1)).stocks.cash)) := by
-    have h := (tendsto_const_nhds.add
-      ((tendsto_const_nhds.mul
-        hsumm.hasSum.tendsto_sum_nat).add hterm))
+    have h : Tendsto (fun T : ℕ =>
+        -(L.eq.state 0).stocks.cash
+          + ((1 - β) * ∑ t ∈ Finset.range T,
+              β ^ t * (L.eq.state (t + 1)).stocks.cash
+            + β ^ T * (L.eq.state T).stocks.cash)) atTop
+        (𝓝 (-(L.eq.state 0).stocks.cash
+          + ((1 - β) * ∑' t : ℕ,
+              β ^ t * (L.eq.state (t + 1)).stocks.cash + 0))) :=
+      tendsto_const_nhds.add
+        ((tendsto_const_nhds.mul
+          hsumm.hasSum.tendsto_sum_nat).add hterm)
     simpa [add_assoc] using h
   exact Tendsto.congr
     (fun T : ℕ => (discounted_budget_identity L β T).symm) hlim

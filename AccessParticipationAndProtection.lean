@@ -215,7 +215,8 @@ funding exactly cover the cost. It is a function of the three
 primitives `cost`, `external`, `premium` only; no floor is
 supplied. `funded_iff_threshold` is the statement that this
 number is the exact minimum. -/
-def participationThreshold (cost external premium : ℝ) : ℝ :=
+noncomputable def participationThreshold (cost external
+    premium : ℝ) : ℝ :=
   (cost - external) / premium
 
 #print axioms AccessParticipationAndProtection.participationThreshold
@@ -234,7 +235,7 @@ def minExternal (a b : ℝ) : ℝ :=
 funding on aggregate claims value `V`: `(b - a) / V`. The rate
 actually charged remains supplied (Stage 1261); this is the
 least rate at which a stated protection promise is funded. -/
-def minLevyRate (a b V : ℝ) : ℝ :=
+noncomputable def minLevyRate (a b V : ℝ) : ℝ :=
   (b - a) / V
 
 #print axioms AccessParticipationAndProtection.minLevyRate
@@ -727,7 +728,7 @@ theorem zero_without_grant_NEGATIVE (γi : ℝ) (hγi : 0 ≤ γi)
     (∀ t : ℕ, ZeroCapitalExit.holdings
       (ConstrainedShares.pathK γi 1 (fun _ => κ) x0 t) K i
       = 0) := by
-  have hzero := (ZeroCapitalExit.zero_absorbing_no_grant
+  have hzero := (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0}
     (I := ι) γi hγi κ x0 i hi).1
   refine ⟨hzero, fun t => ?_⟩
   unfold ZeroCapitalExit.holdings
@@ -753,7 +754,7 @@ theorem levy_floor_and_revenue (τ V γi lam : ℝ) (x : ι → ℝ)
     VotedOwnership.Simplex (LeviesAndInheritance.levyStep τ x) ∧
     (∀ i : ι, τ / (Fintype.card ι : ℝ)
       ≤ LeviesAndInheritance.levyStep τ x i) ∧
-    (∑ i, LeviesAndInheritance.grantPerCapita (I := ι) τ V)
+    (∑ _i : ι, LeviesAndInheritance.grantPerCapita (I := ι) τ V)
       = LeviesAndInheritance.levyRevenue τ V ∧
     (x j = 0 → LeviesAndInheritance.levyStep τ x j * V
       = LeviesAndInheritance.grantPerCapita (I := ι) τ V) ∧
@@ -844,7 +845,7 @@ theorem access_boundary_control_cited :
     (∀ i : Fin 3, ¬ VotingPower.Decisive
       (fun _ => (1 : ℝ) / 3) (1 / 2) {i}) := by
   obtain ⟨hsingle, -, hpair, hversion, hauth, hsubs, -, -⟩ :=
-    ComputeParticipationAccessGovernance.access_control_is_control
+    ComputeParticipationAccessGovernance.access_control_is_control.{0, 0}
   exact ⟨hpair, hversion, hauth, hsubs, hsingle⟩
 
 #print axioms AccessParticipationAndProtection.access_boundary_control_cited

@@ -479,7 +479,7 @@ give defect tending to zero for every Lipschitz test function: invariance holds 
 refinement limit at expectation level. -/
 theorem defect_tendsto_zero (R : RefinementData S) (f : ℝ → ℝ) (L : ℝ) (hf : LipschitzBound f L) :
     Tendsto (defectSeq R f) atTop (𝓝 0) := by
-  refine tendsto_zero_iff_abs_tendsto_zero.mpr (squeeze_zero
+  refine (tendsto_zero_iff_abs_tendsto_zero (defectSeq R f)).mpr (squeeze_zero
     (fun n => abs_nonneg _)
     (fun n => defect_bound_seq R f L hf n) ?_)
   have h := R.seq.eps_tendsto.const_mul L
@@ -732,7 +732,11 @@ theorem negative_selection_matters : MarkovStationary.Law ![1, 0] ∧
             fun g => by fin_cases g <;> norm_num⟩
         = if Even n then (0 : ℝ) else 1 := by
     intro n
-    by_cases h : Even n <;> simp [h, hm0, hm1]
+    by_cases h : Even n
+    · rw [if_pos h, if_pos h]
+      exact hm0
+    · rw [if_neg h, if_neg h]
+      exact hm1
   have htop : ∀ c : ℕ, 0 < c → Tendsto (fun n : ℕ => c * n) atTop atTop :=
     fun c hc => tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n hc) tendsto_id
   have heven : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 L) := by

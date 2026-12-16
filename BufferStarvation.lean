@@ -311,8 +311,10 @@ theorem zero_share_buffer_locked {I : Type*} [Fintype I]
         (fun _ => ZeroCapitalExit.holdings x0 Kcap i) i ∧
       ¬ ActuallyLeaves vA vB exitCost
         (fun _ => ZeroCapitalExit.holdings x0 Kcap i) i := by
-  have hpath := (ZeroCapitalExit.zero_absorbing_no_grant
-    (I := I) γi hγi κ x0 i hi).1
+  have hpath : ∀ t, ConstrainedShares.pathK γi 1
+        (fun _ => κ) x0 t i = 0 :=
+    (ZeroCapitalExit.zero_absorbing_no_grant.{_, 0}
+      (I := I) γi hγi κ x0 i hi).1
   have hhold : ∀ t, ZeroCapitalExit.holdings
       (ConstrainedShares.pathK γi 1 (fun _ => κ) x0 t)
       Kcap i = 0 := by

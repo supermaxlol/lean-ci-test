@@ -459,7 +459,7 @@ theorem grant_interior_limit_joined
     UnequalPatienceLimit.limit_grant_interior par γ lam hγ hl0
       hl1 hβ
   obtain ⟨htop, hherf, hherf_ge⟩ :=
-    ConcentrationBounds.floor_bounds_top (κ := κ) (J := J)
+    ConcentrationBounds.floor_bounds_top (I := I)
       hsimplex.1 hsimplex.2 (fun i => (hfloor i).1)
   exact ⟨ss, hsimplex, hfix, hconv, huniq, horder, hfloor,
     htop, hherf, hherf_ge⟩
@@ -501,14 +501,14 @@ theorem levy_path_floor_bounds {γi lam τ : ℝ} {w x0 : I → ℝ}
       hwmax hwminpos hx0
   refine ⟨hsimplex, hfloor, fun t => ?_, fun t => ?_,
     fun t => ?_⟩
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).1
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).2.1
-  · exact (ConcentrationBounds.floor_bounds_top (κ := κ)
-      (J := J) (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
+  · exact (ConcentrationBounds.floor_bounds_top (I := I)
+      (hsimplex (t + 1)).1 (hsimplex (t + 1)).2
       (fun i => hfloor t i)).2.2
 
 #print axioms EndogenousWealthDistribution.levy_path_floor_bounds
@@ -522,7 +522,7 @@ theorem levy_incidence_signed {τ V γi lam : ℝ} {x : I → ℝ}
     (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hV : 0 < V)
     (hx : VotedOwnership.Simplex x)
     (hγi : 0 < γi) (hl1 : lam < 1) :
-    (∑ i, LeviesAndInheritance.grantPerCapita (I := I) τ V)
+    (∑ _i : I, LeviesAndInheritance.grantPerCapita (I := I) τ V)
         = LeviesAndInheritance.levyRevenue τ V
       ∧ (∑ i, LeviesAndInheritance.levyStep τ x i * V) = V
       ∧ (∀ i, x i < 1 / (Fintype.card I : ℝ)
@@ -600,7 +600,7 @@ theorem zero_exit_joined (γi lam : ℝ) (hγi : 0 < γi)
   obtain ⟨hhold, hsum, -, hothers⟩ :=
     ZeroCapitalExit.grant_exit_capital γi lam hγi hl0 hl1 κw x
       hκw hx i hi K hK
-  exact ⟨(ZeroCapitalExit.zero_absorbing_no_grant γi hγi.le κw
+  exact ⟨(ZeroCapitalExit.zero_absorbing_no_grant.{_, 0} γi hγi.le κw
       x i hi).1,
     hfloor, hpos, hpersist, hhold, hsum, hothers⟩
 

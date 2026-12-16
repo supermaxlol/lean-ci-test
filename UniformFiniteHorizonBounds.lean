@@ -249,8 +249,8 @@ theorem uniform_bounds_of_coherent_family
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
       FiniteToInfinite.projState ((eq T).state t)
@@ -349,8 +349,8 @@ theorem canonical_uniform_bounds
     (rule : FiniteToInfinite.SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
         par menu b),
       inf.state 0 = s0 ∧
       (∀ (T t : ℕ), t ≤ T →
@@ -400,8 +400,8 @@ theorem truncated_diagonal_limit
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
       FiniteToInfinite.projState ((eq T).state t)
@@ -450,7 +450,8 @@ theorem truncated_diagonal_limit
       (fun n : ℕ =>
         if t ≤ φ n then ((eq (φ n)).state t).K else b.Kmin)
       Filter.atTop (nhds ((inf.state t).K)) :=
-    Filter.Tendsto.congr' hev tendsto_const_nhds
+    Filter.Tendsto.congr' (Filter.EventuallyEq.symm hev)
+      tendsto_const_nhds
   exact (tendsto_nhds_unique hlim' (hlim t)).symm
 
 #print axioms UniformFiniteHorizonBounds.truncated_diagonal_limit
@@ -467,7 +468,7 @@ theorem supplied_caps_extend
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
     (caps : SuppliedCaps)
     (hcash : ∀ (T t : ℕ), t ≤ T →
       ((eq T).state t).stocks.cash ≤ caps.cashCap)
