@@ -134,7 +134,7 @@ theorem m47_gate_PARTIAL {κ β x : I → ℝ}
         * (∑ i, β i) = ∑ i, β i := by
       calc ((∑ j, κ j * x j) / (∑ j, β j * x j)) * (∑ i, β i)
           = ∑ i, ((∑ j, κ j * x j) / (∑ j, β j * x j)) * β i :=
-            Finset.mul_sum
+            Finset.mul_sum _ _ _
         _ = ∑ i, κ i :=
             Finset.sum_congr rfl fun i _ => (hκ i).symm
         _ = ∑ i, β i := hlevel
