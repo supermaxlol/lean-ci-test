@@ -44,7 +44,7 @@ is wired to the existing `EscReplacementAndDistribution.distributions_only_free`
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {P : Type*} {b : RecognisedReceipts.DatedBook P}
-  {lines : ComputeFirmBudgetPath.Budget} {H : Type*} [inst : Fintype H] (α : H → ℝ),
+  {lines : ComputeFirmBudgetPath.Budget} {H : Type*} [Fintype H] (α : H → ℝ),
   (∀ (i : H), 0 ≤ α i) →
     ∑ i, α i = 1 →
       ∀ (t : ℕ) (xs : List ℝ),

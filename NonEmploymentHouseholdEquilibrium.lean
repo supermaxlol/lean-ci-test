@@ -116,11 +116,11 @@ is wired to the existing `HouseholdOptimalityBinding.equilibrium_household_bindi
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {I : Type*} {κ : Type*} {J : Type*}
-  {P : Type*} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J]
-  [inst_4 : Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
+  {P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J]
+  [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
   DynamicComputeEquilibriumState.ParamsValid par →
     ∀ (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-      (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium par menu b T),
+      (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := P) par menu b T),
       0 < b.Kmin →
         0 ≤ b.Kcmin →
           ∀ t < T,

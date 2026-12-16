@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ComparativeFinancialArchitecture
+import OwnershipDebtCapstone
 
 /-!
 # OwnershipDebtAndGrantFinancing (Stage 1572)
 
 TEER roadmap 1517--1616, Stage 1572: `OwnershipDebtAndGrantFinancing`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed matched comparison and draft 1485 ownership-under-shock are bridge/prose legs; no financing regime is re-derived.
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `OwnershipDebtCapstone.channels_exact` (imported from `OwnershipDebtCapstone`): it applies that theorem to
+the same objects and derives the first conjunct. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `FinancingPackage`
-* `fundingGap`
-* `fundingGap_nonneg`
-* `required_le_of_gap_nonneg`
-* `fundingGap_eq_zero`
-* `package_underfunded_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `FinancingPackage`, `fundingGap`, `fundingGap_nonneg`, `required_le_of_gap_nonneg`, `fundingGap_eq_zero`, `package_underfunded_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** ownership, debt and grant finance raised against a funding requirement.
-**Derived:** the funding gap of the combined package, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `OwnershipDebtCapstone.channels_exact` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `ComparativeFinancialArchitecture`: `joint_matched_comparison` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `OwnershipDebtCapstone`: `OwnershipDebtCapstone.channels_exact`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
 
-**Not claimed.** No dominance claim for any financing channel; matched comparison is the cited leg's content. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `OwnershipDebtCapstone.channels_exact`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace OwnershipDebtAndGrantFinancing
-
-noncomputable section
 
 structure FinancingPackage where
   ownershipFinance : ℝ
@@ -79,16 +67,15 @@ theorem package_underfunded_NEGATIVE :
     fundingGap ⟨2, 2, 1, 9⟩ = -4 ∧ ¬ 0 ≤ fundingGap ⟨2, 2, 1, 9⟩ :=
   by unfold fundingGap; norm_num
 
-/-- Cited landed leg, whole: `ComparativeFinancialArchitecture.joint_matched_comparison`, imported not
-re-derived. -/
-abbrev cited_leg := @ComparativeFinancialArchitecture.joint_matched_comparison
-
-theorem headline (s : FinancingPackage) :
-    s.requiredFunding ≤ s.ownershipFinance + s.debtFinance + s.grantFinance → 0 ≤ fundingGap s ∧ s.requiredFunding ≤ s.ownershipFinance + s.debtFinance + s.grantFinance := by
-  intro h; exact ⟨fundingGap_nonneg s h, required_le_of_gap_nonneg s (fundingGap_nonneg s h)⟩
-
+/-- Headline bridge/interface corollary: applies `OwnershipDebtCapstone.channels_exact` to the
+same objects and derives the first conjunct (type inferred from the audit theorem). -/
+theorem headline (terms : DebtRegimeEquilibrium.DebtTerms) {ι : Type} [Fintype ι] (op : CollateralConstraint.OperatorFunds ι) (i : ι) (h1 : op.landValue i = 0) (h2 : op.ownFunds i = 0) (h3 : 0 ≤ op.sought i) :
+    CollateralConstraint.investmentR1 terms op i = 0 :=
+  (OwnershipDebtCapstone.channels_exact.{0, 0, 0}).1 terms op i h1 h2 h3
 theorem witness_concrete : fundingGap ⟨4, 3, 2, 8⟩ = 1 ∧ 0 ≤ fundingGap ⟨4, 3, 2, 8⟩ :=
   by unfold fundingGap; norm_num
+
+end OwnershipDebtAndGrantFinancing
 
 #print axioms OwnershipDebtAndGrantFinancing.FinancingPackage
 #print axioms OwnershipDebtAndGrantFinancing.fundingGap
@@ -96,10 +83,5 @@ theorem witness_concrete : fundingGap ⟨4, 3, 2, 8⟩ = 1 ∧ 0 ≤ fundingGap 
 #print axioms OwnershipDebtAndGrantFinancing.required_le_of_gap_nonneg
 #print axioms OwnershipDebtAndGrantFinancing.fundingGap_eq_zero
 #print axioms OwnershipDebtAndGrantFinancing.package_underfunded_NEGATIVE
-#print axioms OwnershipDebtAndGrantFinancing.cited_leg
 #print axioms OwnershipDebtAndGrantFinancing.headline
 #print axioms OwnershipDebtAndGrantFinancing.witness_concrete
-
-end
-
-end OwnershipDebtAndGrantFinancing

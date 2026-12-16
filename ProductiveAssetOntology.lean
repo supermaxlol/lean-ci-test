@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import InstalledCapital
+import ComputeAssetRegister
 
 /-!
 # Productive asset ontology (Stage 1518)
@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `AssetLedger` and `totalAssetStock` / `assetSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `ComputeAssetRegister.idle_degraded_bounds`)
 
 **Supplied:** stock totals by asset kind.
 **Derived:** aggregate stock, slack over retirement, NEGATIVE.
 
-**Built on.** `InstalledCapital.capacity_law`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `ComputeAssetRegister.idle_degraded_bounds`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -86,18 +87,13 @@ inductive AssetKind where
 theorem plant_ne_natural :
     AssetKind.productivePlant ≠ AssetKind.naturalResource := by intro h; cases h
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    InstalledCapital.Xc (Function.const Unit (Function.const Unit ((1 - 1 / 4) * (8 + 2)))) () =
-      (1 - 1 / 4) * (InstalledCapital.Xc (Function.const Unit (Function.const Unit 8)) () +
-        ∑ h : Unit, Function.const Unit (Function.const Unit 2) h ()) :=
-  InstalledCapital.capacity_law (d := Function.const Unit (1 / 4)) (p := (Function.const Unit 0, Function.const Unit (Function.const Unit 8))) (p' := (Function.const Unit 0, Function.const Unit (Function.const Unit ((1 - 1 / 4) * (8 + 2))))) (u := Function.const Unit (Function.const Unit 2)) (by intro h j; rfl) ()
-
-theorem headline (a : AssetLedger) (h : a.retirementDue < totalAssetStock a) :
-    0 < assetSlack a ∧ InstalledCapital.Xc (Function.const Unit (Function.const Unit ((1 - 1 / 4) * (8 + 2)))) () =
-      (1 - 1 / 4) * (InstalledCapital.Xc (Function.const Unit (Function.const Unit 8)) () +
-        ∑ h : Unit, Function.const Unit (Function.const Unit 2) h ()) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {J : Type*} {r : ComputeAssetRegister.Register J}
+    (a : AssetLedger) (hr : r.Valid) (j : J) (t : ℕ)
+    (hlink : totalAssetStock a = r.installed j t)
+    (hdue : a.retirementDue < r.dispatched j t) : 0 < assetSlack a := by
+  have h := ComputeAssetRegister.idle_degraded_bounds hr j t
+  rw [slack_pos_iff]
+  linarith [h.2.2]
 
 theorem witness_concrete :
     0 < assetSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ assetSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -114,6 +110,5 @@ end ProductiveAssetOntology
 #print axioms ProductiveAssetOntology.slack_pos_iff
 #print axioms ProductiveAssetOntology.slack_nonneg_of_due_le_total
 #print axioms ProductiveAssetOntology.positive_total_negative_slack_NEGATIVE
-#print axioms ProductiveAssetOntology.cited_leg
 #print axioms ProductiveAssetOntology.headline
 #print axioms ProductiveAssetOntology.witness_concrete

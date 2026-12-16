@@ -92,7 +92,7 @@ end
 is wired to the existing `CaptureConcentration.herfindahl_ge`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {ι : Type*} [inst : Fintype ι] [Nonempty ι] {s : ι → ℝ},
+    ∀ {ι : Type*} [Fintype ι] [Nonempty ι] {s : ι → ℝ},
   ∑ i, s i = 1 → 1 / ↑(Fintype.card ι) ≤ CaptureConcentration.herf s :=
   @CaptureConcentration.herfindahl_ge
 #print axioms OwnershipConcentrationUnderAutomation.headline_bridge
@@ -102,7 +102,6 @@ theorem headline_bridge :
 theorem herfindahl_eq_herf (x : ℝ) :
     herfindahl x = CaptureConcentration.herf ![x, 1 - x] := by
   simp [herfindahl, CaptureConcentration.herf, Fin.sum_univ_two]
-  ring
 #print axioms OwnershipConcentrationUnderAutomation.herfindahl_eq_herf
 
 end OwnershipConcentrationUnderAutomation

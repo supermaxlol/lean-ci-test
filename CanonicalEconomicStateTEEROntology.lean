@@ -6,102 +6,54 @@ Authors: Shehzad Ahmed
 import CanonicalEconomicState
 
 /-!
-# Canonical economic state, TEER reading (bridge) (Stage 1519)
+# CanonicalEconomicStateTEEROntology (Stage 1519)
 
 TEER roadmap 1517--1616, Stage 1519: `CanonicalEconomicStateTEEROntology`. Separate draft, not
-integrated into the formal library. Overlap class and exact reuse are in
-`OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
-layer; it does not redefine the canonical state, the viability kernel,
-ESC settlement, organs, or Gamma.
+integrated into the formal library. Overlap class DUPLICATE-bridge in
+`OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
+the existing programme, so this file is reduced to a bridge/interface
+corollary of `CanonicalEconomicState.witness_coherent_and_values` plus a NEGATIVE and a witness. No duplicate scalar
+layer is kept, and the canonical state, viability kernel, ESC
+settlement, organs, and Gamma are not redefined.
 
 **Results.**
 
-* `StateReadOff` and `readOffTotal` / `readOffSlack`
-* `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (bridge corollary; proof uses `CanonicalEconomicState.witness_coherent_and_values`)
+* `capital_ne_cash_NEGATIVE` (NEGATIVE)
+* `witness_concrete`
 
-**Supplied:** read-off values from the imported canonical state.
-**Derived:** read-off total and slack only; the state itself is imported.
-
-**Built on.** `CanonicalEconomicState.witness_coherent_and_values` (Stage 1317); bridge only, state not redefined, instantiated as `cited_leg` and used in `headline`.
-
-**Status: PARTIAL.** Scalar layer complete as stated; joining to the full
-TEER state dynamics, measured quantities, and neighbouring stages
-(prose-cited only, not imported) is not done.
-
-**Not claimed.** no claim the read-off determines the state; projections are not injective in the base. Witness numbers are stated numbers, not measurements.
+**Status: PARTIAL.** Bridge/interface only as stated; no independent
+stage content is claimed beyond the corollary, NEGATIVE, and witness.
 -/
 
 namespace CanonicalEconomicStateTEEROntology
 
 noncomputable section
 
-structure StateReadOff where
-  /-- capital read off the imported state. -/
-  capitalRead : ℝ
-  /-- technology index read off. -/
-  technologyRead : ℝ
-  /-- ownership share read off. -/
-  ownershipRead : ℝ
-  /-- claims read off. -/
-  claimsRead : ℝ
-  /-- rule index read off. -/
-  rulesRead : ℝ
-  /-- reserve read off. -/
-  reserveRead : ℝ
+theorem headline :
+    CanonicalEconomicState.capital CanonicalEconomicState.witnessState +
+        CanonicalEconomicState.cash CanonicalEconomicState.witnessState = 7 := by
+  have h := CanonicalEconomicState.witness_coherent_and_values
+  linarith [h.2.1, h.2.2.2.2.1]
 
-/-- Aggregate of the first five supplied quantities. -/
-def readOffTotal (a : StateReadOff) : ℝ :=
-  a.capitalRead + a.technologyRead + a.ownershipRead + a.claimsRead + a.rulesRead
-
-/-- Aggregate minus the final due quantity. -/
-def readOffSlack (a : StateReadOff) : ℝ :=
-  readOffTotal a - a.reserveRead
-
-theorem total_eq (a : StateReadOff) :
-    readOffTotal a = a.capitalRead + a.technologyRead + a.ownershipRead + a.claimsRead + a.rulesRead := rfl
-
-theorem slack_pos_iff (a : StateReadOff) :
-    0 < readOffSlack a ↔ a.reserveRead < readOffTotal a := by
-  unfold readOffSlack
-  constructor <;> intro h <;> linarith
-
-theorem slack_nonneg_of_due_le_total (a : StateReadOff)
-    (h : a.reserveRead ≤ readOffTotal a) : 0 ≤ readOffSlack a := by
-  unfold readOffSlack; linarith
-
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < readOffTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ readOffSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [readOffTotal, readOffSlack]; norm_num
-
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    CanonicalEconomicState.Coherent CanonicalEconomicState.witnessState ∧
-      CanonicalEconomicState.capital CanonicalEconomicState.witnessState = 2 :=
-  ⟨CanonicalEconomicState.witness_coherent_and_values.1, CanonicalEconomicState.witness_coherent_and_values.2.1⟩
-
-theorem headline (a : StateReadOff) (h : a.reserveRead < readOffTotal a) :
-    0 < readOffSlack a ∧ CanonicalEconomicState.Coherent CanonicalEconomicState.witnessState ∧
-      CanonicalEconomicState.capital CanonicalEconomicState.witnessState = 2 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+/-- NEGATIVE boundary for the bridge statement. -/
+theorem capital_ne_cash_NEGATIVE :
+    CanonicalEconomicState.capital CanonicalEconomicState.witnessState ≠
+      CanonicalEconomicState.cash CanonicalEconomicState.witnessState := by
+  have h := CanonicalEconomicState.witness_coherent_and_values
+  rw [h.2.1, h.2.2.2.2.1]
+  norm_num
 
 theorem witness_concrete :
-    0 < readOffSlack ⟨2, 3, 1 / 2, 4, 1, 2⟩ ∧ 0 ≤ readOffSlack ⟨2, 3, 1 / 2, 4, 1, 2⟩ := by
-  simp only [readOffTotal, readOffSlack]; norm_num
+    CanonicalEconomicState.Coherent CanonicalEconomicState.witnessState ∧
+      CanonicalEconomicState.witnessState.date = 2 := by
+  have h := CanonicalEconomicState.witness_coherent_and_values
+  exact ⟨h.1, h.2.2.2.2.2.2.2.2.2.2⟩
+
+#print axioms CanonicalEconomicStateTEEROntology.headline
+#print axioms CanonicalEconomicStateTEEROntology.capital_ne_cash_NEGATIVE
+#print axioms CanonicalEconomicStateTEEROntology.witness_concrete
 
 end
 
 end CanonicalEconomicStateTEEROntology
-
-#print axioms CanonicalEconomicStateTEEROntology.StateReadOff
-#print axioms CanonicalEconomicStateTEEROntology.readOffTotal
-#print axioms CanonicalEconomicStateTEEROntology.readOffSlack
-#print axioms CanonicalEconomicStateTEEROntology.total_eq
-#print axioms CanonicalEconomicStateTEEROntology.slack_pos_iff
-#print axioms CanonicalEconomicStateTEEROntology.slack_nonneg_of_due_le_total
-#print axioms CanonicalEconomicStateTEEROntology.positive_total_negative_slack_NEGATIVE
-#print axioms CanonicalEconomicStateTEEROntology.cited_leg
-#print axioms CanonicalEconomicStateTEEROntology.headline
-#print axioms CanonicalEconomicStateTEEROntology.witness_concrete

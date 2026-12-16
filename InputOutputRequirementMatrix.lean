@@ -6,102 +6,54 @@ Authors: Shehzad Ahmed
 import HawkinsSimon
 
 /-!
-# Input-output requirement matrix (bridge) (Stage 1528)
+# InputOutputRequirementMatrix (Stage 1528)
 
 TEER roadmap 1517--1616, Stage 1528: `InputOutputRequirementMatrix`. Separate draft, not
-integrated into the formal library. Overlap class and exact reuse are in
-`OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
-layer; it does not redefine the canonical state, the viability kernel,
-ESC settlement, organs, or Gamma.
+integrated into the formal library. Overlap class DUPLICATE-bridge in
+`OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
+the existing programme, so this file is reduced to a bridge/interface
+corollary of `HawkinsSimon.productive_iff_solution` plus a NEGATIVE and a witness. No duplicate scalar
+layer is kept, and the canonical state, viability kernel, ESC
+settlement, organs, and Gamma are not redefined.
 
 **Results.**
 
-* `RequirementLedger` and `requirementTotal` / `requirementSlack`
-* `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (bridge corollary; proof uses `HawkinsSimon.productive_iff_solution`)
+* `positive_ne_zero_NEGATIVE` (NEGATIVE)
+* `witness_concrete`
 
-**Supplied:** technical coefficients, gross output, final demand.
-**Derived:** coefficient total, gross-minus-final slack, NEGATIVE.
-
-**Built on.** `HawkinsSimon.productive_iff_solution`; bridge, Leontief system not rederived, instantiated as `cited_leg` and used in `headline`.
-
-**Status: PARTIAL.** Scalar layer complete as stated; joining to the full
-TEER state dynamics, measured quantities, and neighbouring stages
-(prose-cited only, not imported) is not done.
-
-**Not claimed.** no claim coefficients are measured; productivity is the cited criterion. Witness numbers are stated numbers, not measurements.
+**Status: PARTIAL.** Bridge/interface only as stated; no independent
+stage content is claimed beyond the corollary, NEGATIVE, and witness.
 -/
 
 namespace InputOutputRequirementMatrix
 
 noncomputable section
 
-structure RequirementLedger where
-  /-- capital input per capital output. -/
-  capitalPerCapital : ℝ
-  /-- capital input per consumption output. -/
-  capitalPerConsumption : ℝ
-  /-- consumption input per capital output. -/
-  consumptionPerCapital : ℝ
-  /-- consumption input per consumption output. -/
-  consumptionPerConsumption : ℝ
-  /-- gross output. -/
-  grossOutput : ℝ
-  /-- final demand. -/
-  finalDemand : ℝ
+theorem headline {n : Type*} [Fintype n] [DecidableEq n]
+    {A : Matrix n n ℝ} (hA0 : ∀ i j, 0 ≤ A i j)
+    (hprod : HawkinsSimon.Productive A) :
+    ∃ c x : n → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧ x - A.mulVec x = c := by
+  obtain ⟨c, x, hc, hx, hEq⟩ :=
+    (HawkinsSimon.productive_iff_solution hA0).mp hprod
+  exact ⟨c, x, hc, hx, by nth_rewrite 1 [hEq]; abel⟩
 
-/-- Aggregate of the first five supplied quantities. -/
-def requirementTotal (a : RequirementLedger) : ℝ :=
-  a.capitalPerCapital + a.capitalPerConsumption + a.consumptionPerCapital + a.consumptionPerConsumption + a.grossOutput
-
-/-- Aggregate minus the final due quantity. -/
-def requirementSlack (a : RequirementLedger) : ℝ :=
-  requirementTotal a - a.finalDemand
-
-theorem total_eq (a : RequirementLedger) :
-    requirementTotal a = a.capitalPerCapital + a.capitalPerConsumption + a.consumptionPerCapital + a.consumptionPerConsumption + a.grossOutput := rfl
-
-theorem slack_pos_iff (a : RequirementLedger) :
-    0 < requirementSlack a ↔ a.finalDemand < requirementTotal a := by
-  unfold requirementSlack
-  constructor <;> intro h <;> linarith
-
-theorem slack_nonneg_of_due_le_total (a : RequirementLedger)
-    (h : a.finalDemand ≤ requirementTotal a) : 0 ≤ requirementSlack a := by
-  unfold requirementSlack; linarith
-
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < requirementTotal ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 40, 50⟩ ∧ requirementSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 40, 50⟩ < 0 := by
-  simp only [requirementTotal, requirementSlack]; norm_num
-
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    HawkinsSimon.Productive (0 : Matrix Unit Unit ℝ) ↔
-      ∃ c x : Unit → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧ x = Matrix.mulVec (0 : Matrix Unit Unit ℝ) x + c :=
-  HawkinsSimon.productive_iff_solution (by intro i j; simp)
-
-theorem headline (a : RequirementLedger) (h : a.finalDemand < requirementTotal a) :
-    0 < requirementSlack a ∧ (HawkinsSimon.Productive (0 : Matrix Unit Unit ℝ) ↔
-      ∃ c x : Unit → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧ x = Matrix.mulVec (0 : Matrix Unit Unit ℝ) x + c) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+/-- NEGATIVE boundary for the bridge statement. -/
+theorem positive_ne_zero_NEGATIVE :
+    ¬ ∃ c : Fin 1 → ℝ, (∀ i, 0 < c i) ∧ c = 0 := by
+  rintro ⟨c, hc, rfl⟩
+  exact lt_irrefl 0 (hc 0)
 
 theorem witness_concrete :
-    0 < requirementSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 40, 30⟩ ∧ 0 ≤ requirementSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 40, 30⟩ := by
-  simp only [requirementTotal, requirementSlack]; norm_num
+    ∃ c x : Fin 1 → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧
+      x = (0 : Matrix (Fin 1) (Fin 1) ℝ).mulVec x + c :=
+  ⟨Function.const (Fin 1) 1, Function.const (Fin 1) 1,
+    by intro i; simp [Function.const], by intro i; simp [Function.const], by ext i; simp [Function.const]⟩
+
+#print axioms InputOutputRequirementMatrix.headline
+#print axioms InputOutputRequirementMatrix.positive_ne_zero_NEGATIVE
+#print axioms InputOutputRequirementMatrix.witness_concrete
 
 end
 
 end InputOutputRequirementMatrix
-
-#print axioms InputOutputRequirementMatrix.RequirementLedger
-#print axioms InputOutputRequirementMatrix.requirementTotal
-#print axioms InputOutputRequirementMatrix.requirementSlack
-#print axioms InputOutputRequirementMatrix.total_eq
-#print axioms InputOutputRequirementMatrix.slack_pos_iff
-#print axioms InputOutputRequirementMatrix.slack_nonneg_of_due_le_total
-#print axioms InputOutputRequirementMatrix.positive_total_negative_slack_NEGATIVE
-#print axioms InputOutputRequirementMatrix.cited_leg
-#print axioms InputOutputRequirementMatrix.headline
-#print axioms InputOutputRequirementMatrix.witness_concrete

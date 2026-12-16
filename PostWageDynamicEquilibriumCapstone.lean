@@ -44,8 +44,8 @@ is wired to the existing `InfiniteReproducingEconomy.infinite_reproducing_econom
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
-  [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [Nonempty I]
-  [inst_5 : Nonempty J] (E : InfiniteReproducingEconomy),
+  [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [Nonempty I]
+  [Nonempty J] (E : InfiniteReproducingEconomy (I := I) (κ := κ) (J := J) (P := P)),
   (∀ (T t : ℕ),
       (E.finite T).state t = E.inf.state t ∧ (E.finite T).sel t = E.inf.sel t ∧ (E.finite T).price t = E.inf.price t) ∧
     (∀ (t : ℕ),

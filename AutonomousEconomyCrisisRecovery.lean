@@ -49,7 +49,7 @@ theorem headline_bridge :
     ViabilityForever.ViableForever (ViabilityForever.shiftBudget b t₀) (fun t => Kc (t + t₀)) (fun t => I (t + t₀))
         (fun t => δw (t + t₀)) (fun t => δr (t + t₀)) (fun t => δo (t + t₀)) (fun t => Clearing (t + t₀)) B →
       ViabilityForever.ViableForever b Kc I δw δr δo Clearing B ∧
-        ∀ {S : Type*} [inst : Fintype S] (tech : ComputeTechnologyMarkovShocks.TechShock S)
+        ∀ {S : Type*} [Fintype S] (tech : ComputeTechnologyMarkovShocks.TechShock S)
           (π : StochasticComputeCapitalPolicy.Policy S) (h : ℕ → S) (Kc0 I δbad Kstar : ℝ),
           0 < δbad →
             δbad ≤ 1 →

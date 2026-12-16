@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `BundleLedger` and `bundleTotal` / `bundleSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `ControlRights.outside_loss`)
 
 **Supplied:** rights shares in the bundle.
 **Derived:** bundle total, slack over liability share, NEGATIVE.
 
-**Built on.** `ControlRights.outside_loss`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `ControlRights.outside_loss`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,12 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < bundleTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ bundleSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [bundleTotal, bundleSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    (1 - 1 / 2 : ℝ) * (10 + -2) - (1 - 1 / 2) * 10 = -((1 - 1 / 2) * (- -2)) :=
-  ControlRights.outside_loss
-
-theorem headline (a : BundleLedger) (h : a.liabilityShare < bundleTotal a) :
-    0 < bundleSlack a ∧ (1 - 1 / 2 : ℝ) * (10 + -2) - (1 - 1 / 2) * 10 = -((1 - 1 / 2) * (- -2)) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {s dV V : ℝ} (a : BundleLedger)
+    (hlink : bundleTotal a = (1 - s) * (V + dV) - (1 - s) * V) :
+    bundleSlack a = -((1 - s) * (-dV)) - a.liabilityShare := by
+  have h := ControlRights.outside_loss (s := s) (dV := dV) (V := V)
+  unfold bundleSlack
+  linarith
 
 theorem witness_concrete :
     0 < bundleSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ bundleSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +99,5 @@ end OwnershipRightsBundle
 #print axioms OwnershipRightsBundle.slack_pos_iff
 #print axioms OwnershipRightsBundle.slack_nonneg_of_due_le_total
 #print axioms OwnershipRightsBundle.positive_total_negative_slack_NEGATIVE
-#print axioms OwnershipRightsBundle.cited_leg
 #print axioms OwnershipRightsBundle.headline
 #print axioms OwnershipRightsBundle.witness_concrete

@@ -43,7 +43,7 @@ namespace AutonomousContractFormation
 is wired to the existing `ContractFormation.forms_enforceable`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {P : Type*} {K : Type*} [inst : DecidableEq P]
+    ∀ {P : Type*} {K : Type*} [DecidableEq P]
   {o : ContractFormation.Offer P K} {a : ContractFormation.Acceptance P K},
   ContractFormation.Forms o a → ContractFormation.Enforceable o.terms ∧ ContractFormation.Enforceable a.terms :=
   @ContractFormation.forms_enforceable

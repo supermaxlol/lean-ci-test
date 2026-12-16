@@ -43,7 +43,7 @@ namespace PostWageCapitalAccumulation
 is wired to the existing `ComputeCapitalTransition.kc_converges`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {ι : Type*} [inst : Fintype ι] {A α β K0 : ℝ},
+    ∀ {ι : Type*} [Fintype ι] {A α β K0 : ℝ},
   0 < A →
     0 < α →
       α < 1 →

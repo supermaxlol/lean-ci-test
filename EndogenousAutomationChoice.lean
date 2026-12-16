@@ -200,8 +200,8 @@ theorem witness_nonvacuous :
 is wired to the existing `FirmOperatorJointOptimality.compute_eq_cstar`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {J : Type*} {ι : Type*} [inst : Fintype J]
-  [inst_1 : DecidableEq J] [inst_2 : Fintype ι] (e : FirmOperatorJointOptimality.Environment J ι)
+    ∀ {J : Type*} {ι : Type*} [Fintype J]
+  [DecidableEq J] [Fintype ι] (e : FirmOperatorJointOptimality.Environment J ι)
   (ch : FirmOperatorJointOptimality.Choice J ι),
   FirmOperatorJointOptimality.JointOptimal e ch →
     0 < e.A →

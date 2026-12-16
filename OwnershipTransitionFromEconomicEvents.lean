@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import RecognitionTransitions
+import StatesToRights
 
 /-!
 # Ownership transition from economic events (Stage 1544)
@@ -22,19 +22,15 @@ Overlap: landed `RecognitionTransitions`, `EventsToStates` and `EconomicEventRec
 * `share_after_event_eq`
 * `increment_mono`
 * `unrecognised_event_no_rights_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `StatesToRights.rights_balance`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** the initial share, the recognised quantity, the unit price, and the recognised-set step in the cited leg.
+**Supplied:** the initial share, the recognised quantity, the unit price, and the recognised-set step in the headline.
 **Derived:** the rights increment, the post-event share, monotonicity in the recognised quantity, and the NEGATIVE.
 
-**Built on.** `RecognitionTransitions`: `RecognitionTransitions.step_card`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `StatesToRights.rights_balance`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -68,19 +64,14 @@ theorem unrecognised_event_no_rights_NEGATIVE :
     rightsIncrement 0 7 = 0 ∧ shareAfterEvent 10 0 7 = 10 ∧ (0 : ℝ) < 100 := by
   unfold shareAfterEvent rightsIncrement; norm_num
 
-/-- Cited landed leg: one recognition step adds exactly one recognised
-event (`RecognitionTransitions.step_card`), cited whole. -/
-theorem cited_leg {adm : ℕ → Prop} {s t : List ℕ}
-    (h : RecognitionTransitions.Step adm s t) :
-    t.toFinset.card = s.toFinset.card + 1 :=
-  RecognitionTransitions.step_card h
-
-theorem headline {adm : ℕ → Prop} {s t : List ℕ}
-    (h : RecognitionTransitions.Step adm s t)
-    (share recognised price : ℝ) :
-    shareAfterEvent share recognised price = share + recognised * price ∧
-    t.toFinset.card = s.toFinset.card + 1 :=
-  ⟨share_after_event_eq share recognised price, cited_leg h⟩
+theorem headline {P K : Type*} [DecidableEq K] [DecidableEq P] [Fintype P]
+    (cs : List (EscPrimitives.Contract P K)) (h : List (EscPrimitives.Event K))
+    (R : Finset ℕ) :
+    rightsIncrement (((∑ p, RightsObligations.duty (RightsObligations.book cs h R) p) : ℕ) : ℝ) 1 =
+      (((∑ p, RightsObligations.right (RightsObligations.book cs h R) p) : ℕ) : ℝ) := by
+  unfold rightsIncrement
+  rw [StatesToRights.rights_balance cs h R]
+  simp
 
 theorem witness_concrete :
     rightsIncrement 12 3 = 36 ∧ shareAfterEvent 10 12 3 = 46 := by
@@ -91,7 +82,6 @@ theorem witness_concrete :
 #print axioms OwnershipTransitionFromEconomicEvents.share_after_event_eq
 #print axioms OwnershipTransitionFromEconomicEvents.increment_mono
 #print axioms OwnershipTransitionFromEconomicEvents.unrecognised_event_no_rights_NEGATIVE
-#print axioms OwnershipTransitionFromEconomicEvents.cited_leg
 #print axioms OwnershipTransitionFromEconomicEvents.headline
 #print axioms OwnershipTransitionFromEconomicEvents.witness_concrete
 

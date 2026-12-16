@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `LiabilityLedger` and `liabilityTotal` / `liabilitySlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `LimitedLiability.split`)
 
 **Supplied:** loss shares and covers.
 **Derived:** liability total, slack over loss due, NEGATIVE.
 
-**Built on.** `LimitedLiability.split`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `LimitedLiability.split`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,12 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < liabilityTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ liabilitySlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [liabilityTotal, liabilitySlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    max (3 - 5 : ℝ) 0 + min 3 5 = 3 :=
-  LimitedLiability.split (by norm_num)
-
-theorem headline (a : LiabilityLedger) (h : a.lossDue < liabilityTotal a) :
-    0 < liabilitySlack a ∧ max (3 - 5 : ℝ) 0 + min 3 5 = 3 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {n f : ℝ} (a : LiabilityLedger) (hn : 0 ≤ n)
+    (hlink : liabilityTotal a = max (n - f) 0 + min n f) :
+    liabilitySlack a = n - a.lossDue := by
+  have h := LimitedLiability.split (f := f) hn
+  unfold liabilitySlack
+  linarith
 
 theorem witness_concrete :
     0 < liabilitySlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ liabilitySlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +99,5 @@ end OwnershipLiabilityAndRiskIncidence
 #print axioms OwnershipLiabilityAndRiskIncidence.slack_pos_iff
 #print axioms OwnershipLiabilityAndRiskIncidence.slack_nonneg_of_due_le_total
 #print axioms OwnershipLiabilityAndRiskIncidence.positive_total_negative_slack_NEGATIVE
-#print axioms OwnershipLiabilityAndRiskIncidence.cited_leg
 #print axioms OwnershipLiabilityAndRiskIncidence.headline
 #print axioms OwnershipLiabilityAndRiskIncidence.witness_concrete

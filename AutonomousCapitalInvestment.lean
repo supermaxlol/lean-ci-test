@@ -198,7 +198,7 @@ theorem witness_nonvacuous :
 is wired to the existing `ComputeCapitalTransition.spending_split`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {ι : Type*} [inst : Fintype ι] {A α β K0 q : ℝ},
+    ∀ {ι : Type*} [Fintype ι] {A α β K0 q : ℝ},
   q ≠ 0 →
     ∀ (θ lam : ℝ) (h : JointHouseholdSaving.Households ι K0) (t : ℕ),
       q * ComputeCapitalTransition.inv A α β K0 θ lam q h t + ComputeCapitalTransition.resourceCost A α β K0 θ lam h t =

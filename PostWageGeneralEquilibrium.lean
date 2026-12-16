@@ -44,8 +44,8 @@ is wired to the existing `DeterministicEndogenousEquilibrium.deterministic_exist
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {I : Type*} {κ : Type*} {J : Type*} {P : Type*}
-  [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [DecidableEq J]
-  [inst_5 : Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
+  [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J]
+  [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
   DynamicComputeEquilibriumState.ParamsValid par →
     ∀ (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds)
       (Good : Set (ESCBookBudgetDynamics.EndogenousState I P J)),
@@ -54,14 +54,15 @@ theorem headline_bridge :
           0 < b.Kmin →
             0 ≤ b.Kcmin →
               (∀ (T : ℕ),
-                  ∃ eq,
+                  ∃ eq : DeterministicEndogenousEquilibrium.DeterministicEquilibrium (P := P) par menu b T,
                     eq.eq.state 0 = s0 ∧
                       ∀ t < T,
                         DeterministicEndogenousEquilibrium.settlementCash par (eq.eq.state t) (eq.eq.sel t) =
                             DeterministicEndogenousEquilibrium.investmentCash par (eq.eq.state t) (eq.eq.sel t) ∧
                           VotedOwnership.Simplex (eq.eq.state t).x ∧
                             eq.eq.price t = JointComputeFactorChoice.unitCost par.q par.a) ∧
-                ∃ state sel,
+                ∃ (state : ℕ → ESCBookBudgetDynamics.EndogenousState I P J)
+                  (sel : ℕ → EndogenousDateConsistency.DerivedSelection J),
                   state 0 = s0 ∧
                     ∀ (t : ℕ),
                       state t ∈ InvariantDomainAndTruncation.InvariantStates par menu b ∧

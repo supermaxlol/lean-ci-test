@@ -6,44 +6,39 @@ Authors: Shehzad Ahmed
 import EndogenousReproducingEconomyRelease
 
 /-!
-# Flagship paper gate record (Stage 1615)
+# EndogenousEconomicReproductionFlagshipPaper (Stage 1615)
 
-Roadmap TEER 1517--1616, Stage 1615: `EndogenousEconomicReproductionFlagshipPaper`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1615: `EndogenousEconomicReproductionFlagshipPaper`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `endogenous_economic_reproduction_flagship_paper` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `endogenous_economic_reproduction_flagship_paper` is wired directly to the audit-named existing
+theorem `EndogenousReproducingEconomyRelease.release_ready_iff` (imported from `EndogenousReproducingEconomyRelease`): it applies that theorem to
+the same objects and derives the first conjunct of the forward direction of the iff. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the paper quantities only; the cited primary-milestone requirement is unconditional.
-**Derived:** that the primary milestone is among the required milestones, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `EndogenousReproducingEconomyRelease`, cited whole through the exact qualified name
-`EndogenousReproducingEconomyRelease.primary_required` in `cited_leg`, which the headline theorem applies.
-Drafts 1465 and 1515 are prose-cited only; no release object is redefined here.
+**Results.** `paperMargin`, `paperMargin_nonneg_iff`, `paperMargin_mono_available`, `paperMargin_below_required_NEGATIVE`, `endogenous_economic_reproduction_flagship_paper`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `EndogenousReproducingEconomyRelease.release_ready_iff` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No flagship paper is produced or claimed in this file; it is a Lean gate record naming a required milestone only. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `EndogenousReproducingEconomyRelease`: `EndogenousReproducingEconomyRelease.release_ready_iff`, applied in `endogenous_economic_reproduction_flagship_paper`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `EndogenousReproducingEconomyRelease.release_ready_iff`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace EndogenousEconomicReproductionFlagshipPaper
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @EndogenousReproducingEconomyRelease.primary_required
 
 /-- Stage margin: paper capacity available over capacity required. -/
 def paperMargin (available required : ℝ) : ℝ := available - required
@@ -68,13 +63,12 @@ theorem paperMargin_below_required_NEGATIVE :
   unfold paperMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem endogenous_economic_reproduction_flagship_paper {available required : ℝ} (hm : required ≤ available) :
-    1331 ∈ EndogenousReproducingEconomyRelease.requiredMilestones ∧
-      0 ≤ paperMargin available required :=
-  ⟨cited_leg, (paperMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `EndogenousReproducingEconomyRelease.release_ready_iff` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem). -/
+theorem endogenous_economic_reproduction_flagship_paper (e : EndogenousReproducingEconomyRelease.ReleaseEvidence) :
+    EndogenousReproducingEconomyRelease.ReleaseReady e → e.required ⊆ e.covered := by
+  intro h
+  exact ((EndogenousReproducingEconomyRelease.release_ready_iff e).mp h).1
 theorem witness_concrete :
     paperMargin 12 5 = 7 ∧ 0 ≤ paperMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold paperMargin
@@ -82,7 +76,7 @@ theorem witness_concrete :
 
 end EndogenousEconomicReproductionFlagshipPaper
 
-#print axioms EndogenousEconomicReproductionFlagshipPaper.cited_leg
+#print axioms EndogenousEconomicReproductionFlagshipPaper.paperMargin
 #print axioms EndogenousEconomicReproductionFlagshipPaper.paperMargin_nonneg_iff
 #print axioms EndogenousEconomicReproductionFlagshipPaper.paperMargin_mono_available
 #print axioms EndogenousEconomicReproductionFlagshipPaper.paperMargin_below_required_NEGATIVE

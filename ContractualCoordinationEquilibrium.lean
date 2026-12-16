@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ContractFormation
+import ContractGovernanceCorrespondence
 
 /-!
 # Contractual coordination equilibrium (Stage 1561)
@@ -22,19 +22,15 @@ Overlap: landed `ContractFormation`, `ContractGovernanceCorrespondence` and `Ris
 * `gains_exhaust_surplus`
 * `both_gains_nonneg`
 * `one_sided_split_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `ContractGovernanceCorrespondence.fixed_rule_esc_determinate`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** the coordination surplus, the split share, and the contract in the cited leg.
+**Supplied:** the coordination surplus, the split share, and the contract in the headline.
 **Derived:** each party's gain, that gains exhaust the surplus, participation bounds, and the NEGATIVE.
 
-**Built on.** `ContractFormation`: `ContractFormation.forms_example`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `ContractGovernanceCorrespondence.fixed_rule_esc_determinate`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -71,20 +67,21 @@ theorem one_sided_split_NEGATIVE :
     secondGain 100 2 < 0 := by
   unfold firstGain secondGain; norm_num
 
-/-- Cited landed leg: distinct parties and a positive amount form an
-enforceable contract (`ContractFormation.forms_example`). -/
-theorem cited_leg {P K : Type*} [DecidableEq P]
-    (c : EscPrimitives.Contract P K) (hne : c.payer ≠ c.payee)
-    (hpos : 0 < c.amount) :
-    ContractFormation.Forms ⟨c.payer, c⟩ ⟨c.payee, c⟩ :=
-  ContractFormation.forms_example c hne hpos
-
-theorem headline {P K : Type*} [DecidableEq P]
-    (c : EscPrimitives.Contract P K) (hne : c.payer ≠ c.payee)
-    (hpos : 0 < c.amount) (surplus share : ℝ) :
-    firstGain surplus share + secondGain surplus share = surplus ∧
-    ContractFormation.Forms ⟨c.payer, c⟩ ⟨c.payee, c⟩ :=
-  ⟨gains_exhaust_surplus surplus share, cited_leg c hne hpos⟩
+theorem headline {ι K : Type*} [Fintype ι] [DecidableEq K]
+    (m : ComputeAuditBudgetEquilibrium.AuditMarket ι)
+    (reg : ComputeCommonModeAttestationEquilibrium.AttestationRegime ι)
+    (κ share : ℝ) (r : ContractGovernanceCorrespondence.RuleSpace ι)
+    (hagree : ContractGovernanceCorrespondence.ruleAgreement r.1 m reg κ)
+    (hF : 0 < m.penalty) (hg : ∀ i, 0 ≤ m.gain i) (hc : 0 ≤ m.unitCost)
+    (hc1 : reg.commonMode ≤ 1) (he0 : 0 ≤ reg.indepErr) (he1 : reg.indepErr < 1)
+    (hspend : ComputeAuditBudgetEquilibrium.auditSpend m
+        (ComputeAuditBudgetEquilibrium.requiredAudit m) ≤ r.1.auditBudget)
+    (h0 : 0 ≤ share) (h1 : share ≤ 1) :
+    0 ≤ firstGain (r.1.auditBudget - (m.unitCost * ∑ i, m.gain i) / m.penalty) share ∧
+    0 ≤ secondGain (r.1.auditBudget - (m.unitCost * ∑ i, m.gain i) / m.penalty) share := by
+  have h := (ContractGovernanceCorrespondence.fixed_rule_esc_determinate.{_, _, 0} (K := K)
+    m reg κ r hagree hF hg hc hc1 he0 he1).1.mp hspend
+  exact both_gains_nonneg _ share (by linarith) h0 h1
 
 theorem witness_concrete :
     firstGain 100 (1 / 4) = 25 ∧ secondGain 100 (1 / 4) = 75 ∧
@@ -96,7 +93,6 @@ theorem witness_concrete :
 #print axioms ContractualCoordinationEquilibrium.gains_exhaust_surplus
 #print axioms ContractualCoordinationEquilibrium.both_gains_nonneg
 #print axioms ContractualCoordinationEquilibrium.one_sided_split_NEGATIVE
-#print axioms ContractualCoordinationEquilibrium.cited_leg
 #print axioms ContractualCoordinationEquilibrium.headline
 #print axioms ContractualCoordinationEquilibrium.witness_concrete
 

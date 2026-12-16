@@ -132,8 +132,8 @@ end
 is wired to the existing `RegimeComparisonFrame.same_economy_shadow_rate`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {I : Type*} {κ : Type*} {J : Type*} [inst : Fintype I]
-  [inst_1 : DecidableEq I] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
+    ∀ {I : Type*} {κ : Type*} {J : Type*} [Fintype I]
+  [DecidableEq I] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
   (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
   {terms0 terms1 : DebtRegimeEquilibrium.DebtTerms},
   RegimeComparisonFrame.SameEconomy par menu b T terms0 terms1 →

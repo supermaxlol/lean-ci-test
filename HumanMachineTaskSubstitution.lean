@@ -214,7 +214,7 @@ theorem witness_nonvacuous :
 is wired to the existing `InputSubstitutionAndComplementarity.compute_labour_threshold`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {ι : Type*} [inst : Fintype ι] [Nonempty ι]
+    ∀ {ι : Type*} [Fintype ι] [Nonempty ι]
   {sys : InputSubstitutionAndComplementarity.FactorSystem ι} {pLow pHigh : ι → ℝ} {l c : ι},
   (∀ (s : ι), 0 < sys.weight s) →
     0 < sys.budget →

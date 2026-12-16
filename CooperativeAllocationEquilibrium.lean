@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import PublicGoodsAndCollectiveInvestment
+import IncentiveCompatibleAllocation
 
 /-!
 # Cooperative allocation equilibrium (Stage 1562)
@@ -21,19 +21,15 @@ Overlap: landed `PublicGoodsAndCollectiveInvestment` and `NashBargaining` alread
 * `funded_iff`
 * `shortfall_mono_contributions`
 * `underfunded_collective_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `IncentiveCompatibleAllocation.allocation_exhaustion_and_exclusivity`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** project cost, total contributions, and the collective system in the cited leg.
+**Supplied:** project cost, total contributions, and the collective system in the headline.
 **Derived:** the funding gap, the funded condition, contribution monotonicity, and the NEGATIVE.
 
-**Built on.** `PublicGoodsAndCollectiveInvestment`: `PublicGoodsAndCollectiveInvestment.provision_threshold`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `IncentiveCompatibleAllocation.allocation_exhaustion_and_exclusivity`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -64,24 +60,12 @@ theorem underfunded_collective_NEGATIVE :
     fundingShortfall 100 70 = 30 ∧ 0 < fundingShortfall 100 70 := by
   unfold fundingShortfall; norm_num
 
-/-- Cited landed leg: the landed funding gap vanishes exactly when
-contributions cover project cost
-(`PublicGoodsAndCollectiveInvestment.provision_threshold`). -/
-theorem cited_leg
-    (c : PublicGoodsAndCollectiveInvestment.CollectiveSystem) :
-    PublicGoodsAndCollectiveInvestment.fundingGap c = 0 ↔
-      c.projectCost ≤
-        PublicGoodsAndCollectiveInvestment.totalContribution c :=
-  (PublicGoodsAndCollectiveInvestment.provision_threshold c).1
-
-theorem headline
-    (c : PublicGoodsAndCollectiveInvestment.CollectiveSystem)
-    (cost contributions : ℝ) :
-    (fundingShortfall cost contributions ≤ 0 ↔ cost ≤ contributions) ∧
-    (PublicGoodsAndCollectiveInvestment.fundingGap c = 0 ↔
-      c.projectCost ≤
-        PublicGoodsAndCollectiveInvestment.totalContribution c) :=
-  ⟨funded_iff cost contributions, cited_leg c⟩
+theorem headline (x y : ℝ) :
+    fundingShortfall 1 (IncentiveCompatibleAllocation.allocOneAt x y) =
+      IncentiveCompatibleAllocation.allocTwoAt x y := by
+  have h := IncentiveCompatibleAllocation.allocation_exhaustion_and_exclusivity x y
+  unfold fundingShortfall
+  linarith [h.2.2.1]
 
 theorem witness_concrete :
     fundingShortfall 100 110 = -10 ∧ fundingShortfall 100 110 ≤ 0 := by
@@ -91,7 +75,6 @@ theorem witness_concrete :
 #print axioms CooperativeAllocationEquilibrium.funded_iff
 #print axioms CooperativeAllocationEquilibrium.shortfall_mono_contributions
 #print axioms CooperativeAllocationEquilibrium.underfunded_collective_NEGATIVE
-#print axioms CooperativeAllocationEquilibrium.cited_leg
 #print axioms CooperativeAllocationEquilibrium.headline
 #print axioms CooperativeAllocationEquilibrium.witness_concrete
 

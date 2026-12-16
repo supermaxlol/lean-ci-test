@@ -139,8 +139,8 @@ end
 is wired to the existing `DistributionalIncidenceAndLossAllocation.package_exhaustion`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {S : Type*} {κ : Type*} [inst : Fintype S]
-  [inst_1 : Fintype κ] (P : DistributionalIncidenceAndLossAllocation.IncidencePackage S κ) (π : S → ℝ),
+    ∀ {S : Type*} {κ : Type*} [Fintype S]
+  [Fintype κ] (P : DistributionalIncidenceAndLossAllocation.IncidencePackage S κ) (π : S → ℝ),
   (∀ (s : S), DistributionalIncidenceAndLossAllocation.totalIncidence P s = P.loss s) ∧
     DistributionalIncidenceAndLossAllocation.expectedTotalIncidence P π =
         DistributionalIncidenceAndLossAllocation.expectedLoss P π ∧

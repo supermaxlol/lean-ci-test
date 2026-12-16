@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `SeparationLedger` and `separationTotal` / `recognitionSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `EvidenceInterface.false_reports_settle`)
 
 **Supplied:** counts at each separation layer.
 **Derived:** layer total, recognised-minus-rejected slack, NEGATIVE.
 
-**Built on.** `EvidenceInterface.false_reports_settle`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `EvidenceInterface.false_reports_settle`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -80,14 +81,15 @@ theorem positive_total_negative_slack_NEGATIVE :
 def unrecordedEvents (a : SeparationLedger) : ℝ :=
   a.eventsOccurred - a.recordsFiled
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    EvidenceInterface.accept 1 (Function.const Unit true) = true :=
-  EvidenceInterface.false_reports_settle (by simp [EvidenceInterface.yes, Function.const])
-
-theorem headline (a : SeparationLedger) (h : a.recordsRejected < separationTotal a) :
-    0 < recognitionSlack a ∧ EvidenceInterface.accept 1 (Function.const Unit true) = true :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {A : Type*} [Fintype A] {k : ℕ} {r : A → Bool}
+    (a : SeparationLedger)
+    (hlink : separationTotal a = (k : ℝ))
+    (hle : separationTotal a ≤ (EvidenceInterface.yes r : ℝ)) :
+    EvidenceInterface.accept k r = true := by
+  have hk : k ≤ EvidenceInterface.yes r := by
+    rw [hlink] at hle
+    exact_mod_cast hle
+  exact EvidenceInterface.false_reports_settle hk
 
 theorem witness_concrete :
     0 < recognitionSlack ⟨10, 10, 10, 10, 9, 1⟩ ∧ 0 ≤ recognitionSlack ⟨10, 10, 10, 10, 9, 1⟩ := by
@@ -104,6 +106,5 @@ end EconomicActionAndEventSeparation
 #print axioms EconomicActionAndEventSeparation.slack_pos_iff
 #print axioms EconomicActionAndEventSeparation.slack_nonneg_of_due_le_total
 #print axioms EconomicActionAndEventSeparation.positive_total_negative_slack_NEGATIVE
-#print axioms EconomicActionAndEventSeparation.cited_leg
 #print axioms EconomicActionAndEventSeparation.headline
 #print axioms EconomicActionAndEventSeparation.witness_concrete

@@ -43,7 +43,7 @@ namespace AutomationTransitionPath
 is wired to the existing `TransitionDividendLabour.labour_transition_exists`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {I : Type*} [inst : Fintype I] [Nonempty I] {μ φ : I → ℝ}
+    ∀ {I : Type*} [Fintype I] [Nonempty I] {μ φ : I → ℝ}
   {w : ℕ → ℝ} {θ : ℕ → I → ℝ},
   (∀ (t : ℕ), 0 < w t) →
     (∀ (i : I), 0 < μ i) →

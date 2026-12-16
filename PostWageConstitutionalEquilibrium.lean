@@ -43,8 +43,8 @@ namespace PostWageConstitutionalEquilibrium
 is wired to the existing `ConstitutionalIntegrityAndSafeguards.constitutional_integrity_headline`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {I : Type*} [inst : Fintype I]
-  [inst_1 : DecidableEq I] [Nonempty I] (pkg : ConstitutionalIntegrityAndSafeguards.IntegrityPackage I),
+    ∀ {I : Type*} [Fintype I]
+  [DecidableEq I] [Nonempty I] (pkg : ConstitutionalIntegrityAndSafeguards.IntegrityPackage I),
   ConstitutionalIntegrityAndSafeguards.IntegrityHypotheses pkg →
     ∀ (regimeValue : ComputeParticipationAccessGovernance.AccessRegime I → I → ℝ) (β : ℝ) (k : ℕ)
       (pay : ComputeConstitutionalAmendments.Constitution → I → ℝ)

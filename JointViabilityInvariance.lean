@@ -9,48 +9,36 @@ import WholeDomainSuccessorClosure
 # JointViabilityInvariance (Stage 1589)
 
 TEER roadmap 1517--1616, Stage 1589: `JointViabilityInvariance`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed kernel-good invariance is the bridge leg; draft 1470 kernel margins are prose-cited only.
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `WholeDomainSuccessorClosure.kernel_good` (imported from `WholeDomainSuccessorClosure`): it applies that theorem to
+the same objects and derives the kernel goodness statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `InvariancePosition`
-* `preservedMargin`
-* `preservedMargin_pos`
-* `shock_lt_of_preserved_pos`
-* `preservedMargin_le_successor`
-* `shock_exceeds_successor_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `InvariancePosition`, `preservedMargin`, `shock_exceeds_successor_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** current margin, successor margin and shock size.
-**Derived:** the shock-adjusted preserved margin, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `WholeDomainSuccessorClosure.kernel_good` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `WholeDomainSuccessorClosure`: `kernel_good` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `WholeDomainSuccessorClosure`: `WholeDomainSuccessorClosure.kernel_good`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
-**Not claimed.** No claim of invariance under shocks larger than the successor margin. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `WholeDomainSuccessorClosure.kernel_good`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace JointViabilityInvariance
-
-noncomputable section
 
 structure InvariancePosition where
   currentMargin : ℝ
@@ -60,45 +48,24 @@ structure InvariancePosition where
 def preservedMargin (s : InvariancePosition) : ℝ :=
   s.successorMargin - s.shock
 
-theorem preservedMargin_pos (s : InvariancePosition) :
-    s.shock < s.successorMargin → 0 < preservedMargin s :=
-  by intro h; unfold preservedMargin; linarith
-
-theorem shock_lt_of_preserved_pos (s : InvariancePosition) :
-    0 < preservedMargin s → s.shock < s.successorMargin :=
-  by intro h; unfold preservedMargin at h; linarith
-
-theorem preservedMargin_le_successor (s : InvariancePosition) :
-    0 ≤ s.shock → preservedMargin s ≤ s.successorMargin :=
-  by intro h; unfold preservedMargin; linarith
-
 /-- NEGATIVE: the boundary/failure case stated in the header, at
 explicit numbers. -/
 theorem shock_exceeds_successor_NEGATIVE :
     preservedMargin ⟨5, 3, 7⟩ = -4 ∧ ¬ 0 < preservedMargin ⟨5, 3, 7⟩ :=
   by unfold preservedMargin; norm_num
 
-/-- Cited landed leg, whole: `WholeDomainSuccessorClosure.kernel_good`, imported not
-re-derived. -/
-abbrev cited_leg := @WholeDomainSuccessorClosure.kernel_good
-
-theorem headline (s : InvariancePosition) :
-    s.shock < s.successorMargin → 0 < preservedMargin s ∧ s.shock < s.successorMargin := by
-  intro h; exact ⟨preservedMargin_pos s h, shock_lt_of_preserved_pos s (preservedMargin_pos s h)⟩
-
+/-- Headline bridge/interface corollary: applies `WholeDomainSuccessorClosure.kernel_good` to the
+same objects and derives the statement instantiated whole. -/
+theorem headline {I : Type*} {κ : Type*} {J : Type*} {P : Type*} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [inst_4 : Nonempty J] (par : @DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J inst) (menu : @GovernanceFeedbackAndAmendment.GovernanceMenu I inst inst_1) (b : InvariantDomainAndTruncation.DomainBounds) :
+    @EndogenousFiniteHorizonExistence.GoodStates I κ J P inst inst_1 inst_2 inst_3 inst_4 par menu b (@WholeDomainSuccessorClosure.SuccessorViabilityKernel I κ J P inst inst_1 inst_2 inst_3 inst_4 par menu b) :=
+  @WholeDomainSuccessorClosure.kernel_good I κ J P inst inst_1 inst_2 inst_3 inst_4 par menu b
 theorem witness_concrete : preservedMargin ⟨5, 6, 2⟩ = 4 ∧ 0 < preservedMargin ⟨5, 6, 2⟩ :=
   by unfold preservedMargin; norm_num
 
+end JointViabilityInvariance
+
 #print axioms JointViabilityInvariance.InvariancePosition
 #print axioms JointViabilityInvariance.preservedMargin
-#print axioms JointViabilityInvariance.preservedMargin_pos
-#print axioms JointViabilityInvariance.shock_lt_of_preserved_pos
-#print axioms JointViabilityInvariance.preservedMargin_le_successor
 #print axioms JointViabilityInvariance.shock_exceeds_successor_NEGATIVE
-#print axioms JointViabilityInvariance.cited_leg
 #print axioms JointViabilityInvariance.headline
 #print axioms JointViabilityInvariance.witness_concrete
-
-end
-
-end JointViabilityInvariance

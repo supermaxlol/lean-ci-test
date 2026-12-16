@@ -6,100 +6,56 @@ Authors: Shehzad Ahmed
 import DisputeAppealAndResolution
 
 /-!
-# Dispute, appeal and economic resolution (Stage 1555)
+# DisputeAppealAndEconomicResolution (Stage 1555)
 
-TEER roadmap 1517--1616, Milestone 34 (1547--1556), events, recognition and contractual claims, Stage 1555: `DisputeAppealAndEconomicResolution`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
-imported. Roadmap requirement: Model challenges, appeals, corrections, adjudication and resolution.
-
-Overlap: landed `DisputeAppealAndResolution` and `AppealsCorrection`, and the separate draft stage 1455 on evidence and accountability, already model disputes; this file is a bridge/interface layer joining scalar recovery accounting to the landed recovery bounds.
+TEER roadmap 1517--1616, Stage 1555: `DisputeAppealAndEconomicResolution`. Separate draft, not
+integrated into the formal library. Overlap class DUPLICATE-bridge in
+`OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
+the existing programme, so this file is reduced to a bridge/interface
+corollary of `DisputeAppealAndResolution.standing_leg` plus a NEGATIVE and a witness. No duplicate scalar
+layer is kept, and the canonical state, viability kernel, ESC
+settlement, organs, and Gamma are not redefined.
 
 **Results.**
 
-* `recoveredAmount`
-* `unrecoveredAmount`
-* `recovered_le_disputed`
-* `recovered_add_unrecovered`
-* `zero_recovery_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (bridge corollary; proof uses `DisputeAppealAndResolution.standing_leg`)
+* `below_threshold_NEGATIVE` (NEGATIVE)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
-
-**Supplied:** the disputed amount, the recovery amount, and the dispute package in the cited leg.
-**Derived:** recovered and unrecovered amounts, their bounds, and the NEGATIVE.
-
-**Built on.** `DisputeAppealAndResolution`: `DisputeAppealAndResolution.recovery_bounds`, cited whole through
-`cited_leg` and composed in `headline`.
-
-**Status: PARTIAL.** The stated layer above is complete as stated. Not
-yet joined: the full canonical TEER state and transition, derivation of
-the supplied quantities from earlier TEER stages, empirical measurement,
-and integration with neighbouring stages.
-
-**Not claimed.** No claim that adjudication is impartial, timely, or restores the pre-dispute state. Witness numbers are stated numbers, not measurements.
+**Status: PARTIAL.** Bridge/interface only as stated; no independent
+stage content is claimed beyond the corollary, NEGATIVE, and witness.
 -/
 
 namespace DisputeAppealAndEconomicResolution
 
 noncomputable section
 
-def recoveredAmount (disputed recovery : ℝ) : ℝ := min disputed recovery
-
-def unrecoveredAmount (disputed recovery : ℝ) : ℝ :=
-  disputed - recoveredAmount disputed recovery
-
-theorem recovered_le_disputed (disputed recovery : ℝ) :
-    recoveredAmount disputed recovery ≤ disputed := by
-  unfold recoveredAmount
-  exact min_le_left disputed recovery
-
-theorem recovered_add_unrecovered (disputed recovery : ℝ) :
-    recoveredAmount disputed recovery +
-      unrecoveredAmount disputed recovery = disputed := by
-  unfold unrecoveredAmount; ring
-
-/-- NEGATIVE: with zero recovery the whole disputed amount remains
-unrecovered; opening a dispute is not resolving it. -/
-theorem zero_recovery_NEGATIVE :
-    recoveredAmount 90 0 = 0 ∧ unrecoveredAmount 90 0 = 90 := by
-  unfold unrecoveredAmount recoveredAmount; norm_num
-
-/-- Cited landed leg: recovered plus unrecovered equals the disputed
-amount in the landed dispute package
-(`DisputeAppealAndResolution.recovery_bounds`). -/
-theorem cited_leg {I : Type*}
-    (p : DisputeAppealAndResolution.DisputePackage I)
-    (hd : 0 ≤ p.disputedAmount) (hr : 0 ≤ p.recovery) :
-    DisputeAppealAndResolution.recovered p +
-      DisputeAppealAndResolution.unrecovered p = p.disputedAmount :=
-  (DisputeAppealAndResolution.recovery_bounds p hd hr).2.2.2.1
-
 theorem headline {I : Type*}
-    (p : DisputeAppealAndResolution.DisputePackage I)
-    (hd : 0 ≤ p.disputedAmount) (hr : 0 ≤ p.recovery)
-    (disputed recovery : ℝ) :
-    recoveredAmount disputed recovery +
-      unrecoveredAmount disputed recovery = disputed ∧
-    DisputeAppealAndResolution.recovered p +
-      DisputeAppealAndResolution.unrecovered p = p.disputedAmount :=
-  ⟨recovered_add_unrecovered disputed recovery, cited_leg p hd hr⟩
+    (p : DisputeAppealAndResolution.DisputePackage I) (harm : I → ℝ)
+    (hanti : ∀ i j : I, p.weights i ≤ p.weights j → harm j ≤ harm i) :
+    (∀ i : I, p.weights i < p.threshold →
+        ¬ ComputeGovernanceAppeals.Standing p.weights p.threshold i) ∧
+      ComputeGovernanceAppeals.Standing ![3 / 5, 2 / 5] (1 / 2) 0 := by
+  have h := DisputeAppealAndResolution.standing_leg p harm hanti
+  exact ⟨h.1, h.2.2.2.2.1⟩
 
-theorem witness_concrete :
-    recoveredAmount 90 70 = 70 ∧ unrecoveredAmount 90 70 = 20 := by
-  unfold unrecoveredAmount recoveredAmount; norm_num
+/-- NEGATIVE boundary for the bridge statement. -/
+theorem below_threshold_NEGATIVE {I : Type*}
+    (p : DisputeAppealAndResolution.DisputePackage I) (harm : I → ℝ)
+    (hanti : ∀ i j : I, p.weights i ≤ p.weights j → harm j ≤ harm i) :
+    ¬ ComputeGovernanceAppeals.Standing ![3 / 5, 2 / 5] (1 / 2) 1 := by
+  have h := DisputeAppealAndResolution.standing_leg p harm hanti
+  exact h.2.2.2.2.2.1
 
-#print axioms DisputeAppealAndEconomicResolution.recoveredAmount
-#print axioms DisputeAppealAndEconomicResolution.unrecoveredAmount
-#print axioms DisputeAppealAndEconomicResolution.recovered_le_disputed
-#print axioms DisputeAppealAndEconomicResolution.recovered_add_unrecovered
-#print axioms DisputeAppealAndEconomicResolution.zero_recovery_NEGATIVE
-#print axioms DisputeAppealAndEconomicResolution.cited_leg
+theorem witness_concrete {I : Type*}
+    (p : DisputeAppealAndResolution.DisputePackage I) (harm : I → ℝ)
+    (hanti : ∀ i j : I, p.weights i ≤ p.weights j → harm j ≤ harm i) :
+    ComputeGovernanceAppeals.Standing ![3 / 5, 2 / 5] (1 / 2) 0 := by
+  have h := DisputeAppealAndResolution.standing_leg p harm hanti
+  exact h.2.2.2.2.1
+
 #print axioms DisputeAppealAndEconomicResolution.headline
+#print axioms DisputeAppealAndEconomicResolution.below_threshold_NEGATIVE
 #print axioms DisputeAppealAndEconomicResolution.witness_concrete
 
 end

@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `OwnershipMatrixLedger` and `matrixTotal` / `matrixSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `OwnershipComposition.vec_sum`)
 
 **Supplied:** owner-by-asset shares.
 **Derived:** matrix total, slack over claims due, NEGATIVE.
 
-**Built on.** `OwnershipComposition.vec_sum`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `OwnershipComposition.vec_sum`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -80,14 +81,15 @@ theorem positive_total_negative_slack_NEGATIVE :
 theorem matrix_entries_sum :
     (1 / 4 : ℝ) + 1 / 4 + 1 / 4 + 1 / 4 = 1 := by norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    ∀ t, ∑ i : Unit, ShareConvergence.path (Function.const ℕ 0) 0 (↑(Fintype.card Unit)) (Function.const Unit 1 i) t = 1 :=
-  OwnershipComposition.vec_sum (Function.const ℕ 0) (by intro t; simp [Function.const]) 0 (Function.const Unit 1) (by simp)
-
-theorem headline (a : OwnershipMatrixLedger) (h : a.claimsDue < matrixTotal a) :
-    0 < matrixSlack a ∧ ∀ t, ∑ i : Unit, ShareConvergence.path (Function.const ℕ 0) 0 (↑(Fintype.card Unit)) (Function.const Unit 1 i) t = 1 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {H : Type*} [Fintype H] [Nonempty H]
+    (a : OwnershipMatrixLedger) (γ : ℕ → ℝ) (hγ : ∀ t, 0 ≤ γ t)
+    (lam : ℝ) (x0 : H → ℝ) (hx : ∑ i, x0 i = 1) (t : ℕ)
+    (hlink : matrixTotal a =
+      ∑ i, ShareConvergence.path γ lam (Fintype.card H : ℝ) (x0 i) t) :
+    matrixSlack a = 1 - a.claimsDue := by
+  have h := OwnershipComposition.vec_sum γ hγ lam x0 hx t
+  unfold matrixSlack
+  linarith
 
 theorem witness_concrete :
     0 < matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ ∧ 0 ≤ matrixSlack ⟨1 / 4, 1 / 4, 1 / 4, 1 / 4, 0, 1 / 2⟩ := by
@@ -104,6 +106,5 @@ end ProductiveOwnershipMatrix
 #print axioms ProductiveOwnershipMatrix.slack_pos_iff
 #print axioms ProductiveOwnershipMatrix.slack_nonneg_of_due_le_total
 #print axioms ProductiveOwnershipMatrix.positive_total_negative_slack_NEGATIVE
-#print axioms ProductiveOwnershipMatrix.cited_leg
 #print axioms ProductiveOwnershipMatrix.headline
 #print axioms ProductiveOwnershipMatrix.witness_concrete

@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import HeterogeneousSharing
+import HeterogeneousHouseholdWelfare
 
 /-!
-# Heterogeneous ownership agents (Stage 1598)
+# HeterogeneousOwnershipAgents (Stage 1598)
 
-Roadmap TEER 1517--1616, Stage 1598: `HeterogeneousOwnershipAgents`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1598: `HeterogeneousOwnershipAgents`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `heterogeneous_ownership_agents` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `heterogeneous_ownership_agents` is wired directly to the audit-named existing
+theorem `HeterogeneousHouseholdWelfare.pareto_trans` (imported from `HeterogeneousHouseholdWelfare`): it applies that theorem to
+the same objects and derives the statement instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** heterogeneous ownership weights summing to one, state-independent payments, and the capacity quantities.
-**Derived:** that the side payments cancel in aggregate, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `HeterogeneousSharing`, cited whole through the exact qualified name
-`HeterogeneousSharing.side_payments_cancel` in `cited_leg`, which the headline theorem applies.
-Drafts 1447--1450 (ownership regimes) are prose-cited only; no ownership object is redefined here.
+**Results.** `heterogeneityMargin`, `heterogeneityMargin_nonneg_iff`, `heterogeneityMargin_mono_available`, `heterogeneityMargin_below_required_NEGATIVE`, `heterogeneous_ownership_agents`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `HeterogeneousHouseholdWelfare.pareto_trans` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that heterogeneous preferences, firms or institutions are fully modelled; only the cited aggregate cancellation is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `HeterogeneousHouseholdWelfare`: `HeterogeneousHouseholdWelfare.pareto_trans`, applied in `heterogeneous_ownership_agents`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `HeterogeneousHouseholdWelfare.pareto_trans`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace HeterogeneousOwnershipAgents
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @HeterogeneousSharing.side_payments_cancel
 
 /-- Stage margin: ownership capacity available over capacity required. -/
 def heterogeneityMargin (available required : ℝ) : ℝ := available - required
@@ -68,13 +63,11 @@ theorem heterogeneityMargin_below_required_NEGATIVE :
   unfold heterogeneityMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem heterogeneous_ownership_agents {I : Type*} [Fintype I] (w a : I → ℝ) {available required : ℝ}
-    (hw1 : ∑ i, w i = 1) (hm : required ≤ available) :
-    (∑ i, (w i * (∑ j, a j) - a i) = 0) ∧
-      0 ≤ heterogeneityMargin available required :=
-  ⟨cited_leg w a hw1, (heterogeneityMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `HeterogeneousHouseholdWelfare.pareto_trans` to the
+same objects and derives the statement instantiated whole. -/
+theorem heterogeneous_ownership_agents {I : Type*} {u : I → ℝ → ℝ} {c d e : I → ℝ} (h1 : HeterogeneousHouseholdWelfare.ParetoDominates u c d) (h2 : HeterogeneousHouseholdWelfare.ParetoDominates u d e) :
+    HeterogeneousHouseholdWelfare.ParetoDominates u c e :=
+  (@HeterogeneousHouseholdWelfare.pareto_trans I u c d e h1 h2)
 
 theorem witness_concrete :
     heterogeneityMargin 12 5 = 7 ∧ 0 ≤ heterogeneityMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -83,7 +76,7 @@ theorem witness_concrete :
 
 end HeterogeneousOwnershipAgents
 
-#print axioms HeterogeneousOwnershipAgents.cited_leg
+#print axioms HeterogeneousOwnershipAgents.heterogeneityMargin
 #print axioms HeterogeneousOwnershipAgents.heterogeneityMargin_nonneg_iff
 #print axioms HeterogeneousOwnershipAgents.heterogeneityMargin_mono_available
 #print axioms HeterogeneousOwnershipAgents.heterogeneityMargin_below_required_NEGATIVE

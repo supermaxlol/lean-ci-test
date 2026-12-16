@@ -43,7 +43,7 @@ namespace PostWageOwnershipGovernance
 is wired to the existing `ComputeGovernance.cap_no_dictator`, used here as the proof;
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
-    ∀ {ι : Type*} [inst : Fintype ι] [DecidableEq ι] {w : ι → ℝ} {q κ : ℝ},
+    ∀ {ι : Type*} [Fintype ι] [DecidableEq ι] {w : ι → ℝ} {q κ : ℝ},
   κ ≤ q * VotingPower.weight (UnilateralControl.capped w κ) Finset.univ →
     ∀ (i : ι), ¬VotingPower.Decisive (UnilateralControl.capped w κ) q {i} :=
   @ComputeGovernance.cap_no_dictator

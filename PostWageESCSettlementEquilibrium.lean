@@ -44,7 +44,7 @@ is wired to the existing `ESCIntegratedSettlementEquilibrium.package_funding_ide
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {P : Type*} {J : Type*} {H : Type*}
-  [inst : Fintype J] [inst_1 : Fintype H] (pkg : ESCIntegratedSettlementEquilibrium.SettlementPackage P J H) (t : ℕ)
+  [Fintype J] [Fintype H] (pkg : ESCIntegratedSettlementEquilibrium.SettlementPackage P J H) (t : ℕ)
   {adm upholds closed : ℕ → Prop},
   ESCIntegratedSettlementEquilibrium.SettlementHypotheses pkg t adm upholds closed →
     pkg.quantities.inputBill + pkg.quantities.wage * pkg.quantities.labour + pkg.quantities.maintenance +

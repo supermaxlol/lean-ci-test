@@ -104,7 +104,7 @@ is wired to the existing `EndogenousWealthDistribution.grant_interior_limit_join
 its hypotheses are supplied, not re-derived in this draft. -/
 theorem headline_bridge :
     ∀ {I : Type*} {κ : Type*} {J : Type*}
-  [inst : Fintype I] [DecidableEq I] [Nonempty I] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
+  [Fintype I] [DecidableEq I] [Nonempty I] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
   (γ lam : ℝ),
   0 < γ →
     0 ≤ lam →

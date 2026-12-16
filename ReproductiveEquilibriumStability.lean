@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import EndogenousStationaryConvergence
+import TatonnementStability
 
 /-!
-# Reproductive equilibrium stability (Stage 1594)
+# ReproductiveEquilibriumStability (Stage 1594)
 
-Roadmap TEER 1517--1616, Stage 1594: `ReproductiveEquilibriumStability`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1594: `ReproductiveEquilibriumStability`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `reproductive_equilibrium_stability` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `reproductive_equilibrium_stability` is wired directly to the audit-named existing
+theorem `TatonnementStability.tatonnement_distance_antitone` (imported from `TatonnementStability`): it applies that theorem to
+the same objects and derives the antitone distance bound at two dates. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
+Note: audit namespace corrected: theorem lives in namespace TatonnementStability.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Supplied:** the gap sequence, its limit point, the contraction factor bound, and the exact linear gap step.
-**Derived:** the one-step gap contraction at every date, the capacity threshold, and the NEGATIVE.
+**Results.** `stabilityMargin`, `stabilityMargin_nonneg_iff`, `stabilityMargin_mono_available`, `stabilityMargin_below_required_NEGATIVE`, `reproductive_equilibrium_stability`, `witness_concrete`.
 
-**Built on.** `EndogenousStationaryConvergence`, cited whole through the exact qualified name
-`EndogenousStationaryConvergence.gap_of_step` in `cited_leg`, which the headline theorem applies.
-Drafts 1471 (buffer) and 1474 (reconciliation delay) are prose-cited only; no transition is redefined here.
+**Supplied:** the hypotheses of `TatonnementStability.tatonnement_distance_antitone` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Built on.** `TatonnementStability`: `TatonnementStability.tatonnement_distance_antitone`, applied in `reproductive_equilibrium_stability`.
 
-**Not claimed.** No claim of local or global stability of the full reproductive equilibrium, nor of convergence from the one-step bound alone. The witness numbers are illustrative
-stated numbers, not measurements.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `TatonnementStability.tatonnement_distance_antitone`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace ReproductiveEquilibriumStability
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @EndogenousStationaryConvergence.gap_of_step
 
 /-- Stage margin: stability capacity available over capacity required. -/
 def stabilityMargin (available required : ℝ) : ℝ := available - required
@@ -68,15 +63,12 @@ theorem stabilityMargin_below_required_NEGATIVE :
   unfold stabilityMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem reproductive_equilibrium_stability {v : ℕ → ℝ} {L c q available required : ℝ} (hc : |c| ≤ q)
-    (hstep : ∀ t : ℕ, v (t + 1) - L = c * (v t - L))
-    (hm : required ≤ available) :
-    (∀ t : ℕ, |v (t + 1) - L| ≤ q * |v t - L|) ∧
-      0 ≤ stabilityMargin available required :=
-  ⟨cited_leg hc hstep, (stabilityMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `TatonnementStability.tatonnement_distance_antitone` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
+theorem reproductive_equilibrium_stability {S : Type*} [inst : Fintype S] (z : (S → ℝ) → S → ℝ) (pstar : S → ℝ) (p : ℝ → S → ℝ) (h1 : (∀ (q : S → ℝ), ∑ s, q s * z q s = 0)) (h2 : (∀ (q q' : S → ℝ), ∑ s, q s * z q' s ≤ 0 → z q' ≠ z q → 0 < ∑ s, q' s * z q s)) (h3 : (∀ (s : S), z pstar s = 0)) (h4 : (∀ (t : ℝ) (s : S), HasDerivAt (flip p s) (z (p t) s) t)) :
+    ∀ a b : ℝ, a ≤ b → TatonnementStability.dist2 pstar (p b) ≤ TatonnementStability.dist2 pstar (p a) := by
+  intro a b hab
+  exact @TatonnementStability.tatonnement_distance_antitone S inst z h1 h2 pstar h3 p h4 a b hab
 theorem witness_concrete :
     stabilityMargin 12 5 = 7 ∧ 0 ≤ stabilityMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold stabilityMargin
@@ -84,7 +76,7 @@ theorem witness_concrete :
 
 end ReproductiveEquilibriumStability
 
-#print axioms ReproductiveEquilibriumStability.cited_leg
+#print axioms ReproductiveEquilibriumStability.stabilityMargin
 #print axioms ReproductiveEquilibriumStability.stabilityMargin_nonneg_iff
 #print axioms ReproductiveEquilibriumStability.stabilityMargin_mono_available
 #print axioms ReproductiveEquilibriumStability.stabilityMargin_below_required_NEGATIVE

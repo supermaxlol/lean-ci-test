@@ -22,19 +22,15 @@ Overlap: landed `AppealsCorrection` and `DisputeAppealAndResolution`, and the se
 * `contested_le_error`
 * `contest_gain_nonneg`
 * `ineffective_contestation_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `AppealsCorrection.appeal_helps`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** the initial recognition error, the contestation factor, and the appeal quantities in the cited leg.
+**Supplied:** the initial recognition error, the contestation factor, and the appeal quantities in the headline.
 **Derived:** contested error, contest gain, the shrinkage bound, and the NEGATIVE.
 
-**Built on.** `AppealsCorrection`: `AppealsCorrection.appeal_helps`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `AppealsCorrection.appeal_helps`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -73,20 +69,12 @@ theorem ineffective_contestation_NEGATIVE :
     contestedError 5 2 = 10 ∧ 5 < contestedError 5 2 := by
   unfold contestGain contestedError; norm_num
 
-/-- Cited landed leg: an appeal factor at most one does not increase
-error (`AppealsCorrection.appeal_helps`), cited whole. -/
-theorem cited_leg {e₁ e₂ : ℝ} (h1 : 0 ≤ e₁) (h2 : e₂ ≤ 1) :
-    e₁ * e₂ ≤ e₁ :=
-  AppealsCorrection.appeal_helps h1 h2
-
 theorem headline (errorValue factor : ℝ)
     (h1 : 0 ≤ errorValue) (h2 : factor ≤ 1) :
-    contestedError errorValue factor ≤ errorValue ∧
-    0 ≤ contestGain errorValue factor ∧
-    errorValue * factor ≤ errorValue :=
-  ⟨contested_le_error errorValue factor h1 h2,
-   contest_gain_nonneg errorValue factor h1 h2,
-   cited_leg h1 h2⟩
+    0 ≤ contestGain errorValue factor := by
+  have h := AppealsCorrection.appeal_helps h1 h2
+  unfold contestGain contestedError
+  linarith
 
 theorem witness_concrete :
     contestedError 8 (1 / 2) = 4 ∧ contestGain 8 (1 / 2) = 4 := by
@@ -97,7 +85,6 @@ theorem witness_concrete :
 #print axioms RecognitionErrorAndContestation.contested_le_error
 #print axioms RecognitionErrorAndContestation.contest_gain_nonneg
 #print axioms RecognitionErrorAndContestation.ineffective_contestation_NEGATIVE
-#print axioms RecognitionErrorAndContestation.cited_leg
 #print axioms RecognitionErrorAndContestation.headline
 #print axioms RecognitionErrorAndContestation.witness_concrete
 
