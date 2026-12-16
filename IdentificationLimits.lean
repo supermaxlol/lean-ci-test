@@ -228,7 +228,8 @@ theorem binding_share_one [Nonempty I] {e : RegimeEconomy I}
 /-- R0 quantities: pledgeability `1/2`, land value `4`,
 ownership-financing book `2`, investment `1 + 1` over output
 `4`, shares `(3/4, 1/4)`, failure mass `1` of `4`. -/
-def r0Quantities : ObservableMap.ModelQuantities (Fin 2) where
+noncomputable def r0Quantities :
+    ObservableMap.ModelQuantities (Fin 2) where
   chi := 1 / 2
   landValue := 4
   debt := 2
@@ -245,7 +246,8 @@ def r0Quantities : ObservableMap.ModelQuantities (Fin 2) where
 with `chi * landValue = 2`, so the collateral constraint binds
 exactly; investment `2 + 2` over output `8`, shares
 `(1/4, 3/4)`, default mass `2` of `8`. -/
-def r1Quantities : ObservableMap.ModelQuantities (Fin 2) where
+noncomputable def r1Quantities :
+    ObservableMap.ModelQuantities (Fin 2) where
   chi := 1 / 4
   landValue := 8
   debt := 2
@@ -262,7 +264,7 @@ def r1Quantities : ObservableMap.ModelQuantities (Fin 2) where
 `1/10`, audit expenditure `1/10`, no interest payments, no
 contractual default events, no land-backed loan composition, no
 revaluation response. -/
-def r0Economy : RegimeEconomy (Fin 2) where
+noncomputable def r0Economy : RegimeEconomy (Fin 2) where
   regime := Regime.R0
   quantities := r0Quantities
   auditRate := 1 / 10
@@ -279,7 +281,7 @@ to the Stage 1291 witness premium, one contractual default
 event, fully land-backed loan composition, positive revaluation
 response. Audit rate and expenditure are `0`: verification of
 output is not what debt contracts pay for. -/
-def r1Economy : RegimeEconomy (Fin 2) where
+noncomputable def r1Economy : RegimeEconomy (Fin 2) where
   regime := Regime.R1
   quantities := r1Quantities
   auditRate := 0
@@ -372,18 +374,22 @@ theorem r1_valid : RegimeValid r1Economy := by
 theorem observables_pair :
     regimeObservables r0Economy = ⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ ∧
     regimeObservables r1Economy = ⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ := by
+  have htop0 : ObservableMap.topShare ![3 / 4, 1 / 4] = 3 / 4 :=
+    topShare_r0
+  have htop1 : ObservableMap.topShare ![1 / 4, 3 / 4] = 3 / 4 :=
+    topShare_r1
   constructor
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r0Economy, r0Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [topShare_r0]
+    rw [htop0]
     norm_num
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r1Economy, r1Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [topShare_r1]
+    rw [htop1]
     norm_num
 
 #print axioms IdentificationLimits.observables_pair

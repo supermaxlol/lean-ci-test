@@ -71,6 +71,8 @@ implies beating at full weights; the pure endogenous-rule fixed point always exi
 endogenised; turnout is strategically optimal rather than threshold-rational at supplied costs.
 -/
 
+noncomputable section
+
 namespace EndogenousParticipationAndVoting
 
 open Finset
@@ -109,6 +111,9 @@ def participates (e : ParticipationEconomy I) (i : I) : Prop :=
   e.cost i < gain e i
 
 #print axioms EndogenousParticipationAndVoting.participates
+
+instance (e : ParticipationEconomy I) (i : I) : Decidable (participates e i) :=
+  inferInstanceAs (Decidable (e.cost i < gain e i))
 
 /-- The derived participant set. -/
 def participantSet (e : ParticipationEconomy I) : Finset I :=
@@ -379,6 +384,10 @@ def participatesAtDate (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I)
 
 #print axioms EndogenousParticipationAndVoting.participatesAtDate
 
+instance (gainPath costPath : ℕ → I → ℝ) (t : ℕ) (i : I) :
+    Decidable (participatesAtDate gainPath costPath t i) :=
+  inferInstanceAs (Decidable (costPath t i < gainPath t i))
+
 /-- The dated participant set. -/
 def participantSetAt (gainPath costPath : ℕ → I → ℝ) (t : ℕ) : Finset I :=
   Finset.univ.filter (fun i => participatesAtDate gainPath costPath t i)
@@ -582,9 +591,9 @@ theorem witness_carries : Carries witnessEconomy := by
   rw [carries_iff]
   refine ⟨{0}, ?_, ?_⟩
   · unfold VotingPower.Decisive VotingPower.weight
-    rw [witness_effective_total.1]
-    simp [witness_effective_total.2, witnessEconomy, VotingRulesOnMenu.majorityRule]
-    norm_num
+    rw [witness_effective_total.1, Finset.sum_singleton,
+      witness_effective_total.2]
+    norm_num [witnessEconomy, VotingRulesOnMenu.majorityRule]
   · intro i hi
     rw [Finset.mem_singleton] at hi
     subst hi
@@ -684,3 +693,5 @@ theorem participation_witness :
 #print axioms EndogenousParticipationAndVoting.participation_witness
 
 end EndogenousParticipationAndVoting
+
+end

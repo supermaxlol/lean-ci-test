@@ -122,6 +122,7 @@ concentrates nothing. -/
 theorem lenderShare_zero_gap {a Rg : ℝ} (hRg : Rg ≠ 0) :
     lenderShare a Rg 0 = a := by
   unfold lenderShare
+  simp only [add_zero, mul_zero]
   field_simp
 
 #print axioms ComparativeStaticsConcentration.lenderShare_zero_gap
@@ -185,11 +186,11 @@ theorem topShare_successor {a Rg g : ℝ}
     rwa [lenderShare_zero_gap hRg.ne'] at h
   apply le_antisymm
   · apply ObservableMap.topShare_le
-    intro i
-    fin_cases i
+    rw [Fin.forall_fin_two]
+    constructor
     · simp [successorShares]
     · simp only [successorShares, Matrix.cons_val_one,
-        Matrix.head_cons]
+        Matrix.cons_val_zero]
       linarith
   · have h := ObservableMap.le_topShare
       (successorShares a Rg g) 0
@@ -258,7 +259,6 @@ theorem lenderSharePath_tendsto_one {a Rg g : ℝ}
     refine hle.trans_eq ?_
     rw [div_pow]
     field_simp
-    ring
   have hnonneg : ∀ t : ℕ, 0 ≤ 1 - lenderSharePath a Rg g t := by
     intro t
     unfold lenderSharePath
@@ -354,6 +354,7 @@ monotonically to one and the Herfindahl index to one
 does not identify debt as its cause. -/
 theorem concentration_not_debt_signature
     {I κ J : Type*} [Fintype I] [DecidableEq I]
+    [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I]
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (γ : ℝ)
     (hγ : 0 ≤ γ) (hβ : ∀ j, 0 < par.βi j) (x0 : I → ℝ)
     (hx0 : VotedOwnership.Simplex x0) (i : I) (hi0 : 0 < x0 i)
@@ -367,7 +368,7 @@ theorem concentration_not_debt_signature
     Tendsto (fun t => CaptureConcentration.herf
       (UnequalPatienceComputeGE.sharePath γ 1
         (OwnershipShareMap.weightsOf par) x0 t)) atTop (𝓝 1) := by
-  obtain ⟨hmono, -, hlim⟩ :=
+  obtain ⟨hmono, -, hlim, -⟩ :=
     UnequalPatienceLimit.limit_no_grant_unique_max
       (I := I) (κ := κ) (J := J) par γ hγ hβ x0 hx0 i hi0 hmax
   exact ⟨hmono, hlim,

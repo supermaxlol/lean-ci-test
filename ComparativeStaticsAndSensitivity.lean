@@ -134,20 +134,20 @@ structure Params where
 
 /-- Stationary capital stock at depreciation `delta`: Stage 922's `kstar_d`, renamed so the
 depreciation argument is explicit. -/
-def stationaryCapital (alpha prodA beta delta : ℝ) : ℝ :=
+noncomputable def stationaryCapital (alpha prodA beta delta : ℝ) : ℝ :=
   DepreciationGolden.kstar_d alpha prodA beta delta
 #print axioms ComparativeStaticsAndSensitivity.stationaryCapital
 
 /-- Stationary consumption at the stationary stock: output `prodA * K ^ alpha` less replacement
 `delta * K`, at `K = stationaryCapital alpha prodA beta delta`. -/
-def stationaryConsumption (alpha prodA beta delta : ℝ) : ℝ :=
+noncomputable def stationaryConsumption (alpha prodA beta delta : ℝ) : ℝ :=
   prodA * stationaryCapital alpha prodA beta delta ^ alpha -
     delta * stationaryCapital alpha prodA beta delta
 #print axioms ComparativeStaticsAndSensitivity.stationaryConsumption
 
 /-- Consumption at a supplied stock `K`: the partial-static object, with the stock held fixed while
 `prodA` or `delta` moves. -/
-def consumptionAt (alpha prodA delta K : ℝ) : ℝ :=
+noncomputable def consumptionAt (alpha prodA delta K : ℝ) : ℝ :=
   prodA * K ^ alpha - delta * K
 #print axioms ComparativeStaticsAndSensitivity.consumptionAt
 
@@ -159,19 +159,19 @@ def computeSpend (gammaC Y : ℝ) : ℝ :=
 
 /-- Expenditure required to meet the household spending equation `theta * e = gammaC * Y`: `e =
 gammaC * Y / theta`. -/
-def requiredExpenditure (theta gammaC Y : ℝ) : ℝ :=
+noncomputable def requiredExpenditure (theta gammaC Y : ℝ) : ℝ :=
   gammaC * Y / theta
 #print axioms ComparativeStaticsAndSensitivity.requiredExpenditure
 
 /-- The equal-part issuance floor at `n` holders, issuance rate `gammaI` and rule split `lam`: Stage
 1285's `floorOf` with the holder count as a real parameter. -/
-def floorShare (n gammaI lam : ℝ) : ℝ :=
+noncomputable def floorShare (n gammaI lam : ℝ) : ℝ :=
   (1 - lam) * gammaI / n / (1 + gammaI)
 #print axioms ComparativeStaticsAndSensitivity.floorShare
 
 /-- A holder's share after a levy at rate `tau` with equal redistribution among `n` holders, from
 pre-levy share `x` (Stage 1261). -/
-def postLevyShare (n tau x : ℝ) : ℝ :=
+noncomputable def postLevyShare (n tau x : ℝ) : ℝ :=
   (1 - tau) * x + tau / n
 #print axioms ComparativeStaticsAndSensitivity.postLevyShare
 
@@ -182,7 +182,7 @@ def levyTake (tau V : ℝ) : ℝ :=
 
 /-- The equal-part grant each holder receives when the levy take on aggregate value `V` is
 redistributed among `n` holders (Stage 1261). -/
-def grantEach (n tau V : ℝ) : ℝ :=
+noncomputable def grantEach (n tau V : ℝ) : ℝ :=
   tau / n * V
 #print axioms ComparativeStaticsAndSensitivity.grantEach
 
@@ -199,7 +199,7 @@ def effectivePatience (psi beta : ℝ) : ℝ :=
 
 /-- The CRRA saving share of Stage 1178, renamed so curvature `sigma`, patience `beta` and gross
 return `R` are explicit. -/
-def savingShareOf (sigma beta R : ℝ) : ℝ :=
+noncomputable def savingShareOf (sigma beta R : ℝ) : ℝ :=
   CRRAComputeHouseholds.savingShare sigma beta R
 #print axioms ComparativeStaticsAndSensitivity.savingShareOf
 
@@ -386,6 +386,7 @@ theorem stationaryConsumption_pos (alpha prodA beta delta : ℝ)
   have hKalpha : K ^ alpha = K * K ^ (alpha - 1) := by
     conv_lhs => rw [show alpha = (alpha - 1) + 1 by ring]
     rw [Real.rpow_add hK, Real.rpow_one]
+    exact mul_comm _ _
   have hcons : stationaryConsumption alpha prodA beta delta =
       K * (prodA * K ^ (alpha - 1) - delta) := by
     unfold stationaryConsumption
@@ -401,7 +402,7 @@ theorem stationaryConsumption_pos (alpha prodA beta delta : ℝ)
     nlinarith [mul_nonneg (mul_nonneg hbeta.le hdelta)
       (by linarith : (0 : ℝ) ≤ 1 - alpha)]
   rw [hcons]
-  exact mul_pos hK (pos_of_mul_pos_left hmargin halpha.le)
+  exact mul_pos hK (pos_of_mul_pos_right hmargin halpha.le)
 #print axioms ComparativeStaticsAndSensitivity.stationaryConsumption_pos
 
 /-- **Partial consumption static in depreciation.** At a fixed positive stock, higher `delta` lowers
@@ -513,7 +514,6 @@ theorem requiredExpenditure_lipschitz_gammaC
   have he : gammaC1 * Y / theta - gammaC2 * Y / theta =
       (Y / theta) * (gammaC1 - gammaC2) := by
     field_simp [htheta]
-    ring
   rw [he, abs_mul]
 #print axioms ComparativeStaticsAndSensitivity.requiredExpenditure_lipschitz_gammaC
 
@@ -534,21 +534,18 @@ theorem requiredExpenditure_lipschitz_theta
       gammaC * Y * (theta2 - theta1) / (theta1 * theta2) := by
     unfold requiredExpenditure
     field_simp [ht1.ne', ht2.ne']
-    ring
   rw [he]
   simp only [abs_div, abs_mul]
   have hnum : |gammaC| * |Y| * |theta2 - theta1| =
       gammaC * Y * |theta1 - theta2| := by
     rw [abs_of_nonneg hgamma, abs_of_nonneg hY, abs_sub_comm theta2 theta1]
-    ring
-  rw [hnum, abs_of_pos (mul_pos ht1 ht2)]
+  rw [hnum, abs_of_pos ht1, abs_of_pos ht2]
   rw [div_le_iff₀ (mul_pos ht1 ht2)]
   have hprod : thetaMin ^ 2 ≤ theta1 * theta2 := by
     nlinarith [mul_le_mul h1 h2 hmin.le (le_trans hmin.le h1)]
   calc gammaC * Y * |theta1 - theta2| =
         (gammaC * Y / thetaMin ^ 2) * |theta1 - theta2| * thetaMin ^ 2 := by
         field_simp [hmin.ne']
-        ring
     _ ≤ (gammaC * Y / thetaMin ^ 2) * |theta1 - theta2| *
           (theta1 * theta2) := by
         apply mul_le_mul_of_nonneg_left hprod
@@ -628,7 +625,6 @@ theorem floorShare_mono_gammaI (n gammaI1 gammaI2 lam : ℝ)
       ((1 - lam) / n) * (g / (1 + g)) := by
     intro g hg
     field_simp [hn.ne', (by linarith : (1 : ℝ) + g ≠ 0)]
-    ring
   rw [he gammaI1 hg1, he gammaI2 (by linarith)]
   exact mul_lt_mul_of_pos_left hfrac hcoef
 #print axioms ComparativeStaticsAndSensitivity.floorShare_mono_gammaI
@@ -811,11 +807,6 @@ theorem recognised_threshold (psi V c : ℝ) (hV : 0 < V) :
     (c ≤ recognisedValue psi V) ↔ (c / V ≤ psi) := by
   unfold recognisedValue
   rw [div_le_iff₀ hV]
-  constructor
-  · intro h
-    linarith [h]
-  · intro h
-    linarith [h]
 #print axioms ComparativeStaticsAndSensitivity.recognised_threshold
 
 /-- **NEGATIVE: the levy static has no regime-free sign.** At two holders, raising `tau` from `0` to
@@ -932,7 +923,7 @@ theorem headline_statics (par : Params)
 /-- The witness parameter tuple: `alpha = gammaC = theta = beta = lam = 1 / 2`, `prodA = holders =
 sigma = 2`, `delta = tau = 1 / 4`, `price = 1`, `outputY = 4`, `gammaI = 1`, `psi = 3 / 4`. Note
 `theta = gammaC`, so required expenditure sits exactly at the closure threshold. -/
-def witnessParams : Params where
+noncomputable def witnessParams : Params where
   alpha := 1 / 2
   prodA := 2
   beta := 1 / 2
@@ -992,9 +983,7 @@ theorem witness_1358 :
     rw [hk, hsqrt]
     norm_num
   · unfold FirmOptimalComputeDemand.Cstar FirmOptimalComputeDemand.base
-    rw [show (1 : ℝ) / 2 * (2 * (1 : ℝ) ^ ((1 : ℝ) / 2) *
-          (1 : ℝ) ^ (1 - 1 / 2 - 1 / 2)) / 1 = 1 by
-        norm_num [Real.one_rpow], Real.one_rpow]
+    norm_num [Real.one_rpow]
   · exact (headline_statics witnessParams
       (by norm_num [witnessParams]) (by norm_num [witnessParams])
       (by norm_num [witnessParams]) (by norm_num [witnessParams])

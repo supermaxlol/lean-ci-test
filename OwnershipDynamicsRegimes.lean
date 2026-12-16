@@ -274,7 +274,7 @@ theorem lender_transferStep_strictMono
     unfold carried
     rw [Finset.sum_add_distrib]
     congr 1
-    rw [Finset.sum_ite_eq Finset.univ lender
+    rw [Finset.sum_ite_eq' Finset.univ lender
       (fun i => par.βi i * t)]
     simp
   have hnum : ∀ t : ℝ, carried par t lender x lender
@@ -330,9 +330,9 @@ theorem lender_share_strictMono_interest
   have hstep := lender_transferStep_strictMono par lender ht₁ ht
     hβ ha hothers
   unfold regimeSuccessor VotedOwnership.issue
-  rw [div_lt_div_right (by linarith : (0:ℝ) < 1 + γi)]
+  rw [div_lt_div_iff_of_pos_right (by linarith : (0:ℝ) < 1 + γi)]
   have hcoef : 0 < 1 + GovernanceFeedbackAndAmendment.lamUsed c x
-      * γi := by nlinarith [hlam.1]
+      * γi := by nlinarith [mul_nonneg hlam.1 hγi]
   have hmul := mul_lt_mul_of_pos_left hstep hcoef
   linarith
 
@@ -438,7 +438,7 @@ theorem lender_share_step_mono
         Finset.sum_eq_zero fun i _ =>
           le_antisymm (h i) (hx.1 i)
       rw [hx.2] at hsum
-      exact one_ne_zero hsum.symm
+      exact one_ne_zero hsum
     exact carried_sum_pos par hint lender
       (fun i => (hβ i).le) hx.1
       (mul_pos (hβ i0) hi0)
@@ -459,13 +459,17 @@ theorem lender_share_step_mono
     unfold carried
     rw [Finset.sum_add_distrib]
     congr 1
-    rw [Finset.sum_ite_eq Finset.univ lender
+    rw [Finset.sum_ite_eq' Finset.univ lender
       (fun i => par.βi i * interest)]
     simp
+  have hden_pos : 0 < (∑ j, par.βi j * x j)
+      + par.βi lender * interest := by
+    rw [← hden]
+    exact hsum_pos
   unfold regimeSuccessor
   rw [hlam, VotedOwnership.issue_one γi _ hγi]
   unfold transferStep
-  rw [hnum, hden, le_div_iff₀ hsum_pos]
+  rw [hnum, hden, le_div_iff₀ hden_pos]
   have hxl : x lender ≤ 1 := by
     have h := Finset.single_le_sum
       (fun j _ => hx.1 j) (Finset.mem_univ lender)
@@ -504,8 +508,9 @@ theorem regimePath_simplex
         Finset.sum_eq_zero fun i _ =>
           le_antisymm (h i) (ih.1 i)
       rw [ih.2] at hsum
-      exact one_ne_zero hsum.symm
-    have hlam := OwnershipShareMap.lamUsed_mem_Icc c _ hlo0 hlo1
+      exact one_ne_zero hsum
+    have hlam := OwnershipShareMap.lamUsed_mem_Icc c
+      (regimePath par c γi interest lender x0 t) hlo0 hlo1
     unfold regimeSuccessor
     exact VotedOwnership.issue_simplex γi _ _ hγi hlam.1 hlam.2
       (transferStep_simplex par hint lender
@@ -532,6 +537,8 @@ theorem lender_share_path_monotone
       regimePath par c γi interest lender x0 t lender) := by
   apply monotone_nat_of_le_succ
   intro t
+  show regimePath par c γi interest lender x0 t lender
+    ≤ regimePath par c γi interest lender x0 (t + 1) lender
   rw [regimePath_succ]
   exact lender_share_step_mono par c hγi hint lender
     (regimePath_simplex par c hlo0 hlo1 hγi hint lender hx0 hβ t)
@@ -555,16 +562,24 @@ theorem regimePath_zero_interest_eq_sharePath
   induction t with
   | zero => rfl
   | succ t ih =>
-    rw [regimePath_succ, zero_interest_recovers]
+    rw [regimePath_succ, zero_interest_recovers, ih]
     have hlam' : GovernanceFeedbackAndAmendment.lamUsed c
         (UnequalPatienceComputeGE.sharePath γi 1
           (OwnershipShareMap.weightsOf par) x0 t) = 1 := by
       rw [← ih]
       exact hlam t
+    have hsucc : UnequalPatienceComputeGE.sharePath γi 1
+          (OwnershipShareMap.weightsOf par) x0 (t + 1)
+        = VotedOwnership.issue γi 1
+            (ConstrainedShares.saveStep
+              (OwnershipShareMap.weightsOf par)
+              (UnequalPatienceComputeGE.sharePath γi 1
+                (OwnershipShareMap.weightsOf par) x0 t)) :=
+      ConstrainedShares.pathK_succ γi 1
+        (fun _ => OwnershipShareMap.weightsOf par) x0 t
     unfold OwnershipShareMap.shareSuccessor
       ConstrainedShares.stepK
-      UnequalPatienceComputeGE.sharePath
-    rw [ConstrainedShares.pathK_succ, ← ih, hlam']
+    rw [hsucc, hlam']
 
 #print axioms OwnershipDynamicsRegimes.regimePath_zero_interest_eq_sharePath
 
@@ -599,6 +614,8 @@ theorem r0_concentration_unequal_patience
     regimePath_zero_interest_eq_sharePath par c γi lender x0 hlam
   refine ⟨?_, fun j hj => ?_, ?_⟩
   · intro a b hab
+    show regimePath par c γi 0 lender x0 a lender
+      ≤ regimePath par c γi 0 lender x0 b lender
     rw [heq a, heq b]
     exact hlim.1 hab
   · have h := hlim.2.1 j hj
@@ -704,9 +721,9 @@ theorem equal_patience_transfer_moves
     unfold ConstrainedShares.saveStep
       OwnershipShareMap.weightsOf
     have hsum : ∑ j, par.βi j * x j = p := by
-      rw [Finset.sum_congr rfl (g := fun j => p * x j)
-        (fun j _ => by rw [hβeq j]), ← Finset.mul_sum, hx.2,
-        mul_one]
+      have hcong : (∑ j, par.βi j * x j) = ∑ j, p * x j :=
+        Finset.sum_congr rfl fun j _ => by rw [hβeq j]
+      rw [hcong, ← Finset.mul_sum, hx.2, mul_one]
     rw [hsum, hβeq i]
     exact mul_div_cancel_left₀ (x i) hp.ne'
   have hlt := lender_share_strictMono_interest par c hlo0 hlo1
@@ -739,7 +756,7 @@ theorem r0_floor_bounds_herf
   obtain ⟨hsimplex, hfloor, -, -⟩ :=
     OwnershipShareMap.successor_simplex_floor par V c hlo0 hlo1
       γi hγi x hx
-  exact (ConcentrationBounds.floor_bounds_top (κ := κ) (J := J) hsimplex.1
+  exact (ConcentrationBounds.floor_bounds_top hsimplex.1
     hsimplex.2 hfloor).2.1
 
 #print axioms OwnershipDynamicsRegimes.r0_floor_bounds_herf

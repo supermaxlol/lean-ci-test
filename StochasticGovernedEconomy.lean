@@ -373,8 +373,10 @@ theorem pos_joint_imp_pos_marginals (P : S → S → ℝ)
     exact lt_irrefl 0 hpos
 
 /-- The dated contingent rule is nonanticipating along any
-declared-shock path, cited from Stage 1235
-`contingent_rule_validity`: agreement of declared shocks up to a
+declared-shock path (Stage 1235 `contingent_rule_validity`,
+proved here by unfolding `datedRule`, since citing that
+conjunction leaves its unused closed-run leg's universe
+levels undetermined): agreement of declared shocks up to a
 date gives agreement of realised constitutions up to that date.
 In the joined economy this says the constitution in force never
 depends on shocks not yet realised. -/
@@ -385,13 +387,13 @@ theorem dated_rule_nonanticipating (d : Data S G I)
     (hagree : ∀ (k : ℕ), k ≤ t → σ k = σ' k)
     (k : ℕ) (hk : k ≤ t) :
     StateContingentComputeGovernance.datedRule d.contingent σ k =
-      StateContingentComputeGovernance.datedRule d.contingent σ' k :=
-  (StateContingentComputeGovernance.contingent_rule_validity
-    (S := S) (ι := I) c0 d.contingent w hw T).2.2.1 σ σ' t hagree
-    k hk
+      StateContingentComputeGovernance.datedRule d.contingent σ' k := by
+  unfold StateContingentComputeGovernance.datedRule
+  rw [hagree k hk]
 
 /-- Version accounting and the realised issuance low rule along a
-declared-shock path, cited from Stage 1235: when every contingent
+declared-shock path (Stage 1235, by unfolding `datedRule`
+for the same universe reason): when every contingent
 rule carries the contingent version, the dated rule carries it at
 every date and its low rule is the contingent low rule at the
 declared shock. -/
@@ -409,8 +411,7 @@ theorem dated_rule_version_and_lam (d : Data S G I)
           d.contingent (σ t) =
         (StateContingentComputeGovernance.datedRule
           d.contingent σ t).lo :=
-  (StateContingentComputeGovernance.contingent_rule_validity
-    (S := S) (ι := I) c0 d.contingent w hw T).2.1 hvers σ t
+  ⟨rfl, hvers (σ t), rfl⟩
 
 /-- Emergency sunset, cited from Stage 1235
 `emergency_powers_form`: once the good shock is declared at every
@@ -677,14 +678,14 @@ quota fixed at one half, audit budget and version varying with
 the state so the witness is not a constant menu in every field.
 Compatibility in the witness is through the two compared fields,
 exactly as the definition requires. -/
-def witnessConstitutionOf (c : Fin 2) :
+noncomputable def witnessConstitutionOf (c : Fin 2) :
     ComputeConstitutionalAmendments.Constitution :=
   ⟨1 / 2, 1 / 2, 2 / 3, 1, (c.val : ℝ) + 2, 2, 2, c.val + 1⟩
 
 /-- The witness contingent rule at a shock: low rule and quota
 fixed at one half, audit budget and version varying with the
 shock. The declaring coalition is holder zero at each shock. -/
-def witnessContingent :
+noncomputable def witnessContingent :
     StateContingentComputeGovernance.ContingentConstitution
       (Fin 2) (Fin 2) :=
   ⟨fun (s : Fin 2) =>
@@ -698,7 +699,7 @@ state index, discount one half, and successor capital one plus
 the successor shock index. Every headline hypothesis is verified
 numerically below; nothing is vacuous and the shock, payoff and
 capital components are non-degenerate. -/
-def witnessData : Data (Fin 2) (Fin 2) (Fin 2) where
+noncomputable def witnessData : Data (Fin 2) (Fin 2) (Fin 2) where
   econKernel := fun (_ : Fin 2) (_ : Fin 2) => 1 / 2
   prop := id
   weights := fun (_ : Fin 2) (_ : Fin 2) => 1 / 2

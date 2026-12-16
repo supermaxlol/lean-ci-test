@@ -92,7 +92,7 @@ namespace ComparativeStaticsRevaluation
 
 /-- Investment response to a revaluation from `land` to
 `land'`, share, own funds and amount sought held fixed. -/
-def response (own χ land land' sought : ℝ) : ℝ :=
+noncomputable def response (own χ land land' sought : ℝ) : ℝ :=
   CollateralConstraint.investmentR1At own χ land' sought
     - CollateralConstraint.investmentR1At own χ land sought
 
@@ -199,7 +199,7 @@ investment is the operator's R1 investment at land value
 `land`, goods investment zero, output supplied and held
 fixed, one holder with the whole ownership share, no default
 mass. -/
-def quantitiesAtLand (own χ land sought output : ℝ) :
+noncomputable def quantitiesAtLand (own χ land sought output : ℝ) :
     ObservableMap.ModelQuantities (Fin 1) where
   chi := χ
   landValue := land
@@ -220,19 +220,15 @@ theorem observable_rate_response (own χ sought output : ℝ)
     (∀ land land' : ℝ, own + χ * land' ≤ sought →
       0 ≤ own + χ * land → 0 < χ → land < land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land sought output)).investmentRate
         < (ObservableMap.observableMap
-            (quantitiesAtLand own χ land' sought output))
-            .investmentRate) ∧
+            (quantitiesAtLand own χ land' sought output)).investmentRate) ∧
     (∀ land land' : ℝ, 0 ≤ sought →
       sought ≤ own + χ * land → 0 ≤ χ → land ≤ land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land' sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land' sought output)).investmentRate
         = (ObservableMap.observableMap
-            (quantitiesAtLand own χ land sought output))
-            .investmentRate) := by
+            (quantitiesAtLand own χ land sought output)).investmentRate) := by
   constructor
   · intro land land' hbind hpos hχ hland
     have hresp := (binding_response own χ land land' sought
@@ -241,7 +237,7 @@ theorem observable_rate_response (own χ sought output : ℝ)
           sought) / output
         < (0 + CollateralConstraint.investmentR1At own χ land'
             sought) / output
-    apply (div_lt_div_right houtput).mpr
+    apply (div_lt_div_iff_of_pos_right houtput).mpr
     unfold response at hresp
     linarith
   · intro land land' hsought hcover hχ hland
@@ -276,11 +272,9 @@ theorem revaluation_prediction (own χ sought output : ℝ)
     (∀ land land' : ℝ, own + χ * land' ≤ sought →
       0 ≤ own + χ * land → land < land' →
       (ObservableMap.observableMap
-          (quantitiesAtLand own χ land sought output))
-          .investmentRate
+          (quantitiesAtLand own χ land sought output)).investmentRate
         < (ObservableMap.observableMap
-            (quantitiesAtLand own χ land' sought output))
-            .investmentRate) := by
+            (quantitiesAtLand own χ land' sought output)).investmentRate) := by
   refine ⟨fun land land' hland =>
       investment_mono_revaluation hland own χ sought hχ.le,
     fun land land' hbind hpos hland =>
@@ -371,14 +365,11 @@ theorem revaluation_witness :
     CollateralConstraint.borrowingBoundAt (1 / 2) 2 = 1 ∧
     CollateralConstraint.borrowingBoundAt (1 / 2) 4 = 2 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) (1 / 2) (1 / 2) 2))
-        .investmentRate = 1 / 8 ∧
+        (quantitiesAtLand 0 (1 / 2) (1 / 2) (1 / 2) 2)).investmentRate = 1 / 8 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) 1 (1 / 2) 2))
-        .investmentRate = 1 / 4 ∧
+        (quantitiesAtLand 0 (1 / 2) 1 (1 / 2) 2)).investmentRate = 1 / 4 ∧
     (ObservableMap.observableMap
-        (quantitiesAtLand 0 (1 / 2) 4 (1 / 2) 2))
-        .investmentRate = 1 / 4 := by
+        (quantitiesAtLand 0 (1 / 2) 4 (1 / 2) 2)).investmentRate = 1 / 4 := by
   norm_num [response, quantitiesAtLand,
     ObservableMap.observableMap,
     CollateralConstraint.investmentR1At,

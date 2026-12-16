@@ -423,11 +423,22 @@ theorem output_prediction_error (s : ValidationSystem) :
     (s.tolerance < |outputError s| ↔
       outputError s < -s.tolerance ∨ s.tolerance < outputError s) ∧
     (s.actualOutput = s.predictedOutput + outputError s) := by
-  refine ⟨rfl, ?_, ?_, abs_le, lt_abs, ?_⟩
+  refine ⟨rfl, ?_, ?_, abs_le, ?_, ?_⟩
   · unfold outputError errorOf differenceOf
     constructor <;> intro h <;> linarith
   · unfold outputError errorOf differenceOf
     constructor <;> intro h <;> linarith
+  · constructor
+    · intro h
+      rw [lt_abs] at h
+      rcases h with h | h
+      · exact Or.inr h
+      · exact Or.inl (by linarith)
+    · intro h
+      rw [lt_abs]
+      rcases h with h | h
+      · exact Or.inr (by linarith)
+      · exact Or.inl h
   · unfold outputError errorOf differenceOf
     ring
 

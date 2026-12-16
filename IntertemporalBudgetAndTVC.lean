@@ -175,8 +175,23 @@ theorem linked_of_infinite
       par menu b) :
     ∃ L : LinkedBudgetPath (I := I) (κ := κ) (J := J) (P := P),
       L.par = par ∧ L.menu = menu ∧ L.b = b ∧ L.eq = eq := by
-  choose ψ q hq using (fun t : ℕ => (eq.steps t).2)
-  exact ⟨⟨par, menu, b, eq, ψ, q, hq⟩, rfl, rfl, rfl, rfl⟩
+  have h2 : ∀ t : ℕ, ∃ (ψ : ℝ)
+      (q : ESCBookBudgetDynamics.ClearingQuantities J),
+      (eq.state (t + 1)).stocks
+        = ESCBookBudgetDynamics.stepStocks ψ q
+          (eq.state t).stocks := by
+    intro t
+    obtain ⟨-, ψ, q, hψq⟩ := eq.steps t
+    exact ⟨ψ, q, hψq⟩
+  choose ψ q hq using h2
+  exact ⟨{
+            par := par
+            menu := menu
+            b := b
+            eq := eq
+            ψ := ψ
+            q := q
+            stocks_step := hq }, rfl, rfl, rfl, rfl⟩
 
 #print axioms IntertemporalBudgetAndTVC.linked_of_infinite
 
@@ -272,10 +287,6 @@ theorem budget_net_eq
       rfl
     rw [hstep]
     congr 1
-    unfold budgetOfPath ComputeFirmBudgetPath.Budget.net
-      ESCBookBudgetDynamics.budgetOf
-      ESCBookBudgetDynamics.netOf
-    ring
 
 #print axioms IntertemporalBudgetAndTVC.budget_net_eq
 
@@ -402,16 +413,13 @@ theorem discounted_budget_limit
       (pow_nonneg hβ0.le T)
   have hsumm : Summable (fun t : ℕ =>
       β ^ t * (L.eq.state (t + 1)).stocks.cash) := by
-    refine Summable.of_norm_bounded (fun t : ℕ => B * β ^ t)
+    refine Summable.of_norm_bounded
+      ((summable_geometric_of_lt_one hβ0.le hβ1).mul_right B)
       (fun t : ℕ => ?_)
-      ((summable_geometric_of_lt_one hβ0.le hβ1).mul_left B)
     rw [Real.norm_eq_abs, abs_mul,
       abs_of_nonneg (pow_nonneg hβ0.le t)]
-    calc β ^ t * |(L.eq.state (t + 1)).stocks.cash|
-        ≤ β ^ t * B :=
-          mul_le_mul_of_nonneg_left (hB (t + 1))
-            (pow_nonneg hβ0.le t)
-      _ = B * β ^ t := by ring
+    exact mul_le_mul_of_nonneg_left (hB (t + 1))
+      (pow_nonneg hβ0.le t)
   refine ⟨hterm, ?_⟩
   have hlim : Tendsto (fun T : ℕ =>
       -(L.eq.state 0).stocks.cash
@@ -421,12 +429,20 @@ theorem discounted_budget_limit
       (𝓝 (-(L.eq.state 0).stocks.cash
         + (1 - β) * ∑' t : ℕ,
             β ^ t * (L.eq.state (t + 1)).stocks.cash)) := by
-    have h := (tendsto_const_nhds.add
-      ((tendsto_const_nhds.mul
-        hsumm.hasSum.tendsto_sum_nat).add hterm))
+    have h : Tendsto (fun T : ℕ =>
+        -(L.eq.state 0).stocks.cash
+          + ((1 - β) * ∑ t ∈ Finset.range T,
+              β ^ t * (L.eq.state (t + 1)).stocks.cash
+            + β ^ T * (L.eq.state T).stocks.cash)) atTop
+        (𝓝 (-(L.eq.state 0).stocks.cash
+          + ((1 - β) * ∑' t : ℕ,
+              β ^ t * (L.eq.state (t + 1)).stocks.cash + 0))) :=
+      tendsto_const_nhds.add
+        ((tendsto_const_nhds.mul
+          hsumm.hasSum.tendsto_sum_nat).add hterm)
     simpa [add_assoc] using h
   exact Tendsto.congr
-    (fun T : ℕ => discounted_budget_identity L β T) hlim
+    (fun T : ℕ => (discounted_budget_identity L β T).symm) hlim
 
 #print axioms IntertemporalBudgetAndTVC.discounted_budget_limit
 
@@ -565,7 +581,7 @@ theorem budget_identity_not_tvc {β : ℝ} (hβ0 : 0 < β)
     have hone : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 0) :=
       Tendsto.congr (fun t : ℕ => hdisc t) hlim
     exact one_ne_zero
-      (tendsto_nhds_unique hone tendsto_const_nhds)
+      (tendsto_nhds_unique tendsto_const_nhds hone)
 
 #print axioms IntertemporalBudgetAndTVC.budget_identity_not_tvc
 
@@ -677,7 +693,7 @@ theorem intertemporal_witness :
           (TransversalityNoBubble.sdfOf L.par i)
           (TransversalityNoBubble.claimPrice
             L.par L.menu L.b L.eq)) := by
-  obtain ⟨par, V, menu, b, -, -, -, -, -, -, ⟨inf, -, -⟩,
+  obtain ⟨par, V, menu, b, -, -, -, -, -, -, -, ⟨inf, -, -⟩,
     -, -⟩ :=
     FiniteToInfinite.finite_to_infinite_witness
   obtain ⟨L, hpar, hmenu, hb, -⟩ :=
