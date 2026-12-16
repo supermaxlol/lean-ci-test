@@ -184,7 +184,8 @@ theorem linked_of_infinite
     obtain ⟨-, ψ, q, hψq⟩ := eq.steps t
     exact ⟨ψ, q, hψq⟩
   choose ψ q hq using h2
-  exact ⟨{ par := par
+  exact ⟨{
+            par := par
             menu := menu
             b := b
             eq := eq

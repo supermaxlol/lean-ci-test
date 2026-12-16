@@ -642,25 +642,25 @@ theorem feedback_closure_witness : ∃ (par :
             (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit) par game.menu b ∧ s0.x = game.shares 0 ∧
         GovernedEconomyFinite.GovernedCompatibility (I := Fin 1)
           (κ := Fin 1) (J := Fin 1) (P := Unit) par b game s0 := by
-  obtain ⟨par, -, -, b, -, s0, sel, -, -, -, -, hdom, hreg, hstep, -, -, -, -, -, -⟩ :=
+  obtain ⟨par, -, menu0, b, -, s0, sel, -, -, -, -, hdom0, hreg, hstep, -, -, -, -, -, -⟩ :=
     EndogenousFiniteHorizonExistence.equilibrium_witness
+  obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+    hcash, hres, hresle, hesc, -, -, hgov, hreceipts, hκpos⟩ := hdom0
   have hclosure : FeedbackClosure (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit) par b
       (singletonGame s0.constitution s0.access s0.x) {s0} := by
     intro t s hs _hx
     have hsEq : s = s0 := Set.mem_singleton_iff.mp hs
-    subst hsEq
+    rw [hsEq]
     refine ⟨sel, s0, hreg, hstep, Set.mem_singleton s0, ?_, ?_, rfl⟩
-    · rw [govSuccessor_singletonGame]
-    · rw [govSuccessor_singletonGame]
+    · simp [govSuccessor_singletonGame]
+    · simp [govSuccessor_singletonGame]
   have hdom' : ({s0} : Set (ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1)))
       ⊆ InvariantDomainAndTruncation.InvariantStates (I := Fin 1)
           (κ := Fin 1) (J := Fin 1) (P := Unit) par (singletonGame s0.constitution s0.access s0.x).menu
           b := by
     intro s hs
-    have hsEq : s = s0 := Set.mem_singleton_iff.mp hs
+    have hsEq : s0 = s := (Set.mem_singleton_iff.mp hs).symm
     subst hsEq
-    obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
-      hcash, hres, hresle, hesc, -, -, hgov, hreceipts, hκpos⟩ := hdom
     exact ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
       hcash, hres, hresle, hesc, Finset.mem_singleton_self _,
       Finset.mem_singleton_self _, hgov, hreceipts, hκpos⟩

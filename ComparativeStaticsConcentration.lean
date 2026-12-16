@@ -122,6 +122,7 @@ concentrates nothing. -/
 theorem lenderShare_zero_gap {a Rg : ℝ} (hRg : Rg ≠ 0) :
     lenderShare a Rg 0 = a := by
   unfold lenderShare
+  simp only [add_zero, mul_zero]
   field_simp
 
 #print axioms ComparativeStaticsConcentration.lenderShare_zero_gap
