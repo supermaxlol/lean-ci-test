@@ -8,7 +8,7 @@ import SectorInvestment
 /-!
 # Two-sector, two-owner reference economy (Stage 1526)
 
-TEER roadmap 1517--1616, Stage 1526: `TwoSectorTwoOwnerReferenceEconomy`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1526: `TwoSectorTwoOwnerReferenceEconomy`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `ReferenceEconomy` and `referenceTotal` / `referenceSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hlink_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `SectorInvestment.log_shares_feasible`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** sector outputs, owner shares, needs.
 **Derived:** reference total, slack over consumption need, NEGATIVE.
@@ -72,10 +73,19 @@ theorem slack_nonneg_of_due_le_total (a : ReferenceEconomy)
     (h : a.consumptionNeed ≤ referenceTotal a) : 0 ≤ referenceSlack a := by
   unfold referenceSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < referenceTotal ⟨30, 20, 1 / 2, 1 / 2, 25, 90⟩ ∧ referenceSlack ⟨30, 20, 1 / 2, 1 / 2, 25, 90⟩ < 0 := by
-  simp only [referenceTotal, referenceSlack]; norm_num
+/-- NEGATIVE: same positive weights, with `hlink` dropped. The
+feasible split sums to `10` while the ledger total is `76`, and the
+slack identity fails. -/
+theorem hlink_drop_NEGATIVE :
+    (∀ j : Fin 2, 0 < (fun _ => (1 : ℝ)) j) ∧
+      ¬ referenceTotal ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ =
+        ∑ j : Fin 2, (fun _ => (1 : ℝ)) j / (∑ i : Fin 2, (fun _ => (1 : ℝ)) i) * 10 ∧
+      ¬ referenceSlack ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ =
+        10 - (⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ :
+          ReferenceEconomy).consumptionNeed := by
+  refine ⟨fun j => by norm_num, ?_, ?_⟩
+  · norm_num [referenceTotal, Fin.sum_univ_two]
+  · norm_num [referenceSlack, referenceTotal]
 
 /-- Owner shares in the reference economy sum to one at the witness. -/
 theorem owner_shares_sum : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
@@ -89,8 +99,19 @@ theorem headline {J : Type*} [Fintype J] [Nonempty J] {w : J → ℝ}
   linarith
 
 theorem witness_concrete :
-    0 < referenceSlack ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ ∧ 0 ≤ referenceSlack ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ := by
-  simp only [referenceTotal, referenceSlack]; norm_num
+    (∀ j : Fin 2, 0 < (fun _ => (1 : ℝ)) j) ∧
+      referenceTotal ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ =
+        ∑ j : Fin 2, (fun _ => (1 : ℝ)) j / (∑ i : Fin 2, (fun _ => (1 : ℝ)) i) * 76 ∧
+      referenceSlack ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ =
+        76 - (⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ :
+          ReferenceEconomy).consumptionNeed := by
+  have hw : ∀ j : Fin 2, 0 < (fun _ => (1 : ℝ)) j :=
+    fun j => by norm_num
+  have hlink : referenceTotal ⟨30, 20, 1 / 2, 1 / 2, 25, 40⟩ =
+      ∑ j : Fin 2, (fun _ => (1 : ℝ)) j / (∑ i : Fin 2, (fun _ => (1 : ℝ)) i) * 76 := by
+    norm_num [referenceTotal, Fin.sum_univ_two]
+  exact ⟨hw, hlink,
+    headline (w := fun _ : Fin 2 => (1 : ℝ)) _ hw 76 hlink⟩
 
 end
 
@@ -102,6 +123,6 @@ end TwoSectorTwoOwnerReferenceEconomy
 #print axioms TwoSectorTwoOwnerReferenceEconomy.total_eq
 #print axioms TwoSectorTwoOwnerReferenceEconomy.slack_pos_iff
 #print axioms TwoSectorTwoOwnerReferenceEconomy.slack_nonneg_of_due_le_total
-#print axioms TwoSectorTwoOwnerReferenceEconomy.positive_total_negative_slack_NEGATIVE
+#print axioms TwoSectorTwoOwnerReferenceEconomy.hlink_drop_NEGATIVE
 #print axioms TwoSectorTwoOwnerReferenceEconomy.headline
 #print axioms TwoSectorTwoOwnerReferenceEconomy.witness_concrete

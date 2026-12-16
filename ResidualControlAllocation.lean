@@ -8,7 +8,7 @@ import ControlRights
 /-!
 # Residual control allocation (Stage 1539)
 
-TEER roadmap 1517--1616, Stage 1539: `ResidualControlAllocation`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1539: `ResidualControlAllocation`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `ControlLedger` and `controlTotal` / `controlSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hs_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `ControlRights.aligned_iff`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** control totals by channel.
 **Derived:** control total, slack over accountability, NEGATIVE.
@@ -72,10 +73,18 @@ theorem slack_nonneg_of_due_le_total (a : ControlLedger)
     (h : a.accountabilityDue ≤ controlTotal a) : 0 ≤ controlSlack a := by
   unfold controlSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < controlTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ controlSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [controlTotal, controlSlack]; norm_num
+/-- NEGATIVE: same ledger, link and total positivity, with `hs`
+dropped. A negative stake `s = -1/2` gives negative gain, and the
+headline conclusion fails. -/
+theorem hs_drop_NEGATIVE :
+    ¬ 0 < (-1 / 2 : ℝ) ∧
+      (50 : ℝ) = controlTotal ⟨10, 10, 10, 10, 10, 40⟩ ∧
+      0 < controlTotal ⟨10, 10, 10, 10, 10, 40⟩ ∧
+      ¬ 0 < ControlRights.gain (-1 / 2)
+        (controlTotal ⟨10, 10, 10, 10, 10, 40⟩) 0 := by
+  refine ⟨by norm_num, by norm_num [controlTotal],
+    by norm_num [controlTotal], ?_⟩
+  norm_num [controlTotal, ControlRights.gain]
 
 theorem headline {s dV : ℝ} (a : ControlLedger) (hs : 0 < s)
     (hlink : dV = controlTotal a) (hpos : 0 < controlTotal a) :
@@ -84,8 +93,18 @@ theorem headline {s dV : ℝ} (a : ControlLedger) (hs : 0 < s)
   exact (ControlRights.aligned_iff hs).mpr (hlink.symm ▸ hpos)
 
 theorem witness_concrete :
-    0 < controlSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ controlSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [controlTotal, controlSlack]; norm_num
+    0 < (1 / 2 : ℝ) ∧
+      (50 : ℝ) = controlTotal ⟨10, 10, 10, 10, 10, 40⟩ ∧
+      0 < controlTotal ⟨10, 10, 10, 10, 10, 40⟩ ∧
+      0 < ControlRights.gain (1 / 2)
+        (controlTotal ⟨10, 10, 10, 10, 10, 40⟩) 0 := by
+  have hs : 0 < (1 / 2 : ℝ) := by norm_num
+  have hlink : (50 : ℝ) = controlTotal ⟨10, 10, 10, 10, 10, 40⟩ := by
+    norm_num [controlTotal]
+  have hpos : 0 < controlTotal ⟨10, 10, 10, 10, 10, 40⟩ := by
+    norm_num [controlTotal]
+  exact ⟨hs, hlink, hpos,
+    headline (s := 1 / 2) (dV := 50) _ hs hlink hpos⟩
 
 end
 
@@ -97,6 +116,6 @@ end ResidualControlAllocation
 #print axioms ResidualControlAllocation.total_eq
 #print axioms ResidualControlAllocation.slack_pos_iff
 #print axioms ResidualControlAllocation.slack_nonneg_of_due_le_total
-#print axioms ResidualControlAllocation.positive_total_negative_slack_NEGATIVE
+#print axioms ResidualControlAllocation.hs_drop_NEGATIVE
 #print axioms ResidualControlAllocation.headline
 #print axioms ResidualControlAllocation.witness_concrete
