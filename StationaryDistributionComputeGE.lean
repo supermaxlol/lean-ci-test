@@ -257,8 +257,7 @@ theorem two_state_closed_form {p q : ℝ} (h : 0 < p + q) (f : Fin 2 → ℝ) :
   refine ⟨InvariantLaws.two_state_law (p := p) (q := q) h, ?_, ?_, ?_, ?_⟩
   · unfold StationaryAggregates ComputeTechnologyMarkovShocks.meanUnder
     rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div]
   · intro x hx
     have huniq := MarkovShocks.stationary_unique (p := p) (q := q)

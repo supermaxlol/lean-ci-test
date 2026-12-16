@@ -204,7 +204,6 @@ structure InfiniteReproducingEconomy where
   convergence1330 : Prop
   convergence1330_holds : convergence1330
 
-#print axioms InfiniteReproducingEconomy
 
 namespace InfiniteReproducingEconomy
 
@@ -279,8 +278,7 @@ theorem finite_restriction_eq_infinite
       by rw [E.finite_price T, E.finite_price T']⟩,
     fun (t : ℕ) => ⟨by rw [E.inf_state], by rw [E.inf_sel]⟩⟩
 
-#print axioms
-  InfiniteReproducingEconomy.finite_restriction_eq_infinite
+#print axioms InfiniteReproducingEconomy.finite_restriction_eq_infinite
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Same tuple, every leg, at every date.** Domain
@@ -642,8 +640,7 @@ theorem infinite_reproducing_economy
     E.canonical1317_holds, E.deterministic1321_holds,
     E.convergence1330_holds⟩
 
-#print axioms
-  InfiniteReproducingEconomy.infinite_reproducing_economy
+#print axioms InfiniteReproducingEconomy.infinite_reproducing_economy
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Boundaries (NEGATIVE).** The price on this tuple is the
@@ -856,7 +853,6 @@ theorem infinite_reproducing_witness :
   · have hKclim := hlim.2.1
     rwa [show E.A.st.sStar.Kc = 1 from hKc] at hKclim
 
-#print axioms
-  InfiniteReproducingEconomy.infinite_reproducing_witness
+#print axioms InfiniteReproducingEconomy.infinite_reproducing_witness
 
 end InfiniteReproducingEconomy

@@ -243,8 +243,8 @@ theorem appeal_error_governance (a : GovernanceAppeal I)
   refine ⟨hiter, hanti, hvanish, hconst,
     fun hlt => (DynamicComputeRecognitionAppeals.optimal_appeal_length
       p v hv h1 h0 hlt hdelay).1,
-    ⟨r, Nat.lt_succ.1 (Finset.mem_range.1 hrwin),
-      fun s hs => hrmin s (Finset.mem_range.2 (Nat.lt_succ.2 hs))⟩,
+    ⟨r, Nat.lt_succ_iff.1 (Finset.mem_range.1 hrwin),
+      fun s hs => hrmin s (Finset.mem_range.2 (Nat.lt_succ_iff.2 hs))⟩,
     fun r => rfl, fun α r => by ring⟩
 
 /-- **Standing and bond incidence.** A threshold excludes exactly
@@ -422,7 +422,7 @@ appeal; a bond above the gain from reversal deters filing. -/
 theorem appeal_financing {ι : Type*} [Fintype ι]
     (m : ComputeAuditBudgetEquilibrium.AuditMarket ι)
     (lines : ComputeFirmBudgetPath.Budget) (t : ℕ) (fee delay : ℝ)
-    (hfee : 0 ≤ fee) (hdelay : 0 ≤ delay)
+    (_hfee : 0 ≤ fee) (_hdelay : 0 ≤ delay)
     (hF : 0 < m.penalty) (hg : ∀ i, 0 ≤ m.gain i)
     (hc : 0 < m.unitCost) (hex : ∃ i, 0 < m.gain i) :
     (lines.cash (t + 1)

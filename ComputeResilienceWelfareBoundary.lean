@@ -145,6 +145,7 @@ def frontier (μ Y L : S → ℝ) (κ : ℝ) (pol : ResiliencePolicy) :
    StochasticComputeSolvency.insolventMass μ (fun s => pol.reserve - L s),
    ⨆ s, max (L s - pol.reserve) 0)
 
+omit [Nonempty S] [DecidableEq S] in
 /-- Expected consumption identity: mean income minus holding cost,
 premium and expected uncovered shortfall, for any law `μ`. -/
 theorem expected_cons_identity (μ Y L : S → ℝ) (hμ : ∑ s, μ s = 1)
@@ -163,6 +164,7 @@ theorem expected_cons_identity (μ Y L : S → ℝ) (hμ : ∑ s, μ s = 1)
     ← Finset.mul_sum, ← Finset.mul_sum, hμ]
   ring
 
+omit [Nonempty S] [DecidableEq S] in
 /-- **The resilience frontier.** Raising the reserve (premium, span
 and redundancy fixed) weakly lowers insolvent mass and worst-state
 shortfall, weakly raises holding cost, and expected consumption
@@ -193,8 +195,8 @@ theorem resilience_frontier (μ Y L : S → ℝ)
     apply Finset.sum_le_sum
     intro s _
     by_cases hs : pol'.reserve - L s < 0
-    · rw [if_pos hs, if_pos (by linarith)]
-    · rw [if_neg hs]
+    · rw [ite_eq_left hs, ite_eq_left (by linarith)]
+    · rw [ite_eq_right hs]
       split_ifs with hs'
       · exact hμnn s
       · exact le_refl 0
@@ -216,7 +218,7 @@ theorem resilience_frontier (μ Y L : S → ℝ)
       unfold StochasticComputeSolvency.insolventMass
       apply Finset.sum_eq_zero
       intro s _
-      rw [if_neg (by linarith [hcover s] : ¬ R - L s < 0)]
+      rw [ite_eq_right (by linarith [hcover s] : ¬ R - L s < 0)]
     refine ⟨?_, hmass pol.reserve (le_refl _), hmass pol'.reserve hR⟩
     unfold frontier
     rw [expected_cons_identity μ Y L hμ1 κ pol',
@@ -226,6 +228,7 @@ theorem resilience_frontier (μ Y L : S → ℝ)
       mul_lt_mul_of_pos_left hRlt hκpos
     linarith
 
+omit [Nonempty S] [DecidableEq S] in
 /-- **Welfare ranking where valid.** Jensen: full pooling at the
 mean weakly raises expected utility for concave utility. Pooled
 variance share is strictly below unpooled variance exactly in the
@@ -263,6 +266,7 @@ theorem welfare_ranking_where_valid (u : ℝ → ℝ)
   exact ⟨RiskWelfare.pooling_gain u hu μ c hμnn hμ1, hshare,
     hpool.2.2.1, hspan.1, hspan.2.2⟩
 
+omit [DecidableEq S] [DecidableEq J] in
 /-- **Acceptance tests, Wave 6.** The nine legs: span criterion
 (1197), voluntary participation at the actuarially fair premium
 (1198), reserve quantile rule (1199), span expansion (1200),
@@ -357,6 +361,7 @@ theorem acceptance_tests_wave6 :
         tech π h Kc0 Ilo Ihi δlo δhi hδlo hδle hδhi hδ hIlo hIhi hI
         hK0 hbelow).2⟩
 
+omit [Nonempty S] [DecidableEq S] [DecidableEq J] in
 /-- **Boundaries, Wave 6.** The bundled NEGATIVEs, each the cited
 stage's statement quantified: wage risk unspanned by share claims
 (1197); voluntary pooling excludes the worst risks at a pooled
@@ -371,7 +376,7 @@ distribution (1205). Retained opens are listed in the module
 header; none is closed by this bundle. -/
 theorem boundaries_wave6 :
     (∀ (β : J → ℝ) (Y w : S → ℝ) (F : ℝ) (s₁ s₂ : S),
-      Y s₁ = Y s₂ → w s₁ < F → F ≤ w s₂ → ∀ μ : S → ℝ,
+      Y s₁ = Y s₂ → w s₁ < F → F ≤ w s₂ → ∀ _μ : S → ℝ,
       StateContingentComputeClaims.wageClaim w F ∉
         StateContingentComputeClaims.Span (fun j s => β j * Y s)) ∧
     (∀ (μ : S → ℝ) (a b : ℝ), (∀ s, 0 ≤ μ s) → ∑ s, μ s = 1 → a < b →
@@ -390,7 +395,7 @@ theorem boundaries_wave6 :
           (fun s => Rstar - L s)) ∧
     (∀ (L : S → ℝ) (inc : ComputeLossIncidence.Incidence S ι),
       ComputeLossIncidence.Exhausts L inc →
-      ∀ (y : ComputeIncomeRiskSharing.Income S ι)
+      ∀ (_y : ComputeIncomeRiskSharing.Income S ι)
         (τ : ComputeIncomeRiskSharing.Transfer S ι),
       ComputeIncomeRiskSharing.Balanced τ →
       ∀ s, ¬ ∑ k, inc k s < L s) ∧
@@ -419,8 +424,8 @@ theorem boundaries_wave6 :
     (∀ (γ : ℝ) (β x0 : ι → ℝ) (i j : ι), Nonempty ι →
       0 ≤ γ → (∀ k, 0 < β k) → VotedOwnership.Simplex x0 →
       0 < x0 i → (∀ k, k ≠ i → β k < β i) → j ≠ i → 0 < x0 j →
-      ∀ (tech : ComputeTechnologyMarkovShocks.TechShock S)
-        (c : S → ℝ) (q u δh ρ : ℝ), 0 < δh + ρ →
+      ∀ (_tech : ComputeTechnologyMarkovShocks.TechShock S)
+        (c : S → ℝ) (_q u δh ρ : ℝ), 0 < δh + ρ →
       ∀ (μ : S → ℝ), MarkovStationary.Law μ →
       ∀ s : S, c s < u → 0 < μ s →
       ¬ Filter.Tendsto
@@ -450,7 +455,7 @@ theorem boundaries_wave6 :
     ComputeSystemViability.viability_not_welfare,
     fun γ β x0 i j hne hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ hr
         μ hμ s hs hμs => by
-      letI := hne
+      let := hne
       have hrec := PostShockComputeRecovery.recovery_not_restoration
         (S := S) (I := ι) hγ hβ hx0 hi0 hmax hj hxj tech c q u δh ρ
         hr μ hμ s hs hμs
@@ -510,7 +515,7 @@ theorem worked_example_resilience :
     unfold ComputeReserveOptimization.reserveCost
       ComputeReserveOptimization.shortfallAt
     rw [Fin.sum_univ_two]
-    norm_num <;> ring
+    norm_num; ring
   have hworst0 : (⨆ s : Fin 2,
       max ((if s = 0 then (0 : ℝ) else 3) - 0) 0) = 3 := by
     apply le_antisymm
@@ -556,6 +561,7 @@ theorem worked_example_resilience :
     rw [hworst3]
     norm_num [StochasticComputeSolvency.insolventMass, Fin.sum_univ_two]
 
+omit [Nonempty S] [DecidableEq J] in
 /-- **Regressions.** `ρ = 0` recovers independent pooling,
 `σ2 / n`. Complete span makes the wage-floor claim tradeable and
 the Stage 1194 Borch first-order condition applies. One state
@@ -613,6 +619,7 @@ theorem regressions :
         (f := fun s : Unit => max (L s - pol.reserve) 0)
         (Set.Finite.bddAbove (Set.finite_range _)) Unit.unit
 
+omit [Nonempty S] [DecidableEq S] in
 /-- **NEGATIVE: no free resilience.** The payment identity: if a
 policy change weakly raises consumption in every state, then in
 every state the extra holding cost plus extra premium is at most
@@ -639,7 +646,7 @@ theorem no_free_resilience (Y L : S → ℝ) (κ : ℝ)
       ∀ s, consAt Y L κ pol' s < consAt Y L κ pol s) ∧
     (∀ (inc : ComputeLossIncidence.Incidence S ι),
       ComputeLossIncidence.Exhausts L inc →
-      ∀ (y : ComputeIncomeRiskSharing.Income S ι)
+      ∀ (_y : ComputeIncomeRiskSharing.Income S ι)
         (τ : ComputeIncomeRiskSharing.Transfer S ι),
       ComputeIncomeRiskSharing.Balanced τ →
       ∀ s, ¬ ∑ k, inc k s < L s) := by

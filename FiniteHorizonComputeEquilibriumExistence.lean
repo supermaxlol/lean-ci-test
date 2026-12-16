@@ -269,6 +269,7 @@ structure DateConsistency
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.DateConsistency
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **One date clears.** At a feasible state with positive goods
 capital, interior taste, a positive price floor and per-date
 consistency, some boxed price clears the Stage 1242 map and the
@@ -373,6 +374,7 @@ theorem per_date_clearing_exists
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.per_date_clearing_exists
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **Finite-horizon equilibrium existence, restricted form.**
 Under parameter validity, interior taste, a positive price
 floor, a feasible initial state, a supplied context path whose
@@ -484,6 +486,7 @@ theorem finite_horizon_equilibrium_exists [Nonempty I]
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.finite_horizon_equilibrium_exists
 
+omit [DecidableEq I] in
 /-- **Identification.** A finite-horizon equilibrium is the
 programme's economy: at every date before the horizon, under
 the Stage 1242 identification hypotheses — price at unit cost,
@@ -586,6 +589,7 @@ theorem equilibrium_identification
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.equilibrium_identification
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **Stationary regression.** A constant feasible state that
 steps to itself and clears at a boxed price is a
 finite-horizon equilibrium at every horizon, with constant
@@ -632,6 +636,7 @@ theorem stationary_regression
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.stationary_regression
 
+omit [DecidableEq I] in
 /-- **Existence scope.** The boundary of the principal theorem,
 stated as theorems: an equilibrium restricts to every shorter
 horizon at which the terminal condition holds; a boundary
@@ -733,6 +738,7 @@ theorem existence_scope
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.existence_scope
 
+omit [DecidableEq I] [Fintype κ] in
 /-- **Existence is not uniqueness (NEGATIVE).** At a cost tie,
 two distinct feasible dispatches of identical cost are both
 optimal alongside one and the same state transition (Stage
@@ -782,6 +788,7 @@ theorem existence_not_uniqueness
 
 #print axioms FiniteHorizonComputeEquilibriumExistence.existence_not_uniqueness
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **Existence is not viability (NEGATIVE).** A finite-horizon
 equilibrium clears at every date before its horizon by
 construction; that does not imply it survives. With finite

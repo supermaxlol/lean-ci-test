@@ -183,7 +183,7 @@ theorem gridKernel_stochastic [DecidableEq G]
           Fintype.sum_prod_type _
       _ = ∑ s', tech.P a.1 s' :=
           Finset.sum_congr rfl fun s' _ => by
-            simp [gridKernel, Finset.sum_ite_eq']
+            simp [gridKernel]
       _ = 1 := tech.hP.2 a.1
 
 /-- **Main theorem: an invariant law on the finite grid exists
@@ -233,7 +233,7 @@ theorem grid_law_moments [DecidableEq G]
     (tech : ComputeTechnologyMarkovShocks.TechShock S)
     (π : StochasticComputeCapitalPolicy.Policy S)
     (grid : CapitalGrid G) (μ : S × G → ℝ)
-    (hμ : MarkovStationary.Law μ)
+    (_hμ : MarkovStationary.Law μ)
     (hstat : InvariantLaws.Stationary (gridKernel tech π grid) μ) :
     (∑ a, μ a * grid.point
         (grid.project
@@ -261,7 +261,7 @@ theorem grid_law_moments [DecidableEq G]
                   (StochasticComputeCapitalPolicy.stepKc tech π a.1
                     (grid.point a.2))) :=
           Finset.sum_congr rfl fun s' _ => by
-            simp [gridKernel, ite_mul, Finset.sum_ite_eq']
+            simp [gridKernel, ite_mul]
       _ = grid.point
             (grid.project
               (StochasticComputeCapitalPolicy.stepKc tech π a.1

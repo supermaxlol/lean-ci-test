@@ -355,14 +355,14 @@ theorem project_vs_system :
       rw [sysBudget_cash]
       have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, budgetOf_cash',
+        Matrix.cons_val_one, budgetOf_cash',
         Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       linarith
     · intro t _
       rw [sysBudget_reserve, sysBudget_cash]
       have ht : (0 : ℝ) ≤ t := Nat.cast_nonneg t
       simp only [Fin.sum_univ_two, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.head_cons, budgetOf_cash',
+        Matrix.cons_val_one, budgetOf_cash',
         budgetOf_reserve', Finset.sum_const, Finset.card_range,
         nsmul_eq_mul]
       linarith
@@ -375,12 +375,12 @@ theorem project_vs_system :
       ComputeNetworkShockPropagation.local_viability_not_system_viability⟩
     · show 0 ≤ (if s = 0 then (1 : ℝ) else -1)
       by_cases hs0 : s = 0
-      · rw [if_pos hs0]; norm_num
+      · rw [ite_eq_left hs0]; norm_num
       · exfalso
         exact hs (by simp [hs0])
     · have h1 := hpath (fun _ => 1) 0
       have hne : ¬ ((1 : Fin 2) = 0) := by decide
-      simp only [Fin.sum_univ_two, if_neg hne] at h1
+      simp only [Fin.sum_univ_two, ite_eq_right hne] at h1
       norm_num at h1
 
 /-- **Kernel monotonicity.** The kernel shrinks in the horizon and grows

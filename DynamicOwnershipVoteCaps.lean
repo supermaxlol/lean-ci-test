@@ -422,6 +422,7 @@ theorem cap_breaks_under_concentration [Nonempty I]
 
 #print axioms DynamicOwnershipVoteCaps.cap_breaks_under_concentration
 
+omit [DecidableEq I] in
 /-- **The cap distorts majority rule in both directions, and the
 distortion is bounded by the capped-away weight.** Exhibited:
 small holders decide capped but not by shares; a large holder
@@ -535,6 +536,7 @@ theorem cap_distortion_priced :
 
 #print axioms DynamicOwnershipVoteCaps.cap_distortion_priced
 
+omit [Fintype I] [DecidableEq I] in
 /-- **Splitting evades the cap, exactly.** A holder above the cap
 split over `n` identities carries capped weight `min (x i) (n * κ)`:
 full uncapped weight once `n * κ ≥ x i`, strictly increasing in `n`
@@ -579,6 +581,7 @@ theorem splitting_evades_cap (x : I → ℝ) (i : I) {κ : ℝ}
 
 #print axioms DynamicOwnershipVoteCaps.splitting_evades_cap
 
+omit [DecidableEq I] in
 /-- **Identity cost deters splitting at an exact threshold, and
 incidence moves it.** Splitting into `n > 1` identities recovering
 the full holding gains `v * (x i - κ)` of weight value (Stage 1080

@@ -217,7 +217,7 @@ theorem absolute_priority_form (w : Waterfall)
     have hpos : 0 < max (w.receipts - w.supplierDue - w.replacementDue) 0 :=
       lt_of_lt_of_le h (min_le_right _ _)
     by_contra hc
-    push_neg at hc
+    push Not at hc
     rw [max_eq_right (by linarith :
       w.receipts - w.supplierDue - w.replacementDue ≤ 0)] at hpos
     exact lt_irrefl 0 hpos

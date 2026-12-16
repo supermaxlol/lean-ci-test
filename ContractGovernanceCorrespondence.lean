@@ -244,6 +244,7 @@ noncomputable def midpointConstitution
 #print axioms ContractGovernanceCorrespondence.governanceBR
 #print axioms ContractGovernanceCorrespondence.midpointConstitution
 
+omit [DecidableEq ι] in
 /-- **At a fixed rule under agreement, the ESC legs are determinate
 and the constitution's numbers are the gate parameters.** The
 deterrence budget in the constitution is exactly the Stage 1220
@@ -407,6 +408,7 @@ theorem governanceBR_finite_closed
 
 #print axioms ContractGovernanceCorrespondence.governanceBR_finite_closed
 
+omit [DecidableEq K] [DecidableEq ι] in
 /-- **The contract-lifecycle join.** Both-party consent carries a
 contract amendment in the `ContractLifecycle.Step` form; a terms
 change under any step forces payee consent and version
@@ -477,6 +479,7 @@ theorem contract_lifecycle_join (w : ι → ℝ)
 
 #print axioms ContractGovernanceCorrespondence.contract_lifecycle_join
 
+omit [DecidableEq ι] in
 /-- **Restricted-rule regressions.** An empty menu reaches no
 successor rule: the supplied-rule form. A zero audit budget
 recovers the Stage 1220 underfunded-audit boundary inside the
@@ -675,14 +678,14 @@ theorem governance_not_continuous :
       (1 / 2) {0}
     unfold VotingPower.Decisive VotingPower.weight
     simp only [Fin.sum_univ_two, Finset.sum_singleton,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     linarith
   · intro h
     have h' : VotingPower.Decisive ![1 / 2 - ε / 4, 1 / 2 + ε / 4]
         (1 / 2) {0} := h
     unfold VotingPower.Decisive VotingPower.weight at h'
     simp only [Fin.sum_univ_two, Finset.sum_singleton,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
       at h'
     linarith
 

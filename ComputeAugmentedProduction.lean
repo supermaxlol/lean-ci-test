@@ -201,10 +201,10 @@ theorem rC_strictAntiOn_C (A α γ K L : ℝ) (hα : 0 < α) (hγ : 0 < γ)
       < γ * A * K ^ α * L ^ (1 - α - γ) * a ^ (γ - 1)
   exact mul_lt_mul_of_pos_left hp hc
 
-theorem recovers_factor_prices (A α K L C : ℝ) (hC : 0 < C) :
+theorem recovers_factor_prices (A α K L C : ℝ) (_hC : 0 < C) :
     Y A α 0 K L C = FactorPrices.output A α K L := by
   unfold Y FactorPrices.output
-  simp [hC.ne']
+  simp
 
 theorem no_compute_no_output (A α γ K L : ℝ) (hγ : 0 < γ) (hA : 0 < A)
     (hK : 0 < K) (hL : 0 < L) :

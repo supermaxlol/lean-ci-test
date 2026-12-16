@@ -187,7 +187,8 @@ theorem vote_path_simplex [Nonempty I] (v : RepeatedVote I) (i0 : I)
     rcases hlam t with h | h <;> rw [h] <;> linarith
   have hlam1 : ∀ t, lamAt v t ≤ 1 := by
     intro t
-    rcases hlam t with h | h <;> rw [h] <;> linarith
+    rcases hlam t with h | h <;> rw [h]
+    linarith
   have key : ∀ t, VotedOwnership.Simplex (votePath v t)
       ∧ 0 < votePath v t i0 := by
     intro t
@@ -268,13 +269,13 @@ theorem retaken_vote_step [Nonempty I] (v : RepeatedVote I) (t : ℕ) :
       → lamAt v t = v.lo := by
     intro h
     unfold lamAt VotedOwnership.votedRule
-    rw [if_pos h]
+    rw [ite_eq_left h]
   have hhigh : ¬ VotedOwnership.above (v.wt (votePath v t)) (votePath v t)
         < VotedOwnership.below (v.wt (votePath v t)) (votePath v t)
       → lamAt v t = 1 := by
     intro h
     unfold lamAt VotedOwnership.votedRule
-    rw [if_neg h]
+    rw [ite_eq_right h]
   refine ⟨rfl, hlow, hhigh, fun hlo => ⟨fun h => ?_, hlow⟩,
     fun hγ hlo => ⟨?_, ?_⟩⟩
   · by_contra hcon
@@ -448,12 +449,12 @@ theorem flip_dynamics :
         norm_num
       constructor
       · unfold VotedOwnership.below
-        rw [Finset.sum_filter, Fin.sum_univ_three, hc, if_pos hs0,
-          if_pos hs1, if_neg (not_lt.mpr hs2.le), add_zero]
+        rw [Finset.sum_filter, Fin.sum_univ_three, hc, ite_eq_left hs0,
+          ite_eq_left hs1, ite_eq_right (not_lt.mpr hs2.le), add_zero]
       · unfold VotedOwnership.above
         rw [Finset.sum_filter, Fin.sum_univ_three, hc,
-          if_neg (not_lt.mpr hs0.le), if_neg (not_lt.mpr hs1.le),
-          if_pos hs2, zero_add, zero_add]
+          ite_eq_right (not_lt.mpr hs0.le), ite_eq_right (not_lt.mpr hs1.le),
+          ite_eq_left hs2, zero_add, zero_add]
     have key : ∀ t, 1 ≤ t → lamAt v t = 1 ∧ 1 / 2 ≤ votePath v t 2
         ∧ votePath v t 0 ≤ 1 / 4 ∧ votePath v t 1 ≤ 1 / 4 := by
       intro t ht
@@ -468,7 +469,7 @@ theorem flip_dynamics :
              simp only [Matrix.cons_val_zero]
              norm_num,
           by rw [hx1]
-             simp only [Matrix.cons_val_one, Matrix.head_cons]
+             simp only [Matrix.cons_val_one]
              norm_num⟩
         unfold lamAt
         rw [hx1]
@@ -520,7 +521,7 @@ theorem flip_dynamics :
           linarith [(hsimplex t).1 0]
         have h1'' : votePath v (t + 1) 1 ≤ 1 / 4 := by
           rw [hcoord 1]
-          simp only [Matrix.cons_val_one, Matrix.head_cons,
+          simp only [Matrix.cons_val_one,
             Matrix.cons_val_zero, one_mul]
           rw [div_le_iff₀ hD]
           linarith [h1', ha]
@@ -535,7 +536,7 @@ theorem flip_dynamics :
           show VotedOwnership.votedRule v.lo (id (votePath v (t + 1)))
               (votePath v (t + 1)) = 1
           unfold VotedOwnership.votedRule
-          rw [if_neg]
+          rw [ite_eq_right]
           simp only [id_eq, hbelow, habove]
           linarith
         exact ⟨hlam', ha', h0', h1''⟩
@@ -551,7 +552,7 @@ telescopes. The two sums are not identified: saving moves shares
 without a grant. -/
 theorem settlement_date_varying [Nonempty I] (v : RepeatedVote I)
     (V0 : ℕ → ℝ) (hV : ∀ t, 0 < V0 t) (hγ : 0 < v.γ)
-    (hlo0 : 0 ≤ v.lo) (hlo1 : v.lo ≤ 1) :
+    (_hlo0 : 0 ≤ v.lo) (hlo1 : v.lo ≤ 1) :
     (∀ t, lamAt v t * v.γ + (1 - lamAt v t) * v.γ = v.γ ∧
       V0 t - NoArbitrageIssue.pstar (V0 t) v.γ (lamAt v t)
         = (1 - lamAt v t) * v.γ
@@ -575,7 +576,8 @@ theorem settlement_date_varying [Nonempty I] (v : RepeatedVote I)
     · exact Or.inr rfl
   have hlam1 : ∀ t, lamAt v t ≤ 1 := by
     intro t
-    rcases hlam t with h | h <;> rw [h] <;> linarith
+    rcases hlam t with h | h <;> rw [h]
+    linarith
   have hdate : ∀ t, lamAt v t * v.γ + (1 - lamAt v t) * v.γ = v.γ ∧
       V0 t - NoArbitrageIssue.pstar (V0 t) v.γ (lamAt v t)
         = (1 - lamAt v t) * v.γ
@@ -629,7 +631,8 @@ theorem priced_repeated_issue (v : RepeatedVote I) (V0 cash : ℕ → ℝ)
     rcases hlam t with h | h <;> rw [h] <;> linarith
   have hlam1 : ∀ t, lamAt v t ≤ 1 := by
     intro t
-    rcases hlam t with h | h <;> rw [h] <;> linarith
+    rcases hlam t with h | h <;> rw [h]
+    linarith
   constructor
   · intro t
     obtain ⟨hprice, -, hgain, -⟩ :=
@@ -711,7 +714,7 @@ theorem retaken_vote_not_stable :
         have hsave : v.saveW (2 * k + 1) = ![6 / 5, 6 / 5, 4 / 5] := by
           show (if Even (2 * k + 1) then (![1, 1, 3] : Fin 3 → ℝ)
             else ![6 / 5, 6 / 5, 4 / 5]) = ![6 / 5, 6 / 5, 4 / 5]
-          rw [if_neg]
+          rw [ite_eq_right]
           exact Nat.not_even_iff_odd.mpr ⟨k, rfl⟩
         have hγ : v.γ = 1 := rfl
         rw [hlam, hsave, hodd, hγ,
@@ -732,7 +735,7 @@ theorem retaken_vote_not_stable :
       have hsave : v.saveW (2 * (k + 1)) = ![1, 1, 3] := by
         show (if Even (2 * (k + 1)) then (![1, 1, 3] : Fin 3 → ℝ)
           else ![6 / 5, 6 / 5, 4 / 5]) = ![1, 1, 3]
-        rw [if_pos ⟨k + 1, by ring⟩]
+        rw [ite_eq_left ⟨k + 1, by ring⟩]
       have hγ : v.γ = 1 := rfl
       rw [hlam, hsave, hnext_even, hγ]
       funext i

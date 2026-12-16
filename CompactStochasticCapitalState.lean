@@ -275,6 +275,7 @@ theorem capitalDomain_geometry (c : Caps) (hc : CapsValid c) :
 
 #print axioms CompactStochasticCapitalState.capitalDomain_geometry
 
+omit [DiscreteTopology S] in
 /-- **State space geometry.** The stochastic state space is
 compact and nonempty: finite discrete shocks, capped
 capital, capped reserve. No convexity across shock states
@@ -289,6 +290,7 @@ theorem stateDomain_compact_nonempty (c : Caps)
 
 #print axioms CompactStochasticCapitalState.stateDomain_compact_nonempty
 
+omit [TopologicalSpace S] [DiscreteTopology S] in
 /-- **Joint capital / price geometry.** Capped capital times
 the Stage 1278 truncated state-price simplex is compact,
 convex and nonempty, as soon as the price floor does not
@@ -307,6 +309,7 @@ theorem capitalPriceDomain_geometry (c : Caps) (hc : CapsValid c)
 
 #print axioms CompactStochasticCapitalState.capitalPriceDomain_geometry
 
+omit [DiscreteTopology S] in
 /-- **Sequential compactness of the state space.** Every
 sequence of stochastic states in the domain has a subsequence
 converging to a state in the domain. This is the tightness a
@@ -325,6 +328,7 @@ theorem stateDomain_sequential (c : Caps) (hc : CapsValid c)
 
 #print axioms CompactStochasticCapitalState.stateDomain_sequential
 
+omit [DiscreteTopology S] in
 /-- **Attainment of maxima on the state space.** A continuous
 objective on the compact state space attains its maximum at
 some state in the domain. Attainment only: whether any
@@ -341,6 +345,7 @@ theorem stateDomain_attains_max (c : Caps) (hc : CapsValid c)
 
 #print axioms CompactStochasticCapitalState.stateDomain_attains_max
 
+omit [DiscreteTopology S] in
 /-- **Attainment of minima on the state space.** The dual of
 `stateDomain_attains_max`, for cost and shortfall objectives.
 Same scope: attainment, not optimality of any named
@@ -392,6 +397,7 @@ structure InvestmentBounded
 
 #print axioms CompactStochasticCapitalState.InvestmentBounded
 
+omit [Nonempty S] [TopologicalSpace S] [DiscreteTopology S] in
 /-- **The invariant band, derived.** An outflow floor `d`
 together with the investment cap `d * c.Kmax` makes the
 capital domain invariant under the Stage 1190 step: the
@@ -404,7 +410,7 @@ derived. Dropping the investment cap breaks it
 theorem invariant_of_investmentBounded
     (tech : ComputeTechnologyMarkovShocks.TechShock S)
     (π : StochasticComputeCapitalPolicy.Policy S) (c : Caps)
-    (hc : CapsValid c) {d : ℝ}
+    (_hc : CapsValid c) {d : ℝ}
     (hb : InvestmentBounded tech π c d) :
     Invariant tech π c := by
   intro s K hK
@@ -429,6 +435,7 @@ theorem invariant_of_investmentBounded
 
 #print axioms CompactStochasticCapitalState.invariant_of_investmentBounded
 
+omit [Nonempty S] [TopologicalSpace S] [DiscreteTopology S] in
 /-- **Pathwise confinement of capital.** Under invariance,
 the Stage 1190 capital path starting in the domain stays in
 the domain at every date, on every shock history. Pathwise
@@ -465,6 +472,7 @@ def statePath
 
 #print axioms CompactStochasticCapitalState.statePath
 
+omit [Nonempty S] [DiscreteTopology S] in
 /-- **Pathwise confinement of the state.** Under invariance,
 a state path starting with capped capital and capped reserve
 lies in the state domain at every date, on every shock
@@ -483,6 +491,7 @@ theorem statePath_mem_stateDomain
 
 #print axioms CompactStochasticCapitalState.statePath_mem_stateDomain
 
+omit [Fintype G] in
 /-- **Grid points embed in the domain.** A Stage 1281 grid
 whose points lie under the cap has every point in the
 capital domain: grid nonnegativity is Stage 1281's
@@ -520,6 +529,7 @@ theorem gridMean_mem_capitalDomain (c : Caps)
 
 #print axioms CompactStochasticCapitalState.gridMean_mem_capitalDomain
 
+omit [TopologicalSpace S] [DiscreteTopology S] in
 /-- **An invariant grid law with confined mean.** Stage 1281
 `grid_stationary_exists` composed with the cap: some law on
 (shock, grid point) pairs is invariant for the induced grid
@@ -577,6 +587,7 @@ theorem gridMean_subseq_of_fixed_cap (c : Caps) (hc : CapsValid c)
 
 #print axioms CompactStochasticCapitalState.gridMean_subseq_of_fixed_cap
 
+omit [DiscreteTopology S] in
 /-- **Headline: the compact stochastic capital state space,
 assembled.** From supplied caps, an outflow floor and
 investment cap, a grid under the cap and an admissible
@@ -647,6 +658,7 @@ theorem negative_unbounded_not_compact :
 
 #print axioms CompactStochasticCapitalState.negative_unbounded_not_compact
 
+omit [TopologicalSpace S] [DiscreteTopology S] in
 /-- **NEGATIVE: compactness does not imply invariance.** For
 every valid cap there is a policy — constant investment one
 unit above the cap — whose step leaves the capital domain
@@ -674,6 +686,7 @@ theorem negative_compact_not_invariant
 
 #print axioms CompactStochasticCapitalState.negative_compact_not_invariant
 
+omit [Nonempty S] [TopologicalSpace S] [DiscreteTopology S] in
 /-- **NEGATIVE: the cap choice matters.** At outflow rate
 `1 / 2` and constant investment `3 / 2`, one step from unit
 capital lands at `2`: inside the capital domain at cap `2`,

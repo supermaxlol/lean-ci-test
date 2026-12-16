@@ -207,8 +207,7 @@ theorem settlement_eq_investment_of_funding (ph : ℝ) (savings : ℝ)
   unfold FundingPortfolioAndGoodsClosure.fundsOf
   ring
 
-#print axioms
-  DeterministicEndogenousEquilibrium.settlement_eq_investment_of_funding
+#print axioms DeterministicEndogenousEquilibrium.settlement_eq_investment_of_funding
 
 /-- One deterministic endogenous equilibrium: Stage 1256's tuple --
 state path, derived selection path, price path, domain membership,
@@ -233,16 +232,16 @@ never a conclusion of this stage. -/
 def HouseholdBindingInterface (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-    (eq : DeterministicEquilibrium (P := P) par menu b T) : Prop :=
+    (_eq : DeterministicEquilibrium (P := P) par menu b T) : Prop :=
   ∀ t : ℕ, t < T →
     ∃ (wealth : I → ℝ) (wedge : I → ℝ),
       (∀ i : I, 0 ≤ wealth i) ∧
       (∀ i : I, 0 ≤ wedge i) ∧
       (∀ i : I, wedge i * wealth i = 0)
 
-#print axioms
-  DeterministicEndogenousEquilibrium.HouseholdBindingInterface
+#print axioms DeterministicEndogenousEquilibrium.HouseholdBindingInterface
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Successor legs of the tuple, read off the derived step: goods
 capital accumulates net of depreciation plus the allocation,
 compute capital accumulates net of total outflow plus residual
@@ -272,6 +271,7 @@ theorem successor_legs (par : ComputeEquilibriumParams I κ J)
 
 #print axioms DeterministicEndogenousEquilibrium.successor_legs
 
+omit [Nonempty I] in
 /-- **Headline: every leg at the same tuple.** At one date before
 the horizon, the tuple's own state and selection satisfy, jointly:
 household demand and portfolio best responses; Stage 1174 joint
@@ -371,22 +371,28 @@ theorem same_tuple_legs (par : ComputeEquilibriumParams I κ J)
     (eq.eq.state (t + 1)).x
         = ConstrainedShares.stepK (eq.eq.sel t).γi
             (eq.eq.sel t).lamUsed par.κ (eq.eq.state t).x := by
+  have hr : DerivedRegime par b (eq.eq.state t) (eq.eq.sel t) :=
+    eq.eq.regime t ht
+  have hdom : (eq.eq.state t)
+      ∈ InvariantDomainAndTruncation.InvariantStates par menu b :=
+    eq.eq.inDomain t ht.le
+  have hsimplex := hdom.2.2.2.2.2.1
+  have : Nonempty I := by
+    by_contra hne
+    have : IsEmpty I := ⟨fun i => hne ⟨i⟩⟩
+    have hsum : ∑ i, (eq.eq.state t).x i = 1 := hsimplex.2
+    rw [Fintype.sum_empty] at hsum
+    exact zero_ne_one hsum
   obtain ⟨hid, hspend, hYpos, hprice⟩ :=
     endogenous_identification (par := par) (V := V) (menu := menu)
       (b := b) (T := T) (eq := eq.eq) (hbK := hbK) (hbKc := hbKc)
       (t := t) (ht := ht)
   obtain ⟨gc, C, x, alloc, w, r, hgc, hallocBR, hjoint, hclears,
     hfund⟩ := hid
-  have hr : DerivedRegime par b (eq.eq.state t) (eq.eq.sel t) :=
-    eq.eq.regime t ht
-  have hdom : (eq.eq.state t)
-      ∈ InvariantDomainAndTruncation.InvariantStates par menu b :=
-    eq.eq.inDomain t ht.le
-  obtain ⟨-, -, -, -, -, hsimplex, -, -, -, -, -, -, -, -, -⟩ := hdom
   have hfund' : FirmComputeInvestmentFunding.Funding
       (savingsAt par (eq.eq.state t) (eq.eq.sel t))
       (eq.eq.sel t).retained (eq.eq.sel t).alloc
-      (savingsAt par (eq.eq.state t) (eq.eq.sel t))
+      (savingsAt par (eq.eq.state t) (eq.eq.sel t)
         + (eq.eq.sel t).retained - alloc) := hfund
   obtain ⟨hsettle, hfundSettle, -⟩ :=
     settlement_eq_investment_of_funding (ph := par.ph)
@@ -408,6 +414,7 @@ theorem same_tuple_legs (par : ComputeEquilibriumParams I κ J)
 
 #print axioms DeterministicEndogenousEquilibrium.same_tuple_legs
 
+omit [Nonempty I] in
 /-- **Existence at the same tuple.** Under parameter validity,
 domain floors, a named closed good set and an initial good state,
 a deterministic endogenous equilibrium exists at every finite
@@ -448,6 +455,13 @@ theorem deterministic_exists (par : ComputeEquilibriumParams I κ J)
           (ctxOf par (state t) (sel t)) (state t).toDynamicState
           (JointComputeFactorChoice.unitCost par.q par.a) ∧
         Step' par (sel t) (state t) (state (t + 1)) := by
+  have hsimplex := (hGood s0 hs0).1.2.2.2.2.2.1
+  have : Nonempty I := by
+    by_contra hne
+    have : IsEmpty I := ⟨fun i => hne ⟨i⟩⟩
+    have hsum : ∑ i, s0.x i = 1 := hsimplex.2
+    rw [Fintype.sum_empty] at hsum
+    exact zero_ne_one hsum
   obtain ⟨hfin, hinf⟩ :=
     endogenous_equilibrium_exists (par := par) (V := V)
       (menu := menu) (b := b) (Good := Good) (hGood := hGood)
@@ -463,6 +477,7 @@ theorem deterministic_exists (par : ComputeEquilibriumParams I κ J)
 
 #print axioms DeterministicEndogenousEquilibrium.deterministic_exists
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Exact replacement at a stationary date.** If the successor
 state is the state, the allocation exactly replaces depreciated
 goods capital and residual compute investment exactly replaces
@@ -487,9 +502,9 @@ theorem exact_replacement_of_stationary
   rw [hstat] at hsuccK hsuccKc
   constructor <;> linarith [hsuccK, hsuccKc]
 
-#print axioms
-  DeterministicEndogenousEquilibrium.exact_replacement_of_stationary
+#print axioms DeterministicEndogenousEquilibrium.exact_replacement_of_stationary
 
+omit [Nonempty I] in
 /-- **Acceptance tests.** The acceptance table in theorem form:
 at every date before the horizon the same tuple carries the
 settlement-equals-investment leg, funding at settlement, joint
@@ -538,6 +553,7 @@ theorem acceptance_tests (par : ComputeEquilibriumParams I κ J)
 
 #print axioms DeterministicEndogenousEquilibrium.acceptance_tests
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Boundaries (NEGATIVE).** Settlement equals investment is
 false at zero hardware price, exhibited; accumulation without
 stationarity does not imply exact replacement, exhibited; the
@@ -585,7 +601,7 @@ The hypotheses of `deterministic_exists` are inhabited; the
 same-tuple statement is not vacuous. -/
 theorem deterministic_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
@@ -612,19 +628,115 @@ theorem deterministic_witness :
 
 #print axioms DeterministicEndogenousEquilibrium.deterministic_witness
 
+omit [DecidableEq I] [Nonempty I] in
 /-- Regression by citation: Stage 1256's retained NEGATIVE
 boundaries, in force unchanged at this stage's tuple. -/
-def regression1256Boundaries :=
-  EndogenousFiniteHorizonExistence.boundaries_wave11
+theorem regression1256Boundaries :    ((∀ (par : ComputeEquilibriumParams I κ J)
+        (s : DynamicState I P) (L : ℝ),
+      s.Kc < FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K L
+          (JointComputeFactorChoice.unitCost par.q par.a) →
+      (∀ p : ℝ, JointComputeFactorChoice.unitCost par.q par.a ≤ p →
+        ∀ x : J → ℝ,
+          x ∈ OperatorBestResponseCorrespondence.supplyBR par.q
+            (fun _ => par.a)
+            (OperatorSupplyAttainability.capOf s) p →
+          (∑ j, x j) ≠ FirmOptimalComputeDemand.Cstar par.A par.α
+            par.γ s.K L
+            (JointComputeFactorChoice.unitCost par.q par.a)) ∧
+      (∀ p : ℝ, p < JointComputeFactorChoice.unitCost par.q par.a →
+        ∀ x : J → ℝ,
+          x ∈ OperatorBestResponseCorrespondence.supplyBR par.q
+            (fun _ => par.a)
+            (OperatorSupplyAttainability.capOf s) p →
+          x = 0 ∧ (∑ j, x j) = 0) ∧
+      (s.Kc = 0 →
+        0 < FirmOptimalComputeDemand.Cstar par.A par.α par.γ s.K L
+          (JointComputeFactorChoice.unitCost par.q par.a))) ∧
+    (∀ (θ γ Y e resource Rg Rc funds : ℝ), 0 < θ → θ < γ →
+      0 < Y → θ * e = γ * Y → resource = γ * Y →
+      FundingPortfolioAndGoodsClosure.allocRequired θ Y e resource
+        < 0 ∧
+      ∀ alloc ∈ HouseholdBestResponseCorrespondence.portfolioBR
+          Rg Rc funds,
+        HouseholdComputeDemand.goodsDemand θ e + alloc + resource
+          ≠ Y)) ∧
+    (VotingPower.Decisive (fun _ : Fin 3 => (1 : ℝ)) (1 / 2)
+        {0, 1} ∧
+      ∀ p : ℝ, 3 / 4 ≤ p → p ≤ 1 →
+        ∀ i ∈ ({0, 1} : Finset (Fin 3)),
+          -|p - ![0, 0, 1] i| < -|(0 : ℝ) - ![0, 0, 1] i|) ∧
+    ((1 : ℝ) ∈ HouseholdBestResponseCorrespondence.portfolioBR 1 1
+        2 ∧
+      (1 : ℝ) ∉ HouseholdBestResponseCorrespondence.portfolioBR 2 1
+        2 ∧
+      (1 : ℝ) ∉ HouseholdBestResponseCorrespondence.portfolioBR 1 2
+        2) ∧
+    (∀ (c cap F S : J → ℝ) (a : J → ι → ℝ) (X : ι → ℝ)
+        (M : ℝ) (T : ℕ) (A : Finset J) (p D : ℝ) (x : J → ℝ),
+      ComputeOperatorEntryExit.EntryEq c cap F S a X M T A p D x →
+      0 < T →
+      (∀ j ∈ A, p = c j → S j ≤ 0) ∧
+      (∀ j ∈ A, p = c j → ¬ 0 < S j)) ∧
+    (∃ (g : ESCBookBudgetDynamics.GateParams)
+        (q : ESCBookBudgetDynamics.ClearingQuantities J)
+        (s : ESCBookBudgetDynamics.DatedStocks J),
+      ESCBookBudgetDynamics.GateValid g ∧
+      ESCBookBudgetDynamics.recognitionFraction g = 1 / 4 ∧
+      s.cash = 0 ∧ s.escrow = 10 ∧
+      ∀ D : ℝ, 0 ≤ D →
+        (ESCBookBudgetDynamics.stepStocks
+          (ESCBookBudgetDynamics.recognitionFraction g)
+          { q with distributions := D } s).cash < 0) ∧
+    ((∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
+        ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀ ∧
+          ¬ ∃ p, Eq p) ∧
+      (∃ (f : ℝ → ℝ) (p₀ : ℝ) (Eq : ℝ → Prop),
+        (∀ p, Eq p) ∧
+          ¬ ComputeEquilibriumMultiplicityBoundaries.ParameterIdentified f p₀)) ∧
+    (∀ (par : ComputeEquilibriumParams I κ J)
+        (tr : ComputeFeasibleStateInvariant.Truncation) (T : ℕ)
+        (Terminal : DynamicState I P → Prop)
+        (_eq : FiniteHorizonComputeEquilibriumExistence.FiniteHorizonEquilibrium (ι := ι) par tr T Terminal)
+        (b : ComputeFirmBudgetPath.Budget)
+        (Kc Iu δw δr δo : ℕ → ℝ) (Clearing : ℕ → Prop)
+        (q B : ℝ),
+      (∀ t, Kc (t + 1)
+        = (1 - (δw t + δr t + δo t)) * Kc t + Iu t) →
+      (∀ t, b.capex t = q * Iu t) → 0 ≤ q →
+      (∀ t, b.financeIn t = 0 ∧ b.distributions t = 0) →
+      ∀ {s : ℝ}, 0 < s →
+        (∀ t, s ≤ ComputeProjectViabilityPath.netUpkeep b Kc
+          δw δr δo q t) →
+        ∃ T' : ℕ,
+          ¬ ComputeProjectViabilityPath.Viable b Kc Iu δw δr
+              δo Clearing B T' ∧
+          b.cash0 + q * (Kc 0 - B) < T' * s) := by
+  classical
+  exact EndogenousFiniteHorizonExistence.boundaries_wave11
     (I := I) (κ := κ) (J := J) (P := P) (ι := ι)
 
-#print axioms
-  DeterministicEndogenousEquilibrium.regression1256Boundaries
+#print axioms DeterministicEndogenousEquilibrium.regression1256Boundaries
 
 /-- Regression by citation: Stage 1186's worked example, the
 stationary package whose supplied consistency this stage replaces
 along the path by derived legs, at its explicit numbers. -/
-def regression1186 :=
+theorem regression1186 :    StationaryPartialDepreciationComputeGE.kappa (1 / 2) (2 / 3) (1 / 2) = 1 / 2 ∧
+      StationaryPartialDepreciationComputeGE.betaEff (1 / 2) (1 / 4) (2 / 3) (1 / 2) = 4 / 3 ∧
+      StationaryPartialDepreciationComputeGE.Kstar 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) = 8 ∧
+      StationaryPartialDepreciationComputeGE.Cstar 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) = 4 ∧
+      StationaryPartialDepreciationComputeGE.Ystar 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) = 16 ∧
+      StationaryPartialDepreciationComputeGE.Kcstar 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) (1 / 2) 1 (1 / 2) = 4 ∧
+      ∃ econ : EndogenousReproducingEconomy.ReproducingEconomy 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2)
+          (1 / 2) (1 / 2) 1 1 2 (1 / 4)
+          (fun _ => 1) (fun _ => 1)
+          (fun b : Bool => if b then 5 / 6 else 1 / 2) (fun _ => 1 / 2)
+          (fun _ => 1 / 2) (fun _ => 0)
+          (fun _ : Fin 1 => 1) (fun _ : Fin 1 => 1),
+        econ.eq.K = 8 ∧ econ.eq.C = 4 ∧ econ.eq.Kc = 4 ∧
+          econ.eq.cons = 8 ∧
+          econ.eq.savings + econ.eq.retained = 6 ∧
+          econ.wealth false = 0 ∧ econ.wedge false = 1 / 4 ∧
+          econ.wealth true = 1 ∧ econ.wedge true = 0 :=
   EndogenousReproducingEconomy.worked_example_wave4
 
 #print axioms DeterministicEndogenousEquilibrium.regression1186
@@ -632,7 +744,27 @@ def regression1186 :=
 /-- Regression by citation: Stage 1290's joint two-holder witness,
 the assembled-assumptions non-vacuity this stage's same-tuple
 statement complements in the deterministic regime. -/
-def regression1290 :=
+theorem regression1290 :    ∃ A : FinalCapstone.FinalAssumptions (S := Fin 2) (I := Fin 2)
+        (κ := Fin 1) (J := Fin 1) (P := Unit) (SG := Fin 2)
+        (G := Fin 3),
+      OwnershipShareMap.shareSuccessor A.own.par A.own.con A.γ
+          A.own.x0 = ![3 / 8, 5 / 8] ∧
+      (∀ i, (1 - GovernanceFeedbackAndAmendment.lamUsed
+            A.own.con A.own.x0) * A.γ
+          / (Fintype.card (Fin 2) : ℝ) / (1 + A.γ)
+          ≤ OwnershipShareMap.shareSuccessor A.own.par
+            A.own.con A.γ A.own.x0 i) ∧
+      (∃ infEq :
+          FiniteToInfinite.InfiniteEndogenousEquilibrium (P := Unit)
+            A.inf.par A.inf.menu A.inf.b,
+        ∀ t, infEq.price t = 1) ∧
+      A.stoch.B = 5 ∧
+      A.s0.x = ![1 / 2, 1 / 2] ∧
+      (AmendmentBackwardInduction.govSuccessor
+          (GovernedEconomyFinite.realisedGame A.game
+            (fun _ => FinalCapstone.witnessState2)) 0 1 A.s0.constitution
+          A.s0.access).1 = FinalCapstone.gov2C1 ∧
+      FinalCapstone.gov2C1 ≠ A.s0.constitution :=
   FinalCapstone.final_capstone_witness
 
 #print axioms DeterministicEndogenousEquilibrium.regression1290

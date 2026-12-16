@@ -240,6 +240,7 @@ noncomputable def minLevyRate (a b V : ℝ) : ℝ :=
 
 #print axioms AccessParticipationAndProtection.minLevyRate
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Minimum participation, derived.** At positive premium, a
 scheme is funded if and only if its participant count reaches
 the threshold `(cost - external) / premium`. The threshold is
@@ -265,6 +266,7 @@ theorem funded_iff_threshold (sch : Scheme ι)
 
 #print axioms AccessParticipationAndProtection.funded_iff_threshold
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: below the derived threshold, protection is not
 funded.** A participant count strictly below
 `(cost - external) / premium` cannot fund the cost at that
@@ -323,6 +325,7 @@ theorem threshold_mono_cost (C1 C2 external premium : ℝ)
 
 #print axioms AccessParticipationAndProtection.threshold_mono_cost
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Zero participation suffices exactly when external funding
 covers the cost.** The derived threshold is nonpositive if and
 only if `cost ≤ external`, and in that case the empty
@@ -375,6 +378,7 @@ theorem integer_participation_threshold (cost external
 
 #print axioms AccessParticipationAndProtection.integer_participation_threshold
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **Lowering the premium never loses a voluntary
 participant.** If every participant's value covers the current
 premium, it covers any lower premium. The tension of the
@@ -390,6 +394,7 @@ theorem voluntary_antitone_premium (sch : Scheme ι) (p' : ℝ)
 
 #print axioms AccessParticipationAndProtection.voluntary_antitone_premium
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **More participants or more external funding never loses
 funding.** If a participant set `A` funds the cost at premium
 `p` with external funding `E`, any superset `B` funds it at the
@@ -409,6 +414,7 @@ theorem funded_mono_external_and_participants (A B : Finset ι)
 
 #print axioms AccessParticipationAndProtection.funded_mono_external_and_participants
 
+omit [Fintype ι] [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: a premium above every value empties the
 pool.** If the uniform premium strictly exceeds every member's
 willingness value, the voluntary participant set is empty, and
@@ -466,7 +472,7 @@ all premiums, since a voluntary premium `p ≤ a` gives
 `2 * p + E < a + b`. Full-participation pooling at one premium
 is impossible below the gap, not merely unchosen. -/
 theorem no_uniform_premium_below_gap_NEGATIVE (a b E : ℝ)
-    (hab : a < b) (hE : E < minExternal a b) :
+    (_hab : a < b) (hE : E < minExternal a b) :
     ∀ p : ℝ, ¬ (p ≤ a ∧ a + b ≤ 2 * p + E) := by
   intro p h
   unfold minExternal at hE
@@ -545,7 +551,7 @@ the minimum external funding. Full levy of the entire claims
 value still leaves full voluntary participation underfunded;
 the shortfall is structural, not a matter of rate choice. -/
 theorem levy_cap_insufficient_NEGATIVE (a b V τ : ℝ)
-    (hab : a < b) (hV : 0 < V) (hgap : V < minExternal a b)
+    (_hab : a < b) (hV : 0 < V) (hgap : V < minExternal a b)
     (hτ : τ ≤ 1) :
     τ * V < minExternal a b ∧ ¬ minExternal a b ≤ τ * V := by
   have hτV : τ * V ≤ V := by
@@ -614,6 +620,7 @@ theorem participation_premium_bound_cited (u : ℝ → ℝ)
 
 #print axioms AccessParticipationAndProtection.participation_premium_bound_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **Cited: the pool funds the floor statewise or not at all
 (Stage 1198).** With payouts equal to member shortfalls below
 floor `F`, every member is lifted to at least `F` in every
@@ -647,6 +654,7 @@ theorem pool_floor_statewise_cited (prem : ι → ℝ)
 
 #print axioms AccessParticipationAndProtection.pool_floor_statewise_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: protection promised without participation
 funding fails with positive insolvent mass.** If premiums plus
 reserve fall short of the aggregate shortfall below floor `F`
@@ -682,6 +690,7 @@ theorem protection_without_funding_NEGATIVE (prem : ι → ℝ)
 
 #print axioms AccessParticipationAndProtection.protection_without_funding_NEGATIVE
 
+omit [DecidableEq ι] in
 /-- **Cited: the grant floor gives access (Stage 1260).** One
 grant date with issuance `γi > 0` and rule `lam < 1` lifts
 every share to at least the equal-part floor
@@ -714,6 +723,7 @@ theorem grant_floor_access (γi lam : ℝ) (hγi : 0 < γi)
 
 #print axioms AccessParticipationAndProtection.grant_floor_access
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **NEGATIVE: without the grant, zero stays zero (Stage
 1260).** At full pro rata (`lam = 1`) a zero share stays zero
 at every date, and its holdings at any aggregate capital stay
@@ -737,6 +747,7 @@ theorem zero_without_grant_NEGATIVE (γi : ℝ) (hγi : 0 ≤ γi)
 
 #print axioms AccessParticipationAndProtection.zero_without_grant_NEGATIVE
 
+omit [DecidableEq ι] in
 /-- **Cited: the levy floors shares and its revenue is the
 grant pool (Stage 1261).** The levy step preserves the simplex
 and floors every share at `τ / card I`; gross levy revenue
@@ -795,6 +806,7 @@ theorem levy_vs_grant_equivalence_cited (τ γi lam : ℝ)
 
 #print axioms AccessParticipationAndProtection.levy_vs_grant_equivalence_cited
 
+omit [DecidableEq ι] [Nonempty ι] in
 /-- **Cited: fractional and pooled access, whole-unit
 exclusion (Stage 1085).** Wealth `m` below a whole-unit price
 `P` buys zero whole units; positive wealth buys a positive

@@ -452,7 +452,7 @@ theorem median_vs_optimal {ι : Type*} [Fintype ι] {w t : ι → ℝ}
     have hnn : 0 ≤ ∑ k, w k := Finset.sum_nonneg fun k _ => hw k
     linarith
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have hlow := RetentionVote.rmed_low (w := w) (t := t) hw ht
     unfold ControlVotesForeseen.Low at hlow
     have hempty : ∑ k ∈ Finset.univ.filter
@@ -465,7 +465,7 @@ theorem median_vs_optimal {ι : Type*} [Fintype ι] {w t : ι → ℝ}
       linarith
     rw [hempty] at hlow
     linarith
-  · haveI : Nonempty ι := ⟨i⟩
+  · have : Nonempty ι := ⟨i⟩
     obtain ⟨hmono, hvanish, hone⟩ :=
       UnequalPatienceComputeGE.patient_concentration (I := ι) (γ := γ)
         (β := β) (x0 := x0) (i := i) hγ hβ hx0 hi0 hmax
@@ -492,7 +492,7 @@ theorem retention_reserve_joint {S : Type*} [Fintype S] [Nonempty S]
         EscReplacementAndDistribution.topUp freeCash obligation Rstar
           ≤ max freeCash 0) ∧
       (∀ (tech : ComputeTechnologyMarkovShocks.TechShock S)
-        (μ' : S → ℝ) {Kc : ℝ}, 0 ≤ Kc → ∀ s : S,
+        (_μ' : S → ℝ) {Kc : ℝ}, 0 ≤ Kc → ∀ s : S,
         tech.δo s * Kc
           ≤ ComputeTechnologyMarkovShocks.requiredS tech Kc s ∧
         ∀ {y δb : ℝ}, 0 < y → (δb / y ≤ 1 ↔ δb ≤ y)) := by

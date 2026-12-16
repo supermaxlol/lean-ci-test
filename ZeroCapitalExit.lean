@@ -148,6 +148,7 @@ def holdings (x : I → ℝ) (K : ℝ) (i : I) : ℝ :=
 
 #print axioms ZeroCapitalExit.holdings
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **NEGATIVE: zero is absorbing without a grant.** At full pro
 rata a zero share stays zero at every date on the joined path;
 in general equilibrium a zero initial holding stays zero at
@@ -175,6 +176,7 @@ theorem zero_absorbing_no_grant (γi : ℝ) (hγi : 0 ≤ γi)
 
 #print axioms ZeroCapitalExit.zero_absorbing_no_grant
 
+omit [DecidableEq I] [Nonempty I] in
 /-- Positivity of a share is preserved under full pro rata when
 the type saves a positive fraction and shares are non-negative. -/
 theorem positivity_preserved (γi : ℝ) (hγi : 0 ≤ γi)
@@ -201,6 +203,7 @@ theorem positivity_preserved (γi : ℝ) (hγi : 0 ≤ γi)
 
 #print axioms ZeroCapitalExit.positivity_preserved
 
+omit [DecidableEq I] in
 /-- **One grant date exits zero.** Issuance with rule below full
 pro rata makes every share positive with the explicit floor, and
 positivity persists under full pro rata thereafter. Positive is
@@ -231,6 +234,7 @@ theorem grant_exit_shares (γi lam : ℝ) (hγi : 0 < γi)
 
 #print axioms ZeroCapitalExit.grant_exit_shares
 
+omit [DecidableEq I] in
 /-- **Positive need not stay away from zero.** Against a uniquely
 most patient type, at full pro rata every less patient share —
 including a grant recipient's — tends to zero. -/
@@ -246,6 +250,7 @@ theorem grant_share_can_vanish (γi : ℝ) (hγi : 0 ≤ γi)
 
 #print axioms ZeroCapitalExit.grant_share_can_vanish
 
+omit [DecidableEq I] in
 /-- **Headline: a persistent floor exits zero for good.** With
 issuance and rule below full pro rata at every date, the
 zero-start worker's share is at or above the explicit floor from
@@ -256,7 +261,7 @@ theorem floor_exit_limit {κin J P : Type*} [Fintype κin] [Fintype J]
     [DecidableEq J]
     (γi lam : ℝ) (hγi : 0 < γi) (hl0 : 0 ≤ lam) (hl1 : lam < 1)
     (κ x0 : I → ℝ) (hκ : ∀ j, 0 ≤ κ j) (hx0 : ∀ j, 0 ≤ x0 j)
-    (i : I) (hi : x0 i = 0)
+    (i : I) (_hi : x0 i = 0)
     (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
       I κin J)
     (s : DynamicComputeEquilibriumState.DynamicState I P)
@@ -304,7 +309,7 @@ claims, incidence signed. -/
 theorem grant_exit_capital (γi lam : ℝ) (hγi : 0 < γi)
     (hl0 : 0 ≤ lam) (hl1 : lam < 1)
     (κ x : I → ℝ) (hκ : ∀ j, 0 < κ j)
-    (hx : VotedOwnership.Simplex x) (i : I) (hi : x i = 0)
+    (hx : VotedOwnership.Simplex x) (i : I) (_hi : x i = 0)
     (K : ℝ) (hK : 0 < K) :
     0 < holdings (ConstrainedShares.stepK γi lam κ x) K i
       ∧ ∑ j, holdings (ConstrainedShares.stepK γi lam κ x) K j = K
@@ -463,6 +468,7 @@ theorem exit_not_insurance {β w H : ℝ} {cw cc : ℕ → ℝ} {s t : ℕ}
 
 #print axioms ZeroCapitalExit.exit_not_insurance
 
+omit [DecidableEq I] in
 /-- **The grant dilutes incumbents, exactly.** Issuance below
 full pro rata moves each holder's share by the signed amount
 `(1 - lam) * γi * (1 / card I - s j) / (1 + γi)`: above-equal

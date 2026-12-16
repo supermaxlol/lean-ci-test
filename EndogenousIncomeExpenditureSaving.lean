@@ -191,13 +191,14 @@ noncomputable def expenditureOf (par : ComputeEquilibriumParams I κ J)
     (s : DynamicState I P) (L C D Rg : ℝ) : ℝ :=
   (∑ i, par.μ i * incomeOf par s L C D i) - savingsAgg par s L C D Rg
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Aggregate income is the wage bill plus the rent bill plus the
 distribution: factor income and distributions are received by
 households and nothing else is created. -/
 theorem income_aggregate (par : ComputeEquilibriumParams I κ J)
-    (s : DynamicState I P) (L C D : ℝ) (V : ParamsValid par)
+    (s : DynamicState I P) (L C D : ℝ) (_V : ParamsValid par)
     (hμ : ∀ i, 0 < par.μ i) (hx : VotedOwnership.Simplex s.x)
-    (hK : 0 < s.K) (hC : 0 < C) (hL : 0 < L)
+    (_hK : 0 < s.K) (_hC : 0 < C) (_hL : 0 < L)
     (hfix : L = labourMap par s C L) :
     ∑ i, par.μ i * incomeOf par s L C D i
       = ComputeAugmentedProduction.wageC par.A par.α par.γ s.K L C * L
@@ -222,6 +223,7 @@ theorem income_aggregate (par : ComputeEquilibriumParams I κ J)
     dividendIncome_aggregate par s L C hμ hx, ← Finset.sum_mul, hx.2,
     one_mul]
 
+omit [Fintype κ] [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- Saving derived: income is non-negative at non-negative
 distributions and saving is the marginal rate times income;
 aggregate saving is non-negative; expenditure plus saving exhausts
@@ -346,6 +348,7 @@ theorem savings_nonneg_identity (par : ComputeEquilibriumParams I κ J)
     field_simp [mul_ne_zero hRg.ne' hβ1]
     ring
 
+omit [Fintype κ] [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- Expenditure is affine in the distribution with slope
 `1 - ∑ i, s.x i * marginalSavingRate (par.βi i) Rg` in `(0, 1]`:
 marginal distributions are partly spent, never fully saved, and
@@ -368,7 +371,7 @@ theorem expenditure_affine (par : ComputeEquilibriumParams I κ J)
       - ∑ i, s.x i * marginalSavingRate (par.βi i) Rg := by
     obtain ⟨j, hj⟩ : ∃ j, 0 < s.x j := by
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have hsum : ∑ i, s.x i = 0 :=
         Finset.sum_eq_zero fun i _ => le_antisymm (hcon i) (hx.1 i)
       rw [hx.2] at hsum
@@ -429,6 +432,7 @@ theorem expenditure_affine (par : ComputeEquilibriumParams I κ J)
   have h2' := haffine D₂ (le_trans hD₁ hlt.le)
   linarith
 
+omit [Fintype κ] [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- The distribution meets the spending target exactly within its
 bound: existence in `[0, Dmax]` is equivalent to the endpoint
 inequalities, the required distribution is explicit and unique,
@@ -529,6 +533,7 @@ theorem distribution_meets_spending (par : ComputeEquilibriumParams I κ J)
     rw [hdem.2.2.1, hDexp]
     exact hθe
 
+omit [Fintype ι] [Fintype κ] [DecidableEq I] [DecidableEq J] in
 /-- At the derived expenditure, saving and labour, Stage 1243's
 `income_le` clause holds as an equality: the income side of budget
 consistency is derived, not assumed. -/
@@ -556,6 +561,7 @@ theorem income_clause_equality (par : ComputeEquilibriumParams I κ J)
   exact (savings_nonneg_identity par s L C Rg V hμ hx hK hC hL hfix hRg
     D).2.2.1
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Saving weights are not identified by the share transition:
 `saveStep` is invariant under rescaling its weights, so weights
 different from patience generate the same successor shares, and
@@ -599,6 +605,7 @@ theorem saving_weights_not_identified (par : ComputeEquilibriumParams I κ J)
   have hpos := V.hβi par.i0
   linarith
 
+omit [Fintype κ] [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: the distribution cannot always absorb.** If the
 spending target exceeds expenditure at the free-cash bound, no
 admissible distribution meets it; if it lies below
@@ -611,7 +618,7 @@ theorem distribution_cannot_absorb (par : ComputeEquilibriumParams I κ J)
     (hμ : ∀ i, 0 < par.μ i) (hx : VotedOwnership.Simplex s.x)
     (hK : 0 < s.K) (hC : 0 < C) (hL : 0 < L)
     (hfix : L = labourMap par s C L) (hRg : 0 < Rg)
-    (Dmax : ℝ) (hDmax : 0 ≤ Dmax) :
+    (Dmax : ℝ) (_hDmax : 0 ≤ Dmax) :
     (expenditureOf par s L C Dmax Rg
         < par.γ * ComputeAugmentedProduction.Y par.A par.α par.γ s.K L C
           / par.θ →
@@ -643,6 +650,7 @@ theorem distribution_cannot_absorb (par : ComputeEquilibriumParams I κ J)
   · have hle := hle_of_le 0 D le_rfl hD
     linarith
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Regressions in their own supplied hypotheses, none conflated
 with the derived quantities above: full-depreciation aggregate
 spending, where the saving share is a supplied parameter rather

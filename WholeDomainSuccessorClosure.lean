@@ -303,8 +303,7 @@ theorem goodStates_iff_subset_predecessor
     obtain ⟨hdom, sel, s', hr, hstep, hs'⟩ := hsub hs
     exact ⟨hdom, sel, s', hr, hstep, hs'⟩
 
-#print axioms
-  WholeDomainSuccessorClosure.goodStates_iff_subset_predecessor
+#print axioms WholeDomainSuccessorClosure.goodStates_iff_subset_predecessor
 
 omit [DecidableEq J] [Nonempty I] in
 /-- Kernel membership, unfolded: some good set contains the
@@ -710,8 +709,7 @@ theorem whole_domain_good_iff_subset_kernel
     rw [heq]
     exact kernel_good par menu b
 
-#print axioms
-  WholeDomainSuccessorClosure.whole_domain_good_iff_subset_kernel
+#print axioms WholeDomainSuccessorClosure.whole_domain_good_iff_subset_kernel
 
 omit [DecidableEq J] [Nonempty I] in
 /-- Whole-domain closure holds if and only if kernel and
@@ -735,8 +733,7 @@ theorem whole_domain_good_iff_kernel_eq_domain
     rw [← heq]
     exact kernel_good par menu b
 
-#print axioms
-  WholeDomainSuccessorClosure.whole_domain_good_iff_kernel_eq_domain
+#print axioms WholeDomainSuccessorClosure.whole_domain_good_iff_kernel_eq_domain
 
 omit [DecidableEq J] [Nonempty I] in
 /-- The named closure clauses suffice for whole-domain
@@ -784,8 +781,7 @@ theorem regime_everywhere_of_kernel_eq_domain
   obtain ⟨-, sel, -, hr, -, -⟩ := kernel_good par menu b s hsk
   exact ⟨sel, hr⟩
 
-#print axioms
-  WholeDomainSuccessorClosure.regime_everywhere_of_kernel_eq_domain
+#print axioms WholeDomainSuccessorClosure.regime_everywhere_of_kernel_eq_domain
 
 omit [DecidableEq J] [Nonempty I] in
 /-- **Existence from the kernel, no supplied good set.**

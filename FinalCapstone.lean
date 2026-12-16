@@ -452,7 +452,7 @@ theorem acceptance_tests_final :
               ![3 / 4, 1 / 4] t = ![3 / 4, 1 / 4])
     ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1)
             (Fin 1))
-          (V : ParamsValid par)
+          (_V : ParamsValid par)
           (b : InvariantDomainAndTruncation.DomainBounds)
           (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))
           (s0 : ESCBookBudgetDynamics.EndogenousState
@@ -580,6 +580,7 @@ theorem acceptance_tests_final :
 
 #print axioms FinalCapstone.acceptance_tests_final
 
+omit [DecidableEq G] [DecidableEq I] in
 /-- **Boundaries (NEGATIVE bundle).** Component legs cited
 from the milestone boundary bundles and Milestone 7
 NEGATIVEs, never whole bundles: the pure governance fixed
@@ -1507,7 +1508,7 @@ theorem assumptions_two_agent
       fun s => rfl⟩⟩, rfl, rfl, rfl, rfl, hctx.2.1, hinf, hgrid,
     hluck.1⟩
 
-#print axioms StochasticTwoAgentWitness.assumptions_two_agent
+#print axioms FinalCapstone.StochasticTwoAgentWitness.assumptions_two_agent
 
 end StochasticTwoAgentWitness
 
@@ -1596,6 +1597,7 @@ theorem gov2_decisive_univ :
 
 #print axioms FinalCapstone.gov2_decisive_univ
 
+omit [Fintype J] [DecidableEq J] [Nonempty J] in
 /-- **Adoption computation at equal shares.** For any game with
 the two-holder menu, majority rule and zero discount, evaluated
 at a path whose date-`t` shares are `![1 / 2, 1 / 2]`, the
@@ -1736,7 +1738,7 @@ theorem gov2Successor
         exact hbeats
       unfold AmendmentBackwardInduction.adoptStep
       dsimp only
-      rw [if_pos hcond]
+      rw [ite_eq_left hcond]
       exact hag0
     · show (AmendmentBackwardInduction.adoptStep
           (GovernedEconomyFinite.realisedGame game state)
@@ -1769,7 +1771,7 @@ theorem gov2Successor
         exact hnoAccess gov2C0 hacc
       unfold AmendmentBackwardInduction.adoptStep
       dsimp only
-      rw [if_neg hcond]
+      rw [ite_eq_right hcond]
   · apply Prod.ext
     · show (AmendmentBackwardInduction.adoptStep
           (GovernedEconomyFinite.realisedGame game state)
@@ -1803,7 +1805,7 @@ theorem gov2Successor
         exact hnoBeats hbeats'
       unfold AmendmentBackwardInduction.adoptStep
       dsimp only
-      rw [if_neg hcond]
+      rw [ite_eq_right hcond]
     · show (AmendmentBackwardInduction.adoptStep
           (GovernedEconomyFinite.realisedGame game state)
           (AmendmentBackwardInduction.continuationPayoff
@@ -1835,7 +1837,7 @@ theorem gov2Successor
         exact hnoAccess gov2C1 hacc
       unfold AmendmentBackwardInduction.adoptStep
       dsimp only
-      rw [if_neg hcond]
+      rw [ite_eq_right hcond]
 
 #print axioms FinalCapstone.gov2Successor
 
@@ -1852,6 +1854,7 @@ def gov2ChallengerState
 
 #print axioms FinalCapstone.gov2ChallengerState
 
+omit [DecidableEq J] in
 /-- **Governed compatibility at two holders.** From the sibling
 block's supplied two-holder economy — parameters `par2` with
 validity, menu `menu2` equal to the two-constitution menu above,
@@ -1957,9 +1960,9 @@ theorem governed_compatibility_fin2
   set path : ℕ → ESCBookBudgetDynamics.EndogenousState (Fin 2)
       P J :=
     fun t => if t = 0 then state2 else s1 with hpathdef
-  have hpath0 : path 0 = state2 := if_pos rfl
+  have hpath0 : path 0 = state2 := ite_eq_left rfl
   have hpath1 : ∀ t : ℕ, t ≠ 0 → path t = s1 :=
-    fun t ht => if_neg ht
+    fun t ht => ite_eq_right ht
   have hsucc0 := (gov2Successor (gov2Game menu2) path 0 1 hmenu2
     rfl rfl (by rw [hpath0]; exact hx2)).1
   have hsucc1 := (gov2Successor (gov2Game menu2) path 1 0 hmenu2

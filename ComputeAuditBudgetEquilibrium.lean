@@ -290,8 +290,8 @@ theorem auditor_incentives (f b q S : ℝ) :
   ⟨fun hpen hb => ArbiterIncentives.flat_fee_corruptible hpen hb,
     ArbiterIncentives.honest_iff f b q S,
     ArbiterIncentives.contingent_fee_bias f q S,
-    fun B hS hb => ArbiterIncentives.minAudit_deters hS hb f,
-    fun B hS h => ArbiterIncentives.minAudit_least hS h⟩
+    fun _B hS hb => ArbiterIncentives.minAudit_deters hS hb f,
+    fun _B hS h => ArbiterIncentives.minAudit_least hS h⟩
 
 /-- **The audit budget is financed, not conjured.** Booking the
 deterrence spend on the Stage 1149 lines reduces closing cash
@@ -335,7 +335,7 @@ the penalty grows; zero gains recover zero budget. -/
 theorem regressions (m : AuditMarket ι) :
     (∀ g F c B : ℝ, (c * (g / F) ≤ B ↔ c * g / F ≤ B)) ∧
     (∀ (P : Type*) (b : RecognisedReceipts.DatedBook P)
-      (lines : ComputeFirmBudgetPath.Budget) (price a F : ℝ)
+      (_lines : ComputeFirmBudgetPath.Budget) (price a F : ℝ)
       (A : Type*) (auth : Finset A) (k w t : ℕ) (r : A → Bool)
       (e : EscPrimitives.Event ComputeEventStateContracts.JobKind),
       e.kind = .done →

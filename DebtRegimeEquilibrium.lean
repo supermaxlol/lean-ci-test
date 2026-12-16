@@ -206,6 +206,7 @@ theorem debt_funding_nonneg (terms : DebtTerms)
       0 ≤ retainedAfterInterest terms retained debt :=
   ⟨hfund.savings_nonneg, hfund.retained_nonneg⟩
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Banned-arm unfolding.** With debt banned and the path valid,
 debt and net borrowing vanish, interest is zero, funds are Stage
 1251 `fundsOf` saving and retained, and the overlay identity is
@@ -237,6 +238,7 @@ debt within the cap. Cash alone is not solvency once debt exists. -/
 def SolventWithDebt (terms : DebtTerms) (cash debt : ℝ) : Prop :=
   0 ≤ cash ∧ 0 ≤ debt ∧ debt ≤ terms.cap
 
+omit [Fintype J] [DecidableEq J] [Nonempty J] in
 /-- **Strengthened solvency preserved.** Through the Stage 1252
 stock update, under its solvency hypotheses, successor cash is
 non-negative (`solvency_preserved`); with the successor debt stock
@@ -387,6 +389,7 @@ structure GovernedDebtEquilibrium
       (governed.eq.sel t).retained (debt t) (netBorrowing t)
       (governed.eq.sel t).alloc (invComputeCash t)
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Overlay existence.** Any Stage 1256 equilibrium extends to a
 debt equilibrium by any valid debt path compute investment cash
 taken as the funding residual. The good-set closure remnant is
@@ -412,6 +415,7 @@ theorem debt_equilibrium_exists
     hpath, fun t _ => ⟨by ring⟩⟩,
     rfl, rfl, rfl⟩
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Governed overlay existence, same construction over Stage
 1270: governance succession is untouched by the debt path. -/
 theorem governed_debt_equilibrium_exists
@@ -433,6 +437,7 @@ theorem governed_debt_equilibrium_exists
     hpath, fun t _ => ⟨by ring⟩⟩,
     rfl, rfl⟩
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: a rate above the return means no debt.** In an R1
 equilibrium whose net borrowing at each date is gain-optimal among
 non-negative scales, a quoted rate above the goods return forces

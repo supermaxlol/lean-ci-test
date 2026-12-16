@@ -233,6 +233,7 @@ def ViableEquilibrium
 
 #print axioms ComputeEquilibriumViability.ViableEquilibrium
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **The paths viability is stated about are extracted, not
 supplied.** From an equilibrium's steps: an investment path
 realising every compute-stock transition before the horizon,
@@ -278,6 +279,7 @@ theorem equilibrium_paths
 
 #print axioms ComputeEquilibriumViability.equilibrium_paths
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **Equilibrium viability is a cumulative condition
 (headline join).** For a Stage 1244 equilibrium and an
 investment path realising its compute-stock transitions —
@@ -458,6 +460,7 @@ def governanceBudget (b : ComputeFirmBudgetPath.Budget)
 
 #print axioms ComputeEquilibriumViability.governanceBudget
 
+omit [DecidableEq I] [Fintype κ] [DecidableEq J] [Fintype ι] in
 /-- **A governance decision preserves viability exactly when
 its cost fits the slack (headline join).** Booking a
 non-negative dated cost path on the maintenance line of an
@@ -515,7 +518,7 @@ theorem governance_decision_preserves_viability
         (c : ComputeControllerPrivateBenefits.Controller I')
         (L : ComputeEventRevenueLedger.RevenueLedger P' K')
         (lines : ComputeFirmBudgetPath.Budget) (t : ℕ)
-        (dV : ℝ),
+        (_dV : ℝ),
       (lines.cash (t + 1)
           - ComputeControllerPrivateBenefits.feeAt c
               (ComputeEventRevenueLedger.ledgerReceipts L t)
@@ -767,8 +770,8 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
       0 ≤ γ → (∀ k, 0 < β k) → VotedOwnership.Simplex x0 →
       0 < x0 i → (∀ k, k ≠ i → β k < β i) → j ≠ i →
       0 < x0 j →
-      ∀ (tech : ComputeTechnologyMarkovShocks.TechShock S')
-        (c : S' → ℝ) (q u δh ρ : ℝ),
+      ∀ (_tech : ComputeTechnologyMarkovShocks.TechShock S')
+        (c : S' → ℝ) (_q u δh ρ : ℝ),
       0 < δh + ρ → ∀ (μ : S' → ℝ), MarkovStationary.Law μ →
       ∀ (s : S'), c s < u → 0 < μ s →
       ¬ Filter.Tendsto (fun t =>
@@ -805,7 +808,7 @@ theorem recovery_reenters_kernel {S I : Type*} [Fintype S]
     (hband (Nat.find hex)).2.1, ⟨Nat.find_spec hex, hK, hres⟩,
     fun s hs => ?_⟩, ?_, ?_, ?_, ?_, ?_⟩
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     exact Nat.find_min hex hs hcon
   · intro Kc Kstar ε hex'
     exact PostShockComputeRecovery.recoveryTime_spec Kc
@@ -1140,7 +1143,7 @@ theorem viability_not_stability :
               pol s) ∧
       ∀ (inc : ComputeLossIncidence.Incidence S' ι'),
         ComputeLossIncidence.Exhausts L inc →
-        ∀ (y : ComputeIncomeRiskSharing.Income S' ι')
+        ∀ (_y : ComputeIncomeRiskSharing.Income S' ι')
           (τ : ComputeIncomeRiskSharing.Transfer S' ι'),
         ComputeIncomeRiskSharing.Balanced τ →
         ∀ s, ¬ ∑ k, inc k s < L s := by
@@ -1182,6 +1185,7 @@ theorem viability_not_stability :
 
 #print axioms ComputeEquilibriumViability.viability_not_stability
 
+omit [DecidableEq I] in
 /-- **Acceptance tests for Wave 10.** Quantified headline
 legs of Stages 1237–1245, cited not re-derived, in the
 Stage 1216/1226 bundle form and subordinate to the three
@@ -1196,7 +1200,7 @@ with unique aggregates (1245). The acceptance table, with
 supplied versus derived per leg, is in the stage note. -/
 theorem acceptance_tests_wave10 :
     (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
-        (V : DynamicComputeEquilibriumState.ParamsValid par)
+        (_V : DynamicComputeEquilibriumState.ParamsValid par)
         (σ : ℕ → DynamicComputeEquilibriumState.DynamicState
           I P) (T : ℕ) (L w r γi : ℕ → ℝ),
       (∀ t, ∃ sel : DynamicComputeEquilibriumState.Selection,
@@ -1223,13 +1227,13 @@ theorem acceptance_tests_wave10 :
         (fun t => (σ t).x)) ∧
     (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         {β p : ℝ} {x ℓ : I → ℝ}
-        (budget : ComputeFirmBudgetPath.Budget)
-        (constitution :
+        (_budget : ComputeFirmBudgetPath.Budget)
+        (_constitution :
           ComputeConstitutionalAmendments.Constitution)
-        (access :
+        (_access :
           ComputeParticipationAccessGovernance.AccessRegime
             I)
-        (book : RecognisedReceipts.DatedBook P),
+        (_book : RecognisedReceipts.DatedBook P),
       ConstrainedShares.saveStep par.κ x = x →
       (∀ eq : StationaryPartialDepreciationComputeGE.Wave4Eq
             par.A par.α par.γ par.uc β par.δ
@@ -1253,7 +1257,7 @@ theorem acceptance_tests_wave10 :
           s.K = econ.eq.K ∧ s.Kc = econ.eq.Kc) ∧
     (∀ [Nonempty I]
         (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
-        (V : DynamicComputeEquilibriumState.ParamsValid par)
+        (_V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation),
       0 ≤ tr.Kmax → 0 ≤ tr.Kcmax → 0 < tr.pmin →
       tr.pmin ≤ tr.pmax →
@@ -1278,7 +1282,7 @@ theorem acceptance_tests_wave10 :
       DynamicComputeEquilibriumState.outflowRate par < 1) ∧
     (∀ [Nonempty I]
         (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
-        (V : DynamicComputeEquilibriumState.ParamsValid par)
+        (_V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (s s' : DynamicComputeEquilibriumState.DynamicState
           I P),
@@ -1324,7 +1328,7 @@ theorem acceptance_tests_wave10 :
             (HeterogeneousComputeOperators.unitCostOp q a
               j₀),
           x j₀ = t) ∧
-    (∀ (A α γ K L rent wage pmin pmax : ℝ),
+    (∀ (A α γ K L _rent _wage pmin pmax : ℝ),
       0 < A → 0 < K → 0 < L → 0 < γ → γ < 1 →
       0 < pmin →
       (∀ p ∈ Set.Icc pmin pmax,
@@ -1497,7 +1501,7 @@ theorem acceptance_tests_wave10 :
             ≤ 0) ∧
     (∀ [Nonempty I]
         (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
-        (V : DynamicComputeEquilibriumState.ParamsValid par)
+        (_V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (T : ℕ)
         (Terminal : DynamicComputeEquilibriumState.DynamicState I P → Prop)
@@ -1661,6 +1665,7 @@ theorem acceptance_tests_wave10 :
 
 #print axioms ComputeEquilibriumViability.acceptance_tests_wave10
 
+omit [DecidableEq I] in
 /-- **NEGATIVE: the Wave 10 boundaries, bundled.** State is
 not equilibrium and a supplied issuance rate is not a voted
 one (1237); feasible is not viable and invariant is not
@@ -1702,7 +1707,7 @@ theorem boundaries_wave10 :
       ∀ t, 1 ≤ t →
         RepeatedComputeIssuanceVoting.lamAt v t = 1) ∧
     (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
-        (V : DynamicComputeEquilibriumState.ParamsValid par)
+        (_V : DynamicComputeEquilibriumState.ParamsValid par)
         (tr : ComputeFeasibleStateInvariant.Truncation)
         (s0 : DynamicComputeEquilibriumState.DynamicState
           I P),
@@ -1855,7 +1860,7 @@ theorem boundaries_wave10 :
               C - ∑ j, x j,
               ctx.invGoods + (ctx.funds - alloc)
                 - (ctx.savings + ctx.retained)) = g) ∧
-    (∀ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
+    (∀ (_par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J)
         {ι' : Type*} [Fintype ι'] [DecidableEq ι']
         (X : ι' → ℝ) {M Q₀ : ℝ} {k₁ k₂ : ι'},
       0 < M → 0 < Q₀ → (∀ k, Q₀ ≤ X k) → X k₁ = Q₀ →

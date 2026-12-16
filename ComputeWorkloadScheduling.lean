@@ -312,7 +312,7 @@ theorem delay_lower_bound (h : Schedule W C S B) {Cmax : ℝ}
 by a margin `ε > 0` at every date, the backlog grows at least linearly under
 every schedule. No reordering fixes a physical capacity shortfall. -/
 theorem persistent_overload_diverges (h : Schedule W C S B)
-    {ε : ℝ} (hε : 0 < ε) (hover : ∀ s, C s + ε ≤ W s) (t : ℕ) :
+    {ε : ℝ} (_hε : 0 < ε) (hover : ∀ s, C s + ε ≤ W s) (t : ℕ) :
     B 0 + ε * t ≤ B t := by
   have hsum : ∑ s ∈ Finset.range t, (C s + ε) ≤
       ∑ s ∈ Finset.range t, W s :=

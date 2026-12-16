@@ -184,16 +184,14 @@ theorem mem_requiredMilestones_iff (s : ℕ) :
         s = 1363 ∨ s = 1364 ∨ s = 1365)) := by
   simp [requiredMilestones]
 
-#print axioms
-  EndogenousReproducingEconomyRelease.mem_requiredMilestones_iff
+#print axioms EndogenousReproducingEconomyRelease.mem_requiredMilestones_iff
 
 /-- The synthesis release must cover exactly seven milestone
 stages. -/
 theorem requiredMilestones_card : requiredMilestones.card = 7 := by
   decide
 
-#print axioms
-  EndogenousReproducingEconomyRelease.requiredMilestones_card
+#print axioms EndogenousReproducingEconomyRelease.requiredMilestones_card
 
 /-- The primary release target, Stage 1331, is required: a
 synthesis release that skipped it would not be the release the
@@ -293,8 +291,7 @@ theorem release_covered_eq_required {e : ReleaseEvidence}
     (h : ReleaseReady e) : e.covered = e.required :=
   Finset.Subset.antisymm h.milestones_exact h.milestones_cover
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_covered_eq_required
+#print axioms EndogenousReproducingEconomyRelease.release_covered_eq_required
 
 /-- A release-ready record covers every required milestone,
 stated stage by stage against the closure map list. -/
@@ -307,8 +304,7 @@ theorem release_all_milestones_covered {e : ReleaseEvidence}
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     exact h.milestones_cover (by rw [hr]; simp [requiredMilestones])
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_all_milestones_covered
+#print axioms EndogenousReproducingEconomyRelease.release_all_milestones_covered
 
 /-- A release-ready record covers the primary target 1331 in
 particular: the synthesis release is after 1331, not instead
@@ -319,8 +315,7 @@ theorem release_primary_covered {e : ReleaseEvidence}
     1331 ∈ e.covered :=
   h.milestones_cover (by rw [hr]; exact primary_required)
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_primary_covered
+#print axioms EndogenousReproducingEconomyRelease.release_primary_covered
 
 /-- **Synthesis consequences.** A release-ready record against
 the required milestone list covers the primary target, advances
@@ -349,8 +344,7 @@ theorem missing_milestone_not_release {e : ReleaseEvidence}
   intro h
   exact hc (h.milestones_cover hs)
 
-#print axioms
-  EndogenousReproducingEconomyRelease.missing_milestone_not_release
+#print axioms EndogenousReproducingEconomyRelease.missing_milestone_not_release
 
 /-- **NEGATIVE: missing the primary target cannot release.**
 The concrete case the closure map names: without 1331 covered
@@ -362,8 +356,7 @@ theorem missing_primary_not_release {e : ReleaseEvidence}
   missing_milestone_not_release
     (by rw [hr]; exact primary_required) hc
 
-#print axioms
-  EndogenousReproducingEconomyRelease.missing_primary_not_release
+#print axioms EndogenousReproducingEconomyRelease.missing_primary_not_release
 
 /-- **NEGATIVE: an orphan covered milestone cannot release.**
 Claiming a stage outside the required list breaks exactness; a
@@ -374,8 +367,7 @@ theorem orphan_milestone_not_release {e : ReleaseEvidence}
   intro h
   exact hr (h.milestones_exact hs)
 
-#print axioms
-  EndogenousReproducingEconomyRelease.orphan_milestone_not_release
+#print axioms EndogenousReproducingEconomyRelease.orphan_milestone_not_release
 
 /-- **NEGATIVE: a version that does not advance cannot
 release.** Reissuing at or below the released minor is not a
@@ -385,8 +377,7 @@ theorem version_not_advancing_not_release {e : ReleaseEvidence}
   intro hf
   exact not_lt.mpr h hf.version_advances
 
-#print axioms
-  EndogenousReproducingEconomyRelease.version_not_advancing_not_release
+#print axioms EndogenousReproducingEconomyRelease.version_not_advancing_not_release
 
 /-- **NEGATIVE: a tag disagreeing with the citation version
 cannot release.** The tagged version and the version a reader
@@ -396,8 +387,7 @@ theorem tag_mismatch_not_release {e : ReleaseEvidence}
   intro hf
   exact h hf.tag_matches
 
-#print axioms
-  EndogenousReproducingEconomyRelease.tag_mismatch_not_release
+#print axioms EndogenousReproducingEconomyRelease.tag_mismatch_not_release
 
 /-- **NEGATIVE: an unrecorded DOI decision cannot release.**
 The concept-versus-version DOI choice must be taken and
@@ -409,8 +399,7 @@ theorem doi_undecided_not_release {e : ReleaseEvidence}
   rw [hf.doi_recorded] at h
   exact Bool.noConfusion h
 
-#print axioms
-  EndogenousReproducingEconomyRelease.doi_undecided_not_release
+#print axioms EndogenousReproducingEconomyRelease.doi_undecided_not_release
 
 /-- **NEGATIVE: absent release notes cannot release.** A notes
 draft outside the release does not discharge the leg; the
@@ -421,8 +410,7 @@ theorem notes_absent_not_release {e : ReleaseEvidence}
   rw [hf.notes_present] at h
   exact Bool.noConfusion h
 
-#print axioms
-  EndogenousReproducingEconomyRelease.notes_absent_not_release
+#print axioms EndogenousReproducingEconomyRelease.notes_absent_not_release
 
 /-- **NEGATIVE: an unstated scope cannot release.** What the
 release does and does not establish must be stated in the
@@ -433,8 +421,7 @@ theorem scope_unstated_not_release {e : ReleaseEvidence}
   rw [hf.scope_stated] at h
   exact Bool.noConfusion h
 
-#print axioms
-  EndogenousReproducingEconomyRelease.scope_unstated_not_release
+#print axioms EndogenousReproducingEconomyRelease.scope_unstated_not_release
 
 /-- **NEGATIVE: no complete economy claim.** A record claiming
 a complete economy cannot release under these criteria: the
@@ -448,8 +435,7 @@ theorem no_complete_economy_claim_NEGATIVE {e : ReleaseEvidence}
   rw [hf.no_complete_claim] at h
   exact Bool.noConfusion h
 
-#print axioms
-  EndogenousReproducingEconomyRelease.no_complete_economy_claim_NEGATIVE
+#print axioms EndogenousReproducingEconomyRelease.no_complete_economy_claim_NEGATIVE
 
 /-- A release-ready record does not claim a complete economy,
 stated positively: readiness and the completeness claim are
@@ -460,8 +446,7 @@ theorem release_no_complete_claim {e : ReleaseEvidence}
   rw [h.no_complete_claim]
   decide
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_no_complete_claim
+#print axioms EndogenousReproducingEconomyRelease.release_no_complete_claim
 
 /-- **NEGATIVE: a mislabelled PARTIAL stage cannot release.**
 One stage labelled proved beyond what its proof earns
@@ -473,8 +458,7 @@ theorem mislabelled_partial_not_release {e : ReleaseEvidence}
   rw [hf.labels_honest] at h
   exact lt_irrefl 0 h
 
-#print axioms
-  EndogenousReproducingEconomyRelease.mislabelled_partial_not_release
+#print axioms EndogenousReproducingEconomyRelease.mislabelled_partial_not_release
 
 /-- **NEGATIVE: build errors cannot release.** A positive
 error count disqualifies the record outright. -/
@@ -506,8 +490,7 @@ theorem manifest_stale_not_release {e : ReleaseEvidence}
   intro hf
   exact h hf.manifest_current
 
-#print axioms
-  EndogenousReproducingEconomyRelease.manifest_stale_not_release
+#print axioms EndogenousReproducingEconomyRelease.manifest_stale_not_release
 
 /-- The milestones a record is missing against its required
 list. -/
@@ -547,16 +530,14 @@ theorem missing_pos_of_proper {e : ReleaseEvidence}
     Finset.card_lt_card h
   omega
 
-#print axioms
-  EndogenousReproducingEconomyRelease.missing_pos_of_proper
+#print axioms EndogenousReproducingEconomyRelease.missing_pos_of_proper
 
 /-- A release-ready record has no missing milestones. -/
 theorem release_missing_empty {e : ReleaseEvidence}
     (h : ReleaseReady e) : missingMilestones e = ∅ :=
   (missing_empty_iff e).mpr h.milestones_cover
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_missing_empty
+#print axioms EndogenousReproducingEconomyRelease.release_missing_empty
 
 /-- A release-ready covered set and required list have the
 same card: against the closure map list, a release covers
@@ -578,8 +559,7 @@ theorem overcovered_not_release {e : ReleaseEvidence}
   obtain ⟨s, hs, hr⟩ := Finset.exists_of_ssubset h
   exact orphan_milestone_not_release hs hr
 
-#print axioms
-  EndogenousReproducingEconomyRelease.overcovered_not_release
+#print axioms EndogenousReproducingEconomyRelease.overcovered_not_release
 
 /-- **NEGATIVE: exactness without coverage is not a release.**
 A covered set strictly inside the required list claims nothing
@@ -591,8 +571,7 @@ theorem undercovered_not_release {e : ReleaseEvidence}
   obtain ⟨s, hs, hc⟩ := Finset.exists_of_ssubset h
   exact missing_milestone_not_release hs hc
 
-#print axioms
-  EndogenousReproducingEconomyRelease.undercovered_not_release
+#print axioms EndogenousReproducingEconomyRelease.undercovered_not_release
 
 /-- The supplied current position as a record: no required
 milestone integrated, version minor 30 against released v2.30,
@@ -635,8 +614,7 @@ theorem current_missing_card :
     (missingMilestones currentEvidence).card = 7 := by
   simp [missingMilestones, currentEvidence, requiredMilestones]
 
-#print axioms
-  EndogenousReproducingEconomyRelease.current_missing_card
+#print axioms EndogenousReproducingEconomyRelease.current_missing_card
 
 /-- The six failing legs of the current record, named:
 milestone coverage, version advance, tag agreement, DOI
@@ -656,8 +634,7 @@ theorem current_failing_legs :
     hsub (by decide)
   exact (by decide : 1331 ∉ currentEvidence.covered) h1331
 
-#print axioms
-  EndogenousReproducingEconomyRelease.current_failing_legs
+#print axioms EndogenousReproducingEconomyRelease.current_failing_legs
 
 /-- The six satisfied legs of the current record: exactness
 (nothing extra claimed), scope stated, no complete economy
@@ -720,8 +697,7 @@ theorem missing_card_lt_of_complete {e : ReleaseEvidence}
       Finset.mem_sdiff, Finset.mem_insert] at hs_new
     exact hs_new.2 (Or.inl trivial)
 
-#print axioms
-  EndogenousReproducingEconomyRelease.missing_card_lt_of_complete
+#print axioms EndogenousReproducingEconomyRelease.missing_card_lt_of_complete
 
 /-- Coverage is monotone in the covered set: covering more
 never uncovers a covered milestone. Exactness is the leg that
@@ -731,8 +707,7 @@ theorem cover_more_preserves_coverage {e : ReleaseEvidence}
     e.required ⊆ insert s e.covered :=
   h.trans (Finset.subset_insert s e.covered)
 
-#print axioms
-  EndogenousReproducingEconomyRelease.cover_more_preserves_coverage
+#print axioms EndogenousReproducingEconomyRelease.cover_more_preserves_coverage
 
 /-- **NEGATIVE: covering an unrequired stage breaks
 exactness.** Coverage is monotone in the covered set, but
@@ -744,8 +719,7 @@ theorem orphan_addition_breaks_exactness {e : ReleaseEvidence}
   intro h
   exact hs (h (Finset.mem_insert_self s e.covered))
 
-#print axioms
-  EndogenousReproducingEconomyRelease.orphan_addition_breaks_exactness
+#print axioms EndogenousReproducingEconomyRelease.orphan_addition_breaks_exactness
 
 /-- Adding a stage to the required list alone: the programme
 grows a new milestone, the evidence does not. -/
@@ -780,8 +754,7 @@ theorem extend_required_breaks_release {e : ReleaseEvidence}
   · simp [extendRequired]
   · exact hs
 
-#print axioms
-  EndogenousReproducingEconomyRelease.extend_required_breaks_release
+#print axioms EndogenousReproducingEconomyRelease.extend_required_breaks_release
 
 /-- Re-versioning a record: the same evidence presented at a
 different proposed minor. -/
@@ -810,13 +783,12 @@ version.** Evidence release-ready at an advancing version is
 not release-ready when presented at the already-released
 minor; each release must advance on its predecessor. -/
 theorem release_not_at_released_version {e : ReleaseEvidence}
-    (h : ReleaseReady e) :
+    (_h : ReleaseReady e) :
     ¬ ReleaseReady (withMinor e e.prevMinor) := by
   apply version_not_advancing_not_release
   exact le_refl e.prevMinor
 
-#print axioms
-  EndogenousReproducingEconomyRelease.release_not_at_released_version
+#print axioms EndogenousReproducingEconomyRelease.release_not_at_released_version
 
 /-- **One landed reproducing-economy exemplar at numbers.**
 Stage 1186 `worked_example_wave4`: at its explicit rational
@@ -834,8 +806,7 @@ theorem exemplar_reproducing :
     EndogenousReproducingEconomy.worked_example_wave4.2.2.2.1,
     EndogenousReproducingEconomy.worked_example_wave4.2.2.2.2.1⟩
 
-#print axioms
-  EndogenousReproducingEconomyRelease.exemplar_reproducing
+#print axioms EndogenousReproducingEconomyRelease.exemplar_reproducing
 
 /-- **One landed infinite-horizon exemplar.** Stage 1276
 `infinite_capstone_witness`: an infinite-horizon assumptions
@@ -885,8 +856,7 @@ theorem witness_release_ready : ReleaseReady witnessEvidence := by
   refine ⟨?_, ?_, by decide, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     rfl, rfl⟩ <;> decide
 
-#print axioms
-  EndogenousReproducingEconomyRelease.witness_release_ready
+#print axioms EndogenousReproducingEconomyRelease.witness_release_ready
 
 /-- **Non-vacuity witness.** The release predicate is satisfied
 at the witness record and fails at the current record, the

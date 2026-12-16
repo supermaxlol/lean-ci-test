@@ -315,10 +315,10 @@ infinite-horizon existence under uniform bounds (1280); grid
 invariant law (1281); luck concentration (1282); scalar-zero
 witness inside the truncated domain (1283). -/
 theorem acceptance_tests_m6 :
-    (∀ (s : Set (Fin 2 → ℝ)) (hcvx : Convex ℝ s)
-        (hcmpct : IsCompact s) (hne : s.Nonempty)
-        (f : s → Set (Fin 2 → ℝ)) (hcg : closedGraph f)
-        (hval : ∀ x : s, f x ⊆ s ∧ Convex ℝ (f x)
+    (∀ (s : Set (Fin 2 → ℝ)) (_hcvx : Convex ℝ s)
+        (_hcmpct : IsCompact s) (_hne : s.Nonempty)
+        (f : s → Set (Fin 2 → ℝ)) (_hcg : closedGraph f)
+        (_hval : ∀ x : s, f x ⊆ s ∧ Convex ℝ (f x)
           ∧ (f x).Nonempty),
         ∃ x : s, x.1 ∈ f x)
       ∧ (∀ {S' I' : Type*} [Fintype S'] [Nonempty S'] [Fintype I']
@@ -330,7 +330,7 @@ theorem acceptance_tests_m6 :
                 ∧ ((∀ s : S', E.qmin < q.1 s)
                   ∨ (∃ s : S', q.1 s ≤ E.qmin)))
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-          (V : ParamsValid par)
+          (_V : ParamsValid par)
           (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
             (Fin 1))
           (b : InvariantDomainAndTruncation.DomainBounds)
@@ -351,8 +351,8 @@ theorem acceptance_tests_m6 :
                     par sd s).expenditure)
       ∧ (∀ {S' I' : Type*} [Fintype S'] [Nonempty S'] [Fintype I']
           (E : ℕ → StochasticFiniteCRRA.Economy S' I')
-          (hV : ∀ t : ℕ, StochasticFiniteCRRA.Valid (E t))
-          {B : ℝ} (hB : ∀ t : ℕ, (E t).M ≤ B
+          (_hV : ∀ t : ℕ, StochasticFiniteCRRA.Valid (E t))
+          {B : ℝ} (_hB : ∀ t : ℕ, (E t).M ≤ B
             ∧ ∀ (i : I') (s : S'), (E t).ω i s ≤ B),
           ∃ eq : StochasticCRRAInfinite.InfiniteEquilibrium E,
             (∀ (t : ℕ) (s : S'), 0 ≤ eq.q t s ∧ eq.q t s ≤ 1)
@@ -468,7 +468,7 @@ theorem boundaries_m6 :
               (∀ (T : ℕ) (i : Fin 2),
                 sel T i ∈ StochasticFiniteCRRA.demandOf E i q)
                 ∧ sel 0 ≠ sel 1)
-      ∧ (∃ eq : StochasticCRRAInfinite.InfiniteEquilibrium
+      ∧ (∃ _eq : StochasticCRRAInfinite.InfiniteEquilibrium
             (fun _ => StochasticFiniteCRRA.witnessEconomy),
           ∃ K : ℕ → ℝ, (∀ t : ℕ, K t = t)
             ∧ ¬ ∃ k : ℝ, ∀ t : ℕ, K t = k)
@@ -540,7 +540,7 @@ theorem deterministic_regression :
             (fun s s' : Fin 2 => if s = s' then (1 : ℝ) else 0)
             f s = f s)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-          (V : ParamsValid par)
+          (_V : ParamsValid par)
           (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
             (Fin 1))
           (b : InvariantDomainAndTruncation.DomainBounds)
@@ -563,7 +563,7 @@ theorem deterministic_regression :
             ∧ sel.L = 1 / 4 ∧ computeQty par s0 sel.L = 1
             ∧ outputAt par s0 sel = 4 ∧ s0.K = 1 ∧ s0.Kc = 1)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-          (V : ParamsValid par)
+          (_V : ParamsValid par)
           (b : InvariantDomainAndTruncation.DomainBounds)
           (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))
           (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit

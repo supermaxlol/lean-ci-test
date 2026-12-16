@@ -122,7 +122,7 @@ formation away from `par.ph` is not claimed. -/
 def claimPrice (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
+    (_eq : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b) : ℕ → ℝ :=
   fun _ => par.ph
 
@@ -152,6 +152,7 @@ def HouseholdTVC (par : ComputeEquilibriumParams I κ J)
 
 #print axioms TransversalityNoBubble.HouseholdTVC
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Holdings are bounded by the domain.** Simplex shares at
 every date bound each type's holding in `[0, 1]`; this is the
 bounded-position input transversality is derived from. -/
@@ -172,6 +173,7 @@ theorem holding_bounded
 
 #print axioms TransversalityNoBubble.holding_bounded
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline: transversality derived.** On any Stage 1271
 infinite equilibrium, every type satisfies `HouseholdTVC`,
 with terminal term at most `(par.βi i)^t * par.ph`; and the
@@ -238,7 +240,7 @@ theorem corner_and_interior_rates {β R : ℝ} (hβ : 0 < β)
   · constructor
     · intro h
       by_contra hcon
-      push_neg at hcon
+      push Not at hcon
       have hpos : 0 < (β * R - 1) / (R * (1 + β)) :=
         div_pos (by linarith) hden
       rw [max_eq_right hpos.le] at h
@@ -257,6 +259,7 @@ theorem corner_and_interior_rates {β R : ℝ} (hβ : 0 < β)
 
 #print axioms TransversalityNoBubble.corner_and_interior_rates
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Claim price equals fundamental value.** Under the named
 pricing regime — the per-date Euler/portfolio equation
 `FiatNoBubble.Prices` for the type's discount factor, the
@@ -293,7 +296,7 @@ transversality imposed, the same zero-dividend claim is worth
 zero at every date. Bounded holdings are therefore not a
 technicality: they are what excludes the bubble. -/
 theorem bubble_without_tvc {β p0 : ℝ} (hβ0 : 0 < β)
-    (hβ1 : β < 1) (hp0 : 0 < p0) :
+    (_hβ1 : β < 1) (hp0 : 0 < p0) :
     FiatNoBubble.Prices (fun t => β ^ t)
         (fun t => p0 * β⁻¹ ^ t) (fun _ => 0) ∧
     ¬ FiatNoBubble.TVC (fun t => β ^ t)
@@ -410,7 +413,7 @@ bounds at dates `0, 1, 2` are `ph, ph/2, ph/4` and
 `ph, ph/4, ph/16` respectively. -/
 theorem transversality_witness :
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)

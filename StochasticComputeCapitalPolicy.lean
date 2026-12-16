@@ -182,6 +182,7 @@ def pathKc (tech : TechShock S) (π : Policy S) (h : ℕ → S) (Kc0 : ℝ) : �
   | 0 => Kc0
   | n + 1 => stepKc tech π (h n) (pathKc tech π h Kc0 n)
 
+omit [Fintype S] in
 /-- **Markov policies are admissible; future-peeking rules are not.**
 A policy reading only the current state and an admissible stock process
 is `Admissible` (Stage 1040). A rule whose date-`t` choice differs on
@@ -306,7 +307,7 @@ theorem band_invariant_compute (tech : TechShock S) (π : Policy S)
     (h : ℕ → S) (Kc0 Ilo Ihi δlo δhi : ℝ)
     (hδlo : 0 < δlo) (hδle : δlo ≤ δhi) (hδhi : δhi < 1)
     (hδ : ∀ s, δlo ≤ δcS tech s ∧ δcS tech s ≤ δhi)
-    (hIlo : 0 ≤ Ilo) (hIhi : Ilo ≤ Ihi)
+    (hIlo : 0 ≤ Ilo) (_hIhi : Ilo ≤ Ihi)
     (hI : ∀ s Kc, Ilo ≤ π s Kc ∧ π s Kc ≤ Ihi)
     (hK0 : Ilo / δhi ≤ Kc0 ∧ Kc0 ≤ Ihi / δlo) :
     ∀ t, Ilo / δhi ≤ pathKc tech π h Kc0 t ∧
@@ -446,7 +447,7 @@ theorem portfolio_under_risk (tech : TechShock S) (p q Rg F : ℝ) (s : S)
   have hE : 0 < StochasticEconomy.expect tech.P w s := by
     have hex : ∃ s', 0 < tech.P s s' := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       have hsum : ∑ s', tech.P s s' = 0 :=
         Finset.sum_eq_zero fun s' _ => le_antisymm (hc s') (tech.hP.1 s s')
       rw [tech.hP.2 s] at hsum

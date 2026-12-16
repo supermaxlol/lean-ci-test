@@ -196,7 +196,7 @@ theorem state_prices_compute [DecidableEq J] [Nonempty S]
     exact h
   have hq0 : ∃ j₀, q j₀ ≠ 0 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hb := ho.budget
     simp [hc] at hb
     linarith [hb, hw]
@@ -327,12 +327,12 @@ theorem span_characterisation (d : J → Claim S) (τ : Claim S) :
         = fun s => IncompleteNegishi.pay
             (fun _ _ => (1 : ℝ) : Fin 1 → Claim (Fin 1)) (fun _ => 1) s := by
       funext s
-      simp [IncompleteNegishi.pay, Fin.sum_univ_one]
+      simp [IncompleteNegishi.pay]
     nth_rewrite 2 [heq]
     exact hmem
   · intro h
     have h0 := h 0
-    simp [Fin.sum_univ_one] at h0
+    simp at h0
 
 /-- **Complete span recovers Borch (statewise + in expectation).** With
 Arrow–Debreu span, Stage 1194's Borch allocation satisfies its
@@ -492,6 +492,7 @@ theorem unspanned_wage_risk (β : J → ℝ) (Y w : S → ℝ) (F : ℝ)
   · exact (ComputeIncomeRiskSharing.linear_equity_not_insurance (S := S)
       μ w Y β').2.2
 
+omit [Fintype J] in
 /-- **State prices not unique under incomplete markets (NEGATIVE).**
 Adding any `η` pricing every traded claim at zero leaves claim prices
 unchanged. Exhibited: one safe claim on two states, proper span, two
@@ -545,18 +546,18 @@ theorem state_prices_not_unique_incomplete :
   · show (∑ s : Fin 2,
         (if s = (0 : Fin 2) then (1 / 4 : ℝ) else 3 / 4) * 1) = 1
     rw [Fin.sum_univ_two]
-    simp only [hne, eq_self_iff_true, if_true, if_false]
+    simp only [hne, ite_true, ite_false]
     norm_num
   · show (∑ s : Fin 2, (1 / 2 : ℝ)
         * (if s = (0 : Fin 2) then (1 : ℝ) else 0)) = 1 / 2
     rw [Fin.sum_univ_two]
-    simp only [hne, eq_self_iff_true, if_true, if_false]
+    simp only [hne, ite_true, ite_false]
     norm_num
   · show (∑ s : Fin 2,
         (if s = (0 : Fin 2) then (1 / 4 : ℝ) else 3 / 4)
           * (if s = (0 : Fin 2) then (1 : ℝ) else 0)) = 1 / 4
     rw [Fin.sum_univ_two]
-    simp only [hne, eq_self_iff_true, if_true, if_false]
+    simp only [hne, ite_true, ite_false]
     norm_num
 
 end StateContingentComputeClaims

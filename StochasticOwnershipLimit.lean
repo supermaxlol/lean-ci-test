@@ -109,6 +109,7 @@ def returnStep (R x : I → ℝ) : I → ℝ :=
 
 #print axioms StochasticOwnershipLimit.returnStep
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **The stochastic map preserves the simplex.** Positive
 realised returns and a positive aggregate growth denominator
 send shares to shares. -/
@@ -125,6 +126,7 @@ theorem share_map_stochastic_simplex {R x : I → ℝ}
 
 #print axioms StochasticOwnershipLimit.share_map_stochastic_simplex
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Equal realised returns freeze shares.** If every type
 earns the same gross return `c > 0`, the stochastic map is
 the identity at any split: the Stage 1258 freeze recovered
@@ -261,7 +263,7 @@ theorem concentration_probability_positive :
             then 1 else 0))
       = ∑ _s : Fin 2, (1 / 2 : ℝ) :=
     Finset.sum_congr rfl fun s _ => by
-      rw [if_pos (h s)]
+      rw [ite_eq_left (h s)]
       norm_num
   rw [hsum]
   norm_num [Fin.sum_univ_two]
@@ -332,7 +334,7 @@ theorem luck_witness :
       ∧ (∀ i, EqualPatienceFrozen.witnessParams.βi i = 2 / 3)
       ∧ (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1)
               (Fin 1))
-            (V : ParamsValid par)
+            (_V : ParamsValid par)
             (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
               (Fin 1))
             (b : InvariantDomainAndTruncation.DomainBounds)

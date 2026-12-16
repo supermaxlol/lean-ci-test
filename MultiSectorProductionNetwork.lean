@@ -170,6 +170,7 @@ def Feasible (N : Network ι κ) (x : ι → ℝ) : Prop :=
   Serves N x ∧ (∀ (j : ι), 0 ≤ x j) ∧
     ∀ (k : κ), factorUse N x k ≤ N.supply k
 
+omit [Fintype κ] in
 /-- **Existence and uniqueness of gross output.** An admissible
 multi-sector network serves its final demand with exactly one
 non-negative gross output vector (Stage 1070). -/
@@ -178,6 +179,7 @@ theorem gross_exists_unique (N : Network ι κ) (hN : Admissible N) :
   ProductiveNetwork.network_output (A := N.A) (c := N.finalDemand)
     hN.A_nonneg hN.A_productive hN.final_nonneg
 
+omit [Fintype κ] in
 /-- **Uniqueness without the sign restriction.** Two gross outputs
 serving the same final demand are equal, signed or not. -/
 theorem gross_unique (N : Network ι κ) (hN : Admissible N)
@@ -186,6 +188,7 @@ theorem gross_unique (N : Network ι κ) (hN : Admissible N)
   ProductiveNetwork.leontief_unique (A := N.A) (c := c) (x := x) (y := y)
     hN.A_nonneg hN.A_productive hx hy
 
+omit [Fintype κ] in
 /-- **Demands add.** The sum of gross outputs serving two final
 demands serves their sum: sectors do not interfere beyond the
 intermediate requirements already counted. -/
@@ -205,6 +208,7 @@ theorem servesDemand_add (N : Network ι κ)
   rw [hmul, h₁ j, h₂ j]
   ring
 
+omit [Fintype κ] in
 /-- **Demands scale.** Scaling final demand by `s` scales the gross
 output that serves it by `s`. -/
 theorem servesDemand_smul (N : Network ι κ) (s : ℝ)
@@ -218,6 +222,7 @@ theorem servesDemand_smul (N : Network ι κ) (s : ℝ)
   rw [hmul, hx j]
   ring
 
+omit [Fintype κ] in
 /-- **Net output is final demand.** Gross output minus intermediate
 demand is exactly final demand, sector by sector. -/
 theorem net_eq_final (N : Network ι κ) (x : ι → ℝ) (hx : Serves N x)
@@ -225,6 +230,7 @@ theorem net_eq_final (N : Network ι κ) (x : ι → ℝ) (hx : Serves N x)
   rw [hx j]
   ring
 
+omit [Fintype κ] in
 /-- Intermediate demand is non-negative at non-negative gross
 output in a network with non-negative coefficients. -/
 theorem intermediate_nonneg (N : Network ι κ)
@@ -234,6 +240,7 @@ theorem intermediate_nonneg (N : Network ι κ)
   Finset.sum_nonneg fun (j : ι) (_ : j ∈ Finset.univ) =>
     mul_nonneg (hA i j) (hx j)
 
+omit [Fintype κ] in
 /-- **Gross dominates final.** At a non-negative gross output
 serving final demand, each sector's gross output is at least its
 final demand; the excess is intermediate demand. -/
@@ -245,6 +252,7 @@ theorem gross_ge_final (N : Network ι κ)
   rw [hx j]
   linarith
 
+omit [Fintype κ] in
 /-- **Total gross dominates total final.** Summing over sectors,
 total gross output is at least total final demand. -/
 theorem total_gross_ge_total_final (N : Network ι κ)
@@ -254,6 +262,7 @@ theorem total_gross_ge_total_final (N : Network ι κ)
   Finset.sum_le_sum fun (j : ι) (_ : j ∈ Finset.univ) =>
     gross_ge_final N hA x hx0 hx j
 
+omit [Fintype κ] in
 /-- **Factor use is monotone.** More gross output in every sector
 uses at least as much of every primary factor. -/
 theorem factorUse_mono (N : Network ι κ)
@@ -263,6 +272,7 @@ theorem factorUse_mono (N : Network ι κ)
   Finset.sum_le_sum fun (j : ι) (_ : j ∈ Finset.univ) =>
     mul_le_mul_of_nonneg_left (hxy j) (hB k j)
 
+omit [Fintype κ] in
 /-- **Factor use adds** over sums of gross output vectors. -/
 theorem factorUse_add (N : Network ι κ)
     (x : ι → ℝ) (y : ι → ℝ) (k : κ) :
@@ -272,6 +282,7 @@ theorem factorUse_add (N : Network ι κ)
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun (j : ι) (_ : j ∈ Finset.univ) => by ring
 
+omit [Fintype κ] in
 /-- **Factor use scales** with gross output. -/
 theorem factorUse_smul (N : Network ι κ) (s : ℝ)
     (x : ι → ℝ) (k : κ) :
@@ -280,6 +291,7 @@ theorem factorUse_smul (N : Network ι κ) (s : ℝ)
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun (j : ι) (_ : j ∈ Finset.univ) => by ring
 
+omit [Fintype κ] in
 /-- **Intermediate demand adds** over sums of gross output
 vectors. -/
 theorem intermediate_add (N : Network ι κ)
@@ -290,6 +302,7 @@ theorem intermediate_add (N : Network ι κ)
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun (j : ι) (_ : j ∈ Finset.univ) => by ring
 
+omit [Fintype κ] in
 /-- **Intermediate demand scales** with gross output
 (Stage 876). -/
 theorem intermediate_smul (N : Network ι κ) (s : ℝ)
@@ -298,6 +311,7 @@ theorem intermediate_smul (N : Network ι κ) (s : ℝ)
       = s * intermediate N x i :=
   SelfReproduction.mulVec_smul N.A s x i
 
+omit [Fintype κ] in
 /-- **Intermediate demand is monotone** in gross output when
 coefficients are non-negative (Stage 876). -/
 theorem intermediate_mono (N : Network ι κ)
@@ -306,11 +320,13 @@ theorem intermediate_mono (N : Network ι κ)
     intermediate N x i ≤ intermediate N y i :=
   SelfReproduction.mulVec_mono (A := N.A) (x := x) (y := y) hA hxy i
 
+omit [Fintype κ] in
 /-- Zero gross output generates zero intermediate demand. -/
 theorem intermediate_zero (N : Network ι κ) (i : ι) :
     intermediate N (fun (_j : ι) => 0) i = 0 := by
   simp [intermediate, SelfReproduction.mulVec]
 
+omit [Fintype κ] in
 /-- Zero final demand is served by zero gross output: the network
 does not have to produce anything to serve nothing. -/
 theorem servesDemand_zero (N : Network ι κ) :
@@ -320,6 +336,7 @@ theorem servesDemand_zero (N : Network ι κ) :
   rw [intermediate_zero]
   norm_num
 
+omit [Fintype κ] in
 /-- **The degenerate case.** With no intermediate inputs at all,
 gross output serving a final demand is that demand itself, sector
 by sector. This is the single-sector, no-intermediate-input model
@@ -342,6 +359,7 @@ theorem serves_zero_intermediate (N : Network ι κ)
     rw [hx j, hinter j]
     ring
 
+omit [Fintype κ] in
 /-- **Gross output is monotone in final demand.** If one final
 demand dominates another sector by sector, the gross output
 serving it dominates the other gross output sector by sector: no
@@ -369,6 +387,7 @@ theorem gross_mono_demand (N : Network ι κ) (hN : Admissible N)
       hN.A_nonneg hN.A_productive hd j
   linarith
 
+omit [Fintype κ] in
 /-- Factor use is non-negative at non-negative gross output in a
 network with non-negative factor requirements. -/
 theorem factorUse_nonneg (N : Network ι κ)
@@ -378,11 +397,13 @@ theorem factorUse_nonneg (N : Network ι κ)
   Finset.sum_nonneg fun (j : ι) (_ : j ∈ Finset.univ) =>
     mul_nonneg (hB k j) (hx j)
 
+omit [Fintype κ] in
 /-- Zero gross output uses none of any primary factor. -/
 theorem factorUse_zero (N : Network ι κ) (k : κ) :
     factorUse N (fun (_j : ι) => 0) k = 0 := by
   simp [factorUse]
 
+omit [Fintype κ] in
 /-- **Factor use is monotone in final demand.** Raising final
 demand sector by sector weakly raises the use of every primary
 factor at the gross outputs serving the two demands. Factor
@@ -402,6 +423,7 @@ supply minus use. Feasibility is non-negative slack everywhere. -/
 def factorSlack (N : Network ι κ) (x : ι → ℝ) (k : κ) : ℝ :=
   N.supply k - factorUse N x k
 
+omit [Fintype κ] in
 /-- A feasible gross output leaves non-negative slack in every
 primary factor. -/
 theorem slack_nonneg_of_feasible (N : Network ι κ)
@@ -411,6 +433,7 @@ theorem slack_nonneg_of_feasible (N : Network ι κ)
   have h : factorUse N x k ≤ N.supply k := hx.2.2 k
   linarith
 
+omit [Fintype κ] in
 /-- **Feasibility as non-negative slack.** A gross output is
 feasible if and only if it serves final demand, is non-negative,
 and leaves non-negative slack in every primary factor. -/
@@ -427,6 +450,7 @@ theorem feasible_iff_slack_nonneg (N : Network ι κ) (x : ι → ℝ) :
     unfold factorSlack at h
     linarith
 
+omit [Fintype κ] in
 /-- **The factor-supply gate.** For an admissible network, a
 feasible gross output exists if and only if a non-negative gross
 output serving final demand fits inside every primary-factor
@@ -434,7 +458,7 @@ supply; by `feasible_unique` there is at most one such vector,
 and by `gross_exists_unique` exactly one candidate, so the gate
 is a check on that vector. Productivity alone does not settle
 feasibility. -/
-theorem feasible_iff_factor_gate (N : Network ι κ) (hN : Admissible N) :
+theorem feasible_iff_factor_gate (N : Network ι κ) (_hN : Admissible N) :
     (∃ x : ι → ℝ, Feasible N x) ↔
       ∃ x : ι → ℝ, (∀ (j : ι), 0 ≤ x j) ∧ Serves N x ∧
         ∀ (k : κ), factorUse N x k ≤ N.supply k := by
@@ -444,6 +468,7 @@ theorem feasible_iff_factor_gate (N : Network ι κ) (hN : Admissible N) :
   · rintro ⟨x, hx0, hxserves, hxfactor⟩
     exact ⟨x, hxserves, hx0, hxfactor⟩
 
+omit [Fintype κ] in
 /-- **Feasibility is decided on the unique solution.** Any two
 feasible gross outputs are equal, so the factor gate above is a
 check on one vector, not a search over many. -/
@@ -452,6 +477,7 @@ theorem feasible_unique (N : Network ι κ) (hN : Admissible N)
     x = y :=
   gross_unique N hN N.finalDemand x y hx.1 hy.1
 
+omit [Fintype κ] in
 /-- **Feasibility is a check on the unique solution.** For an
 admissible network, a feasible gross output exists if and only
 if every non-negative gross output serving final demand fits
@@ -474,6 +500,7 @@ theorem feasible_iff_unique_gate (N : Network ι κ) (hN : Admissible N) :
     obtain ⟨x, ⟨hx0, hxserves⟩, _huniq⟩ := gross_exists_unique N hN
     exact ⟨x, hxserves, hx0, hgate x hx0 hxserves⟩
 
+omit [Fintype κ] in
 /-- **Value added equals final-demand value.** At any prices,
 total value added over gross output equals the value of final
 demand; payments for intermediate inputs cancel inside the
@@ -508,6 +535,7 @@ theorem factor_payment_identity (N : Network ι κ)
   exact Finset.sum_congr rfl fun (j : ι) (_ : j ∈ Finset.univ) => by
     rw [hva j]
 
+omit [Fintype κ] in
 /-- **Prices exist for supplied unit value added.** If the
 transposed network is productive (supplied hypothesis) and unit
 value added `v` is non-negative, some non-negative price vector
@@ -526,6 +554,7 @@ theorem price_exists (N : Network ι κ)
   rw [hp j]
   ring
 
+omit [Fintype κ] in
 /-- **Prices are unique for supplied unit value added.** Under
 productivity of the transposed network, two price vectors with
 the same unit value added in every sector are equal. -/
@@ -559,6 +588,7 @@ theorem price_unique (N : Network ι κ)
   have hzero' : p j - q j = 0 := hzero
   linarith
 
+omit [Fintype κ] in
 /-- Transposed productivity in the plain form implies the
 `(1 + 0)`-scaled form that Stage 876 ownership prices consume at
 zero residual rate. The two forms differ only by the trivial
@@ -576,6 +606,7 @@ theorem productive_transpose_one_add_zero (N : Network ι κ)
       (fun (a : ι) (b : ι) => (1 + (0 : ℝ)) * N.A b a) xb j < xb j
   simpa [SelfReproduction.mulVec] using h
 
+omit [Fintype κ] in
 /-- **Prices exist and are unique for supplied unit value
 added.** Under supplied transposed productivity and a
 non-negative unit value-added vector, exactly one non-negative
@@ -592,6 +623,7 @@ theorem price_exists_unique (N : Network ι κ)
   refine ⟨p, ⟨hp0, hp⟩, fun (q : ι → ℝ) hq => ?_⟩
   exact price_unique N hA hT v q p hq.2 hp
 
+omit [Fintype κ] in
 /-- **Value added at prices realising `v` is `v`.** If prices
 satisfy the unit-cost equation with unit value added `v`, the
 Stage 1070 value-added vector at those prices is `v` itself. -/

@@ -206,7 +206,7 @@ def debtEntrepreneur (c : CycleEconomy) (Y : ℝ) : ℝ :=
 #print axioms BusinessCycleRiskSharing.debtEntrepreneur
 
 /-- Worker payoff under a fixed wage: the wage, in every state. -/
-def wageWorker (c : CycleEconomy) (Y : ℝ) : ℝ :=
+def wageWorker (c : CycleEconomy) (_Y : ℝ) : ℝ :=
   c.fixedWage
 
 #print axioms BusinessCycleRiskSharing.wageWorker
@@ -538,7 +538,7 @@ over boom output, the ownership outsider payoff over output is the same
 share in both states, and the debt residual ratio across the cycle exceeds
 the output ratio. -/
 theorem fixed_claim_procyclical_share (c : CycleEconomy)
-    (hE : 0 < c.entrepreneurStake) (hF : 0 < c.outsiderStake)
+    (_hE : 0 < c.entrepreneurStake) (_hF : 0 < c.outsiderStake)
     (hbust : 0 < c.bustOutput) (hcycle : c.bustOutput < c.boomOutput)
     (hD : 0 < c.fixedClaim) (hcovered : c.fixedClaim < c.bustOutput) :
     (c.fixedClaim / c.boomOutput < c.fixedClaim / c.bustOutput) ∧
