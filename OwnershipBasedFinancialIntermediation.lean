@@ -1072,4 +1072,46 @@ theorem witness_concrete :
       lateRedemptionCapacity, lateRedemptionPayoff]
 #print axioms OwnershipBasedFinancialIntermediation.witness_concrete
 
+/-- **Headline witness.** The witness fund satisfies every
+hypothesis of `ownership_based_financial_intermediation`.
+Issuance at net asset value is fair. Pooled variance is
+below single project variance.
+PARTIAL. OPEN derivation: fund size and fees chosen under
+competition and runs. -/
+theorem headline_witness :
+    postIssueNav witnessFund = navPerUnit witnessFund ∧
+    pooledVariance witnessFund
+      < witnessFund.projectVariance ∧
+    (∀ paid : ℝ, paid ≤ totalAssets witnessFund →
+      paid < witnessFund.fixedClaim) := by
+  have h := ownership_based_financial_intermediation
+    (f := witnessFund)
+    (by norm_num [totalAssets, witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund]) (by norm_num [witnessFund])
+    (by norm_num [witnessFund])
+    (by norm_num [totalAssets, witnessFund]) 10 20
+    (by norm_num [requiredReserve, witnessFund])
+  exact ⟨h.1, h.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2⟩
+
+#print axioms OwnershipBasedFinancialIntermediation.headline_witness
+
+/-- **NEGATIVE.** Drop total assets below the fixed claim.
+With a low fixed claim payment at total assets is not below
+the claim. -/
+theorem headline_NEGATIVE :
+    ¬ ∀ paid : ℝ, paid ≤ totalAssets witnessFund →
+      paid < ({ witnessFund with fixedClaim := 500 }).fixedClaim := by
+  intro h
+  have h600 := h 600 (by norm_num [totalAssets, witnessFund])
+  norm_num [witnessFund] at h600
+
+#print axioms OwnershipBasedFinancialIntermediation.headline_NEGATIVE
+
 end OwnershipBasedFinancialIntermediation

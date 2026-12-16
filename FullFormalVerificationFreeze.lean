@@ -815,4 +815,30 @@ theorem freeze_witness :
 
 #print axioms FullFormalVerificationFreeze.freeze_witness
 
+
+/-- **Headline witness.** The freeze equivalence and manifest
+equality applied to the witness record. All nine legs hold.
+The manifest equals the frontier. -/
+theorem freeze_ready_iff_witness :
+    witnessEvidence.frontier ⊆ witnessEvidence.manifest ∧
+      witnessEvidence.manifest ⊆ witnessEvidence.frontier ∧
+      witnessEvidence.errorCount = 0 ∧
+      witnessEvidence.sorryCount = 0 ∧
+      witnessEvidence.manifest = witnessEvidence.frontier := by
+  have h := (freeze_ready_iff witnessEvidence).mp
+    witness_freeze_ready
+  exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2.1,
+    freeze_manifest_eq_frontier witness_freeze_ready⟩
+
+#print axioms FullFormalVerificationFreeze.freeze_ready_iff_witness
+
+/-- **NEGATIVE.** The witness record with one build error is
+not freeze ready. Every other field is unchanged. The error
+leg alone fails. -/
+theorem one_error_not_freeze_NEGATIVE :
+    ¬ FreezeReady { witnessEvidence with errorCount := 1 } :=
+  errors_not_freeze (by decide)
+
+#print axioms FullFormalVerificationFreeze.one_error_not_freeze_NEGATIVE
+
 end FullFormalVerificationFreeze

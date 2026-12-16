@@ -999,6 +999,23 @@ theorem witness_concrete :
 
 #print axioms CrossBorderOwnershipAndSettlement.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (witnessSystem.repatriationHome ≤
+        shareValueOf witnessSystem.foreignOwnershipShare
+          witnessSystem.distributableProfitHome) ∧
+    (shareValueOf (1 - witnessSystem.foreignOwnershipShare)
+          witnessSystem.distributableProfitHome ≤
+        witnessSystem.distributableProfitHome - witnessSystem.repatriationHome) := by
+  refine ⟨?_, ?_⟩
+  · norm_num [shareValueOf, witnessSystem]
+  · exact (cross_border_ownership_and_settlement witnessSystem).2.1 (by norm_num [shareValueOf, witnessSystem])
+#print axioms CrossBorderOwnershipAndSettlement.headline_witness
+
 end
 
 end CrossBorderOwnershipAndSettlement

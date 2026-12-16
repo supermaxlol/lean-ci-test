@@ -1199,4 +1199,59 @@ theorem witness_concrete :
 
 #print axioms EndogenousHumanCapital.witness_concrete
 
+/-- **Headline.** This joins the main human capital legs.
+Investment optimum, capture wedge, skill path and the wage
+link hold together.
+PARTIAL. OPEN derivation: education time chosen against
+production labour in general equilibrium. -/
+theorem human_capital_headline {e : HumanCapitalEconomy}
+    (hc : 0 < e.investmentCost) (hτ0 : 0 < e.capture)
+    (hτ1 : e.capture < 1) (hb : 0 < socialGrossReturn e)
+    (hh : 0 < e.skill) (hB : 0 < e.learningRate)
+    (hw : 0 < e.wagePerSkill) :
+    optimalInvestment e < socialOptimalInvestment e ∧
+    (∀ i : ℝ, investmentProfit e i
+      ≤ investmentProfit e (optimalInvestment e)) ∧
+    (∀ t : ℕ, skillPath e (maintenanceTime e) t = e.skill) ∧
+    (∀ x : ℝ, ∀ y : ℝ, x < y →
+      earningsOf e x < earningsOf e y) :=
+  ⟨(capture_wedge (e := e) hτ0 hτ1 hb hc).2,
+    (investment_optimum (e := e) hc).1,
+    (skill_path (e := e) hh hB).2.2.1,
+    (wage_productivity_link (e := e) hw).2.2.2.2.2⟩
+
+#print axioms EndogenousHumanCapital.human_capital_headline
+
+/-- **Headline witness.** The witness economy satisfies every
+headline hypothesis. -/
+theorem headline_witness :
+    optimalInvestment witnessEconomy
+        < socialOptimalInvestment witnessEconomy ∧
+    (∀ t : ℕ, skillPath witnessEconomy
+      (maintenanceTime witnessEconomy) t
+        = witnessEconomy.skill) :=
+  let h := human_capital_headline (e := witnessEconomy)
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [socialGrossReturn, witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+  ⟨h.1, h.2.2.1⟩
+
+#print axioms EndogenousHumanCapital.headline_witness
+
+/-- **NEGATIVE.** Drop `0 < capture`. With negative capture
+private investment exceeds the social optimum. -/
+theorem headline_NEGATIVE :
+    ¬ optimalInvestment { witnessEconomy with capture := -1 / 10 }
+      < socialOptimalInvestment
+          { witnessEconomy with capture := -1 / 10 } := by
+  norm_num [optimalInvestment, socialOptimalInvestment,
+    privateNetReturn, privateGrossReturn, socialGrossReturn,
+    socialNetReturn, witnessEconomy]
+
+#print axioms EndogenousHumanCapital.headline_NEGATIVE
+
 end EndogenousHumanCapital

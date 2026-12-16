@@ -128,7 +128,7 @@ simultaneous failure by a single mode.
 (`StochasticComputeSolvency`), Stage 1262 (`ConcentrationBounds`), Stage
 1285 (`IssuanceFloorFixedPoint`), Stage B2 (`EscFinancedProject`), Stage
 1267 (`AmendmentCycles`). Every cited name and signature was checked against
-the landed modules; cited statements are used as proved there. Draft Stage
+the landed modules; cited statements are used as proved there. Stage
 1324 is context only and is not imported; no draft module is imported.
 
 **Status: PARTIAL.** The catalogue keys nine landed failure results to a
@@ -961,5 +961,28 @@ theorem witness_atlas :
     aggregate_unbounded_despite_failure_NEGATIVE 100⟩
   exact boundary_sharp (1 / 10) (by norm_num)
 #print axioms UnifiedBoundaryAndFailureAtlas.witness_atlas
+
+
+/-- **Headline witness.** The atlas package applied at the good
+state and the physical failure state. Every leg has a mode.
+Each leg can fail alone. The weakest margin certifies all
+legs. The good state holds. The failure state does not. -/
+theorem atlas_package_witness :
+    (∀ leg : ViabilityLeg, ∃ mode : FailureMode,
+        modeLeg mode = leg) ∧
+      (∀ leg : ViabilityLeg, ∃ m : LegMargins,
+        LegFails m leg ∧ ∀ other : ViabilityLeg,
+          other ≠ leg → LegHolds m other) ∧
+      AllHold goodState ∧ ¬ AllHold failPhysicalState := by
+  have hgood : AllHold goodState := by
+    intro leg
+    cases leg <;> norm_num [LegHolds, margin, goodState]
+  have hfail : ¬ AllHold failPhysicalState := by
+    intro h
+    have hphys := h ViabilityLeg.physical
+    norm_num [LegHolds, margin, failPhysicalState] at hphys
+  exact ⟨atlas_package.1, atlas_package.2.1, hgood, hfail⟩
+
+#print axioms UnifiedBoundaryAndFailureAtlas.atlas_package_witness
 
 end UnifiedBoundaryAndFailureAtlas
