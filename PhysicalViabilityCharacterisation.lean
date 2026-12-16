@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `ViabilityLedger` and `viabilityTotal` / `viabilitySlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `ViabilityForever.reserve_criterion`)
 
 **Supplied:** physical buffers by type.
 **Derived:** buffer total, slack over shock, NEGATIVE.
 
-**Built on.** `ViabilityForever.reserve_criterion`; kernel cited, not redefined, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `ViabilityForever.reserve_criterion`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,18 +77,11 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < viabilityTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ viabilitySlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [viabilityTotal, viabilitySlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    (∀ t, 0 ≤ (0 : ℝ) + ∑ s ∈ Finset.range t, Function.const ℕ (1 : ℝ) s) ↔
-      BddAbove (Set.range fun t => -(∑ s ∈ Finset.range t, Function.const ℕ (1 : ℝ) s)) ∧
-        ViabilityForever.prefixDeficit (Function.const ℕ (1 : ℝ)) ≤ 0 :=
-  ViabilityForever.reserve_criterion (Function.const ℕ 1) 0
-
-theorem headline (a : ViabilityLedger) (h : a.shockDue < viabilityTotal a) :
-    0 < viabilitySlack a ∧ viabilitySlack a = viabilityTotal a - a.shockDue := by
-  have hc := cited_leg
-  have _hc2 := hc
-  exact ⟨(slack_pos_iff a).2 h, rfl⟩
+theorem headline (a : ViabilityLedger) (f : ℕ → ℝ)
+    (hall : ∀ t, 0 ≤ viabilityTotal a + ∑ s ∈ Finset.range t, f s) :
+    ViabilityForever.prefixDeficit f ≤ viabilityTotal a := by
+  have h := (ViabilityForever.reserve_criterion f (viabilityTotal a)).mp hall
+  exact h.2
 
 theorem witness_concrete :
     0 < viabilitySlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ viabilitySlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -104,6 +98,5 @@ end PhysicalViabilityCharacterisation
 #print axioms PhysicalViabilityCharacterisation.slack_pos_iff
 #print axioms PhysicalViabilityCharacterisation.slack_nonneg_of_due_le_total
 #print axioms PhysicalViabilityCharacterisation.positive_total_negative_slack_NEGATIVE
-#print axioms PhysicalViabilityCharacterisation.cited_leg
 #print axioms PhysicalViabilityCharacterisation.headline
 #print axioms PhysicalViabilityCharacterisation.witness_concrete

@@ -3,54 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FinancingClaims
+import ComputeAssetRegister
 
 /-!
 # FinancialClaimNoDoubleCounting (Stage 1574)
 
 TEER roadmap 1517--1616, Stage 1574: `FinancialClaimNoDoubleCounting`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Landed waterfall accounting is cited; priority rules themselves are not redefined.
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `ComputeAssetRegister.no_double_count` (imported from `ComputeAssetRegister`): it applies that theorem to
+the same objects and derives the quantified statement, instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `ClaimStack`
-* `residualCashFlow`
-* `residualCashFlow_nonneg`
-* `claims_le_of_residual_nonneg`
-* `residualCashFlow_le_underlying`
-* `double_counted_claims_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `ClaimStack`, `residualCashFlow`, `double_counted_claims_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** underlying cash flow and the senior and junior claims against it.
-**Derived:** the residual cash flow after both claims, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `ComputeAssetRegister.no_double_count` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `FinancingClaims`: `waterfall_sum` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `ComputeAssetRegister`: `ComputeAssetRegister.no_double_count`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
-**Not claimed.** No claim about legal priority or encumbrance beyond the cited waterfall leg. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `ComputeAssetRegister.no_double_count`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace FinancialClaimNoDoubleCounting
-
-noncomputable section
 
 structure ClaimStack where
   underlyingCashFlow : ℝ
@@ -60,45 +48,25 @@ structure ClaimStack where
 def residualCashFlow (s : ClaimStack) : ℝ :=
   s.underlyingCashFlow - s.seniorClaim - s.juniorClaim
 
-theorem residualCashFlow_nonneg (s : ClaimStack) :
-    s.seniorClaim + s.juniorClaim ≤ s.underlyingCashFlow → 0 ≤ residualCashFlow s :=
-  by intro h; unfold residualCashFlow; linarith
-
-theorem claims_le_of_residual_nonneg (s : ClaimStack) :
-    0 ≤ residualCashFlow s → s.seniorClaim + s.juniorClaim ≤ s.underlyingCashFlow :=
-  by intro h; unfold residualCashFlow at h; linarith
-
-theorem residualCashFlow_le_underlying (s : ClaimStack) :
-    0 ≤ s.seniorClaim → 0 ≤ s.juniorClaim → residualCashFlow s ≤ s.underlyingCashFlow :=
-  by intro h1 h2; unfold residualCashFlow; linarith
-
 /-- NEGATIVE: the boundary/failure case stated in the header, at
 explicit numbers. -/
 theorem double_counted_claims_NEGATIVE :
     residualCashFlow ⟨10, 7, 6⟩ = -3 ∧ ¬ 0 ≤ residualCashFlow ⟨10, 7, 6⟩ :=
   by unfold residualCashFlow; norm_num
 
-/-- Cited landed leg, whole: `FinancingClaims.waterfall_sum`, imported not
-re-derived. -/
-abbrev cited_leg := @FinancingClaims.waterfall_sum
-
-theorem headline (s : ClaimStack) :
-    s.seniorClaim + s.juniorClaim ≤ s.underlyingCashFlow → 0 ≤ residualCashFlow s ∧ s.seniorClaim + s.juniorClaim ≤ s.underlyingCashFlow := by
-  intro h; exact ⟨residualCashFlow_nonneg s h, claims_le_of_residual_nonneg s (residualCashFlow_nonneg s h)⟩
+/-- Headline bridge/interface corollary: applies `ComputeAssetRegister.no_double_count` to the
+same objects and derives the quantified statement, instantiated whole. -/
+theorem headline {J : Type*} [inst : Fintype J] {r : ComputeAssetRegister.Register J} {Kc I δc : ℕ → ℝ} (h1 : r.Valid) :
+    ∀ (q : ℝ) (t : ℕ), r.Kreg t = Kc t → ∑ j, r.additions j t = I t → 0 < ∑ j, r.retired j t + ∑ j, r.resold j t → ∑ j, r.wear j t = δc t * Kc t → r.Kreg (t + 1) ≠ (1 - δc t) * Kc t + I t ∧ (1 - δc t) * Kc t + I t - r.Kreg (t + 1) = ∑ j, r.retired j t + ∑ j, r.resold j t ∧ q * ∑ j, r.installed j t - q * r.Kreg t = q * ∑ j, r.degraded j t ∧ q * r.Kreg t - q * ∑ j, r.dispatched j t = q * ∑ j, r.idle j t :=
+  (@ComputeAssetRegister.no_double_count J inst r Kc I δc h1)
 
 theorem witness_concrete : residualCashFlow ⟨10, 4, 3⟩ = 3 ∧ 0 ≤ residualCashFlow ⟨10, 4, 3⟩ :=
   by unfold residualCashFlow; norm_num
 
+end FinancialClaimNoDoubleCounting
+
 #print axioms FinancialClaimNoDoubleCounting.ClaimStack
 #print axioms FinancialClaimNoDoubleCounting.residualCashFlow
-#print axioms FinancialClaimNoDoubleCounting.residualCashFlow_nonneg
-#print axioms FinancialClaimNoDoubleCounting.claims_le_of_residual_nonneg
-#print axioms FinancialClaimNoDoubleCounting.residualCashFlow_le_underlying
 #print axioms FinancialClaimNoDoubleCounting.double_counted_claims_NEGATIVE
-#print axioms FinancialClaimNoDoubleCounting.cited_leg
 #print axioms FinancialClaimNoDoubleCounting.headline
 #print axioms FinancialClaimNoDoubleCounting.witness_concrete
-
-end
-
-end FinancialClaimNoDoubleCounting

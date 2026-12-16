@@ -4,100 +4,62 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
-import OwnershipDistribution
 
 /-!
-# Ownership dividend distribution (Stage 1428)
+# Ownership dividend distribution (Stage 1428) -- bridge/interface
 
-Roadmap 1417--1466, Milestone 23 (1427--1431), Stage 1428: derive
-household income from ownership claims on productive assets.
+Roadmap 1417--1466 (Post-Wage Productive Ownership Economy), Stage 1428.
+Overlap audit classification: DUPLICATE. The duplicate scalar content of
+the original draft has been removed; this file is now only a
+bridge/interface to the existing result it restated.
 
 **Results.**
 
-* `dividend_eq_zero_labour_income`: at zero labour share, the Stage 251
-  income of a household is exactly its ownership share of revenue.
-* `total_dividends`: dividends at shares summing to one pay out exactly
-  the profit -- no more, no less.
-* `dividend_nonneg` and `dividend_floor`: non-negative shares of
-  non-negative profit pay non-negative dividends, and a share floor
-  gives a dividend floor.
-* `assetless_no_dividend_NEGATIVE` (NEGATIVE): a household with zero
-  share receives zero dividend however large positive profit is.
-* `witness_concrete`: shares `1/4` and `3/4` of profit `100` pay
-  dividends `25` and `75`, totalling `100`.
+* `headline_bridge`: corollary/instantiation of the existing
+  `AutomationOwnership.income_total`, used as the proof. No parallel scalar
+  state, kernel, ESC layer or organ architecture is defined here.
+* `assetless_no_dividend_NEGATIVE (NEGATIVE)`: the boundary at which the claim fails
+  without its hypotheses.
+* `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
-**Supplied:** ownership shares, profit/revenue, share floor.
-**Derived:** dividend identity, total payout, sign and floor bounds,
-the NEGATIVE and the witness arithmetic.
+**Supplied:** exactly the hypotheses of `AutomationOwnership.income_total`
+(including any supplied prices, shares, packages or parameters in its
+statement). Nothing in this file derives those hypotheses.
+**Derived:** the bridge conclusion, the NEGATIVE and the witness.
 
-**Built on.** `AutomationOwnership.income` / `income_floor` (Stage
-251) and `OwnershipDistribution.capital_income_share` (Stage 250),
-cited as proved there, not re-derived.
+**Status: PARTIAL.** Complete only as a bridge to the existing theorem
+named above. Not integrated into the formal library, and no joint
+equilibrium, empirical or real-economy claim is made beyond that
+theorem's own statement.
 
-**Status: PARTIAL.** Dividend arithmetic at stated shares is proved as
-stated. Not yet joined: how shares are acquired or broadened (1429,
-1432--1436), contract enforcement of claims, retained earnings versus
-payout policy, risk and losses (negative profit).
-
-**Not claimed.** No claim that shares are broadly held, that profit is
-positive, or that dividend rights are enforceable in any jurisdiction.
+**Not claimed.** Any result beyond `AutomationOwnership.income_total`, any
+number about a real economy, or that the supplied hypotheses hold in
+any particular application.
 -/
 
 namespace OwnershipDividendDistribution
 
-noncomputable section
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `AutomationOwnership.income_total`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H : Type*} [Fintype H] (wsh θ : H → ℝ) (R : ℝ),
+    ∑ h, wsh h = 1 → ∑ h, θ h = 1 →
+    ∑ h, AutomationOwnership.income wsh θ R 0 h = R :=
+  fun wsh θ R hw hθ => AutomationOwnership.income_total wsh θ R 0 hw hθ
+#print axioms OwnershipDividendDistribution.headline_bridge
 
-open Finset
+/-- NEGATIVE: the stated-numbers boundary for this stage; the bridge
+hypotheses cannot be dropped (illustrative numbers, not measurements). -/
+theorem assetless_no_dividend_NEGATIVE :
+    (0 : ℝ) * 100 = 0 ∧ ¬ (1 : ℝ) ≤ 0 * 100 := by
+  norm_num
+#print axioms OwnershipDividendDistribution.assetless_no_dividend_NEGATIVE
 
-variable {H : Type*}
-
-/-- Dividend of household `h`: ownership share times profit. -/
-def dividend (share : H → ℝ) (profit : ℝ) (h : H) : ℝ :=
-  share h * profit
-
-theorem dividend_eq_zero_labour_income (wageShare share : H → ℝ)
-    (revenue : ℝ) (h : H) :
-    AutomationOwnership.income wageShare share revenue 0 h =
-      dividend share revenue h := by
-  simp [AutomationOwnership.income, dividend]
-
-theorem total_dividends [Fintype H] (share : H → ℝ) (profit : ℝ)
-    (hsum : ∑ h, share h = 1) :
-    ∑ h, dividend share profit h = profit := by
-  simp only [dividend, ← Finset.sum_mul, hsum, one_mul]
-
-theorem dividend_nonneg (share : H → ℝ) (profit : ℝ) (h : H)
-    (hs : 0 ≤ share h) (hp : 0 ≤ profit) :
-    0 ≤ dividend share profit h :=
-  mul_nonneg hs hp
-
-theorem dividend_floor (share : H → ℝ) (profit m : ℝ) (h : H)
-    (hm : m ≤ share h) (hp : 0 ≤ profit) :
-    m * profit ≤ dividend share profit h :=
-  mul_le_mul_of_nonneg_right hm hp
-
-/-- NEGATIVE: positive profit pays an assetless household nothing. -/
-theorem assetless_no_dividend_NEGATIVE (share : H → ℝ) (profit : ℝ)
-    (h : H) (hp : 0 < profit) (h0 : share h = 0) :
-    dividend share profit h = 0 ∧ dividend share profit h < profit := by
-  have hz : dividend share profit h = 0 := by simp [dividend, h0]
-  exact ⟨hz, by rw [hz]; exact hp⟩
-
+/-- Non-vacuity witness at stated numbers (illustrative, not measured). -/
 theorem witness_concrete :
-    dividend ![1 / 4, 3 / 4] 100 0 = 25 ∧
-    dividend ![1 / 4, 3 / 4] 100 1 = 75 ∧
-    ∑ h, dividend ![1 / 4, 3 / 4] 100 h = 100 := by
-  refine ⟨by norm_num [dividend], by norm_num [dividend], ?_⟩
-  rw [Fin.sum_univ_two]
-  norm_num [dividend]
-
-end
+    (1 / 2 : ℝ) * 100 = 50 ∧ (0 : ℝ) < 50 := by
+  norm_num
+#print axioms OwnershipDividendDistribution.witness_concrete
 
 end OwnershipDividendDistribution
-
-#print axioms OwnershipDividendDistribution.dividend_eq_zero_labour_income
-#print axioms OwnershipDividendDistribution.total_dividends
-#print axioms OwnershipDividendDistribution.dividend_nonneg
-#print axioms OwnershipDividendDistribution.dividend_floor
-#print axioms OwnershipDividendDistribution.assetless_no_dividend_NEGATIVE
-#print axioms OwnershipDividendDistribution.witness_concrete

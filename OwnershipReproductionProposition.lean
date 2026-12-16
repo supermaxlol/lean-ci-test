@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ControlInheritance
+import OwnershipComposition
 
 /-!
 # Ownership reproduction proposition (Stage 1546)
@@ -21,19 +21,15 @@ Overlap: landed `IntergenerationalOwnershipReproduction`, `OwnershipDynamics` an
 * `equal_share_fixed`
 * `gap_form`
 * `zero_rate_persists_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `OwnershipComposition.vec_sum`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** the current share, the redistribution rate, the household count, and the pro-rata parameters in the cited leg.
+**Supplied:** the current share, the redistribution rate, the household count, and the pro-rata parameters in the headline.
 **Derived:** the next share, its fixed point and gap contraction form, and the NEGATIVE.
 
-**Built on.** `ControlInheritance`: `ControlInheritance.pro_rata_majority_persists`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `OwnershipComposition.vec_sum`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -69,18 +65,16 @@ theorem zero_rate_persists_NEGATIVE :
     shareNext (4 / 5) 0 4 = 4 / 5 ∧ shareNext (4 / 5) 0 4 ≠ 1 / 4 := by
   unfold shareNext; norm_num
 
-/-- Cited landed leg: pro-rata issuance preserves a coalition share
-exactly (`ControlInheritance.pro_rata_majority_persists`). -/
-theorem cited_leg (g cS s0 : ℝ) (hg : 1 + g ≠ 0) (n : ℕ) :
-    ControlInheritance.iter g 0 cS s0 n = s0 :=
-  ControlInheritance.pro_rata_majority_persists g cS s0 hg n
-
-theorem headline (share rate households g cS s0 : ℝ)
-    (h : households ≠ 0) (hg : 1 + g ≠ 0) (n : ℕ) :
-    shareNext share rate households - 1 / households =
-      (1 - rate) * (share - 1 / households) ∧
-    ControlInheritance.iter g 0 cS s0 n = s0 :=
-  ⟨gap_form share rate households h, cited_leg g cS s0 hg n⟩
+theorem headline {H : Type*} [Fintype H] [Nonempty H]
+    (γ : ℕ → ℝ) (hγ : ∀ t, 0 ≤ γ t) (lam rate households : ℝ)
+    (x0 : H → ℝ) (hx : ∑ i, x0 i = 1) (t : ℕ) :
+    shareNext (∑ i, ShareConvergence.path γ lam (Fintype.card H : ℝ) (x0 i) t)
+        rate households =
+      (1 - rate) + rate / households := by
+  have h := OwnershipComposition.vec_sum γ hγ lam x0 hx t
+  unfold shareNext
+  rw [h]
+  ring
 
 theorem witness_concrete :
     shareNext (1 / 4) (1 / 2) 4 = 1 / 4 ∧
@@ -91,7 +85,6 @@ theorem witness_concrete :
 #print axioms OwnershipReproductionProposition.equal_share_fixed
 #print axioms OwnershipReproductionProposition.gap_form
 #print axioms OwnershipReproductionProposition.zero_rate_persists_NEGATIVE
-#print axioms OwnershipReproductionProposition.cited_leg
 #print axioms OwnershipReproductionProposition.headline
 #print axioms OwnershipReproductionProposition.witness_concrete
 

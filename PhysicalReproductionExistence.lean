@@ -6,100 +6,47 @@ Authors: Shehzad Ahmed
 import SelfReproduction
 
 /-!
-# Physical reproduction existence (bridge) (Stage 1535)
+# PhysicalReproductionExistence (Stage 1535)
 
 TEER roadmap 1517--1616, Stage 1535: `PhysicalReproductionExistence`. Separate draft, not
-integrated into the formal library. Overlap class and exact reuse are in
-`OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
-layer; it does not redefine the canonical state, the viability kernel,
-ESC settlement, organs, or Gamma.
+integrated into the formal library. Overlap class DUPLICATE-bridge in
+`OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
+the existing programme, so this file is reduced to a bridge/interface
+corollary of `SelfReproduction.one_good_stock` plus a NEGATIVE and a witness. No duplicate scalar
+layer is kept, and the canonical state, viability kernel, ESC
+settlement, organs, and Gamma are not redefined.
 
 **Results.**
 
-* `ReproductionLedger` and `reproductionTotal` / `reproductionSlack`
-* `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (bridge corollary; proof uses `SelfReproduction.one_good_stock`)
+* `unit_coefficient_NEGATIVE` (NEGATIVE)
+* `witness_concrete`
 
-**Supplied:** reproduction quantities.
-**Derived:** reproduction total, slack over due, NEGATIVE.
-
-**Built on.** `SelfReproduction.one_good_stock`; bridge, Leontief existence cited in audit, instantiated as `cited_leg` and used in `headline`.
-
-**Status: PARTIAL.** Scalar layer complete as stated; joining to the full
-TEER state dynamics, measured quantities, and neighbouring stages
-(prose-cited only, not imported) is not done.
-
-**Not claimed.** no claim existence survives financial or institutional failure. Witness numbers are stated numbers, not measurements.
+**Status: PARTIAL.** Bridge/interface only as stated; no independent
+stage content is claimed beyond the corollary, NEGATIVE, and witness.
 -/
 
 namespace PhysicalReproductionExistence
 
 noncomputable section
 
-structure ReproductionLedger where
-  /-- output produced. -/
-  outputProduced : ℝ
-  /-- inputs consumed. -/
-  inputsConsumed : ℝ
-  /-- stock maintained. -/
-  stockMaintained : ℝ
-  /-- consumption delivered. -/
-  consumptionDelivered : ℝ
-  /-- surplus carried. -/
-  surplusCarried : ℝ
-  /-- reproduction due. -/
-  reproductionDue : ℝ
+theorem headline {a c : ℝ} (ha : a < 1) (ha0 : 0 ≤ a) (hc : 0 ≤ c) :
+    c ≤ c / (1 - a) := by
+  have h := SelfReproduction.one_good_stock (a := a) (c := c) ha
+  have hstock : 0 ≤ c / (1 - a) := div_nonneg hc (by linarith)
+  have hmul : 0 ≤ a * (c / (1 - a)) := mul_nonneg ha0 hstock
+  linarith
 
-/-- Aggregate of the first five supplied quantities. -/
-def reproductionTotal (a : ReproductionLedger) : ℝ :=
-  a.outputProduced + a.inputsConsumed + a.stockMaintained + a.consumptionDelivered + a.surplusCarried
+/-- NEGATIVE boundary for the bridge statement. -/
+theorem unit_coefficient_NEGATIVE :
+    ¬ ((2 : ℝ) / (1 - 1) = 1 * ((2 : ℝ) / (1 - 1)) + 2) := by norm_num
 
-/-- Aggregate minus the final due quantity. -/
-def reproductionSlack (a : ReproductionLedger) : ℝ :=
-  reproductionTotal a - a.reproductionDue
+theorem witness_concrete : (6 : ℝ) / (1 - 1 / 4) = 8 := by norm_num
 
-theorem total_eq (a : ReproductionLedger) :
-    reproductionTotal a = a.outputProduced + a.inputsConsumed + a.stockMaintained + a.consumptionDelivered + a.surplusCarried := rfl
-
-theorem slack_pos_iff (a : ReproductionLedger) :
-    0 < reproductionSlack a ↔ a.reproductionDue < reproductionTotal a := by
-  unfold reproductionSlack
-  constructor <;> intro h <;> linarith
-
-theorem slack_nonneg_of_due_le_total (a : ReproductionLedger)
-    (h : a.reproductionDue ≤ reproductionTotal a) : 0 ≤ reproductionSlack a := by
-  unfold reproductionSlack; linarith
-
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < reproductionTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ reproductionSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [reproductionTotal, reproductionSlack]; norm_num
-
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    8 / (1 - 1 / 2 : ℝ) = 1 / 2 * (8 / (1 - 1 / 2)) + 8 :=
-  SelfReproduction.one_good_stock (by norm_num)
-
-theorem headline (a : ReproductionLedger) (h : a.reproductionDue < reproductionTotal a) :
-    0 < reproductionSlack a ∧ 8 / (1 - 1 / 2 : ℝ) = 1 / 2 * (8 / (1 - 1 / 2)) + 8 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
-
-theorem witness_concrete :
-    0 < reproductionSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ reproductionSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [reproductionTotal, reproductionSlack]; norm_num
+#print axioms PhysicalReproductionExistence.headline
+#print axioms PhysicalReproductionExistence.unit_coefficient_NEGATIVE
+#print axioms PhysicalReproductionExistence.witness_concrete
 
 end
 
 end PhysicalReproductionExistence
-
-#print axioms PhysicalReproductionExistence.ReproductionLedger
-#print axioms PhysicalReproductionExistence.reproductionTotal
-#print axioms PhysicalReproductionExistence.reproductionSlack
-#print axioms PhysicalReproductionExistence.total_eq
-#print axioms PhysicalReproductionExistence.slack_pos_iff
-#print axioms PhysicalReproductionExistence.slack_nonneg_of_due_le_total
-#print axioms PhysicalReproductionExistence.positive_total_negative_slack_NEGATIVE
-#print axioms PhysicalReproductionExistence.cited_leg
-#print axioms PhysicalReproductionExistence.headline
-#print axioms PhysicalReproductionExistence.witness_concrete

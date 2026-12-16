@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `SectorTechnology` and `technologyTotal` / `technologySlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `JointProduction.supply_optimal`)
 
 **Supplied:** sector outputs and inputs.
 **Derived:** output total, slack over input cost, NEGATIVE.
 
-**Built on.** `JointProduction.supply_optimal`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `JointProduction.supply_optimal`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,18 +77,14 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < technologyTotal ⟨30, 20, 10, 10, 10, 90⟩ ∧ technologySlack ⟨30, 20, 10, 10, 10, 90⟩ < 0 := by
   simp only [technologyTotal, technologySlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    JointProduction.supplyAt 1 10 3 ∈ Set.Icc 0 10 ∧
-      ∀ k ∈ Set.Icc (0 : ℝ) 10,
-        JointProduction.profit 1 3 k ≤ JointProduction.profit 1 3 (JointProduction.supplyAt 1 10 3) :=
-  JointProduction.supply_optimal (by norm_num) (by norm_num) (by norm_num)
-
-theorem headline (a : SectorTechnology) (h : a.inputCostDue < technologyTotal a) :
-    0 < technologySlack a ∧ JointProduction.supplyAt 1 10 3 ∈ Set.Icc 0 10 ∧
-      ∀ k ∈ Set.Icc (0 : ℝ) 10,
-        JointProduction.profit 1 3 k ≤ JointProduction.profit 1 3 (JointProduction.supplyAt 1 10 3) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {θ K q : ℝ} (a : SectorTechnology)
+    (hθ : 0 < θ) (hK : 0 < K) (hq : 0 < q)
+    (hlink : technologyTotal a = JointProduction.supplyAt θ K q) :
+    technologySlack a ≤ K - a.inputCostDue := by
+  have h := JointProduction.supply_optimal hθ hK hq
+  have hle : JointProduction.supplyAt θ K q ≤ K := (Set.mem_Icc.mp h.1).2
+  unfold technologySlack
+  linarith
 
 theorem witness_concrete :
     0 < technologySlack ⟨30, 20, 10, 10, 10, 70⟩ ∧ 0 ≤ technologySlack ⟨30, 20, 10, 10, 10, 70⟩ := by
@@ -104,6 +101,5 @@ end TwoSectorProductionTechnology
 #print axioms TwoSectorProductionTechnology.slack_pos_iff
 #print axioms TwoSectorProductionTechnology.slack_nonneg_of_due_le_total
 #print axioms TwoSectorProductionTechnology.positive_total_negative_slack_NEGATIVE
-#print axioms TwoSectorProductionTechnology.cited_leg
 #print axioms TwoSectorProductionTechnology.headline
 #print axioms TwoSectorProductionTechnology.witness_concrete

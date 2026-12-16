@@ -22,19 +22,15 @@ Overlap: landed `Inheritance` and `ControlInheritance`, and the separate post-wa
 * `transfer_conserves_total`
 * `seller_nonneg_iff`
 * `over_transfer_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `Inheritance.division_closed`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** seller and buyer shares, the transferred amount, and the heir count, estate and generation in the cited leg.
+**Supplied:** seller and buyer shares, the transferred amount, and the heir count, estate and generation in the headline.
 **Derived:** post-transfer shares, conservation of the two-party total, the non-negativity threshold, and the NEGATIVE.
 
-**Built on.** `Inheritance`: `Inheritance.division_closed`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `Inheritance.division_closed`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -68,16 +64,10 @@ theorem over_transfer_NEGATIVE :
     sellerAfter 3 5 + buyerAfter 1 5 = 4 := by
   unfold sellerAfter buyerAfter; norm_num
 
-/-- Cited landed leg: equal estate division over generations
-(`Inheritance.division_closed`), cited whole, not re-derived. -/
-theorem cited_leg (k x : ℝ) (n : ℕ) :
-    Inheritance.divide k x n = x / k ^ n :=
-  Inheritance.division_closed k x n
-
-theorem headline (seller buyer transfer k x : ℝ) (n : ℕ) :
-    sellerAfter seller transfer + buyerAfter buyer transfer = seller + buyer ∧
-    Inheritance.divide k x n = x / k ^ n :=
-  ⟨transfer_conserves_total seller buyer transfer, cited_leg k x n⟩
+theorem headline (buyer k x : ℝ) (n : ℕ) :
+    buyerAfter buyer (Inheritance.divide k x n) = buyer + x / k ^ n := by
+  unfold buyerAfter
+  rw [Inheritance.division_closed]
 
 theorem witness_concrete :
     sellerAfter 10 4 = 6 ∧ buyerAfter 2 4 = 6 ∧
@@ -89,7 +79,6 @@ theorem witness_concrete :
 #print axioms OwnershipTransferAndInheritance.transfer_conserves_total
 #print axioms OwnershipTransferAndInheritance.seller_nonneg_iff
 #print axioms OwnershipTransferAndInheritance.over_transfer_NEGATIVE
-#print axioms OwnershipTransferAndInheritance.cited_leg
 #print axioms OwnershipTransferAndInheritance.headline
 #print axioms OwnershipTransferAndInheritance.witness_concrete
 

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import ComputeAugmentedProduction
+import GeneralProductionTechnology
 
 /-!
 # Zero human labour production (Stage 1421)
@@ -187,6 +188,18 @@ theorem witness_nonvacuous :
     output 2 1 1 3 4 0 5 3 0 = 6 ∧
       output 2 1 1 3 4 0 5 3 0 < output 2 1 1 3 4 0 5 3 1 := by
   constructor <;> unfold output <;> norm_num
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `GeneralProductionTechnology.essentiality_not_decided_by_axioms`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ¬GeneralProductionTechnology.Essential
+      (GeneralProductionTechnology.weightedLinear 1 1 (by norm_num) (by norm_num)) 0 ∧
+  GeneralProductionTechnology.Essential GeneralProductionTechnology.leontiefTechnology 0 ∧
+    GeneralProductionTechnology.Essential GeneralProductionTechnology.leontiefTechnology 1 :=
+  @GeneralProductionTechnology.essentiality_not_decided_by_axioms
+#print axioms ZeroHumanLabourProduction.headline_bridge
 
 end ZeroHumanLabourProduction
 

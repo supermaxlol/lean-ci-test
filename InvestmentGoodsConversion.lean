@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `ConversionLedger` and `conversionTotal` / `conversionSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `InstalledCapital.capacity_law`)
 
 **Supplied:** conversion pipeline totals.
 **Derived:** conversion total, slack over retired capacity, NEGATIVE.
 
-**Built on.** `InstalledCapital.capacity_law`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `InstalledCapital.capacity_law`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,18 +77,16 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < conversionTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ conversionSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [conversionTotal, conversionSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    InstalledCapital.Xc (Function.const Unit (Function.const Unit ((1 - 1 / 5) * (10 + 5)))) () =
-      (1 - 1 / 5) * (InstalledCapital.Xc (Function.const Unit (Function.const Unit 10)) () +
-        ∑ h : Unit, Function.const Unit (Function.const Unit 5) h ()) :=
-  InstalledCapital.capacity_law (d := Function.const Unit (1 / 5)) (p := (Function.const Unit 0, Function.const Unit (Function.const Unit 10))) (p' := (Function.const Unit 0, Function.const Unit (Function.const Unit ((1 - 1 / 5) * (10 + 5))))) (u := Function.const Unit (Function.const Unit 5)) (by intro h j; rfl) ()
-
-theorem headline (a : ConversionLedger) (h : a.capacityRetired < conversionTotal a) :
-    0 < conversionSlack a ∧ InstalledCapital.Xc (Function.const Unit (Function.const Unit ((1 - 1 / 5) * (10 + 5)))) () =
-      (1 - 1 / 5) * (InstalledCapital.Xc (Function.const Unit (Function.const Unit 10)) () +
-        ∑ h : Unit, Function.const Unit (Function.const Unit 5) h ()) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {J Hh : Type*} [Fintype Hh] {d : J → ℝ}
+    {p p' : (Hh → ℝ) × (Hh → J → ℝ)} {u : Hh → J → ℝ}
+    (a : ConversionLedger)
+    (hm : ∀ h j, p'.2 h j = (1 - d j) * (p.2 h j + u h j)) (j : J)
+    (hlink : conversionTotal a = InstalledCapital.Xc p'.2 j) :
+    conversionSlack a =
+      (1 - d j) * (InstalledCapital.Xc p.2 j + ∑ h, u h j) - a.capacityRetired := by
+  have h := InstalledCapital.capacity_law hm j
+  unfold conversionSlack
+  linarith
 
 theorem witness_concrete :
     0 < conversionSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ conversionSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -104,6 +103,5 @@ end InvestmentGoodsConversion
 #print axioms InvestmentGoodsConversion.slack_pos_iff
 #print axioms InvestmentGoodsConversion.slack_nonneg_of_due_le_total
 #print axioms InvestmentGoodsConversion.positive_total_negative_slack_NEGATIVE
-#print axioms InvestmentGoodsConversion.cited_leg
 #print axioms InvestmentGoodsConversion.headline
 #print axioms InvestmentGoodsConversion.witness_concrete

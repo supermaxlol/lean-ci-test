@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `RightsLedger` and `totalRights` / `rightsSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `ControlRights.aligned_iff`)
 
 **Supplied:** rights totals by type.
 **Derived:** aggregate rights, slack over liability, NEGATIVE.
 
-**Built on.** `ControlRights.aligned_iff`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `ControlRights.aligned_iff`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,11 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < totalRights ⟨10, 10, 10, 10, 10, 60⟩ ∧ rightsSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [totalRights, rightsSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    0 < ControlRights.gain (1 / 2) 4 0 ↔ 0 < (4 : ℝ) :=
-  ControlRights.aligned_iff (by norm_num)
-
-theorem headline (a : RightsLedger) (h : a.liabilityBorne < totalRights a) :
-    0 < rightsSlack a ∧ (0 < ControlRights.gain (1 / 2) 4 0 ↔ 0 < (4 : ℝ)) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {s dV : ℝ} (a : RightsLedger) (hs : 0 < s)
+    (hlink : totalRights a = ControlRights.gain s dV 0)
+    (hpos : 0 < totalRights a) : 0 < dV := by
+  rw [hlink] at hpos
+  exact (ControlRights.aligned_iff hs).mp hpos
 
 theorem witness_concrete :
     0 < rightsSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ rightsSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +98,5 @@ end OwnershipRightsOntology
 #print axioms OwnershipRightsOntology.slack_pos_iff
 #print axioms OwnershipRightsOntology.slack_nonneg_of_due_le_total
 #print axioms OwnershipRightsOntology.positive_total_negative_slack_NEGATIVE
-#print axioms OwnershipRightsOntology.cited_leg
 #print axioms OwnershipRightsOntology.headline
 #print axioms OwnershipRightsOntology.witness_concrete

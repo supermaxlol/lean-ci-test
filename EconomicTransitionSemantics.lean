@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `TransitionLedger` and `transitionTotal` / `transitionSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `TransitionPath.path_pos`)
 
 **Supplied:** successor totals and upkeep due.
 **Derived:** successor total, slack over upkeep, NEGATIVE.
 
-**Built on.** `TransitionPath.path_pos`; transition map imported in spirit, not redefined, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `TransitionPath.path_pos`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,13 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < transitionTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ transitionSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [transitionTotal, transitionSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    ∀ t, 0 < TransitionPath.kpath (1 / 2) 2 (9 / 10) 3 t :=
-  TransitionPath.path_pos (1 / 2) 2 (9 / 10) 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-
-theorem headline (a : TransitionLedger) (h : a.upkeepDue < transitionTotal a) :
-    0 < transitionSlack a ∧ ∀ t, 0 < TransitionPath.kpath (1 / 2) 2 (9 / 10) 3 t :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline (a : TransitionLedger) (α A β K0 : ℝ) (t : ℕ)
+    (hα : 0 < α) (hA : 0 < A) (hβ : 0 < β) (hK0 : 0 < K0)
+    (hlink : transitionTotal a = TransitionPath.kpath α A β K0 t)
+    (hdue : a.upkeepDue ≤ 0) : 0 < transitionSlack a := by
+  have h := TransitionPath.path_pos α A β K0 hα hA hβ hK0 t
+  rw [slack_pos_iff]
+  linarith
 
 theorem witness_concrete :
     0 < transitionSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ transitionSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +100,5 @@ end EconomicTransitionSemantics
 #print axioms EconomicTransitionSemantics.slack_pos_iff
 #print axioms EconomicTransitionSemantics.slack_nonneg_of_due_le_total
 #print axioms EconomicTransitionSemantics.positive_total_negative_slack_NEGATIVE
-#print axioms EconomicTransitionSemantics.cited_leg
 #print axioms EconomicTransitionSemantics.headline
 #print axioms EconomicTransitionSemantics.witness_concrete

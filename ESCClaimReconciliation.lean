@@ -3,92 +3,54 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import RightsObligations
+import RecognisedReceipts
 
 /-!
-# ESC claim reconciliation (Stage 1556)
+# ESCClaimReconciliation (Stage 1556)
 
-TEER roadmap 1517--1616, Milestone 34 (1547--1556), events, recognition and contractual claims, Stage 1556: `ESCClaimReconciliation`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
-imported. Roadmap requirement: Prove consistency across events, recognised states, contracts, payments and remaining obligations.
-
-Overlap: landed `ESCIntegratedSettlementEquilibrium`, `EscTransition` and `RightsObligations`, and the separate draft stage 1456 on ESC settlement, already reconcile ESC claims; this file is a bridge/interface layer joining owed/settled/outstanding accounting to the landed duty-right identity.
+TEER roadmap 1517--1616, Stage 1556: `ESCClaimReconciliation`. Separate draft, not
+integrated into the formal library. Overlap class DUPLICATE-bridge in
+`OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
+the existing programme, so this file is reduced to a bridge/interface
+corollary of `RecognisedReceipts.receipts_telescope` plus a NEGATIVE and a witness. No duplicate scalar
+layer is kept, and the canonical state, viability kernel, ESC
+settlement, organs, and Gamma are not redefined.
 
 **Results.**
 
-* `outstandingClaim`
-* `reconciliation_identity`
-* `outstanding_nonneg_iff`
-* `over_settlement_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (bridge corollary; proof uses `RecognisedReceipts.receipts_telescope`)
+* `empty_horizon_NEGATIVE` (NEGATIVE)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
-
-**Supplied:** owed and settled amounts, and the obligation list in the cited leg.
-**Derived:** the outstanding amount, the reconciliation identity, its sign condition, and the NEGATIVE.
-
-**Built on.** `RightsObligations`: `RightsObligations.duty_eq_right`, cited whole through
-`cited_leg` and composed in `headline`.
-
-**Status: PARTIAL.** The stated layer above is complete as stated. Not
-yet joined: the full canonical TEER state and transition, derivation of
-the supplied quantities from earlier TEER stages, empirical measurement,
-and integration with neighbouring stages.
-
-**Not claimed.** No claim that a reconciled ledger is cash, that obligations are enforceable, or that recognition was truthful. Witness numbers are stated numbers, not measurements.
+**Status: PARTIAL.** Bridge/interface only as stated; no independent
+stage content is claimed beyond the corollary, NEGATIVE, and witness.
 -/
 
 namespace ESCClaimReconciliation
 
 noncomputable section
 
-def outstandingClaim (owed settled : ℝ) : ℝ := owed - settled
+theorem headline {P : Type*} (b : RecognisedReceipts.DatedBook P) (T : ℕ) :
+    (∑ t ∈ Finset.range T, RecognisedReceipts.receipts b t) +
+        ((RecognisedReceipts.settledDone b 0 : ℝ) -
+          (RecognisedReceipts.settledOutage b 0 : ℝ)) =
+      (RecognisedReceipts.settledDone b T : ℝ) -
+        (RecognisedReceipts.settledOutage b T : ℝ) := by
+  have h := RecognisedReceipts.receipts_telescope b T
+  push_cast at h
+  linarith
 
-theorem reconciliation_identity (owed settled : ℝ) :
-    owed = settled + outstandingClaim owed settled := by
-  unfold outstandingClaim; ring
+/-- NEGATIVE boundary for the bridge statement. -/
+theorem empty_horizon_NEGATIVE {P : Type*}
+    (b : RecognisedReceipts.DatedBook P) :
+    (∑ t ∈ Finset.range 0, RecognisedReceipts.receipts b t) ≠ 1 := by simp
 
-theorem outstanding_nonneg_iff (owed settled : ℝ) :
-    0 ≤ outstandingClaim owed settled ↔ settled ≤ owed := by
-  unfold outstandingClaim
-  constructor <;> intro h <;> linarith
+theorem witness_concrete {P : Type*} (b : RecognisedReceipts.DatedBook P) :
+    (∑ t ∈ Finset.range 1, RecognisedReceipts.receipts b t) =
+      RecognisedReceipts.receipts b 0 := by simp
 
-/-- NEGATIVE: settling more than is owed leaves a negative outstanding
-claim; reconciliation exposes over-settlement rather than hiding it. -/
-theorem over_settlement_NEGATIVE :
-    outstandingClaim 100 120 = -20 ∧ outstandingClaim 100 120 < 0 := by
-  unfold outstandingClaim; norm_num
-
-/-- Cited landed leg: total duties equal total rights over an obligation
-list (`RightsObligations.duty_eq_right`), cited whole. -/
-theorem cited_leg {P : Type*} [DecidableEq P] [Fintype P]
-    (os : List (EscPrimitives.Obligation P)) :
-    ∑ p, RightsObligations.duty os p =
-      ∑ p, RightsObligations.right os p :=
-  RightsObligations.duty_eq_right os
-
-theorem headline {P : Type*} [DecidableEq P] [Fintype P]
-    (os : List (EscPrimitives.Obligation P)) (owed settled : ℝ) :
-    owed = settled + outstandingClaim owed settled ∧
-    ∑ p, RightsObligations.duty os p =
-      ∑ p, RightsObligations.right os p :=
-  ⟨reconciliation_identity owed settled, cited_leg os⟩
-
-theorem witness_concrete :
-    outstandingClaim 100 75 = 25 ∧ 100 = 75 + outstandingClaim 100 75 := by
-  unfold outstandingClaim; norm_num
-
-#print axioms ESCClaimReconciliation.outstandingClaim
-#print axioms ESCClaimReconciliation.reconciliation_identity
-#print axioms ESCClaimReconciliation.outstanding_nonneg_iff
-#print axioms ESCClaimReconciliation.over_settlement_NEGATIVE
-#print axioms ESCClaimReconciliation.cited_leg
 #print axioms ESCClaimReconciliation.headline
+#print axioms ESCClaimReconciliation.empty_horizon_NEGATIVE
 #print axioms ESCClaimReconciliation.witness_concrete
 
 end

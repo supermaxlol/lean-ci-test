@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AutomationOwnership
+import InputSubstitutionAndComplementarity
 
 /-!
 # Human--machine task substitution (Stage 1418)
@@ -208,6 +208,32 @@ theorem witness_nonvacuous :
   · unfold labourPerUnit; norm_num
   · exact saving_pos_of_strict (s := ({0} : Finset ℕ)) (i := 0)
       (by simp) (by norm_num)
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `InputSubstitutionAndComplementarity.compute_labour_threshold`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {ι : Type*} [Fintype ι] [Nonempty ι]
+  {sys : InputSubstitutionAndComplementarity.FactorSystem ι} {pLow pHigh : ι → ℝ} {l c : ι},
+  (∀ (s : ι), 0 < sys.weight s) →
+    0 < sys.budget →
+      (∀ (s : ι), 0 < pLow s) →
+        (∀ (s : ι), 0 < pHigh s) →
+          l ≠ c →
+            (∀ (s : ι), s ≠ c → pLow s = pHigh s) →
+              pLow c < pHigh c →
+                (sys.sigmaSub < 1 →
+                    InputSubstitutionAndComplementarity.factorDemand sys pHigh l <
+                      InputSubstitutionAndComplementarity.factorDemand sys pLow l) ∧
+                  (sys.sigmaSub = 1 →
+                      InputSubstitutionAndComplementarity.factorDemand sys pLow l =
+                        InputSubstitutionAndComplementarity.factorDemand sys pHigh l) ∧
+                    (1 < sys.sigmaSub →
+                      InputSubstitutionAndComplementarity.factorDemand sys pLow l <
+                        InputSubstitutionAndComplementarity.factorDemand sys pHigh l) :=
+  @InputSubstitutionAndComplementarity.compute_labour_threshold
+#print axioms HumanMachineTaskSubstitution.headline_bridge
 
 end HumanMachineTaskSubstitution
 

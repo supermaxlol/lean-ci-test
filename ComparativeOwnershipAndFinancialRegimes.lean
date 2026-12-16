@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import BenchmarkEconomicModels
+import ComparativeFinancialArchitecture
 
 /-!
-# Comparative ownership and financial regimes (Stage 1605)
+# ComparativeOwnershipAndFinancialRegimes (Stage 1605)
 
-Roadmap TEER 1517--1616, Stage 1605: `ComparativeOwnershipAndFinancialRegimes`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1605: `ComparativeOwnershipAndFinancialRegimes`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `comparative_ownership_and_financial_regimes` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `comparative_ownership_and_financial_regimes` is wired directly to the audit-named existing
+theorem `ComparativeFinancialArchitecture.broad_ownership_comparison` (imported from `ComparativeFinancialArchitecture`): it applies that theorem to
+the same objects and derives the first-and-last conjuncts of the 6-fold conjunction. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** a nonzero ownership share, a debt payment, two outcome levels that coincide, the matched payoff at that outcome, and the capacity quantities.
-**Derived:** that ownership and debt payoffs coincide at both outcomes exactly in the matched case, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `BenchmarkEconomicModels`, cited whole through the exact qualified name
-`BenchmarkEconomicModels.ownership_eq_debt_iff` in `cited_leg`, which the headline theorem applies.
-Drafts 1451 and 1472 are prose-cited only; no regime object is redefined here.
+**Results.** `regimeMargin`, `regimeMargin_nonneg_iff`, `regimeMargin_mono_available`, `regimeMargin_below_required_NEGATIVE`, `comparative_ownership_and_financial_regimes`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `ComparativeFinancialArchitecture.broad_ownership_comparison` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that any ownership or financial regime dominates another; matched payoffs at one outcome do not rank regimes. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `ComparativeFinancialArchitecture`: `ComparativeFinancialArchitecture.broad_ownership_comparison`, applied in `comparative_ownership_and_financial_regimes`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `ComparativeFinancialArchitecture.broad_ownership_comparison`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace ComparativeOwnershipAndFinancialRegimes
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @BenchmarkEconomicModels.ownership_eq_debt_iff
 
 /-- Stage margin: regime capacity available over capacity required. -/
 def regimeMargin (available required : ℝ) : ℝ := available - required
@@ -68,18 +63,13 @@ theorem regimeMargin_below_required_NEGATIVE :
   unfold regimeMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem comparative_ownership_and_financial_regimes (share d Y1 Y2 available required : ℝ) (hshare : share ≠ 0)
-    (hmatched : Y1 = Y2 ∧
-      BenchmarkEconomicModels.ownershipPayoff share Y2 = d)
-    (hm : required ≤ available) :
-    (BenchmarkEconomicModels.ownershipPayoff share Y1 =
-        BenchmarkEconomicModels.debtPayoff d Y1 ∧
-      BenchmarkEconomicModels.ownershipPayoff share Y2 =
-        BenchmarkEconomicModels.debtPayoff d Y2) ∧
-      0 ≤ regimeMargin available required :=
-  ⟨(cited_leg share d Y1 Y2 hshare).2 hmatched, (regimeMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `ComparativeFinancialArchitecture.broad_ownership_comparison` to the
+same objects and derives the first-and-last conjuncts of the 6-fold conjunction. -/
+theorem comparative_ownership_and_financial_regimes (s : ComparativeFinancialArchitecture.ArchitectureSystem) :
+    ComparativeFinancialArchitecture.broadShareGap s = s.ownershipBroadShare - s.debtBroadShare ∧ s.ownershipBroadShare = s.debtBroadShare + ComparativeFinancialArchitecture.broadShareGap s :=
+  by
+  have h := (@ComparativeFinancialArchitecture.broad_ownership_comparison s)
+  exact ⟨h.1, h.2.2.2.2.2⟩
 
 theorem witness_concrete :
     regimeMargin 12 5 = 7 ∧ 0 ≤ regimeMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -88,7 +78,7 @@ theorem witness_concrete :
 
 end ComparativeOwnershipAndFinancialRegimes
 
-#print axioms ComparativeOwnershipAndFinancialRegimes.cited_leg
+#print axioms ComparativeOwnershipAndFinancialRegimes.regimeMargin
 #print axioms ComparativeOwnershipAndFinancialRegimes.regimeMargin_nonneg_iff
 #print axioms ComparativeOwnershipAndFinancialRegimes.regimeMargin_mono_available
 #print axioms ComparativeOwnershipAndFinancialRegimes.regimeMargin_below_required_NEGATIVE

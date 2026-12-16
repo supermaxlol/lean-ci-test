@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `CapacityLedger` and `capacityTotal` / `capacitySlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `CapacityReplacement.no_replacement_decays`)
 
 **Supplied:** capacity totals by constraint.
 **Derived:** capacity total, slack over demand, NEGATIVE.
 
-**Built on.** `CapacityReplacement.no_replacement_decays`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `CapacityReplacement.no_replacement_decays`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,13 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < capacityTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ capacitySlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [capacityTotal, capacitySlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    CapacityReplacement.K (1 / 10) 0 100 (2 + 1) < CapacityReplacement.K (1 / 10) 0 100 2 :=
-  CapacityReplacement.no_replacement_decays (by norm_num) (by norm_num) (by norm_num) 2
-
-theorem headline (a : CapacityLedger) (h : a.demandDue < capacityTotal a) :
-    0 < capacitySlack a ∧ CapacityReplacement.K (1 / 10) 0 100 (2 + 1) < CapacityReplacement.K (1 / 10) 0 100 2 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {δ K0 : ℝ} (a : CapacityLedger)
+    (hδ0 : 0 < δ) (hδ1 : δ < 1) (hK0 : 0 < K0) (t : ℕ)
+    (hlink : capacityTotal a = CapacityReplacement.K δ 0 K0 (t + 1)) :
+    capacitySlack a < CapacityReplacement.K δ 0 K0 t - a.demandDue := by
+  have h := CapacityReplacement.no_replacement_decays hδ0 hδ1 hK0 t
+  unfold capacitySlack
+  linarith
 
 theorem witness_concrete :
     0 < capacitySlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ capacitySlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +100,5 @@ end ProductiveCapacityConstraints
 #print axioms ProductiveCapacityConstraints.slack_pos_iff
 #print axioms ProductiveCapacityConstraints.slack_nonneg_of_due_le_total
 #print axioms ProductiveCapacityConstraints.positive_total_negative_slack_NEGATIVE
-#print axioms ProductiveCapacityConstraints.cited_leg
 #print axioms ProductiveCapacityConstraints.headline
 #print axioms ProductiveCapacityConstraints.witness_concrete

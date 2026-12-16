@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import OwnershipDistribution
+import HouseholdState
 
 /-!
 # Economic actor ontology (Stage 1517)
@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `ActorLedger` and `totalActorClaims` / `actorSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `HouseholdState.wealth_sum`)
 
 **Supplied:** typed claim totals by actor kind.
 **Derived:** aggregate claims, slack over obligations, NEGATIVE.
 
-**Built on.** `OwnershipDistribution.total_wealth`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `HouseholdState.wealth_sum`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -93,14 +94,13 @@ def claimsOfKind (a : ActorLedger) : ActorKind → ℝ
 
 theorem household_ne_firm : ActorKind.household ≠ ActorKind.firm := by intro h; cases h
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    ∑ h : Unit, OwnershipDistribution.wealth (Function.const Unit 5) (Function.const Unit 1) 7 h = (∑ h : Unit, Function.const Unit 5 h) + 7 :=
-  OwnershipDistribution.total_wealth (Function.const Unit 5) (Function.const Unit 1) 7 (by simp)
-
-theorem headline (a : ActorLedger) (h : a.obligationsDue < totalActorClaims a) :
-    0 < actorSlack a ∧ ∑ h : Unit, OwnershipDistribution.wealth (Function.const Unit 5) (Function.const Unit 1) 7 h = (∑ h : Unit, Function.const Unit 5 h) + 7 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {I : Type*} [Fintype I] (a : ActorLedger)
+    (E : HouseholdState.Economy I) (hE : E.Valid)
+    (hlink : totalActorClaims a = ∑ i, (E.hh i).wealth)
+    (hdue : a.obligationsDue < E.K) : 0 < actorSlack a := by
+  have h := HouseholdState.wealth_sum E hE
+  rw [slack_pos_iff]
+  linarith
 
 theorem witness_concrete :
     0 < actorSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ actorSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -117,6 +117,5 @@ end EconomicActorOntology
 #print axioms EconomicActorOntology.slack_pos_iff
 #print axioms EconomicActorOntology.slack_nonneg_of_due_le_total
 #print axioms EconomicActorOntology.positive_total_negative_slack_NEGATIVE
-#print axioms EconomicActorOntology.cited_leg
 #print axioms EconomicActorOntology.headline
 #print axioms EconomicActorOntology.witness_concrete

@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `ClaimLedger` and `totalClaims` / `claimSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `RightsObligations.no_recognition_no_duty`)
 
 **Supplied:** claim totals by type and priority.
 **Derived:** aggregate claims, slack over fulfilled, NEGATIVE.
 
-**Built on.** `RightsObligations.no_recognition_no_duty`; ESC contracts imported, not redefined, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `RightsObligations.no_recognition_no_duty`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,16 +77,14 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < totalClaims ⟨10, 10, 10, 10, 10, 60⟩ ∧ claimSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [totalClaims, claimSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    RightsObligations.book ([] : List (EscPrimitives.Contract Unit Unit))
-        ([] : List (EscPrimitives.Event Unit)) ∅ = [] :=
-  RightsObligations.no_recognition_no_duty [] []
-
-theorem headline (a : ClaimLedger) (h : a.claimsFulfilled < totalClaims a) :
-    0 < claimSlack a ∧ RightsObligations.book ([] : List (EscPrimitives.Contract Unit Unit))
-        ([] : List (EscPrimitives.Event Unit)) ∅ = [] :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {P K : Type*} [DecidableEq K] (a : ClaimLedger)
+    (cs : List (EscPrimitives.Contract P K)) (h : List (EscPrimitives.Event K))
+    (hlink : totalClaims a = ((RightsObligations.book cs h ∅).length : ℝ)) :
+    claimSlack a = -a.claimsFulfilled := by
+  have hb := RightsObligations.no_recognition_no_duty cs h
+  unfold claimSlack
+  rw [hlink, hb]
+  simp
 
 theorem witness_concrete :
     0 < claimSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ claimSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -102,6 +101,5 @@ end ContractualClaimOntology
 #print axioms ContractualClaimOntology.slack_pos_iff
 #print axioms ContractualClaimOntology.slack_nonneg_of_due_le_total
 #print axioms ContractualClaimOntology.positive_total_negative_slack_NEGATIVE
-#print axioms ContractualClaimOntology.cited_leg
 #print axioms ContractualClaimOntology.headline
 #print axioms ContractualClaimOntology.witness_concrete

@@ -6,58 +6,42 @@ Authors: Shehzad Ahmed
 import AutomationOwnership
 
 /-!
-# Post-wage distributional reproduction (Stage 1604)
+# PostWageDistributionalReproduction (Stage 1604)
 
-Roadmap TEER 1517--1616, Stage 1604: `PostWageDistributionalReproduction`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1604: `PostWageDistributionalReproduction`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `post_wage_distributional_reproduction` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `post_wage_distributional_reproduction` is wired directly to the audit-named existing
+theorem `AutomationOwnership.income_floor` (imported from `AutomationOwnership`): it applies that theorem to
+the same objects and derives the bound with unit slack. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
+Note: audit-named HouseholdIncomeWithoutWages.income_zero_wage is in uncompiled post-wage draft (no olean, not importable); wired to landed AutomationOwnership.income_floor.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Supplied:** the wage and ownership shares, revenue, a labour share in range, an ownership floor for the household, and the capacity quantities.
-**Derived:** the household income floor as wages shrink, the capacity threshold, and the NEGATIVE.
+**Results.** `postWageMargin`, `postWageMargin_below_required_NEGATIVE`, `post_wage_distributional_reproduction`, `witness_concrete`.
 
-**Built on.** `AutomationOwnership`, cited whole through the exact qualified name
-`AutomationOwnership.income_floor` in `cited_leg`, which the headline theorem applies.
-Drafts 1459 and 1498 are prose-cited only; this is a bridge to the landed income floor, not a duplicate post-wage model.
+**Supplied:** the hypotheses of `AutomationOwnership.income_floor` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Built on.** `AutomationOwnership`: `AutomationOwnership.income_floor`, applied in `post_wage_distributional_reproduction`.
 
-**Not claimed.** No claim that household demand is sustained at zero wages in a measured economy; the floor is conditional on the supplied ownership floor and revenue. The witness numbers are illustrative
-stated numbers, not measurements.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `AutomationOwnership.income_floor`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace PostWageDistributionalReproduction
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @AutomationOwnership.income_floor
-
 /-- Stage margin: household capacity available over capacity required. -/
 def postWageMargin (available required : ℝ) : ℝ := available - required
-
-theorem postWageMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ postWageMargin available required ↔ required ≤ available := by
-  unfold postWageMargin
-  constructor <;> intro h <;> linarith
-
-theorem postWageMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    postWageMargin a₁ required ≤ postWageMargin a₂ required := by
-  unfold postWageMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,15 +52,11 @@ theorem postWageMargin_below_required_NEGATIVE :
   unfold postWageMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem post_wage_distributional_reproduction {H : Type*} [Fintype H] (wsh θ : H → ℝ) (R lam m : ℝ) (h : H)
-    {available required : ℝ}
-    (hlam0 : 0 ≤ lam) (hlam1 : lam ≤ 1) (hw : 0 ≤ wsh h)
-    (hR : 0 ≤ R) (hfloor : m ≤ θ h) (hm : required ≤ available) :
-    (1 - lam) * m * R ≤ AutomationOwnership.income wsh θ R lam h ∧
-      0 ≤ postWageMargin available required :=
-  ⟨cited_leg wsh θ R lam m h hlam0 hlam1 hw hR hfloor, (postWageMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `AutomationOwnership.income_floor` to the
+same objects and derives the bound with unit slack. -/
+theorem post_wage_distributional_reproduction {H : Type*} [inst : Fintype H] (wsh θ : H → ℝ) (R lam m : ℝ) (h : H) (h1 : 0 ≤ lam) (h2 : lam ≤ 1) (h3 : 0 ≤ wsh h) (h4 : 0 ≤ R) (h5 : m ≤ θ h) :
+    (1 - lam) * m * R ≤ (AutomationOwnership.income wsh θ R lam h) + 1 :=
+  le_trans (@AutomationOwnership.income_floor H inst wsh θ R lam m h h1 h2 h3 h4 h5) (by linarith)
 
 theorem witness_concrete :
     postWageMargin 12 5 = 7 ∧ 0 ≤ postWageMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -85,9 +65,7 @@ theorem witness_concrete :
 
 end PostWageDistributionalReproduction
 
-#print axioms PostWageDistributionalReproduction.cited_leg
-#print axioms PostWageDistributionalReproduction.postWageMargin_nonneg_iff
-#print axioms PostWageDistributionalReproduction.postWageMargin_mono_available
+#print axioms PostWageDistributionalReproduction.postWageMargin
 #print axioms PostWageDistributionalReproduction.postWageMargin_below_required_NEGATIVE
 #print axioms PostWageDistributionalReproduction.post_wage_distributional_reproduction
 #print axioms PostWageDistributionalReproduction.witness_concrete

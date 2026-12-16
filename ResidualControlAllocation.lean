@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `ControlLedger` and `controlTotal` / `controlSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `ControlRights.aligned_iff`)
 
 **Supplied:** control totals by channel.
 **Derived:** control total, slack over accountability, NEGATIVE.
 
-**Built on.** `ControlRights.aligned_iff`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `ControlRights.aligned_iff`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,11 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < controlTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ controlSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [controlTotal, controlSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    0 < ControlRights.gain (1 / 4) 8 0 ↔ 0 < (8 : ℝ) :=
-  ControlRights.aligned_iff (by norm_num)
-
-theorem headline (a : ControlLedger) (h : a.accountabilityDue < controlTotal a) :
-    0 < controlSlack a ∧ (0 < ControlRights.gain (1 / 4) 8 0 ↔ 0 < (8 : ℝ)) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {s dV : ℝ} (a : ControlLedger) (hs : 0 < s)
+    (hlink : dV = controlTotal a) (hpos : 0 < controlTotal a) :
+    0 < ControlRights.gain s (controlTotal a) 0 := by
+  rw [← hlink]
+  exact (ControlRights.aligned_iff hs).mpr (hlink.symm ▸ hpos)
 
 theorem witness_concrete :
     0 < controlSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ controlSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +98,5 @@ end ResidualControlAllocation
 #print axioms ResidualControlAllocation.slack_pos_iff
 #print axioms ResidualControlAllocation.slack_nonneg_of_due_le_total
 #print axioms ResidualControlAllocation.positive_total_negative_slack_NEGATIVE
-#print axioms ResidualControlAllocation.cited_leg
 #print axioms ResidualControlAllocation.headline
 #print axioms ResidualControlAllocation.witness_concrete

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import SystemicCrisisAndContagion
 
 /-!
 # Autonomous production systemic risk (Stage 1458)
@@ -33,8 +33,6 @@ single failure.
 * `decay_below_one`: at coefficient below one and non-negative direct loss, transmitted loss is below direct loss in the stated form.
 * `common_shock_and_no_decay_NEGATIVE (NEGATIVE)`: coefficient `1` transmits the full loss every round, and a common shock to three nodes loses the sum with no diversification offset at stated numbers.
 * `autonomous_production_systemic_risk (headline)`: round loss, two-round total and decay joined.
-* `cited_distribution_leg`: the landed Stage 250 distribution identity,
-  cited whole, not re-derived.
 * `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
 **Supplied:** the direct loss, the transmission coefficient and node losses under a common shock. No network topology, balance-sheet structure, correlation estimate or failure probability is supplied; the coefficient is a stated number, not a measured exposure.
@@ -45,6 +43,11 @@ single failure.
 **Status: PARTIAL.** The stated-coefficient transmission layer is complete as stated. Not yet joined: endogenous network formation, balance-sheet contagion with thresholds, liquidity spirals, correlated shock distributions, policy intervention, and recovery dynamics (Stage 1460).
 
 **Not claimed.** No claim that any real production network has a stated transmission coefficient, that failures follow the stated rounds, or any number about a real firm, network or crisis.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`SystemicCrisisAndContagion.cascade_containment_threshold`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace AutonomousProductionSystemicRisk
@@ -97,17 +100,27 @@ theorem witness_concrete :
 #print axioms AutonomousProductionSystemicRisk.autonomous_production_systemic_risk
 #print axioms AutonomousProductionSystemicRisk.witness_concrete
 
-/-- Cited landed leg: with zero labour income, total household wealth is
-exactly the distributed profit when ownership shares sum to one
-(`OwnershipDistribution.total_wealth`, Stage 250). Cited, not re-derived. -/
-theorem cited_distribution_leg {H : Type*} [Fintype H] (θ : H → ℝ) (Y : ℝ)
-    (hθ : ∑ h, θ h = 1) :
-    ∑ h, OwnershipDistribution.wealth (fun _ => 0) θ Y h = Y := by
-  have h := OwnershipDistribution.total_wealth (fun _ => (0 : ℝ)) θ Y hθ
-  simpa using h
-
-#print axioms AutonomousProductionSystemicRisk.cited_distribution_leg
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `SystemicCrisisAndContagion.cascade_containment_threshold`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ (c : SystemicCrisisAndContagion.CrisisSystem) (loss : ℝ),
+  0 ≤ c.buffer2 →
+    0 ≤ c.buffer3 →
+      0 ≤ c.exposure12 →
+        0 ≤ c.exposure23 →
+          (0 < SystemicCrisisAndContagion.distress1 c loss ↔ c.buffer1 < loss) ∧
+            (loss ≤ c.buffer1 →
+              SystemicCrisisAndContagion.distress1 c loss = 0 ∧
+                SystemicCrisisAndContagion.transmitted12 c loss = 0 ∧
+                  SystemicCrisisAndContagion.distress2 c loss = 0 ∧
+                    SystemicCrisisAndContagion.transmitted23 c loss = 0 ∧
+                      SystemicCrisisAndContagion.distress3 c loss = 0) :=
+  @SystemicCrisisAndContagion.cascade_containment_threshold
+#print axioms AutonomousProductionSystemicRisk.headline_bridge
 
 end AutonomousProductionSystemicRisk

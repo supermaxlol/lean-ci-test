@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `MaintenanceLedger` and `maintenanceTotal` / `maintenanceSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `EscReplacementAndDistribution.topUp_bounds`)
 
 **Supplied:** maintenance inputs and free cash.
 **Derived:** maintenance total, slack over due, NEGATIVE.
 
-**Built on.** `EscReplacementAndDistribution.topUp_bounds`; ESC cited, not redefined, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `EscReplacementAndDistribution.topUp_bounds`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,14 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < maintenanceTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ maintenanceSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [maintenanceTotal, maintenanceSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    0 ≤ EscReplacementAndDistribution.topUp 5 8 3 :=
-  (EscReplacementAndDistribution.topUp_bounds 5 8 3).1
-
-theorem headline (a : MaintenanceLedger) (h : a.maintenanceDue < maintenanceTotal a) :
-    0 < maintenanceSlack a ∧ 0 ≤ EscReplacementAndDistribution.topUp 5 8 3 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline (a : MaintenanceLedger)
+    (freeCash obligation reserve : ℝ)
+    (hlink : maintenanceTotal a =
+      EscReplacementAndDistribution.topUp freeCash obligation reserve) :
+    maintenanceSlack a ≤ max freeCash 0 - a.maintenanceDue := by
+  have h := EscReplacementAndDistribution.topUp_bounds freeCash obligation reserve
+  unfold maintenanceSlack
+  linarith [h.2.1]
 
 theorem witness_concrete :
     0 < maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +101,5 @@ end MaintenanceAndReplacementProduction
 #print axioms MaintenanceAndReplacementProduction.slack_pos_iff
 #print axioms MaintenanceAndReplacementProduction.slack_nonneg_of_due_le_total
 #print axioms MaintenanceAndReplacementProduction.positive_total_negative_slack_NEGATIVE
-#print axioms MaintenanceAndReplacementProduction.cited_leg
 #print axioms MaintenanceAndReplacementProduction.headline
 #print axioms MaintenanceAndReplacementProduction.witness_concrete

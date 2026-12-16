@@ -21,19 +21,15 @@ Overlap: landed `DecentralisedEquilibriumImplementation` and `EquilibriumCore` a
 * `jointly_feasible_iff`
 * `slack_mono_output`
 * `individually_feasible_jointly_not_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `DecentralisedEquilibriumImplementation.implementation_conditions`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** household consumption, firm investment, available output, and the implementation economy in the cited leg.
+**Supplied:** household consumption, firm investment, available output, and the implementation economy in the headline.
 **Derived:** joint slack, the joint feasibility condition, and the NEGATIVE.
 
-**Built on.** `DecentralisedEquilibriumImplementation`: `DecentralisedEquilibriumImplementation.clearing_price_compatibility`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `DecentralisedEquilibriumImplementation.implementation_conditions`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -69,30 +65,15 @@ theorem individually_feasible_jointly_not_NEGATIVE :
     (70 : ℝ) ≤ 100 ∧ (50 : ℝ) ≤ 100 := by
   unfold jointSlack; norm_num
 
-/-- Cited landed leg: aggregate allocation clears the resource exactly
-at the landed clearing price
-(`DecentralisedEquilibriumImplementation.clearing_price_compatibility`). -/
-theorem cited_leg
-    {m : DecentralisedEquilibriumImplementation.ImplementationEconomy}
-    (ha : 0 < m.curvature) (hn : 0 < m.agentCount) :
-    ∀ q : ℝ, m.agentCount *
-        DecentralisedEquilibriumImplementation.allocAtPrice m q =
-        m.resource ↔
-      q = m.benefit - m.curvature * m.resource / m.agentCount :=
-  (DecentralisedEquilibriumImplementation.clearing_price_compatibility
-    ha hn).1
-
 theorem headline
     {m : DecentralisedEquilibriumImplementation.ImplementationEconomy}
-    (ha : 0 < m.curvature) (hn : 0 < m.agentCount)
-    (output consumption investment : ℝ) :
-    (0 ≤ jointSlack output consumption investment ↔
-      consumption + investment ≤ output) ∧
-    ∀ q : ℝ, m.agentCount *
-        DecentralisedEquilibriumImplementation.allocAtPrice m q =
-        m.resource ↔
-      q = m.benefit - m.curvature * m.resource / m.agentCount :=
-  ⟨jointly_feasible_iff output consumption investment, cited_leg ha hn⟩
+    (ha : 0 < m.curvature)
+    (himpl : DecentralisedEquilibriumImplementation.Implements m) :
+    jointSlack m.resource
+        (m.agentCount * DecentralisedEquilibriumImplementation.socialAlloc m) 0 = 0 := by
+  have h := (DecentralisedEquilibriumImplementation.implementation_conditions ha).mp himpl
+  unfold jointSlack
+  linarith [h.2.1]
 
 theorem witness_concrete :
     jointSlack 100 60 30 = 10 ∧ 0 ≤ jointSlack 100 60 30 := by
@@ -102,7 +83,6 @@ theorem witness_concrete :
 #print axioms CoordinationCompatibilityTheorem.jointly_feasible_iff
 #print axioms CoordinationCompatibilityTheorem.slack_mono_output
 #print axioms CoordinationCompatibilityTheorem.individually_feasible_jointly_not_NEGATIVE
-#print axioms CoordinationCompatibilityTheorem.cited_leg
 #print axioms CoordinationCompatibilityTheorem.headline
 #print axioms CoordinationCompatibilityTheorem.witness_concrete
 

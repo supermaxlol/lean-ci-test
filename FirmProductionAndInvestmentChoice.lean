@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import CapacityReplacement
+import OperatorCapacityInvestment
 
 /-!
 # Firm production and investment choice (Stage 1558)
@@ -22,19 +22,15 @@ Overlap: landed `FirmSupply`, `CapacityReplacement` and `ContractsToProduction` 
 * `replacement_covered_iff`
 * `retained_add_investment`
 * `underinvestment_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `OperatorCapacityInvestment.best_response_iff`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** profit, investment, depreciation, capital, and the depreciation path quantities in the cited leg.
+**Supplied:** profit, investment, depreciation, capital, and the depreciation path quantities in the headline.
 **Derived:** retained profit, the replacement gap, its threshold form, and the NEGATIVE.
 
-**Built on.** `CapacityReplacement`: `CapacityReplacement.replacement_holds`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `OperatorCapacityInvestment.best_response_iff`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -70,18 +66,19 @@ theorem underinvestment_NEGATIVE :
     replacementGap 5 (1 / 10) 100 < 0 ∧ 0 < retainedProfit 50 5 := by
   unfold replacementGap retainedProfit; norm_num
 
-/-- Cited landed leg: investing depreciation times capital holds the
-capital stock constant (`CapacityReplacement.replacement_holds`). -/
-theorem cited_leg (δ K0 : ℝ) (t : ℕ) :
-    CapacityReplacement.K δ (δ * K0) K0 t = K0 :=
-  CapacityReplacement.replacement_holds δ K0 t
-
-theorem headline (investment depreciation capital δ K0 : ℝ) (t : ℕ) :
-    (0 ≤ replacementGap investment depreciation capital ↔
-      depreciation * capital ≤ investment) ∧
-    CapacityReplacement.K δ (δ * K0) K0 t = K0 :=
-  ⟨replacement_covered_iff investment depreciation capital,
-   cited_leg δ K0 t⟩
+theorem headline {J : Type*} [Fintype J] [DecidableEq J] {M c u : ℝ}
+    (hM : 0 < M) (hw : 0 < c + u) {K : J → ℝ} (hK : ∀ i, 0 ≤ K i) (j : J)
+    (hBR : ∀ y : ℝ, 0 ≤ y →
+      OperatorCapacityInvestment.investPayoff M c u (Function.update K j y) j ≤
+        OperatorCapacityInvestment.investPayoff M c u K j) :
+    retainedProfit M ((c + u) * ∑ i, K i) ≤ 0 ∨
+      (0 < K j ∧ M * (∑ i ∈ Finset.univ.erase j, K i) = (c + u) * (∑ i, K i) ^ 2) := by
+  have h := (OperatorCapacityInvestment.best_response_iff hM hw hK j).mp hBR
+  rcases h with ⟨-, hle⟩ | h2
+  · left
+    unfold retainedProfit
+    linarith
+  · exact Or.inr h2
 
 theorem witness_concrete :
     replacementGap 10 (1 / 10) 100 = 0 ∧ retainedProfit 50 10 = 40 := by
@@ -92,7 +89,6 @@ theorem witness_concrete :
 #print axioms FirmProductionAndInvestmentChoice.replacement_covered_iff
 #print axioms FirmProductionAndInvestmentChoice.retained_add_investment
 #print axioms FirmProductionAndInvestmentChoice.underinvestment_NEGATIVE
-#print axioms FirmProductionAndInvestmentChoice.cited_leg
 #print axioms FirmProductionAndInvestmentChoice.headline
 #print axioms FirmProductionAndInvestmentChoice.witness_concrete
 

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import DistributionalIncidenceAndLossAllocation
 
 /-!
 # Concentrated private ownership regime (Stage 1447)
@@ -36,8 +36,6 @@ matched baseline rather than a rhetorical one.
 * `per_capita_gap`: the owner minus non-owner per-capita gap at stated group sizes, in closed form.
 * `positive_output_below_floor_NEGATIVE (NEGATIVE)`: surplus `100` with owner share `9/10` leaves non-owners `10`, below a floor of `20`, although output is positive.
 * `concentrated_private_ownership_regime (headline)`: total distribution, the floor threshold and monotonicity joined.
-* `cited_distribution_leg`: the landed Stage 250 distribution identity,
-  cited whole, not re-derived.
 * `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
 **Supplied:** the distributable surplus, the owner share, group sizes and the stated floor. No production function, price system, tax, transfer or political process is supplied; the surplus is the amount available for distribution after whatever production and maintenance the earlier milestones establish.
@@ -48,6 +46,11 @@ matched baseline rather than a rhetorical one.
 **Status: PARTIAL.** The two-group stated-numbers layer is complete as stated. Not yet joined: within-group inequality, market power and pricing by concentrated owners, political capture, endogenous accumulation of the owner share (Milestone 24), demand feedback from low non-owner income (Milestone 25), and any general-equilibrium closure.
 
 **Not claimed.** No claim that concentration must arise, that it is inefficient or unjust in any welfare sense not stated here, that non-owners receive no transfers in a real economy, or any number about a real country, firm or household. The witness numbers are illustrative stated numbers, not measurements.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`DistributionalIncidenceAndLossAllocation.package_exhaustion`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace ConcentratedPrivateOwnershipRegime
@@ -128,17 +131,21 @@ theorem witness_concrete :
 #print axioms ConcentratedPrivateOwnershipRegime.concentrated_private_ownership_regime
 #print axioms ConcentratedPrivateOwnershipRegime.witness_concrete
 
-/-- Cited landed leg: with zero labour income, total household wealth is
-exactly the distributed profit when ownership shares sum to one
-(`OwnershipDistribution.total_wealth`, Stage 250). Cited, not re-derived. -/
-theorem cited_distribution_leg {H : Type*} [Fintype H] (θ : H → ℝ) (Y : ℝ)
-    (hθ : ∑ h, θ h = 1) :
-    ∑ h, OwnershipDistribution.wealth (fun _ => 0) θ Y h = Y := by
-  have h := OwnershipDistribution.total_wealth (fun _ => (0 : ℝ)) θ Y hθ
-  simpa using h
-
-#print axioms ConcentratedPrivateOwnershipRegime.cited_distribution_leg
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `DistributionalIncidenceAndLossAllocation.package_exhaustion`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {S : Type*} {κ : Type*} [Fintype S]
+  [Fintype κ] (P : DistributionalIncidenceAndLossAllocation.IncidencePackage S κ) (π : S → ℝ),
+  (∀ (s : S), DistributionalIncidenceAndLossAllocation.totalIncidence P s = P.loss s) ∧
+    DistributionalIncidenceAndLossAllocation.expectedTotalIncidence P π =
+        DistributionalIncidenceAndLossAllocation.expectedLoss P π ∧
+      ∑ k, ∑ s, π s * P.inc k s = ∑ s, π s * P.loss s :=
+  @DistributionalIncidenceAndLossAllocation.package_exhaustion
+#print axioms ConcentratedPrivateOwnershipRegime.headline_bridge
 
 end ConcentratedPrivateOwnershipRegime

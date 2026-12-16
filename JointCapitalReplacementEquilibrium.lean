@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `JointReplacement` and `jointTotal` / `jointSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `CapacityReplacement.gap_closed`)
 
 **Supplied:** sector stocks and replacements.
 **Derived:** joint total, slack over joint due, NEGATIVE.
 
-**Built on.** `CapacityReplacement.gap_closed`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `CapacityReplacement.gap_closed`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,16 +77,13 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < jointTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ jointSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [jointTotal, jointSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    CapacityReplacement.K (1 / 10) 2 20 2 - 2 / (1 / 10 : ℝ) =
-      (1 - 1 / 10) ^ 2 * (20 - 2 / (1 / 10)) :=
-  CapacityReplacement.gap_closed (by norm_num) 2 20 2
-
-theorem headline (a : JointReplacement) (h : a.jointDue < jointTotal a) :
-    0 < jointSlack a ∧ CapacityReplacement.K (1 / 10) 2 20 2 - 2 / (1 / 10 : ℝ) =
-      (1 - 1 / 10) ^ 2 * (20 - 2 / (1 / 10)) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline {δ : ℝ} (a : JointReplacement) (hδ : δ ≠ 0)
+    (I K0 : ℝ) (t : ℕ)
+    (hlink : jointTotal a = CapacityReplacement.K δ I K0 t) :
+    jointSlack a = I / δ + (1 - δ) ^ t * (K0 - I / δ) - a.jointDue := by
+  have h := CapacityReplacement.gap_closed hδ I K0 t
+  unfold jointSlack
+  linarith
 
 theorem witness_concrete :
     0 < jointSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ jointSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -102,6 +100,5 @@ end JointCapitalReplacementEquilibrium
 #print axioms JointCapitalReplacementEquilibrium.slack_pos_iff
 #print axioms JointCapitalReplacementEquilibrium.slack_nonneg_of_due_le_total
 #print axioms JointCapitalReplacementEquilibrium.positive_total_negative_slack_NEGATIVE
-#print axioms JointCapitalReplacementEquilibrium.cited_leg
 #print axioms JointCapitalReplacementEquilibrium.headline
 #print axioms JointCapitalReplacementEquilibrium.witness_concrete

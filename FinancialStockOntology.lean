@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `StockLedger` and `totalStocks` / `stockSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `EscPrimitives.price_not_probability`)
 
 **Supplied:** financial stock totals by type.
 **Derived:** aggregate stocks, slack over settlement due, NEGATIVE.
 
-**Built on.** `EscPrimitives.price_not_probability`; ESC not redefined, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `EscPrimitives.price_not_probability`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,9 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < totalStocks ⟨10, 10, 10, 10, 10, 60⟩ ∧ stockSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [totalStocks, stockSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧ q 0 = 3 :=
-  EscPrimitives.price_not_probability 3 (by norm_num)
-
-theorem headline (a : StockLedger) (h : a.settlementDue < totalStocks a) :
-    0 < stockSlack a ∧ ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧ q 0 = 3 :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline (a : StockLedger) (hpos : 0 < totalStocks a) :
+    ∃ q : Fin 2 → ℝ, (∀ s, 0 < q s) ∧ q 0 = totalStocks a :=
+  EscPrimitives.price_not_probability (totalStocks a) hpos
 
 theorem witness_concrete :
     0 < stockSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ stockSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +96,5 @@ end FinancialStockOntology
 #print axioms FinancialStockOntology.slack_pos_iff
 #print axioms FinancialStockOntology.slack_nonneg_of_due_le_total
 #print axioms FinancialStockOntology.positive_total_negative_slack_NEGATIVE
-#print axioms FinancialStockOntology.cited_leg
 #print axioms FinancialStockOntology.headline
 #print axioms FinancialStockOntology.witness_concrete

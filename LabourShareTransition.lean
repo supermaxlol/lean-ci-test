@@ -195,6 +195,16 @@ theorem witness_nonvacuous :
   · unfold labourShare wageBill capitalIncome; norm_num
   · exact share_at_one 60 30 30
 
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `AutomationOwnership.income_tendsto`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H : Type*} [Fintype H] (wsh θ : H → ℝ) (R : ℝ) (h : H),
+  Filter.Tendsto (fun lam => AutomationOwnership.income wsh θ R lam h) (nhds 0) (nhds (θ h * R)) :=
+  @AutomationOwnership.income_tendsto
+#print axioms LabourShareTransition.headline_bridge
+
 end LabourShareTransition
 
 #print axioms LabourShareTransition.share_antitone

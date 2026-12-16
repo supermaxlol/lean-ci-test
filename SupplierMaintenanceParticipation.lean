@@ -21,19 +21,15 @@ Overlap: landed `SupplierFee` and `CapacityReplacement`, and the separate draft 
 * `participates_iff`
 * `net_mono_fee`
 * `fee_below_cost_NEGATIVE`
-* `cited_leg`
-* `headline`
+* `headline` (proof uses `SupplierFee.fee_exists`)
 * `witness_concrete`
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal result of this layer with `cited_leg`,
-the landed result cited whole and not re-derived.
+The NEGATIVE and the concrete witness are among the results above.
 
-**Supplied:** the maintenance fee, maintenance cost, and the supplier state quantities and fee in the cited leg.
+**Supplied:** the maintenance fee, maintenance cost, and the supplier state quantities and fee in the headline.
 **Derived:** supplier net gain, the participation threshold, fee monotonicity, and the NEGATIVE.
 
-**Built on.** `SupplierFee`: `SupplierFee.g_le_full`, cited whole through
-`cited_leg` and composed in `headline`.
+**Built on.** `SupplierFee.fee_exists`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** The stated layer above is complete as stated. Not
 yet joined: the full canonical TEER state and transition, derivation of
@@ -64,22 +60,17 @@ theorem fee_below_cost_NEGATIVE :
     supplierNet 40 55 = -15 ∧ supplierNet 40 55 < 0 := by
   unfold supplierNet; norm_num
 
-/-- Cited landed leg: supplier value at a fee is at most the full
-pass-through value (`SupplierFee.g_le_full`), cited whole. -/
-theorem cited_leg {Sx : Type*} [Fintype Sx] {π n : Sx → ℝ} {W0 c f : ℝ}
-    (hπ : ∀ s, 0 ≤ π s) (hn : ∀ s, 0 ≤ n s) (hc : c < W0)
-    (hf : 0 ≤ f) :
-    SupplierFee.g π n W0 c f ≤
-      ∑ s, π s * Real.log (W0 - c + n s) :=
-  SupplierFee.g_le_full hπ hn hc hf
-
-theorem headline {Sx : Type*} [Fintype Sx] {π n : Sx → ℝ} {W0 c f : ℝ}
-    (hπ : ∀ s, 0 ≤ π s) (hn : ∀ s, 0 ≤ n s) (hc : c < W0)
-    (hf : 0 ≤ f) (fee cost : ℝ) :
-    (0 ≤ supplierNet fee cost ↔ cost ≤ fee) ∧
-    SupplierFee.g π n W0 c f ≤
-      ∑ s, π s * Real.log (W0 - c + n s) :=
-  ⟨participates_iff fee cost, cited_leg hπ hn hc hf⟩
+theorem headline {Sx : Type*} [Fintype Sx] {π n : Sx → ℝ} {W0 c : ℝ}
+    (hn : ∀ s, 0 ≤ n s) (hcW : c < W0) (hc0 : 0 < c)
+    (hπ : ∑ s, π s = 1)
+    (hG : Real.log W0 ≤ ∑ s, π s * Real.log (W0 - c + n s)) :
+    ∃ f ∈ Set.Icc (0 : ℝ) (∑ s, n s),
+      SupplierFee.g π n W0 c f = Real.log W0 ∧ supplierNet f c ≤ (∑ s, n s) - c := by
+  obtain ⟨f, hf, hg⟩ := SupplierFee.fee_exists hn hcW hc0 hπ hG
+  refine ⟨f, hf, hg, ?_⟩
+  unfold supplierNet
+  have hle : f ≤ ∑ s, n s := (Set.mem_Icc.mp hf).2
+  linarith
 
 theorem witness_concrete :
     supplierNet 70 55 = 15 ∧ 0 ≤ supplierNet 70 55 := by
@@ -89,7 +80,6 @@ theorem witness_concrete :
 #print axioms SupplierMaintenanceParticipation.participates_iff
 #print axioms SupplierMaintenanceParticipation.net_mono_fee
 #print axioms SupplierMaintenanceParticipation.fee_below_cost_NEGATIVE
-#print axioms SupplierMaintenanceParticipation.cited_leg
 #print axioms SupplierMaintenanceParticipation.headline
 #print axioms SupplierMaintenanceParticipation.witness_concrete
 

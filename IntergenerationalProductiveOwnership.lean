@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
+import EndogenousWealthDistribution
 
 /-!
 # Intergenerational productive ownership (Stage 1435)
@@ -43,6 +44,11 @@ and household formation, mortality and population dynamics.
 
 **Not claimed.** No claim about inheritance law, family structure, or
 any real intergenerational distribution.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`EndogenousWealthDistribution.inheritance_joined`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace IntergenerationalProductiveOwnership
@@ -96,6 +102,25 @@ theorem witness_concrete :
     by norm_num [heirShare]⟩
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `EndogenousWealthDistribution.inheritance_joined`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {k wmin wmax : ℝ} {x : ℕ → ℝ},
+  wmax < k * wmin →
+    2 ≤ k →
+      0 < wmin →
+        0 < wmax →
+          0 ≤ x 0 →
+            (∀ (t : ℕ), x (t + 1) ≤ wmax / (k * wmin) * x t) →
+              (∀ (t : ℕ), 0 ≤ x t) →
+                Filter.Tendsto x Filter.atTop (nhds 0) ∧
+                  Filter.Tendsto (Inheritance.divide k (x 0)) Filter.atTop (nhds 0) ∧
+                    ∀ (g s0 : ℝ) (n : ℕ), 1 + g ≠ 0 → ControlInheritance.iter g 0 (1 / 2) s0 n = s0 :=
+  @EndogenousWealthDistribution.inheritance_joined
+#print axioms IntergenerationalProductiveOwnership.headline_bridge
 
 end IntergenerationalProductiveOwnership
 

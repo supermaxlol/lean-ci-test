@@ -19,12 +19,13 @@ ESC settlement, organs, or Gamma.
 * `DepreciationLedger` and `depreciationTotal` / `depreciationSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
 * `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
-* `cited_leg`, `headline` (headline proof uses `cited_leg`), `witness_concrete`
+* `headline` (proof uses `DepreciationGolden.D_pos`)
 
 **Supplied:** depreciation by cause and investment.
 **Derived:** depreciation total, slack over replacement due, NEGATIVE.
 
-**Built on.** `DepreciationGolden.D_pos`, instantiated as `cited_leg` and used in `headline`.
+
+**Built on.** `DepreciationGolden.D_pos`, used directly in the `headline` proof; the scalar quantity is linked to the existing quantity by hypothesis, not conjoined as a separate leg.
 
 **Status: PARTIAL.** Scalar layer complete as stated; joining to the full
 TEER state dynamics, measured quantities, and neighbouring stages
@@ -76,14 +77,13 @@ theorem positive_total_negative_slack_NEGATIVE :
     0 < depreciationTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ depreciationSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
   simp only [depreciationTotal, depreciationSlack]; norm_num
 
-/-- Cited existing leg, instantiated; used in `headline`. -/
-theorem cited_leg :
-    0 < 1 - (9 / 10 : ℝ) * (1 - 1 / 10) :=
-  DepreciationGolden.D_pos (9 / 10) (1 / 10) (by norm_num) (by norm_num) (by norm_num)
-
-theorem headline (a : DepreciationLedger) (h : a.replacementDue < depreciationTotal a) :
-    0 < depreciationSlack a ∧ 0 < 1 - (9 / 10 : ℝ) * (1 - 1 / 10) :=
-  ⟨(slack_pos_iff a).2 h, cited_leg⟩
+theorem headline (a : DepreciationLedger) (β δ : ℝ)
+    (hβ : 0 < β) (hβ1 : β < 1) (hδ0 : 0 ≤ δ)
+    (hlink : depreciationTotal a = 1 - β * (1 - δ))
+    (hdue : a.replacementDue ≤ 0) : 0 < depreciationSlack a := by
+  have h := DepreciationGolden.D_pos β δ hβ hβ1 hδ0
+  rw [slack_pos_iff]
+  linarith
 
 theorem witness_concrete :
     0 < depreciationSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ depreciationSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
@@ -100,6 +100,5 @@ end EndogenousCapitalDepreciation
 #print axioms EndogenousCapitalDepreciation.slack_pos_iff
 #print axioms EndogenousCapitalDepreciation.slack_nonneg_of_due_le_total
 #print axioms EndogenousCapitalDepreciation.positive_total_negative_slack_NEGATIVE
-#print axioms EndogenousCapitalDepreciation.cited_leg
 #print axioms EndogenousCapitalDepreciation.headline
 #print axioms EndogenousCapitalDepreciation.witness_concrete

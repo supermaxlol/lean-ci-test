@@ -11,40 +11,36 @@ import CanonicalEconomicState
 Roadmap 1467--1516 (Full Formula), Stage 1514: `FormulaEmpiricalGate`. This is a
 separate draft for that roadmap; it is not integrated into the formal
 library and it does not claim the neighbouring draft stages, which are
-cited in prose only where named. The formula is
+headline in prose only where named. The formula is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel
 V-infinity, the intersection of the finite-horizon approximations
 V_{n+1} = V_n intersect Pre(V_n). This stage composes the landed base
-only: it imports existing formal modules and cites a landed result
-whole through `citedAccessors`; it does not redefine the canonical state,
+only: it imports existing formal modules and wires its headline to a landed result; it does not redefine the canonical state,
 the viability kernel, the ESC layer or the organs.
 
 **Results.** The stage theorems below derive, in order, the stated
 quantities for this stage, their monotonicity or threshold form, a
 NEGATIVE showing the headline does not hold without its hypotheses,
 the headline assembly, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived.
+numbers. The headline landed leg is composed, not re-derived.
 
 **Supplied:** stated persistence, detachment and enlargement scores with stated thresholds.
 **Derived:** the gate implication from all legs passing and the NEGATIVE.
 
-**Built on.** `CanonicalEconomicState`, cited whole
-through the qualified name in `citedAccessors`; neighbouring draft stages
-1467--1516 are prose-cited only, not imported.
+**Built on.** `CanonicalEconomicState`, wired into the headline; neighbouring draft stages
+1467--1516 are prose-headline only, not imported.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. Joining to measured quantities, where the roadmap requires
+**Status: PARTIAL.** Bridge/interface layer only; the headline is wired to the existing theorem named under Built on, and no duplicate scalar stage is claimed. Joining to measured quantities, where the roadmap requires
 it, is not done in this file and is not claimed.
 
 **Not claimed.** No claim that the empirical gate is passed; this formalises the gate, the measurements that would pass it are not supplied here. The witness numbers are
 illustrative stated numbers, not measurements.
 -/
 
+
 namespace FormulaEmpiricalGate
 
 noncomputable section
-
-abbrev citedAccessors := @CanonicalEconomicState.accessors_eq_fields
 
 /-- Empirical gate: all three stated legs meet their thresholds. -/
 def empiricalGate (persistence detachmentScore enlargement : ℝ) : Prop :=
@@ -64,21 +60,27 @@ theorem two_legs_not_gate_NEGATIVE :
   intro h
   exact lt_irrefl 0 h.2.2
 
-theorem formula_empirical_gate {p d e : ℝ} (h : empiricalGate p d e) :
-    1 / 2 ≤ p ∧ d ≤ 1 / 10 ∧ 0 < e := gate_legs h
+theorem formula_empirical_gate {p d e : ℝ} (h : empiricalGate p d e) {I P J : Type*} (sstate : CanonicalEconomicState.State I P J) :
+    (1 / 2 ≤ p ∧ d ≤ 1 / 10 ∧ 0 < e) ∧
+    (CanonicalEconomicState.capital sstate = sstate.K ∧ CanonicalEconomicState.computeCapacity sstate = sstate.Kc ∧ CanonicalEconomicState.cash sstate = sstate.stocks.cash ∧ CanonicalEconomicState.reserve sstate = sstate.stocks.reserve) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact gate_legs h
+  ·
+    exact ⟨(CanonicalEconomicState.accessors_eq_fields sstate).1, (CanonicalEconomicState.accessors_eq_fields sstate).2.1, (CanonicalEconomicState.accessors_eq_fields sstate).2.2.1, (CanonicalEconomicState.accessors_eq_fields sstate).2.2.2.1⟩
 
 theorem witness_concrete :
     empiricalGate (3 / 4) (1 / 20) 2 := by
   unfold empiricalGate
   norm_num
 
-end
-
-end FormulaEmpiricalGate
-
 #print axioms FormulaEmpiricalGate.empiricalGate
 #print axioms FormulaEmpiricalGate.gate_legs
+#print axioms FormulaEmpiricalGate.gate_of_legs
 #print axioms FormulaEmpiricalGate.two_legs_not_gate_NEGATIVE
 #print axioms FormulaEmpiricalGate.formula_empirical_gate
 #print axioms FormulaEmpiricalGate.witness_concrete
-#print axioms FormulaEmpiricalGate.citedAccessors
+
+end
+
+end FormulaEmpiricalGate
