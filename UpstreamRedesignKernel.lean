@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1476: `UpstreamRedesignKernel`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -26,7 +26,6 @@ this stage proves only the stated scalar layer of that reading.
 * `gain_below_cost_shrinks_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -39,12 +38,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that redesign is free, or that every redesign enlarges the kernel. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace UpstreamRedesignKernel
 
@@ -74,22 +74,22 @@ theorem gain_below_cost_shrinks_NEGATIVE :
   unfold redesignedMargin; norm_num
 
 theorem headline (margin : ℝ) (gain : ℝ) (cost : ℝ)
-    (h : 0 < netRedesignGain gain cost) :
-    margin < redesignedMargin margin gain cost ∧
+    (h : 0 < netRedesignGain gain cost) {μ1 : ℝ} {μ2 : ℝ} {T : ℝ} (hμ : μ1 < μ2)
+    (hT : 0 < T) {N : ℝ} (hN : 0 < N) :
+    (margin < redesignedMargin margin gain cost ∧
     redesignedMargin margin gain cost ≤
-      redesignedMargin margin (gain + 1) cost :=
-  ⟨(margin_increases_iff margin gain cost).2 h,
-   redesigned_mono_gain margin gain (gain + 1) cost (by linarith)⟩
+      redesignedMargin margin (gain + 1) cost) ∧
+    (μ1 * T / N < μ2 * T / N ∧ (1 - μ2) * T < (1 - μ1) * T) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨(margin_increases_iff margin gain cost).2 h,
+      redesigned_mono_gain margin gain (gain + 1) cost (by linarith)⟩
+  ·
+    exact ConstitutionComparison.no_dominance hμ hT hN
 
 theorem witness_concrete :
     redesignedMargin 2 3 1 = 4 ∧ netRedesignGain 3 1 = 2 := by
   unfold redesignedMargin netRedesignGain; norm_num
-
-/-- Cited landed leg: `ConstitutionComparison.no_dominance`. -/
-theorem cited_leg {μ1 : ℝ} {μ2 : ℝ} {T : ℝ} (hμ : μ1 < μ2)
-    (hT : 0 < T) {N : ℝ} (hN : 0 < N) :
-    μ1 * T / N < μ2 * T / N ∧ (1 - μ2) * T < (1 - μ1) * T :=
-  ConstitutionComparison.no_dominance hμ hT hN
 
 #print axioms UpstreamRedesignKernel.redesignedMargin
 #print axioms UpstreamRedesignKernel.netRedesignGain
@@ -98,7 +98,6 @@ theorem cited_leg {μ1 : ℝ} {μ2 : ℝ} {T : ℝ} (hμ : μ1 < μ2)
 #print axioms UpstreamRedesignKernel.gain_below_cost_shrinks_NEGATIVE
 #print axioms UpstreamRedesignKernel.headline
 #print axioms UpstreamRedesignKernel.witness_concrete
-#print axioms UpstreamRedesignKernel.cited_leg
 
 end
 

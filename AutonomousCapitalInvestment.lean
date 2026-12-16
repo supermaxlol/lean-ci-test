@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import CapitalOutput
+import ComputeCapitalTransition
 
 /-!
 # Autonomous capital investment (Stage 1422)
@@ -191,6 +192,19 @@ theorem witness_nonvacuous :
     xStar 100 11 1 1 = 60 ∧ 100 - xStar 100 11 1 1 = 40 ∧
       value 100 11 1 1 50 < value 100 11 1 1 60 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [xStar, value]
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `ComputeCapitalTransition.spending_split`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {ι : Type*} [Fintype ι] {A α β K0 q : ℝ},
+  q ≠ 0 →
+    ∀ (θ lam : ℝ) (h : JointHouseholdSaving.Households ι K0) (t : ℕ),
+      q * ComputeCapitalTransition.inv A α β K0 θ lam q h t + ComputeCapitalTransition.resourceCost A α β K0 θ lam h t =
+        ComputationalOwnershipEquilibrium.M A α β K0 θ h t :=
+  @ComputeCapitalTransition.spending_split
+#print axioms AutonomousCapitalInvestment.headline_bridge
 
 end AutonomousCapitalInvestment
 

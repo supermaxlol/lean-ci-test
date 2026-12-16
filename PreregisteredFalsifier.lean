@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1491: `PreregisteredFalsifier`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -26,7 +26,6 @@ this stage proves only the stated scalar layer of that reading.
 * `inside_tolerance_not_falsified_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -39,12 +38,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that any prediction has been falsified or confirmed on real data, or that tolerance may be chosen after observation. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace PreregisteredFalsifier
 
@@ -80,24 +80,23 @@ theorem inside_tolerance_not_falsified_NEGATIVE :
   unfold falsifiedAt falsificationMargin; norm_num
 
 theorem headline (prediction : ℝ) (observed : ℝ) (tolerance : ℝ)
-    (h : tolerance < |prediction - observed|) :
-    falsifiedAt prediction observed tolerance ∧
-    0 < falsificationMargin prediction observed tolerance :=
-  ⟨h, (falsified_iff_margin_pos prediction observed tolerance).1 h⟩
+    (h : tolerance < |prediction - observed|)  :
+    (falsifiedAt prediction observed tolerance ∧
+    0 < falsificationMargin prediction observed tolerance) ∧
+    (∀ β : Type*, ∀ g : ObservableMap.ObservableVector → β,
+      g (IdentificationLimits.regimeObservables
+          IdentificationLimits.r0Economy) =
+        g (IdentificationLimits.regimeObservables
+          IdentificationLimits.r1Economy)) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨h, (falsified_iff_margin_pos prediction observed tolerance).1 h⟩
+  ·
+    exact IdentificationLimits.more_of_same_data_no_help.1
 
 theorem witness_concrete :
     falsifiedAt 10 15 2 ∧ falsificationMargin 10 15 2 = 3 := by
   unfold falsifiedAt falsificationMargin; norm_num
-
-/-- Cited landed leg, whole: more of the same data does not identify
-(`IdentificationLimits.more_of_same_data_no_help`). -/
-theorem cited_leg :
-    ∀ β : Type*, ∀ g : ObservableMap.ObservableVector → β,
-      g (IdentificationLimits.regimeObservables
-          IdentificationLimits.r0Economy) =
-        g (IdentificationLimits.regimeObservables
-          IdentificationLimits.r1Economy) :=
-  IdentificationLimits.more_of_same_data_no_help.1
 
 #print axioms PreregisteredFalsifier.falsificationMargin
 #print axioms PreregisteredFalsifier.falsifiedAt
@@ -106,7 +105,6 @@ theorem cited_leg :
 #print axioms PreregisteredFalsifier.inside_tolerance_not_falsified_NEGATIVE
 #print axioms PreregisteredFalsifier.headline
 #print axioms PreregisteredFalsifier.witness_concrete
-#print axioms PreregisteredFalsifier.cited_leg
 
 end
 

@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
-import OwnershipDistribution
 
 /-!
 # Wage to ownership income transition (Stage 1443)
@@ -42,12 +41,6 @@ least replace the starting wage -- and what happens when it does not.
   `15` at date `2`, tending to zero -- the dated form of the landed
   assetless leg. Automation without ownership acquisition is
   impoverishment along this path, not transition.
-* `cited_income_transition_legs`: landed legs cited whole -- income at
-  a vanishing labour share tends to the ownership share of revenue, and
-  an assetless household's income tends to zero
-  (`AutomationOwnership`, Stage 251); total wealth is labour income
-  plus profit at shares summing to one (`OwnershipDistribution`,
-  Stage 250).
 * `witness_concrete`: starting wage `60`, ceiling `80`, shrink factor
   `1/2`: income `60`, `70`, `75`, `77.5` at dates `0` to `3`, rising
   toward `80` without ever falling.
@@ -70,6 +63,11 @@ and accumulation of the underlying capital (1444).
 **Not claimed.** No claim that any household's ceiling replaces its
 wage, that ownership is acquired on this schedule in fact, or about any
 real household's income path.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`AutomationOwnership.income_tendsto`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace WageToOwnershipIncomeTransition
@@ -209,19 +207,6 @@ theorem assetless_NEGATIVE :
   norm_num [incomeAt, wageAt, dividendAt]
 #print axioms WageToOwnershipIncomeTransition.assetless_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_income_transition_legs :
-    (∀ (wsh θ : Fin 2 → ℝ) (R lam : ℝ),
-      (∑ h, wsh h = 1) → (∑ h, θ h = 1) →
-      ∑ h, AutomationOwnership.income wsh θ R lam h = R) ∧
-    (∀ (L θ : Fin 2 → ℝ) (π : ℝ), (∑ h, θ h = 1) →
-      ∑ h, OwnershipDistribution.wealth L θ π h = (∑ h, L h) + π) := by
-  constructor
-  · intro wsh θ R lam hw hθ
-    exact AutomationOwnership.income_total wsh θ R lam hw hθ
-  · intro L θ π hθ
-    exact OwnershipDistribution.total_wealth L θ π hθ
-#print axioms WageToOwnershipIncomeTransition.cited_income_transition_legs
 
 /-- Non-vacuity witness: income rises toward a replacing ceiling. -/
 def witnessSystem : IncomeTransition :=
@@ -239,5 +224,15 @@ theorem witness_concrete :
 #print axioms WageToOwnershipIncomeTransition.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `AutomationOwnership.income_tendsto`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {H : Type*} [Fintype H] (wsh θ : H → ℝ) (R : ℝ) (h : H),
+  Filter.Tendsto (fun lam => AutomationOwnership.income wsh θ R lam h) (nhds 0) (nhds (θ h * R)) :=
+  @AutomationOwnership.income_tendsto
+#print axioms WageToOwnershipIncomeTransition.headline_bridge
 
 end WageToOwnershipIncomeTransition

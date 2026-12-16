@@ -11,40 +11,36 @@ import WholeDomainSuccessorClosure
 Roadmap 1467--1516 (Full Formula), Stage 1504: `BoundaryCrisisGap`. This is a
 separate draft for that roadmap; it is not integrated into the formal
 library and it does not claim the neighbouring draft stages, which are
-cited in prose only where named. The formula is
+headline in prose only where named. The formula is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel
 V-infinity, the intersection of the finite-horizon approximations
 V_{n+1} = V_n intersect Pre(V_n). This stage composes the landed base
-only: it imports existing formal modules and cites a landed result
-whole through `citedKernelSubset`; it does not redefine the canonical state,
+only: it imports existing formal modules and wires its headline to a landed result; it does not redefine the canonical state,
 the viability kernel, the ESC layer or the organs.
 
 **Results.** The stage theorems below derive, in order, the stated
 quantities for this stage, their monotonicity or threshold form, a
 NEGATIVE showing the headline does not hold without its hypotheses,
 the headline assembly, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived.
+numbers. The headline landed leg is composed, not re-derived.
 
 **Supplied:** the practical viability set and the kernel set, as stated sets.
 **Derived:** gap containment, gap exclusion from the kernel, and the NEGATIVE.
 
-**Built on.** `WholeDomainSuccessorClosure`, cited whole
-through the qualified name in `citedKernelSubset`; neighbouring draft stages
-1467--1516 are prose-cited only, not imported.
+**Built on.** `WholeDomainSuccessorClosure`, wired into the headline; neighbouring draft stages
+1467--1516 are prose-headline only, not imported.
 
-**Status: PROVED (as stated).** The stated layer of this stage is complete as
-stated. Joining to measured quantities, where the roadmap requires
+**Status: PARTIAL.** Bridge/interface layer only; the headline is wired to the existing theorem named under Built on, and no duplicate scalar stage is claimed. Joining to measured quantities, where the roadmap requires
 it, is not done in this file and is not claimed.
 
 **Not claimed.** No claim that the gap incubates crisis in a measured system; the set geometry is proved, the dynamics is not claimed. The witness numbers are
 illustrative stated numbers, not measurements.
 -/
 
+
 namespace BoundaryCrisisGap
 
 noncomputable section
-
-abbrev citedKernelSubset := @WholeDomainSuccessorClosure.kernel_subset_domain
 
 /-- Crisis gap: practically viable states outside the kernel. -/
 def crisisGap {α : Type*} (Vp Vstar : Set α) : Set α := Vp \ Vstar
@@ -70,9 +66,14 @@ theorem practical_not_kernel_NEGATIVE :
   simp
 
 theorem boundary_crisis_gap {α : Type*} (Vp Vstar : Set α) {s : α}
-    (hs : s ∈ crisisGap Vp Vstar) :
-    s ∈ Vp ∧ s ∉ Vstar :=
-  ⟨gap_subset_practical Vp Vstar hs, gap_disjoint_kernel hs⟩
+    (hs : s ∈ crisisGap Vp Vstar) {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) :
+    (s ∈ Vp ∧ s ∉ Vstar) ∧
+    (WholeDomainSuccessorClosure.SuccessorViabilityKernel (P := P) par menu b ⊆ InvariantDomainAndTruncation.InvariantStates (P := P) par menu b) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨gap_subset_practical Vp Vstar hs, gap_disjoint_kernel hs⟩
+  ·
+    exact WholeDomainSuccessorClosure.kernel_subset_domain par menu b
 
 theorem witness_concrete :
     crisisGap ({0, 1} : Set ℕ) {1} = {0} := by
@@ -80,13 +81,25 @@ theorem witness_concrete :
   ext s
   simp
 
-end
+def crisisGapOfKernel {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) : Set (ESCBookBudgetDynamics.EndogenousState I P J) :=
+  InvariantDomainAndTruncation.InvariantStates (P := P) par menu b \ WholeDomainSuccessorClosure.SuccessorViabilityKernel (P := P) par menu b
 
-end BoundaryCrisisGap
+theorem crisis_gap_disjoint_kernel {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) :
+    Disjoint (crisisGapOfKernel par menu b)
+      (WholeDomainSuccessorClosure.SuccessorViabilityKernel (P := P) par menu b) := by
+  unfold crisisGapOfKernel
+  exact Set.disjoint_sdiff
 
 #print axioms BoundaryCrisisGap.crisisGap
 #print axioms BoundaryCrisisGap.gap_subset_practical
+#print axioms BoundaryCrisisGap.gap_disjoint_kernel
+#print axioms BoundaryCrisisGap.gap_empty_of_subset
 #print axioms BoundaryCrisisGap.practical_not_kernel_NEGATIVE
 #print axioms BoundaryCrisisGap.boundary_crisis_gap
 #print axioms BoundaryCrisisGap.witness_concrete
-#print axioms BoundaryCrisisGap.citedKernelSubset
+#print axioms BoundaryCrisisGap.crisisGapOfKernel
+#print axioms BoundaryCrisisGap.crisis_gap_disjoint_kernel
+
+end
+
+end BoundaryCrisisGap

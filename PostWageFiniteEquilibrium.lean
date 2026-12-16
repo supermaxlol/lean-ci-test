@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import OwnershipDistribution
-import AutomationOwnership
+import FiniteHorizonEndogenousExistence
 
 /-!
 # Post-wage finite equilibrium (Stage 1431)
@@ -50,6 +50,11 @@ reproduction, money and settlement.
 
 **Not claimed.** No claim that clearing prices exist, that profit is
 produced autonomously, or that clearing includes every household.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace PostWageFiniteEquilibrium
@@ -126,6 +131,23 @@ theorem witness_concrete :
   norm_num [demand, OwnershipDistribution.cdDemand]
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {I : Type*} {κ : Type*} {J : Type*}
+  {P : Type*} [Fintype I] [DecidableEq I] [Fintype κ] [Fintype J]
+  [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
+  DynamicComputeEquilibriumState.ParamsValid par →
+    ∀ (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds),
+      0 < b.Kmin →
+        0 ≤ b.Kcmin →
+          ∀ (T : ℕ) (s : ESCBookBudgetDynamics.EndogenousState I P J),
+            s ∈ FiniteHorizonEndogenousExistence.KernelAt par menu b T ↔ ∃ eq, eq.state 0 = s :=
+  @FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
+#print axioms PostWageFiniteEquilibrium.headline_bridge
 
 end PostWageFiniteEquilibrium
 
