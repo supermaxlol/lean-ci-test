@@ -12,23 +12,18 @@ Full Formula roadmap 1467--1516, Stage 1470: `ViabilityKernelNonempty`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is bridge_headline as a bridge leg
+(`bridge_headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
-this stage proves only the stated scalar layer of that reading.
+this file is a bridge/interface file only: duplicate scalar content is removed, and only the bridge corollary, NEGATIVE and witness remain.
 
 **Results.**
 
 * `KernelMargins`
 * `weakestMargin`
-* `weakest_le_domain`
-* `weakest_le_successor`
-* `weakest_pos_of_all_pos`
-* `all_pos_of_weakest_pos`
 * `boundary_not_interior_NEGATIVE`
-* `headline`
 * `witness_concrete`
-* `cited_leg`
+* `bridge_headline`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -41,12 +36,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-mentioned only and not
 imported here.
 
 **Not claimed.** No claim that every domain state is in the kernel (Stage 1324 NEGATIVE says otherwise), or compactness of the kernel. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace ViabilityKernelNonempty
 
@@ -60,56 +56,25 @@ structure KernelMargins where
 def weakestMargin (m : KernelMargins) : ℝ :=
   min (min m.domainMargin m.successorMargin) m.floorMargin
 
-theorem weakest_le_domain (m : KernelMargins) :
-    weakestMargin m ≤ m.domainMargin :=
-  le_trans (min_le_left _ _) (min_le_left _ _)
-
-theorem weakest_le_successor (m : KernelMargins) :
-    weakestMargin m ≤ m.successorMargin :=
-  le_trans (min_le_left _ _) (min_le_right _ _)
-
-theorem weakest_pos_of_all_pos (m : KernelMargins)
-    (h1 : 0 < m.domainMargin) (h2 : 0 < m.successorMargin)
-    (h3 : 0 < m.floorMargin) : 0 < weakestMargin m :=
-  lt_min (lt_min h1 h2) h3
-
-theorem all_pos_of_weakest_pos (m : KernelMargins)
-    (h : 0 < weakestMargin m) :
-    0 < m.domainMargin ∧ 0 < m.successorMargin ∧ 0 < m.floorMargin :=
-  ⟨lt_of_lt_of_le h (weakest_le_domain m),
-   lt_of_lt_of_le h (weakest_le_successor m),
-   lt_of_lt_of_le h (min_le_right _ _)⟩
-
 /-- NEGATIVE: positive domain margin with zero successor margin is
 boundary, not interior: the weakest margin is zero. -/
 theorem boundary_not_interior_NEGATIVE :
     weakestMargin ⟨1, 0, 1⟩ = 0 ∧ ¬ 0 < weakestMargin ⟨1, 0, 1⟩ := by
   unfold weakestMargin; norm_num
 
-theorem headline (m : KernelMargins)
-    (h1 : 0 < m.domainMargin) (h2 : 0 < m.successorMargin)
-    (h3 : 0 < m.floorMargin) :
-    0 < weakestMargin m ∧ weakestMargin m ≤ m.domainMargin :=
-  ⟨weakest_pos_of_all_pos m h1 h2 h3, weakest_le_domain m⟩
-
 theorem witness_concrete : weakestMargin ⟨1, 2, 3⟩ = 1 ∧
     0 < weakestMargin ⟨1, 2, 3⟩ := by
   unfold weakestMargin; norm_num
 
-/-- Cited landed leg, whole: the Stage 1324 kernel is inhabited at the
-stationary witness (`kernel_nonempty_witness`). -/
-abbrev cited_leg := WholeDomainSuccessorClosure.kernel_nonempty_witness
+/-- Bridge headline: corollary/instantiation of the existing theorem named in the audit; duplicate scalar content removed. PARTIAL interface only. -/
+theorem bridge_headline  :
+    ∃ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1)) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1)) (b : InvariantDomainAndTruncation.DomainBounds) (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit (Fin 1)), s0 ∈ WholeDomainSuccessorClosure.SuccessorViabilityKernel par menu b ∧ s0.K = 1 ∧ s0.Kc = 1 := by obtain ⟨par, menu, b, s0, hk, -, hK, hKc⟩ := WholeDomainSuccessorClosure.kernel_nonempty_witness; exact ⟨par, menu, b, s0, hk, hK, hKc⟩
 
 #print axioms ViabilityKernelNonempty.KernelMargins
 #print axioms ViabilityKernelNonempty.weakestMargin
-#print axioms ViabilityKernelNonempty.weakest_le_domain
-#print axioms ViabilityKernelNonempty.weakest_le_successor
-#print axioms ViabilityKernelNonempty.weakest_pos_of_all_pos
-#print axioms ViabilityKernelNonempty.all_pos_of_weakest_pos
 #print axioms ViabilityKernelNonempty.boundary_not_interior_NEGATIVE
-#print axioms ViabilityKernelNonempty.headline
 #print axioms ViabilityKernelNonempty.witness_concrete
-#print axioms ViabilityKernelNonempty.cited_leg
+#print axioms ViabilityKernelNonempty.bridge_headline
 
 end
 

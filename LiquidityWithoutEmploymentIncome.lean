@@ -3,8 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import FinancingClaims
-import AutomationOwnership
+import EndogenousLiquidityDemand
 
 /-!
 # Liquidity without employment income (Stage 1440)
@@ -40,12 +39,6 @@ is feasible.
   dividends received `50` only after the date, so received by the date
   is `0` and the gap is the full `50`. Ownership income that arrives
   late settles nothing on time.
-* `cited_liquidity_legs`: landed legs cited whole -- par claims above
-  assets leave some holder paid below par, and payment at net asset
-  value pays out exactly the assets (`FinancingClaims`, Stage 1067);
-  an ownership floor gives an income floor (`AutomationOwnership`,
-  Stage 251). A floor on income is not a floor on cash in hand at a
-  date, which is the gap this stage states.
 * `witness_concrete`: payments due `50`, buffer `20`, dividends
   received `40`, later dividends `10`: gap `-10`, settlement feasible
   with `10` to spare, minimum buffer `10`, at zero wages.
@@ -69,6 +62,11 @@ and joint equilibrium (1441).
 dividends arrive on any stated schedule in fact, or that settlement
 systems would fail or succeed. No number about any real household,
 bank or payment system.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`EndogenousLiquidityDemand.optimal_balance`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace LiquidityWithoutEmploymentIncome
@@ -164,20 +162,6 @@ theorem no_buffer_NEGATIVE :
   norm_num [settlementGap, periodIncome]
 #print axioms LiquidityWithoutEmploymentIncome.no_buffer_NEGATIVE
 
-/-- Landed legs, cited whole and not re-derived. -/
-theorem cited_liquidity_legs :
-    (∀ (s : Finset (Fin 2)) (D pay : Fin 2 → ℝ) (A : ℝ),
-      (∑ i ∈ s, pay i ≤ A) → A < ∑ i ∈ s, D i →
-      ∃ i ∈ s, pay i < D i) ∧
-    (∀ (s : Finset (Fin 2)) (D : Fin 2 → ℝ) (A : ℝ),
-      0 < ∑ i ∈ s, D i →
-      ∑ i ∈ s, A * D i / ∑ j ∈ s, D j = A) := by
-  constructor
-  · intro s D pay A hpay hshort
-    exact FinancingClaims.par_trilemma s D pay A hpay hshort
-  · intro s D A hD
-    exact FinancingClaims.nav_total s D A hD
-#print axioms LiquidityWithoutEmploymentIncome.cited_liquidity_legs
 
 /-- Non-vacuity witness: settlement feasible with room to spare. -/
 def witnessSystem : LiquiditySystem :=
@@ -193,5 +177,27 @@ theorem witness_concrete :
 #print axioms LiquidityWithoutEmploymentIncome.witness_concrete
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `EndogenousLiquidityDemand.optimal_balance`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {e : EndogenousLiquidityDemand.LiquidityEconomy},
+  0 < e.shortagePenalty →
+    ∀ (N : ℝ),
+      (∀ (m : ℝ),
+          EndogenousLiquidityDemand.totalCost e N m =
+            e.opportunityCost * N - e.opportunityCost ^ 2 / (2 * e.shortagePenalty) +
+              e.shortagePenalty / 2 * (m - EndogenousLiquidityDemand.optimalBalance e N) ^ 2) ∧
+        EndogenousLiquidityDemand.optimalCost e N =
+            e.opportunityCost * N - e.opportunityCost ^ 2 / (2 * e.shortagePenalty) ∧
+          (∀ (m : ℝ), EndogenousLiquidityDemand.optimalCost e N ≤ EndogenousLiquidityDemand.totalCost e N m) ∧
+            (∀ (m : ℝ),
+                m ≠ EndogenousLiquidityDemand.optimalBalance e N →
+                  EndogenousLiquidityDemand.optimalCost e N < EndogenousLiquidityDemand.totalCost e N m) ∧
+              e.shortagePenalty * (N - EndogenousLiquidityDemand.optimalBalance e N) = e.opportunityCost :=
+  @EndogenousLiquidityDemand.optimal_balance
+#print axioms LiquidityWithoutEmploymentIncome.headline_bridge
 
 end LiquidityWithoutEmploymentIncome

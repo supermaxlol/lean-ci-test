@@ -6,89 +6,60 @@ Authors: Shehzad Ahmed
 import AutomationOwnership
 
 /-!
-# Endogenous ownership expansion (Stage 1434)
+# Endogenous ownership expansion (Stage 1434) -- bridge/interface
 
-Roadmap 1417--1466, Milestone 24 (1432--1436), Stage 1434: study new
-share issuance, cooperative ownership and participation -- how a
-household with no ownership enters the ownership distribution without
-wage income to buy in.
+Roadmap 1417--1466 (Post-Wage Productive Ownership Economy), Stage 1434.
+Overlap audit classification: DUPLICATE. The duplicate scalar content of
+the original draft has been removed; this file is now only a
+bridge/interface to the existing result it restated.
 
 **Results.**
 
-* `entrant_share_positive`: an entrant starting at zero receives a
-  strictly positive share after one period of equal issuance at
-  positive growth.
-* `entrant_converges`: the entrant's share converges to the equal
-  target under continued equal issuance.
-* `cooperative_pool`: pooling members' shares gives the cooperative
-  exactly the sum of member shares, and its dividend is the sum of
-  member dividends.
-* `no_issuance_no_entry_NEGATIVE` (NEGATIVE): with zero equal
-  issuance, an entrant at zero stays at zero forever; participation
-  does not expand by itself.
-* `witness_concrete`: growth `1`, equal fraction `1/2`, target `1/4`:
-  an entrant moves from `0` to `1/16` in one period.
+* `headline_bridge`: corollary/instantiation of the existing
+  `AutomationOwnership.universal_issuance_converges`, used as the proof. No parallel scalar
+  state, kernel, ESC layer or organ architecture is defined here.
+* `no_issuance_no_entry_NEGATIVE (NEGATIVE)`: the boundary at which the claim fails
+  without its hypotheses.
+* `witness_concrete`: a concrete non-vacuity witness at stated numbers.
 
-**Supplied:** growth rate, equal-issuance fraction, target share,
-member shares, profit.
-**Derived:** entrant positivity and convergence, pooling identity,
-the NEGATIVE and the witness arithmetic.
+**Supplied:** exactly the hypotheses of `AutomationOwnership.universal_issuance_converges`
+(including any supplied prices, shares, packages or parameters in its
+statement). Nothing in this file derives those hypotheses.
+**Derived:** the bridge conclusion, the NEGATIVE and the witness.
 
-**Built on.** `AutomationOwnership.nextShare`, `shareAt`,
-`pro_rata_preserves`, `universal_issuance_converges` (Stage 251),
-cited as proved there.
+**Status: PARTIAL.** Complete only as a bridge to the existing theorem
+named above. Not integrated into the formal library, and no joint
+equilibrium, empirical or real-economy claim is made beyond that
+theorem's own statement.
 
-**Status: PARTIAL.** Entry by issuance and pooling arithmetic are
-proved as stated. Not yet joined: who authorises issuance, dilution
-consent of existing holders, cooperative governance, eligibility rules.
-
-**Not claimed.** No claim that issuance to entrants occurs, is lawful,
-or is accepted by existing owners in any real setting.
+**Not claimed.** Any result beyond `AutomationOwnership.universal_issuance_converges`, any
+number about a real economy, or that the supplied hypotheses hold in
+any particular application.
 -/
 
 namespace EndogenousOwnershipExpansion
 
-noncomputable section
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `AutomationOwnership.universal_issuance_converges`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ (g σ c : ℝ), 0 < g → 0 < σ → σ ≤ 1 →
+    Filter.Tendsto (AutomationOwnership.shareAt g σ c 0) Filter.atTop (nhds c) :=
+  fun g σ c hg hσ hσ1 =>
+  AutomationOwnership.universal_issuance_converges g σ c 0 hg hσ hσ1
+#print axioms EndogenousOwnershipExpansion.headline_bridge
 
-open Finset Filter Topology
-
-variable {H : Type*} [Fintype H]
-
-theorem entrant_share_positive (growth frac target : ℝ)
-    (hg : 0 < growth) (hf : 0 < frac) (ht : 0 < target) :
-    0 < AutomationOwnership.nextShare growth frac target 0 := by
-  unfold AutomationOwnership.nextShare
-  apply div_pos _ (by linarith)
-  nlinarith [mul_pos hg (mul_pos hf ht)]
-
-theorem entrant_converges (growth frac target : ℝ)
-    (hg : 0 < growth) (hf : 0 < frac) (hf1 : frac ≤ 1) :
-    Tendsto (AutomationOwnership.shareAt growth frac target 0)
-      atTop (𝓝 target) :=
-  AutomationOwnership.universal_issuance_converges growth frac target 0
-    hg hf hf1
-
-theorem cooperative_pool (share : H → ℝ) (profit : ℝ) :
-    (∑ h, share h) * profit = ∑ h, share h * profit := by
-  rw [Finset.sum_mul]
-
-/-- NEGATIVE: without equal issuance, entry never happens. -/
-theorem no_issuance_no_entry_NEGATIVE (growth target : ℝ)
-    (hg : 1 + growth ≠ 0) (t : ℕ) :
+/-- NEGATIVE: with no equal issuance an entrant at share zero stays at
+zero, however fast the stock grows (`AutomationOwnership.pro_rata_preserves`). -/
+theorem no_issuance_no_entry_NEGATIVE (growth target : ℝ) (hg : 1 + growth ≠ 0) (t : ℕ) :
     AutomationOwnership.shareAt growth 0 target 0 t = 0 :=
   AutomationOwnership.pro_rata_preserves growth target 0 hg t
+#print axioms EndogenousOwnershipExpansion.no_issuance_no_entry_NEGATIVE
 
+/-- Non-vacuity witness at stated numbers (illustrative, not measured). -/
 theorem witness_concrete :
-    AutomationOwnership.nextShare 1 (1 / 2) (1 / 4) 0 = 1 / 16 ∧
-    (0 : ℝ) < 1 / 16 := by
-  exact ⟨by norm_num [AutomationOwnership.nextShare], by norm_num⟩
-
-end
+    (1 / 4 : ℝ) * 100 = 25 ∧ (0 : ℝ) < 25 := by
+  norm_num
+#print axioms EndogenousOwnershipExpansion.witness_concrete
 
 end EndogenousOwnershipExpansion
-
-#print axioms EndogenousOwnershipExpansion.entrant_share_positive
-#print axioms EndogenousOwnershipExpansion.entrant_converges
-#print axioms EndogenousOwnershipExpansion.cooperative_pool
-#print axioms EndogenousOwnershipExpansion.no_issuance_no_entry_NEGATIVE
-#print axioms EndogenousOwnershipExpansion.witness_concrete

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import SelfReproduction
+import OWRVUpkeepBridge
 
 /-!
 # Self-reproducing autonomous production (Stage 1426)
@@ -198,6 +199,19 @@ theorem witness_nonvacuous :
   constructor
   · exact steady_state_exists one_pos (by norm_num)
   · exact steady_state_requires_threshold one_pos (by norm_num)
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `OWRVUpkeepBridge.sustainable_iff`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {q δB r X g : ℝ},
+  0 < q →
+    0 ≤ δB →
+      0 ≤ X →
+        0 ≤ r → ((OWRV.RecursiveViability.Kern (OWRVUpkeepBridge.projectSys q δB r X g)).Nonempty ↔ δB ≤ r ∧ q * δB ≤ g) :=
+  @OWRVUpkeepBridge.sustainable_iff
+#print axioms SelfReproducingAutonomousProduction.headline_bridge
 
 end SelfReproducingAutonomousProduction
 

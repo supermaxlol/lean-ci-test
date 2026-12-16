@@ -3,7 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import AutomationOwnership
+import FirmOperatorJointOptimality
 
 /-!
 # Endogenous automation choice (Stage 1419)
@@ -194,6 +194,21 @@ theorem witness_nonvacuous :
       unitCost 10 4 12 (1 / 2) < unitCost 10 4 12 1 := by
   unfold aStar unitCost
   norm_num
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `FirmOperatorJointOptimality.compute_eq_cstar`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {J : Type*} {ι : Type*} [Fintype J]
+  [DecidableEq J] [Fintype ι] (e : FirmOperatorJointOptimality.Environment J ι)
+  (ch : FirmOperatorJointOptimality.Choice J ι),
+  FirmOperatorJointOptimality.JointOptimal e ch →
+    0 < e.A →
+      0 < e.K →
+        0 < e.L → 0 < e.γ → e.γ < 1 → 0 < e.p → ch.compute = FirmOptimalComputeDemand.Cstar e.A e.α e.γ e.K e.L e.p :=
+  @FirmOperatorJointOptimality.compute_eq_cstar
+#print axioms EndogenousAutomationChoice.headline_bridge
 
 end EndogenousAutomationChoice
 

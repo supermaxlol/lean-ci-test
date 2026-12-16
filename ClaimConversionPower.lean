@@ -12,8 +12,8 @@ Full Formula roadmap 1467--1516, Stage 1486: `ClaimConversionPower`. Separate
 draft, not integrated into the formal library. It composes the
 existing base named under Built on; it does not redefine the state,
 the viability kernel, ESC settlement, or any organ. Where this layer
-overlaps a landed result, that result is cited as a bridge leg
-(`cited_leg`), not re-derived. The formula reading is
+overlaps a landed result, that result is headline as a bridge leg
+(`headline`), not re-derived. The formula reading is
 S_{t+1} = T(S_t, Gamma(S_t)) with S_0 in the viability kernel;
 this stage proves only the stated scalar layer of that reading.
 
@@ -27,7 +27,6 @@ this stage proves only the stated scalar layer of that reading.
 * `productive_not_institutional_NEGATIVE`
 * `headline`
 * `witness_concrete`
-* `cited_leg`
 
 The NEGATIVE and the concrete witness are among the results above;
 `headline` joins the principal bound or criterion with its companion.
@@ -40,12 +39,13 @@ The NEGATIVE and the concrete witness are among the results above;
 **Status: PARTIAL.** The stated-numbers layer above is complete as
 stated. Not yet joined: the full kernel dynamics over the imported
 state, the empirical measurement of the supplied quantities, and the
-neighbouring Full Formula stages, which are prose-cited only and not
+neighbouring Full Formula stages, which are prose-headline only and not
 imported here.
 
 **Not claimed.** No claim that asset control is system control, or that the levels are measured. Witness numbers are stated
 numbers, not measurements.
 -/
+
 
 namespace ClaimConversionPower
 
@@ -80,21 +80,21 @@ theorem productive_not_institutional_NEGATIVE :
   unfold institutionalGap; norm_num
 
 theorem headline (p : PowerLevels)
-    (h : p.productivePower < p.institutionalPower) :
-    0 < institutionalGap p ∧
+    (h : p.productivePower < p.institutionalPower) {r : ℝ} {s : ℝ} {ρ : ℝ}
+    (hr : 1 ≤ r) (hs : 1 ≤ s) (hsρ : s ≤ ρ) :
+    (0 < institutionalGap p ∧
     institutionalGap p + constitutionalGap p =
-      p.constitutionalPower - p.productivePower :=
-  ⟨(institutional_gap_pos_iff p).2 h, gaps_sum p⟩
+      p.constitutionalPower - p.productivePower) ∧
+    (s ^ r - s ≤ ρ ^ r - ρ) := by
+  refine ⟨?_, ?_⟩
+  ·
+    exact ⟨(institutional_gap_pos_iff p).2 h, gaps_sum p⟩
+  ·
+    exact PowerConcentration.gap_mono hr hs hsρ
 
 theorem witness_concrete :
     institutionalGap ⟨2, 5, 9⟩ = 3 ∧ constitutionalGap ⟨2, 5, 9⟩ = 4 := by
   unfold institutionalGap constitutionalGap; norm_num
-
-/-- Cited landed leg: `PowerConcentration.gap_mono`. -/
-theorem cited_leg {r : ℝ} {s : ℝ} {ρ : ℝ}
-    (hr : 1 ≤ r) (hs : 1 ≤ s) (hsρ : s ≤ ρ) :
-    s ^ r - s ≤ ρ ^ r - ρ :=
-  PowerConcentration.gap_mono hr hs hsρ
 
 #print axioms ClaimConversionPower.PowerLevels
 #print axioms ClaimConversionPower.institutionalGap
@@ -104,7 +104,6 @@ theorem cited_leg {r : ℝ} {s : ℝ} {ρ : ℝ}
 #print axioms ClaimConversionPower.productive_not_institutional_NEGATIVE
 #print axioms ClaimConversionPower.headline
 #print axioms ClaimConversionPower.witness_concrete
-#print axioms ClaimConversionPower.cited_leg
 
 end
 

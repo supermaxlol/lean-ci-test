@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import AutomationOwnership
+import ConstitutionalIntegrityAndSafeguards
 
 /-!
 # Stable broad-based ownership (Stage 1436)
@@ -45,6 +46,11 @@ the conditions.
 
 **Not claimed.** No claim that the conditions hold, are enforceable,
 or are necessary in any real economy.
+**Reuse wiring (overlap audit).** Token cited-leg conjunctions are
+removed. `headline_bridge` below wires this stage to the existing
+`ConstitutionalIntegrityAndSafeguards.integrity_floor_forever`, used as its proof; that theorem's
+hypotheses are supplied, not re-derived here. Local content above
+is kept as the stage's own layer; status remains as stated above.
 -/
 
 namespace StableBroadBasedOwnership
@@ -104,6 +110,24 @@ theorem witness_concrete :
   exact ⟨by norm_num [AutomationOwnership.nextShare], by norm_num⟩
 
 end
+
+
+/-- Headline bridge (overlap audit reuse wiring): this stage's headline
+is wired to the existing `ConstitutionalIntegrityAndSafeguards.integrity_floor_forever`, used here as the proof;
+its hypotheses are supplied, not re-derived in this draft. -/
+theorem headline_bridge :
+    ∀ {I : Type*} [Fintype I]
+  [DecidableEq I] (pkg : ConstitutionalIntegrityAndSafeguards.IntegrityPackage I),
+  ConstitutionalIntegrityAndSafeguards.IntegrityHypotheses pkg →
+    ∀ (regimeValue : ComputeParticipationAccessGovernance.AccessRegime I → I → ℝ) (β : ℝ) (k t : ℕ),
+      EndogenousAccess.accessPath (ConstitutionalSafeguards.safeguardedMenu pkg.menu pkg.safeguards) regimeValue
+            (pkg.sharePath 0) β k pkg.regime t ∈
+          (ConstitutionalSafeguards.safeguardedMenu pkg.menu pkg.safeguards).accessRegimes ∧
+        pkg.safeguards.entryFloor ⊆
+          (EndogenousAccess.accessPath (ConstitutionalSafeguards.safeguardedMenu pkg.menu pkg.safeguards) regimeValue
+              (pkg.sharePath 0) β k pkg.regime t).auth :=
+  @ConstitutionalIntegrityAndSafeguards.integrity_floor_forever
+#print axioms StableBroadBasedOwnership.headline_bridge
 
 end StableBroadBasedOwnership
 
