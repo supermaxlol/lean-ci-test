@@ -251,7 +251,7 @@ def JoinedConclusion (E : JoinedEconomy S I κ J P SG G) : Prop :=
     ∧ (∃ p₁ p₂ : ℝ, 0 < p₁ ∧ 0 < p₂ ∧ p₁ ≠ p₂
         ∧ CRRAMultiplicity.exhibitExcess p₁ = 0
         ∧ CRRAMultiplicity.exhibitExcess p₂ = 0)
-    ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0
+    ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0)
     ∧ ((∀ t : ℕ, ∀ q : ↥(MaximumTheorem.simplex S),
           ∀ x ∈ StochasticFiniteCRRA.aggregateExcessDemand
               (E.cap.E t) q,
@@ -488,7 +488,7 @@ theorem negative_zeros_not_equilibria :
       ∧ 0 < CRRAMultiplicity.goodsExcess p₁
       ∧ CRRAMultiplicity.goodsExcess p₂ = p₂ / 2
       ∧ 0 < CRRAMultiplicity.goodsExcess p₂
-      ∧ ¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0 := by
+      ∧ (¬ ∃! p : ℝ, 0 < p ∧ CRRAMultiplicity.exhibitExcess p = 0) := by
   obtain ⟨p₁, p₂, hp₁, hp₂, hne, h₁, h₂, -, -, -, -, -⟩ :=
     CRRAMultiplicity.multiplicity_exhibit
   obtain ⟨hg₁, hpos₁⟩ :=

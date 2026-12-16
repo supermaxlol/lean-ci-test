@@ -183,10 +183,10 @@ theorem implication_chain (cash : (ℕ → S) → ℕ → ℝ) (cashS : S → �
     apply Finset.sum_eq_zero
     intro s _
     by_cases hs : cashS s < 0
-    · rw [if_pos hs]
+    · rw [ite_eq_left hs]
       by_contra hne
       exact absurd (hlaw s hne) (not_le_of_gt hs)
-    · rw [if_neg hs]
+    · rw [ite_eq_right hs]
 
 /-- Expected solvency under a one-step kernel row is Stage 1040's
 one-step expectation being non-negative. -/
@@ -196,6 +196,7 @@ theorem expected_solvent_one_step (P : S → S → ℝ) (cashS : S → ℝ)
       0 ≤ StochasticEconomy.expect P cashS s₀ :=
   Iff.rfl
 
+omit [Fintype S] in
 /-- **Reserve sizing from the worst run, not the mean.** Pathwise
 solvency to horizon `T` holds exactly when opening cash `R0` covers
 every cumulative prefix deficit on every history (Stage 1149
@@ -269,6 +270,7 @@ theorem refill_reserve_strict :
     dsimp only at hd'
     linarith
 
+omit [Fintype S] in
 /-- **Failure on histories with permanently positive net upkeep.** If
 net upkeep (Stage 1156 `netUpkeep`) stays above a floor `s > 0` on a
 history, viability on that history fails at some finite horizon with
@@ -315,28 +317,28 @@ theorem negative_expectation_positive_mass (μ cashS : S → ℝ)
     (hneg : ∑ s, μ s * cashS s < 0) :
     0 < insolventMass μ cashS := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have hmass0 : insolventMass μ cashS = 0 := by
     apply le_antisymm hcon
     unfold insolventMass
     apply Finset.sum_nonneg
     intro s _
     by_cases hs : cashS s < 0
-    · rw [if_pos hs]; exact hμ.1 s
-    · rw [if_neg hs]
+    · rw [ite_eq_left hs]; exact hμ.1 s
+    · rw [ite_eq_right hs]
   have hlaw : LawSolvent μ cashS := by
     intro s hs
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hterm : (if cashS s < 0 then μ s else 0) ≤
         insolventMass μ cashS :=
       Finset.single_le_sum
         (f := fun s => if cashS s < 0 then μ s else 0)
         (fun s _ => by
           by_cases h' : cashS s < 0
-          · rw [if_pos h']; exact hμ.1 s
-          · rw [if_neg h']) (Finset.mem_univ s)
-    rw [if_pos hc, hmass0] at hterm
+          · rw [ite_eq_left h']; exact hμ.1 s
+          · rw [ite_eq_right h']) (Finset.mem_univ s)
+    rw [ite_eq_left hc, hmass0] at hterm
     exact hs (le_antisymm hterm (hμ.1 s))
   have hexp : 0 ≤ ∑ s, μ s * cashS s := by
     apply Finset.sum_nonneg
@@ -367,6 +369,7 @@ theorem distributions_state_contingent {H : Type*} [Fintype H]
   refine ⟨fun s => distributions_bounded (b := b s) α hα t (hsolv s),
     by linarith, not_le_of_gt hlt⟩
 
+omit [Fintype S] in
 /-- **Stage B3 reserve-first, state by state.** In each state,
 distributions bounded by free cash after the reserve, less the buffer
 for later net flows, are at most free cash, leave every later bill
@@ -414,17 +417,17 @@ theorem ownership_no_default_stochastic {α D : ℝ} {R μ : S → ℝ}
     ShockIncidence.public_cost_pos_iff (π := μ) (R := R) (D := D) hμ.1,
     ⟨fun hmass => ?_, fun hex => ?_⟩⟩
   · by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h0 : insolventMass μ (fun s => R s - D) = 0 := by
       unfold insolventMass
       apply Finset.sum_eq_zero
       intro s _
       by_cases hs : R s - D < 0
-      · rw [if_pos hs]
+      · rw [ite_eq_left hs]
         by_contra hne
         have hpos : 0 < μ s := lt_of_le_of_ne (hμ.1 s) (Ne.symm hne)
         exact absurd (hcon s hpos) (not_le_of_gt (by linarith))
-      · rw [if_neg hs]
+      · rw [ite_eq_right hs]
     rw [h0] at hmass
     exact lt_irrefl 0 hmass
   · obtain ⟨s, hμs, hsD⟩ := hex
@@ -434,9 +437,9 @@ theorem ownership_no_default_stochastic {α D : ℝ} {R μ : S → ℝ}
         (f := fun s => if R s - D < 0 then μ s else 0)
         (fun s _ => by
           by_cases h' : R s - D < 0
-          · rw [if_pos h']; exact hμ.1 s
-          · rw [if_neg h']) (Finset.mem_univ s)
-    rw [if_pos (by linarith : R s - D < 0)] at hterm
+          · rw [ite_eq_left h']; exact hμ.1 s
+          · rw [ite_eq_right h']) (Finset.mem_univ s)
+    rw [ite_eq_left (by linarith : R s - D < 0)] at hterm
     linarith
 
 /-- **Viability in the three quantifiers.** Stage 1156 `Viable` on
@@ -553,6 +556,7 @@ theorem law_solvent_not_pathwise :
     have h := hpath (fun _ => 1) 0
     norm_num at h
 
+omit [Fintype S] in
 /-- **Retained NEGATIVE: no finite reserve funds a persistent
 shortfall, in any quantifier.** Stage 1150
 `reserve_cannot_fund_persistent_shortfall` read history by history: if
@@ -591,7 +595,7 @@ theorem degenerate_recovers (μ : S → ℝ) (hμ : MarkovStationary.Law μ)
     insolventMass μ (fun _ => c) = if c < 0 then 1 else 0 := by
   have hex : ∃ s, μ s ≠ 0 := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hsum := hμ.2
     simp [hc] at hsum
   refine ⟨⟨fun h => ?_, fun h => ?_⟩, ⟨fun h => ?_, fun h s _ => h⟩,
@@ -609,7 +613,7 @@ theorem degenerate_recovers (μ : S → ℝ) (hμ : MarkovStationary.Law μ)
   · obtain ⟨s, hs⟩ := hex
     exact h s hs
   · by_cases hc : c < 0
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       have hmass : insolventMass μ (fun _ => c) = ∑ s, μ s := by
         unfold insolventMass
         apply Finset.sum_congr rfl
@@ -617,7 +621,7 @@ theorem degenerate_recovers (μ : S → ℝ) (hμ : MarkovStationary.Law μ)
         simp [hc]
       rw [hmass]
       exact hμ.2
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       unfold insolventMass
       apply Finset.sum_eq_zero
       intro s _

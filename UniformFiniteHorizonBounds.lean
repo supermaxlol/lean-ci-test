@@ -249,11 +249,11 @@ theorem uniform_bounds_of_coherent_family
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
-      FiniteToInfinite.projState (eq T).state t
+      FiniteToInfinite.projState ((eq T).state t)
         = FiniteToInfinite.projState (inf.state t)) :
     (∀ (T t : ℕ), t ≤ T →
       b.Kmin ≤ ((eq T).state t).K ∧
@@ -278,8 +278,8 @@ theorem uniform_bounds_of_coherent_family
       inf.price t
         = JointComputeFactorChoice.unitCost par.q par.a) ∧
     ∀ (T T' t : ℕ), t ≤ min T T' →
-      FiniteToInfinite.projState (eq T).state t
-        = FiniteToInfinite.projState (eq T').state t := by
+      FiniteToInfinite.projState ((eq T).state t)
+        = FiniteToInfinite.projState ((eq T').state t) := by
   have hKB : ∀ (y : ℝ), b.Kmin ≤ y → y ≤ b.Kmax →
       |y| ≤ uniformConstant par b := by
     intro y hlo hhi
@@ -349,16 +349,16 @@ theorem canonical_uniform_bounds
     (rule : FiniteToInfinite.SelectionRule par b Good)
     (s0 : ESCBookBudgetDynamics.EndogenousState I P J)
     (hs0 : s0 ∈ Good) (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) :
-    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    ∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+      (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
         par menu b),
       inf.state 0 = s0 ∧
       (∀ (T t : ℕ), t ≤ T →
-        FiniteToInfinite.projState (eq T).state t
+        FiniteToInfinite.projState ((eq T).state t)
           = FiniteToInfinite.projState (inf.state t)) ∧
       (∀ (T T' t : ℕ), t ≤ min T T' →
-        FiniteToInfinite.projState (eq T).state t
-          = FiniteToInfinite.projState (eq T').state t) ∧
+        FiniteToInfinite.projState ((eq T).state t)
+          = FiniteToInfinite.projState ((eq T').state t)) ∧
       (∀ (T t : ℕ), t ≤ T →
         |((eq T).state t).K| ≤ uniformConstant par b ∧
         |((eq T).state t).Kc| ≤ uniformConstant par b ∧
@@ -400,11 +400,11 @@ theorem truncated_diagonal_limit
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
-    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
+    (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium (P := P)
       par menu b)
     (hagree : ∀ (T t : ℕ), t ≤ T →
-      FiniteToInfinite.projState (eq T).state t
+      FiniteToInfinite.projState ((eq T).state t)
         = FiniteToInfinite.projState (inf.state t)) :
     ∃ (φ : ℕ → ℕ) (L : ℕ → ℝ), StrictMono φ ∧
       ∀ t : ℕ,
@@ -430,8 +430,7 @@ theorem truncated_diagonal_limit
           + 1 := by positivity
       linarith [hnonneg]
   obtain ⟨φ, L, hφ, hlim⟩ :=
-    StochasticCRRAInfinite.diagonal_subsequence (S := Fin 1)
-      (I := Fin 1)
+    StochasticCRRAInfinite.diagonal_subsequence
       (a := fun (T t : ℕ) =>
         if t ≤ T then ((eq T).state t).K else b.Kmin)
       (B := uniformConstant par b) hbound
@@ -451,7 +450,8 @@ theorem truncated_diagonal_limit
       (fun n : ℕ =>
         if t ≤ φ n then ((eq (φ n)).state t).K else b.Kmin)
       Filter.atTop (nhds ((inf.state t).K)) :=
-    Filter.Tendsto.congr' hev tendsto_const_nhds
+    Filter.Tendsto.congr' (Filter.EventuallyEq.symm hev)
+      tendsto_const_nhds
   exact (tendsto_nhds_unique hlim' (hlim t)).symm
 
 #print axioms UniformFiniteHorizonBounds.truncated_diagonal_limit
@@ -468,7 +468,7 @@ theorem supplied_caps_extend
     (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds)
-    (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+    (eq : ∀ T : ℕ, EndogenousEquilibrium (P := P) par menu b T)
     (caps : SuppliedCaps)
     (hcash : ∀ (T t : ℕ), t ≤ T →
       ((eq T).state t).stocks.cash ≤ caps.cashCap)
@@ -507,7 +507,8 @@ theorem per_horizon_bounds_not_uniform :
     ¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B := by
   constructor
   · intro T
-    exact ⟨(T : ℝ), fun (_ : ℕ) => le_abs_self (T : ℝ)⟩
+    exact ⟨(T : ℝ), fun (_ : ℕ) => by
+      rw [abs_of_nonneg (Nat.cast_nonneg T)]⟩
   · rintro ⟨B, hB⟩
     obtain ⟨T, hT⟩ := exists_nat_gt B
     have hle := hB T
@@ -548,7 +549,7 @@ theorem boundaries_negative :
         (fun T : ℕ => if t ≤ T then (1 : ℝ) else 0)
         Filter.atTop (nhds 1)) ∧
       ∀ T : ℕ, |(if T + 1 ≤ T then (1 : ℝ) else 0) - 1| = 1) ∧
-    ¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B ∧
+    (¬ ∃ B : ℝ, ∀ T : ℕ, |(T : ℝ)| ≤ B) ∧
     ∀ floor : ℝ, ¬ ∃ B : ℝ, ∀ c : ℝ, floor ≤ c → c ≤ B := by
   exact ⟨FiniteToInfinite.zero_filling_not_uniform,
     per_horizon_bounds_not_uniform.2,
@@ -569,8 +570,8 @@ theorem abstract_supplied_cap_witness :
         Filter.atTop (nhds (L t)) := by
   refine ⟨fun (_ _ : ℕ) => by norm_num, ?_⟩
   obtain ⟨φ, L, hφ, hlim⟩ :=
-    StochasticCRRAInfinite.diagonal_subsequence (S := Fin 1)
-      (I := Fin 1) (a := fun (_ _ : ℕ) => (1 : ℝ)) (B := 1)
+    StochasticCRRAInfinite.diagonal_subsequence
+      (a := fun (_ _ : ℕ) => (1 : ℝ)) (B := 1)
       (fun (_ _ : ℕ) => by norm_num)
   exact ⟨φ, L, hφ, hlim⟩
 
@@ -600,12 +601,13 @@ theorem uniform_bounds_witness :
       GoodStates par menu b Good ∧ s0 ∈ Good ∧
       0 < b.Kmin ∧ 0 ≤ b.Kcmin ∧
       s0.K = 1 ∧ s0.Kc = 1 ∧
-      (∃ (eq : ∀ T : ℕ, EndogenousEquilibrium par menu b T)
+      (∃ (eq : ∀ T : ℕ, EndogenousEquilibrium (P := Unit)
+          par menu b T)
         (inf : FiniteToInfinite.InfiniteEndogenousEquilibrium
-          par menu b),
+          (P := Unit) par menu b),
         inf.state 0 = s0 ∧
         (∀ (T t : ℕ), t ≤ T →
-          FiniteToInfinite.projState (eq T).state t
+          FiniteToInfinite.projState ((eq T).state t)
             = FiniteToInfinite.projState (inf.state t)) ∧
         (∀ (T t : ℕ), t ≤ T →
           |((eq T).state t).K| ≤ uniformConstant par b) ∧

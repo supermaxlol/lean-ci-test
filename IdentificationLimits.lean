@@ -279,7 +279,7 @@ to the Stage 1291 witness premium, one contractual default
 event, fully land-backed loan composition, positive revaluation
 response. Audit rate and expenditure are `0`: verification of
 output is not what debt contracts pay for. -/
-def r1Economy : RegimeEconomy (Fin 2) where
+noncomputable def r1Economy : RegimeEconomy (Fin 2) where
   regime := Regime.R1
   quantities := r1Quantities
   auditRate := 0
@@ -372,18 +372,22 @@ theorem r1_valid : RegimeValid r1Economy := by
 theorem observables_pair :
     regimeObservables r0Economy = ⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ ∧
     regimeObservables r1Economy = ⟨1, 1 / 2, 3 / 4, 5 / 8, 1 / 4⟩ := by
+  have htop0 : ObservableMap.topShare ![3 / 4, 1 / 4] = 3 / 4 :=
+    topShare_r0
+  have htop1 : ObservableMap.topShare ![1 / 4, 3 / 4] = 3 / 4 :=
+    topShare_r1
   constructor
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r0Economy, r0Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [topShare_r0]
+    rw [htop0]
     norm_num
   · unfold regimeObservables ObservableMap.observableMap
     simp only [r1Economy, r1Quantities,
       CaptureConcentration.herf, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [topShare_r1]
+    rw [htop1]
     norm_num
 
 #print axioms IdentificationLimits.observables_pair

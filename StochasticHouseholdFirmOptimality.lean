@@ -285,7 +285,7 @@ theorem clearing_complementary_slackness
     (hclear : JointHouseholdClearing E q c)
     (hwal : (∑ s, q.1 s * excessOf E c s) = 0) :
     ∀ s : S, q.1 s * excessOf E c s = 0 :=
-  StochasticFiniteCRRA.complementary_slackness (S := S) (I := I)
+  StochasticFiniteCRRA.complementary_slackness (S := S) (I := I) (E := E)
     q (excessOf E c) hclear.2 hwal
 
 #print axioms StochasticHouseholdFirmOptimality.clearing_complementary_slackness
@@ -324,9 +324,9 @@ theorem firm_policy_admissible
     (hκ : StochasticEconomy.Admissible κstock) :
     StochasticEconomy.Admissible
         (fun (t : ℕ) (h : ℕ → S) => π (h t) (κstock t h))
-      ∧ ∀ (π̃ : ℕ → (ℕ → S) → ℝ) (t : ℕ) (h h' : ℕ → S),
-          (∀ u : ℕ, u ≤ t → h u = h' u) → π̃ t h ≠ π̃ t h' →
-          ¬ StochasticEconomy.Admissible π̃ :=
+      ∧ ∀ (π' : ℕ → (ℕ → S) → ℝ) (t : ℕ) (h h' : ℕ → S),
+          (∀ u : ℕ, u ≤ t → h u = h' u) → π' t h ≠ π' t h' →
+          ¬ StochasticEconomy.Admissible π' :=
   StochasticComputeCapitalPolicy.policy_admissible (S := S)
     π κstock hκ
 

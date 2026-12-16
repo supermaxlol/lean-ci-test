@@ -258,7 +258,7 @@ theorem ks_witness :
 
 /-- Incumbent division of the witness stationary capital:
 labour `(1/2, 1/2)`, holdings `(75, 25)` of `Ks = 100`. -/
-def incumbentDivision :
+noncomputable def incumbentDivision :
     JointHouseholdSaving.Households (Fin 2)
       (EndogenousStationaryGE.Ks 40 (1 / 2) (1 / 2)) where
   ℓ := ![1 / 2, 1 / 2]
@@ -275,7 +275,7 @@ def incumbentDivision :
 `Ks = 100`. Aggregate-better in product (log-welfare) terms,
 not Pareto-better: household `0` loses gross, household `1`
 gains `25`. -/
-def equalDivision :
+noncomputable def equalDivision :
     JointHouseholdSaving.Households (Fin 2)
       (EndogenousStationaryGE.Ks 40 (1 / 2) (1 / 2)) where
   ℓ := ![1 / 2, 1 / 2]

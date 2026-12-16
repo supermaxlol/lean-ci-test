@@ -249,53 +249,53 @@ def crsQuantity (e : EquilibriumEconomy) : ℝ :=
 /-- Decreasing-returns supply at price `p`: quadratic cost
 with curvature `curvature` gives marginal cost
 `curvature * q`, hence supply `p / curvature`. -/
-def drsSupply (e : EquilibriumEconomy) (p : ℝ) : ℝ :=
+noncomputable def drsSupply (e : EquilibriumEconomy) (p : ℝ) : ℝ :=
   p / e.curvature
 
 #print axioms GeneralProductionEquilibrium.drsSupply
 
 /-- Decreasing-returns equilibrium price, closed form. -/
-def drsPrice (e : EquilibriumEconomy) : ℝ :=
+noncomputable def drsPrice (e : EquilibriumEconomy) : ℝ :=
   e.a * e.curvature / (1 + e.b * e.curvature)
 
 #print axioms GeneralProductionEquilibrium.drsPrice
 
 /-- Decreasing-returns equilibrium quantity, closed form. -/
-def drsQuantity (e : EquilibriumEconomy) : ℝ :=
+noncomputable def drsQuantity (e : EquilibriumEconomy) : ℝ :=
   e.a / (1 + e.b * e.curvature)
 
 #print axioms GeneralProductionEquilibrium.drsQuantity
 
 /-- Leontief equilibrium price: unit cost, or the price at
 which demand equals capacity, whichever is higher. -/
-def leontiefPrice (e : EquilibriumEconomy) : ℝ :=
+noncomputable def leontiefPrice (e : EquilibriumEconomy) : ℝ :=
   max e.unitCost ((e.a - e.capacity) / e.b)
 
 #print axioms GeneralProductionEquilibrium.leontiefPrice
 
 /-- Leontief equilibrium quantity: capacity, or demand at
 unit cost, whichever is lower. -/
-def leontiefQuantity (e : EquilibriumEconomy) : ℝ :=
+noncomputable def leontiefQuantity (e : EquilibriumEconomy) : ℝ :=
   min e.capacity (demand e e.unitCost)
 
 #print axioms GeneralProductionEquilibrium.leontiefQuantity
 
 /-- Cutoff price of the high-productivity firm: its unit
 cost `wage / prodHigh`. -/
-def cutoffHigh (e : EquilibriumEconomy) : ℝ :=
+noncomputable def cutoffHigh (e : EquilibriumEconomy) : ℝ :=
   e.wage / e.prodHigh
 
 #print axioms GeneralProductionEquilibrium.cutoffHigh
 
 /-- Cutoff price of the low-productivity firm: its unit
 cost `wage / prodLow`. -/
-def cutoffLow (e : EquilibriumEconomy) : ℝ :=
+noncomputable def cutoffLow (e : EquilibriumEconomy) : ℝ :=
   e.wage / e.prodLow
 
 #print axioms GeneralProductionEquilibrium.cutoffLow
 
 /-- Unit cost after an innovation step: divided by `step`. -/
-def postInnovationCost (e : EquilibriumEconomy) : ℝ :=
+noncomputable def postInnovationCost (e : EquilibriumEconomy) : ℝ :=
   e.unitCost / e.step
 
 #print axioms GeneralProductionEquilibrium.postInnovationCost
@@ -642,16 +642,18 @@ theorem innovation_shift {e : EquilibriumEconomy}
   have hsave : e.unitCost - postInnovationCost e
       = e.unitCost * (1 - 1 / e.step) := by
     unfold postInnovationCost
-    field_simp
-    ring
+    field_simp <;> ring
   have hpos : 0 < e.unitCost * (1 - 1 / e.step) := by
     have h1 : (1 : ℝ) / e.step < 1 := by
       rw [div_lt_one hs]
       exact hstep
     exact mul_pos hc (by linarith)
   refine ⟨by linarith [hsave, hpos], hsave, hpos, ?_, ?_⟩
-  · unfold demand crsQuantity postInnovationCost
-    field_simp
+  · have hdem : demand e (postInnovationCost e)
+        - crsQuantity e
+        = e.b * (e.unitCost - postInnovationCost e) := by
+      simp only [demand, crsQuantity] <;> ring
+    rw [hdem, hsave]
     ring
   · intro hcap
     refine ⟨by linarith [hsave], ?_⟩
@@ -733,12 +735,12 @@ complementary equilibrium: excess demand is positive below
 touching it. Continuity (in the landed engines, convexity of
 the production set) is load-bearing for existence. -/
 theorem discontinuous_supply_no_equilibrium_NEGATIVE :
-    ¬ ∃ p : ℝ, 6 - p
-        = (if p < 2 then (0 : ℝ) else 10) ∧
-    ¬ ∃ p : ℝ, 0 ≤ p ∧
+    (¬ ∃ p : ℝ, 6 - p
+        = (if p < 2 then (0 : ℝ) else 10)) ∧
+    (¬ ∃ p : ℝ, 0 ≤ p ∧
         (6 - p) - (if p < 2 then (0 : ℝ) else 10) ≤ 0 ∧
         p * ((6 - p)
-          - (if p < 2 then (0 : ℝ) else 10)) = 0 := by
+          - (if p < 2 then (0 : ℝ) else 10)) = 0) := by
   constructor
   · rintro ⟨p, hp⟩
     by_cases h : p < 2
@@ -910,7 +912,7 @@ theorem cited_existence_legs :
 /-- The witness economy: intercept `10`, slope `1`, unit cost
 `2`, curvature `1 / 2`, capacity `4`, wage `6`,
 productivities `2` and `3`, innovation step `2`. -/
-def witnessEconomy : EquilibriumEconomy where
+noncomputable def witnessEconomy : EquilibriumEconomy where
   a := 10
   b := 1
   unitCost := 2

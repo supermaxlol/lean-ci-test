@@ -678,7 +678,7 @@ theorem boundaries_negative :
     fun (c : ℝ) =>
       ComputeLossIncidence.equal_expected_incidence_not_equal_risk
         c,
-    StochasticCapstone.boundaries_m6.2.2.1⟩
+    StochasticCapstone.boundaries_m6.{0, 0}.2.2.1⟩
 
 /-- **NEGATIVE (new): balanced transfers are not solvency.**
 Two households with constant unit income in both states and
@@ -722,7 +722,7 @@ theorem degenerate_regression (μ : S → ℝ)
       ∧ (StochasticComputeSolvency.PathwiseSolvent
           (fun (_ : ℕ → S) (_ : ℕ) => c) ↔ 0 ≤ c)
       ∧ StochasticComputeSolvency.insolventMass μ
-          (fun _ : S => c) = if c < 0 then 1 else 0
+          (fun _ : S => c) = (if c < 0 then 1 else 0)
       ∧ ComputeIncomeRiskSharing.Balanced
           (fun (_ : ι) (_ : S) => 0 :
             ComputeIncomeRiskSharing.Transfer S ι)

@@ -464,7 +464,7 @@ theorem overall_balances_sum (s : TwoEconomySystem) : (homeOverallBalanceForeign
         homeTradeBalanceForeign s + foreignTradeBalanceForeign s := by
       unfold homeOverallBalanceForeign foreignOverallBalanceForeign
       ring
-    rw [hsum] at htrade
+    rw [← hsum] at htrade
     constructor <;> intro h <;>
     linarith
   · unfold homeOverallBalanceForeign

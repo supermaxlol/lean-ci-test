@@ -351,9 +351,8 @@ theorem fundamental_claim_valuation
       (par.βi F.i * requiredDividend par F.i)).2.2.2.1
     rw [h1210]
     unfold requiredDividend
-    field_simp [(V.hβi F.i).ne',
-      sub_ne_zero.mpr (ne_of_lt (V.hβi1 F.i))]
-    ring
+    rw [div_eq_iff (sub_ne_zero.mpr (ne_of_lt (V.hβi1 F.i)))]
+    field_simp [(V.hβi F.i).ne']
   refine ⟨hprice, htvc.2 F.i, htvc.1,
     fun t => TransversalityNoBubble.claim_price_fundamental
       (par := par) (V := V) (menu := menu) (b := b) (eq := F.eq)
@@ -497,7 +496,7 @@ theorem fundamental_witness :
         (fun _ : ℕ => (1 / 2 : ℝ) * 1) 0 = 1 ∧
     requiredDividend
         EndogenousFiniteHorizonExistence.stationaryParams 0 = 1 := by
-  obtain ⟨par, V, menu, b, -, -, -, -, -, -,
+  obtain ⟨par, V, menu, b, -, -, -, -, -, -, -,
     ⟨inf, -, -⟩, -, -⟩ :=
     FiniteToInfinite.finite_to_infinite_witness
   have hprice : FiatNoBubble.Prices
