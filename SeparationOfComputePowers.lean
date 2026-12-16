@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 
 **Batch F hollow audit.** PARTIAL supplied-assignment result. Separation is a property of a supplied role assignment. Arising or persistence of separated assignments in equilibrium is OPEN.
+ Exact hollow legs: distinctness conjuncts project the supplied Separated definition. Gate legs do not mention the assignment. Bribery cost is defined as sum of supplied leg bounds. Capture cost theorem is OPEN.
 
 -/
 import RepeatedComputeIssuanceVoting
@@ -58,7 +59,7 @@ holders are outside the evidence set and pairwise distinct.
 Amendment power is a coalition, not a person: separation for
 amendment means no single role-holder is decisive alone, stated
 through Stage 1229 decisiveness rather than set disjointness. Every
-clause of `Separated` is used in `separation_blocks_single_actor`;
+clause of `Separated` is used in `separated_assignment_consequences_and_gate_legs`;
 there is no decorative separation.
 
 **Supplied:** the role assignment, quotas, parameters, prices, the
@@ -69,7 +70,7 @@ example.
 
 **Results.**
 
-* `separation_blocks_single_actor`: under `Separated`, no single
+* `separated_assignment_consequences_and_gate_legs`: under `Separated`, no single
   actor holds evidence, payment, audit and appeal together; every
   attester differs from the payment, audit and appeal holders; no
   single holder amends alone when no singleton is decisive at the
@@ -225,7 +226,7 @@ alone when no singleton is decisive at the amendment quota; and
 each gate leg is carried in quantified form — attestation floor,
 escrow gates, deterrence budget, arbiter threshold — with the
 bribery sum exact. -/
-theorem separation_blocks_single_actor {A : Type*} [Fintype A]
+theorem separated_assignment_consequences_and_gate_legs {A : Type*} [Fintype A]
     [DecidableEq A] (p : Powers A) (hsep : Separated p)
     (w : A → ℝ)
     (c : ComputeConstitutionalAmendments.Constitution)
@@ -297,7 +298,7 @@ theorem separation_blocks_single_actor {A : Type*} [Fintype A]
     unfold briberyCost
     linarith
 
-#print axioms SeparationOfComputePowers.separation_blocks_single_actor
+#print axioms SeparationOfComputePowers.separated_assignment_consequences_and_gate_legs
 
 /-- **Coincidence costs.** Each pairwise coincidence exhibited with
 its channel: escrow terms permit full coincidence of issuer,

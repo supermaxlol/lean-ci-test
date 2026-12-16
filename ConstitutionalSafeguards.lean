@@ -95,12 +95,15 @@ error decay plus capture bounds, and the theorem says so.
   `appeal_error_governance`), appeal holder separated from
   evidence/payment/audit, no single-actor capture and no
   unilateral entrenched amendment (Stage 1236
-  `separation_blocks_single_actor`).
-* NEGATIVE `safeguards_amendable`: any coalition decisive at
-  the amendment quota amends the quota itself to any lower
-  value, version incrementing validly; capture of separated
-  powers costs at least each leg cost, the sum being exact.
-  Safeguards are neither free nor self-entrenching.
+  `separated_assignment_consequences_and_gate_legs`).
+* NEGATIVE `safeguards_amendable`. Any decisive coalition
+  amends the quota itself. It can lower it to any value. The
+  version increments validly. Capture costs at least each leg
+  cost. The sum is exact. Safeguards are not self-entrenching.
+* `safeguards_amendable_witness`. The NEGATIVE is instantiated.
+  It uses the witness safeguarded menu. The whole electorate
+  lowers the quota below the floor. The amended constitution
+  leaves the safeguarded menu.
 * `safeguards_regressions`: Stage 1234 `appeal_theatre` and
   Stage 1267 quota-one paralysis transported — a threshold or
   bond that excludes the small holder, and a quota that decides
@@ -114,7 +117,7 @@ error decay plus capture bounds, and the theorem says so.
 `AccessRegime`; Stage 1234 `Standing`, `CanAppeal`,
 `appeal_error_governance`, `appeal_theatre`; Stage 1236
 `Powers`, `Separated`, `briberyCost`,
-`separation_blocks_single_actor`; Stage 1230 `Constitution`,
+`separated_assignment_consequences_and_gate_legs`; Stage 1230 `Constitution`,
 `Amendment`, `Amends`, `applyAmendment`,
 `entrenchment_not_protection`; Stage 1267
 `supermajority_stable_choice`, `quota_one_paralysis` and its
@@ -455,7 +458,7 @@ theorem appeal_overturns_exclusion
       ¬ ComputeConstitutionalAmendments.Amends x c am {y}) := by
   have hsep := sg.separated
   have hblock :=
-    SeparationOfComputePowers.separation_blocks_single_actor.{u_1, 0, 0}
+    SeparationOfComputePowers.separated_assignment_consequences_and_gate_legs.{u_1, 0, 0}
       (A := I) sg.powers hsep x c am hent hnodict
   have herr := ComputeGovernanceAppeals.appeal_error_governance
     a p v hv h1 h0 h2 hdelay
@@ -784,5 +787,67 @@ theorem constitutional_safeguards_witness :
     hclosed_out, hstab, hunanimity, hstep, hpath⟩
 
 #print axioms ConstitutionalSafeguards.constitutional_safeguards_witness
+
+/-- **The NEGATIVE at the witness safeguarded menu.** The witness
+constitution sits in the safeguarded menu. Its quota is at the
+floor. The whole electorate is decisive at that quota. It amends
+the quota to zero. Zero is below the safeguard floor. The amended
+constitution is outside the safeguarded menu. The version rises
+to one. This is the general NEGATIVE at concrete numbers. It is
+not a separate mechanism. -/
+theorem safeguards_amendable_witness :
+    witnessConstitution
+        ∈ (safeguardedMenu witnessMenu
+          witnessSafeguards).constitutions ∧
+    VotingPower.Decisive witnessShares
+      witnessConstitution.amendQuota Finset.univ ∧
+    ComputeConstitutionalAmendments.Amends witnessShares
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0, true⟩
+        Finset.univ ∧
+    (ComputeConstitutionalAmendments.applyAmendment
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0,
+          true⟩).amendQuota = 0 ∧
+    (ComputeConstitutionalAmendments.applyAmendment
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0,
+          true⟩).amendQuota < witnessSafeguards.amendFloor ∧
+    (ComputeConstitutionalAmendments.applyAmendment
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0,
+          true⟩).version = 1 ∧
+    ComputeConstitutionalAmendments.applyAmendment
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0, true⟩
+      ∉ (safeguardedMenu witnessMenu
+          witnessSafeguards).constitutions := by
+  have hmem : witnessConstitution
+        ∈ (safeguardedMenu witnessMenu
+          witnessSafeguards).constitutions :=
+    constitutional_safeguards_witness.2.2.2.2.2.1
+  have hdec : VotingPower.Decisive witnessShares
+      witnessConstitution.amendQuota Finset.univ := by
+    unfold VotingPower.Decisive VotingPower.weight
+    norm_num [witnessShares, witnessConstitution, Fin.sum_univ_four]
+  obtain ⟨hamends, hquota, hversion⟩ :=
+    safeguards_amendable.1 witnessShares witnessConstitution
+      Finset.univ 0 hdec
+  refine ⟨hmem, hdec, hamends, hquota, ?_, ?_, ?_⟩
+  · rw [hquota]
+    norm_num [witnessSafeguards]
+  · rw [hversion]
+    norm_num [witnessConstitution]
+  · intro hcontra
+    have hfloor := ((safeguardedMenu_mem witnessMenu
+      witnessSafeguards
+      (ComputeConstitutionalAmendments.applyAmendment
+        witnessConstitution
+        ⟨fun c' => { c' with amendQuota := (0 : ℝ) }, 0, true⟩)
+      witnessOpen).1.mp hcontra).2
+    rw [hquota] at hfloor
+    norm_num [witnessSafeguards] at hfloor
+
+#print axioms ConstitutionalSafeguards.safeguards_amendable_witness
 
 end ConstitutionalSafeguards
