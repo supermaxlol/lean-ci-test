@@ -331,13 +331,21 @@ theorem canonicalPath_of_steps
         ESCBookBudgetDynamics.DatedStocks.receivables (hstocks t)
       simpa only [ESCBookBudgetDynamics.stepStocks] using h
     budget_cash := fun t : ℕ => by
-      rw [hbudget 0,
+      have hcash : (ESCBookBudgetDynamics.budgetOf
+            (σ 0).stocks psi q).cash t
+          = (ESCBookBudgetDynamics.stocksPath
+            (σ 0).stocks psi q t).cash :=
         (ESCBookBudgetDynamics.budgetOf_cash_reserve
-          (σ 0).stocks psi q t).1, ← hpath t]
+          (σ 0).stocks psi q t).1
+      rw [hbudget 0, hcash, ← hpath t]
     budget_reserve := fun t : ℕ => by
-      rw [hbudget 0,
+      have hreserve : (ESCBookBudgetDynamics.budgetOf
+            (σ 0).stocks psi q).reserve t
+          = (ESCBookBudgetDynamics.stocksPath
+            (σ 0).stocks psi q t).reserve :=
         (ESCBookBudgetDynamics.budgetOf_cash_reserve
-          (σ 0).stocks psi q t).2, ← hpath t]
+          (σ 0).stocks psi q t).2
+      rw [hbudget 0, hreserve, ← hpath t]
     budget_net := fun t : ℕ => by
       rw [hbudget 0]
       unfold ComputeFirmBudgetPath.Budget.net
@@ -861,7 +869,7 @@ theorem opening_cash_exact_forever
 
 #print axioms ViabilityAndDomainBounds.opening_cash_exact_forever
 
-omit [DecidableEq I] [Fintype κ] [DecidableEq J] in
+omit [DecidableEq I] [DecidableEq J] in
 /-- **A governance cost preserves canonical viability exactly
 when it fits the slack.** Booking a non-negative dated cost path
 on the maintenance line of the path's budget preserves Stage

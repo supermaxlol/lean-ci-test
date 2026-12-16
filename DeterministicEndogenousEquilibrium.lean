@@ -631,7 +631,7 @@ theorem deterministic_witness :
 
 #print axioms DeterministicEndogenousEquilibrium.deterministic_witness
 
-omit [DecidableEq I] [Nonempty I] in
+omit [DecidableEq I] in
 /-- Regression by citation: Stage 1256's retained NEGATIVE
 boundaries, in force unchanged at this stage's tuple. -/
 theorem regression1256Boundaries :    ((∀ (par : ComputeEquilibriumParams I κ J)
