@@ -14,8 +14,8 @@ import EventEconomy
   identifier names a recorded event that an on-time authorised quorum admitted.
 * `recognised_happened`: if honest reporters report the truth and fewer than `k` authorised
   reporters are dishonest, every recognised event happened. So every paid event happened.
-* `recognition_not_truth_1069` (NEGATIVE): without the honesty bound, a quorum can recognise an
-  event that did not happen.
+* `recognised_not_happened_NEGATIVE` (NEGATIVE): without the honesty bound, a reachable state
+  can recognise an event that did not happen. Honest reporters still report the truth.
 
 **Built on.** Stage 1062 (`honest_quorum_true`), Stage 1068 (`reach_inv`), Stage 1069
 (`admRule`, `recognition_not_truth`).
@@ -53,11 +53,26 @@ theorem recognised_happened {h : List (Event K)} {auth : Finset A} {k w : ℕ}
   obtain ⟨hpf, hfr, -, -⟩ := state_valid hs
   exact ⟨hr, fun i hi => hr i (hfr (hpf hi))⟩
 
-/-- Stage 1069 (NEGATIVE): recognition is not truth. -/
-alias recognition_not_truth_1069 := EscTransition.recognition_not_truth
+/-- NEGATIVE. Drop the honesty bound in `recognised_happened`.
+One authorised reporter reports yes. That reporter is dishonest.
+The event did not happen. The reachable state still recognises it. -/
+theorem recognised_not_happened_NEGATIVE :
+    (Reach (EscTransition.admRule ([⟨0, 0, ()⟩] : List (Event Unit)) ({()} : Finset Unit)
+        1 0 (fun _ _ => true) (fun _ => 0))
+      (fun _ => True) (fun _ => True) (⟨{0}, ∅, ∅, ∅⟩ : St)) ∧
+      (∀ i : ℕ, ∀ a : Unit, a ∈ ({()} : Finset Unit) → (fun _ => False) a →
+        (fun _ _ => true) i a = decide ((fun _ => False) i)) ∧
+      ¬ (({()} : Finset Unit).filter fun a => ¬ (fun _ => False) a).card < 1 ∧
+      ¬ ∀ i ∈ (⟨{0}, ∅, ∅, ∅⟩ : St).recog, (fun _ => False) i := by
+  refine ⟨?_, fun i a _ ha => False.elim ha, by decide, by simp⟩
+  refine Reach.step Reach.init ?_
+  refine Step.recognise DisputeFinality.init 0 ?_ (by simp [DisputeFinality.init])
+    (by simp [DisputeFinality.init])
+  refine ⟨⟨0, 0, ()⟩, by simp, rfl, ?_⟩
+  refine ⟨by decide, le_rfl, le_rfl⟩
 
 end EventsToStates
 
 #print axioms EventsToStates.state_valid
 #print axioms EventsToStates.recognised_happened
-#print axioms EventsToStates.recognition_not_truth_1069
+#print axioms EventsToStates.recognised_not_happened_NEGATIVE

@@ -37,6 +37,9 @@ Setting: Stage 1112's tree. Finitely many Markov states, transition weights `π 
 So `V` is the value of the holder's problem, and holding the share is optimal: for `γ < 1`
 against every plan, for `γ > 1` against every plan meeting transversality.
 
+* `K_eq_needs_fixed_point_NEGATIVE` (NEGATIVE): without the pricing fixed point, the
+  effective weight `K` need not equal `q ^ γ`.
+
 **What this closes.** Stage 1112 left open the optimality of holding for `γ ≠ 1`: it had only the
 Euler equation. Stage 286 has the Bellman inequality for log utility. This stage gives the same
 Bellman inequality, with attainment by holding, for every CRRA level.
@@ -443,8 +446,34 @@ theorem hold_attains (H : Hyp β γ π Y b) (hγ : 0 < γ) {q : S → ℝ} (hT :
   have := (tendsto_const_nhds (x := V γ q s0 (wealth q Y θ s0))).sub htv
   rwa [sub_zero] at this
 
+/-- NEGATIVE. Drop the pricing fixed point in `K_eq`.
+There is one state. Take `β = 1 / 2`, `γ = 2`, `π = Y = 1` and `q = 1 / 10`.
+The hypotheses hold with `b = 1 / 2`. The ratio is positive.
+It is not a fixed point. The effective weight is `11 / 200`, not `q ^ γ = 1 / 100`. -/
+theorem K_eq_needs_fixed_point_NEGATIVE :
+    Hyp (1 / 2) 2 (fun _ _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ)) (1 / 2) ∧
+      (∀ s : Unit, 0 ≤ (fun _ : Unit => (1 / 10 : ℝ)) s) ∧
+      0 < (fun _ : Unit => (1 / 10 : ℝ)) () ∧
+      ¬ T (1 / 2) 2 (fun _ _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+          (fun _ : Unit => (1 / 10 : ℝ)) = (fun _ : Unit => (1 / 10 : ℝ)) ∧
+      K (1 / 2) 2 (fun _ _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 / 10 : ℝ))
+          (fun _ : Unit => (1 : ℝ)) () ≠
+        ((fun _ : Unit => (1 / 10 : ℝ)) ()) ^ (2 : ℝ) := by
+  have hK : K (1 / 2) 2 (fun _ _ : Unit => (1 : ℝ))
+      (fun _ : Unit => (1 / 10 : ℝ)) (fun _ : Unit => (1 : ℝ)) () = 11 / 200 := by
+    norm_num [K, B, ret, Real.rpow_two, Real.rpow_neg_one,
+      show (1 : ℝ) - 2 = -1 by norm_num]
+  refine ⟨⟨by norm_num, fun s s' => by norm_num, fun s => one_pos, by norm_num,
+    by norm_num, fun s => by simp [M]⟩, fun s => by norm_num, by norm_num, ?_, ?_⟩
+  · intro h
+    have h' := congrFun h ()
+    norm_num [T, M] at h'
+  · rw [hK, Real.rpow_two]
+    norm_num
+
 end CRRATreeBellman
 
+#print axioms CRRATreeBellman.K_eq_needs_fixed_point_NEGATIVE
 #print axioms CRRATreeBellman.K_eq
 #print axioms CRRATreeBellman.bellman_le
 #print axioms CRRATreeBellman.bellman_eq
