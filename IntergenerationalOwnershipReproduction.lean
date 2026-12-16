@@ -884,7 +884,7 @@ theorem persistence_NEGATIVE {e : DynastyEconomy}
   · intro ha1 hb W hW
     rw [nextWealth_eq_affine hk0] at hW
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     nlinarith [mul_nonneg (sub_nonneg.mpr ha1.le) hcon, hb]
 
 #print axioms IntergenerationalOwnershipReproduction.persistence_NEGATIVE

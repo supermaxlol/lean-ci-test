@@ -192,6 +192,7 @@ def JointHouseholdClearing (E : StochasticFiniteCRRA.Economy S I)
 
 #print axioms StochasticHouseholdFirmOptimality.JointHouseholdClearing
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Optimal plans respect the state-contingent budget.** Each
 type's plan lies in the capped box and its value at state prices
 does not exceed the value of its endowment. Derived from Stage
@@ -209,6 +210,7 @@ theorem household_optimal_budget
 
 #print axioms StochasticHouseholdFirmOptimality.household_optimal_budget
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Optimal plans maximise utility over the budget.** No bundle
 in the capped state-contingent budget gives any type higher
 utility than its optimal plan. This is the argmax content of
@@ -223,6 +225,7 @@ theorem household_optimal_utility_max
 
 #print axioms StochasticHouseholdFirmOptimality.household_optimal_utility_max
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Aggregate budget inequality.** Summing the per-type budget
 inequalities: total plan value at state prices does not exceed
 total endowment value. -/
@@ -237,6 +240,7 @@ theorem aggregate_budget_of_household_optimal
 
 #print axioms StochasticHouseholdFirmOptimality.aggregate_budget_of_household_optimal
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Walras inequality for optimal plans.** The value of
 aggregate excess at state prices is nonpositive. The plan family
 is an aggregate excess demand selection in Stage 1278's sense, so
@@ -252,6 +256,7 @@ theorem walras_of_household_optimal
 
 #print axioms StochasticHouseholdFirmOptimality.walras_of_household_optimal
 
+omit [DecidableEq I] [Nonempty I] in
 /-- **Optimal clearing household plans exist.** Stage 1278
 existence, extracted at plan level: clearing state prices and an
 explicit family of optimal plans clearing statewise, with the
@@ -275,6 +280,7 @@ theorem household_clearing_exists
 
 #print axioms StochasticHouseholdFirmOptimality.household_clearing_exists
 
+omit [Nonempty S] [DecidableEq I] [Nonempty I] in
 /-- **Complementary slackness at exact Walras value.** If optimal
 clearing plans have Walras value exactly zero, price times excess
 vanishes in every state (Stage 1278). Budget exhaustion, which
@@ -285,7 +291,7 @@ theorem clearing_complementary_slackness
     (hclear : JointHouseholdClearing E q c)
     (hwal : (∑ s, q.1 s * excessOf E c s) = 0) :
     ∀ s : S, q.1 s * excessOf E c s = 0 :=
-  StochasticFiniteCRRA.complementary_slackness (S := S) (I := I) (E := E)
+  StochasticFiniteCRRA.complementary_slackness (S := S) (I := I) (_E := E)
     q (excessOf E c) hclear.2 hwal
 
 #print axioms StochasticHouseholdFirmOptimality.clearing_complementary_slackness
@@ -313,6 +319,7 @@ structure FirmPolicyBounds
 
 #print axioms StochasticHouseholdFirmOptimality.FirmPolicyBounds
 
+omit [Fintype S] [Nonempty S] in
 /-- **Firm policies are admissible; future-peeking rules are
 not.** A Markov policy composed with any admissible stock process
 is admissible in Stage 1040's sense, and a rule whose date-`t`
@@ -332,6 +339,7 @@ theorem firm_policy_admissible
 
 #print axioms StochasticHouseholdFirmOptimality.firm_policy_admissible
 
+omit [Nonempty S] in
 /-- **Invariant band for compute capital (pathwise).** Under the
 supplied policy bounds, a stock starting in
 `[Ilo / δhi, Ihi / δlo]` stays there on every history, and never
@@ -353,6 +361,7 @@ theorem firm_policy_band
 
 #print axioms StochasticHouseholdFirmOptimality.firm_policy_band
 
+omit [Nonempty S] in
 /-- **Replacement trichotomy under the firm policy (pathwise).**
 At each date the stock is held, shrinks or grows exactly as
 policy investment equals, falls short of, or exceeds the
@@ -406,6 +415,7 @@ theorem firm_policy_trichotomy
 
 #print axioms StochasticHouseholdFirmOptimality.firm_policy_trichotomy
 
+omit [Nonempty S] in
 /-- **Worker-owner leg (pathwise).** Rent, wage and compute
 payments exhaust output in shares `α`, `1 - α - γ`, `γ` at every
 date of every history, household compute demand clears in every
@@ -476,6 +486,7 @@ def IdentifiedUpToScale (q : S → ℝ) (u : ℝ) : Prop :=
 
 #print axioms StochasticHouseholdFirmOptimality.IdentifiedUpToScale
 
+omit [Fintype S] in
 /-- **Identification up to scale is constancy.** At a positive
 scalar price, a state price is identified up to scale if and only
 if it is constant across states and positive somewhere. Any
@@ -668,6 +679,7 @@ theorem joint_stochastic_optimality (G : JointPackage S I κ J P) :
 
 #print axioms StochasticHouseholdFirmOptimality.joint_stochastic_optimality
 
+omit [Nonempty S] in
 /-- **NEGATIVE: literal identification is false.** With at least
 two states, no simplex state price equals `1` in every state:
 the simplex sum would be the number of states. Identification
@@ -689,6 +701,7 @@ theorem negative_no_literal_unit_cost_identification
 
 #print axioms StochasticHouseholdFirmOptimality.negative_no_literal_unit_cost_identification
 
+omit [Nonempty S] in
 /-- **NEGATIVE: no statewise joint optimum across flipped
 states.** When the compute return ranking flips across two
 states, no single allocation is optimal in both: the all-goods
@@ -804,7 +817,7 @@ theorem joint_witness :
                   G.tech G.π h 4 t
                 ≤ G.bounds.Ihi / G.bounds.δlo))
     ∧ IdentifiedUpToScale (S := Fin 2) (fun _ : Fin 2 => 1 / 2) 1
-    ∧ (∀ s : Fin 2, (1 / 2 : ℝ)
+    ∧ (∀ _s : Fin 2, (1 / 2 : ℝ)
         = 1 / (Fintype.card (Fin 2) : ℝ))
     ∧ ¬ ∀ s : Fin 2, (fun _ : Fin 2 => (1 / 2 : ℝ)) s = 1 := by
   obtain ⟨par, V, menu, b, sd, hValidW, hs, hbK, hbKc, hr,

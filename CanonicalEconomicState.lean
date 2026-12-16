@@ -336,7 +336,7 @@ theorem coherent_implies_dynamic_coherent
 
 #print axioms CanonicalEconomicState.coherent_implies_dynamic_coherent
 
-omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] [Fintype κ] in
 /-- **Register, budget and book coherence on the canonical
 state.** Stage 1237 `register_budget_book_coherence`, cited at
 the dynamic projection: shares on the simplex, owner claims

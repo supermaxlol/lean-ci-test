@@ -230,6 +230,7 @@ def prependSel (sel : DerivedSelection J)
 
 #print axioms FiniteHorizonEndogenousExistence.prependSel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The kernel at every horizon sits inside the invariant domain:
 at horizon `0` by definition, at longer horizons by the first
 kernel clause. -/
@@ -247,6 +248,7 @@ theorem kernelAt_subset_domain (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_subset_domain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- The kernel shrinks as the horizon grows: a state viable for
 `T + 1` dates steps to a state viable for `T` dates, hence is
 itself viable for `T` dates, by induction on `T`. -/
@@ -268,6 +270,7 @@ theorem kernelAt_succ_subset (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_succ_subset
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Monotonicity of the kernel in the horizon. -/
 theorem kernelAt_mono (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
@@ -285,6 +288,7 @@ theorem kernelAt_mono (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FiniteHorizonEndogenousExistence.kernelAt_mono
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Principal characterisation, finite horizon.** Kernel
 membership at horizon `T` is exactly being the initial state of a
 Stage 1256 endogenous equilibrium at horizon `T`. Forward is
@@ -376,6 +380,7 @@ theorem kernelAt_iff_exists_equilibrium
 #print axioms
   FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Finite-horizon existence from the characterised kernel.**
 Every kernel state starts a Stage 1256 equilibrium at its
 horizon, and every viable-forever state starts one at every
@@ -406,6 +411,7 @@ theorem finite_existence_from_kernel
 #print axioms
   FiniteHorizonEndogenousExistence.finite_existence_from_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Kernel maximality.** Every Stage 1256 supplied good set is
 contained in the characterised kernel: good states are in the
 domain, and their good successors are in the kernel at every
@@ -431,6 +437,7 @@ theorem good_subset_viableForever
 #print axioms
   FiniteHorizonEndogenousExistence.good_subset_viableForever
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The Stage 1324 hypothesis, exactly.** Successor closure of
 the characterised kernel is equivalent to `ViableForever` being a
 Stage 1256 good set: closure gives the good-set clauses directly
@@ -460,6 +467,7 @@ theorem successorClosure1324_iff
 
 #print axioms FiniteHorizonEndogenousExistence.successorClosure1324_iff
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Under the named Stage 1324 closure, the characterised kernel
 is the greatest Stage 1256 good set: it is good itself, and every
 good set is contained in it. -/
@@ -483,6 +491,7 @@ theorem viableForever_greatest_good_of_closure
 #print axioms
   FiniteHorizonEndogenousExistence.viableForever_greatest_good_of_closure
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Principal theorem: coherent existence from the characterised
 kernel.** Under parameter validity, positive domain floors, the
 named Stage 1324 successor closure and an initial viable-forever
@@ -532,6 +541,7 @@ theorem endogenous_existence_from_kernel
 #print axioms
   FiniteHorizonEndogenousExistence.endogenous_existence_from_kernel
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Governed existence at a kernel initial state.** Stage 1270's
 governed equilibrium from an initial state in the characterised
 kernel, under Stage 1270's own named `GovernedCompatibility` for
@@ -677,7 +687,7 @@ in Stage 1247, is not repeated: consistency is derived, and the
 finite principal theorem's hypotheses hold at a concrete economy. -/
 theorem kernel_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)
       (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
@@ -701,6 +711,7 @@ theorem kernel_witness :
 
 #print axioms FiniteHorizonEndogenousExistence.kernel_witness
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Acceptance tests.** The finite characterisation at every
 horizon, kernel maximality over supplied good sets, the Stage
 1324 equivalence, the NEGATIVE (domain membership is not
@@ -709,7 +720,7 @@ non-vacuity witness, bundled in landed form. The worked example
 is `kernel_witness`; the coherent-path principal theorem is
 `endogenous_existence_from_kernel`. -/
 theorem acceptance_tests :
-    (∀ (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
+    (∀ (par : ComputeEquilibriumParams I κ J) (_V : ParamsValid par)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
         (b : InvariantDomainAndTruncation.DomainBounds),
       0 < b.Kmin → 0 ≤ b.Kcmin → ∀ (T : ℕ)
@@ -733,7 +744,7 @@ theorem acceptance_tests :
       idleState ∉ ViableForever stationaryParams witnessMenu
         witnessBounds) ∧
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-        (V : ParamsValid par)
+        (_V : ParamsValid par)
         (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
           (Fin 1))
         (b : InvariantDomainAndTruncation.DomainBounds)
