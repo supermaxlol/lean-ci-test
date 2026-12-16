@@ -557,7 +557,7 @@ Evidence freeze-ready at its own head is not freeze-ready when
 presented at any different build head; a freeze must be
 re-earned at each head it is claimed for. -/
 theorem freeze_not_transferable {e : FreezeEvidence}
-    (h : FreezeReady e) {k : ℕ} (hk : k ≠ e.manifestHead) :
+    (_h : FreezeReady e) {k : ℕ} (hk : k ≠ e.manifestHead) :
     ¬ FreezeReady (rehead e k) := by
   apply head_mismatch_not_freeze
   exact hk
