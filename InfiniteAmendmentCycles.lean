@@ -281,7 +281,7 @@ theorem cycle_is_stationary_equilibrium {β : ℝ} (hβ : 0 ≤ β)
 `β ∈ [0, 1)`, the status-quo rule `p ≡ 0` is not a stationary voting
 equilibrium on the cycle data: its value is `cyclePayG / (1 - β)` and
 the beater still beats there. -/
-theorem no_constant_successor_equilibrium {β : ℝ} (hβ : 0 ≤ β)
+theorem no_constant_successor_equilibrium {β : ℝ} (_hβ : 0 ≤ β)
     (hβ1 : β < 1) :
     ¬ ∃ eq : MixedStationaryVotingEquilibrium
         (fun _ _ => (1 : ℝ) / 3) (fun _ => 1 / 2) cyclePropG
@@ -383,7 +383,7 @@ constant rule's value, the constant rule is a stationary equilibrium,
 and the path is constant forever. The stability is status-quo bias:
 Stage 1267's majority-preferred challenger is blocked by one holder,
 and at quota one nothing is decisive at all. -/
-theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
+theorem supermajority_breaks_cycle_at_price {β : ℝ} (_hβ : 0 ≤ β)
     (hβ1 : β < 1) :
     (∃ eq : MixedStationaryVotingEquilibrium
         (fun _ _ => (1 : ℝ) / 3) (fun _ => 3 / 4) cyclePropG
@@ -459,6 +459,7 @@ theorem supermajority_breaks_cycle_at_price {β : ℝ} (hβ : 0 ≤ β)
 variable {G I : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
   [Fintype I] [DecidableEq I] [Nonempty I]
 
+omit [DecidableEq I] in
 /-- **Weighted median holder exists.** For slopes `x` and
 non-negative weights `w`, some holder `m` has at most half the total
 weight strictly above its slope and at most half strictly below. -/
@@ -493,7 +494,7 @@ theorem weighted_median_exists (x w : I → ℝ) (hw : ∀ i, 0 ≤ w i) :
       ≤ W / 2 := (Finset.mem_filter.mp hmA).2
   refine ⟨m, ?_, hbelow⟩
   by_contra habove
-  push_neg at habove
+  push Not at habove
   have hpart := Finset.sum_filter_add_sum_filter_not Finset.univ
     (fun i => x m < x i) w
   have hle : ∑ i ∈ Finset.univ.filter
@@ -527,6 +528,7 @@ theorem weighted_median_exists (x w : I → ℝ) (hw : ∀ i, 0 ≤ w i) :
 
 #print axioms InfiniteAmendmentCycles.weighted_median_exists
 
+omit [Fintype G] [DecidableEq G] [Nonempty G] [DecidableEq I] in
 /-- **Channel payoffs do not cycle (positive boundary).** Through
 Stage 1253's channels, `pay c i = x i * d c + e c` with constant
 non-negative weights and quota at least one half, some weighted-median
@@ -543,7 +545,7 @@ theorem channel_payoffs_do_not_cycle {d e : G → ℝ} {x w : I → ℝ}
   refine ⟨m, fun c' c hbeat => ?_⟩
   obtain ⟨S, hdec, hpref⟩ := hbeat
   by_contra hgm
-  push_neg at hgm
+  push Not at hgm
   have hg : ∀ i, (x i * d c' + e c') - (x i * d c + e c)
       = x i * (d c' - d c) + (e c' - e c) := fun i => by ring
   have hWnn : 0 ≤ ∑ i, w i := Finset.sum_nonneg fun i _ => hw i
@@ -556,7 +558,7 @@ theorem channel_payoffs_do_not_cycle {d e : G → ℝ} {x w : I → ℝ}
       rw [Finset.mem_filter]
       refine ⟨Finset.mem_univ i, ?_⟩
       by_contra hxi
-      push_neg at hxi
+      push Not at hxi
       have hprod : 0 ≤ (x i - x m) * (-(d c' - d c)) :=
         mul_nonneg (sub_nonneg.mpr hxi) (by linarith)
       rw [sub_mul] at hprod
@@ -585,7 +587,7 @@ theorem channel_payoffs_do_not_cycle {d e : G → ℝ} {x w : I → ℝ}
       rw [Finset.mem_filter]
       refine ⟨Finset.mem_univ i, ?_⟩
       by_contra hxi
-      push_neg at hxi
+      push Not at hxi
       have hprod : 0 ≤ (x m - x i) * (d c' - d c) :=
         mul_nonneg (sub_nonneg.mpr hxi) hΔ.le
       rw [sub_mul] at hprod
@@ -599,6 +601,7 @@ theorem channel_payoffs_do_not_cycle {d e : G → ℝ} {x w : I → ℝ}
 
 #print axioms InfiniteAmendmentCycles.channel_payoffs_do_not_cycle
 
+omit [DecidableEq G] [Nonempty G] [DecidableEq I] in
 /-- **No infinite strictly-beating channel path.** The median
 potential strictly increases at every step and takes finitely many
 values, so an infinite beating path through channel payoffs is

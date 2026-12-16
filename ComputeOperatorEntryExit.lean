@@ -126,6 +126,7 @@ structure EntryEq (c cap F S : J → ℝ) (a : J → ι → ℝ) (X : ι → ℝ
     rent c p' x' j ≤ F j / T
   no_exit : ∀ j ∈ A, S j / T ≤ rent c p x j
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Entry threshold.** Entry is taken exactly when cumulative post-entry
 rent exceeds the sunk entry cost and entry is financeable: subscriptions
 cover entry cost, the outside option and Stage 1140's buffer
@@ -135,6 +136,7 @@ theorem entry_threshold {j : J} {r : ℕ → ℝ} {Sub R : ℝ} {xs : List ℝ} 
       F j < cumRent r T ∧ F j + R + FormationLedgerCore.bufferNeeded xs ≤ Sub := by
   rw [ComputeProjectFinanceability.financeable_iff]
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Exit threshold.** Exit at salvage `S j` is strictly preferred exactly
 when salvage exceeds cumulative continuation rent; staying is weakly
 preferred exactly when continuation rent covers salvage. -/
@@ -143,6 +145,7 @@ theorem exit_threshold {j : J} {r : ℕ → ℝ} :
     (S j ≤ cumRent r T ↔ ¬ cumRent r T < S j) := by
   exact ⟨lt_iff_not_ge, not_lt.symm⟩
 
+omit [Fintype J] [DecidableEq J] in
 /-- **The zero-profit boundary is a hysteresis band.** If salvage is below
 entry cost, some per-date rent leaves an inactive operator unwilling to
 enter and an active operator unwilling to exit: the same rent is
@@ -155,6 +158,7 @@ theorem hysteresis_band {j : J} (hSF : S j < F j) (hT : 0 < T) :
         apply div_lt_div_of_pos_right hSF hT'
       linarith
 
+omit [Fintype ι] in
 /-- **Boundary characterisation.** In any active-set equilibrium active
 rents cover amortised salvage, inactive post-entry rents do not exceed
 amortised entry cost, and a marginal active operator (`p = c j`) forces
@@ -173,6 +177,7 @@ theorem zero_profit_boundary {A : Finset J} {p D : ℝ} {x : J → ℝ}
   have hT' : (0 : ℝ) < T := by exact_mod_cast hT
   exact (div_nonpos_iff).mp h |>.elim (fun h' => by linarith [h'.2]) (fun h' => h'.1)
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Costless entry recovers Stage 1133.** With a single cost `c₀`, the
 long-run clearing price is `c₀`, quantity is `M / c₀`
 (`long_run_iff` cited), rent at that price is zero for every dispatch,

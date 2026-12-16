@@ -403,7 +403,7 @@ theorem below_nav_issuance_dilutes {f : OwnershipFund}
 
 theorem redemption_at_nav_neutral {f : OwnershipFund}
     (hT : 0 < totalAssets f) (hU : 0 < f.unitsOutstanding)
-    {u : ℝ} (hu0 : 0 ≤ u) (huU : u < f.unitsOutstanding) :
+    {u : ℝ} (_hu0 : 0 ≤ u) (huU : u < f.unitsOutstanding) :
     redemptionPayment f u = u / f.unitsOutstanding
         * totalAssets f ∧
     remainingAssets f u / remainingUnits f u
@@ -447,7 +447,7 @@ theorem redemption_at_nav_neutral {f : OwnershipFund}
 
 theorem diversification_arithmetic {f : OwnershipFund}
     (hv : 0 ≤ f.projectVariance)
-    (hrho0 : 0 ≤ f.correlation) (hrho1 : f.correlation ≤ 1)
+    (_hrho0 : 0 ≤ f.correlation) (hrho1 : f.correlation ≤ 1)
     (hn : 1 ≤ f.projectCount) :
     pooledVariance f
       = f.correlation * f.projectVariance
@@ -535,7 +535,7 @@ theorem reserve_adequacy_threshold {f : OwnershipFund}
 
 theorem liquidity_provision_and_capacity
     {f : OwnershipFund}
-    (hR : 0 ≤ f.liquidReserve) (hA : 0 ≤ f.illiquidAssets)
+    (_hR : 0 ≤ f.liquidReserve) (hA : 0 ≤ f.illiquidAssets)
     (hphi0 : 0 < f.fireSalePrice)
     (hphi1 : f.fireSalePrice ≤ 1) :
     (∀ demand : ℝ, 0 < demand → (1 ≤ liquidityCoverage f demand ↔ demand ≤ f.liquidReserve)) ∧
@@ -823,9 +823,9 @@ theorem state_contingent_payoff_vs_fixed {f : OwnershipFund}
 -/
 
 theorem run_NEGATIVE {f : OwnershipFund}
-    (hA : 0 ≤ f.illiquidAssets)
-    (hphi0 : 0 ≤ f.fireSalePrice) (hphi1 : f.fireSalePrice < 1)
-    {a : ℝ} {b : ℝ} (ha0 : 0 ≤ a)
+    (_hA : 0 ≤ f.illiquidAssets)
+    (_hphi0 : 0 ≤ f.fireSalePrice) (_hphi1 : f.fireSalePrice < 1)
+    {a : ℝ} {b : ℝ} (_ha0 : 0 ≤ a)
     (haR : a ≤ f.liquidReserve)
     (hb : lateRedemptionCapacity f a < b) :
     earlyRedemptionPayoff f a = a ∧ lateRedemptionPayoff f a b = lateRedemptionCapacity f a ∧

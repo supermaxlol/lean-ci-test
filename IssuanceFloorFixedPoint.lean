@@ -371,6 +371,7 @@ theorem governance_fixed_point_iff
 
 #print axioms IssuanceFloorFixedPoint.governance_fixed_point_iff
 
+omit [Nonempty I] in
 /-- **Joined capped form.** Under a non-binding vote cap
 (`1 ≤ voteCap`, Stage 1257 `lamUsed_agreement`) and matching low
 rule and weights, the Stage 1257 share successor at an interior

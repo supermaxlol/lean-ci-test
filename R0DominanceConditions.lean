@@ -30,8 +30,11 @@ below `pledgeabilityThreshold`. Headline
 `r0_investment_gt_of_binding`: when collateral binds and
 profit-sharing subscriptions cover the amount sought, R0
 investment is the amount sought and strictly exceeds R1
-investment; the gap is at least the collateral shortfall
-`sought - (own + χ * land)`. `aggregate_investment_gap` sums this
+investment; the gap is the shortfall from the floored
+collateral position, `sought - max 0 (own + χ * land)`, which
+at a non-negative collateral position is the raw shortfall
+`sought - (own + χ * land)` (`gap_ge_shortfall_of_nonneg`).
+`aggregate_investment_gap` sums this
 over operators: pointwise weak dominance with one binding
 operator gives a strict aggregate gap. On losses,
 `first_loss_burden_lower` transports Stage 1296
@@ -111,10 +114,17 @@ theorem binding_iff_low_pledgeability
 
 /-- **Headline, investment leg.** When collateral binds and
 subscriptions cover the amount sought, R0 investment equals the
-amount sought and strictly exceeds R1 investment, by at least
-the collateral shortfall. The amount sought is positive: at
-`sought = 0` both investments are floored at zero and the strict
-leg is equality, so positivity is a hypothesis, not a detail. -/
+amount sought and strictly exceeds R1 investment. The gap is
+exactly the shortfall measured from the floored collateral
+position, `sought - max 0 (own + χ * land)`: R1 investment is
+floored at zero, so when `own + χ * land` is negative the raw
+shortfall `sought - (own + χ * land)` overstates the gap, and
+the floored form is the sharp unconditional bound. At a
+non-negative collateral position it is the raw shortfall
+(`gap_ge_shortfall_of_nonneg`). The amount sought is positive:
+at `sought = 0` both investments are floored at zero and the
+strict leg is equality, so positivity is a hypothesis, not a
+detail. -/
 theorem r0_investment_gt_of_binding
     (own χ land sought subscribed : ℝ)
     (hsought : 0 < sought)
@@ -124,7 +134,7 @@ theorem r0_investment_gt_of_binding
         = sought ∧
     CollateralConstraint.investmentR1At own χ land sought
         < CollateralConstraint.investmentR0At own subscribed sought ∧
-    sought - (own + χ * land)
+    sought - max 0 (own + χ * land)
       ≤ CollateralConstraint.investmentR0At own subscribed sought
         - CollateralConstraint.investmentR1At own χ land sought := by
   unfold CollateralConstraint.investmentR0At
@@ -136,7 +146,26 @@ theorem r0_investment_gt_of_binding
     min_eq_right hbind.le
   rw [hmin0, hmin1, max_eq_right hsought.le]
   refine ⟨rfl, max_lt hsought hbind, ?_⟩
-  linarith [le_max_right 0 (own + χ * land)]
+  exact le_rfl
+
+/-- At a non-negative collateral position the floored bound of
+`r0_investment_gt_of_binding` is the raw collateral shortfall:
+the gap is at least `sought - (own + χ * land)`. The
+non-negativity hypothesis is load-bearing — below zero the
+zero floor on R1 investment caps the gap at `sought`. -/
+theorem gap_ge_shortfall_of_nonneg
+    (own χ land sought subscribed : ℝ)
+    (hsought : 0 < sought)
+    (hbind : BindingCollateral own χ land sought)
+    (hsub : sought ≤ own + subscribed)
+    (hcoll : 0 ≤ own + χ * land) :
+    sought - (own + χ * land)
+      ≤ CollateralConstraint.investmentR0At own subscribed sought
+        - CollateralConstraint.investmentR1At own χ land sought := by
+  have h := (r0_investment_gt_of_binding own χ land sought
+    subscribed hsought hbind hsub).2.2
+  rw [max_eq_right hcoll] at h
+  exact h
 
 /-- Aggregate form: if every operator invests weakly more in R0
 and at least one operator's collateral binds with subscriptions
@@ -336,6 +365,7 @@ end R0DominanceConditions
 #print axioms R0DominanceConditions.LowPledgeability
 #print axioms R0DominanceConditions.binding_iff_low_pledgeability
 #print axioms R0DominanceConditions.r0_investment_gt_of_binding
+#print axioms R0DominanceConditions.gap_ge_shortfall_of_nonneg
 #print axioms R0DominanceConditions.aggregate_investment_gap
 #print axioms R0DominanceConditions.first_loss_burden_lower
 #print axioms R0DominanceConditions.default_mass_loss_positive

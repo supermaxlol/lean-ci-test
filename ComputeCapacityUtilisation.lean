@@ -131,6 +131,7 @@ noncomputable def utilisation (r : Register J) (Q : J → ℕ → ℝ)
     (j : J) (t : ℕ) : ℝ :=
   Q j t / r.serviceable j t
 
+omit [Fintype J] in
 /-- **Available capacity is serviceable hardware the inputs can run.** -/
 theorem available_bounds (ha : ∀ k, 0 < a k) (j : J) (t : ℕ) :
     available a r X j t ≤ r.serviceable j t ∧
@@ -142,6 +143,7 @@ theorem available_bounds (ha : ∀ k, 0 < a k) (j : J) (t : ℕ) :
   rw [mul_comm]
   exact (le_div_iff₀ (ha k)).mp h1
 
+omit [Fintype J] in
 /-- **Feasibility is output within available capacity.** The dated,
 register-aware form of Stage 1136 feasibility. -/
 theorem feasible_iff_le_available (ha : ∀ k, 0 < a k) {j : J} {t : ℕ} {q : ℝ} :
@@ -160,6 +162,7 @@ theorem feasible_iff_le_available (ha : ∀ k, 0 < a k) {j : J} {t : ℕ} {q : �
     exact (le_div_iff₀ (ha k)).mp
       (le_trans h2 (Finset.inf'_le _ (Finset.mem_univ k)))
 
+omit [Fintype J] in
 /-- **Idle splits exactly by cause.** Total idle is bottleneck idle plus
 demand idle, both non-negative; with output the dispatched stock the total
 is Stage 1148's idle, so the two stages' idle quantities are the same
@@ -276,9 +279,10 @@ theorem full_spending_no_demand_idle {v M p Qtot : ℝ} {t : ℕ}
   refine ⟨hQtot, hd, ?_⟩
   rw [idle_decomposition_aggregate hQ, hd, add_zero]
 
+omit [Fintype J] in
 /-- **Bottleneck-bound idle.** An input binding below serviceable stock
 caps output there however large demand is, and utilisation below one. -/
-theorem bottleneck_bound_idle (ha : ∀ k, 0 < a k) {j : J} {t : ℕ} {k0 : ι}
+theorem bottleneck_bound_idle (_ha : ∀ k, 0 < a k) {j : J} {t : ℕ} {k0 : ι}
     (hs : 0 < r.serviceable j t)
     (hbind : X j k0 t / a k0 < r.serviceable j t) :
     available a r X j t ≤ X j k0 t / a k0 ∧
@@ -300,6 +304,7 @@ theorem bottleneck_bound_idle (ha : ∀ k, 0 < a k) {j : J} {t : ℕ} {k0 : ι}
   · rw [div_lt_one hs]
     exact lt_of_le_of_lt (le_trans hq hcap) hbind
 
+omit [Fintype J] in
 /-- **Hardware added above the input cap earns nothing.** Available
 capacity and the output ceiling are unchanged; bottleneck idle rises by
 exactly the addition. -/
@@ -314,6 +319,7 @@ theorem hardware_addition_no_return {j : J} {t : ℕ} {ε : ℝ} (hε : 0 ≤ ε
   refine ⟨?_, by unfold bottleneckIdle; ring⟩
   rw [hav, min_eq_right (le_trans hcap (by linarith))]
 
+omit [Fintype J] in
 /-- **Full utilisation exactly when both idle components vanish.** -/
 theorem full_utilisation_iff {j : J} {t : ℕ}
     (hQ : Q j t ≤ available a r X j t) :
@@ -331,6 +337,7 @@ theorem full_utilisation_iff {j : J} {t : ℕ}
       rw [h.1, hb, hd, add_zero]
     linarith
 
+omit [Fintype J] in
 /-- **NEGATIVE: installed capacity is not output capacity.** Feasible
 output falls short of installed by at least degraded units plus the
 bottleneck gap; demand cannot fix a bottleneck — even at full dispatch of
@@ -358,6 +365,7 @@ theorem installed_overstates_output {j : J} {t : ℕ} {k0 : ι}
   · rw [div_lt_one hs]
     exact lt_of_le_of_lt hcap hbind
 
+omit [Fintype J] in
 /-- **A falling input cap raises bottleneck idle** with serviceable stock
 maintained: the utilisation ceiling falls with no change in hardware. -/
 theorem utilisation_path {j : J} {t : ℕ}

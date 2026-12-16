@@ -217,6 +217,7 @@ def applyAmendment (c : Constitution) (a : Amendment) :
     Constitution :=
   { a.target c with version := c.version + 1 }
 
+omit [DecidableEq ι] in
 /-- **Amendment validity and versioning.** Application increments
 the version by exactly one and preserves every field the target
 preserves; no amendment passes without decisiveness at the
@@ -414,7 +415,7 @@ theorem amendment_under_concentration [Nonempty ι]
     simpa [ComputeGovernanceCoalitions.decisiveAt] using ht
   · unfold Amends at h
     rw [hent, hc] at h
-    simp only [if_true] at h
+    simp only [ite_true] at h
     obtain ⟨hsimplex, -, -⟩ := UnequalPatienceComputeGE.share_dynamics
       (γ := γ) (lam := 1) (β := β) (x0 := x0) hγ (by norm_num)
       (le_refl 1) hβ hx0
@@ -429,7 +430,7 @@ theorem amendment_under_concentration [Nonempty ι]
     linarith
   · unfold Amends at h
     rw [hent] at h
-    simp only [if_true] at h
+    simp only [ite_true] at h
     exact hfloor lam hl0 hl1 hγpos t j
       (hquota_anti _ _ _ _
         (hweight_one lam hl0 hl1.le (t + 1)) hbound h)
@@ -446,10 +447,11 @@ theorem amendment_under_concentration [Nonempty ι]
     filter_upwards [hev] with t ht
     unfold Amends VotingPower.Decisive VotingPower.weight
     rw [hent]
-    simp only [if_true, Finset.sum_singleton,
+    simp only [ite_true, Finset.sum_singleton,
       (hsimplex t).2]
     linarith
 
+omit [DecidableEq ι] in
 /-- **Amendment cost incidence.** Amending the audit budget below
 the Stage 1220 deterrence threshold leaves some job cheating at
 positive scalable profit, and the threshold at the amended budget
@@ -550,6 +552,7 @@ theorem amendment_cost_incidence :
       (fun _ => le_rfl) (shock := ∅) (wrong := ∅)
       (Finset.empty_subset ∅)).1 c'.attestK)
 
+omit [DecidableEq ι] in
 /-- **Delay protects the minority — or lapses the amendment.**
 Delay does not enter validity at passage, so an amendment passed
 by a coalition decisive today takes effect after delay even if
@@ -584,6 +587,7 @@ theorem delay_protects_minority :
     unfold VotingPower.Decisive VotingPower.weight
     norm_num [Fin.sum_univ_three]
 
+omit [DecidableEq ι] in
 /-- **Median amendment regression.** A one-dimensional amendment
 chosen by weighted median exists and is undefeated under
 single-peaked preferences; the concave-preference form is the
@@ -670,8 +674,7 @@ theorem amendment_capture :
     unfold VotingPower.Decisive VotingPower.weight
     norm_num only [Finset.sum_singleton]
     rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     have htot : ((n : ℝ) + 3) / ((n : ℝ) + 4)
         + 1 / ((n : ℝ) + 4) = 1 := by
       field_simp
@@ -690,6 +693,7 @@ theorem amendment_capture :
       (by norm_num) (by norm_num)
   · exact tendsto_id
 
+omit [DecidableEq ι] in
 /-- **NEGATIVE: entrenchment is not protection.** In general an
 entrenched amendment passes exactly when its coalition is
 decisive at `amendQuota` — no more is claimed by the parchment.

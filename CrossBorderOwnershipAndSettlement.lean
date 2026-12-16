@@ -733,7 +733,7 @@ theorem valuation_and_exchange_rate
         foreignValueOf rate₁
           (shareValueOf s.foreignOwnershipShare
             s.assetValueHome)) ∧
-    (∀ (rate : ℝ),
+    (∀ (_rate : ℝ),
       shareValueOf s.foreignOwnershipShare s.assetValueHome =
         s.foreignOwnershipShare * s.assetValueHome) ∧
     (0 < s.nominalRate →

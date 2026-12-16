@@ -174,7 +174,7 @@ case `f = id`; the general case is what the defect bound spends, since the conti
 successor differs from the projected successor only by the rounding error. -/
 theorem expect_projected_step {G : Type*} [Fintype G] [DecidableEq G] (tech : TechShock S) (pol : Policy S)
     (grid : CapitalGrid G)
-    (μ : S × G → ℝ) (hμ : MarkovStationary.Law μ)
+    (μ : S × G → ℝ) (_hμ : MarkovStationary.Law μ)
     (hstat : InvariantLaws.Stationary (gridKernel tech pol grid) μ)
     (f : ℝ → ℝ) :
     (∑ a, μ a * f (grid.point (grid.project (stepKc tech pol a.1 (grid.point a.2)))))
@@ -187,7 +187,7 @@ theorem expect_projected_step {G : Type*} [Fintype G] [DecidableEq G] (tech : Te
           Fintype.sum_prod_type _
       _ = ∑ s', tech.P a.1 s' * f (grid.point (grid.project (stepKc tech pol a.1 (grid.point a.2)))) :=
           Finset.sum_congr rfl fun s' _ => by
-            simp [gridKernel, ite_mul, Finset.sum_ite_eq']
+            simp [gridKernel, ite_mul]
       _ = f (grid.point (grid.project (stepKc tech pol a.1 (grid.point a.2)))) := by
           rw [← Finset.sum_mul, tech.hP.2, one_mul]
   calc (∑ a, μ a * f (grid.point (grid.project (stepKc tech pol a.1 (grid.point a.2)))))
@@ -245,7 +245,7 @@ theorem defect_bound {G : Type*} [Fintype G] [DecidableEq G] (tech : TechShock S
           _ ≤ L * eps := by
               refine mul_le_mul_of_nonneg_left (hmesh a) ?_
               by_contra hL
-              push_neg at hL
+              push Not at hL
               have h := hf 0 1
               norm_num at h
               linarith [abs_nonneg (f 0 - f 1)]
@@ -292,7 +292,7 @@ in `[0, 1]`, the one-step stock map has Lipschitz bound `1 + Lp`, and `f` compos
 step has bound `L * (1 + Lp)` when `f` has bound `L`. Policy regularity is supplied and
 named here; it is the Feller-type hypothesis a measure-level invariance limit would spend,
 and it is not derived from optimality anywhere in the base. -/
-theorem step_lipschitz (tech : TechShock S) (pol : Policy S) (Lp : ℝ) (hLp : 0 ≤ Lp)
+theorem step_lipschitz (tech : TechShock S) (pol : Policy S) (Lp : ℝ) (_hLp : 0 ≤ Lp)
     (hpol : ∀ (s : S) (x y : ℝ), |pol s x - pol s y| ≤ Lp * |x - y|)
     (hδ : ∀ s : S, 0 ≤ δcS tech s ∧ δcS tech s ≤ 1)
     (f : ℝ → ℝ) (L : ℝ) (hf : LipschitzBound f L) :
@@ -326,7 +326,7 @@ theorem step_lipschitz (tech : TechShock S) (pol : Policy S) (Lp : ℝ) (hLp : 0
     _ ≤ L * ((1 + Lp) * |x - y|) := by
         refine mul_le_mul_of_nonneg_left (hstep s x y) ?_
         by_contra hL
-        push_neg at hL
+        push Not at hL
         have h := hf 0 1
         norm_num at h
         linarith [abs_nonneg (f 0 - f 1)]
@@ -389,9 +389,9 @@ noncomputable def ofGridSequence (Q : GridSequence S) [Nonempty S] : RefinementD
       (letI := Q.finG n; letI := Q.decG n;
        InvariantLaws.Stationary (gridKernel Q.tech Q.pol (Q.grid n)) μ) := by
     intro n
-    letI := Q.finG n
-    letI := Q.decG n
-    letI := Q.neG n
+    let := Q.finG n
+    let := Q.decG n
+    let := Q.neG n
     obtain ⟨μ, hμ, hstat, -⟩ :=
       grid_stationary_exists Q.tech Q.pol (Q.grid n)
     exact ⟨μ, hμ, hstat⟩
@@ -434,7 +434,7 @@ def defectSeq (R : RefinementData S) (f : ℝ → ℝ) : ℕ → ℝ :=
 identity test function, with the grid's own finiteness data installed. The bound is uniform
 in `n`, which is exactly what Stage 1281's escaping grids lack. -/
 theorem mean_in_band (R : RefinementData S) (n : ℕ) : R.seq.lo ≤ meanSeq R n ∧ meanSeq R n ≤ R.seq.hi := by
-  letI := R.seq.finG n
+  let := R.seq.finG n
   have hlaw : MarkovStationary.Law (R.μ n) := R.law n
   show R.seq.lo ≤ (∑ a, R.μ n a * (R.seq.grid n).point a.2) ∧
     (∑ a, R.μ n a * (R.seq.grid n).point a.2) ≤ R.seq.hi
@@ -459,8 +459,8 @@ Lipschitz bound `L` is at most `L * eps n`: `defect_bound` with the grid's own d
 installed and the supplied mesh control spent. -/
 theorem defect_bound_seq (R : RefinementData S) (f : ℝ → ℝ) (L : ℝ) (hf : LipschitzBound f L) (n : ℕ) :
     |defectSeq R f n| ≤ L * R.seq.eps n := by
-  letI := R.seq.finG n
-  letI := R.seq.decG n
+  let := R.seq.finG n
+  let := R.seq.decG n
   have hlaw : MarkovStationary.Law (R.μ n) := R.law n
   have hstat : InvariantLaws.Stationary (gridKernel R.seq.tech
         R.seq.pol (R.seq.grid n)) (R.μ n) := R.stationary n
@@ -497,8 +497,8 @@ theorem mean_reproduction_seq (R : RefinementData S) : (∀ n : ℕ,
               * (δcS R.seq.tech a.1 * (R.seq.grid n).point a.2)| ≤ R.seq.eps n) ∧
     Tendsto R.seq.eps atTop (𝓝 0) := by
   refine ⟨fun n => ?_, R.seq.eps_tendsto⟩
-  letI := R.seq.finG n
-  letI := R.seq.decG n
+  let := R.seq.finG n
+  let := R.seq.decG n
   have hlaw : MarkovStationary.Law (R.μ n) := R.law n
   have hstat : InvariantLaws.Stationary (gridKernel R.seq.tech
         R.seq.pol (R.seq.grid n)) (R.μ n) := R.stationary n
@@ -522,7 +522,7 @@ theorem expect_subseq_limit (R : RefinementData S) (f : ℝ → ℝ) (L : ℝ) (
       Tendsto (fun n => stepExpect R f (φ n)) atTop (𝓝 A) := by
   have hbound : ∀ n : ℕ, testExpect R f n ∈ Set.Icc (-(|f 0| + L * R.seq.hi)) (|f 0| + L * R.seq.hi) := by
     intro n
-    letI := R.seq.finG n
+    let := R.seq.finG n
     have hlaw : MarkovStationary.Law (R.μ n) := R.law n
     have habs : |(∑ a, R.μ n a * f ((R.seq.grid n).point a.2))| ≤ |f 0| + L * R.seq.hi :=
       expect_abs_le (R.μ n) hlaw (R.seq.grid n) f L R.seq.lo R.seq.hi hL R.seq.lo_nonneg hf
@@ -733,9 +733,9 @@ theorem negative_selection_matters : MarkovStationary.Law ![1, 0] ∧
         = if Even n then (0 : ℝ) else 1 := by
     intro n
     by_cases h : Even n
-    · rw [if_pos h, if_pos h]
+    · rw [ite_eq_left h, ite_eq_left h]
       exact hm0
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_right h, ite_eq_right h]
       exact hm1
   have htop : ∀ c : ℕ, 0 < c → Tendsto (fun n : ℕ => c * n) atTop atTop :=
     fun c hc => tendsto_atTop_mono (fun n => Nat.le_mul_of_pos_left n hc) tendsto_id
@@ -751,7 +751,7 @@ theorem negative_selection_matters : MarkovStationary.Law ![1, 0] ∧
               fun g => by fin_cases g <;> norm_num⟩)
         = fun _ : ℕ => (0 : ℝ) :=
       funext fun n => by
-        rw [hmean (2 * n), if_pos ⟨n, by ring⟩]
+        rw [hmean (2 * n), ite_eq_left ⟨n, by ring⟩]
     rwa [hfun] at h
   have hodd : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 L) := by
     have h : Tendsto (fun n : ℕ =>
@@ -765,7 +765,7 @@ theorem negative_selection_matters : MarkovStationary.Law ![1, 0] ∧
               fun g => by fin_cases g <;> norm_num⟩)
         = fun _ : ℕ => (1 : ℝ) :=
       funext fun n => by
-        rw [hmean (2 * n + 1), if_neg]
+        rw [hmean (2 * n + 1), ite_eq_right]
         rintro ⟨r, hr⟩
         omega
     rwa [hfun] at h
@@ -836,7 +836,7 @@ theorem witness_mesh (n : ℕ) (a : Fin 1 × Fin 2) :
     have hproj : (witnessGridAt n).project (1 / 2 - (1 / ((n : ℝ) + 2)) / 2) = 0 := by
       show (if 1 / 2 - (1 / ((n : ℝ) + 2)) / 2 < 1 / 2
           then (0 : Fin 2) else 1) = 0
-      rw [if_pos (by linarith)]
+      rw [ite_eq_left (by linarith)]
     have hpoint : (witnessGridAt n).point 0 = 1 / 2 - 1 / ((n : ℝ) + 2) := rfl
     show |roundingError witnessTech1 witnessPol1 (witnessGridAt n) (s, 0)|
       ≤ 1 / ((n : ℝ) + 1)
@@ -852,9 +852,9 @@ theorem witness_mesh (n : ℕ) (a : Fin 1 × Fin 2) :
     have hproj : (witnessGridAt n).project (1 / 2 + (1 / ((n : ℝ) + 2)) / 2) = 1 := by
       show (if 1 / 2 + (1 / ((n : ℝ) + 2)) / 2 < 1 / 2
           then (0 : Fin 2) else 1) = 1
-      rw [if_neg (by linarith)]
+      rw [ite_eq_right (by linarith)]
     have hpoint : (witnessGridAt n).point 1 = 1 / 2 + 1 / ((n : ℝ) + 2) := by
-      simp only [witnessGridAt, Matrix.cons_val_one, Matrix.head_cons,
+      simp only [witnessGridAt, Matrix.cons_val_one,
         Matrix.cons_val_zero]
     show |roundingError witnessTech1 witnessPol1 (witnessGridAt n) (s, 1)|
       ≤ 1 / ((n : ℝ) + 1)

@@ -209,6 +209,7 @@ def separatorVector (e : RegimeEconomy I) : SeparatorVector where
 
 #print axioms IdentificationLimits.separatorVector
 
+omit [DecidableEq I] in
 /-- **Binding collateral is visible in one coordinate.** If the
 collateral constraint binds exactly and debt is positive, the
 land-collateral-share observable equals `1`. The headline

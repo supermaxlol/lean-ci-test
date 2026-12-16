@@ -110,7 +110,7 @@ theorem share_dynamics [Nonempty I] {γ lam : ℝ} {β x0 : I → ℝ}
         issue γ lam (saveStep β (sharePath γ lam β x0 t)) i) := by
   obtain ⟨i0, hi0⟩ : ∃ i, 0 < x0 i := by
     by_contra h
-    push_neg at h
+    push Not at h
     have hsum : ∑ i, x0 i = 0 :=
       sum_eq_zero fun i _ => le_antisymm (h i) (hx0.1 i)
     rw [hx0.2] at hsum
@@ -214,7 +214,7 @@ theorem patient_concentration [Nonempty I] {γ : ℝ} {β x0 : I → ℝ} {i : I
           Tendsto (fun t => sharePath γ 1 β x0 t j) atTop (𝓝 0) := by
         intro j hj
         exact hvanish j (Finset.ne_of_mem_erase hj)
-      simpa using tendsto_finset_sum _ h0
+      simpa using tendsto_finsetSum _ h0
     have hsub : Tendsto
         (fun t => (1 : ℝ) - ∑ j ∈ univ.erase i, sharePath γ 1 β x0 t j)
         atTop (𝓝 (1 - 0)) :=

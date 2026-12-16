@@ -95,6 +95,7 @@ theorem no_wage_only_type {μ φ κ : I → ℝ} {A α δ lam β : ℝ} {K L w r
     exact div_pos (mul_pos (by linarith) (mul_pos hx S.K_pos)) (hμ i)
   exact ⟨hpos, hfloor, hx, hmpos⟩
 
+omit [Nonempty I] in
 /-- **Boundary: a type can be priced out of work by its dividend.** At equilibrium
 prices hours are zero exactly when `w ≤ φ i * m i`, and positive exactly when
 `φ i * m i < w`. Aggregate labour remains positive. -/
@@ -111,7 +112,7 @@ theorem idle_type_possible {μ φ κ : I → ℝ} {A α δ lam β : ℝ} {K L w 
   · constructor
     · intro h0
       by_contra hc
-      push_neg at hc
+      push Not at hc
       have hℓpos : 0 < ℓ i := by
         rw [hℓ i]
         unfold lopt lstar
@@ -126,7 +127,7 @@ theorem idle_type_possible {μ φ κ : I → ℝ} {A α δ lam β : ℝ} {K L w 
     · constructor
       · intro hpos
         by_contra hc
-        push_neg at hc
+        push Not at hc
         rw [hℓ i, lopt_corner hwpos (hφ i) hc] at hpos
         exact lt_irrefl 0 hpos
       · intro hc

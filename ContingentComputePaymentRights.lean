@@ -391,10 +391,10 @@ theorem waterfall_rights_form (pool : ℕ) (cs : List ℕ) :
     FinancingClaims.exhaustion pool cs,
     FinancingClaims.waterfall_le pool cs,
     fun c hc => FinancingClaims.senior_first pool c cs hc,
-    fun {ι} s D pay A hpay hshort =>
+    fun {_ι} s D pay A hpay hshort =>
       FinancingClaims.par_trilemma s D pay A hpay hshort,
-    fun {ι} s D R hR => FinancingClaims.reserved_par s D R hR,
-    fun {ι} s D A hD => FinancingClaims.nav_total s D A hD⟩
+    fun {_ι} s D R hR => FinancingClaims.reserved_par s D R hR,
+    fun {_ι} s D A hD => FinancingClaims.nav_total s D A hD⟩
 
 /-- **Delayed rights are backlog, not default.** Paid from dated
 inflow, rights satisfy no-loss accounting — paid plus backlog equals
@@ -421,10 +421,10 @@ theorem delayed_rights_backlog {Hh : Type*} [Fintype Hh]
       (b0 := b0) (r0 := r0) t,
     fun t => DelayedClaims.fund_accounts (Hh := Hh) (c := c)
       (L := L) (b0 := b0) (r0 := r0) t,
-    fun hc hL hb0 hr0 t hN h =>
+    fun hc hL hb0 hr0 _t hN h =>
       DelayedClaims.cleared (Hh := Hh) (c := c) (L := L)
         (b0 := b0) (r0 := r0) hc hL hb0 hr0 hN h,
-    fun hc hL hb0 hr0 m hm t ht h =>
+    fun hc hL hb0 hr0 _m hm _t ht h =>
       DelayedClaims.clear_by (Hh := Hh) (c := c) (L := L)
         (b0 := b0) (r0 := r0) hc hL hb0 hr0 hm ht h⟩
 
@@ -476,7 +476,7 @@ default-free against receipts — while the contingent share form's
 shortfall in the same state is zero. The default state is
 manufactured by the fixing, not by the receipts. -/
 theorem fixed_right_reintroduces_default (r : PaymentRight P S)
-    (hshare0 : 0 ≤ r.share) (hshare1 : r.share ≤ 1)
+    (_hshare0 : 0 ≤ r.share) (hshare1 : r.share ≤ 1)
     (hpay : ∀ s, 0 ≤ r.payoff s)
     (D : ℝ) (s : S) (hD : r.payoff s < D)
     {ι : Type*} [Fintype ι] (b : ι → ℝ)

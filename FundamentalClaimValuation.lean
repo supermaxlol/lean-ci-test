@@ -164,6 +164,7 @@ def requiredDividend (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FundamentalClaimValuation.requiredDividend
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Distributions are non-negative, derived.** The Stage
 1255 derived regime, carried by the canonical equilibrium at
 every date, has `0 ≤ sel.D` as its `hD` field. Stage 1272's
@@ -177,9 +178,9 @@ theorem dividend_nonneg_of_regime
     0 ≤ TransversalityNoBubble.dividendOf par menu b eq t :=
   (eq.regime t).hD
 
-#print axioms
-  FundamentalClaimValuation.dividend_nonneg_of_regime
+#print axioms FundamentalClaimValuation.dividend_nonneg_of_regime
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **The pricing regime, derived per date.** For type `i` in
 the canonical economy, the Stage 1272 pricing equation holds
 at every date if and only if the distribution at every date
@@ -227,6 +228,7 @@ theorem pricing_iff_required
 
 #print axioms FundamentalClaimValuation.pricing_iff_required
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **The required distribution is strictly positive** at
 valid parameters: positive claim price, patience in `(0, 1)`.
 A priced claim in the canonical economy pays a positive
@@ -240,6 +242,7 @@ theorem requiredDividend_pos
 
 #print axioms FundamentalClaimValuation.requiredDividend_pos
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **At most one patience prices the claim.** If types `i`
 and `j` both meet the pricing equation for the same canonical
 claim, their patience is equal: both require the same
@@ -272,8 +275,7 @@ theorem pricing_unique_patience
   field_simp [(V.hβi i).ne', (V.hβi j).ne'] at hdiv
   linarith [hdiv]
 
-#print axioms
-  FundamentalClaimValuation.pricing_unique_patience
+#print axioms FundamentalClaimValuation.pricing_unique_patience
 
 /-- The supplied package for fundamental valuation: a
 canonical equilibrium, the pricing type, and the per-date
@@ -292,6 +294,7 @@ structure PricedClaim (par : ComputeEquilibriumParams I κ J)
 
 #print axioms FundamentalClaimValuation.PricedClaim
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline: fundamental claim valuation.** For a priced
 claim in the canonical economy: the pricing equation holds
 for the pricing type; transversality holds for the claim and
@@ -361,8 +364,7 @@ theorem fundamental_claim_valuation
     fun j hj => pricing_unique_patience par V menu b F.eq F.i j
       hprice hj⟩
 
-#print axioms
-  FundamentalClaimValuation.fundamental_claim_valuation
+#print axioms FundamentalClaimValuation.fundamental_claim_valuation
 
 /-- **The bubble boundary, in finite form.** Under pricing at
 discount `β`, the discounted price is the first `n` discounted
@@ -372,7 +374,7 @@ else is hidden. With transversality and non-negative
 dividends the terminal term vanishes and price is the
 fundamental sum; a zero-dividend claim with transversality
 is worth zero at every date. -/
-theorem bubble_boundary {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
+theorem bubble_boundary {β : ℝ} (hβ0 : 0 < β) (_hβ1 : β < 1)
     (p : ℕ → ℝ) (d : ℕ → ℝ) (hd : ∀ t : ℕ, 0 ≤ d t)
     (hprice : FiatNoBubble.Prices (fun t : ℕ => β ^ t) p d) :
     (∀ t n : ℕ, β ^ t * p t
@@ -435,9 +437,9 @@ theorem bubble_boundary_negative :
        norm_num [EndogenousFiniteHorizonExistence.stationaryParams],
     rfl, by norm_num⟩
 
-#print axioms
-  FundamentalClaimValuation.bubble_boundary_negative
+#print axioms FundamentalClaimValuation.bubble_boundary_negative
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: distinct patience cannot both price.** The
 contrapositive boundary of `pricing_unique_patience`: at one
 constant claim price, a claim priced by type `i` is not
@@ -457,8 +459,7 @@ theorem distinct_patience_not_both_priced
   fun h => hne (pricing_unique_patience par V menu b eq i j
     h.1 h.2)
 
-#print axioms
-  FundamentalClaimValuation.distinct_patience_not_both_priced
+#print axioms FundamentalClaimValuation.distinct_patience_not_both_priced
 
 /-- **Non-vacuity witness.** The Stage 1271 witness
 equilibrium carries derived transversality and non-negative
@@ -472,7 +473,7 @@ canonical equilibrium's own distribution equals the required
 level — that is the supplied `PricedClaim` condition. -/
 theorem fundamental_witness :
     (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (V : ParamsValid par)
+      (_V : ParamsValid par)
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds)

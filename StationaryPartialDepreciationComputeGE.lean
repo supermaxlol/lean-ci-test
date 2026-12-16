@@ -229,7 +229,7 @@ theorem stationary_exists [Nonempty I] (A α γ uc β δ δc lam ph p σ θ : �
     (hA : 0 < A) (hα : 0 < α) (hγ : 0 < γ) (hγ1 : γ < 1)
     (hαγ : α + γ < 1) (hβ : 0 < β) (hβ1 : β < 1)
     (hδ : 0 < δ) (hδ1 : δ < 1) (huc : 0 < uc)
-    (hδc : 0 < δc) (hδc1 : δc < 1) (hlam : 0 < lam) (hph : 0 < ph)
+    (hδc : 0 < δc) (_hδc1 : δc < 1) (hlam : 0 < lam) (hph : 0 < ph)
     (hqa : unitCost q a = uc)
     (hcons_region : δ * kappa α β δ < 1 - γ)
     (hμ : ∀ i, 0 < μ i) (hφ : ∀ i, 0 < φ i) (hm : ∀ i, 0 ≤ m i)
@@ -349,7 +349,7 @@ distribution is not pinned by this: see `distribution_leg`. -/
 theorem stationary_unique_aggregates (A α γ uc β δ K C : ℝ)
     (hA : 0 < A) (hα : 0 < α) (hγ : 0 < γ) (hγ1 : γ < 1)
     (hαγ : α + γ < 1) (hβ : 0 < β) (hβ1 : β < 1)
-    (hδ : 0 < δ) (hδ1 : δ < 1) (huc : 0 < uc)
+    (hδ : 0 < δ) (_hδ1 : δ < 1) (huc : 0 < uc)
     (hK : 0 < K) (hC : 0 < C)
     (hbill : uc * C = γ * Y A α γ K 1 C)
     (hKeq : K = kappa α β δ * Y A α γ K 1 C) :
@@ -474,7 +474,7 @@ reproduce itself, however the split between saving and retained is
 chosen. -/
 theorem stationary_not_free_wave4 (A α γ uc β δ δc lam ph
     savings retained : ℝ)
-    (hsav : 0 ≤ savings) (hret : 0 ≤ retained)
+    (_hsav : 0 ≤ savings) (_hret : 0 ≤ retained)
     (hbill : savings + retained
       < δ * Kstar A α γ uc β δ
         + ph * δc * Kcstar A α γ uc β δ lam ph δc) :

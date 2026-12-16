@@ -199,7 +199,7 @@ theorem owed_increment_eq (b : DatedBook P) (t : ℕ) :
 of exactly `0`. -/
 theorem reversal_before_payment {adm upholds closed : ℕ → Prop} (b : DatedBook P) (t : ℕ)
     (ht : DisputeFinality.Reach adm upholds closed (b.state t))
-    (e : Event JobKind) (hkind : e.kind = .done) (hhist : b.hist t = [e])
+    (e : Event JobKind) (_hkind : e.kind = .done) (hhist : b.hist t = [e])
     (hrev : e.id ∈ (b.state t).rev) :
     settledDone b t = 0 := by
   have hpaid : e.id ∉ (b.state t).paid := DisputeFinality.reversed_unpaid ht hrev
@@ -214,7 +214,7 @@ theorem false_job_funds {auth : Finset A} {k w t : ℕ} {r : A → Bool}
     (b : DatedBook P) (e : Event JobKind) (hdone : e.kind = .done)
     (hk : k ≤ EvidenceAdmission.authYes auth r)
     (h1 : e.time ≤ t) (h2 : t ≤ e.time + w)
-    (hhist0 : b.hist 0 = [e]) (hhist1 : b.hist 1 = [e])
+    (_hhist0 : b.hist 0 = [e]) (hhist1 : b.hist 1 = [e])
     (hpaid0 : (b.state 0).paid = ∅) (hpaid1 : (b.state 1).paid = {e.id})
     (hout : settledOutage b 1 = settledOutage b 0) :
     EvidenceAdmission.Admits auth k w r t e ∧ receipts b 0 = b.price := by

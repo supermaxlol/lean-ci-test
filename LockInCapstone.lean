@@ -121,17 +121,17 @@ theorem coordination_channel [Fintype I] [DecidableEq I]
     (hfull : vA < vB (Fintype.card I) - exitCost)
     (hcard : 2 ≤ Fintype.card I) :
     CoordinationLockIn.Equilibrium vA exitCost vB
-        (fun _ => false) ∧
+        (fun _ : I => false) ∧
       CoordinationLockIn.Equilibrium vA exitCost vB
-        (fun _ => true) ∧
-      (∀ i, CoordinationLockIn.payoff vA exitCost vB
-          (fun _ => false) i <
+        (fun _ : I => true) ∧
+      (∀ i : I, CoordinationLockIn.payoff vA exitCost vB
+          (fun _ : I => false) i <
         CoordinationLockIn.payoff vA exitCost vB
-          (fun _ => true) i) ∧
-      ∀ i, CoordinationLockIn.payoff vA exitCost vB
-          (Function.update (fun _ => false) i true) i <
+          (fun _ : I => true) i) ∧
+      ∀ i : I, CoordinationLockIn.payoff vA exitCost vB
+          (Function.update (fun _ : I => false) i true) i <
         CoordinationLockIn.payoff vA exitCost vB
-          (fun _ => true) i :=
+          (fun _ : I => true) i :=
   ⟨(CoordinationLockIn.two_equilibria vA exitCost vB hcost hlone
       hfull).1,
     (CoordinationLockIn.two_equilibria vA exitCost vB hcost hlone

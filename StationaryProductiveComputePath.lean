@@ -261,7 +261,7 @@ satisfying the compute-bill and goods-reproduction equations is the
 closed form. -/
 theorem stationary_unique (A α β γ uc K C : ℝ) (hA : 0 < A) (hα : 0 < α)
     (hβ : 0 < β) (hγ : 0 < γ) (hγ1 : γ < 1) (hαγ : α + γ < 1)
-    (huc : 0 < uc) (hK : 0 < K) (hC : 0 < C)
+    (huc : 0 < uc) (_hK : 0 < K) (hC : 0 < C)
     (hbill : uc * C = γ * Y A α γ K 1 C)
     (hKeq : K = α * β * (1 - γ) * Y A α γ K 1 C) :
     K = KsC A α β γ uc ∧ C = Cs A α β γ uc := by
@@ -334,7 +334,7 @@ theorem compute_reproduction (A α β γ uc lam ph δw δr δo : ℝ)
 equals saving plus retained cash, and consumption plus goods
 investment is net output with the resource cost deducted exactly
 once. -/
-theorem reproduction_exact (A α β γ uc lam ph δw δr δo savings retained : ℝ)
+theorem reproduction_exact (A α β γ uc lam ph _δw _δr _δo savings retained : ℝ)
     (q a : κ → ℝ)
     (hA : 0 < A) (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) (hγ1 : γ < 1)
     (hαγ : α + γ < 1) (hαβ : α * β < 1) (huc : 0 < uc)

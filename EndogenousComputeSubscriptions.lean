@@ -430,7 +430,7 @@ theorem rationing_rule_incidence {cap : ℝ} (d : ι → ℝ) (A : Finset ι)
   have hpos : 0 < cap * d j / (∑ k, d k) :=
     div_pos (mul_pos hcap hjd) hD
   have hzero : (if j ∈ A then cap * d j / (∑ k ∈ A, d k) else 0) = 0 :=
-    if_neg hjA
+    ite_eq_right hjA
   refine ⟨hprorata, hpriority, fun i k => ?_, hpos, hzero, ?_⟩
   · rw [div_mul_eq_mul_div, div_mul_eq_mul_div]
     congr 1

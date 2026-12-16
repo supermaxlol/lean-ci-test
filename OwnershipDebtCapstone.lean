@@ -126,7 +126,7 @@ structure OwnershipDebtAssumptions where
   face : ℝ
   loss : ℝ
   land_pos : 0 < land
-  sought_nonneg : 0 ≤ sought
+  sought_pos : 0 < sought
   low_pledgeability :
     R0DominanceConditions.LowPledgeability own pledgeability
       land sought
@@ -159,7 +159,7 @@ theorem ownership_debt_capstone
   obtain ⟨hinv, hloss⟩ :=
     R0DominanceConditions.r0_dominance_of_conditions h.own
       h.pledgeability h.land h.sought h.subscribed h.equity
-      h.face h.loss h.land_pos h.sought_nonneg
+      h.face h.loss h.land_pos h.sought_pos
       h.low_pledgeability h.subscription_covers h.equity_pos
       h.face_pos h.loss_pos h.loss_lt
   refine ⟨hinv, hloss, ?_⟩
@@ -250,16 +250,20 @@ theorem acceptance_tests_m8 :
       = FundingPortfolioAndGoodsClosure.fundsOf 0 1 + 1 / 4 ∧
     ¬ DebtRegimeEquilibrium.Participates (1 / 2) DebtRegimeEquilibrium.witnessTerms.grossRate ∧
     DebtRegimeEquilibrium.Participates (5 / 6) DebtRegimeEquilibrium.witnessTerms.grossRate ∧
-    (∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+    (∃ (par :
+        DynamicComputeEquilibriumState.ComputeEquilibriumParams
+          (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),
-      ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium par menu b 2 DebtRegimeEquilibrium.witnessTerms,
+      ∃ eq : DebtRegimeEquilibrium.DebtEquilibrium (P := Unit) par menu b 2 DebtRegimeEquilibrium.witnessTerms,
         eq.debt = DebtRegimeEquilibrium.witnessDebt ∧ eq.debt 1 = 1 / 4 ∧
           eq.debt 2 ≤ eq.debt 0))
       ∧
     -- Stage 1293
-    ((∃ (P : Type*)
-      (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+    ((∃ (P : Type)
+      (par :
+        DynamicComputeEquilibriumState.ComputeEquilibriumParams
+          (Fin 1) (Fin 1) (Fin 1))
       (menu : GovernanceFeedbackAndAmendment.GovernanceMenu (Fin 1))
       (b : InvariantDomainAndTruncation.DomainBounds),
       RegimeComparisonFrame.SameEconomy par menu b 2

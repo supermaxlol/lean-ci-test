@@ -6,6 +6,9 @@ Authors: Shehzad Ahmed
 import CanonicalEconomicState
 import EndogenousFiniteHorizonExistence
 import OwnershipShareMap
+import NoBorrowingComputeEquilibrium
+import HouseholdBestResponseCorrespondence
+import EndogenousIncomeExpenditureSaving
 
 /-!
 # Household optimality binding (Stage 1318)
@@ -307,6 +310,7 @@ structure Binding (par : ComputeEquilibriumParams I κ J)
 
 #print axioms HouseholdOptimalityBinding.Binding
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **The binding package at a regime date.** On the Stage 1254
 invariant domain, at a selection satisfying the Stage 1255
 regime, labour, consumption demand, saving with no-borrowing
@@ -326,7 +330,7 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
     (sel : DerivedSelection J)
     (hs : s ∈ InvariantDomainAndTruncation.InvariantStates
       par menu b)
-    (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin)
+    (hbK : 0 < b.Kmin) (_hbKc : 0 ≤ b.Kcmin)
     (hr : DerivedRegime par b s sel) :
     Binding par s sel := by
   obtain ⟨hKmin, -, hKcmin, -, -, hsimplex, -, -, -, -, -, -, -,
@@ -359,8 +363,7 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
     rw [hr.hspend, mul_comm par.θ _,
       div_mul_cancel₀ _ hr.hθ0.ne']
   have hdemand :=
-    (HouseholdBestResponseCorrespondence
-      .householdDemandBR_singleton_continuous
+    (HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous.{0}
       (θ := par.θ)
       (pmin := JointComputeFactorChoice.unitCost par.q par.a)
       (pmax := JointComputeFactorChoice.unitCost par.q par.a)
@@ -403,7 +406,7 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
     rw [hsavEq]
     exact mul_nonneg hrate0 hinc
   refine ⟨hsavNonneg, ?_, ?_, hsav0, heuler⟩
-  · rcases le_or_lt (par.βi i * goodsReturn par s sel.L) 1
+  · rcases le_or_gt (par.βi i * goodsReturn par s sel.L) 1
       with hle | hgt
     · rw [hsav0 hle]
       simp only [sub_zero, mul_zero, zero_add]
@@ -451,14 +454,14 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
                       par s.toDynamicState sel.L
                       (computeQty par s sel.L) sel.D i := by
               rw [hsavEq]
-              calc EndogenousIncomeExpenditureSaving
-                      .marginalSavingRate (par.βi i)
+              calc EndogenousIncomeExpenditureSaving.marginalSavingRate
+                      (par.βi i)
                       (goodsReturn par s sel.L)
                     * EndogenousIncomeExpenditureSaving.incomeOf
                         par s.toDynamicState sel.L
                         (computeQty par s sel.L) sel.D i
-                  < 1 * EndogenousIncomeExpenditureSaving
-                      .incomeOf par s.toDynamicState sel.L
+                  < 1 * EndogenousIncomeExpenditureSaving.incomeOf
+                      par s.toDynamicState sel.L
                       (computeQty par s sel.L) sel.D i :=
                     mul_lt_mul_of_pos_right hrate1 hpos
                 _ = EndogenousIncomeExpenditureSaving.incomeOf
@@ -468,12 +471,11 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
             linarith
           unfold NoBorrowingComputeEquilibrium.wedge
           rw [heuler hgt, sub_eq_zero]
-          rw [div_eq_div_iff
-            (mul_ne_zero (mul_pos (V.hβi i) hRg).ne' hc0.ne')
-            hc0.ne']
+          rw [div_eq_div_iff hc0.ne'
+            (mul_ne_zero (mul_pos (V.hβi i) hRg).ne' hc0.ne')]
           ring
       rw [hwedge]
-  · rcases le_or_lt (par.βi i * goodsReturn par s sel.L) 1
+  · rcases le_or_gt (par.βi i * goodsReturn par s sel.L) 1
       with hle | hgt
     · rw [hsav0 hle, zero_mul]
     · have hwedge : NoBorrowingComputeEquilibrium.wedge
@@ -514,14 +516,14 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
                       par s.toDynamicState sel.L
                       (computeQty par s sel.L) sel.D i := by
               rw [hsavEq]
-              calc EndogenousIncomeExpenditureSaving
-                      .marginalSavingRate (par.βi i)
+              calc EndogenousIncomeExpenditureSaving.marginalSavingRate
+                      (par.βi i)
                       (goodsReturn par s sel.L)
                     * EndogenousIncomeExpenditureSaving.incomeOf
                         par s.toDynamicState sel.L
                         (computeQty par s sel.L) sel.D i
-                  < 1 * EndogenousIncomeExpenditureSaving
-                      .incomeOf par s.toDynamicState sel.L
+                  < 1 * EndogenousIncomeExpenditureSaving.incomeOf
+                      par s.toDynamicState sel.L
                       (computeQty par s sel.L) sel.D i :=
                     mul_lt_mul_of_pos_right hrate1 hpos
                 _ = EndogenousIncomeExpenditureSaving.incomeOf
@@ -531,14 +533,14 @@ theorem binding_of_regime (par : ComputeEquilibriumParams I κ J)
             linarith
           unfold NoBorrowingComputeEquilibrium.wedge
           rw [heuler hgt, sub_eq_zero]
-          rw [div_eq_div_iff
-            (mul_ne_zero (mul_pos (V.hβi i) hRg).ne' hc0.ne')
-            hc0.ne']
+          rw [div_eq_div_iff hc0.ne'
+            (mul_ne_zero (mul_pos (V.hβi i) hRg).ne' hc0.ne')]
           ring
       rw [hwedge, mul_zero]
 
 #print axioms HouseholdOptimalityBinding.binding_of_regime
 
+omit [Nonempty I] [DecidableEq J] in
 /-- **Binding on the equilibrium path tuple.** At every date
 before the horizon of a Stage 1256 equilibrium, the household
 package holds at that date's own state and selection — not at
@@ -551,7 +553,7 @@ theorem equilibrium_household_binding
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium
-      par menu b T)
+      (P := P) par menu b T)
     (hbK : 0 < b.Kmin) (hbKc : 0 ≤ b.Kcmin) (t : ℕ) (ht : t < T) :
     Binding par (eq.state t) (eq.sel t) ∧
     eq.price t
@@ -569,6 +571,7 @@ theorem equilibrium_household_binding
 
 #print axioms HouseholdOptimalityBinding.equilibrium_household_binding
 
+omit [DecidableEq J] in
 /-- **Pinning `κ` from household choices, under the named
 identification.** If `par.κ = OwnershipShareMap.weightsOf par`
 (Stage 1257) and the used rule agrees with the capped voted
@@ -585,7 +588,7 @@ theorem kappa_pinned (par : ComputeEquilibriumParams I κ J)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium
-      par menu b T)
+      (P := P) par menu b T)
     (hbK : 0 < b.Kmin) (t : ℕ) (ht : t < T)
     (hσ : par.σ = 1)
     (hκ : par.κ = OwnershipShareMap.weightsOf par)
@@ -634,6 +637,7 @@ theorem kappa_pinned (par : ComputeEquilibriumParams I κ J)
 
 #print axioms HouseholdOptimalityBinding.kappa_pinned
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: `κ` is not identified by the successor.**
 Positive weights different from patience, and every rescaling
 of patience, give the same saving step at the equilibrium
@@ -641,12 +645,12 @@ tuple's shares (Stage 1249). Household choices pin `par.κ`
 only up to positive scale; `par.κ = par.βi` is the named
 identification of `kappa_pinned`, not a consequence of the
 path. -/
-theorem kappa_not_identified_on_path
+theorem kappa_not_identified_on_path [DecidableEq J]
     (par : ComputeEquilibriumParams I κ J) (V : ParamsValid par)
     (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I)
     (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
     (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium
-      par menu b T)
+      (P := P) par menu b T)
     (t : ℕ) (ht : t < T) :
     (∃ w : I → ℝ, (∀ i, 0 < w i) ∧ w ≠ par.βi ∧
       ConstrainedShares.saveStep w (eq.state t).x
@@ -657,13 +661,14 @@ theorem kappa_not_identified_on_path
         = ConstrainedShares.saveStep par.βi (eq.state t).x := by
   obtain ⟨-, -, -, -, -, hsimplex, -, -, -, -, -, -, -, -⟩ :=
     eq.inDomain t ht.le
-  have h := EndogenousIncomeExpenditureSaving
-    .saving_weights_not_identified par (eq.state t).toDynamicState
+  have h := EndogenousIncomeExpenditureSaving.saving_weights_not_identified
+    par (eq.state t).toDynamicState
     V hsimplex
   exact ⟨h.2.1, fun c hc => h.1 c par.βi hc⟩
 
 #print axioms HouseholdOptimalityBinding.kappa_not_identified_on_path
 
+omit [DecidableEq I] [Nonempty I] in
 /-- Constant saving weights leave simplex shares unchanged:
 the saving step at equal weights is the identity, so the
 split it preserves is exactly the initial split. -/
@@ -683,6 +688,7 @@ theorem saveStep_const_weights (w x : I → ℝ) (c : ℝ)
 
 #print axioms HouseholdOptimalityBinding.saveStep_const_weights
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty J] [DecidableEq I] [Nonempty I] in
 /-- **NEGATIVE: equal patience pins nothing beyond the initial
 split.** When every type has the same patience, the derived
 saving weights give the identity saving step at any simplex
@@ -699,6 +705,7 @@ theorem equal_patience_saveStep
 
 #print axioms HouseholdOptimalityBinding.equal_patience_saveStep
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- **NEGATIVE: the portfolio split is unpinned at equal
 returns.** When the derived goods and compute returns
 equalise and funds at the date are positive, distinct splits
@@ -727,8 +734,7 @@ theorem portfolio_unpinned_on_path
             (goodsReturn par s sel.L) (computeReturnOf par)
             (FundingPortfolioAndGoodsClosure.fundsOf
               (savingsAt par s sel) sel.retained) := by
-  have h := (HouseholdBestResponseCorrespondence
-    .portfolio_split_unpinned_at_equal_returns
+  have h := (HouseholdBestResponseCorrespondence.portfolio_split_unpinned_at_equal_returns
     (R := goodsReturn par s sel.L)
     (F := FundingPortfolioAndGoodsClosure.fundsOf
       (savingsAt par s sel) sel.retained) hfunds.le).2.2 hfunds
@@ -741,6 +747,7 @@ theorem portfolio_unpinned_on_path
 
 #print axioms HouseholdOptimalityBinding.portfolio_unpinned_on_path
 
+omit [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J] in
 /-- **NEGATIVE: Euler equality is false at a constrained type
 on the path.** At a type with positive derived income and
 `par.βi i * Rg < 1`, desired saving at that income is
@@ -791,8 +798,8 @@ theorem euler_equality_false_constrained_on_path
           0 ≤ a ∧
           c₁ = par.βi i * goodsReturn par s sel.L * c₀) := by
     intro c₀ c₁ a
-    have h := NoBorrowingComputeEquilibrium
-      .unconstrained_euler_false (par.βi i)
+    have h := NoBorrowingComputeEquilibrium.unconstrained_euler_false
+      (par.βi i)
       (goodsReturn par s sel.L)
       (EndogenousIncomeExpenditureSaving.incomeOf par
         s.toDynamicState sel.L (computeQty par s sel.L) sel.D i)
@@ -802,12 +809,13 @@ theorem euler_equality_false_constrained_on_path
       (mul_lt_of_lt_one_left hinc hbind)
     exact ⟨h.1, fun hplan => h.2.2
       ⟨hplan.1, hplan.2.1, hplan.2.2.1,
-        by rw [hplan.2.2.2]; ring⟩⟩
+        by rw [hplan.2.2.2]⟩⟩
   exact ⟨(hgen 0 0 0).1,
     fun ⟨c₀, c₁, a, hplan⟩ => (hgen c₀ c₁ a).2 hplan⟩
 
 #print axioms HouseholdOptimalityBinding.euler_equality_false_constrained_on_path
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- **Binding read on the canonical state.** A Stage 1317
 canonical state projecting to the date's endogenous state has
 the same capital and ownership, the same chosen hours at the
@@ -854,9 +862,9 @@ the regime and the domain are simultaneously inhabited away
 from the boundaries. -/
 theorem binding_witness :
     ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
-      (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
+      (_menu : GovernanceFeedbackAndAmendment.GovernanceMenu
         (Fin 1))
-      (b : InvariantDomainAndTruncation.DomainBounds)
+      (_b : InvariantDomainAndTruncation.DomainBounds)
       (s : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
         (Fin 1))
       (sel : DerivedSelection (Fin 1)),

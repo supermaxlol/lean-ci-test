@@ -207,6 +207,7 @@ theorem hcons_unsatisfiable
 
 #print axioms SuppliedConsistencyAudit.hcons_unsatisfiable
 
+omit [DecidableEq I] [DecidableEq J] in
 /-- **NEGATIVE: the principal theorem's hypothesis package is
 contradictory.** There is no context path and no feasible
 initial state at which Stage 1244's `hcons` holds. The

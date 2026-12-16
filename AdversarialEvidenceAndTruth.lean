@@ -552,7 +552,7 @@ theorem truth_boundary_one_package (p : TruthPackage ι A) (ha : 0 < p.evidence.
       ≤ p.quality)
     (hα : EvidenceMechanism.al p.evidence.a p.lowerQuality < 1)
     (he1 : 0 ≤ p.appeal.e₁) (he20 : 0 ≤ p.appeal.e₂) (he21 : p.appeal.e₂ < 1)
-    (hF : 0 < p.market.penalty) (hg : ∀ (i : ι), 0 ≤ p.market.gain i)
+    (hF : 0 < p.market.penalty) (_hg : ∀ (i : ι), 0 ≤ p.market.gain i)
     (hc : 0 < p.market.unitCost)
     (hbudget : ComputeAuditBudgetEquilibrium.auditSpend p.market
         (ComputeAuditBudgetEquilibrium.requiredAudit p.market) ≤ p.market.budget)

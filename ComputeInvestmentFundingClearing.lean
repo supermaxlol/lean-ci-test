@@ -152,7 +152,7 @@ theorem funding_clearing_exists {ι : Type*} [Fintype ι]
     (hgi : 0 < e.gi) (hlam : 0 < e.lam)
     (savings retained g0 c0 : ℝ)
     (hsav : 0 ≤ savings) (hret : 0 ≤ retained)
-    (hg0 : 0 ≤ g0) (hc0 : 0 ≤ c0)
+    (_hg0 : 0 ≤ g0) (_hc0 : 0 ≤ c0)
     (hg0le : g0 ≤ savings + retained)
     (hc0le : c0 ≤ savings + retained)
     (htotal : 0 < savings + retained)

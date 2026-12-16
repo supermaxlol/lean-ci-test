@@ -172,7 +172,7 @@ private theorem capped_exhausts {S : Type*} (cap : ℝ) (L : S → ℝ) :
   intro s
   rw [Fin.sum_univ_two]
   unfold cappedIncidence
-  rw [if_pos rfl, if_neg (by decide)]
+  rw [ite_eq_left rfl, ite_eq_right (by decide)]
   exact capped_sum cap L s
 
 /-- **Incidence exhausts the loss, statewise and in expectation.** Any
@@ -274,7 +274,7 @@ theorem fixed_claim_incidence_concentrated {S : Type*} [Fintype S]
       = ShockIncidence.shortfall D (R s) := by
     intro s
     simp only [cappedIncidence]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
     unfold ShockIncidence.shortfall
     rcases le_total (R s) D with h | h
     · rw [max_eq_left (by linarith : (0 : ℝ) ≤ (D + E) - R s),
@@ -298,7 +298,7 @@ theorem fixed_claim_incidence_concentrated {S : Type*} [Fintype S]
   · rw [hclaim s, ShockIncidence.shortfall_pos_iff]
     simp [ShockIncidence.defaults]
   · unfold cappedIncidence
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     exact min_le_right _ _
 
 /-- **Wage-channel incidence.** A worker with labour and no capital
@@ -421,11 +421,11 @@ theorem reserve_incidence_intertemporal {S : Type*} [Fintype S]
       (Clearing := Clearing) (q := q) (B := B) (s := s0)
       hs0 hKc hcapex hq hfin hupkeep⟩
   · unfold cappedIncidence
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
   · simp only [cappedIncidence, ComputeReserveOptimization.shortfallAt]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
   · simp only [cappedIncidence]
-    rw [if_neg (by decide)]
+    rw [ite_eq_right (by decide)]
     constructor
     · intro hpos
       by_contra hle

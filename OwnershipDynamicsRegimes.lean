@@ -154,6 +154,7 @@ def regimePath (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipDynamicsRegimes.regimePath
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 theorem regimePath_succ (par : ComputeEquilibriumParams I κ J)
     (c : ComputeConstitutionalAmendments.Constitution)
     (γi interest : ℝ) (lender : I) (x0 : I → ℝ) (t : ℕ) :
@@ -164,6 +165,7 @@ theorem regimePath_succ (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipDynamicsRegimes.regimePath_succ
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Carried wealth is non-negative at non-negative interest,
 patience and shares. -/
 theorem carried_nonneg (par : ComputeEquilibriumParams I κ J)
@@ -179,6 +181,7 @@ theorem carried_nonneg (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipDynamicsRegimes.carried_nonneg
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Total carried wealth is positive when some type has positive
 patience and positive share. -/
 theorem carried_sum_pos (par : ComputeEquilibriumParams I κ J)
@@ -198,6 +201,7 @@ theorem carried_sum_pos (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipDynamicsRegimes.carried_sum_pos
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- The transfer step stays on the simplex. -/
 theorem transferStep_simplex (par : ComputeEquilibriumParams I κ J)
     {interest : ℝ} (hint : 0 ≤ interest) (lender : I)
@@ -213,6 +217,7 @@ theorem transferStep_simplex (par : ComputeEquilibriumParams I κ J)
 
 #print axioms OwnershipDynamicsRegimes.transferStep_simplex
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Zero interest is the landed saving step.** The transfer step
 at interest zero is Stage 909 `saveStep` at the derived log
 weights. -/
@@ -229,6 +234,7 @@ theorem transferStep_zero_interest
 
 #print axioms OwnershipDynamicsRegimes.transferStep_zero_interest
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **R0 is the zero-interest case of the same map.** The regime
 successor at interest zero is exactly the Stage 1257 successor. -/
 theorem zero_interest_recovers
@@ -255,6 +261,7 @@ theorem interest_pos_of_debt_pos
 
 #print axioms OwnershipDynamicsRegimes.interest_pos_of_debt_pos
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **The lender's carried share is strictly increasing in the
 interest transfer**, provided other types carry positive wealth in
 total: the transfer raises the lender's numerator proportionally
@@ -310,6 +317,7 @@ theorem lender_transferStep_strictMono
 
 #print axioms OwnershipDynamicsRegimes.lender_transferStep_strictMono
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **The lender's successor share is strictly increasing in the
 interest transfer.** Issuance at the used rule is affine in the
 carried share with positive slope, so the transfer-step comparison
@@ -338,6 +346,7 @@ theorem lender_share_strictMono_interest
 
 #print axioms OwnershipDynamicsRegimes.lender_share_strictMono_interest
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Signed regime difference, one step.** At identical
 primitives, a positive interest transfer (positive debt stock at a
 rate above one, Stage 1292 terms) makes the lender's successor
@@ -366,6 +375,7 @@ theorem r1_lender_share_gt_r0
 
 #print axioms OwnershipDynamicsRegimes.r1_lender_share_gt_r0
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Issuance channel inert at full pro rata.** When the used rule
 is `1`, the successor does not depend on the issuance rate at all
 (Stage 882 `issue_one`): borrowing that only raises issuance
@@ -416,6 +426,7 @@ theorem funds_gap_signed
 
 #print axioms OwnershipDynamicsRegimes.funds_gap_signed
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- One step at full pro rata does not decrease a most patient
 lender's share when the interest transfer is non-negative: the
 transfer step already weakly raises it, and issuance at rule `1`
@@ -433,7 +444,7 @@ theorem lender_share_step_mono
   have hsum_pos : 0 < ∑ j, carried par interest lender x j := by
     obtain ⟨i0, hi0⟩ : ∃ i, 0 < x i := by
       by_contra h
-      push_neg at h
+      push Not at h
       have hsum : ∑ i, x i = 0 :=
         Finset.sum_eq_zero fun i _ =>
           le_antisymm (h i) (hx.1 i)
@@ -482,6 +493,7 @@ theorem lender_share_step_mono
 
 #print axioms OwnershipDynamicsRegimes.lender_share_step_mono
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- The regime path stays on the simplex at non-negative interest
 and issuance rate with the used rule in range at every date. -/
 theorem regimePath_simplex
@@ -502,7 +514,7 @@ theorem regimePath_simplex
     obtain ⟨i0, hi0⟩ : ∃ i, 0 < regimePath par c γi interest
         lender x0 t i := by
       by_contra h
-      push_neg at h
+      push Not at h
       have hsum : ∑ i, regimePath par c γi interest lender
           x0 t i = 0 :=
         Finset.sum_eq_zero fun i _ =>
@@ -518,6 +530,7 @@ theorem regimePath_simplex
 
 #print axioms OwnershipDynamicsRegimes.regimePath_simplex
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Lender share monotone along the R1 path** at full pro rata
 every date, lender a most patient type, constant non-negative
 interest transfer. Finite-horizon statement; the limit theory is
@@ -546,6 +559,7 @@ theorem lender_share_path_monotone
 
 #print axioms OwnershipDynamicsRegimes.lender_share_path_monotone
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- At zero interest and used rule `1` every date, the regime path
 is the Stage 1181 share path at the derived weights: the banned
 arm's path, identified, not merely analogous. -/
@@ -583,6 +597,7 @@ theorem regimePath_zero_interest_eq_sharePath
 
 #print axioms OwnershipDynamicsRegimes.regimePath_zero_interest_eq_sharePath
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: R0 does not prevent concentration.** With debt
 banned (zero interest) and full pro rata, unequal patience still
 hands ownership to the most patient type: its share is monotone
@@ -627,6 +642,7 @@ theorem r0_concentration_unequal_patience
 
 #print axioms OwnershipDynamicsRegimes.r0_concentration_unequal_patience
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE companion: debt is not necessary for
 concentration.** The R0 concentration above occurs at identically
 zero debt and zero interest; no interest-bearing contract is
@@ -648,6 +664,7 @@ theorem debt_not_necessary_for_concentration
 
 #print axioms OwnershipDynamicsRegimes.debt_not_necessary_for_concentration
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE guard: debt is not sufficient for
 concentration.** Permission to borrow with zero interest transfer
 (zero stock, or a quoted rate of one) leaves the share path
@@ -695,6 +712,7 @@ theorem debt_not_sufficient_for_concentration
 
 #print axioms OwnershipDynamicsRegimes.debt_not_sufficient_for_concentration
 
+omit [Nonempty I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Equal patience does not protect once interest flows.**
 Stage 1258 freezes the banned arm at equal patience; a positive
 transfer to one type strictly raises that type's successor share
@@ -735,6 +753,7 @@ theorem equal_patience_transfer_moves
 
 #print axioms OwnershipDynamicsRegimes.equal_patience_transfer_moves
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Floor bounds the index in the banned arm.** Composing the
 Stage 1257 successor floor with Stage 1262 `floor_bounds_top`:
 when the used rule is below full pro rata and issuance positive,

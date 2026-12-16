@@ -184,7 +184,8 @@ theorem both_channels_closed [Nonempty I]
     exact hlock blocker
       (VotingPower.decisive_mono (ι := I) hx
         (fun j hj => Finset.mem_sdiff.mpr
-          ⟨Finset.mem_univ j, fun hji => hmem (hji ▸ hj)⟩)
+          ⟨Finset.mem_univ j,
+            fun hji => hmem (Finset.mem_singleton.mp hji ▸ hj)⟩)
         hdec')
 
 #print axioms GovernanceExit.both_channels_closed

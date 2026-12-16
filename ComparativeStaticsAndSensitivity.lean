@@ -325,7 +325,7 @@ theorem stationaryCapital_le_zero_depreciation
     (alpha prodA beta delta : ℝ)
     (halpha : 0 < alpha) (halpha1 : alpha < 1) (hA : 0 < prodA)
     (hbeta : 0 < beta) (hbeta1 : beta < 1)
-    (hdelta0 : 0 ≤ delta) (hdelta1 : delta ≤ 1) :
+    (hdelta0 : 0 ≤ delta) (_hdelta1 : delta ≤ 1) :
     stationaryCapital alpha prodA beta delta ≤
       (alpha * prodA * beta / (1 - beta)) ^ (1 / (1 - alpha)) := by
   have hnum : 0 ≤ alpha * prodA * beta := by positivity
@@ -763,7 +763,7 @@ theorem postLevyShare_anti_tau_above (n tau1 tau2 x : ℝ)
 /-- **Levy gap contraction (sensitivity bound):** post-levy gaps are exactly `1 - tau` times pre-
 levy gaps, so the levy is a contraction on share differences with constant `1 - tau`. -/
 theorem postLevyShare_gap (n tau x y : ℝ)
-    (htau0 : 0 ≤ tau) (htau1 : tau ≤ 1) :
+    (_htau0 : 0 ≤ tau) (htau1 : tau ≤ 1) :
     |postLevyShare n tau x - postLevyShare n tau y| =
       (1 - tau) * |x - y| := by
   have he : postLevyShare n tau x - postLevyShare n tau y =
@@ -858,7 +858,7 @@ falls in price; required expenditure falls in `theta` and rises in `gammaC`. -/
 theorem headline_statics (par : Params)
     (halpha : 0 < par.alpha) (halpha1 : par.alpha < 1)
     (hA : 0 < par.prodA) (hbeta : 0 < par.beta) (hbeta1 : par.beta < 1)
-    (hdelta : 0 ≤ par.delta) (hdelta1 : par.delta < 1)
+    (hdelta : 0 ≤ par.delta) (_hdelta1 : par.delta < 1)
     (hgammaC : 0 < par.gammaC) (hgammaC1 : par.gammaC < 1)
     (htheta : 0 < par.theta) (htheta1 : par.theta < 1)
     (hsigma : 0 < par.sigma) (hprice : 0 < par.price)

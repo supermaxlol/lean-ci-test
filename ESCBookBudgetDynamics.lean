@@ -396,6 +396,7 @@ theorem recognitionFraction_bounds (g : GateParams)
 
 #print axioms ESCBookBudgetDynamics.recognitionFraction_bounds
 
+omit [Fintype J] in
 /-- **Receipts generated from clearing.** Settled receipts are
 `ψ * p * C` plus the priced false-settled leg; receivables accrue
 exactly `(1 - ψ) * p * C`; receipts less the false leg plus the
@@ -441,6 +442,7 @@ theorem receipts_from_clearing (ψ : ℝ) (q : ClearingQuantities J)
 
 #print axioms ESCBookBudgetDynamics.receipts_from_clearing
 
+omit [Fintype J] in
 /-- **Budget lines derived, nothing free.** Every Stage 1149 line
 of the derived budget path is the corresponding clearing bill,
 receipts in exact haircut-adjusted form; the retained residual of
@@ -472,6 +474,7 @@ theorem budget_lines_derived (s0 : DatedStocks J) (ψ : ℕ → ℝ)
 
 #print axioms ESCBookBudgetDynamics.budget_lines_derived
 
+omit [Fintype J] in
 /-- **Projection compatibility of the dated-stock refactor.** The
 derived Stage 1149 budget path's cash and reserve at every date
 equal the iterated dated stocks' cash and reserve. The path object
@@ -517,6 +520,7 @@ theorem budgetOf_cash_reserve (s0 : DatedStocks J) (ψ : ℕ → ℝ)
 
 #print axioms ESCBookBudgetDynamics.budgetOf_cash_reserve
 
+omit [Fintype J] in
 /-- **Solvency preserved by policy, one date.** If the reserve is
 a non-negative earmarking inside cash, earmarking proceeds no
 faster than net cash arrives (Stage B3 reserve-first discipline in
@@ -529,12 +533,12 @@ successor is independent of the escrow stock, the dated form of
 Stage 1223 `escrow_not_reserve`. -/
 theorem solvency_preserved (ψ : ℝ) (q : ClearingQuantities J)
     (s : DatedStocks J)
-    (hres0 : 0 ≤ s.reserve) (hresle : s.reserve ≤ s.cash)
+    (_hres0 : 0 ≤ s.reserve) (hresle : s.reserve ≤ s.cash)
     (hearmark : q.reserveIn - q.reserveDraw
       ≤ netOf (budgetLinesOf ψ q))
     (hdraw : q.reserveDraw ≤ s.reserve + q.reserveIn)
-    (hcap : -(s.cash - s.reserve) ≤ netOf (budgetLinesOf ψ q))
-    (hesc0 : 0 ≤ s.escrow)
+    (_hcap : -(s.cash - s.reserve) ≤ netOf (budgetLinesOf ψ q))
+    (_hesc0 : 0 ≤ s.escrow)
     (hescout : q.escrowOut ≤ s.escrow + q.escrowIn) :
     0 ≤ (stepStocks ψ q s).reserve ∧
     (stepStocks ψ q s).reserve ≤ (stepStocks ψ q s).cash ∧
@@ -553,6 +557,7 @@ theorem solvency_preserved (ψ : ℝ) (q : ClearingQuantities J)
 
 #print axioms ESCBookBudgetDynamics.solvency_preserved
 
+omit [Fintype J] in
 /-- **Cumulative solvency is a theorem, not a pre-assumption.**
 Along iterated dated stocks, if every date's quantities satisfy
 the reserve-first earmarking bound, the draw bound, the free-cash
@@ -597,6 +602,7 @@ theorem cumulative_solvency (s0 : DatedStocks J) (ψ : ℕ → ℝ)
 
 #print axioms ESCBookBudgetDynamics.cumulative_solvency
 
+omit [Fintype J] in
 /-- **Financeability from activity, joined.** Stage B2's buffer
 criterion at any book and lines; Stage 1225's haircut cannot be
 waived in the joined budget — financeability forces construction
@@ -661,6 +667,7 @@ theorem book_update_coherence (ψ : ℝ) (q : ClearingQuantities J)
 
 #print axioms ESCBookBudgetDynamics.book_update_coherence
 
+omit [Fintype J] in
 /-- **NEGATIVE: the recognition gap can be unfundable, and escrow
 does not rescue it.** At gate parameters with `ψ = 1/4` (quality
 `1/4`, perfect audit and attestation), price `8`, quantity `1`,
@@ -698,6 +705,7 @@ theorem recognition_gap_unfundable :
 
 #print axioms ESCBookBudgetDynamics.recognition_gap_unfundable
 
+omit [Fintype J] in
 /-- **Regressions.** Zero friction — `ψ = 1`, no false leg —
 recovers Stage 1243's receipts clause `receipts = p * C` verbatim
 in the derived lines, and the receivables increment vanishes;

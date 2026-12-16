@@ -147,6 +147,7 @@ theorem labour_transition_exists [Nonempty I] {μ φ : I → ℝ}
   DividendHours.labour_fixed (I := I) (w := w t) (μ := μ) (φ := φ)
     (θ := θ t) (hw t) hμ hφ (hθ t)
 
+omit [Fintype I] in
 /-- **The dividend income effect, dated.** Dividend income is monotone in
 the ownership share, and chosen hours are weakly decreasing in dividend
 income at the same wage. A type whose share rises works weakly less;
@@ -226,7 +227,7 @@ theorem idle_corner_path {μ φ : I → ℝ} {w : ℕ → ℝ} {m : ℕ → I �
   · constructor
     · intro h0
       by_contra hc
-      push_neg at hc
+      push Not at hc
       have : 0 < hours w m φ i t := (hworks i).mpr hc
       linarith
     · intro hc

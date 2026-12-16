@@ -349,7 +349,7 @@ theorem excess_sign_and_monotonicity (m : PriceMarket)
     constructor
     · intro h
       by_contra hle
-      push_neg at hle
+      push Not at hle
       have h1 : (0 : ℝ) ≤ (m.demandSlope + m.supplySlope)
           * (clearingPrice m - p) :=
         mul_nonneg (le_of_lt hS) (by linarith)

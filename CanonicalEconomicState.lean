@@ -221,6 +221,7 @@ def institutional (s : State I P J) :
 
 #print axioms CanonicalEconomicState.institutional
 
+omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- The canonical accessors are the fields they name; no accessor
 redefines its quantity. -/
 theorem accessors_eq_fields (s : State I P J) :
@@ -292,6 +293,7 @@ def ofEndogenous (e : ESCBookBudgetDynamics.EndogenousState I P J)
 
 #print axioms CanonicalEconomicState.ofEndogenous
 
+omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- **Projection round trips.** Projecting a lift returns the
 original endogenous state and its dynamic projection; lifting a
 projection at the state's own register, claims and date returns
@@ -317,6 +319,7 @@ theorem projections_roundtrip
 
 #print axioms CanonicalEconomicState.projections_roundtrip
 
+omit [DecidableEq I] [Fintype κ] [DecidableEq J] [Nonempty I] in
 /-- Coherence of the canonical state gives Stage 1237 `Coherent`
 of its dynamic projection at its register and date, at any
 parameters: the Stage 1237 clauses are a subset of the canonical
@@ -333,6 +336,7 @@ theorem coherent_implies_dynamic_coherent
 
 #print axioms CanonicalEconomicState.coherent_implies_dynamic_coherent
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] [Fintype κ] in
 /-- **Register, budget and book coherence on the canonical
 state.** Stage 1237 `register_budget_book_coherence`, cited at
 the dynamic projection: shares on the simplex, owner claims
@@ -360,14 +364,35 @@ theorem coherent_register_book
           s.budget.financeIn s.date - s.budget.inputCost s.date -
           s.budget.wages s.date - s.budget.maintenance s.date -
           s.budget.capex s.date - s.budget.distributions s.date := by
-  have h := DynamicComputeEquilibriumState.register_budget_book_coherence
-    (I := I) (κ := κ) (J := J) (P := P) par (projectDynamic s)
-    s.register s.date
-    (coherent_implies_dynamic_coherent par s hs)
-  exact ⟨h.1, h.2.1, h.2.2.1⟩
+  classical
+  have h : VotedOwnership.Simplex s.x ∧
+        (∀ (α : I → ℝ), ∑ i, α i = 1 → ∀ (p q c δct : ℝ),
+          δct * s.Kc = (∑ j, s.register.wear j s.date) +
+              (∑ j, s.register.retired j s.date) +
+              (∑ j, s.register.resold j s.date) →
+            (∑ i, α i * (q * s.Kc)) = q * s.Kc ∧
+              ComputeClaims.cashFlow p q δct c s.Kc =
+                p * s.Kc - q * ((∑ j, s.register.wear j s.date) +
+                  (∑ j, s.register.retired j s.date) +
+                  (∑ j, s.register.resold j s.date)) - c) ∧
+        (projectDynamic s).budget.cash (s.date + 1) =
+          (projectDynamic s).budget.cash s.date +
+            RecognisedReceipts.receipts s.book s.date +
+            s.budget.resaleProceeds s.date +
+            s.budget.financeIn s.date - s.budget.inputCost s.date -
+            s.budget.wages s.date - s.budget.maintenance s.date -
+            s.budget.capex s.date - s.budget.distributions s.date :=
+    let hfull :=
+      DynamicComputeEquilibriumState.register_budget_book_coherence.{_, _, _, _, 0}
+        (I := I) (κ := κ) (J := J) (P := P) par (projectDynamic s)
+        s.register s.date
+        (coherent_implies_dynamic_coherent par s hs)
+    ⟨hfull.1, hfull.2.1, hfull.2.2.1⟩
+  exact h
 
 #print axioms CanonicalEconomicState.coherent_register_book
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- **Ownership-weighted claims conserve.** At a coherent state,
 shares weight any total to itself, by
 `ComputeClaims.claims_conserve` at the simplex leg of coherence.
@@ -396,6 +421,7 @@ def InDomain
 
 #print axioms CanonicalEconomicState.InDomain
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Domain membership projects: a canonical state in the domain
 has its endogenous projection in Stage 1254 `InvariantStates` and
 is coherent, by definition of `InDomain`. -/
@@ -412,6 +438,7 @@ theorem inDomain_projection
 
 #print axioms CanonicalEconomicState.inDomain_projection
 
+omit [DecidableEq J] [Nonempty I] in
 /-- Domain membership lifts: an endogenous state in Stage 1254
 `InvariantStates`, lifted at a register, claims vector and date
 making the lift coherent, is a canonical state in the domain.
@@ -453,6 +480,7 @@ def CanonicalStep
 
 #print axioms CanonicalEconomicState.CanonicalStep
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] [Nonempty I] in
 /-- A canonical step projects to a Stage 1237 `Step` of the
 dynamic projections and to the Stage 1252 dated-stock update:
 every subsystem reading its own projection sees its own landed
@@ -471,6 +499,7 @@ theorem canonicalStep_projects
 
 #print axioms CanonicalEconomicState.canonicalStep_projects
 
+omit [DecidableEq I] [DecidableEq J] [Nonempty I] in
 /-- Replacing the claims vector of a coherent state by any
 non-negative claims vector keeps coherence: no coherence clause
 reads claim levels beyond non-negativity. This is the mechanism
@@ -575,6 +604,7 @@ theorem witness_coherent_and_values :
 
 #print axioms CanonicalEconomicState.witness_coherent_and_values
 
+omit [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: the projection does not determine the state.**
 Over one endogenous state there are canonical states differing
 only in claims, and canonical states differing only in register,
@@ -600,16 +630,16 @@ theorem projection_not_injective
     rfl, ?_⟩
   · intro h
     have hi := congrFun (congrArg State.claims h) i0
-    dsimp only at hi
+    dsimp only [ofEndogenous] at hi
     linarith
   · intro h
     have hi := congrFun h i0
-    dsimp only at hi
+    dsimp only [ofEndogenous] at hi
     linarith
   · intro h
     have hj := congrFun (congrFun
       (congrArg ComputeAssetRegister.Register.installed h) j0) t
-    dsimp only at hj
+    dsimp only [ofEndogenous] at hj
     linarith
 
 #print axioms CanonicalEconomicState.projection_not_injective
@@ -632,7 +662,9 @@ theorem coherence_not_from_projection :
     rfl, witness_coherent, ?_⟩
   intro hcoh
   obtain ⟨-, -, hKreg, -⟩ := hcoh
-  norm_num [witnessState, ComputeAssetRegister.Register.Kreg] at hKreg
+  norm_num [witnessState, ofEndogenous, projectEndogenous,
+    projectDynamic, ComputeAssetRegister.Register.Kreg,
+    Fintype.sum_unique] at hKreg
 
 #print axioms CanonicalEconomicState.coherence_not_from_projection
 
@@ -657,10 +689,11 @@ theorem claims_not_determined_by_ownership :
     witness_coherent,
     coherent_of_claims_nonneg witnessState witness_coherent _
       (fun b : Bool => by cases b <;> norm_num),
-    rfl, rfl, ?_, ?_⟩ <;> norm_num [witnessState]
+    rfl, rfl, ?_, ?_⟩ <;> norm_num [witnessState, ofEndogenous]
 
 #print axioms CanonicalEconomicState.claims_not_determined_by_ownership
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE: the canonical step does not pin claims.** From
 any canonical step there is a canonical step from the same state
 to a different successor, identical in every projection, stock

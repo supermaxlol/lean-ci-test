@@ -141,6 +141,7 @@ structure OwnershipAssumptions where
 
 #print axioms OwnershipCapstone.OwnershipAssumptions
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **Headline.** Who owns what in the joined restricted model:
 successor and floor (1257), equal-patience freezing and grant
 convergence (1258), unequal-patience concentration, grant
@@ -342,6 +343,7 @@ theorem acceptance_tests_m2 :
 
 #print axioms OwnershipCapstone.acceptance_tests_m2
 
+omit [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- **NEGATIVE bundle.** The boundaries of Milestone 2, each
 leg cited to its stage NEGATIVE: unidentified distribution
 under equal patience, concentration under unequal patience,
@@ -528,6 +530,7 @@ theorem worked_example_ownership :
 
 #print axioms OwnershipCapstone.worked_example_ownership
 
+omit [DecidableEq I] [Fintype κ] [Fintype J] [DecidableEq J] in
 /-- Regressions: Stage 1131 distribution-freedom form, Stage
 1181 concentration form, interior stationary limit, Stage
 1231 cap exhibit and Stage 1262 static bounds, recovered from

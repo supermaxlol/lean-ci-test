@@ -213,6 +213,7 @@ theorem diagonal_subsequence {a : ℕ → ℕ → ℝ} {B : ℝ}
 
 #print axioms StochasticCRRAInfinite.diagonal_subsequence
 
+omit [Nonempty S] in
 /-- **Clearing is preserved under limits at a fixed economy.**
 Limits of clearing price/excess pairs clear, by Stage 1278
 closed graph; the diagonal subsequence above therefore produces
@@ -270,11 +271,11 @@ theorem horizon_dependence_breaks_coherence :
     StochasticFiniteCRRA.existence_not_uniqueness
   refine ⟨E, fun T => if Even T then c else d, hV, q, fun T i => ?_,
     ?_⟩
-  · by_cases hT : Even T <;> simp only [hT, if_true, if_false]
+  · by_cases hT : Even T <;> simp only [hT, ite_true, ite_false]
     · exact hc i
     · exact hd i
-  · simp only [show Even 0 from ⟨0, rfl⟩, if_true,
-      show ¬ Even 1 from by decide, if_false]
+  · simp only [show Even 0 from ⟨0, rfl⟩, ite_true,
+      show ¬ Even 1 from by decide, ite_false]
     exact hcd
 
 #print axioms StochasticCRRAInfinite.horizon_dependence_breaks_coherence
@@ -286,7 +287,7 @@ explicit constant price/excess path, while a capital path
 Existence of the infinite equilibrium manufactures no stationary
 law; that is Stage 1281's separate, grid-restricted question. -/
 theorem limit_not_stationary :
-    ∃ eq : InfiniteEquilibrium
+    ∃ _eq : InfiniteEquilibrium
         (fun _ => StochasticFiniteCRRA.witnessEconomy),
       ∃ K : ℕ → ℝ, (∀ t : ℕ, K t = t)
         ∧ ¬ ∃ k : ℝ, ∀ t : ℕ, K t = k := by
@@ -307,6 +308,7 @@ theorem limit_not_stationary :
 
 #print axioms StochasticCRRAInfinite.limit_not_stationary
 
+omit [Nonempty S] in
 /-- **Finite regression.** Restricting an infinite equilibrium to
 dates up to any horizon `T` gives a Stage 1278-form clearing
 tuple at each such date. It need not coincide with the tuple a

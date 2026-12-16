@@ -312,8 +312,8 @@ theorem par_accounting_overstates :
     (∀ {P : Type*} (b : RecognisedReceipts.DatedBook P)
         (lines : ComputeFirmBudgetPath.Budget)
         {H : Type*} [Fintype H] (α : H → ℝ)
-        (hα : ∀ i, 0 ≤ α i)
-        (hsum : Finset.sum Finset.univ α = 1) (t : ℕ) (xs : List ℝ),
+        (_hα : ∀ i, 0 ≤ α i)
+        (_hsum : Finset.sum Finset.univ α = 1) (t : ℕ) (xs : List ℝ),
       0 ≤ lines.distributions t →
       lines.distributions t
           ≤ (EscFinancedProject.escBudget b lines).freeCash t
@@ -576,7 +576,7 @@ cash in the cash-short regime however high the value mark rises (Stage
 and testing financeability at right prices instead of sale proceeds
 overstates by the signed price–cash gap. -/
 theorem rights_sale_bounded :
-    (∀ {P S : Type*} [Fintype S] (ψ : S → ℝ) (hψ : ∀ s, 0 < ψ s)
+    (∀ {P S : Type*} [Fintype S] (ψ : S → ℝ) (_hψ : ∀ s, 0 < ψ s)
         (r : ContingentComputePaymentRights.PaymentRight P S),
       0 < r.share → (∀ s, 0 ≤ r.payoff s) →
       ∀ (s₀ : S), 0 < r.payoff s₀ →

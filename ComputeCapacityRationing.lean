@@ -184,7 +184,7 @@ theorem priority_alloc_exists (hd : ∀ i, 0 ≤ d i) (hC : 0 ≤ C) :
     -- hence cumulative demand through any higher class fits `C`
     have hci : cumDemand d i < C := by
       by_contra h
-      push_neg at h
+      push Not at h
       rw [waterfill_eq (hd i), max_eq_right (by linarith),
         min_eq_right (hd i)] at hi
       exact lt_irrefl 0 hi
@@ -198,7 +198,7 @@ theorem priority_alloc_exists (hd : ∀ i, 0 ≤ d i) (hC : 0 ≤ C) :
   · have hcn : cumDemand d n < C := by
       rw [hsum] at hlt
       by_contra h
-      push_neg at h
+      push Not at h
       rw [min_eq_right h] at hlt
       exact lt_irrefl C hlt
     have hi1 : cumDemand d (i + 1) ≤ cumDemand d n :=
@@ -258,7 +258,7 @@ theorem priority_alloc_unique (hd : ∀ i, 0 ≤ d i)
           by_cases hjk : j = k
           · subst hjk
             simp
-          · simp only [if_neg hjk, sub_zero]
+          · simp only [ite_eq_right hjk, sub_zero]
             exact (hb j).2
         exact h2
       unfold cumDemand
@@ -266,7 +266,7 @@ theorem priority_alloc_unique (hd : ∀ i, 0 ≤ d i)
     rw [hyi, max_eq_right (by linarith),
       min_eq_right (hd i)]
   · -- every higher class full: service at `i` is exactly residual capacity
-    push_neg at hshort
+    push Not at hshort
     have hfull : ∀ k, k < i → y k = d k := fun k hk =>
       le_antisymm (hb k).2 (hshort k hk)
     have hcum : ∑ j ∈ Finset.range i, y j = cumDemand d i :=
@@ -281,7 +281,7 @@ theorem priority_alloc_unique (hd : ∀ i, 0 ≤ d i)
       linarith
     have hge : min (d i) (max (C - cumDemand d i) 0) ≤ y i := by
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       have hdi : y i < d i := lt_of_lt_of_le hlt (min_le_left _ _)
       have hres : y i < C - cumDemand d i := by
         have h2 := lt_of_lt_of_le hlt (min_le_right _ _)
@@ -330,7 +330,7 @@ distributes the shortfall, it cannot reduce it. Under priority the
 shortfall is concentrated — every class below a short class bears its
 full demand as shortfall. This is Stage 1155
 `price_cannot_create_capacity` in allocation form. -/
-theorem shortfall_conservation (hd : ∀ i, 0 ≤ d i)
+theorem shortfall_conservation (_hd : ∀ i, 0 ≤ d i)
     (hb : ∀ i, 0 ≤ y i ∧ y i ≤ d i)
     (htot : ∑ i ∈ Finset.range n, y i ≤ C)
     (hwork : ∑ i ∈ Finset.range n, y i < C → ∀ i, i < n → y i = d i) :
@@ -504,7 +504,7 @@ is sustainable under a different rule. The priority rule has no fairness
 floor. Compare Stage 1152 `persistent_overload_diverges`: there the
 aggregate overloads; here it need not. -/
 theorem priority_starvation {W B S : ℕ → ℕ → ℝ} {C : ℕ → ℝ}
-    {i : ℕ} {ε : ℝ} (hi : i < n) (hε : 0 < ε)
+    {i : ℕ} {ε : ℝ} (hi : i < n) (_hε : 0 < ε)
     (hW : ∀ i t, 0 ≤ W i t) (hB0 : ∀ i, 0 ≤ B i 0)
     (halloc : ∀ t, PriorityAlloc n (fun i => B i t + W i t) (C t)
       (fun i => S i t))
@@ -550,7 +550,7 @@ that reports `d i + δ` instead of `d i` strictly increases its
 proportional allocation. Proportional rationing is not strategy-proof in
 reported demand. -/
 theorem proportional_misreport {i : ℕ} {δ : ℝ} (hi : i < n) (hδ : 0 < δ)
-    (hd : ∀ k, 0 ≤ d k) (hC : 0 < C)
+    (_hd : ∀ k, 0 ≤ d k) (hC : 0 < C)
     (hbind : C < ∑ k ∈ Finset.range n, d k)
     (hothers : d i < ∑ k ∈ Finset.range n, d k) :
     propAlloc n d C i <
