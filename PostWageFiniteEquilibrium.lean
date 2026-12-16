@@ -145,7 +145,7 @@ theorem headline_bridge :
       0 < b.Kmin →
         0 ≤ b.Kcmin →
           ∀ (T : ℕ) (s : ESCBookBudgetDynamics.EndogenousState I P J),
-            s ∈ FiniteHorizonEndogenousExistence.KernelAt par menu b T ↔ ∃ eq, eq.state 0 = s :=
+            s ∈ FiniteHorizonEndogenousExistence.KernelAt (P := P) par menu b T ↔ ∃ eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := P) par menu b T, eq.state 0 = s :=
   @FiniteHorizonEndogenousExistence.kernelAt_iff_exists_equilibrium
 #print axioms PostWageFiniteEquilibrium.headline_bridge
 

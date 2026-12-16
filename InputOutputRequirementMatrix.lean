@@ -33,10 +33,10 @@ noncomputable section
 theorem headline {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA0 : ∀ i j, 0 ≤ A i j)
     (hprod : HawkinsSimon.Productive A) :
-    ∃ c x : n → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧ x - A *ᵥ x = c := by
+    ∃ c x : n → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧ x - A.mulVec x = c := by
   obtain ⟨c, x, hc, hx, hEq⟩ :=
     (HawkinsSimon.productive_iff_solution hA0).mp hprod
-  exact ⟨c, x, hc, hx, by rw [hEq]; abel⟩
+  exact ⟨c, x, hc, hx, by nth_rewrite 1 [hEq]; abel⟩
 
 /-- NEGATIVE boundary for the bridge statement. -/
 theorem positive_ne_zero_NEGATIVE :
@@ -46,9 +46,9 @@ theorem positive_ne_zero_NEGATIVE :
 
 theorem witness_concrete :
     ∃ c x : Fin 1 → ℝ, (∀ i, 0 < c i) ∧ (∀ i, 0 ≤ x i) ∧
-      x = (0 : Matrix (Fin 1) (Fin 1) ℝ) *ᵥ x + c :=
+      x = (0 : Matrix (Fin 1) (Fin 1) ℝ).mulVec x + c :=
   ⟨Function.const (Fin 1) 1, Function.const (Fin 1) 1,
-    by intro i; simp [Function.const], by intro i; simp [Function.const], by simp [Function.const]⟩
+    by intro i; simp [Function.const], by intro i; simp [Function.const], by ext i; simp [Function.const]⟩
 
 #print axioms InputOutputRequirementMatrix.headline
 #print axioms InputOutputRequirementMatrix.positive_ne_zero_NEGATIVE

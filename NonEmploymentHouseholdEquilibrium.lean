@@ -120,7 +120,7 @@ theorem headline_bridge :
   [Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J),
   DynamicComputeEquilibriumState.ParamsValid par →
     ∀ (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ)
-      (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium par menu b T),
+      (eq : EndogenousFiniteHorizonExistence.EndogenousEquilibrium (P := P) par menu b T),
       0 < b.Kmin →
         0 ≤ b.Kcmin →
           ∀ t < T,

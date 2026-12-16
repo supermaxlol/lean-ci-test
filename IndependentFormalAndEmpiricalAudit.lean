@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import GlobalAssumptionAndDependencyAudit
+import FullFormalVerificationFreeze
 
 /-!
-# Independent formal and empirical audit record (Stage 1614)
+# IndependentFormalAndEmpiricalAudit (Stage 1614)
 
-Roadmap TEER 1517--1616, Stage 1614: `IndependentFormalAndEmpiricalAudit`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1614: `IndependentFormalAndEmpiricalAudit`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `independent_formal_and_empirical_audit` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `independent_formal_and_empirical_audit` is wired directly to the audit-named existing
+theorem `FullFormalVerificationFreeze.freeze_ready_iff` (imported from `FullFormalVerificationFreeze`): it applies that theorem to
+the same objects and derives the first conjunct of the forward direction of the iff. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the dependency relation, the cleanliness predicate, a root node, cleanliness of every direct dependency of every reachable node, and the capacity quantities.
-**Derived:** cleanliness of all reachable nodes, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `GlobalAssumptionAndDependencyAudit`, cited whole through the exact qualified name
-`GlobalAssumptionAndDependencyAudit.allReachableClean_of_step` in `cited_leg`, which the headline theorem applies.
-Draft 1514 (empirical gate) is prose-cited only; no audit object is redefined here.
+**Results.** `auditMargin`, `auditMargin_nonneg_iff`, `auditMargin_mono_available`, `auditMargin_below_required_NEGATIVE`, `independent_formal_and_empirical_audit`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `FullFormalVerificationFreeze.freeze_ready_iff` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No independent proof review, reproducibility check or empirical-methodology review is performed or claimed; this is a Lean gate record only. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `FullFormalVerificationFreeze`: `FullFormalVerificationFreeze.freeze_ready_iff`, applied in `independent_formal_and_empirical_audit`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `FullFormalVerificationFreeze.freeze_ready_iff`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace IndependentFormalAndEmpiricalAudit
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @GlobalAssumptionAndDependencyAudit.allReachableClean_of_step
 
 /-- Stage margin: audit capacity available over capacity required. -/
 def auditMargin (available required : ℝ) : ℝ := available - required
@@ -68,18 +63,12 @@ theorem auditMargin_below_required_NEGATIVE :
   unfold auditMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem independent_formal_and_empirical_audit (dep : Nat → Nat → Prop) (clean : Nat → Prop) (t : Nat)
-    {available required : ℝ}
-    (hstep : ∀ (y : Nat),
-      (y = t ∨ GlobalAssumptionAndDependencyAudit.Reach dep t y) →
-      ∀ (x : Nat), dep y x → clean x)
-    (hm : required ≤ available) :
-    GlobalAssumptionAndDependencyAudit.AllReachableClean dep clean t ∧
-      0 ≤ auditMargin available required :=
-  ⟨cited_leg dep clean t hstep, (auditMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `FullFormalVerificationFreeze.freeze_ready_iff` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem). -/
+theorem independent_formal_and_empirical_audit (e : FullFormalVerificationFreeze.FreezeEvidence) :
+    FullFormalVerificationFreeze.FreezeReady e → e.frontier ⊆ e.manifest := by
+  intro h
+  exact ((FullFormalVerificationFreeze.freeze_ready_iff e).mp h).1
 theorem witness_concrete :
     auditMargin 12 5 = 7 ∧ 0 ≤ auditMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold auditMargin
@@ -87,7 +76,7 @@ theorem witness_concrete :
 
 end IndependentFormalAndEmpiricalAudit
 
-#print axioms IndependentFormalAndEmpiricalAudit.cited_leg
+#print axioms IndependentFormalAndEmpiricalAudit.auditMargin
 #print axioms IndependentFormalAndEmpiricalAudit.auditMargin_nonneg_iff
 #print axioms IndependentFormalAndEmpiricalAudit.auditMargin_mono_available
 #print axioms IndependentFormalAndEmpiricalAudit.auditMargin_below_required_NEGATIVE

@@ -6,58 +6,42 @@ Authors: Shehzad Ahmed
 import UnifiedBoundaryAndFailureAtlas
 
 /-!
-# TEER failure and boundary atlas (Stage 1613)
+# TEERFailureAndBoundaryAtlas (Stage 1613)
 
-Roadmap TEER 1517--1616, Stage 1613: `TEERFailureAndBoundaryAtlas`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1613: `TEERFailureAndBoundaryAtlas`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `teer_failure_and_boundary_atlas` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `teer_failure_and_boundary_atlas` is wired directly to the audit-named existing
+theorem `UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold` (imported from `UnifiedBoundaryAndFailureAtlas`): it applies that theorem to
+the same objects and derives the forward direction of the iff. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the atlas quantities only; the cited catalogue length is unconditional.
-**Derived:** that the landed failure catalogue has nine modes, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `UnifiedBoundaryAndFailureAtlas`, cited whole through the exact qualified name
-`UnifiedBoundaryAndFailureAtlas.catalogue_length` in `cited_leg`, which the headline theorem applies.
-Draft 1513 (negative atlas) is prose-cited only; the landed catalogue is reused, not duplicated.
+**Results.** `atlasMargin`, `atlasMargin_below_required_NEGATIVE`, `teer_failure_and_boundary_atlas`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim that the catalogue is exhaustive over TEER failure modes, instability regimes or boundaries. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `UnifiedBoundaryAndFailureAtlas`: `UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold`, applied in `teer_failure_and_boundary_atlas`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace TEERFailureAndBoundaryAtlas
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @UnifiedBoundaryAndFailureAtlas.catalogue_length
-
 /-- Stage margin: atlas capacity available over capacity required. -/
 def atlasMargin (available required : ℝ) : ℝ := available - required
-
-theorem atlasMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ atlasMargin available required ↔ required ≤ available := by
-  unfold atlasMargin
-  constructor <;> intro h <;> linarith
-
-theorem atlasMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    atlasMargin a₁ required ≤ atlasMargin a₂ required := by
-  unfold atlasMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,12 +52,11 @@ theorem atlasMargin_below_required_NEGATIVE :
   unfold atlasMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem teer_failure_and_boundary_atlas {available required : ℝ} (hm : required ≤ available) :
-    UnifiedBoundaryAndFailureAtlas.catalogue.length = 9 ∧
-      0 ≤ atlasMargin available required :=
-  ⟨cited_leg, (atlasMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold` to the
+same objects and derives the forward direction of the iff. -/
+theorem teer_failure_and_boundary_atlas (m : UnifiedBoundaryAndFailureAtlas.LegMargins) :
+    (UnifiedBoundaryAndFailureAtlas.SomeFail m) → ¬UnifiedBoundaryAndFailureAtlas.AllHold m :=
+  (@UnifiedBoundaryAndFailureAtlas.someFail_iff_not_allHold m).mp
 
 theorem witness_concrete :
     atlasMargin 12 5 = 7 ∧ 0 ≤ atlasMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -82,9 +65,7 @@ theorem witness_concrete :
 
 end TEERFailureAndBoundaryAtlas
 
-#print axioms TEERFailureAndBoundaryAtlas.cited_leg
-#print axioms TEERFailureAndBoundaryAtlas.atlasMargin_nonneg_iff
-#print axioms TEERFailureAndBoundaryAtlas.atlasMargin_mono_available
+#print axioms TEERFailureAndBoundaryAtlas.atlasMargin
 #print axioms TEERFailureAndBoundaryAtlas.atlasMargin_below_required_NEGATIVE
 #print axioms TEERFailureAndBoundaryAtlas.teer_failure_and_boundary_atlas
 #print axioms TEERFailureAndBoundaryAtlas.witness_concrete

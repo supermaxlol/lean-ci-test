@@ -1,3 +1,4 @@
-EndogenousInvestmentDemand
-InfiniteHorizonJointLimit
-MultiSectorJointEquilibrium
+Compute1656Strengthened
+KappaFromEulerBudget
+PatienceScaleInvariance
+SuppliedMapAuditClosure

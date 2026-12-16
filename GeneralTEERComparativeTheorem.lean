@@ -3,47 +3,42 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ComparativeFinancialArchitecture
+import RegimeComparisonFrame
 
 /-!
-# General TEER comparative theorem (Stage 1606)
+# GeneralTEERComparativeTheorem (Stage 1606)
 
-Roadmap TEER 1517--1616, Stage 1606: `GeneralTEERComparativeTheorem`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1606: `GeneralTEERComparativeTheorem`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+BRIDGE (EXTENDS/NEW in audit). It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `general_teer_comparative_theorem` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `general_teer_comparative_theorem` is wired directly to the audit-named existing
+theorem `RegimeComparisonFrame.restriction_recovers_r0` (imported from `RegimeComparisonFrame`): it applies that theorem to
+the same objects and derives the first-and-last conjuncts of the 5-fold conjunction. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the architecture system, equality of debt-baseline and baseline capital, and the capacity quantities.
-**Derived:** that the matching residual vanishes under the matched baseline, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Kept as the stage interface quantity with its criterion theorems; it is a stated-number layer, not derived from the imported objects, and the headline does not depend on it.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `ComparativeFinancialArchitecture`, cited whole through the exact qualified name
-`ComparativeFinancialArchitecture.matching_conditions` in `cited_leg`, which the headline theorem applies.
-Drafts 1472 and 1499 are prose-cited only; no comparative frame is redefined here.
+**Results.** `comparativeMargin`, `comparativeMargin_nonneg_iff`, `comparativeMargin_mono_available`, `comparativeMargin_below_required_NEGATIVE`, `general_teer_comparative_theorem`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `RegimeComparisonFrame.restriction_recovers_r0` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim identifying which reproductive results extend across all model classes; only the cited matched-baseline condition is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `RegimeComparisonFrame`: `RegimeComparisonFrame.restriction_recovers_r0`, applied in `general_teer_comparative_theorem`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. 
+
+**Not claimed.** No new proof of `RegimeComparisonFrame.restriction_recovers_r0`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace GeneralTEERComparativeTheorem
-
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @ComparativeFinancialArchitecture.matching_conditions
 
 /-- Stage margin: comparative capacity available over capacity required. -/
 def comparativeMargin (available required : ℝ) : ℝ := available - required
@@ -68,16 +63,13 @@ theorem comparativeMargin_below_required_NEGATIVE :
   unfold comparativeMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem general_teer_comparative_theorem (s : ComparativeFinancialArchitecture.ArchitectureSystem)
-    {available required : ℝ}
-    (heq : s.debtBaselineCapital = s.baselineCapital)
-    (hm : required ≤ available) :
-    ComparativeFinancialArchitecture.matchingResidualOf
-        s.debtBaselineCapital s.baselineCapital = 0 ∧
-      0 ≤ comparativeMargin available required :=
-  ⟨(cited_leg s).2.1.2 heq, (comparativeMargin_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `RegimeComparisonFrame.restriction_recovers_r0` to the
+same objects and derives the first-and-last conjuncts of the 5-fold conjunction. -/
+theorem general_teer_comparative_theorem {I : Type*} {κ : Type*} {J : Type*} {P : Type*} [inst : Fintype I] [inst_1 : DecidableEq I] [inst_2 : Fintype κ] [inst_3 : Fintype J] [inst_4 : Nonempty J] (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams I κ J) (menu : GovernanceFeedbackAndAmendment.GovernanceMenu I) (b : InvariantDomainAndTruncation.DomainBounds) (T : ℕ) (terms : DebtRegimeEquilibrium.DebtTerms) (eq : DebtRegimeEquilibrium.DebtEquilibrium (P := P) par menu b T terms) (h1 : terms.allowed = false) :
+    (∀ t ≤ T, eq.debt t = 0) ∧ ∀ t < T, ∀ (Kc : ℝ), OwnershipShareMap.gammaIOf par.ph (DebtRegimeEquilibrium.fundsWithDebt terms (EndogenousDateConsistency.savingsAt par (eq.base.state t) (eq.base.sel t)) (eq.base.sel t).retained (eq.debt t) (eq.netBorrowing t)) (eq.base.sel t).alloc Kc = OwnershipShareMap.gammaIOf par.ph (FundingPortfolioAndGoodsClosure.fundsOf (EndogenousDateConsistency.savingsAt par (eq.base.state t) (eq.base.sel t)) (eq.base.sel t).retained) (eq.base.sel t).alloc Kc :=
+  by
+  have h := (@RegimeComparisonFrame.restriction_recovers_r0 I κ J P inst inst_1 inst_2 inst_3 inst_4 par menu b T terms eq h1)
+  exact ⟨h.1, h.2.2.2.2⟩
 
 theorem witness_concrete :
     comparativeMargin 12 5 = 7 ∧ 0 ≤ comparativeMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -86,7 +78,7 @@ theorem witness_concrete :
 
 end GeneralTEERComparativeTheorem
 
-#print axioms GeneralTEERComparativeTheorem.cited_leg
+#print axioms GeneralTEERComparativeTheorem.comparativeMargin
 #print axioms GeneralTEERComparativeTheorem.comparativeMargin_nonneg_iff
 #print axioms GeneralTEERComparativeTheorem.comparativeMargin_mono_available
 #print axioms GeneralTEERComparativeTheorem.comparativeMargin_below_required_NEGATIVE

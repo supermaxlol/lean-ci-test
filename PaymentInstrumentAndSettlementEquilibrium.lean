@@ -9,48 +9,36 @@ import PaymentMediaAndSettlementEquilibrium
 # PaymentInstrumentAndSettlementEquilibrium (Stage 1569)
 
 TEER roadmap 1517--1616, Stage 1569: `PaymentInstrumentAndSettlementEquilibrium`. Separate draft, not
-integrated into the formal library. It composes the existing base
-named under Built on; it does not redefine the state, the viability
-kernel, ESC settlement, ownership rights, organs, or Gamma. Where
-this layer overlaps a landed result, that result is cited as a bridge
-leg (`cited_leg`), not re-derived. Duplicate topic with the landed settlement module and draft 1456: bridge/interface only, the landed equilibrium is cited whole and not re-derived.
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.**
+**Headline.** `headline` is wired directly to the audit-named existing
+theorem `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle` (imported from `PaymentMediaAndSettlementEquilibrium`): it applies that theorem to
+the same objects and derives the first-and-last conjuncts of the 9-fold conjunction. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-* `SettlementAccount`
-* `settlementGap`
-* `settlementGap_eq_zero`
-* `issued_eq_of_gap_zero`
-* `settlementGap_nonneg`
-* `unaccounted_issuance_NEGATIVE`
-* `cited_leg`
-* `headline`
-* `witness_concrete`
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-The NEGATIVE and the concrete witness are among the results above;
-`headline` joins the principal criterion with its companion and uses
-`cited_leg`.
+**Results.** `SettlementAccount`, `settlementGap`, `unaccounted_issuance_NEGATIVE`, `headline`, `witness_concrete`.
 
-**Supplied:** issued, redeemed and still-outstanding payment instruments.
-**Derived:** the settlement gap and its vanishing under full accounting of issuance, the NEGATIVE, and the witness arithmetic.
+**Supplied:** the hypotheses of `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Built on.** `PaymentMediaAndSettlementEquilibrium`: `settlement_equilibrium_bundle` (grep-verified in the formal base),
-cited whole as `cited_leg`. Neighbouring TEER stages 1567--1591 and
-drafts 1417--1516 are prose-cited only where named above and are not
-imported here.
+**Built on.** `PaymentMediaAndSettlementEquilibrium`: `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle`, applied in `headline`.
 
-**Status: PARTIAL.** The stated-numbers scalar layer above is
-complete as stated. Not yet joined: the full dynamics over the
-imported state, derivation of the supplied quantities from the
-canonical economy, and empirical measurement.
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
 
-**Not claimed.** No claim of acceptance, par value or finality beyond the cited landed leg. Witness numbers are stated numbers,
-not measurements.
+**Not claimed.** No new proof of `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace PaymentInstrumentAndSettlementEquilibrium
-
-noncomputable section
 
 structure SettlementAccount where
   issued : ℝ
@@ -60,45 +48,27 @@ structure SettlementAccount where
 def settlementGap (s : SettlementAccount) : ℝ :=
   s.issued - s.redeemed - s.outstanding
 
-theorem settlementGap_eq_zero (s : SettlementAccount) :
-    s.issued = s.redeemed + s.outstanding → settlementGap s = 0 :=
-  by intro h; unfold settlementGap; linarith
-
-theorem issued_eq_of_gap_zero (s : SettlementAccount) :
-    settlementGap s = 0 → s.issued = s.redeemed + s.outstanding :=
-  by intro h; unfold settlementGap at h; linarith
-
-theorem settlementGap_nonneg (s : SettlementAccount) :
-    s.redeemed + s.outstanding ≤ s.issued → 0 ≤ settlementGap s :=
-  by intro h; unfold settlementGap; linarith
-
 /-- NEGATIVE: the boundary/failure case stated in the header, at
 explicit numbers. -/
 theorem unaccounted_issuance_NEGATIVE :
     settlementGap ⟨10, 3, 2⟩ = 5 ∧ settlementGap ⟨10, 3, 2⟩ ≠ 0 :=
   by unfold settlementGap; norm_num
 
-/-- Cited landed leg, whole: `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle`, imported not
-re-derived. -/
-abbrev cited_leg := @PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle
-
-theorem headline (s : SettlementAccount) :
-    s.issued = s.redeemed + s.outstanding → settlementGap s = 0 ∧ 0 ≤ settlementGap s := by
-  intro h; exact ⟨settlementGap_eq_zero s h, settlementGap_nonneg s (by linarith)⟩
+/-- Headline bridge/interface corollary: applies `PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle` to the
+same objects and derives the first-and-last conjuncts of the 9-fold conjunction. -/
+theorem headline {e : PaymentMediaAndSettlementEquilibrium.PaymentEconomy} (h1 : 0 < e.paymentVolume) (h2 : 0 < e.turnoverRate) (h3 : 0 < e.acceptanceBenefit) (h4 : 0 < e.acceptanceCost + PaymentMediaAndSettlementEquilibrium.expectedLossRate e) (h5 : e.acceptanceCost + PaymentMediaAndSettlementEquilibrium.expectedLossRate e < e.acceptanceBenefit) (h6 : 0 ≤ e.nettingShare) (h7 : e.nettingShare ≤ 1) (h8 : PaymentMediaAndSettlementEquilibrium.requiredStock e 1 ≤ e.reserveBacking) (h9 : PaymentMediaAndSettlementEquilibrium.breakEvenFee e 1 (PaymentMediaAndSettlementEquilibrium.requiredStock e 1) ≤ e.settlementFee) :
+    PaymentMediaAndSettlementEquilibrium.IsAcceptanceEquilibrium e 1 ∧ 0 ≤ PaymentMediaAndSettlementEquilibrium.issuerProfit e 1 (PaymentMediaAndSettlementEquilibrium.requiredStock e 1) :=
+  by
+  have h := (@PaymentMediaAndSettlementEquilibrium.settlement_equilibrium_bundle e h1 h2 h3 h4 h5 h6 h7 h8 h9)
+  exact ⟨h.1, h.2.2.2.2.2.2.2.2⟩
 
 theorem witness_concrete : settlementGap ⟨10, 6, 4⟩ = 0 ∧ 0 ≤ settlementGap ⟨10, 6, 4⟩ :=
   by unfold settlementGap; norm_num
 
+end PaymentInstrumentAndSettlementEquilibrium
+
 #print axioms PaymentInstrumentAndSettlementEquilibrium.SettlementAccount
 #print axioms PaymentInstrumentAndSettlementEquilibrium.settlementGap
-#print axioms PaymentInstrumentAndSettlementEquilibrium.settlementGap_eq_zero
-#print axioms PaymentInstrumentAndSettlementEquilibrium.issued_eq_of_gap_zero
-#print axioms PaymentInstrumentAndSettlementEquilibrium.settlementGap_nonneg
 #print axioms PaymentInstrumentAndSettlementEquilibrium.unaccounted_issuance_NEGATIVE
-#print axioms PaymentInstrumentAndSettlementEquilibrium.cited_leg
 #print axioms PaymentInstrumentAndSettlementEquilibrium.headline
 #print axioms PaymentInstrumentAndSettlementEquilibrium.witness_concrete
-
-end
-
-end PaymentInstrumentAndSettlementEquilibrium

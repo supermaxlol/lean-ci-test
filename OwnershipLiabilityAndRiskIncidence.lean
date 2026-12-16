@@ -80,7 +80,7 @@ theorem positive_total_negative_slack_NEGATIVE :
 theorem headline {n f : ℝ} (a : LiabilityLedger) (hn : 0 ≤ n)
     (hlink : liabilityTotal a = max (n - f) 0 + min n f) :
     liabilitySlack a = n - a.lossDue := by
-  have h := LimitedLiability.split hn
+  have h := LimitedLiability.split (f := f) hn
   unfold liabilitySlack
   linarith
 

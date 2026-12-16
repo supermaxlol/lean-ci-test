@@ -3,61 +3,45 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import StochasticEconomy
+import StochasticEndogenousEquilibrium
 
 /-!
-# Stochastic reproductive viability (Stage 1601)
+# StochasticReproductiveViability (Stage 1601)
 
-Roadmap TEER 1517--1616, Stage 1601: `StochasticReproductiveViability`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1601: `StochasticReproductiveViability`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `stochastic_reproductive_viability` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `stochastic_reproductive_viability` is wired directly to the audit-named existing
+theorem `StochasticEndogenousEquilibrium.ownership_next_simplex` (imported from `StochasticEndogenousEquilibrium`): it applies that theorem to
+the same objects and derives the statement instantiated whole. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** a stochastic transition kernel, two state-contingent quantities ordered state by state, a state, and the reserve quantities.
-**Derived:** monotonicity of the expected quantity, the reserve threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `StochasticEconomy`, cited whole through the exact qualified name
-`StochasticEconomy.expect_mono` in `cited_leg`, which the headline theorem applies.
-Draft 1500 (stochastic kernel) is prose-cited only; no stochastic kernel is redefined here.
+**Results.** `stochasticBuffer`, `stochasticBuffer_below_required_NEGATIVE`, `stochastic_reproductive_viability`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `StochasticEndogenousEquilibrium.ownership_next_simplex` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim of state-contingent reproductive viability under production, financial or institutional shocks; only the cited expectation monotonicity is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `StochasticEndogenousEquilibrium`: `StochasticEndogenousEquilibrium.ownership_next_simplex`, applied in `stochastic_reproductive_viability`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `StochasticEndogenousEquilibrium.ownership_next_simplex`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace StochasticReproductiveViability
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @StochasticEconomy.expect_mono
-
 /-- Stage margin: reserve available over reserve required. -/
 def stochasticBuffer (available required : ℝ) : ℝ := available - required
-
-theorem stochasticBuffer_nonneg_iff (available required : ℝ) :
-    0 ≤ stochasticBuffer available required ↔ required ≤ available := by
-  unfold stochasticBuffer
-  constructor <;> intro h <;> linarith
-
-theorem stochasticBuffer_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    stochasticBuffer a₁ required ≤ stochasticBuffer a₂ required := by
-  unfold stochasticBuffer
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,15 +52,11 @@ theorem stochasticBuffer_below_required_NEGATIVE :
   unfold stochasticBuffer
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem stochastic_reproductive_viability {S : Type*} [Fintype S] {P : S → S → ℝ}
-    (hP : StochasticEconomy.Stochastic P) {f g : S → ℝ}
-    (h : ∀ s, f s ≤ g s) (s : S) {available required : ℝ}
-    (hm : required ≤ available) :
-    StochasticEconomy.expect P f s ≤ StochasticEconomy.expect P g s ∧
-      0 ≤ stochasticBuffer available required :=
-  ⟨cited_leg hP h s, (stochasticBuffer_nonneg_iff available required).2 hm⟩
+/-- Headline bridge/interface corollary: applies `StochasticEndogenousEquilibrium.ownership_next_simplex` to the
+same objects and derives the statement instantiated whole. -/
+theorem stochastic_reproductive_viability {S : Type*} {I : Type*} {κ : Type*} {J : Type*} {P : Type*} {SG : Type*} {G : Type*} [inst : Fintype S] [inst_1 : Nonempty S] [inst_2 : Fintype I] [inst_3 : DecidableEq I] [inst_4 : Fintype κ] [inst_5 : Fintype J] [inst_6 : DecidableEq J] [inst_7 : Nonempty I] [inst_8 : Nonempty J] [inst_9 : Fintype SG] [inst_10 : Nonempty SG] [inst_11 : Fintype G] [inst_12 : Nonempty G] [inst_13 : DecidableEq G] (E : StochasticEndogenousEquilibrium.JoinedEconomy S I κ J P SG G) (s : S) :
+    VotedOwnership.Simplex (StochasticEndogenousEquilibrium.nextShares E s) :=
+  (@StochasticEndogenousEquilibrium.ownership_next_simplex S I κ J P SG G inst inst_1 inst_2 inst_3 inst_4 inst_5 inst_6 inst_7 inst_8 inst_9 inst_10 inst_11 inst_12 inst_13 E s)
 
 theorem witness_concrete :
     stochasticBuffer 12 5 = 7 ∧ 0 ≤ stochasticBuffer 12 5 ∧ (5 : ℝ) ≤ 12 := by
@@ -85,9 +65,7 @@ theorem witness_concrete :
 
 end StochasticReproductiveViability
 
-#print axioms StochasticReproductiveViability.cited_leg
-#print axioms StochasticReproductiveViability.stochasticBuffer_nonneg_iff
-#print axioms StochasticReproductiveViability.stochasticBuffer_mono_available
+#print axioms StochasticReproductiveViability.stochasticBuffer
 #print axioms StochasticReproductiveViability.stochasticBuffer_below_required_NEGATIVE
 #print axioms StochasticReproductiveViability.stochastic_reproductive_viability
 #print axioms StochasticReproductiveViability.witness_concrete

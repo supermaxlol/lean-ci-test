@@ -3,61 +3,45 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
-import ReproductionEquilibrium
+import StationaryOwnershipEquilibrium
 
 /-!
-# Stationary reproductive equilibrium (Stage 1593)
+# StationaryReproductiveEquilibrium (Stage 1593)
 
-Roadmap TEER 1517--1616, Stage 1593: `StationaryReproductiveEquilibrium`. This is a separate
-draft in `drafts-1517-1616/`; it is not integrated into the formal
-library, not published, and it does not claim the neighbouring TEER
-draft stages, which are cited in prose only where named. It composes
-the landed base only and redefines no canonical state, viability
-kernel, ESC layer, organ, decision architecture or transition.
+TEER roadmap 1517--1616, Stage 1593: `StationaryReproductiveEquilibrium`. Separate draft, not
+integrated into the formal library. Overlap-audit class:
+DUPLICATE-bridge. It does not redefine the canonical state, the viability
+kernel, ESC settlement, ownership rights, organs, or Gamma.
 
-**Results.** The headline theorem `stationary_reproductive_equilibrium` composes the cited landed
-leg whole and derives the stage margin threshold alongside it. The
-file also proves the margin equivalence, margin monotonicity in the
-available quantity, a NEGATIVE showing the threshold fails below the
-required quantity, and a concrete non-vacuity witness at stated
-numbers. The cited landed leg is composed, not re-derived; where it
-already covers part of this stage, this file is a bridge/interface
-only and adds no duplicate definition of that part.
+**Headline.** `stationary_reproductive_equilibrium` is wired directly to the audit-named existing
+theorem `StationaryOwnershipEquilibrium.stationary_ownership_equilibrium` (imported from `StationaryOwnershipEquilibrium`): it applies that theorem to
+the same objects and derives the first conjuncts of the existence statement. There is no token cited leg
+and no conjunction with an unrelated scalar margin.
 
-**Supplied:** the parameters alpha, beta and delta in their stated ranges, and the stationary capacity quantities.
-**Derived:** that the stationary saving share is below one, the capacity threshold, and the NEGATIVE.
+**Scalar layer.** Duplicate scalar content reduced to the bridge/interface headline above plus the NEGATIVE and the concrete witness below; the remaining definition is kept only to state those two.
+The NEGATIVE is the boundary/failure case at explicit numbers and
+`witness_concrete` is the non-vacuity witness at stated numbers.
 
-**Built on.** `ReproductionEquilibrium`, cited whole through the exact qualified name
-`ReproductionEquilibrium.sstar_lt_one` in `cited_leg`, which the headline theorem applies.
-Draft 1470 (kernel nonempty) and draft 1499 are prose-cited only; no stationary object is redefined here.
+**Results.** `stationaryMargin`, `stationaryMargin_below_required_NEGATIVE`, `stationary_reproductive_equilibrium`, `witness_concrete`.
 
-**Status: PARTIAL.** The stated layer of this stage is complete as
-stated. The full roadmap result for this stage, including any
-measured, simulated, reviewed or published component, is not done
-in this file and is not claimed.
+**Supplied:** the hypotheses of `StationaryOwnershipEquilibrium.stationary_ownership_equilibrium` and the stated numbers in
+the NEGATIVE/witness. **Derived:** the headline corollary above.
 
-**Not claimed.** No claim of existence or uniqueness of a full stationary reproductive equilibrium of the joint system; only the cited stationary-share bound is composed. The witness numbers are illustrative
-stated numbers, not measurements.
+**Built on.** `StationaryOwnershipEquilibrium`: `StationaryOwnershipEquilibrium.stationary_ownership_equilibrium`, applied in `stationary_reproductive_equilibrium`.
+
+**Status: PARTIAL.** The bridge/interface layer above is complete as
+stated. Not yet joined: derivation of the scalar interface quantities
+from the canonical economy, the full roadmap dynamics, and empirical
+measurement. This stage is a duplicate of the landed result and should be folded into it as a corollary/interface note rather than integrated as an independent stage.
+
+**Not claimed.** No new proof of `StationaryOwnershipEquilibrium.stationary_ownership_equilibrium`, no measured-economy claim,
+and no claim that the stated witness numbers are measurements.
 -/
 
 namespace StationaryReproductiveEquilibrium
 
-/-- The cited landed leg for this stage, named whole. -/
-abbrev cited_leg := @ReproductionEquilibrium.sstar_lt_one
-
 /-- Stage margin: stationary capacity available over capacity required. -/
 def stationaryMargin (available required : ℝ) : ℝ := available - required
-
-theorem stationaryMargin_nonneg_iff (available required : ℝ) :
-    0 ≤ stationaryMargin available required ↔ required ≤ available := by
-  unfold stationaryMargin
-  constructor <;> intro h <;> linarith
-
-theorem stationaryMargin_mono_available {a₁ a₂ required : ℝ}
-    (h : a₁ ≤ a₂) :
-    stationaryMargin a₁ required ≤ stationaryMargin a₂ required := by
-  unfold stationaryMargin
-  linarith
 
 /-- NEGATIVE: below the required quantity the stage margin is
 negative, so the headline threshold does not hold without its
@@ -68,15 +52,12 @@ theorem stationaryMargin_below_required_NEGATIVE :
   unfold stationaryMargin
   norm_num
 
-/-- Headline: the cited landed leg, composed whole, together with
-the derived stage margin threshold. -/
-theorem stationary_reproductive_equilibrium {α β δ available required : ℝ} (hα : 0 < α) (hα1 : α < 1)
-    (hβ : 0 < β) (hβ1 : β < 1) (hδ : 0 < δ)
-    (hm : required ≤ available) :
-    LabourConverge.sstar α β δ < 1 ∧
-      0 ≤ stationaryMargin available required :=
-  ⟨cited_leg hα hα1 hβ hβ1 hδ, (stationaryMargin_nonneg_iff available required).2 hm⟩
-
+/-- Headline bridge/interface corollary: applies `StationaryOwnershipEquilibrium.stationary_ownership_equilibrium` to the
+same objects and derives the statement instantiated whole (type inferred from the audit theorem, avoiding a lambda in the copied statement). -/
+theorem stationary_reproductive_equilibrium {G : Type*} {I : Type*} [inst : Fintype G] [inst_1 : Fintype I] [inst2 : Nonempty I] {A : G → G → ℝ} {β π : ℝ} {w : ℝ} {l : G → ℝ} {cb : G → ℝ} {L θ₀ : I → ℝ} (h1 : (∀ (g j : G), 0 ≤ A g j)) (h2 : SelfReproduction.Productive A) (h3 : 0 < β) (h4 : β < 1) (h5 : β * (1 + π) = 1) (h6 : (SelfReproduction.Productive (flip ((1 + π) • A)))) (h7 : 0 < w) (h8 : (∀ (j : G), 0 < l j)) (h9 : (∀ (g : G), 0 ≤ cb g)) (h10 : 0 < ∑ g, cb g) (h11 : (∀ (i : I), 0 < L i)) (h12 : (∀ (i : I), 0 ≤ θ₀ i)) (h13 : ∑ i, θ₀ i = 1) :
+    ∃ (p x : G → ℝ) (_Z K P : ℝ) (_zs : I → ℝ), K = ∑ j, SelfReproduction.vecMul p A j * x j ∧ P = ∑ g, p g * cb g ∧ (∀ (j : G), 0 ≤ p j) ∧ 0 < P ∧ 0 ≤ K := by
+  obtain ⟨p, x, _Z, K, P, _zs, hK, hP, hp, _hprice, hPpos, hKnn, _rest⟩ := @StationaryOwnershipEquilibrium.stationary_ownership_equilibrium G I inst inst_1 inst2 A h1 h2 β π h3 h4 h5 h6 w h7 l h8 cb h9 h10 L θ₀ h11 h12 h13
+  exact ⟨p, x, _Z, K, P, _zs, hK, hP, hp, hPpos, hKnn⟩
 theorem witness_concrete :
     stationaryMargin 12 5 = 7 ∧ 0 ≤ stationaryMargin 12 5 ∧ (5 : ℝ) ≤ 12 := by
   unfold stationaryMargin
@@ -84,9 +65,7 @@ theorem witness_concrete :
 
 end StationaryReproductiveEquilibrium
 
-#print axioms StationaryReproductiveEquilibrium.cited_leg
-#print axioms StationaryReproductiveEquilibrium.stationaryMargin_nonneg_iff
-#print axioms StationaryReproductiveEquilibrium.stationaryMargin_mono_available
+#print axioms StationaryReproductiveEquilibrium.stationaryMargin
 #print axioms StationaryReproductiveEquilibrium.stationaryMargin_below_required_NEGATIVE
 #print axioms StationaryReproductiveEquilibrium.stationary_reproductive_equilibrium
 #print axioms StationaryReproductiveEquilibrium.witness_concrete
