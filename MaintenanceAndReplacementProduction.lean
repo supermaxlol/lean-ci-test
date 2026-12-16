@@ -8,7 +8,7 @@ import EscReplacementAndDistribution
 /-!
 # Maintenance and replacement production (Stage 1532)
 
-TEER roadmap 1517--1616, Stage 1532: `MaintenanceAndReplacementProduction`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1532: `MaintenanceAndReplacementProduction`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `MaintenanceLedger` and `maintenanceTotal` / `maintenanceSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hlink_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `EscReplacementAndDistribution.topUp_bounds`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** maintenance inputs and free cash.
 **Derived:** maintenance total, slack over due, NEGATIVE.
@@ -72,10 +73,18 @@ theorem slack_nonneg_of_due_le_total (a : MaintenanceLedger)
     (h : a.maintenanceDue ≤ maintenanceTotal a) : 0 ≤ maintenanceSlack a := by
   unfold maintenanceSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < maintenanceTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ maintenanceSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [maintenanceTotal, maintenanceSlack]; norm_num
+/-- NEGATIVE: same ledger, with `hlink` dropped. The top-up at free
+cash `10` is `10` while the ledger total is `50`, and the headline
+bound fails. -/
+theorem hlink_drop_NEGATIVE :
+    ¬ maintenanceTotal ⟨10, 10, 10, 10, 10, 40⟩ =
+        EscReplacementAndDistribution.topUp 10 50 0 ∧
+      ¬ maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ ≤
+        max 10 0 -
+          (⟨10, 10, 10, 10, 10, 40⟩ : MaintenanceLedger).maintenanceDue := by
+  refine ⟨by norm_num [maintenanceTotal,
+    EscReplacementAndDistribution.topUp], ?_⟩
+  norm_num [maintenanceSlack, maintenanceTotal]
 
 theorem headline (a : MaintenanceLedger)
     (freeCash obligation reserve : ℝ)
@@ -87,8 +96,15 @@ theorem headline (a : MaintenanceLedger)
   linarith [h.2.1]
 
 theorem witness_concrete :
-    0 < maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [maintenanceTotal, maintenanceSlack]; norm_num
+    maintenanceTotal ⟨10, 10, 10, 10, 10, 40⟩ =
+        EscReplacementAndDistribution.topUp 50 50 0 ∧
+      maintenanceSlack ⟨10, 10, 10, 10, 10, 40⟩ ≤
+        max 50 0 -
+          (⟨10, 10, 10, 10, 10, 40⟩ : MaintenanceLedger).maintenanceDue := by
+  have hlink : maintenanceTotal ⟨10, 10, 10, 10, 10, 40⟩ =
+      EscReplacementAndDistribution.topUp 50 50 0 := by
+    norm_num [maintenanceTotal, EscReplacementAndDistribution.topUp]
+  exact ⟨hlink, headline _ 50 50 0 hlink⟩
 
 end
 
@@ -100,6 +116,6 @@ end MaintenanceAndReplacementProduction
 #print axioms MaintenanceAndReplacementProduction.total_eq
 #print axioms MaintenanceAndReplacementProduction.slack_pos_iff
 #print axioms MaintenanceAndReplacementProduction.slack_nonneg_of_due_le_total
-#print axioms MaintenanceAndReplacementProduction.positive_total_negative_slack_NEGATIVE
+#print axioms MaintenanceAndReplacementProduction.hlink_drop_NEGATIVE
 #print axioms MaintenanceAndReplacementProduction.headline
 #print axioms MaintenanceAndReplacementProduction.witness_concrete

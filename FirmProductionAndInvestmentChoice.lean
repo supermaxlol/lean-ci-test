@@ -9,8 +9,8 @@ import OperatorCapacityInvestment
 # Firm production and investment choice (Stage 1558)
 
 TEER roadmap 1517--1616, Milestone 35 (1557--1566), endogenous economic coordination, Stage 1558: `FirmProductionAndInvestmentChoice`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
+Integrated stage in `workspace/drafts-1517-1616/`; integrated into the
+formal library, and neighbouring stages are prose-cited only, not
 imported. Roadmap requirement: Derive firms' production, factor demand, investment and retained earnings.
 
 Overlap: landed `FirmSupply`, `CapacityReplacement` and `ContractsToProduction` already derive firm supply and replacement; this file is a bridge/interface layer joining retained-profit and replacement-gap accounting to the landed replacement path.
@@ -80,9 +80,41 @@ theorem headline {J : Type*} [Fintype J] [DecidableEq J] {M c u : ℝ}
     linarith
   · exact Or.inr h2
 
+
 theorem witness_concrete :
-    replacementGap 10 (1 / 10) 100 = 0 ∧ retainedProfit 50 10 = 40 := by
-  unfold replacementGap retainedProfit; norm_num
+    retainedProfit 4 ((1 / 2 + 1 / 2) *
+        ∑ i, (![1, 1] : Fin 2 → ℝ) i) ≤ 0 ∨
+      (0 < (![1, 1] : Fin 2 → ℝ) 0 ∧
+        4 * (∑ i ∈ Finset.univ.erase (0 : Fin 2),
+          (![1, 1] : Fin 2 → ℝ) i) =
+          (1 / 2 + 1 / 2) * (∑ i, (![1, 1] : Fin 2 → ℝ) i) ^ 2) ∧
+    retainedProfit 4 2 = 2 ∧
+    replacementGap 10 (1 / 10) 100 = 0 := by
+  have herase : (∑ i ∈ Finset.univ.erase (0 : Fin 2),
+      (![1, 1] : Fin 2 → ℝ) i) = 1 := by
+    have hset : Finset.univ.erase (0 : Fin 2) = {1} := by decide
+    rw [hset]
+    simp
+  have hBR : ∀ y : ℝ, 0 ≤ y →
+      OperatorCapacityInvestment.investPayoff 4 (1 / 2) (1 / 2)
+          (Function.update (![1, 1] : Fin 2 → ℝ) 0 y) 0 ≤
+        OperatorCapacityInvestment.investPayoff 4 (1 / 2) (1 / 2)
+          (![1, 1] : Fin 2 → ℝ) 0 := by
+    have hiff := OperatorCapacityInvestment.best_response_iff
+      (M := 4) (c := 1 / 2) (u := 1 / 2)
+      (K := (![1, 1] : Fin 2 → ℝ)) (by norm_num) (by norm_num)
+      (by intro i; fin_cases i <;> norm_num) 0
+    refine hiff.mpr (Or.inr ⟨by norm_num, ?_⟩)
+    rw [herase]
+    norm_num [Fin.sum_univ_two]
+  have h := headline (J := Fin 2) (M := 4) (c := 1 / 2) (u := 1 / 2)
+    (K := (![1, 1] : Fin 2 → ℝ)) (by norm_num) (by norm_num)
+    (by intro i; fin_cases i <;> norm_num) 0 hBR
+  rcases h with h | h
+  · exact Or.inl h
+  · refine Or.inr ⟨h, ?_, ?_⟩
+    · unfold retainedProfit; norm_num
+    · unfold replacementGap; norm_num
 
 #print axioms FirmProductionAndInvestmentChoice.retainedProfit
 #print axioms FirmProductionAndInvestmentChoice.replacementGap

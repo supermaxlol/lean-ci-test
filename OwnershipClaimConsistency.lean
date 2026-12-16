@@ -8,7 +8,7 @@ import RightsObligations
 /-!
 # OwnershipClaimConsistency (Stage 1545)
 
-TEER roadmap 1517--1616, Stage 1545: `OwnershipClaimConsistency`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1545: `OwnershipClaimConsistency`. Integrated stage, not
 integrated into the formal library. Overlap class DUPLICATE-bridge in
 `OVERLAP_AUDIT_1517_1616.md`: the headline content is already proved in
 the existing programme, so this file is reduced to a bridge/interface
@@ -19,7 +19,7 @@ settlement, organs, and Gamma are not redefined.
 **Results.**
 
 * `headline` (bridge corollary; proof uses `RightsObligations.duty_eq_right`)
-* `empty_book_NEGATIVE` (NEGATIVE)
+* `per_person_gap_NEGATIVE` (NEGATIVE)
 * `witness_concrete`
 
 **Status: PARTIAL.** Bridge/interface only as stated; no independent
@@ -38,20 +38,46 @@ theorem headline {P : Type*} [DecidableEq P] [Fintype P]
   rw [h]
   simp
 
-/-- NEGATIVE boundary for the bridge statement. -/
-theorem empty_book_NEGATIVE {P : Type*} [DecidableEq P] [Fintype P] :
-    ¬ (∑ p, RightsObligations.duty ([] : List (EscPrimitives.Obligation P)) p =
-        (∑ p, RightsObligations.right ([] : List (EscPrimitives.Obligation P)) p) + 1) := by
-  have h := RightsObligations.duty_eq_right ([] : List (EscPrimitives.Obligation P))
-  omega
 
-theorem witness_concrete {P : Type*} [DecidableEq P] [Fintype P] :
-    ∑ p, RightsObligations.duty ([] : List (EscPrimitives.Obligation P)) p =
-      ∑ p, RightsObligations.right ([] : List (EscPrimitives.Obligation P)) p :=
-  RightsObligations.duty_eq_right []
+/-- NEGATIVE: aggregate duty equals aggregate right in the headline,
+but not person by person. In this one-obligation book person zero
+owes five and is owed nothing, while person one is owed five. -/
+theorem per_person_gap_NEGATIVE :
+    RightsObligations.duty
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) 0 = 5 ∧
+    RightsObligations.right
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) 0 = 0 ∧
+    RightsObligations.right
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) 1 = 5 ∧
+    RightsObligations.duty
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) 0 ≠
+      RightsObligations.right
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) 0 := by
+  decide
+
+
+theorem witness_concrete :
+    (((∑ p, RightsObligations.duty
+        ([⟨0, 1, 5, 7⟩] :
+          List (EscPrimitives.Obligation (Fin 2))) p) : ℕ) : ℤ) -
+        (((∑ p, RightsObligations.right
+          ([⟨0, 1, 5, 7⟩] :
+            List (EscPrimitives.Obligation (Fin 2))) p) : ℕ) : ℤ) = 0 ∧
+    (∑ p, RightsObligations.duty
+      ([⟨0, 1, 5, 7⟩] :
+        List (EscPrimitives.Obligation (Fin 2))) p) = 5 ∧
+    (∑ p, RightsObligations.right
+      ([⟨0, 1, 5, 7⟩] :
+        List (EscPrimitives.Obligation (Fin 2))) p) = 5 := by
+  exact ⟨headline [⟨0, 1, 5, 7⟩], by decide, by decide⟩
 
 #print axioms OwnershipClaimConsistency.headline
-#print axioms OwnershipClaimConsistency.empty_book_NEGATIVE
+#print axioms OwnershipClaimConsistency.per_person_gap_NEGATIVE
 #print axioms OwnershipClaimConsistency.witness_concrete
 
 end
