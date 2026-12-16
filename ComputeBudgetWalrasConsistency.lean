@@ -121,6 +121,10 @@ there; that is an adaptation of the design sketch, flagged here.
   real hypothesis with a priced failure mode, not bookkeeping
   taste.
 
+* `income_clause_dropped_walras_positive_NEGATIVE` (NEGATIVE):
+  dropping the income clause by a positive gap makes the Walras
+  value exactly that gap. The inequality conclusion fails.
+
 **Built on.** Stage 1242 (`excessDemand`, `ClearingContext`,
 `ClearingSelection`, `funding_component`); Stage 1240
 (`householdDemandBR` budget exhaustion through Stage 1172);
@@ -147,8 +151,8 @@ Stage 1242; budget consistency is a named hypothesis whose two
 inequality clauses are exactly the content of the inequality
 once the identity is proved, and their failure is priced rather
 than assumed away; the price regime is price at or above unit
-cost, with the rent term explicit. Draft, not yet compiled; CI
-is the first compiler. Manifest, lakefile and axiom-log entries
+cost, with the rent term explicit. Integrated in the integrated library, compiled in the library; CI
+compiles the integrated library. Manifest, lakefile and axiom-log entries
 follow CI confirmation.
 
 **Not claimed.** Any existence, uniqueness, identification or
@@ -851,6 +855,82 @@ theorem par_accounting_breaks_walras
     exact ⟨h.1, h.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2⟩
 
 #print axioms ComputeBudgetWalrasConsistency.par_accounting_breaks_walras
+
+omit [DecidableEq I] [DecidableEq J] [Fintype ι] in
+/-- **NEGATIVE: dropping the income clause breaks Walras.**
+`walras_inequality` needs budget consistency. Here the
+`income_le` clause is dropped by a positive gap `g`. Best
+responses, the receipts, retained and capex ties, exact resale
+absorption and price at unit cost are retained. The Walras value
+is exactly `g`. The non-positive conclusion fails. -/
+theorem income_clause_dropped_walras_positive_NEGATIVE
+    (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
+      I κ J)
+    (ctx : ComputeMarketClearingMap.ClearingContext J ι)
+    (s : DynamicComputeEquilibriumState.DynamicState I P)
+    (t : ℕ) (p : ℝ)
+    (hA : 0 < par.A) (hK : 0 < s.K) (hL : 0 < ctx.labour)
+    (hγ : 0 < par.γ) (hγ1 : par.γ < 1) (hp : 0 < p)
+    (gc : ℝ × ℝ) (C : ℝ) (x : J → ℝ) (alloc g : ℝ) (hg : 0 < g)
+    (hgc : gc ∈
+      HouseholdBestResponseCorrespondence.householdDemandBR
+        par.θ p ctx.expenditure)
+    (hC : C ∈ OperatorBestResponseCorrespondence.firmDemandBR
+      par.A par.α par.γ s.K ctx.labour p)
+    (hreceipts : s.budget.receipts t = p * ∑ j, x j)
+    (hretained :
+      ctx.retained = FirmComputeInvestmentFunding.retainedOf
+        s.budget t)
+    (hcapex : s.budget.capex t = ctx.funds - alloc)
+    (hinc : ctx.expenditure + ctx.savings
+      = ComputeAugmentedProduction.wageC par.A par.α par.γ s.K
+          ctx.labour C * ctx.labour
+        + ComputeAugmentedProduction.rentC par.A par.α par.γ s.K
+            ctx.labour C * s.K
+        + s.budget.distributions t + g)
+    (habs : s.budget.resaleProceeds t
+      = (s.budget.inputCost t + s.budget.wages t
+          + s.budget.maintenance t) + s.budget.capex t)
+    (hpuc : p = JointComputeFactorChoice.unitCost par.q par.a) :
+    walrasValue p
+        (gc.1 + ctx.invGoods
+            + GoodsComputeResourceConstraint.resourceCostOf
+                par.q par.a C
+            - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+                ctx.labour C,
+          gc.2 - C,
+          C - ∑ j, x j,
+          ctx.invGoods + (ctx.funds - alloc)
+            - (ctx.savings + ctx.retained)) = g ∧
+    ¬ walrasValue p
+        (gc.1 + ctx.invGoods
+            + GoodsComputeResourceConstraint.resourceCostOf
+                par.q par.a C
+            - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+                ctx.labour C,
+          gc.2 - C,
+          C - ∑ j, x j,
+          ctx.invGoods + (ctx.funds - alloc)
+            - (ctx.savings + ctx.retained)) ≤ 0 := by
+  have hid := walras_identity par ctx s t p hA hK hL hγ hγ1 hp
+    gc C x alloc hgc hC hreceipts hretained hcapex
+  have hrent0 : (p - JointComputeFactorChoice.unitCost par.q par.a)
+      * C = 0 := by
+    rw [hpuc, sub_self, zero_mul]
+  have h : walrasValue p
+        (gc.1 + ctx.invGoods
+            + GoodsComputeResourceConstraint.resourceCostOf
+                par.q par.a C
+            - ComputeAugmentedProduction.Y par.A par.α par.γ s.K
+                ctx.labour C,
+          gc.2 - C,
+          C - ∑ j, x j,
+          ctx.invGoods + (ctx.funds - alloc)
+            - (ctx.savings + ctx.retained)) = g := by
+    linarith [hid, hinc, habs, hrent0]
+  exact ⟨h, by rw [h]; exact not_le_of_gt hg⟩
+
+#print axioms ComputeBudgetWalrasConsistency.income_clause_dropped_walras_positive_NEGATIVE
 
 end ComputeBudgetWalrasConsistency
 
