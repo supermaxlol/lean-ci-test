@@ -81,7 +81,6 @@ theorem crra_supergradient_general {σ c : ℝ} (hσ : 0 < σ)
   have hdiv : ∀ y : ℝ, (y - 1) / (1 - σ)
       = 1 / (1 - σ) * y - 1 / (1 - σ) := fun y => by
     field_simp
-    ring
   rw [hdiv, hdiv]
   linarith [h]
 
@@ -103,7 +102,6 @@ theorem crra_supergradient_nonneg_domain {σ c : ℝ} (hσ : 0 < σ)
   have hdiv : ∀ y : ℝ, (y - 1) / (1 - σ)
       = 1 / (1 - σ) * y - 1 / (1 - σ) := fun y => by
     field_simp
-    ring
   rw [hdiv, hdiv]
   linarith [h]
 

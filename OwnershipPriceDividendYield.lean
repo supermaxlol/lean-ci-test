@@ -72,6 +72,7 @@ noncomputable def dividendYield
   TransversalityNoBubble.dividendOf par menu b eq t
     / TransversalityNoBubble.claimPrice par menu b eq t
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline (COMPOSE, PARTIAL).** Price level supplied as
 `par.ph`; yield identity and transversality derived. -/
 theorem ownership_price_yield

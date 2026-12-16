@@ -59,6 +59,7 @@ open EndogenousFactorPriceClearing
 
 variable {κ J : Type*} [Fintype κ] [Fintype J] [DecidableEq J]
 
+omit [DecidableEq J] in
 /-- **Headline (COMPOSE).** Derived incomes fund the split;
 spending pinned; output exhausted; slack rent vanishes. -/
 theorem walras_clearing_derived_incomes (A α γ K L : ℝ)

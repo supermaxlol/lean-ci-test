@@ -83,7 +83,6 @@ theorem saveStep_normalised (w x : I → ℝ) (hw : (∑ i, w i) ≠ 0) :
     exact Finset.sum_congr rfl fun j _ => by ring
   rw [hsum]
   field_simp
-  ring
 
 /-- **Headline.** The normalised point is unique in the fibre: a
 rescaling of `w` summing to one is `normalised w`. -/
@@ -99,7 +98,6 @@ theorem normalised_unique_in_fibre (w : I → ℝ) {c : ℝ}
   unfold normalised
   rw [hc]
   field_simp
-  ring
 
 /-- **NEGATIVE.** Normalisation identifies the fibre, not the
 level: `(1, 2)` and `(2, 4)` normalise identically. -/

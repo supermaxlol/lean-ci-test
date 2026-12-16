@@ -61,6 +61,7 @@ open EndogenousFactorPriceClearing
 
 variable {κ J : Type*} [Fintype κ] [Fintype J] [DecidableEq J]
 
+omit [DecidableEq J] in
 /-- **Headline (COMPOSE/BRIDGE).** Derived factor prices in the
 two-factor economy and at compute-augmented clearing. -/
 theorem factor_prices_derived {A α K L : ℝ}
@@ -98,8 +99,8 @@ theorem wage_not_constant_NEGATIVE :
     FactorPrices.wage 1 (1 / 2) 1 2
       < FactorPrices.wage 1 (1 / 2) 1 1 :=
   FactorPrices.wage_strictAntiOn_L 1 (1 / 2) 1 (by norm_num)
-    (by norm_num) one_pos (by norm_num : (1 : ℝ) ∈ Set.Ioi 0)
-    (by norm_num : (2 : ℝ) ∈ Set.Ioi 0) (by norm_num)
+    (by norm_num) one_pos one_pos (a := (1 : ℝ)) (b := (2 : ℝ))
+    (by norm_num) (by norm_num) (by norm_num)
 
 /-- **Non-vacuity witness.** Positive prices and exhaustion at
 unit primitives. -/

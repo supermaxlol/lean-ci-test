@@ -114,8 +114,8 @@ theorem kappa_identified {κ β x : I → ℝ}
     rw [← hlevel]
     exact Finset.sum_congr rfl fun i _ => (hκ i).symm
   have hlam1 : lam = 1 := by
-    apply (mul_right_inj' hsumβ).mp
-    rw [hsum, one_mul]
+    apply mul_left_cancel₀ hsumβ
+    rw [mul_comm (∑ i, β i) lam, hsum, mul_one]
   funext i
   rw [hκ i, hlam1, one_mul]
 

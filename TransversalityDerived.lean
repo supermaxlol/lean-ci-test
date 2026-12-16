@@ -67,6 +67,7 @@ open DynamicComputeEquilibriumState
 variable {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ]
   [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J]
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Headline (COMPOSE).** Household and claim transversality on
 the infinite tuple, derived from bounded holdings (Stage 1272
 `tvc_derived` in proof). -/
@@ -81,6 +82,7 @@ theorem transversality_derived_on_tuple
       (TransversalityNoBubble.claimPrice par menu b eq) :=
   TransversalityNoBubble.tvc_derived par V menu b eq
 
+omit [DecidableEq J] [Nonempty I] in
 /-- **Fundamental leg, composed.** Under the pricing recursion and
 non-negative dividends, discounted dividends sum to the claim
 value (Stage 1272 `claim_price_fundamental` in proof). -/

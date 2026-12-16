@@ -78,7 +78,7 @@ theorem saveStep_scale_invariant (w x : I → ℝ) {c : ℝ} (hc : c ≠ 0) :
 /-- **Ratios are carried.** The ratio of two successor shares is
 the ratio of the patience-weighted current shares. -/
 theorem saveStep_ratio (w x : I → ℝ) {i j : I}
-    (hsum : (∑ k, w k * x k) ≠ 0) (hj : w j * x j ≠ 0) :
+    (hsum : (∑ k, w k * x k) ≠ 0) (_hj : w j * x j ≠ 0) :
     ConstrainedShares.saveStep w x i
         / ConstrainedShares.saveStep w x j
       = (w i * x i) / (w j * x j) := by

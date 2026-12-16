@@ -78,13 +78,12 @@ theorem crra_tendsto_log {x : ℝ} (hx : 0 < x) :
         (fun σ : ℝ => 1 - σ) := by
     funext σ
     simp [crraUtility, div_eq_inv_mul]
-    ring
   rw [hfun]
   apply Tendsto.comp hslope
   have hcont : ContinuousAt (fun σ : ℝ => 1 - σ) 1 :=
     continuousAt_const.sub continuousAt_id
   rw [tendsto_nhdsWithin_iff]
-  refine ⟨by simpa using hcont, ?_⟩
+  refine ⟨by simpa using hcont.tendsto.mono_left nhdsWithin_le_nhds, ?_⟩
   filter_upwards [self_mem_nhdsWithin] with σ hσ
   simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hσ ⊢
   intro hcontra
@@ -94,10 +93,17 @@ theorem crra_tendsto_log {x : ℝ} (hx : 0 < x) :
 /-- Supergradients converge with the utility: `c ^ (-σ) → c⁻¹`. -/
 theorem supergradient_tendsto {c : ℝ} (hc : 0 < c) :
     Tendsto (fun σ : ℝ => c ^ (-σ)) (𝓝 1) (𝓝 c⁻¹) := by
-  have hcont : Continuous fun σ : ℝ => c ^ (-σ) :=
-    Real.continuous_const_rpow_of_pos hc |>.comp continuous_neg
+  have hcont : Continuous fun σ : ℝ => Real.exp (-σ * Real.log c) :=
+    Real.continuous_exp.comp (continuous_neg.mul continuous_const)
   have h := hcont.tendsto 1
-  simpa [Real.rpow_neg_one] using h
+  have heq : (fun σ : ℝ => c ^ (-σ))
+      = fun σ : ℝ => Real.exp (-σ * Real.log c) := by
+    funext σ
+    rw [Real.rpow_def_of_pos hc]
+    congr 1
+    ring
+  rw [heq]
+  simpa [Real.rpow_neg_one, Real.exp_neg, Real.exp_log hc] using h
 
 /-- Log support on the interior domain, Stage 297 composed. -/
 theorem log_supergradient_interior {c : ℝ} (hc : 0 < c) :

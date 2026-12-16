@@ -75,12 +75,12 @@ noncomputable def derivedS {I : Type*} [Fintype I] (α : ℝ) (βi x : I → ℝ
   PartialDepreciationHouseholdSaving.saveShare α
     (UnequalPatienceComputeGE.aggPatience βi x) δ K Y
 
+open Classical in
 /-- **Headline (COMPOSE, PARTIAL).** Aggregate patience between
 the type bounds, per-type Euler equations, next wealth at the
 derived share, `sstar` characterisation, owner-path share,
 stationary pin recovered, and vertex values of the derived
 share. -/
-open Classical in
 theorem s_aggregate_derived_PARTIAL
     {I : Type*} [Fintype I]
     {βi x : I → ℝ} {b B A α γ δ a0 : ℝ} {L C : ℕ → ℝ}

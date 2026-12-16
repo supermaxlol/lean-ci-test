@@ -96,6 +96,7 @@ theorem compute_price_general (A α γ K L : ℝ) (q a : κ → ℝ)
       hA hK hL hγ hγ1 huc hclear h'
     exact ⟨hp, hC⟩
 
+omit [DecidableEq J] in
 /-- **Scarcity price, unique** (Stage 1320 composed). -/
 theorem scarcity_price_unique (A α γ K L : ℝ) (q a : κ → ℝ)
     (cap : J → ℝ)

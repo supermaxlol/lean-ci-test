@@ -63,6 +63,7 @@ open EndogenousFactorPriceClearing
 variable {I κ J P : Type*} [Fintype I] [DecidableEq I] [Fintype κ]
   [Fintype J] [DecidableEq J] [Nonempty I] [Nonempty J]
 
+omit [Nonempty I] in
 /-- **Headline (COMPOSE, PARTIAL).** Kernel good/maximal joined to
 general clearing price at named primitives; identification of the
 two is the named residual, not part of the claim. -/
