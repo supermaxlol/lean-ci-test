@@ -715,6 +715,60 @@ theorem governed_feedback_witness : ∃ (par :
 
 #print axioms GovernanceProductionFeedback.governed_feedback_witness
 
+/-- **Headline witness.** The concrete stationary economy with
+the singleton governance game has feedback closure. Applying
+`governed_equilibrium_of_feedback_closure` gives a governed
+equilibrium starting at the witness state. -/
+theorem governed_equilibrium_of_feedback_closure_witness :
+    ∃ (par : DynamicComputeEquilibriumState.ComputeEquilibriumParams
+        (Fin 1) (Fin 1) (Fin 1))
+      (b : InvariantDomainAndTruncation.DomainBounds)
+      (game : AmendmentBackwardInduction.GovernanceGame (Fin 1))
+      (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
+        (Fin 1)),
+      ∃ ge : GovernedEconomyFinite.GovernedEquilibrium
+          (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit)
+          par b game,
+        ge.eq.state 0 = s0 := by
+  obtain ⟨par, V, menu0, b, -, s0, sel, -, -, hbK, hbKc, hdom0,
+    hreg, hstep, -, -, -, -, -, -⟩ :=
+    EndogenousFiniteHorizonExistence.equilibrium_witness
+  obtain ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+    hcash, hres, hresle, hesc, -, -, hgov, hreceipts, hκpos⟩ :=
+    hdom0
+  have hclosure : FeedbackClosure (I := Fin 1) (κ := Fin 1)
+      (J := Fin 1) (P := Unit) par b
+      (singletonGame s0.constitution s0.access s0.x) {s0} := by
+    intro t s hs _hx
+    have hsEq : s = s0 := Set.mem_singleton_iff.mp hs
+    rw [hsEq]
+    refine ⟨sel, s0, hreg, hstep, Set.mem_singleton s0, ?_, ?_,
+      rfl⟩
+    · simp [govSuccessor_singletonGame]
+    · simp [govSuccessor_singletonGame]
+  have hdom' : ({s0} : Set
+        (ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
+          (Fin 1)))
+      ⊆ InvariantDomainAndTruncation.InvariantStates
+          (I := Fin 1) (κ := Fin 1) (J := Fin 1) (P := Unit)
+          par
+          (singletonGame s0.constitution s0.access s0.x).menu
+          b := by
+    intro s hs
+    have hsEq : s0 = s := (Set.mem_singleton_iff.mp hs).symm
+    subst hsEq
+    exact ⟨hKmin, hKmax, hKcmin, hKcmax, hadeq, hsimplex,
+      hcash, hres, hresle, hesc, Finset.mem_singleton_self _,
+      Finset.mem_singleton_self _, hgov, hreceipts, hκpos⟩
+  obtain ⟨ge, hge, -, -⟩ :=
+    governed_equilibrium_of_feedback_closure par V b
+      (singletonGame s0.constitution s0.access s0.x) {s0} s0
+      hdom' (Set.mem_singleton s0) rfl hclosure hbK hbKc
+  exact ⟨par, b, singletonGame s0.constitution s0.access s0.x,
+    s0, ge, hge⟩
+
+#print axioms GovernanceProductionFeedback.governed_equilibrium_of_feedback_closure_witness
+
 end GovernanceProductionFeedback
 
 end

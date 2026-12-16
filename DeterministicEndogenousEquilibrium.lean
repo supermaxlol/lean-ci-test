@@ -122,7 +122,7 @@ identical operator technology, finite governance menu, named
 closed good set (whole-domain closure is Stage 1324's gap, not
 closed here), household KKT binding an interface hypothesis
 (Stage 1318), exact replacement only at stationary dates.
-Draft, not yet compiled; CI is the first compiler.
+Integrated in the integrated library, compiled in the library; CI compiles the integrated library.
 
 **Not claimed.** Price formation beyond unit cost; heterogeneous
 input-price formation; existence from arbitrary feasible or domain
@@ -764,10 +764,48 @@ theorem regression1290 :    ∃ A : FinalCapstone.FinalAssumptions (S := Fin 2) 
           (GovernedEconomyFinite.realisedGame A.game
             (fun _ => FinalCapstone.witnessState2)) 0 1 A.s0.constitution
           A.s0.access).1 = FinalCapstone.gov2C1 ∧
-      FinalCapstone.gov2C1 ≠ A.s0.constitution :=
-  FinalCapstone.final_capstone_witness
+      FinalCapstone.gov2C1 ≠ A.s0.constitution := by
+  obtain ⟨A, h1, h2, h3, h4, h5, h6, h7⟩ :=
+    FinalCapstone.final_capstone_witness
+  exact ⟨A, h1, h2, h3, h4.1, h5, h6, h7⟩
 
 #print axioms DeterministicEndogenousEquilibrium.regression1290
+
+/-- **Headline witness.** Applying `deterministic_exists` at the
+concrete stationary economy gives equilibria at every horizon
+and an infinite path from the same state. Labour is `1 / 4`.
+Stocks are unit. The witness path is stationary. A non-constant
+witness path is OPEN. The label stays PARTIAL. -/
+theorem deterministic_exists_witness :
+    ∃ (par : ComputeEquilibriumParams (Fin 1) (Fin 1) (Fin 1))
+      (menu : GovernanceFeedbackAndAmendment.GovernanceMenu
+        (Fin 1))
+      (b : InvariantDomainAndTruncation.DomainBounds)
+      (s0 : ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
+        (Fin 1))
+      (sel : DerivedSelection (Fin 1)),
+      (∀ T : ℕ, ∃ eq : DeterministicEquilibrium (P := Unit)
+          par menu b T, eq.eq.state 0 = s0) ∧
+      (∃ state : ℕ
+          → ESCBookBudgetDynamics.EndogenousState (Fin 1) Unit
+            (Fin 1),
+        state 0 = s0 ∧ ∀ t : ℕ, state t ∈
+          InvariantDomainAndTruncation.InvariantStates
+            par menu b) ∧
+      sel.L = 1 / 4 ∧ s0.K = 1 ∧ s0.Kc = 1 := by
+  obtain ⟨par, V, menu, b, Good, s0, sel, hGood, hs0, hbK, hbKc,
+    -, -, -, -, hL, -, -, hK, hKc⟩ :=
+    EndogenousFiniteHorizonExistence.equilibrium_witness
+  have h := deterministic_exists par V menu b Good hGood s0 hs0
+    hbK hbKc
+  exact ⟨par, menu, b, s0, sel,
+    fun T => ⟨(h.1 T).choose, (h.1 T).choose_spec.1⟩,
+    ⟨h.2.choose, h.2.choose_spec.choose_spec.1,
+      fun t => (h.2.choose_spec.choose_spec.2 t).1⟩,
+    hL, hK, hKc⟩
+
+#print axioms
+  DeterministicEndogenousEquilibrium.deterministic_exists_witness
 
 end DeterministicEndogenousEquilibrium
 

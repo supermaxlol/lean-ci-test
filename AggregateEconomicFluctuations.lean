@@ -971,4 +971,49 @@ theorem witness_concrete :
 
 end
 
+/-- **Headline witness.** The witness macro economy satisfies
+every hypothesis of `aggregate_economic_fluctuations`.
+Constant expenditure components satisfy the identity.
+Impulses decay. The long run multiplier exceeds one.
+Stationary variance exceeds shock variance.
+PARTIAL. OPEN derivation: shocks and responses formed from
+household and firm optimisation. -/
+theorem headline_witness :
+    (∀ t : ℕ, 0 < impulse witnessMacro t ∧
+      impulse witnessMacro (t + 1)
+        < impulse witnessMacro t) ∧
+    1 < longRunMultiplier witnessMacro ∧
+    witnessMacro.shockVariance
+      < stationaryVariance witnessMacro ∧
+    transitoryResponse witnessMacro
+      < permanentResponse witnessMacro := by
+  have h := aggregate_economic_fluctuations
+    (m := witnessMacro) (fun _ : ℕ => 10) (fun _ : ℕ => 6)
+    (fun _ : ℕ => 3) (fun _ : ℕ => 1)
+    (by intro t; norm_num) 0 1
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+    (by norm_num [witnessMacro])
+  exact ⟨h.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.1⟩
+
+#print axioms AggregateEconomicFluctuations.headline_witness
+
+/-- **NEGATIVE.** Drop `persistence < 1`. With persistence
+two the long run multiplier does not exceed one. -/
+theorem headline_NEGATIVE :
+    ¬ 1 < longRunMultiplier
+        { witnessMacro with persistence := 2 } := by
+  norm_num [longRunMultiplier, witnessMacro]
+
+#print axioms AggregateEconomicFluctuations.headline_NEGATIVE
+
 end AggregateEconomicFluctuations

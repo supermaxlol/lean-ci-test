@@ -992,6 +992,21 @@ theorem witness_concrete :
 
 #print axioms MacroeconomicViabilityAndResilience.witness_concrete
 
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (replacementNeed witnessSystem ≤ witnessSystem.investment) ∧
+    (witnessSystem.capitalStock ≤ nextCapital witnessSystem ∧
+      reproductionGapOf witnessSystem.depreciationRate witnessSystem.capitalStock witnessSystem.investment =
+        0) := by
+  refine ⟨?_, ?_⟩
+  · norm_num [replacementNeed, replacementNeedOf, witnessSystem]
+  · exact (macroeconomic_viability_and_resilience witnessSystem).1 (by norm_num [replacementNeed, replacementNeedOf, witnessSystem])
+#print axioms MacroeconomicViabilityAndResilience.headline_witness
+
 end
 
 end MacroeconomicViabilityAndResilience

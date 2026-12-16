@@ -1002,6 +1002,47 @@ theorem witness_distribution :
 
 #print axioms EndogenousWealthDistribution.witness_distribution
 
+
+/-- **Headline witness.** The long run characterisation applied
+at patience one half and five sixths. The start is equal. The
+patient holder tends to share one. The other tends to zero. -/
+theorem long_run_distribution_characterisation_witness :
+    Tendsto (fun t =>
+          UnequalPatienceComputeGE.sharePath (1 / 4) 1
+            (OwnershipShareMap.weightsOf
+              (OwnershipShareMap.witnessParamsOf 1))
+            ![1 / 2, 1 / 2] t 1)
+        atTop (𝓝 1) ∧
+      ∀ j : Fin 2, j ≠ 1 →
+        Tendsto (fun t =>
+              UnequalPatienceComputeGE.sharePath (1 / 4) 1
+                (OwnershipShareMap.weightsOf
+                  (OwnershipShareMap.witnessParamsOf 1))
+                ![1 / 2, 1 / 2] t j)
+            atTop (𝓝 0) := by
+  have hx0 : VotedOwnership.Simplex
+      (![1 / 2, 1 / 2] : Fin 2 → ℝ) := by
+    refine ⟨fun j => by fin_cases j <;> norm_num, ?_⟩
+    rw [Fin.sum_univ_two]
+    norm_num
+  have hβ : ∀ j : Fin 2,
+      0 < (OwnershipShareMap.witnessParamsOf 1).βi j := by
+    intro j
+    fin_cases j <;>
+      norm_num [OwnershipShareMap.witnessParamsOf]
+  have h := long_run_distribution_characterisation
+    (OwnershipShareMap.witnessParamsOf 1)
+    OwnershipShareMap.witnessConstitution (1 / 4) (1 / 2) (1 / 4)
+    ![1 / 2, 1 / 2] 1 hx0 hβ
+  have hleg := h.1 (by norm_num) (by norm_num) (by
+    intro j hj
+    fin_cases j
+    · norm_num [OwnershipShareMap.witnessParamsOf]
+    · exact absurd rfl hj)
+  exact ⟨hleg.1, hleg.2.1⟩
+
+#print axioms EndogenousWealthDistribution.long_run_distribution_characterisation_witness
+
 end EndogenousWealthDistribution
 
 end

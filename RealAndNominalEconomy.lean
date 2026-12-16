@@ -916,4 +916,46 @@ theorem witness_concrete :
 
 #print axioms RealAndNominalEconomy.witness_concrete
 
+/-- **Headline.** This joins the main nominal legs.
+The nominal real dictionary, homogeneity and the quantity
+equation hold together.
+PARTIAL. OPEN derivation: price level formation from money
+demand and supply behaviour. -/
+theorem nominal_headline {e : NominalEconomy}
+    (hP : 0 < e.priceLevel) (hY : 0 < e.realOutput)
+    (hM : 0 < e.moneyStock) {c : ℝ} (hc : 0 < c) :
+    realValue e (nominalOutput e) = e.realOutput ∧
+    realWage (redenominated e c) = realWage e ∧
+    e.moneyStock * velocity e = nominalOutput e ∧
+    0 < velocity e :=
+  ⟨(nominal_real_dictionary (e := e) hP hY).2.1,
+    (homogeneity_neutrality (e := e) hP hY hc).1,
+    (quantity_equation_accounting (e := e) hP hY hM).1,
+    (quantity_equation_accounting (e := e) hP hY hM).2.1⟩
+
+#print axioms RealAndNominalEconomy.nominal_headline
+
+/-- **Headline witness.** The witness economy satisfies every
+headline hypothesis at redenomination factor three. -/
+theorem headline_witness :
+    realWage (redenominated witnessEconomy 3)
+        = realWage witnessEconomy ∧
+    0 < velocity witnessEconomy :=
+  let h := nominal_headline (e := witnessEconomy)
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy])
+    (by norm_num [witnessEconomy]) (c := 3) (by norm_num)
+  ⟨h.2.1, h.2.2.2⟩
+
+#print axioms RealAndNominalEconomy.headline_witness
+
+/-- **NEGATIVE.** Drop `0 < priceLevel`. With negative price
+level nominal output is not positive. -/
+theorem headline_NEGATIVE :
+    ¬ 0 < nominalOutput
+        { witnessEconomy with priceLevel := -2 } := by
+  norm_num [nominalOutput, witnessEconomy]
+
+#print axioms RealAndNominalEconomy.headline_NEGATIVE
+
 end RealAndNominalEconomy
