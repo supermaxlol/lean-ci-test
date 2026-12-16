@@ -8,7 +8,7 @@ import ComputeAssetRegister
 /-!
 # Productive asset ontology (Stage 1518)
 
-TEER roadmap 1517--1616, Stage 1518: `ProductiveAssetOntology`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1518: `ProductiveAssetOntology`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `AssetLedger` and `totalAssetStock` / `assetSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hdue_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `ComputeAssetRegister.idle_degraded_bounds`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** stock totals by asset kind.
 **Derived:** aggregate stock, slack over retirement, NEGATIVE.
@@ -72,10 +73,39 @@ theorem slack_nonneg_of_due_le_total (a : AssetLedger)
     (h : a.retirementDue ≤ totalAssetStock a) : 0 ≤ assetSlack a := by
   unfold assetSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < totalAssetStock ⟨10, 10, 10, 10, 10, 60⟩ ∧ assetSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [totalAssetStock, assetSlack]; norm_num
+/-- Concrete valid register for the witness and the NEGATIVE. One
+operator, installed, serviceable and dispatched all `50`, no flows. -/
+def witnessRegister : ComputeAssetRegister.Register (Fin 1) where
+  installed := fun _ _ => 50
+  serviceable := fun _ _ => 50
+  dispatched := fun _ _ => 50
+  additions := fun _ _ => 0
+  retired := fun _ _ => 0
+  resold := fun _ _ => 0
+  wear := fun _ _ => 0
+  retiredUnits := fun _ _ => 0
+  resoldUnits := fun _ _ => 0
+
+theorem witnessRegister_valid : witnessRegister.Valid := by
+  refine ⟨fun j t => ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩,
+    fun j t => ⟨?_, ?_⟩, fun j t => ⟨?_, ?_⟩, fun j t => ?_,
+    fun j t => ?_⟩ <;> norm_num [witnessRegister]
+
+/-- NEGATIVE: same valid register and same link, with `hdue` dropped.
+Retirement due `60` exceeds dispatched `50`, and slack is not
+positive. -/
+theorem hdue_drop_NEGATIVE :
+    witnessRegister.Valid ∧
+      totalAssetStock ⟨10, 10, 10, 10, 10, 60⟩ =
+        witnessRegister.installed 0 0 ∧
+      ¬ (⟨10, 10, 10, 10, 10, 60⟩ : AssetLedger).retirementDue <
+        witnessRegister.dispatched 0 0 ∧
+      ¬ 0 < assetSlack ⟨10, 10, 10, 10, 10, 60⟩ := by
+  have hlink : totalAssetStock ⟨10, 10, 10, 10, 10, 60⟩ =
+      witnessRegister.installed 0 0 := by
+    norm_num [totalAssetStock, witnessRegister]
+  refine ⟨witnessRegister_valid, hlink, ?_, ?_⟩ <;>
+    norm_num [assetSlack, totalAssetStock, witnessRegister]
 
 inductive AssetKind where
   | productivePlant
@@ -96,8 +126,19 @@ theorem headline {J : Type*} {r : ComputeAssetRegister.Register J}
   linarith [h.2.2]
 
 theorem witness_concrete :
-    0 < assetSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ assetSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [totalAssetStock, assetSlack]; norm_num
+    witnessRegister.Valid ∧
+      totalAssetStock ⟨10, 10, 10, 10, 10, 40⟩ =
+        witnessRegister.installed 0 0 ∧
+      (⟨10, 10, 10, 10, 10, 40⟩ : AssetLedger).retirementDue <
+        witnessRegister.dispatched 0 0 ∧
+      0 < assetSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
+  have hlink : totalAssetStock ⟨10, 10, 10, 10, 10, 40⟩ =
+      witnessRegister.installed 0 0 := by
+    norm_num [totalAssetStock, witnessRegister]
+  have hdue : (⟨10, 10, 10, 10, 10, 40⟩ : AssetLedger).retirementDue <
+      witnessRegister.dispatched 0 0 := by norm_num [witnessRegister]
+  exact ⟨witnessRegister_valid, hlink, hdue,
+    headline _ witnessRegister_valid 0 0 hlink hdue⟩
 
 end
 
@@ -109,6 +150,8 @@ end ProductiveAssetOntology
 #print axioms ProductiveAssetOntology.total_eq
 #print axioms ProductiveAssetOntology.slack_pos_iff
 #print axioms ProductiveAssetOntology.slack_nonneg_of_due_le_total
-#print axioms ProductiveAssetOntology.positive_total_negative_slack_NEGATIVE
+#print axioms ProductiveAssetOntology.hdue_drop_NEGATIVE
 #print axioms ProductiveAssetOntology.headline
 #print axioms ProductiveAssetOntology.witness_concrete
+#print axioms ProductiveAssetOntology.witnessRegister
+#print axioms ProductiveAssetOntology.witnessRegister_valid

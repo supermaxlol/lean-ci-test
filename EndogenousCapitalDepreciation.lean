@@ -8,7 +8,7 @@ import DepreciationGolden
 /-!
 # Endogenous capital depreciation (Stage 1531)
 
-TEER roadmap 1517--1616, Stage 1531: `EndogenousCapitalDepreciation`. Separate draft, not
+TEER roadmap 1517--1616, Stage 1531: `EndogenousCapitalDepreciation`. Integrated stage, not
 integrated into the formal library. Overlap class and exact reuse are in
 `OVERLAP_AUDIT_1517_1616.md`. This file proves only the stated scalar
 layer; it does not redefine the canonical state, the viability kernel,
@@ -18,8 +18,9 @@ ESC settlement, organs, or Gamma.
 
 * `DepreciationLedger` and `depreciationTotal` / `depreciationSlack`
 * `total_eq`, `slack_pos_iff`, `slack_nonneg_of_due_le_total`
-* `positive_total_negative_slack_NEGATIVE` (NEGATIVE)
+* `hdue_drop_NEGATIVE` (NEGATIVE)
 * `headline` (proof uses `DepreciationGolden.D_pos`)
+* `witness_concrete` (concrete headline instance)
 
 **Supplied:** depreciation by cause and investment.
 **Derived:** depreciation total, slack over replacement due, NEGATIVE.
@@ -72,10 +73,19 @@ theorem slack_nonneg_of_due_le_total (a : DepreciationLedger)
     (h : a.replacementDue ≤ depreciationTotal a) : 0 ≤ depreciationSlack a := by
   unfold depreciationSlack; linarith
 
-/-- NEGATIVE: positive aggregate does not give positive slack. -/
-theorem positive_total_negative_slack_NEGATIVE :
-    0 < depreciationTotal ⟨10, 10, 10, 10, 10, 60⟩ ∧ depreciationSlack ⟨10, 10, 10, 10, 10, 60⟩ < 0 := by
-  simp only [depreciationTotal, depreciationSlack]; norm_num
+/-- NEGATIVE: same parameters and same link, with `hdue` dropped.
+Replacement due `1` exceeds the linked total `1 / 2`, and slack is
+not positive. -/
+theorem hdue_drop_NEGATIVE :
+    0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ 0 ≤ (0 : ℝ) ∧
+      depreciationTotal ⟨1 / 2, 0, 0, 0, 0, 1⟩ =
+        1 - 1 / 2 * (1 - 0) ∧
+      ¬ (⟨1 / 2, 0, 0, 0, 0, 1⟩ : DepreciationLedger).replacementDue ≤ 0 ∧
+      ¬ 0 < depreciationSlack ⟨1 / 2, 0, 0, 0, 0, 1⟩ := by
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    by norm_num [depreciationTotal], by norm_num, ?_⟩
+  simp only [depreciationSlack, depreciationTotal]
+  norm_num
 
 theorem headline (a : DepreciationLedger) (β δ : ℝ)
     (hβ : 0 < β) (hβ1 : β < 1) (hδ0 : 0 ≤ δ)
@@ -86,8 +96,19 @@ theorem headline (a : DepreciationLedger) (β δ : ℝ)
   linarith
 
 theorem witness_concrete :
-    0 < depreciationSlack ⟨10, 10, 10, 10, 10, 40⟩ ∧ 0 ≤ depreciationSlack ⟨10, 10, 10, 10, 10, 40⟩ := by
-  simp only [depreciationTotal, depreciationSlack]; norm_num
+    0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧ 0 ≤ (0 : ℝ) ∧
+      depreciationTotal ⟨1 / 2, 0, 0, 0, 0, 0⟩ =
+        1 - 1 / 2 * (1 - 0) ∧
+      (⟨1 / 2, 0, 0, 0, 0, 0⟩ : DepreciationLedger).replacementDue ≤ 0 ∧
+      0 < depreciationSlack ⟨1 / 2, 0, 0, 0, 0, 0⟩ := by
+  have hlink : depreciationTotal ⟨1 / 2, 0, 0, 0, 0, 0⟩ =
+      1 - 1 / 2 * (1 - 0) := by norm_num [depreciationTotal]
+  have hdue :
+      (⟨1 / 2, 0, 0, 0, 0, 0⟩ : DepreciationLedger).replacementDue ≤ 0 := by
+    norm_num
+  exact ⟨by norm_num, by norm_num, by norm_num, hlink, hdue,
+    headline _ (1 / 2) 0 (by norm_num) (by norm_num) (by norm_num)
+      hlink hdue⟩
 
 end
 
@@ -99,6 +120,6 @@ end EndogenousCapitalDepreciation
 #print axioms EndogenousCapitalDepreciation.total_eq
 #print axioms EndogenousCapitalDepreciation.slack_pos_iff
 #print axioms EndogenousCapitalDepreciation.slack_nonneg_of_due_le_total
-#print axioms EndogenousCapitalDepreciation.positive_total_negative_slack_NEGATIVE
+#print axioms EndogenousCapitalDepreciation.hdue_drop_NEGATIVE
 #print axioms EndogenousCapitalDepreciation.headline
 #print axioms EndogenousCapitalDepreciation.witness_concrete

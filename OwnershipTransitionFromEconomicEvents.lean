@@ -4,13 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import StatesToRights
+import ComputeEventStateContracts
 
 /-!
 # Ownership transition from economic events (Stage 1544)
 
 TEER roadmap 1517--1616, Milestone 33 (1537--1546), productive ownership, Stage 1544: `OwnershipTransitionFromEconomicEvents`.
-Separate draft in `workspace/drafts-1517-1616/`; not integrated into the
-formal library, and neighbouring draft stages are prose-cited only, not
+Integrated stage in `workspace/drafts-1517-1616/`; integrated into the
+formal library, and neighbouring stages are prose-cited only, not
 imported. Roadmap requirement: Connect recognised production and investment events to changes in rights.
 
 Overlap: landed `RecognitionTransitions`, `EventsToStates` and `EconomicEventRecognition` already connect events to recognised states; this file is a bridge/interface layer joining a scalar rights increment to the landed recognised-set step.
@@ -58,10 +59,13 @@ theorem increment_mono (r₁ r₂ price : ℝ) (hr : r₁ ≤ r₂) (hp : 0 ≤ 
   unfold rightsIncrement
   exact mul_le_mul_of_nonneg_right hr hp
 
+
 /-- NEGATIVE: with nothing recognised the rights increment is zero,
-however much was actually produced; recognition gates the transition. -/
+however much was actually produced; recognition gates the transition.
+The recognised contrast at the same price is positive. -/
 theorem unrecognised_event_no_rights_NEGATIVE :
-    rightsIncrement 0 7 = 0 ∧ shareAfterEvent 10 0 7 = 10 ∧ (0 : ℝ) < 100 := by
+    rightsIncrement 0 7 = 0 ∧ shareAfterEvent 10 0 7 = 10 ∧
+    rightsIncrement 100 7 = 700 := by
   unfold shareAfterEvent rightsIncrement; norm_num
 
 theorem headline {P K : Type*} [DecidableEq K] [DecidableEq P] [Fintype P]
@@ -73,9 +77,43 @@ theorem headline {P K : Type*} [DecidableEq K] [DecidableEq P] [Fintype P]
   rw [StatesToRights.rights_balance cs h R]
   simp
 
+
 theorem witness_concrete :
+    rightsIncrement
+        (((∑ p, RightsObligations.duty
+          (RightsObligations.book
+            ([⟨0, 1, ComputeEventStateContracts.JobKind.done, 5⟩] :
+              List (EscPrimitives.Contract (Fin 2)
+                ComputeEventStateContracts.JobKind))
+            ([⟨7, 0, ComputeEventStateContracts.JobKind.done⟩] :
+              List (EscPrimitives.Event
+                ComputeEventStateContracts.JobKind))
+            {7}) p) : ℕ) : ℝ) 1 =
+      (((∑ p, RightsObligations.right
+          (RightsObligations.book
+            ([⟨0, 1, ComputeEventStateContracts.JobKind.done, 5⟩] :
+              List (EscPrimitives.Contract (Fin 2)
+                ComputeEventStateContracts.JobKind))
+            ([⟨7, 0, ComputeEventStateContracts.JobKind.done⟩] :
+              List (EscPrimitives.Event
+                ComputeEventStateContracts.JobKind))
+            {7}) p) : ℕ) : ℝ) ∧
+    (∑ p, RightsObligations.duty
+      (RightsObligations.book
+        ([⟨0, 1, ComputeEventStateContracts.JobKind.done, 5⟩] :
+          List (EscPrimitives.Contract (Fin 2)
+            ComputeEventStateContracts.JobKind))
+        ([⟨7, 0, ComputeEventStateContracts.JobKind.done⟩] :
+          List (EscPrimitives.Event
+            ComputeEventStateContracts.JobKind))
+        {7}) p) = 5 ∧
     rightsIncrement 12 3 = 36 ∧ shareAfterEvent 10 12 3 = 46 := by
-  unfold shareAfterEvent rightsIncrement; norm_num
+  have h := headline (P := Fin 2)
+    (K := ComputeEventStateContracts.JobKind)
+    [⟨0, 1, ComputeEventStateContracts.JobKind.done, 5⟩]
+    [⟨7, 0, ComputeEventStateContracts.JobKind.done⟩] {7}
+  refine ⟨h, by decide, by norm_num [rightsIncrement],
+    by norm_num [shareAfterEvent, rightsIncrement]⟩
 
 #print axioms OwnershipTransitionFromEconomicEvents.rightsIncrement
 #print axioms OwnershipTransitionFromEconomicEvents.shareAfterEvent
