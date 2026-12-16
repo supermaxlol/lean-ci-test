@@ -592,7 +592,7 @@ cost is worthwhile exactly when that cost is below the saving, so the value of t
 priced by the opportunity cost of the balances they release. -/
 theorem transaction_services {e : LiquidityEconomy} (hTh : 0 < e.householdTransactions)
     (hlag : 0 < e.settlementLag) (hA : 0 < e.serviceEfficiency) (hfee : 0 < e.transactionFee)
-    (hr : 0 < e.opportunityCost) (hk : 0 < e.shortagePenalty) :
+    (_hr : 0 < e.opportunityCost) (hk : 0 < e.shortagePenalty) :
     (∀ T : ℝ, serviceUse e T = T / e.serviceEfficiency ∧ serviceSpending e T
         = e.transactionFee * T / e.serviceEfficiency) ∧
     (∀ T : ℝ, ∀ A₂ : ℝ, 0 < T → e.serviceEfficiency < A₂ →
@@ -698,8 +698,8 @@ is not certain, coverage of the worst shock at any balance is the balance over t
 coverage at optimal demand holds exactly when need less the uncovered gap reaches the exposure. Provisioning
 for the expected shock and insuring the worst shock are different objects with different price tags, and the
 optimum buys the first, not automatically the second. -/
-theorem precautionary_coverage {e : LiquidityEconomy} (hp0 : 0 < e.shockProbability)
-    (hp1 : e.shockProbability < 1) (hX : 0 < e.shockExposure) (hk : 0 < e.shortagePenalty) :
+theorem precautionary_coverage {e : LiquidityEconomy} (_hp0 : 0 < e.shockProbability)
+    (hp1 : e.shockProbability < 1) (hX : 0 < e.shockExposure) (_hk : 0 < e.shortagePenalty) :
     precautionaryNeed e < e.shockExposure ∧ (∀ m : ℝ, coverageRatio e m = m / e.shockExposure) ∧
     (∀ N : ℝ, e.shockExposure ≤ optimalBalance e N ↔ e.shockExposure
           + e.opportunityCost / e.shortagePenalty ≤ N) ∧
