@@ -84,7 +84,16 @@ theorem canonical_identification_PARTIAL
         (toCanonicalCorrected par entryCost sectorTech
             (z (t + 1))).x
           = CanonicalJointTuple.postIssuanceShares c.ph 1
-              (fun i => c.kappaS i * c.m i) c.x := by
+              (fun i => c.kappaS i * c.m i) c.x ∧
+        0 ≤ c.K ∧ 0 ≤ c.Kc ∧ (∀ i, 0 ≤ c.x i) ∧
+        (∑ i, c.x i) = 1 ∧ (∀ i, 0 ≤ c.kappaS i) ∧
+        (∀ i, c.kappaS i = par.β i / (1 + par.β i)) ∧
+        (∑ i, c.kappaS i)
+          = ∑ i, par.β i / (1 + par.β i) ∧
+        (∀ i, c.hours i ∈ Set.Icc (0 : ℝ) 1) ∧
+        0 ≤ c.w ∧ 0 < c.ph ∧
+        (toCanonicalCorrected par entryCost sectorTech
+            (z (t + 1))).K = (1 - par.δ) * c.K + c.invK := by
   obtain ⟨z, hz, -, hsec⟩ :=
     sector_allocation_same_path_PARTIAL par hbeta hA hα hα1 hδ
       hK0 hx0 hx0sum hLbar hcap hcapsum
@@ -97,7 +106,36 @@ theorem canonical_identification_PARTIAL
   refine ⟨hsurv.1, hsurv.2.1, hsurv.2.2.1, (hsec t).1,
     (hsec t).2.1, fun j => ?_, fun g => by
       show 0 < 1 / (Fintype.card κ : ℝ); positivity, ?_,
-    hsurv.2.2.2.2, hcorr, rfl, rfl, ?_⟩
+    hsurv.2.2.2.2, hcorr, rfl, rfl, ?_, hlegs.1.le,
+    (by show 0 ≤ (z t).Kc
+        rw [hlegs.2.2.2.2.2.2.2.2.2.2.2.2.2.1]
+        exact Finset.sum_nonneg fun j _ => hcap j),
+    fun i => (hlegs.2.1 i).le, hlegs.2.2.1,
+    fun i => by
+      show 0 ≤ (z t).kappa i
+      rw [hlegs.2.2.2.2.1]
+      exact div_nonneg (hbeta i).le (by linarith [hbeta i]),
+    fun i => by
+      show (z t).kappa i = par.β i / (1 + par.β i)
+      rw [hlegs.2.2.2.2.1]; rfl,
+    by
+      show (∑ i, (z t).kappa i) = _
+      rw [hlegs.2.2.2.2.1]; rfl,
+    fun _ => ⟨zero_le_one, le_refl 1⟩,
+    by
+      show 0 ≤ (z t).w
+      rw [hlegs.2.2.2.2.2.2.2.1]
+      exact div_nonneg
+        (mul_nonneg (by linarith) (mul_pos hA hlegs.1).le)
+        hLbar.le,
+    by
+      show 0 < (z t).ph
+      rw [hlegs.2.2.2.2.2.2.2.2.2.1]
+      exact mul_pos hα (mul_pos hA hlegs.1),
+    by
+      show (z (t + 1)).K = (1 - par.δ) * (z t).K
+        + (z t).s * (par.A * (z t).K)
+      exact hz.2.1 t⟩
   · show decide (0 < sectorAlloc par (z t).K j) = true ↔ 0 < par.cap j
     simp [(hsec t).2.2 j]
   · show (∑ _g : κ, 1 / (Fintype.card κ : ℝ)) = 1
