@@ -287,7 +287,7 @@ def StateLegs (par : Primitives I κ J) (z : JointState I κ J) :
 
 /-- Canonical dated joint equilibrium: state legs at every date,
 capital accumulation at the dated derived share, ownership
-successor by the saving step at the derived fractions, and the
+successor by explicit stock-flow issuance amounts, and the
 primitive endowment as initial state. -/
 def JointEquilibrium (par : Primitives I κ J)
     (z : ℕ → JointState I κ J) : Prop :=
@@ -295,7 +295,8 @@ def JointEquilibrium (par : Primitives I κ J)
   (∀ t, (z (t + 1)).K
     = (1 - par.δ) * (z t).K + (z t).s * (par.A * (z t).K)) ∧
   (∀ t, (z (t + 1)).x
-    = ConstrainedShares.saveStep (z t).kappa (z t).x) ∧
+    = CanonicalJointTuple.postIssuanceShares (z t).ph 1
+        (fun i => (z t).kappa i * (z t).m i) (z t).x) ∧
   (z 0).K = par.K0 ∧
   (z 0).x = par.x0
 
