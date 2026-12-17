@@ -115,8 +115,8 @@ theorem one_path_obstruction_witness :
     one_path_obstruction_PARTIAL.1.choose_spec.1,
     one_path_obstruction_PARTIAL.1.choose_spec.2.2.2⟩
 
-#print axioms kappa_conflict_NEGATIVE
-#print axioms one_path_obstruction_PARTIAL
-#print axioms one_path_obstruction_witness
+#print axioms OnePathObstruction.kappa_conflict_NEGATIVE
+#print axioms OnePathObstruction.one_path_obstruction_PARTIAL
+#print axioms OnePathObstruction.one_path_obstruction_witness
 
 end OnePathObstruction

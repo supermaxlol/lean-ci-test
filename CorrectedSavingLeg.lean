@@ -174,8 +174,7 @@ end CorrectedSavingLeg
 #print axioms CorrectedSavingLeg.corrected_of_state_legs
 #print axioms CorrectedSavingLeg.dated_path_corrected_PARTIAL
 #print axioms CorrectedSavingLeg.witness_concrete
-#print axioms
-  CorrectedSavingLeg.constant_share_corrected_NEGATIVE
+#print axioms CorrectedSavingLeg.constant_share_corrected_NEGATIVE
 #print axioms CorrectedSavingLeg.required_normalisation_iff
 #print axioms CorrectedSavingLeg.pinned_level_unique
 #print axioms CorrectedSavingLeg.level_one_impossible_NEGATIVE

@@ -131,7 +131,6 @@ end SectorAllocationDerived
 #print axioms SectorAllocationDerived.sectorAlloc_sum
 #print axioms SectorAllocationDerived.sectorAlloc_nonneg
 #print axioms SectorAllocationDerived.sectorAlloc_pos_iff
-#print axioms
-  SectorAllocationDerived.sector_allocation_same_path_PARTIAL
+#print axioms SectorAllocationDerived.sector_allocation_same_path_PARTIAL
 #print axioms SectorAllocationDerived.witness_concrete
 #print axioms SectorAllocationDerived.zero_capacity_NEGATIVE
