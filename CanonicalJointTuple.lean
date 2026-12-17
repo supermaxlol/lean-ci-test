@@ -344,29 +344,41 @@ structure DateEquilibrium {I G J : Type*} [Fintype I] [Fintype G]
     ∀ j, z.active j = true
       ↔ par.entryCost j ≤ z.ph * par.sectorTech j
 
-/-- Ownership weight from actual saving amounts:
+/-- Ownership weight from actual saving amounts, only invoked
+when total saving amount is nonzero:
 `omega i = s i * y i / sum_j s j * y j`, where `s` is actual
 saving rate and `y` income. Distinct from patience `beta`,
-saving rate `s`, and share `x`. Semantic split Stage 1791. -/
+saving rate `s`, share `x`, and post-issuance share `x'`.
+Zero total saving is separate stock-flow case below; no
+division by zero is used. Semantic split Stage 1791. -/
 noncomputable def ownershipWeight {I : Type*} [Fintype I]
     (s y : I → ℝ) : I → ℝ :=
   fun i => s i * y i / ∑ j, s j * y j
 
-/-- Successor constraints between consecutive dated states:
-capital accumulation and ownership successor mixing derived
-ownership weights from saving amounts with equalising issuance.
-Old `saveStep kappaS x` conflated saving rate, income shares
-and ownership weights; it equals this only when income is
-proportional to shares. Listed change Stage 1791. -/
+/-- Stock-flow post-issuance shares. Existing claim stock value
+`V` at shares `x` is retained. New issuance value
+`A = sum_i a_i` is allocated fraction `lam` by saving amounts
+`a_i` (equivalently omega when `A` nonzero) and fraction
+`1-lam` equally. Omega is not entire transition. If `A=0`
+and `V` nonzero, shares unchanged. -/
+noncomputable def postIssuanceShares {I : Type*} [Fintype I]
+    (V lam : ℝ) (a x : I → ℝ) : I → ℝ :=
+  fun i => (V * x i + lam * a i
+    + (1 - lam) * (∑ j, a j) / (Fintype.card I : ℝ))
+    / (V + ∑ j, a j)
+
+/-- Successor constraints: capital accumulation and explicit
+stock-flow issuance. Existing ESC stock value retained, new
+saving-financed issuance allocated by amounts/equal grant.
+Old `saveStep kappaS x` and pure omega mixing conflated
+objects. Listed change Stage 1791. -/
 structure SuccessorEquilibrium {I G J : Type*} [Fintype I]
     (par : Primitives I J) (z z' : JointState I G J) : Prop where
   K_succ : z'.K = (1 - par.delta) * z.K + z.invK
   Kc_succ : z'.Kc = (1 - par.deltaC) * z.Kc + z.invC
   x_succ :
-    z'.x = fun i =>
-      par.lam * ownershipWeight z.kappaS
-          (fun i => z.m i + z.w * z.hours i) i
-        + (1 - par.lam) / (Fintype.card I : ℝ)
+    z'.x = postIssuanceShares z.escAssets par.lam
+      (fun i => z.kappaS i * (z.m i + z.w * z.hours i)) z.x
 
 /-- The canonical joint equilibrium predicate on a dated path.
 Existence for general primitives is not asserted here. -/
@@ -723,7 +735,7 @@ theorem witness_successor {a : ℝ} (ha : a ≠ 0) :
     by simp [witnessState, witnessPrimitives]; ring, ?_⟩
   funext i
   fin_cases i
-  simp [witnessState, witnessPrimitives, ownershipWeight]
+  simp [witnessState, witnessPrimitives, postIssuanceShares]
   field_simp
   ring
 
