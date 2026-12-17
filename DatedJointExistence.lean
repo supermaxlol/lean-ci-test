@@ -893,8 +893,7 @@ end DatedJointExistence
 #print axioms DatedJointExistence.canonical_sector_sum_iff
 #print axioms DatedJointExistence.canonical_sector_sum_NEGATIVE
 #print axioms DatedJointExistence.strong_saving_leg_NEGATIVE
-#print axioms
-  DatedJointExistence.sketch_equilibrium_not_canonical_strong_NEGATIVE
+#print axioms DatedJointExistence.sketch_equilibrium_not_canonical_strong_NEGATIVE
 #print axioms DatedJointExistence.corrected_leg_of_state_legs
 #print axioms DatedJointExistence.dated_path_corrected_leg_PARTIAL
 #print axioms DatedJointExistence.corrected_leg_witness

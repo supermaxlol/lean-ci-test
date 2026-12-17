@@ -236,10 +236,7 @@ end StrongSavingImpossibility
 
 #print axioms StrongSavingImpossibility.sOf_closed_form
 #print axioms StrongSavingImpossibility.strong_iff
-#print axioms
-  StrongSavingImpossibility.interior_no_strong_saving_NEGATIVE
-#print axioms
-  StrongSavingImpossibility.dated_path_no_strong_saving_NEGATIVE
+#print axioms StrongSavingImpossibility.interior_no_strong_saving_NEGATIVE
+#print axioms StrongSavingImpossibility.dated_path_no_strong_saving_NEGATIVE
 #print axioms StrongSavingImpossibility.strong_boundary_iff
-#print axioms
-  StrongSavingImpossibility.boundary_path_strong_witness
+#print axioms StrongSavingImpossibility.boundary_path_strong_witness

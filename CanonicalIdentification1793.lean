@@ -176,6 +176,5 @@ theorem witness_concrete :
 end CanonicalIdentification1793
 
 #print axioms CanonicalIdentification1793.heterogeneous_kappa_NEGATIVE
-#print axioms
-  CanonicalIdentification1793.canonical_identification_PARTIAL
+#print axioms CanonicalIdentification1793.canonical_identification_PARTIAL
 #print axioms CanonicalIdentification1793.witness_concrete

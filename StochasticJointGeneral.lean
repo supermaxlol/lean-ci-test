@@ -348,13 +348,11 @@ theorem deterministic_restriction_targets
   rw [hs]
   norm_num [CanonicalJointTuple.witnessPrimitives]
 
-#print axioms
-  StochasticJointGeneral.deterministic_restriction_targets
+#print axioms StochasticJointGeneral.deterministic_restriction_targets
 
 end StochasticJointGeneral
 
 #print axioms StochasticJointGeneral.stochastic_joint_general_PARTIAL
-#print axioms
-  StochasticJointGeneral.constant_share_false_general_NEGATIVE
+#print axioms StochasticJointGeneral.constant_share_false_general_NEGATIVE
 #print axioms StochasticJointGeneral.witness_concrete
 #print axioms StochasticJointGeneral.canonical_tuple_bridge
