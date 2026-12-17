@@ -345,9 +345,10 @@ hypothesis holds and the path does not converge to `0`. -/
 theorem tatonnement_converges_NEGATIVE :
     ¬ Tendsto (fun _ : ℝ => (![1] : Fin 1 → ℝ)) atTop (𝓝 ![0]) := by
   intro h
-  have h0 := (continuous_apply 0).tendsto.comp h
-  simp only [Function.comp_apply] at h0
-  have := tendsto_nhds_unique h0 tendsto_const_nhds
+  have h0 := tendsto_pi_nhds.mp h 0
+  simp only [Matrix.cons_val_zero] at h0
+  have h1 : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
+  have := tendsto_nhds_unique h0 h1
   norm_num at this
 
 /-- Batch H composition. Convergence from `tatonnement_converges` together
@@ -368,21 +369,28 @@ theorem converges_and_distance_antitone (z : (S → ℝ) → (S → ℝ))
    tatonnement_distance_antitone z hwal hwarp pstar hstar p hp⟩
 
 /-- Batch H witness, trivial by necessity. Zero excess demand, constant
-path at the equilibrium. `tatonnement_converges_of_zero_excess_demand`
-applies. No nonzero witness exists under its hypotheses, by
+path at the equilibrium `0`, the only equilibrium whose sphere
+`∑ s, q s ^ 2 = ∑ s, pstar s ^ 2` is a singleton, so the supplied
+uniqueness hypothesis of `tatonnement_converges_of_zero_excess_demand`
+can be discharged. No nonzero witness exists under its hypotheses, by
 `excess_demand_eq_zero_of_warp_walras`. -/
 theorem witness_converges_trivial :
-    Tendsto (fun _ : ℝ => (![1, 0] : Fin 2 → ℝ)) atTop (𝓝 ![1, 0]) := by
+    Tendsto (fun _ : ℝ => (![0, 0] : Fin 2 → ℝ)) atTop (𝓝 ![0, 0]) := by
   exact tatonnement_converges_of_zero_excess_demand (fun _ => 0)
     continuous_const (fun q => by simp)
-    (fun q q' _ hne => absurd rfl hne) ![1, 0] (fun s => rfl)
-    (fun q hq hzero => by
-      have : q = ![1, 0] := by
-        funext s
-        fin_cases s <;> simp_all [Fin.sum_univ_two] <;> nlinarith [hq]
-      exact this)
-    (fun _ => ![1, 0])
-    (fun t s => by simpa using hasDerivAt_const t ((![1, 0] : Fin 2 → ℝ) s))
+    (fun q q' _ hne => absurd rfl hne) ![0, 0] (fun s => rfl)
+    (fun q hq _hzero => by
+      have hsum : q 0 ^ 2 + q 1 ^ 2 = 0 := by
+        simpa [Fin.sum_univ_two] using hq
+      have hboth := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp hsum
+      have h0 : q 0 = 0 := (pow_eq_zero_iff (n := 2) (by norm_num)).1 hboth.1
+      have h1 : q 1 = 0 := (pow_eq_zero_iff (n := 2) (by norm_num)).1 hboth.2
+      funext s
+      fin_cases s
+      · simpa using h0
+      · simpa using h1)
+    (fun _ => ![0, 0])
+    (fun t s => by simpa using hasDerivAt_const t ((![0, 0] : Fin 2 → ℝ) s))
     (by norm_num [Fin.sum_univ_two])
 
 end TatonnementStability

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import Mathlib
+import TransitionOptimal
 
 /-!
 # A log owner saves the share β along any return path (Stage 1116)
@@ -20,8 +21,10 @@ Utility is `∑ β^t log c_t` with `0 < β < 1`.
   `W_t = β^t D_t W_0`.
 * `policy_euler`: it meets the Euler equation `c_{t+1} = β R_{t+1} c_t` at every date.
 * `gain_bound`: every other plan gains at most `β^n / (1 - β)` in discounted log utility up to
-  date `n`.
+  date `n`. Its proof applies Stage 947's `log_diff_le` at each date.
 * `policy_optimal`: so if both utilities converge, no plan beats the policy.
+* `borrowing_gain_NEGATIVE` (NEGATIVE): without the no-borrowing clause, `gain_bound` can
+  fail in one period.
 
 **What this closes.** Stage 670 and Stage 671 show the rate `1 - β` only as the limit of
 finite-horizon rates. Stage 947 shows optimality for the planner's path with full depreciation.
@@ -29,10 +32,11 @@ Here the owner's rule is optimal on the infinite horizon against every plan, for
 return path, with no link to a technology. This is what a saving owner faces off the stationary
 state, where Stage 1106 pinned saving only at the stationary state.
 
-**Built on.** The method of Stage 947 (telescoping `log x - log y ≤ (x - y) / y` against the
-budget). Its lemmas are stated for the planner's path with full depreciation and do not cover a
-general return path, so the short argument is written for this case. Stage 671 gives the
-finite-horizon rate that this stage takes to the infinite horizon.
+**Built on.** Stage 947 (`TransitionOptimal.log_diff_le`, applied in the proof of
+`gain_bound`). Stage 947's planner `gain_bound` is not applied here. Its path is the
+planner's path with full depreciation. Joining that optimality statement to this owner
+statement is OPEN. Stage 671 is not imported or applied here. Its finite-horizon rate is
+context only.
 
 Status: **PROVED.**
 
@@ -114,8 +118,9 @@ theorem gain_bound {R : ℕ → ℝ} (hR : ∀ t, 0 < R t) {β W0 : ℝ} (hβ : 
     have hp := Q.pos t
     have hD := D_pos hR t
     have hl : Real.log (c t) - Real.log (polC β W0 R t) ≤ c t / polC β W0 R t - 1 := by
-      rw [← Real.log_div (P.pos t).ne' hp.ne']
-      exact Real.log_le_sub_one_of_pos (div_pos (P.pos t) hp)
+      have h947 := TransitionOptimal.log_diff_le (c t) (polC β W0 R t) (P.pos t) hp
+      rw [sub_div, div_self hp.ne'] at h947
+      exact h947
     have hb := pow_pos hβ t
     calc β ^ t * (Real.log (c t) - Real.log (polC β W0 R t))
         ≤ β ^ t * (c t / polC β W0 R t - 1) := mul_le_mul_of_nonneg_left hl hb.le
@@ -159,8 +164,52 @@ theorem policy_optimal {R : ℕ → ℝ} (hR : ∀ t, 0 < R t) {β W0 : ℝ} (h�
     exact this
   linarith
 
+/-- NEGATIVE. Drop no borrowing in `gain_bound`.
+Take `β = 1 / 2`, returns equal to one and initial wealth one.
+Consume two at date zero and one after that. Wealth is one at date zero and `-t` after that.
+The budget law and positive consumption hold. No borrowing fails at date zero.
+The one-period gain is `2 * log 2`. It exceeds `β / (1 - β) = 1`. -/
+theorem borrowing_gain_NEGATIVE :
+    (fun t : ℕ => if t = 0 then (1 : ℝ) else -(t : ℝ)) 0 = 1 ∧
+      (∀ t, (fun t : ℕ => if t = 0 then (1 : ℝ) else -(t : ℝ)) (t + 1) =
+        (fun _ : ℕ => (1 : ℝ)) (t + 1) *
+          ((fun t : ℕ => if t = 0 then (1 : ℝ) else -(t : ℝ)) t -
+            (fun t : ℕ => if t = 0 then (2 : ℝ) else 1) t)) ∧
+      (∀ t, 0 < (fun t : ℕ => if t = 0 then (2 : ℝ) else 1) t) ∧
+      ¬ (fun t : ℕ => if t = 0 then (2 : ℝ) else 1) 0 ≤
+        (fun t : ℕ => if t = 0 then (1 : ℝ) else -(t : ℝ)) 0 ∧
+      ¬ ∑ t ∈ range 1, (1 / 2 : ℝ) ^ t *
+          (Real.log ((fun t : ℕ => if t = 0 then (2 : ℝ) else 1) t) -
+            Real.log (polC (1 / 2) 1 (fun _ : ℕ => (1 : ℝ)) t)) ≤
+        (1 / 2 : ℝ) ^ 1 / (1 - 1 / 2) := by
+  refine ⟨by norm_num, fun t => ?_, fun t => ?_, by norm_num, ?_⟩
+  · cases t with
+    | zero => norm_num
+    | succ t =>
+      have ht : ¬ t + 1 = 0 := Nat.succ_ne_zero t
+      have ht2 : ¬ t + 1 + 1 = 0 := Nat.succ_ne_zero (t + 1)
+      simp only [ht, ht2, ite_false]
+      push_cast
+      ring
+  · by_cases ht : t = 0 <;> simp [ht]
+  · have hlog : (1 : ℝ) / 2 < Real.log 2 := by
+      have h := Real.log_two_gt_d9
+      linarith
+    have hpol : polC (1 / 2) 1 (fun _ : ℕ => (1 : ℝ)) 0 = 1 / 2 := by
+      norm_num [polC, polW, D]
+    have hrhs : (1 / 2 : ℝ) / (1 - 1 / 2) = 1 := by
+      norm_num
+    simp only [range_one, sum_singleton, pow_zero, one_mul, pow_one]
+    rw [hpol, hrhs]
+    simp only [ite_true]
+    have hloghalf : Real.log (1 / 2 : ℝ) = -Real.log 2 := by
+      rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]
+    rw [hloghalf]
+    linarith
+
 end OwnerTransition
 
+#print axioms OwnerTransition.borrowing_gain_NEGATIVE
 #print axioms OwnerTransition.budget
 #print axioms OwnerTransition.policy_euler
 #print axioms OwnerTransition.gain_bound
