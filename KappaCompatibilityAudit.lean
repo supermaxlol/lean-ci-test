@@ -31,8 +31,28 @@ two-period income regime only: maximise
 log wealth regime saving fraction is `beta` (Stage 1257),
 CRRA wealth saving share is `(beta R^(1-sigma))^(1/sigma)`
 (Stage 1178), no-borrowing actual saving can be zero at KKT
-corner (Stage 1183). Canonical successor restated to
-ownershipWeight of saving amounts, listed change. Old
+corner (Stage 1183). Canonical successor restated to explicit stock-flow issuance:
+existing ESC stock value retained at shares x, new issuance
+value A=sum a_i allocated lam by saving amounts (omega only
+when A nonzero) and 1-lam equally. Omega is not entire
+post-issuance transition. Zero total saving separate: A=0,
+V nonzero gives x'=x, no division by zero. Listed change.
+
+Canonical kappaS gate audit, every use assigned:
+field kappaS = actual saving rate s_i,t, PARTIAL candidate
+log regime; kappa_nonneg rate sign; kappa_foc imposed in
+predicate, derived only exact log problem; kappa_sum derived
+sum of rates, not ownership; consumption (1-s_i)y_i rate use;
+issuance ph(invK+invC)=sum s_i y_i amount use; successor
+a_i=s_i y_i into stock-flow issuance, omega allocation only;
+Strong interior kappa rate interior, Euler imposed not derived;
+witness s=1/3; derived coordinates sum/ratio of rates;
+BindingPrice translation/sum/ratio rate, own tuple old;
+Dated translation dated kappa as rate, dated successor saveStep
+survivor; Stochastic/Uniqueness sum of rates; Canonical1793
+consumption rate. No use remains unassigned. Supplied outcome
+status remains PARTIAL until household problem, income, price
+and issuance are same-economy derived. Old
 obstruction retained NEGATIVE.
 
 Re-audit. 1257: beta weights are wealth-regime saving weights,
@@ -286,6 +306,70 @@ theorem constrained_saving_zero_of_threshold
   · positivity
 
 
+omit [Fintype κ] [Fintype J] in
+/-- Stock-flow shares sum to one from simplex stock shares. -/
+theorem postIssuanceShares_sum {V lam : ℝ} {a x : I → ℝ}
+    (hx : ∑ i, x i = 1) (h : V + ∑ j, a j ≠ 0) :
+    ∑ i, CanonicalJointTuple.postIssuanceShares V lam a x i = 1 := by
+  unfold CanonicalJointTuple.postIssuanceShares
+  rw [← Finset.sum_div]
+  have hn : (Fintype.card I : ℝ) ≠ 0 := by
+    exact_mod_cast Fintype.card_ne_zero
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum, hx, ← Finset.mul_sum,
+    Finset.sum_const, Finset.card_univ]
+  simp [nsmul_eq_mul]
+  field_simp [hn, h]
+  ring
+
+omit [Fintype κ] [Fintype J] [Nonempty I] in
+/-- Zero total saving separate case: no omega, no div0,
+existing shares unchanged when stock value nonzero. -/
+theorem postIssuanceShares_zero_saving {V lam : ℝ} {x : I → ℝ}
+    (hV : V ≠ 0) :
+    CanonicalJointTuple.postIssuanceShares V lam (fun _ => 0) x = x := by
+  funext i
+  simp [CanonicalJointTuple.postIssuanceShares, hV]
+
+omit [Fintype κ] [Fintype J] in
+/-- Nonzero saving decomposition: stock retention plus new
+issuance allocation. Omega appears only inside issuance leg. -/
+theorem postIssuanceShares_decomposition {V lam : ℝ}
+    {s y x : I → ℝ} (hA : (∑ j, s j * y j) ≠ 0)
+    (h : V + ∑ j, s j * y j ≠ 0) (i : I) :
+    CanonicalJointTuple.postIssuanceShares V lam
+        (fun i => s i * y i) x i
+      = (V / (V + ∑ j, s j * y j)) * x i
+        + ((∑ j, s j * y j) / (V + ∑ j, s j * y j))
+          * (lam * CanonicalJointTuple.ownershipWeight s y i
+            + (1 - lam) / (Fintype.card I : ℝ)) := by
+  unfold CanonicalJointTuple.postIssuanceShares
+    CanonicalJointTuple.ownershipWeight
+  field_simp
+  ring
+
+/-- **NEGATIVE omega transition.** Existing stock dominates:
+post-issuance share differs omega despite equal saving. -/
+theorem omega_not_transition_NEGATIVE :
+    CanonicalJointTuple.postIssuanceShares 10 1
+        ![1, 1] ![1, 0] 0
+      ≠ CanonicalJointTuple.ownershipWeight ![1, 1] ![1, 1] 0 := by
+  norm_num [CanonicalJointTuple.postIssuanceShares,
+    CanonicalJointTuple.ownershipWeight, Fin.sum_univ_two]
+
+
+/-- Governing heterogeneous witness: beta `1/2,1/4`, candidate
+log rates `1/3,1/5`, rate/patience ratios `2/3,4/5`, and
+saving-rate ratio `5/3`. -/
+theorem governing_heterogeneous_witness :
+    (1 / 2 : ℝ) / (1 + 1 / 2) = 1 / 3 ∧
+    (1 / 4 : ℝ) / (1 + 1 / 4) = 1 / 5 ∧
+    ((1 / 3 : ℝ) / (1 / 2)) = 2 / 3 ∧
+    ((1 / 5 : ℝ) / (1 / 4)) = 4 / 5 ∧
+    ((1 / 3 : ℝ) / (1 / 5)) = 5 / 3 := by
+  norm_num
+
+
 end KappaCompatibilityAudit
 
 #print axioms KappaCompatibilityAudit.common_c_forced
@@ -304,3 +388,8 @@ end KappaCompatibilityAudit
 #print axioms KappaCompatibilityAudit.log_two_period_rate_derived
 #print axioms KappaCompatibilityAudit.log_regime_conflation_NEGATIVE
 #print axioms KappaCompatibilityAudit.constrained_saving_zero_of_threshold
+#print axioms KappaCompatibilityAudit.postIssuanceShares_sum
+#print axioms KappaCompatibilityAudit.postIssuanceShares_zero_saving
+#print axioms KappaCompatibilityAudit.postIssuanceShares_decomposition
+#print axioms KappaCompatibilityAudit.omega_not_transition_NEGATIVE
+#print axioms KappaCompatibilityAudit.governing_heterogeneous_witness
