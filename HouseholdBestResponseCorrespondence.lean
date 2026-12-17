@@ -10,6 +10,7 @@ import NoBorrowingComputeEquilibrium
 import PartialDepreciationHouseholdSaving
 import JointHouseholdSaving
 import ComputationalOwnershipEquilibrium
+import ComputeFeasibleStateInvariant
 
 /-!
 # Household best-response correspondence (Stage 1240)
@@ -56,8 +57,12 @@ strict-concavity uniqueness is named as an open leg.
 
 **Supplied:** taste `θ`, curvature `σ`, patience `β`, expenditure
 `e`, returns `Rg`, `Rc`, `R`, funds `F`, and the price box
-`Set.Icc pmin pmax` with `0 < pmin` (Stage 1238's `PriceBox` is
-not yet landed; the box is stated in its form and slots onto it).
+`Set.Icc pmin pmax` with `0 < pmin`. Stage 1238's `PriceBox` is
+imported and bound in `householdDemandBR_on_priceBox`: at one
+shared truncation the Stage 1238 stock/share/price projection is
+nonempty, compact and convex, and household demand on that same
+price box is the singleton with budget exhaustion and continuity.
+The binding is proved, not asserted by matching interval shapes.
 Expenditure and returns are parameters whose endogeneity Stages
 1242/1244 must close — supplied here, never hidden. **Derived:**
 the four correspondences, singleton/interval characterisations,
@@ -75,6 +80,17 @@ map, budget exhaustion, and the boundary failures.
   bundle lies in its best-response set and aggregate spending is
   Stage 1146's `M t = θ * (1 - α * β) * Yp t` (Stage 1172
   `aggregate_spending` cited).
+* `householdDemandBR_on_priceBox` (composition with Stage 1238):
+  for a truncation with non-negative stock caps and
+  `0 < pmin ≤ pmax` and interior taste, Stage 1238
+  `feasible_nonempty_compact_convex`, applied at its concrete
+  valid witness parameters, gives the nonempty, compact, convex
+  stock/share/price projection ending in `PriceBox tr`; at every
+  price in that same `PriceBox tr` and positive expenditure the
+  household best response is the singleton Stage 1172 demand,
+  budget-exhausting with compute spending `θ * e`, and the demand
+  selection is continuous on `PriceBox tr ×ˢ Set.Ioi 0`. One
+  shared truncation object carries both conclusions.
 * `crraDemandBR_membership`: for `σ ≠ 1` the explicit Stage 1178
   demands lie in the CRRA best-response set, exhaust the budget
   and spend the share `share σ θ p`; the share falls in price iff
@@ -122,7 +138,9 @@ map, budget exhaustion, and the boundary failures.
 `corner_characterisation`), Stage 1183 (`wedge`, `desiredSaving`),
 Stage 1177 (`grossReturn`, `policyCons`, `policyWealth`,
 `euler_partial`), Stage 1130 (`Households`, `con`, `Yp`), Stage
-1146 (`M`). Stage 1172 and Stage 1178 demand names collide at
+1146 (`M`); Stage 1238 (`Truncation`, `PriceBox`, `shareSet`,
+`feasible_nonempty_compact_convex`, applied at the concrete valid
+witness parameters of Stage 1237). Stage 1172 and Stage 1178 demand names collide at
 different arities and are qualified throughout.
 
 **Status: PARTIAL.** Correspondences and their properties on
@@ -258,6 +276,60 @@ theorem householdDemandBR_singleton_continuous {θ pmin pmax : ℝ}
     exact div_pos (mul_pos hθ0 (hcon i)) hp'
 
 #print axioms HouseholdBestResponseCorrespondence.householdDemandBR_singleton_continuous
+
+/-- **Composition with Stage 1238: household demand on the feasible
+price box.** At one shared truncation `tr` with non-negative stock
+caps and a positive price floor, Stage 1238
+`feasible_nonempty_compact_convex` (applied at the concrete valid
+witness parameters, so its validity hypothesis is discharged, not
+supplied) gives the nonempty, compact, convex stock/share/price
+projection whose price coordinate is `PriceBox tr`. On that same
+price box, `householdDemandBR_singleton_continuous` gives the
+singleton interior demand at every boxed price and positive
+expenditure, budget exhaustion with compute spending `θ * e`, and
+continuity of the demand selection on `PriceBox tr ×ˢ Set.Ioi 0`.
+The hypotheses are satisfiable, for example at
+`tr = ⟨8, 4, 1 / 2, 2⟩` with `θ = 1 / 2`. Whether the box binds at
+a solution is not claimed, and CRRA uniqueness remains open. -/
+theorem householdDemandBR_on_priceBox
+    (tr : ComputeFeasibleStateInvariant.Truncation) {θ : ℝ}
+    (hθ0 : 0 < θ) (hθ1 : θ < 1) (hKmax : 0 ≤ tr.Kmax)
+    (hKcmax : 0 ≤ tr.Kcmax) (hpmin : 0 < tr.pmin)
+    (hp : tr.pmin ≤ tr.pmax) :
+    (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr).Nonempty ∧
+    IsCompact (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr) ∧
+    Convex ℝ (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr) ∧
+    (∀ p ∈ ComputeFeasibleStateInvariant.PriceBox tr, ∀ e, 0 < e →
+      householdDemandBR θ p e =
+          {(HouseholdComputeDemand.goodsDemand θ e,
+            HouseholdComputeDemand.computeDemand θ p e)} ∧
+        HouseholdComputeDemand.goodsDemand θ e +
+            p * HouseholdComputeDemand.computeDemand θ p e = e ∧
+        p * HouseholdComputeDemand.computeDemand θ p e = θ * e) ∧
+    ContinuousOn
+      (fun pe : ℝ × ℝ =>
+        (HouseholdComputeDemand.goodsDemand θ pe.2,
+          HouseholdComputeDemand.computeDemand θ pe.1 pe.2))
+      (ComputeFeasibleStateInvariant.PriceBox tr ×ˢ Set.Ioi 0) := by
+  have hfeas :=
+    ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex
+      (P := Unit) DynamicComputeEquilibriumState.witnessParamsFin1
+      DynamicComputeEquilibriumState.witnessParamsFin1_valid tr
+      hKmax hKcmax hpmin hp
+  have hdem := householdDemandBR_singleton_continuous.{0} (θ := θ)
+    (pmin := tr.pmin) (pmax := tr.pmax) hθ0 hθ1 hpmin
+  refine ⟨hfeas.1, hfeas.2.1, hfeas.2.2.1, fun p hpbox e he => ?_,
+    hdem.2.1⟩
+  have hp' : p ∈ Set.Icc tr.pmin tr.pmax := hpbox
+  exact hdem.1 p e hp' he
+
+#print axioms HouseholdBestResponseCorrespondence.householdDemandBR_on_priceBox
 
 /-- **CRRA demand lies in the best-response set; uniqueness open.**
 For `σ ≠ 1` the explicit Stage 1178 demand is optimal and
