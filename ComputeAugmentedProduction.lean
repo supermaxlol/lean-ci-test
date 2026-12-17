@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PROVED for the production function objective only. Factor quantities are supplied parameters. No quantity choice or clearing is proved.
+
 -/
 import FactorPrices
 
@@ -37,6 +40,17 @@ factor split.
 * `euler_augmented`: `rentC * K + wageC * L + rC * C = Y`. Paying each
   factor its marginal product uses all output, extending
   `FactorPrices.euler`; the shares re-split, they do not stack.
+* `euler_augmented_extends_factor_prices` (composition with Stage
+  1005): at shared `A`, `α`, `K`, `L`, `C` with `0 < α`, `0 < γ`
+  and `α + γ < 1`, the three-factor Euler identity and positive
+  three-factor prices hold, and at the `γ = 0` boundary `rentC`
+  and `wageC` are exactly `FactorPrices.rent` and
+  `FactorPrices.wage`, `rC` is zero, and both Euler identities
+  exhaust the same output: the augmented payments at `γ = 0` and
+  the two-factor payments of `FactorPrices.euler` each sum to
+  `FactorPrices.output A α K L`, with two-factor prices positive
+  by `FactorPrices.prices_pos`. The earlier theorems are applied,
+  not merely named.
 * `hasDerivAt_K`, `hasDerivAt_L`, `hasDerivAt_C`: the marginal products are
   the partial derivatives of output, by the `FactorPrices` pattern.
 * `rC_strictAntiOn_C`: the marginal product of compute falls strictly as
@@ -51,20 +65,24 @@ factor split.
   `shares_must_resplit` makes the same point on the payment side: the wage
   bill is `(1 - α - γ) * Y`, strictly below the two-factor share
   `(1 - α) * Y`, so any claim that factor payments carry over unchanged
-  once compute is productive is false — equilibrium must be re-solved.
+  once compute is productive is false: equilibrium must be re-solved.
 
-**Built on.** Stage 1005 (`FactorPrices.output`, `euler`, `prices_pos`,
-`homogeneous`, `hasDerivAt_K`, `hasDerivAt_L` — the two-factor production
-function this extends, recovered exactly at `γ = 0`). The economy compute
+**Built on.** Stage 1005 (`FactorPrices.output`, applied in
+`recovers_factor_prices` and `no_compute_no_output`;
+`FactorPrices.euler` and `FactorPrices.prices_pos`, applied in
+`euler_augmented_extends_factor_prices` at the same `A`, `α`, `K`,
+`L` as the augmented identity). The two-factor `homogeneous`,
+`hasDerivAt_K` and `hasDerivAt_L` are the pattern for the
+three-factor proofs here; they are not cited as dependence. The economy compute
 enters is Stage 1131's; the stock behind `C` is Stage 1147's, dispatched
 per Stage 1151. Neither is imported: no result here cites them, and the
 dated identification belongs to later stages.
 
-**Status: PROVED** for the production-function objective: output,
+**Status: PROVED. Production function objective only. Quantities are supplied parameters. No quantity is chosen. No clearing is proved. Net output is Stage 1168.
 homogeneity, marginal products, Euler split, recovery boundary and
 essentiality boundary are proved as stated. Equilibrium is not claimed:
 no factor quantity is chosen, no price clears, and the resource cost of
-compute is not yet deducted from goods output (Stage 1168). Cobb–Douglas
+compute is not deducted from goods output (Stage 1168). Cobb–Douglas
 essentiality of compute is a modelling choice, flagged as such; relaxing
 it is a substitution question for later stages, not settled here.
 
@@ -206,6 +224,51 @@ theorem recovers_factor_prices (A α K L C : ℝ) (_hC : 0 < C) :
   unfold Y FactorPrices.output
   simp
 
+/-- **Composition with Stage 1005: the augmented Euler identity
+extends the two-factor one.** At shared `A`, `α`, `K`, `L`, `C`
+with `0 < α`, `0 < γ`, `α + γ < 1` and positive quantities, the
+three-factor payments exhaust `Y` and all three prices are
+positive. At the `γ = 0` boundary the augmented rent and wage are
+exactly `FactorPrices.rent` and `FactorPrices.wage`, the compute
+price is zero, the augmented payments exhaust
+`FactorPrices.output A α K L` (through `euler_augmented` at
+`γ = 0` and `recovers_factor_prices`), and the two-factor payments
+exhaust that same output by `FactorPrices.euler` itself, with
+positive two-factor prices by `FactorPrices.prices_pos`. The
+hypotheses are satisfiable, for example `A = K = L = C = 1` with
+`α = γ = 1 / 4`. Quantities remain supplied; no clearing is
+claimed. -/
+theorem euler_augmented_extends_factor_prices (A α γ K L C : ℝ)
+    (hα : 0 < α) (hγ : 0 < γ) (hαγ : α + γ < 1) (hA : 0 < A)
+    (hK : 0 < K) (hL : 0 < L) (hC : 0 < C) :
+    rentC A α γ K L C * K + wageC A α γ K L C * L
+        + rC A α γ K L C * C = Y A α γ K L C ∧
+    rentC A α 0 K L C = FactorPrices.rent A α K L ∧
+    wageC A α 0 K L C = FactorPrices.wage A α K L ∧
+    rC A α 0 K L C = 0 ∧
+    rentC A α 0 K L C * K + wageC A α 0 K L C * L
+        + rC A α 0 K L C * C = FactorPrices.output A α K L ∧
+    FactorPrices.wage A α K L * L + FactorPrices.rent A α K L * K
+        = FactorPrices.output A α K L ∧
+    0 < FactorPrices.wage A α K L ∧ 0 < FactorPrices.rent A α K L ∧
+    0 < rentC A α γ K L C ∧ 0 < wageC A α γ K L C
+      ∧ 0 < rC A α γ K L C := by
+  have hα1 : α < 1 := by linarith
+  have hboundary :=
+    euler_augmented A α 0 K L C hK hL hC
+  rw [recovers_factor_prices A α K L C hC] at hboundary
+  refine ⟨euler_augmented A α γ K L C hK hL hC, ?_, ?_, ?_,
+    hboundary, FactorPrices.euler A α K L hK hL,
+    (FactorPrices.prices_pos A α K L hα hα1 hA hK hL).1,
+    (FactorPrices.prices_pos A α K L hα hα1 hA hK hL).2,
+    prices_pos A α γ K L C hα hγ hαγ hA hK hL hC⟩
+  · unfold rentC FactorPrices.rent
+    simp
+  · unfold wageC FactorPrices.wage
+    simp
+  · unfold rC
+    simp
+
 theorem no_compute_no_output (A α γ K L : ℝ) (hγ : 0 < γ) (hA : 0 < A)
     (hK : 0 < K) (hL : 0 < L) :
     Y A α γ K L 0 = 0 ∧ 0 < FactorPrices.output A α K L ∧
@@ -242,6 +305,7 @@ end ComputeAugmentedProduction
 #print axioms ComputeAugmentedProduction.factor_shares
 #print axioms ComputeAugmentedProduction.rC_eq
 #print axioms ComputeAugmentedProduction.euler_augmented
+#print axioms ComputeAugmentedProduction.euler_augmented_extends_factor_prices
 #print axioms ComputeAugmentedProduction.hasDerivAt_K
 #print axioms ComputeAugmentedProduction.hasDerivAt_L
 #print axioms ComputeAugmentedProduction.hasDerivAt_C
