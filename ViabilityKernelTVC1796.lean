@@ -235,7 +235,6 @@ end ViabilityKernelTVC1796
 #print axioms ViabilityKernelTVC1796.endowment_mem_kernel
 #print axioms ViabilityKernelTVC1796.capital_growth
 #print axioms ViabilityKernelTVC1796.capital_tvc_of_factor_lt_one
-#print axioms
-  ViabilityKernelTVC1796.viability_kernel_same_path_PARTIAL
+#print axioms ViabilityKernelTVC1796.viability_kernel_same_path_PARTIAL
 #print axioms ViabilityKernelTVC1796.witness_concrete
 #print axioms ViabilityKernelTVC1796.unbounded_factor_NEGATIVE

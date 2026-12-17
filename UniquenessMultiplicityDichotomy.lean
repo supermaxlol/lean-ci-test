@@ -259,18 +259,13 @@ theorem canonical_tuple_multiplicity :
   · rw [hs]; norm_num [CanonicalJointTuple.witnessPrimitives]
   · rw [hs']; norm_num [CanonicalJointTuple.witnessPrimitives]
 
-#print axioms
-  UniquenessMultiplicityDichotomy.canonical_tuple_multiplicity
+#print axioms UniquenessMultiplicityDichotomy.canonical_tuple_multiplicity
 
 end UniquenessMultiplicityDichotomy
 
-#print axioms
-  UniquenessMultiplicityDichotomy.conditional_economic_uniqueness
-#print axioms
-  UniquenessMultiplicityDichotomy.multiplicity_two_equilibria_ranked
-#print axioms
-  UniquenessMultiplicityDichotomy.full_sale_continuum_NEGATIVE
-#print axioms
-  UniquenessMultiplicityDichotomy.no_criterion_free_ranking_NEGATIVE
+#print axioms UniquenessMultiplicityDichotomy.conditional_economic_uniqueness
+#print axioms UniquenessMultiplicityDichotomy.multiplicity_two_equilibria_ranked
+#print axioms UniquenessMultiplicityDichotomy.full_sale_continuum_NEGATIVE
+#print axioms UniquenessMultiplicityDichotomy.no_criterion_free_ranking_NEGATIVE
 #print axioms UniquenessMultiplicityDichotomy.witness_concrete
 #print axioms UniquenessMultiplicityDichotomy.canonical_tuple_bridge

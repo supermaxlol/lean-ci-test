@@ -142,7 +142,6 @@ theorem zero_beta_interior_NEGATIVE :
 end HouseholdOptimalityDerived
 
 #print axioms HouseholdOptimalityDerived.log_optimum
-#print axioms
-  HouseholdOptimalityDerived.household_optimality_same_path_PARTIAL
+#print axioms HouseholdOptimalityDerived.household_optimality_same_path_PARTIAL
 #print axioms HouseholdOptimalityDerived.witness_concrete
 #print axioms HouseholdOptimalityDerived.zero_beta_interior_NEGATIVE

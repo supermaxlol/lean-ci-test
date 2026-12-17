@@ -912,8 +912,7 @@ theorem canonical_tuple_price_kappa_ballot
     fun i j hj =>
       CanonicalJointTuple.kappa_ratio_derived h t hj⟩
 
-#print axioms
-  BindingPriceOwnershipPrice.canonical_tuple_price_kappa_ballot
+#print axioms BindingPriceOwnershipPrice.canonical_tuple_price_kappa_ballot
 
 end BindingPriceOwnershipPrice
 
@@ -927,11 +926,8 @@ end BindingPriceOwnershipPrice
 #print axioms BindingPriceOwnershipPrice.toCanonical_coordinate_legs
 #print axioms BindingPriceOwnershipPrice.toCanonical_s_eq_iff
 #print axioms BindingPriceOwnershipPrice.ofCanonical_toCanonical
-#print axioms
-  BindingPriceOwnershipPrice.canonical_projection_lossy_NEGATIVE
-#print axioms
-  BindingPriceOwnershipPrice.kappa_level_not_identified_NEGATIVE
+#print axioms BindingPriceOwnershipPrice.canonical_projection_lossy_NEGATIVE
+#print axioms BindingPriceOwnershipPrice.kappa_level_not_identified_NEGATIVE
 #print axioms BindingPriceOwnershipPrice.dividends_not_pin_ph_NEGATIVE
-#print axioms
-  BindingPriceOwnershipPrice.canonical_s_eq_not_implied_NEGATIVE
+#print axioms BindingPriceOwnershipPrice.canonical_s_eq_not_implied_NEGATIVE
 #print axioms BindingPriceOwnershipPrice.witness_concrete
