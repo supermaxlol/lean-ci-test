@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Author: Shehzad Ahmed
 -/
 import CanonicalBridge1804
+import FirmEntryContestability1805
 
 /-!
 # ESC successor base, s_eq dependency, restated Strong target
@@ -53,6 +54,7 @@ claimed.
 namespace RestatedStrongTarget1807
 
 open ConstructiveDatedEconomy1803 CanonicalBridge1804
+open FirmEntryContestability1805
 
 variable {I J : Type*} [Fintype I] [Fintype J] [Nonempty I]
 variable (par : DatedPrimitives I J) (t : ℕ) (z : DatedState I)
@@ -62,6 +64,12 @@ retained earnings. This is the incumbent base in the
 Stage 1803 successor share rule, not the canonical esc
 book stock `K + Kc`. -/
 def escBase : ℝ := legacyValue par z + retained par t z
+
+omit [Fintype J] [Nonempty I] in
+/-- Identification with Stage 1805 legacy base. -/
+theorem escBase_eq_legacyBase :
+    escBase par t z = legacyBase par t z :=
+  rfl
 
 /-- Post-issuance ESC stock: successor base plus aggregate
 saving, the denominator of the successor share rule. -/
@@ -306,6 +314,30 @@ theorem legacy_base_NEGATIVE :
   ⟨CanonicalBridge1804.obstructions_NEGATIVE.2.2.2.2,
     legacy_not_restated.2.1, legacy_not_restated.2.2.2⟩
 
+/-- NEGATIVE dropping the nonzero-investment hypothesis
+of the headline: with retained share `-2 / 3` at the
+witness state, investment is zero while aggregate saving
+is `3 / 2`, so claim clearing fails. The nonzero domain
+is therefore load-bearing, not decorative. -/
+theorem zero_investment_NEGATIVE :
+    investment { witnessPar with retainedShare := -2 / 3 }
+        0 witnessState = 0
+      ∧ aggregateSaving
+          { witnessPar with retainedShare := -2 / 3 }
+          0 witnessState = 3 / 2
+      ∧ ¬ claimPrice
+            { witnessPar with retainedShare := -2 / 3 }
+            0 witnessState
+          * investment
+              { witnessPar with retainedShare := -2 / 3 }
+              0 witnessState
+        = aggregateSaving
+            { witnessPar with retainedShare := -2 / 3 }
+            0 witnessState := by
+  norm_num [investment, aggregateSaving, savingAmount, income,
+    nonLabourIncome, wage, labour, dividend, retained, profit,
+    output, saveRate, claimPrice, witnessPar, witnessState]
+
 end RestatedStrongTarget1807
 
 #print axioms RestatedStrongTarget1807.restated_target_PARTIAL
@@ -313,3 +345,5 @@ end RestatedStrongTarget1807
 #print axioms RestatedStrongTarget1807.witness_restated
 #print axioms RestatedStrongTarget1807.legacy_not_restated
 #print axioms RestatedStrongTarget1807.legacy_base_NEGATIVE
+#print axioms RestatedStrongTarget1807.escBase_eq_legacyBase
+#print axioms RestatedStrongTarget1807.zero_investment_NEGATIVE

@@ -79,6 +79,32 @@ def marginalProductLabour (_par : DatedPrimitives I J)
     (_t : ℕ) (_z : DatedState I) : ℝ :=
   0
 
+/-- Bridge to Stage 1803 profit: hiring the full holder
+count at the wage leaves exactly the primitive profit
+share. The counterfactual objective agrees with the
+model profit at the model's own labour input. -/
+theorem firmProfitAtLabour_card_eq_profit [Fintype I]
+    [Nonempty I] (par : DatedPrimitives I J) (t : ℕ)
+    (z : DatedState I) :
+    firmProfitAtLabour par t z (Fintype.card I : ℝ)
+      = profit par t z := by
+  have hcard : (Fintype.card I : ℝ) ≠ 0 := by
+    exact_mod_cast Fintype.card_ne_zero
+  simp [firmProfitAtLabour, wage, labour, profit, hcard]
+  ring
+
+/-- The marginal product is the increment quotient: every
+nonzero labour increment has zero output gain per unit,
+so the quotient equals `marginalProductLabour`. -/
+theorem marginalProductLabour_eq_quotient
+    (par : DatedPrimitives I J) (t : ℕ) (z : DatedState I)
+    (L h : ℝ) (_hh : h ≠ 0) :
+    (outputAtLabour par t z (L + h)
+        - outputAtLabour par t z L) / h
+      = marginalProductLabour par t z := by
+  rw [outputAtLabour_increment]
+  simp [marginalProductLabour]
+
 /-- At a positive wage, hiring any nonnegative labour earns
 the firm at most the profit from hiring none. -/
 theorem firmProfitAtLabour_le_zero_labour [Fintype I]
@@ -207,15 +233,12 @@ in compute capital), so the split is not the
 return-maximising corner unless returns are equal. -/
 theorem split_positive_in_lower_return_K [Fintype I]
     (par : DatedPrimitives I J) (t : ℕ) (z : DatedState I)
-    (hgap : marginalReturnK par t < marginalReturnKc par t)
+    (_hgap : marginalReturnK par t < marginalReturnKc par t)
     (hshare0 : 0 < par.invShareK)
     (hshare1 : par.invShareK < 1)
     (hinv : 0 < investment par t z) :
-    0 < invK par t z ∧ 0 < invC par t z ∧
-      marginalReturnK par t < marginalReturnKc par t :=
-  ⟨(split_positive_both par t z hshare0 hshare1 hinv).1,
-    (split_positive_both par t z hshare0 hshare1 hinv).2,
-    hgap⟩
+    0 < invK par t z ∧ 0 < invC par t z :=
+  split_positive_both par t z hshare0 hshare1 hinv
 
 /-! ## Uniform contestability intensity from named bounds -/
 
@@ -295,7 +318,7 @@ theorem headline_PARTIAL [Fintype I] [Nonempty I]
     (par : DatedPrimitives I J) (t : ℕ) (z : DatedState I)
     (path : ℕ → DatedState I) {smin B : ℝ}
     (hw : 0 < wage par t z)
-    (hgap : marginalReturnK par t ≠ marginalReturnKc par t)
+    (_hgap : marginalReturnK par t ≠ marginalReturnKc par t)
     (hshare0 : 0 < par.invShareK)
     (hshare1 : par.invShareK < 1)
     (hinv : 0 < investment par t z)
@@ -317,8 +340,7 @@ theorem headline_PARTIAL [Fintype I] [Nonempty I]
           - output par t z = marginalReturnK par t * h) ∧
       (∀ h : ℝ, output par t { z with Kc := z.Kc + h }
           - output par t z = marginalReturnKc par t * h) ∧
-      (marginalReturnK par t ≠ marginalReturnKc par t ∧
-        0 < invK par t z ∧ 0 < invC par t z) ∧
+      (0 < invK par t z ∧ 0 < invC par t z) ∧
       ∃ phi : ℝ,
         phi = (smin / B) * (1 - par.lam)
             * (1 - 1 / (Fintype.card I : ℝ))
@@ -331,9 +353,7 @@ theorem headline_PARTIAL [Fintype I] [Nonempty I]
     wage_eq_mpl_iff_alpha_or_output par t z,
     fun h => output_increment_K par t z h,
     fun h => output_increment_Kc par t z h,
-    ⟨hgap,
-      (split_positive_both par t z hshare0 hshare1 hinv).1,
-      (split_positive_both par t z hshare0 hshare1 hinv).2⟩,
+    split_positive_both par t z hshare0 hshare1 hinv,
     uniform_floor_of_bounds par path hlam0 hlam hn hV ha hx
       hsmin hB hsmin_le hbase_le⟩
 
@@ -451,9 +471,7 @@ theorem headline_witness :
                 Kc := witnessState1805.Kc + h }
           - output witnessPar1805 0 witnessState1805
         = marginalReturnKc witnessPar1805 0 * h) ∧
-      (marginalReturnK witnessPar1805 0
-          ≠ marginalReturnKc witnessPar1805 0 ∧
-        0 < invK witnessPar1805 0 witnessState1805 ∧
+      (0 < invK witnessPar1805 0 witnessState1805 ∧
         0 < invC witnessPar1805 0 witnessState1805) ∧
       ∃ phi : ℝ,
         phi = ((3 / 4) / (7 / 4)) * (1 - witnessPar1805.lam)
@@ -572,3 +590,5 @@ end FirmContestability1808
 #print axioms FirmContestability1808.investment_split_NEGATIVE
 #print axioms FirmContestability1808.headline_witness
 #print axioms FirmContestability1808.negative_wage_NEGATIVE
+#print axioms FirmContestability1808.firmProfitAtLabour_card_eq_profit
+#print axioms FirmContestability1808.marginalProductLabour_eq_quotient
