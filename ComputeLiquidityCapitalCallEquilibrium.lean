@@ -22,6 +22,7 @@ import EndogenousComputeSubscriptions
 import RiskAdjustedComputeEquityValuation
 import MarkovStationary
 import LossReserve
+import ComputeEquityIssueClearing
 
 /-!
 # Compute liquidity and capital-call equilibrium (Stage 1211)
@@ -76,6 +77,12 @@ the two NEGATIVE boundaries.
   no-arbitrage price (`cash_short_price`), so the shortfall is issued at a
   discount to those who pay. Repeated issuance keeps shares on the simplex
   (Stage 1181 `share_dynamics`).
+* `dilution_at_cash_limited_issue_price` (composition): Stage 1208
+  `cash_limited_discount` gives the forced issue price, its discount
+  to the no-arbitrage price and proceeds equal to subscriber cash.
+  Call payments buy units at that same price. Post-call shares sum
+  to one. A non-payer with positive share is strictly diluted when
+  anyone pays.
 * `participation_in_commitment`: owners commit ex ante exactly when the
   commitment benefit covers the state-price value of the call obligation
   (Stage 1197 `priceOf`, additive over obligation components); the pool
@@ -108,9 +115,9 @@ the two NEGATIVE boundaries.
 `solvent_iff_cumulative`), Stage 1199 (`optimal_reserve_exists`,
 `expected_cost_optimum_not_solvent`, `reserveCost`), Stage 1198 (`Pool`,
 `participation_iff_premium_bound`), Stage 1183 (hand-to-mouth owners as
-the zero-liquidity case), `CashLimitedIssue` (`cash_short_price`; Stage
-1208's issue clearing is not yet landed, so the cash-limited price is cited
-from its source module), Stage 1192 (`insolventMass`, `LawSolvent`), Stage
+the zero-liquidity case), `CashLimitedIssue` (`cash_short_price`),
+Stage 1208 (`EquityIssue`, `issuePrice`, `proceeds`,
+`cash_limited_discount`), Stage 1192 (`insolventMass`, `LawSolvent`), Stage
 1202 (`pool_and_dispatch_fail_together`), Stage 1181 (`sharePath`,
 `share_dynamics`), Stage 1197 (`priceOf`), Stage 1207
 (`subscriptions_cannot_exceed_saving`), Stage 1210 (`equityValue`,
@@ -429,6 +436,49 @@ theorem calls_fail_together {J : Type*} [Fintype J] [DecidableEq J]
     fun s => Finset.sum_le_sum fun i _ => hliqmin i s,
     hcm.1, hcm.2.2.1⟩
 
+/-- **Dilution at the Stage 1208 cash-limited price (composition).**
+Subscriber cash binds. Stage 1208 `cash_limited_discount` gives the
+forced issue price, its discount to the no-arbitrage price, positive
+subscriber gain and proceeds equal to cash. Call payments buy units
+at that same issue price. `nonpayment_dilutes` then gives post-call
+shares summing to one, strict dilution of a non-payer with positive
+share when anyone pays, and share gains summing to zero. -/
+theorem dilution_at_cash_limited_issue_price [Nonempty ι]
+    (share paid : ι → ℝ) (N V0 gi frac cash : ℝ)
+    (hN : 0 < N) (hshare : ∑ i, share i = 1)
+    (hpaid0 : ∀ i, 0 ≤ paid i) (hx0 : VotedOwnership.Simplex share)
+    (hgi : 0 < gi) (hfrac : 0 < frac) (hfrac1 : frac ≤ 1)
+    (hcash : 0 < cash)
+    (hshort : cash < frac * gi * NoArbitrageIssue.pstar V0 gi frac) :
+    ∃ e : ComputeEquityIssueClearing.EquityIssue,
+      e.V0 = V0 ∧ e.gi = gi ∧ e.lam = frac ∧ e.cash = cash ∧
+      ComputeEquityIssueClearing.issuePrice e = cash / (frac * gi) ∧
+      ComputeEquityIssueClearing.issuePrice e
+        < NoArbitrageIssue.pstar V0 gi frac ∧
+      0 < CashLimitedIssue.buyerGain V0 gi frac
+          (ComputeEquityIssueClearing.issuePrice e) ∧
+      ComputeEquityIssueClearing.proceeds e = cash ∧
+      (∑ i, postCallShare share paid N
+          (ComputeEquityIssueClearing.issuePrice e) i = 1) ∧
+      (∀ i, paid i = 0 → 0 < share i → 0 < ∑ j, paid j →
+        postCallShare share paid N
+            (ComputeEquityIssueClearing.issuePrice e) i < share i) ∧
+      ∑ i, (postCallShare share paid N
+          (ComputeEquityIssueClearing.issuePrice e) i - share i) = 0 := by
+  set e : ComputeEquityIssueClearing.EquityIssue :=
+    ⟨V0, gi, frac, cash⟩
+  have hdisc := ComputeEquityIssueClearing.cash_limited_discount e hgi
+    hfrac hfrac1 hshort
+  have hpricepos : 0 < ComputeEquityIssueClearing.issuePrice e := by
+    rw [hdisc.1]
+    exact div_pos hcash (mul_pos hfrac hgi)
+  have hdil := nonpayment_dilutes share paid (fun _ => 1) N
+    (ComputeEquityIssueClearing.issuePrice e) hN hpricepos hshare
+    hpaid0 V0 gi frac cash hgi hfrac hshort 0 0 le_rfl le_rfl
+    zero_le_one (fun _ => one_pos) hx0
+  exact ⟨e, rfl, rfl, rfl, rfl, hdisc.1, hdisc.2.1, hdisc.2.2.1,
+    hdisc.2.2.2.2, hdil.1, hdil.2.1, hdil.2.2.1⟩
+
 end ComputeLiquidityCapitalCallEquilibrium
 
 #print axioms ComputeLiquidityCapitalCallEquilibrium.CapitalCall
@@ -443,3 +493,4 @@ end ComputeLiquidityCapitalCallEquilibrium
 #print axioms ComputeLiquidityCapitalCallEquilibrium.solvent_but_illiquid
 #print axioms ComputeLiquidityCapitalCallEquilibrium.call_cannot_extract_beyond_liquid
 #print axioms ComputeLiquidityCapitalCallEquilibrium.calls_fail_together
+#print axioms ComputeLiquidityCapitalCallEquilibrium.dilution_at_cash_limited_issue_price
