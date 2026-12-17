@@ -203,6 +203,45 @@ theorem one_good_stock {a c : ℝ} (ha : a < 1) :
   field_simp
   ring
 
+
+/-- Batch H witness and composition: one good with input coefficient
+`1 / 2` and unit consumption. `leontief_solution` and
+`reproduction_path` are applied, and `ownership_prices` is applied
+with zero markup, unit wage and unit labour. -/
+theorem reproduction_witness_composition :
+    (∃ x : Unit → ℝ, (∀ g, 0 ≤ x g) ∧
+      ∀ g, x g = mulVec (fun _ _ => (1 / 2 : ℝ)) x g + 1) ∧
+    (∃ p : Unit → ℝ, (∀ j, 0 ≤ p j) ∧
+      ∀ j, p j = (1 + 0) * vecMul p (fun _ _ => (1 / 2 : ℝ)) j + 1 * 1) := by
+  have hprod : Productive (fun _ _ : Unit => (1 / 2 : ℝ)) := by
+    refine ⟨fun _ => 1, fun _ => one_pos, fun g => ?_⟩
+    unfold mulVec
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_unit,
+      nsmul_eq_mul, Nat.cast_one, one_mul]
+    norm_num
+  constructor
+  · obtain ⟨x, hx0, hx⟩ := leontief_solution (fun _ _ => by norm_num)
+      hprod (c := fun _ : Unit => 1) (fun _ => zero_le_one)
+    exact ⟨x, hx0, fun g => by simpa using hx g⟩
+  · have hprod' : Productive (fun j g : Unit => (1 + (0 : ℝ)) *
+        (fun _ _ : Unit => (1 / 2 : ℝ)) g j) := by
+      simpa using hprod
+    obtain ⟨p, hp0, hp⟩ := ownership_prices (fun _ _ => by norm_num)
+      (π := 0) le_rfl hprod' (w := 1) zero_le_one
+      (l := fun _ : Unit => 1) (fun _ => zero_le_one)
+    exact ⟨p, hp0, fun j => by simpa using hp j⟩
+
+/-- Batch H NEGATIVE: dropping productivity in the same one-good
+model, coefficient `1` cannot reproduce unit consumption. This names
+the existing boundary theorem as the stage NEGATIVE. -/
+theorem unit_coefficient_no_reproduction_NEGATIVE :
+    ¬ ∃ x : Unit → ℝ, (∀ g, 0 ≤ x g) ∧
+      ∀ g, x g = mulVec (fun _ _ => (1 : ℝ)) x g + 1 :=
+  no_reproduction_one_good one_pos
+
+#print axioms SelfReproduction.reproduction_witness_composition
+#print axioms SelfReproduction.unit_coefficient_no_reproduction_NEGATIVE
+
 end SelfReproduction
 
 #print axioms SelfReproduction.leontief_solution

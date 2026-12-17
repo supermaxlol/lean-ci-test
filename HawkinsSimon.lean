@@ -169,6 +169,38 @@ theorem productive_iff_solution {A : Matrix n n ℝ} (hA0 : ∀ i j, 0 ≤ A i j
     exact ⟨hA0, x, fun i => by linarith [hxi i, hAx i, hc i],
       fun i => by linarith [hxi i, hc i]⟩
 
+
+/-- Batch H witness and composition: the one-good input matrix with
+coefficient `1 / 2` is productive. `leontief_unique` gives the unique
+nonnegative gross output for unit demand, and `price_unique`, through
+`productive_transpose`, gives the unique nonnegative price for unit
+value added. -/
+theorem productive_witness_composition :
+    Productive (fun _ _ : Unit => (1 / 2 : ℝ)) ∧
+    (∃! x : Unit → ℝ, (∀ i, 0 ≤ x i) ∧
+      x = (fun _ _ : Unit => (1 / 2 : ℝ)) *ᵥ x + (fun _ => 1)) ∧
+    (∃! p : Unit → ℝ, (∀ j, 0 ≤ p j) ∧
+      p = p ᵥ* (fun _ _ : Unit => (1 / 2 : ℝ)) + (fun _ => 1)) := by
+  have hprod : Productive (fun _ _ : Unit => (1 / 2 : ℝ)) := by
+    refine ⟨fun _ _ => by norm_num, fun _ => 1, fun _ => one_pos, fun i => ?_⟩
+    simp only [Matrix.mulVec, Matrix.dotProduct, Finset.sum_const,
+      Finset.card_univ, Fintype.card_unit, nsmul_eq_mul, Nat.cast_one, one_mul]
+    norm_num
+  exact ⟨hprod, leontief_unique hprod (fun _ => zero_le_one),
+    price_unique hprod (fun _ => zero_le_one)⟩
+
+/-- Batch H NEGATIVE: dropping productivity in the same one-good
+input-output model, coefficient `1` is not productive. Every positive
+activity vector uses exactly itself as input. -/
+theorem unit_coefficient_not_productive_NEGATIVE :
+    ¬ Productive (fun _ _ : Unit => (1 : ℝ)) := by
+  rintro ⟨-, r, hr, hlt⟩
+  have h := hlt ()
+  simp [Matrix.mulVec, Matrix.dotProduct] at h
+
+#print axioms HawkinsSimon.productive_witness_composition
+#print axioms HawkinsSimon.unit_coefficient_not_productive_NEGATIVE
+
 end HawkinsSimon
 
 #print axioms HawkinsSimon.nonneg_of_net_nonneg
