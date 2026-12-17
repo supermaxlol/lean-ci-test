@@ -1,6 +1,7 @@
 import Mathlib
 
 /-!
+Status: OPEN. Only a Lyapunov distance result under Walras law, the weak axiom, a supplied equilibrium and a supplied path. Convergence is not proved. Those axioms force excess demand to zero. This is not stability evidence for nonzero excess demand.
 Stage 255: stability of price adjustment under the weak axiom.
 
 Excess demand `z` satisfies Walras' law `q · z q = 0` and the weak axiom in the form used
@@ -103,6 +104,33 @@ theorem tatonnement_distance_antitone (z : (S → ℝ) → (S → ℝ))
   have := warp_value_nonneg z hwarp pstar hstar (p t)
   linarith
 
+
+/-- Batch H NEGATIVE. Dropping the named weak-axiom hypothesis breaks
+`distance_deriv_neg` in the same model, with Walras law kept. Rotation
+excess demand `z q = ![-(q 1), q 0]` satisfies Walras law at every price,
+the equilibrium is `![1, 0]`, and at `q = ![0, 1]` the Lyapunov derivative
+expression is `2`, not negative. Stage 255 remains OPEN. This is not
+stability evidence for nonzero excess demand. -/
+theorem distance_deriv_neg_NEGATIVE :
+    (∀ q : Fin 2 → ℝ,
+      ∑ s, q s * (fun r : Fin 2 → ℝ => ![-(r 1), r 0]) q s = 0) ∧
+    ¬ (∑ s, 2 * ((![0, 1] : Fin 2 → ℝ) s - (![1, 0] : Fin 2 → ℝ) s)
+        * (fun r : Fin 2 → ℝ => ![-(r 1), r 0]) ![0, 1] s < 0) := by
+  refine ⟨fun q => ?_, ?_⟩
+  · simp [Fin.sum_univ_two]
+    ring
+  · norm_num [Fin.sum_univ_two]
+
+/-- Batch H witness, trivial by necessity. Zero excess demand and a
+constant path satisfy every hypothesis, and `tatonnement_distance_antitone`
+applies. A nonzero witness is not claimed. Stage 255 remains OPEN. -/
+theorem witness_distance_antitone_trivial :
+    Antitone (fun _ : ℝ => dist2 ![1, 0] ![1, 0]) := by
+  exact tatonnement_distance_antitone (fun _ => 0)
+    (fun q => by simp) (fun q q' _ hne => absurd rfl hne) ![1, 0]
+    (fun s => rfl) (fun _ => ![1, 0])
+    (fun t s => by simpa using hasDerivAt_const t ((![1, 0] : Fin 2 → ℝ) s))
+
 end TatonnementStability
 
 end
@@ -113,3 +141,5 @@ end
 #print axioms TatonnementStability.lyapunov_deriv
 #print axioms TatonnementStability.distance_deriv_neg
 #print axioms TatonnementStability.tatonnement_distance_antitone
+#print axioms TatonnementStability.distance_deriv_neg_NEGATIVE
+#print axioms TatonnementStability.witness_distance_antitone_trivial

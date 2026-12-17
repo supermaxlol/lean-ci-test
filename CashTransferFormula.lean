@@ -61,6 +61,54 @@ theorem max_eq (V0 γ lam : ℝ) (hγ : 0 ≤ γ) (hl1 : lam ≤ 1) :
   unfold pstar
   field_simp
 
+
+/-- Batch H witness and composition: firm value `3`, issue size `1`,
+sold fraction `1 / 2` and cash `1 / 2`. `transfer_linear`,
+`transfer_antitone`, `transfer_le_max` and `max_eq` are applied, and
+Stage 895 `holders_loss_eq_buyer_gain` is composed at the cash price. -/
+theorem transfer_witness_composition :
+    buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2)) =
+        (1 + (1 - 1 / 2) * 1) * (1 / 2 * 1 * pstar 3 1 (1 / 2) - 1 / 2) /
+          (1 + 1) ∧
+      buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2)) ≤
+        buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) 0) ∧
+      (1 + (1 - 1 / 2) * 1) * (1 / 2 * 1 * pstar 3 1 (1 / 2)) / (1 + 1) =
+        1 / 2 * 1 * 3 / (1 + 1) ∧
+      (1 + (1 - 1 / 2) * 1) * (pstar 3 1 (1 / 2) -
+          unitValue 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2))) =
+        buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2)) := by
+  have hpstar : pstar 3 1 (1 / 2) = 2 := by
+    unfold pstar
+    norm_num
+  have hshort : (1 / 2 : ℝ) < 1 / 2 * 1 * pstar 3 1 (1 / 2) := by
+    rw [hpstar]
+    norm_num
+  exact ⟨transfer_linear 3 1 (1 / 2) (1 / 2) one_pos (by norm_num)
+      (by norm_num) hshort,
+    transfer_antitone 3 1 (1 / 2) 0 (1 / 2) one_pos (by norm_num)
+      (by norm_num) (by norm_num) hshort,
+    max_eq 3 1 (1 / 2) (by norm_num) (by norm_num),
+    holders_loss_eq_buyer_gain 3 1 (1 / 2) _ (by norm_num) (by norm_num)⟩
+
+/-- Batch H NEGATIVE: dropping cash shortness in the same transfer
+model, with cash `2` the buyer gain is zero by Stage 894
+`cash_enough`, while the short-cash linear formula would be negative. -/
+theorem transfer_formula_without_shortness_NEGATIVE :
+    buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) 2) = 0 ∧
+      (1 + (1 - 1 / 2) * 1) * (1 / 2 * 1 * pstar 3 1 (1 / 2) - 2) /
+        (1 + 1) < 0 := by
+  have hpstar : pstar 3 1 (1 / 2) = 2 := by
+    unfold pstar
+    norm_num
+  constructor
+  · exact (cash_enough 3 1 (1 / 2) 2 one_pos (by norm_num)
+      (by norm_num) (by rw [hpstar]; norm_num)).2
+  · rw [hpstar]
+    norm_num
+
+#print axioms CashTransferFormula.transfer_witness_composition
+#print axioms CashTransferFormula.transfer_formula_without_shortness_NEGATIVE
+
 end CashTransferFormula
 
 end
