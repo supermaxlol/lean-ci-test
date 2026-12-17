@@ -122,7 +122,7 @@ of output, a shock and a base-erosion rate complete the layer.
 * `zero_base_NEGATIVE` (NEGATIVE): at a zero levy base every rate
   raises exactly zero, so positive spending is unfunded at every rate;
   the required-rate formula has no finite solution there.
-* `cited_fiscal_legs`: landed legs cited whole -- levy-funded
+* `cited_fiscal_legs_beside_headline`: landed legs cited whole -- levy-funded
   transfers, gap shrinkage, rank preservation and infrastructure
   budget (Stage 1087), estate-levy convergence rate, total and zero
   levy (Stage 1086), mixed payout total and floor (Stage 1088).
@@ -152,6 +152,12 @@ shortfall, two-period solvency, cap bounds, and all four NEGATIVEs.
 `GovernanceComparison` (1088), cited as proved there, not re-derived.
 Neighbouring Milestone 17 stages 1397 and 1399--1401 are prose-cited
 only, not imported.
+
+
+**Composition OPEN.** The imported legs in `cited_fiscal_legs_beside_headline` are stated beside
+the headline and are not used in its proof. Joining those legs into
+the headline at shared objects is OPEN. The headline stands as a
+PARTIAL result on its own stated objects only.
 
 **Status: PARTIAL.** The fiscal arithmetic is complete as stated for
 one base, one budget and two incomes. Not yet joined: endogenous base
@@ -833,7 +839,7 @@ transfers plus infrastructure spend exactly the levy. Stage 1086:
 estate levy at an exact geometric rate toward the equal share, total
 share one, zero levy persists. Stage 1088: mixed payout pays exactly
 the total with a floor for every holder. -/
-theorem cited_fiscal_legs {ι : Type} [Fintype ι] [Nonempty ι] :
+theorem cited_fiscal_legs_beside_headline {ι : Type} [Fintype ι] [Nonempty ι] :
     (∀ τ : ℝ, ∀ y : ι → ℝ,
       ∑ i : ι, TaxRedistribution.post τ y i = ∑ i : ι, y i) ∧
     (∀ τ : ℝ, ∀ y : ι → ℝ, ∀ i : ι, ∀ j : ι,
@@ -877,7 +883,7 @@ theorem cited_fiscal_legs {ι : Type} [Fintype ι] [Nonempty ι] :
     exact GovernanceComparison.mix_floor (ι := ι) (μ := μ) (T := T)
       hμ hT (x := x) hx i
 
-#print axioms EndogenousFiscalAndLevySystem.cited_fiscal_legs
+#print axioms EndogenousFiscalAndLevySystem.cited_fiscal_legs_beside_headline
 
 /-- **Concrete witness.** Base `2000`, rate `1 / 10`, gross `200`,
 collected `180`, net `162`; spending `150`, balance `12`; reserve
@@ -924,6 +930,21 @@ theorem witness_concrete :
       surchargeRevenue, totalGrossRevenue, witnessSystem]
 
 #print axioms EndogenousFiscalAndLevySystem.witness_concrete
+
+/-- **Headline witness.** The concrete record below satisfies
+every headline hypothesis. The last leg is the headline
+conclusion at that record. It is obtained by applying the
+headline theorem. It is not obtained by evaluating a
+definition at numbers. -/
+theorem headline_witness :
+    (witnessSystem.taxBase ≠ 0) ∧
+    (levyRevenueOf (requiredRateOf (totalSpending witnessSystem) witnessSystem.taxBase)
+          witnessSystem.taxBase =
+        totalSpending witnessSystem) := by
+  refine ⟨?_, ?_⟩
+  · norm_num [witnessSystem]
+  · exact (endogenous_fiscal_and_levy_system witnessSystem).1 (by norm_num [witnessSystem])
+#print axioms EndogenousFiscalAndLevySystem.headline_witness
 
 end
 
