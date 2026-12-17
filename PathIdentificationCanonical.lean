@@ -69,7 +69,7 @@ holds at every date, composing `labour_transition_exists`.
 `OwnerSavingPath.constant_share_negative`, with
 `LabourCorners.Hyp` as in Stage 1670; Stage 1179
 `TransitionDividendLabour.labour_transition_exists` as in Stage
-1700; Stage 909 `ConstrainedShares.saveStep`; Stage 1670's derived
+1700; Stage 1791 stock-flow successor; Stage 1670's derived
 share form. Stage 1038 `NonStationaryEquilibrium.exists_nonstationary`
 is deliberately not composed as an identification: its economy
 carries a constant supplied share `e.s`, and the NEGATIVE below is
@@ -208,9 +208,24 @@ def StateLegs (par : Primitives I κ J) (z : JointState I κ J) :
   z.Kc = ∑ j, par.cap j ∧
   z.sector = par.cap
 
+/-- Dated stock-flow successor shares (Stage 1791 semantic
+split, listed change). Existing claim stock value is `ph`
+(dividend pool), retained at shares `x`. New saving-financed
+issuance amounts are `a i = kappa i * m i`, actual saving rate
+times income. Post-issuance share is
+`(ph * x i + a i) / (ph + sum a)`. This replaces
+`saveStep kappa x`, which used saving rate as ownership weight.
+Omega `a i / sum a` allocates new issuance only, not entire
+transition. Equal-grant lam mixing is canonical survivor. -/
+noncomputable def successorShares (par : Primitives I κ J)
+    (K : ℝ) (x : I → ℝ) : I → ℝ :=
+  CanonicalJointTuple.postIssuanceShares
+    (dividendPool par K) 1
+    (fun i => focKappa par i * (x i * dividendPool par K)) x
+
 /-- Canonical dated joint equilibrium: state legs at every date,
 capital accumulation at the dated derived share, ownership
-successor by the saving step at the derived fractions, and the
+successor by explicit stock-flow issuance from saving amounts, and the
 primitive endowment as initial state. -/
 def JointEquilibrium (par : Primitives I κ J)
     (z : ℕ → JointState I κ J) : Prop :=
@@ -218,7 +233,7 @@ def JointEquilibrium (par : Primitives I κ J)
   (∀ t, (z (t + 1)).K
     = (1 - par.δ) * (z t).K + (z t).s * (par.A * (z t).K)) ∧
   (∀ t, (z (t + 1)).x
-    = ConstrainedShares.saveStep (z t).kappa (z t).x) ∧
+    = successorShares par (z t).K (z t).x) ∧
   (z 0).K = par.K0 ∧
   (z 0).x = par.x0
 
