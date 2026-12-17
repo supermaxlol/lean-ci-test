@@ -55,31 +55,31 @@ variable (par : DatedPrimitives I J) (t : ℕ) (z : DatedState I)
 
 def output : ℝ := par.shock t * (par.techA * z.K + par.techAc * z.Kc)
 def labour : ℝ := Fintype.card I
-def wage : ℝ := (1 - par.alpha) * output par t z / labour (I := I)
+noncomputable def wage : ℝ := (1 - par.alpha) * output par t z / labour (I := I)
 def profit : ℝ := par.alpha * output par t z
 def retained : ℝ := par.retainedShare * profit par t z
 def dividend : ℝ := profit par t z - retained par t z
 def nonLabourIncome (i : I) : ℝ :=
   dividend par t z * z.x i + par.endowment t i
-def income (i : I) : ℝ := nonLabourIncome par t z i + wage par t z
+noncomputable def income (i : I) : ℝ := nonLabourIncome par t z i + wage par t z
 /-- Log-regime saving rate, derived optimum in theorem below. -/
-def saveRate (i : I) : ℝ := par.beta i / (1 + par.beta i)
-def savingAmount (i : I) : ℝ := saveRate par i * income par t z i
-def aggregateSaving : ℝ := ∑ i, savingAmount par t z i
+noncomputable def saveRate (i : I) : ℝ := par.beta i / (1 + par.beta i)
+noncomputable def savingAmount (i : I) : ℝ := saveRate par i * income par t z i
+noncomputable def aggregateSaving : ℝ := ∑ i, savingAmount par t z i
 /-- Meaningful only when aggregate saving is positive. -/
 noncomputable def omega (i : I) : ℝ :=
   savingAmount par t z i / aggregateSaving par t z
-def consumption (i : I) : ℝ := income par t z i - savingAmount par t z i
-def investment : ℝ := aggregateSaving par t z + retained par t z
-def invK : ℝ := par.invShareK * investment par t z
-def invC : ℝ := (1 - par.invShareK) * investment par t z
+noncomputable def consumption (i : I) : ℝ := income par t z i - savingAmount par t z i
+noncomputable def investment : ℝ := aggregateSaving par t z + retained par t z
+noncomputable def invK : ℝ := par.invShareK * investment par t z
+noncomputable def invC : ℝ := (1 - par.invShareK) * investment par t z
 /-- Positive-regime claim price. Zero regimes separate. -/
 noncomputable def claimPrice : ℝ :=
   aggregateSaving par t z / investment par t z
-def sector (j : J) : ℝ :=
+noncomputable def sector (j : J) : ℝ :=
   if ∑ k, par.capacity k = 0 then 0
   else z.K * par.capacity j / ∑ k, par.capacity k
-def active (j : J) : Bool :=
+noncomputable def active (j : J) : Bool :=
   decide (0 < par.capacity j ∧
     par.entryCost j ≤ claimPrice par t z * par.sectorTech j)
 /-- Depreciated legacy value, unit valuation restricted regime. -/
@@ -93,26 +93,31 @@ noncomputable def successor : DatedState I where
     (legacyValue par z + retained par t z) par.lam
     (savingAmount par t z) z.x
 
+omit [Fintype J] [Nonempty I] in
 theorem budget (i : I) :
     consumption par t z i + savingAmount par t z i
       = income par t z i := by
   simp [consumption]
 
+omit [Fintype J] [Nonempty I] in
 theorem omega_sum (hS : aggregateSaving par t z ≠ 0) :
     ∑ i, omega par t z i = 1 := by
   unfold omega aggregateSaving
   rw [← Finset.sum_div]
   exact div_self hS
 
+omit [Fintype J] [Nonempty I] in
 theorem investment_split :
     invK par t z + invC par t z = investment par t z := by
   simp [invK, invC]; ring
 
+omit [Fintype J] [Nonempty I] in
 theorem claimPrice_clearing (hI : investment par t z ≠ 0) :
     claimPrice par t z * investment par t z
       = aggregateSaving par t z := by
   simp [claimPrice, div_mul_cancel₀ _ hI]
 
+omit [Fintype J] [Nonempty I] in
 theorem claimPrice_eq (hS : 0 < aggregateSaving par t z)
     (hR : 0 < retained par t z) :
     claimPrice par t z
@@ -125,6 +130,7 @@ theorem claimPrice_eq (hS : 0 < aggregateSaving par t z)
   rw [claimPrice, div_lt_one hI]
   simp [investment]; linarith
 
+omit [Fintype J] in
 /-- Goods accounting under explicit definitions. Endowment is
 dated primitive process, retained is not household cash. -/
 theorem goods_accounting (hx : ∑ i, z.x i = 1) :
@@ -139,7 +145,8 @@ theorem goods_accounting (hx : ∑ i, z.x i = 1) :
       = (1 - par.alpha) * output par t z := by
     have hcard : (Fintype.card I : ℝ) ≠ 0 := by
       exact_mod_cast Fintype.card_ne_zero
-    simp [wage, labour, div_mul_cancel₀ _ hcard]
+    simp only [wage, labour]
+    field_simp
   have hcons : ∑ i, consumption par t z i
       = ∑ i, income par t z i - aggregateSaving par t z := by
     simp [consumption, aggregateSaving, Finset.sum_sub_distrib]
@@ -147,10 +154,14 @@ theorem goods_accounting (hx : ∑ i, z.x i = 1) :
   simp [investment, dividend, retained, profit]
   ring
 
+omit [Fintype I] [Nonempty I] in
 theorem sector_sum (hcap : ∑ j, par.capacity j ≠ 0) :
     ∑ j, sector par z j = z.K := by
-  simp [sector, hcap, ← Finset.mul_sum, div_mul_cancel₀ _ hcap]
+  simp only [sector, ite_eq_right hcap]
+  rw [← Finset.sum_div, ← Finset.mul_sum]
+  field_simp
 
+omit [Fintype J] [Nonempty I] in
 /-- Household log optimum derives saveRate, composition with
 Stage 1786 theorem, not imposed canonical field. -/
 theorem household_optimum (i : I) (hbeta : 0 < par.beta i)
@@ -191,7 +202,7 @@ theorem constructive_step_PARTIAL (hx : ∑ i, z.x i = 1)
     claimPrice_clearing par t z hI, sector_sum par z hcap, rfl⟩
 
 /-- Concrete witness primitives and state. -/
-def witnessPar : DatedPrimitives (Fin 1) (Fin 1) where
+noncomputable def witnessPar : DatedPrimitives (Fin 1) (Fin 1) where
   beta := fun _ => 1 / 2
   endowment := fun _ _ => 0
   techA := 2
@@ -216,8 +227,8 @@ def witnessState : DatedState (Fin 1) where
 theorem witness_concrete :
     output witnessPar 0 witnessState = 3 ∧
       saveRate witnessPar 0 = 1 / 3 ∧
-      aggregateSaving witnessPar 0 witnessState = 7 / 12 ∧
-      claimPrice witnessPar 0 witnessState = 7 / 10 := by
+      aggregateSaving witnessPar 0 witnessState = 3 / 4 ∧
+      claimPrice witnessPar 0 witnessState = 1 / 2 := by
   norm_num [output, saveRate, aggregateSaving, savingAmount,
     income, nonLabourIncome, wage, labour, dividend, retained,
     profit, claimPrice, investment, witnessPar, witnessState]
