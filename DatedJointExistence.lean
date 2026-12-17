@@ -63,8 +63,8 @@ endowment, not a kernel-selected state. `equilibrium_path_unique`:
 any two equilibrium paths for the same primitives agree in every
 coordinate at every date, so the constructed path is the path.
 
-**Built on.** Stage 909 `ConstrainedShares.saveStep` (ownership
-successor, in the predicate and the construction); Stage 1117
+**Built on.** Stage 1791 stock-flow `successorShares`
+(ownership successor, replacing saveStep); Stage 1117
 `OwnerSavingPath.constant_share_negative` (NEGATIVE); the dated
 share form `sOf` is the Stage 1117 `saving_share` / Stage 1177
 `saveShare` expression at aggregate patience, as isolated in
@@ -214,9 +214,24 @@ def StateLegs (par : Primitives I κ J) (z : JointState I κ J) :
   z.Kc = ∑ j, par.cap j ∧
   z.sector = par.cap
 
+/-- Dated stock-flow successor shares (Stage 1791 semantic
+split, listed change). Existing claim stock value is `ph`
+(dividend pool), retained at shares `x`. New saving-financed
+issuance amounts are `a i = kappa i * m i`, actual saving rate
+times income. Post-issuance share is
+`(ph * x i + a i) / (ph + sum a)`. This replaces
+`saveStep kappa x`, which used saving rate as ownership weight.
+Omega `a i / sum a` allocates new issuance only, not entire
+transition. Equal-grant lam mixing is canonical survivor. -/
+noncomputable def successorShares (par : Primitives I κ J)
+    (K : ℝ) (x : I → ℝ) : I → ℝ :=
+  CanonicalJointTuple.postIssuanceShares
+    (dividendPool par K) 1
+    (fun i => focKappa par i * (x i * dividendPool par K)) x
+
 /-- Canonical dated joint equilibrium: state legs at every date,
 capital accumulation at the dated derived share, ownership
-successor by the saving step at the derived fractions, and the
+successor by explicit stock-flow issuance from saving amounts, and the
 primitive endowment as initial state. -/
 def JointEquilibrium (par : Primitives I κ J)
     (z : ℕ → JointState I κ J) : Prop :=
@@ -224,7 +239,7 @@ def JointEquilibrium (par : Primitives I κ J)
   (∀ t, (z (t + 1)).K
     = (1 - par.δ) * (z t).K + (z t).s * (par.A * (z t).K)) ∧
   (∀ t, (z (t + 1)).x
-    = ConstrainedShares.saveStep (z t).kappa (z t).x) ∧
+    = successorShares par (z t).K (z t).x) ∧
   (z 0).K = par.K0 ∧
   (z 0).x = par.x0
 
@@ -252,7 +267,7 @@ noncomputable def stateOf (par : Primitives I κ J) (u : ℝ × (I → ℝ)) :
 noncomputable def stepPair (par : Primitives I κ J) (u : ℝ × (I → ℝ)) :
     ℝ × (I → ℝ) :=
   ((1 - par.δ) * u.1 + sOf par u.1 u.2 * (par.A * u.1),
-    ConstrainedShares.saveStep (focKappa par) u.2)
+    successorShares par u.1 u.2)
 
 /-- The constructed dated `(K, x)` path from the endowment. -/
 noncomputable def pairPath (par : Primitives I κ J) : ℕ → ℝ × (I → ℝ)
@@ -290,13 +305,9 @@ theorem pairPath_spec (par : Primitives I κ J)
   induction t with
   | zero => exact ⟨hK0, hx0, hx0sum⟩
   | succ t ih =>
-    obtain ⟨hK, hx, -⟩ := ih
+    obtain ⟨hK, hx, hxsum⟩ := ih
     have hβbar : 0 < aggPatience par (pairPath par t).2 :=
       aggPatience_pos par hβ hx
-    have hden : 0 < ∑ j, focKappa par j * (pairPath par t).2 j :=
-      Finset.sum_pos (fun j _ => mul_pos
-        (div_pos (hβ j) (by linarith [hβ j])) (hx j))
-        Finset.univ_nonempty
     refine ⟨?_, ?_, ?_⟩
     · have hstep : (pairPath par (t + 1)).1
           = par.α * aggPatience par (pairPath par t).2
@@ -316,15 +327,93 @@ theorem pairPath_spec (par : Primitives I κ J)
         mul_nonneg (mul_nonneg hβbar.le (by linarith)) hK.le
       linarith
     · intro i
-      show 0 < ConstrainedShares.saveStep (focKappa par)
+      show 0 < successorShares par (pairPath par t).1
         (pairPath par t).2 i
-      unfold ConstrainedShares.saveStep
-      exact div_pos (mul_pos (div_pos (hβ i) (by linarith [hβ i])) (hx i)) hden
-    · show (∑ i, ConstrainedShares.saveStep (focKappa par)
+      unfold successorShares
+        CanonicalJointTuple.postIssuanceShares
+      apply div_pos
+      · have hV : 0 < dividendPool par (pairPath par t).1 :=
+          mul_pos hα (mul_pos hA hK)
+        have ha : 0 < focKappa par i
+            * ((pairPath par t).2 i
+              * dividendPool par (pairPath par t).1) :=
+          mul_pos (div_pos (hβ i) (by linarith [hβ i]))
+            (mul_pos (hx i) hV)
+        have hVx : 0 < dividendPool par (pairPath par t).1
+            * (pairPath par t).2 i := mul_pos hV (hx i)
+        have hterm : dividendPool par (pairPath par t).1
+              * (pairPath par t).2 i
+            + 1 * (focKappa par i
+              * ((pairPath par t).2 i
+                * dividendPool par (pairPath par t).1))
+            + (1 - 1) * (∑ j, focKappa par j
+              * ((pairPath par t).2 j
+                * dividendPool par (pairPath par t).1))
+              / (Fintype.card I : ℝ)
+          = dividendPool par (pairPath par t).1
+              * (pairPath par t).2 i
+            + focKappa par i
+              * ((pairPath par t).2 i
+                * dividendPool par (pairPath par t).1) := by ring
+        rw [hterm]
+        exact add_pos hVx ha
+      · have hV : 0 < dividendPool par (pairPath par t).1 :=
+          mul_pos hα (mul_pos hA hK)
+        have hApos : 0 < ∑ j, focKappa par j
+            * ((pairPath par t).2 j
+              * dividendPool par (pairPath par t).1) :=
+          Finset.sum_pos (fun j _ => mul_pos
+            (div_pos (hβ j) (by linarith [hβ j]))
+            (mul_pos (hx j) hV)) Finset.univ_nonempty
+        linarith
+    · show (∑ i, successorShares par (pairPath par t).1
         (pairPath par t).2 i) = 1
-      unfold ConstrainedShares.saveStep
+      unfold successorShares
+        CanonicalJointTuple.postIssuanceShares
       rw [← Finset.sum_div]
-      exact div_self hden.ne'
+      have hV : 0 < dividendPool par (pairPath par t).1 :=
+        mul_pos hα (mul_pos hA hK)
+      have hnum : (∑ i, (dividendPool par (pairPath par t).1
+            * (pairPath par t).2 i
+          + 1 * (focKappa par i
+            * ((pairPath par t).2 i
+              * dividendPool par (pairPath par t).1))
+          + (1 - 1) * (∑ j, focKappa par j
+            * ((pairPath par t).2 j
+              * dividendPool par (pairPath par t).1))
+            / (Fintype.card I : ℝ)))
+        = dividendPool par (pairPath par t).1
+          + ∑ j, focKappa par j
+            * ((pairPath par t).2 j
+              * dividendPool par (pairPath par t).1) := by
+        have hterm : ∀ i ∈ Finset.univ,
+            dividendPool par (pairPath par t).1
+                * (pairPath par t).2 i
+              + 1 * (focKappa par i
+                * ((pairPath par t).2 i
+                  * dividendPool par (pairPath par t).1))
+              + (1 - 1) * (∑ j, focKappa par j
+                * ((pairPath par t).2 j
+                  * dividendPool par (pairPath par t).1))
+                / (Fintype.card I : ℝ)
+            = dividendPool par (pairPath par t).1
+                * (pairPath par t).2 i
+              + focKappa par i
+                * ((pairPath par t).2 i
+                  * dividendPool par (pairPath par t).1) := by
+          intro i _
+          ring
+        rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib,
+          ← Finset.mul_sum, hxsum, mul_one]
+      rw [hnum]
+      apply div_self
+      have hApos : 0 < ∑ j, focKappa par j
+          * ((pairPath par t).2 j
+            * dividendPool par (pairPath par t).1) :=
+        Finset.sum_pos (fun j _ => mul_pos
+          (div_pos (hβ j) (by linarith [hβ j]))
+          (mul_pos (hx j) hV)) Finset.univ_nonempty
+      positivity
 
 /-- **Headline (PARTIAL).** Dated joint equilibrium exists from
 primitives only: no supplied `s_t` sequence, no kernel-selected
@@ -378,8 +467,7 @@ theorem equilibrium_path_unique (par : Primitives I κ J)
         rw [(hz.1 t).2.2.2.2.2.1, (hz'.1 t).2.2.2.2.2.1, hK, hx]
       refine ⟨?_, ?_⟩
       · rw [hz.2.1 t, hz'.2.1 t, hK, hs]
-      · rw [hz.2.2.1 t, hz'.2.2.1 t,
-          (hz.1 t).2.2.2.2.1, (hz'.1 t).2.2.2.2.1, hx]
+      · rw [hz.2.2.1 t, hz'.2.2.1 t, hK, hx]
   intro t
   obtain ⟨hK, hx⟩ := hKx t
   obtain ⟨-, -, -, hbal, hkap, hs, hm, hw, hp, hph, hret, hfloor,
