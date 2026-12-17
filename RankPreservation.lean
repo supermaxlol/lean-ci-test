@@ -66,6 +66,58 @@ theorem jointPath_tie [Nonempty I] (γ lam : ℝ) (β s0 : I → ℝ) (hγ : 0 �
   le_antisymm (jointPath_rank γ lam β s0 hγ hl0 hl1 hβ hs0 hb.le h0.le t)
     (jointPath_rank γ lam β s0 hγ hl0 hl1 hβ hs0 hb.ge h0.ge t)
 
+
+/-- Batch H witness and composition: two households with patience
+weights `1` and `2` and starting shares `1 / 4` and `3 / 4`.
+`jointPath_rank` keeps the more patient richer household ahead at
+every date. With equal patience and equal shares, `jointPath_tie`
+keeps the tie at every date. -/
+theorem rank_witness_composition :
+    (∀ t, jointPath 1 (1 / 2) (fun b : Bool => if b then (2 : ℝ) else 1)
+        (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t false ≤
+      jointPath 1 (1 / 2) (fun b : Bool => if b then (2 : ℝ) else 1)
+        (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t true) ∧
+    (∀ t, jointPath 1 (1 / 2) (fun _ : Bool => 1)
+        (fun _ : Bool => (1 / 2 : ℝ)) t false =
+      jointPath 1 (1 / 2) (fun _ : Bool => 1)
+        (fun _ : Bool => (1 / 2 : ℝ)) t true) := by
+  have hs0 : VotedOwnership.Simplex
+      (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) := by
+    constructor
+    · intro b
+      cases b <;> norm_num
+    · simp [Finset.sum_bool]
+      norm_num
+  have hs1 : VotedOwnership.Simplex (fun _ : Bool => (1 / 2 : ℝ)) := by
+    constructor
+    · intro b
+      norm_num
+    · simp [Finset.sum_bool]
+      norm_num
+  constructor
+  · intro t
+    exact jointPath_rank 1 (1 / 2) _ _ (by norm_num) (by norm_num)
+      (by norm_num) (fun b => by cases b <;> norm_num) hs0
+      (by norm_num) (by norm_num) t
+  · intro t
+    exact jointPath_tie 1 (1 / 2) _ _ (by norm_num) (by norm_num)
+      (by norm_num) (fun b => by norm_num) hs1 rfl rfl t
+
+/-- Batch H NEGATIVE: dropping the simplex hypothesis in the same
+patience-step model, shares `(-10, 0)` with patience weights `(1, 2)`
+reverse the patience-step order. -/
+theorem patience_order_without_simplex_NEGATIVE :
+    ¬ GrantSaving.patienceStep (fun b : Bool => if b then (2 : ℝ) else 1)
+        (fun b : Bool => if b then (0 : ℝ) else -10) false ≤
+      GrantSaving.patienceStep (fun b : Bool => if b then (2 : ℝ) else 1)
+        (fun b : Bool => if b then (0 : ℝ) else -10) true := by
+  unfold GrantSaving.patienceStep
+  simp only [Finset.sum_bool]
+  norm_num
+
+#print axioms RankPreservation.rank_witness_composition
+#print axioms RankPreservation.patience_order_without_simplex_NEGATIVE
+
 end RankPreservation
 
 end

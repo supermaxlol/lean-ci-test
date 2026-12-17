@@ -65,6 +65,48 @@ theorem val_fixed_iff {κ : J → ℝ} (hκ : ∀ j, 0 < κ j) (p : Sx → ℝ) 
     · rw [h0]; simp
     · rw [h0, mul_div_assoc, div_self hk, mul_one]
 
+
+/-- Batch H witness and composition: one state and one project on the
+knife edge `E r = 4` with `κ = 1`. The value `m = 2` is consistent by
+`val_fixed_iff`, its closed form is given by `val_eq`, and monotonicity
+`val_mono` compares it with `m = 3`. -/
+theorem knife_edge_witness_composition :
+    val (fun _ : Unit => 1) (fun _ : Unit => 1) (fun _ _ => 4)
+        (fun _ : Unit => 2) = (fun _ : Unit => 2) ∧
+      val (fun _ : Unit => 1) (fun _ : Unit => 1) (fun _ _ => 4)
+          (fun _ : Unit => 2) () = 2 ∧
+      val (fun _ : Unit => 1) (fun _ : Unit => 1) (fun _ _ => 4)
+          (fun _ : Unit => 2) ≤
+        val (fun _ : Unit => 1) (fun _ : Unit => 1) (fun _ _ => 4)
+          (fun _ : Unit => 3) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [val_fixed_iff (fun _ => one_pos)]
+    intro j
+    right
+    simp
+  · rw [val_eq]
+    simp
+    norm_num
+  · exact val_mono (fun _ => one_pos) (fun _ => zero_le_one)
+      (fun _ _ => by norm_num) (fun _ => by norm_num)
+
+/-- Batch H NEGATIVE: dropping the knife-edge equality in the same
+model, with expected payoff `2` instead of `4`, the nonzero value
+`m = 2` is not consistent. This is the degeneracy boundary. -/
+theorem nonzero_value_not_fixed_off_knife_edge_NEGATIVE :
+    val (fun _ : Unit => 1) (fun _ : Unit => 1) (fun _ _ => 2)
+        (fun _ : Unit => 2) ≠ (fun _ : Unit => 2) := by
+  intro hfixed
+  rw [val_fixed_iff (fun _ => one_pos)] at hfixed
+  rcases hfixed () with h0 | h0
+  · norm_num at h0
+  · simp only [Finset.sum_const, Finset.card_univ, Fintype.card_unit,
+      nsmul_eq_mul, Nat.cast_one, one_mul] at h0
+    norm_num at h0
+
+#print axioms EffortLinear.knife_edge_witness_composition
+#print axioms EffortLinear.nonzero_value_not_fixed_off_knife_edge_NEGATIVE
+
 end EffortLinear
 
 end
