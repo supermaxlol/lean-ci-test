@@ -239,7 +239,8 @@ structure JointState (I G J : Type*) where
   x : I → ℝ
   /-- Dated aggregate saving share (output). -/
   s : ℝ
-  /-- Dated saving fractions (output). -/
+  /-- Dated actual saving rates `s_i,t` out of income (output).
+  Not patience, not ownership weight. -/
   kappaS : I → ℝ
   /-- Dated non-labour income (output). -/
   m : I → ℝ
@@ -287,9 +288,11 @@ structure DateEquilibrium {I G J : Type*} [Fintype I] [Fintype G]
   x_nonneg : ∀ i, 0 ≤ z.x i
   x_sum : ∑ i, z.x i = 1
   kappa_nonneg : ∀ i, 0 ≤ z.kappaS i
-  /-- Corrected heterogeneous kappa (Stage 1791 listed change):
-  common-c proportionality and supplied normalisation dropped;
-  saving fraction is FOC value at each agent. -/
+  /-- Corrected heterogeneous saving rate (Stage 1791 listed
+  change): common-c proportionality and supplied normalisation
+  dropped. Candidate log two-period regime only:
+  `s i = beta i / (1 + beta i)`. Other household problems give
+  other rates; see semantic audit Stage 1791. -/
   kappa_foc : ∀ i, z.kappaS i = par.beta i / (1 + par.beta i)
   kappa_sum : ∑ i, z.kappaS i
     = ∑ i, par.beta i / (1 + par.beta i)
@@ -341,16 +344,28 @@ structure DateEquilibrium {I G J : Type*} [Fintype I] [Fintype G]
     ∀ j, z.active j = true
       ↔ par.entryCost j ≤ z.ph * par.sectorTech j
 
+/-- Ownership weight from actual saving amounts:
+`omega i = s i * y i / sum_j s j * y j`, where `s` is actual
+saving rate and `y` income. Distinct from patience `beta`,
+saving rate `s`, and share `x`. Semantic split Stage 1791. -/
+noncomputable def ownershipWeight {I : Type*} [Fintype I]
+    (s y : I → ℝ) : I → ℝ :=
+  fun i => s i * y i / ∑ j, s j * y j
+
 /-- Successor constraints between consecutive dated states:
-capital accumulation and the ownership successor mixing the
-Stage 909 saving step with equalising issuance. -/
+capital accumulation and ownership successor mixing derived
+ownership weights from saving amounts with equalising issuance.
+Old `saveStep kappaS x` conflated saving rate, income shares
+and ownership weights; it equals this only when income is
+proportional to shares. Listed change Stage 1791. -/
 structure SuccessorEquilibrium {I G J : Type*} [Fintype I]
     (par : Primitives I J) (z z' : JointState I G J) : Prop where
   K_succ : z'.K = (1 - par.delta) * z.K + z.invK
   Kc_succ : z'.Kc = (1 - par.deltaC) * z.Kc + z.invC
   x_succ :
     z'.x = fun i =>
-      par.lam * ConstrainedShares.saveStep z.kappaS z.x i
+      par.lam * ownershipWeight z.kappaS
+          (fun i => z.m i + z.w * z.hours i) i
         + (1 - par.lam) / (Fintype.card I : ℝ)
 
 /-- The canonical joint equilibrium predicate on a dated path.
@@ -701,15 +716,16 @@ theorem witness_date {a : ℝ} (ha : 0 < a) (t : ℕ) :
     simp [witnessState, witnessPrimitives] <;> norm_num <;>
     linarith [ha]
 
-theorem witness_successor (a : ℝ) :
+theorem witness_successor {a : ℝ} (ha : a ≠ 0) :
     SuccessorEquilibrium witnessPrimitives (witnessState a)
       (witnessState a) := by
   refine ⟨by simp [witnessState, witnessPrimitives]; ring,
     by simp [witnessState, witnessPrimitives]; ring, ?_⟩
   funext i
   fin_cases i
-  simp [witnessState, witnessPrimitives,
-    ConstrainedShares.saveStep]
+  simp [witnessState, witnessPrimitives, ownershipWeight]
+  field_simp
+  ring
 
 /-- **Non-vacuity.** For every positive scale `a`, the constant
 witness path is a joint equilibrium at the witness primitives.
@@ -719,7 +735,7 @@ theorem witness_equilibrium {a : ℝ} (ha : 0 < a) :
       (fun _ => witnessState a) where
   valid := witnessPrimitives_valid
   date := fun t => witness_date ha t
-  successor := fun _ => witness_successor a
+  successor := fun _ => witness_successor ha.ne'
   viable := fun _ => ⟨by simp [witnessState, ha],
     by simp [witnessState, ha]⟩
   transversal := ⟨a, fun _ => ⟨by simp [witnessState],
