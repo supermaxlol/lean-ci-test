@@ -80,6 +80,37 @@ theorem share_simplex (k : I → ℝ) (hk : ∀ i, 0 ≤ k i) (hK : 0 < ∑ j, k
   refine ⟨fun i => div_nonneg (hk i) hK.le, ?_⟩
   rw [← sum_div, div_self hK.ne']
 
+/-- Concrete witness. One household, capital share zero, productivity two,
+depreciation one half, labour weight one and capital four. Total income is
+four, by `income_total`. -/
+theorem income_total_witness :
+    ∑ i : Fin 1, income 0 2 (1 / 2) (fun _ => 1) (fun _ => 4) i = 4 := by
+  have h := income_total (I := Fin 1) 0 2 (1 / 2) (fun _ => 1) (fun _ => 4)
+    (by simp) (by simp)
+  norm_num at h ⊢
+  exact h
+
+/-- NEGATIVE. Drop the hypothesis that labour weights sum to one. With
+labour weight zero at the same numbers, total income is two, not four, so
+the income identity fails. -/
+theorem income_total_NEGATIVE :
+    ∑ i : Fin 1, income 0 2 (1 / 2) (fun _ => 0) (fun _ => 4) i ≠ 4 := by
+  simp [income, rgross, mpk]
+
+/-- Composition with Stage 923. Net household income in this stage and the
+stationary consumption total of `DepreciationWage.resources_d` are the same
+net product, at the same technology and total capital. -/
+theorem net_income_resources_composition [DecidableEq I] [Nonempty I]
+    (α A δ : ℝ) (ℓ k : I → ℝ) (i0 : I) (hK : 0 < ∑ j, k j)
+    (hℓ : ∑ i, ℓ i = 1) :
+    ∑ i, (income α A δ ℓ k i - k i) = A * (∑ j, k j) ^ α - δ * (∑ j, k j) ∧
+    ∑ i, ((if i = i0 then (rgross α A δ (∑ j, k j) - 1) * (∑ j, k j) else 0) +
+        wage α A (∑ j, k j) / (Fintype.card I : ℝ)) =
+      A * (∑ j, k j) ^ α - δ * (∑ j, k j) :=
+  ⟨net_income α A δ ℓ k hK hℓ,
+    DepreciationWage.resources_d α A δ (∑ j, k j) i0 hK⟩
+
+
 end PathResources
 
 #print axioms PathResources.income_total
@@ -87,3 +118,6 @@ end PathResources
 #print axioms PathResources.net_income
 #print axioms PathResources.path_accumulation
 #print axioms PathResources.share_simplex
+#print axioms PathResources.income_total_witness
+#print axioms PathResources.income_total_NEGATIVE
+#print axioms PathResources.net_income_resources_composition
