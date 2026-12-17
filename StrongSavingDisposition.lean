@@ -22,16 +22,12 @@ Stage 1783, and the original leg with proportional kappa
 holds exactly at the pinned normalisation level
 `c * aggPatience = sOf`.
 
-**What closure now requires, exactly.** One of:
-1. a statement change replacing canonical `s_eq` /
-   `StrongSavingLeg` by the corrected successor leg, listed
-   under Changed statements in the next release notes; or
-2. a statement change pinning the kappa normalisation level
-   to `sOf / aggPatience` instead of supplying it freely
-   (Stage 1770 `kappaNorm` then constrained, not free); or
-3. boundary primitives only.
-No new supplied outcome field closes it; the kill criterion
-is met and the residual is restated, not papered over.
+**Adopted closure.** Option 1 was adopted: canonical
+`DateEquilibrium.s_eq` in Stage 1770 and the Stage 1771 dated
+path now carry the corrected successor leg, listed under
+Changed statements in the release notes. The original leg
+remains only as the Stage 1782 NEGATIVE boundary. No new
+supplied outcome field was added; the kill criterion is met.
 
 **Headline** joins the three facts at one set of interior
 primitives: dated path exists with corrected leg every date,

@@ -8,6 +8,8 @@ Authors: Shehzad Ahmed
 -/
 import ComputeIndustryGE
 import ComputeGovernance
+import ComputeEventStateContracts
+import ComputeProjectFinanceability
 
 /-!
 # One-period computational ownership equilibrium (Stage 1146)
