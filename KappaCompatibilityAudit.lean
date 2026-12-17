@@ -48,8 +48,8 @@ a_i=s_i y_i into stock-flow issuance, omega allocation only;
 Strong interior kappa rate interior, Euler imposed not derived;
 witness s=1/3; derived coordinates sum/ratio of rates;
 BindingPrice translation/sum/ratio rate, own tuple old;
-Dated translation dated kappa as rate, dated successor saveStep
-survivor; Stochastic/Uniqueness sum of rates; Canonical1793
+Dated translation dated kappa as rate, dated successor
+stock-flow amounts; Stochastic/Uniqueness sum of rates; Canonical1793
 consumption rate. No use remains unassigned. Supplied outcome
 status remains PARTIAL until household problem, income, price
 and issuance are same-economy derived. Old
@@ -64,8 +64,8 @@ level not identified from successor, scale fibre remains.
 equality false at corner. 1318: kappa pinned only under named
 identification, not recovered from successor. 1770: imposed
 FOC in Strong, base proportional/normalisation incompatible,
-successor conflated. 1771: dated FOC rate plus saveStep x
-conflates income shares; wage income not proportional x.
+successor conflated. 1771: dated successor now stock-flow amounts;
+wage income not in dated income base.
 1772: identification inherits conflation. 1773: own tuple
 proportional kappa/kappaNorm old formulation, not identified.
 1774: Euler finite/interior/CRRA, not canonical rate derivation.
