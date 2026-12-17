@@ -14,6 +14,8 @@ import SolvencyByConstruction
 import EndogenousComputeSubscriptions
 import FirmComputeInvestmentFunding
 import ComputeClaims
+import ComputeLiquidityCapitalCallEquilibrium
+import ComputeSecondaryOwnershipMarket
 
 /-!
 # Compute enterprise resolution (Stage 1215)
@@ -86,6 +88,11 @@ transfer-resolution conditions.
   the shifted amount, and unlimited owner liability can halt the cycle
   only by making owners bear losses beyond equity
   (`CycleResolution.unlimited_liability_can_stop`).
+* `liquidity_secondary_resolution_composition`: aggregate liquid wealth
+  below the dated need is the illiquidity trigger. No call schedule
+  bounded by liquid wealth meets that need (Stage 1211). Secondary
+  trade creates no funding top-up (Stage 1213). The write-off remains
+  positive under every resolution outcome.
 * `bailout_is_transfer` (NEGATIVE): external rescue funds enter as
   someone else's saving — investment equals saving plus retained cash
   (Stage 1173 `funding_identity`), so a rescue counted in compute
@@ -101,16 +108,17 @@ Stage 809 (`DebtCascade.contagion_iff`, `default_passes`,
 (`Viable`, `failure_date`), Stage 1173 (`funding_identity`), Stage 1203
 (`ownership_vs_debt_links`), Stage 1207
 (`subscriptions_cannot_exceed_saving`), Stage 1210
-(`issue_price_anchor`), Stage 1214 (`waterfall_exhausts`,
+(`issue_price_anchor`), Stage 1211
+(`call_cannot_extract_beyond_liquid`), Stage 1213
+(`secondary_creates_no_funding`), Stage 1214 (`waterfall_exhausts`,
 `priority_not_elimination`), `SolvencyByConstruction.leverage_amplifies`.
 
 **Status: PARTIAL.** One enterprise plus one-step contagion. The trigger
-rule, waterfall, values and link structure are supplied; Stage 1211's
-liquidity/capital-call equilibrium is not landed, so the illiquidity
-trigger is stated here as the dated-need criterion it will endogenise,
-and the top-up in the continuation comparison is supplied, not cleared;
-Stage 1213's secondary-market price is not landed, so the transfer fair
-price is anchored on Stage 1210's issue-price identity instead. A system
+rule, waterfall, values and link structure are supplied. The composition
+theorem binds the illiquidity trigger to Stage 1211 call capacity and
+the funding boundary to Stage 1213 secondary trade. The top-up in the
+continuation comparison is still supplied, not cleared. The transfer
+fair price is still anchored on Stage 1210's issue-price identity. A system
 resolution regime (many enterprises resolved jointly, recognition and
 appeals, governance of the trigger rule) is Wave 8/9/10. Stochastic
 failure mass (Stage 1192) and recovery-versus-restoration dynamics are
@@ -421,6 +429,40 @@ theorem bailout_is_transfer {J : Type*} [Fintype J]
   refine ⟨hfund.2, by linarith, by linarith, by linarith [hfund.2],
     hpri.1⟩
 
+/-- **Composition with Stages 1211 and 1213.** Aggregate liquid wealth
+below the dated need is this stage's illiquidity trigger. Stage 1211
+then bounds every call schedule by that liquid wealth. Stage 1213
+shows secondary trade creates no funding top-up. This stage's
+resolution boundary then leaves a positive write-off. -/
+theorem liquidity_secondary_resolution_composition {ι : Type*}
+    [Fintype ι]
+    (c : ComputeLiquidityCapitalCallEquilibrium.CapitalCall ι)
+    (hshare : ∑ i, c.share i = 1)
+    (m : ComputeSecondaryOwnershipMarket.SecondaryMarket ι)
+    (htrade : ∑ i, m.trade i = 0)
+    {savings retained invGoods invComputeCash assets dues loss equity : ℝ}
+    (hfund : FirmComputeInvestmentFunding.Funding savings retained
+      invGoods invComputeCash)
+    (hliquid : ∑ i, c.liquid i < c.need)
+    (hshort : assets < dues) (hexcess : equity < loss) :
+    Illiquid (∑ i, c.liquid i) c.need ∧
+    (∀ p : ι → ℝ, (∀ i, p i ≤ c.liquid i) → ∑ i, p i < c.need) ∧
+    (∑ i, m.price * m.trade i) = 0 ∧
+    (∀ Δ : ℝ, 0 < Δ → ¬ FirmComputeInvestmentFunding.Funding
+      savings retained invGoods (invComputeCash + Δ)) ∧
+    (∀ _ : ResolutionOutcome, 0 < max (dues - assets) 0) ∧
+    (∀ pay : ℝ, pay ≤ assets → pay < dues) := by
+  have hcall :=
+    ComputeLiquidityCapitalCallEquilibrium.call_cannot_extract_beyond_liquid
+      c hshare
+  have hsec :=
+    ComputeSecondaryOwnershipMarket.secondary_creates_no_funding
+      m htrade hfund
+  have hres := resolution_not_restoration hshort hexcess
+  exact ⟨hliquid,
+    fun p hp => lt_of_le_of_lt (hcall.1 p hp) hliquid,
+    hsec.1, hsec.2.2.1, hres.1, hres.2.1⟩
+
 end ComputeEnterpriseResolution
 
 #print axioms ComputeEnterpriseResolution.ResolutionOutcome
@@ -435,3 +477,4 @@ end ComputeEnterpriseResolution
 #print axioms ComputeEnterpriseResolution.transfer_resolution
 #print axioms ComputeEnterpriseResolution.resolution_not_restoration
 #print axioms ComputeEnterpriseResolution.bailout_is_transfer
+#print axioms ComputeEnterpriseResolution.liquidity_secondary_resolution_composition

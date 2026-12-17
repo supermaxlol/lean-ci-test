@@ -1,4 +1,2 @@
-ComputationalOwnershipEquilibrium
-EndogenousComputeSubscriptions
-GoodsComputeResourceConstraint
-StationaryPartialDepreciationComputeGE
+EndogenousStationaryGE
+ComputeEnterpriseResolution
