@@ -132,6 +132,31 @@ theorem equal_patience_q_lt_one (γ lam : ℝ) (hγ : 0 < γ) (hl1 : lam < 1) :
   rw [div_lt_one (by linarith)]
   nlinarith
 
+
+/-- Batch H witness and composition: equal patience weights `1`,
+issue size `1` and sold fraction `1 / 2`. `F_lip` bounds the step
+between shares `1` and `0`, and `equal_patience_q` with
+`equal_patience_q_lt_one` identifies the rate below one. -/
+theorem rate_witness_composition :
+    |F 1 (1 / 2) 1 1 1 - F 1 (1 / 2) 1 1 0| ≤
+        (1 + 1 / 2 * 1) / (1 + 1) * (1 * 1 / 1 ^ 2) * |(1 : ℝ) - 0| ∧
+      ((1 : ℝ) + 1 / 2 * 1) / (1 + 1) * (1 * 1 / 1 ^ 2) =
+        ((1 : ℝ) + 1 / 2 * 1) / (1 + 1) ∧
+      ((1 : ℝ) + 1 / 2 * 1) / (1 + 1) < 1 := by
+  refine ⟨F_lip (by norm_num) (by norm_num) one_pos one_pos one_pos
+    le_rfl le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+    equal_patience_q 1 (1 / 2) 1 one_pos,
+    equal_patience_q_lt_one 1 (1 / 2) one_pos (by norm_num)⟩
+
+/-- Batch H NEGATIVE: dropping `lam < 1` in the same rate formula,
+at `lam = 1` the equal-patience rate is `1`, not below one. -/
+theorem rate_not_below_one_without_lam_bound_NEGATIVE :
+    ¬ (1 + 1 * (1 : ℝ)) / (1 + 1) < 1 := by
+  norm_num
+
+#print axioms TwoHouseholdRate.rate_witness_composition
+#print axioms TwoHouseholdRate.rate_not_below_one_without_lam_bound_NEGATIVE
+
 end TwoHouseholdRate
 
 end
