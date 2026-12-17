@@ -39,6 +39,18 @@ and entry optimisation, infinite-horizon household
 optimisation, and general Strong existence remain OPEN.
 This stage is the decision and interface layer, honestly
 labelled, built only on existing modules.
+
+Juxtaposition label: the Cobb-Douglas factor-price legs
+and the Stage 1803 successor, income, saving, price and
+ownership legs are juxtaposed in one headline package.
+They are not one integrated production economy. No
+theorem here identifies Cobb-Douglas output, wage or
+factor payments with Stage 1803 output, wage, income or
+successor coordinates, and the witness values differ
+across the two representations. Translation between the
+two production ontologies is partial and lossy until a
+migration theorem proves which coordinates correspond,
+which are lost, and which conclusions survive.
 -/
 
 namespace ProductionSavingDecision1811

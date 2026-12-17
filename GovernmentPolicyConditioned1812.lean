@@ -35,6 +35,31 @@ or general equilibrium existence under the policy. Policy
 here conditions the household and public-budget legs; it
 does not yet feed back into Stage 1803 production,
 prices, sector entry or ownership successor.
+
+Disclosure, floor rule: `Policy.floorRule` is a declared
+policy field only. It is not an operational control in
+this stage: no definition below reads it, so changing it
+changes no disposable income, saving, consumption, tax
+revenue, public balance or public successor. That
+inertness is proved as `floorRule_inert_NEGATIVE`. A
+declared contestability floor is therefore not evidence
+of contestability enforcement, an ownership cap, or a
+successor invariant. Recognition of a policy parameter
+does not establish its material or institutional effect.
+
+Fiscal translation loss audit: the Stage 1398 bridge is
+a partial, lossy translation, not an equivalence of
+fiscal systems. It fixes compliance at one, collection
+cost, public upkeep, exemption, surcharge, shock and
+base erosion at zero, and it carries only aggregate
+transfers. Household-level transfer distribution is lost
+in the aggregate balance, proved as
+`fiscal_aggregate_loss_NEGATIVE`: equal aggregate
+transfers give equal public balance while disposable
+income differs. Internal consistency of the bridge does
+not establish representational adequacy for compliance,
+collection, upkeep, exemption, surcharge, shock,
+erosion or distributional fiscal reality.
 -/
 
 namespace GovernmentPolicyConditioned1812
@@ -308,9 +333,85 @@ theorem unfunded_policy_NEGATIVE :
     witnessPar1810, witnessState1810, witnessPolicy,
     witnessPublic]
 
+omit [Nonempty I] in
+/-- NEGATIVE, floor rule inert: replacing `floorRule` by
+any other value changes no disposable income, policy
+saving, policy consumption, tax revenue, public balance
+or public successor in this stage. The field is declared,
+not operational. It therefore does not enforce a
+contestability floor, an ownership cap or a successor
+invariant here, however it is set. -/
+theorem floorRule_inert_NEGATIVE (r : ℝ) (deltaG : ℝ) :
+    (∀ i, disposableIncome par t z
+          { g with floorRule := r } i
+        = disposableIncome par t z g i)
+      ∧ (∀ i, policySaving par t z
+            { g with floorRule := r } i
+          = policySaving par t z g i)
+      ∧ (∀ i, policyConsumption par t z
+            { g with floorRule := r } i
+          = policyConsumption par t z g i)
+      ∧ taxRevenue par t z { g with floorRule := r }
+          = taxRevenue par t z g
+      ∧ publicBalance par t z { g with floorRule := r }
+          = publicBalance par t z g
+      ∧ publicSuccessor par t z { g with floorRule := r }
+            pub deltaG
+          = publicSuccessor par t z g pub deltaG := by
+  refine ⟨fun i => rfl, fun i => rfl, fun i => rfl, rfl,
+    rfl, rfl⟩
+
+omit [Nonempty I] in
+/-- Fiscal aggregate loss, general leg: public balance
+depends on transfers only through their aggregate. Two
+policies with the same tax rate, same public investment
+and equal aggregate transfers have equal public balance,
+whatever the household-level distribution. -/
+theorem publicBalance_aggregate_only
+    (g₁ g₂ : Policy I)
+    (htax : g₁.taxRate = g₂.taxRate)
+    (hinv : g₁.publicInvestment = g₂.publicInvestment)
+    (htr : (∑ i, g₁.transfer i) = ∑ i, g₂.transfer i) :
+    publicBalance par t z g₁
+      = publicBalance par t z g₂ := by
+  simp [publicBalance, taxRevenue, htax, hinv, htr]
+
+/-- NEGATIVE, fiscal translation loss at the witness:
+concentrating both transfers on holder `0` leaves the
+public balance at `0`, exactly as under equal transfers,
+while holder `0` disposable income rises by `1 / 10`.
+The aggregate fiscal balance therefore does not identify
+the distributional state. The Stage 1398 bridge, which
+carries only aggregate transfers and fixes compliance,
+collection cost, upkeep, exemption, surcharge, shock and
+erosion, is a lossy partial translation, not an
+equivalence of fiscal systems. -/
+theorem fiscal_aggregate_loss_NEGATIVE :
+    publicBalance witnessPar1810 0 witnessState1810
+        { witnessPolicy with
+          transfer := fun i => if i = 0 then 1 / 5 else 0 }
+      = publicBalance witnessPar1810 0 witnessState1810
+          witnessPolicy
+      ∧ disposableIncome witnessPar1810 0 witnessState1810
+            { witnessPolicy with
+              transfer := fun i => if i = 0 then 1 / 5 else 0 }
+            0
+          = disposableIncome witnessPar1810 0
+              witnessState1810 witnessPolicy 0 + 1 / 10 := by
+  constructor
+  · apply publicBalance_aggregate_only
+    · rfl
+    · rfl
+    · norm_num [Fin.sum_univ_two, witnessPolicy]
+  · simp only [disposableIncome, witnessPolicy, Fin.isValue, ↓reduceIte]
+    ring
+
 end GovernmentPolicyConditioned1812
 
 #print axioms GovernmentPolicyConditioned1812.headline_PARTIAL
 #print axioms GovernmentPolicyConditioned1812.headline_witness
 #print axioms GovernmentPolicyConditioned1812.unfunded_policy_NEGATIVE
 #print axioms GovernmentPolicyConditioned1812.fiscal_balance_bridge
+#print axioms GovernmentPolicyConditioned1812.floorRule_inert_NEGATIVE
+#print axioms GovernmentPolicyConditioned1812.publicBalance_aggregate_only
+#print axioms GovernmentPolicyConditioned1812.fiscal_aggregate_loss_NEGATIVE
