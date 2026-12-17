@@ -119,8 +119,7 @@ theorem gap_persists_at_lam_one_NEGATIVE (t : ℕ) :
         (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t false -
       1 / (Fintype.card Bool : ℝ)| = 1 / 4 := by
   rw [gap_abs 1 (fun _ => 1) _ (by norm_num) (fun _ => by norm_num) false t]
-  have hrho : ∀ k : ℕ, VotedOwnership.rho 1 ((fun _ => (1 : ℝ)) k) = 1 := by
-    intro k
+  have hrho : VotedOwnership.rho 1 (1 : ℝ) = 1 := by
     unfold VotedOwnership.rho
     norm_num
   simp only [hrho, Finset.prod_const_one, one_mul, Fintype.card_bool]
