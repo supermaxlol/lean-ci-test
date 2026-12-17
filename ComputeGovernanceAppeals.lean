@@ -12,6 +12,8 @@ import ComputeFirmBudgetPath
 import ComputeLiquidityCapitalCallEquilibrium
 import UnequalPatienceComputeVoting
 import ComputeControllerPrivateBenefits
+import ComputeConstitutionalAmendments
+import ComputeParticipationAccessGovernance
 
 /-!
 # Governance appeals (Stage 1234)
@@ -32,13 +34,10 @@ proved.
 
 The decision under appeal is a supplied value stated per theorem
 (an error mass, a weight profile, a dispute record, a captured
-rule); Stages 1230 (constitutional amendments) and 1233
-(participation and access) are not yet landed, so their decision
-types are not cited and the amendment/exclusion legs are stated
-at the landed forms (Stage 1228 capture, Stage 1219 finality,
-Stage 1232 controller extraction). They slot onto 1230/1233
-without restatement when those land. Recusal is a hypothesis
-(`arbiter ∉ deciders`), never assumed silently.
+rule). The composition theorem binds the appeal gates to Stage 1230
+amendments and Stage 1233 access decisions at one shared quota.
+Recusal is a hypothesis (`arbiter ∉ deciders`), never assumed
+silently.
 
 **Supplied:** the standing rule and threshold, the bond, the
 arbiter's identity and selection, the error model, the appeal
@@ -116,6 +115,11 @@ including irreversible interim dilution, and appeal financing.
   threshold with non-negative weights is universal standing,
   zero bond with non-negative liquid wealth never bars on
   liquidity.
+* `amendment_access_appeal_composition`: a coalition decisive at
+  the entrenched amendment quota also carries the Stage 1233 access
+  decision when the access quota equals that quota. Both versions
+  increment by one. A blocking coalition vetoes both decisions for
+  its complement. Bond and window gates still bar the appeal.
 * `appeal_theatre` (NEGATIVE): exhibited regime — weights
   `![3/5, 2/5]`, threshold `1/2`, bond `1` against liquid
   wealth `1/2`, arbiter the large holder, window `5`, rounds
@@ -151,16 +155,17 @@ including irreversible interim dilution, and appeal financing.
 `UnequalPatienceComputeVoting` (Stage 1228: `PatienceVote`,
 `toRepeated`, `eventual_rule_capture`);
 `ComputeControllerPrivateBenefits` (Stage 1232: `Controller`,
-`extraction_equilibrium` — the controller action under appeal,
-cited in the financing leg's gain form).
+`extraction_equilibrium`); Stage 1230 (`Constitution`, `Amendment`,
+`Amends`, `applyAmendment`, `amendment_validity`,
+`entrenchment_binds`); Stage 1233 (`AccessRegime`, `AdmitsVote`,
+`applyAccess`, `admission_decision_form`).
 
 **Status: PARTIAL.** Standing, bond and window incidence,
 arbiter deterrence, finality accounting and appeal financing
 are proved given supplied standing rule, bond, arbiter
 selection, error model and window. Arbiter selection governance
-is Stage 1236; Stages 1230/1233 decision types are not yet
-landed and are not cited; the error model is supplied, and
-strategic filing beyond the bond/gain threshold is not derived.
+is Stage 1236. The error model is supplied, and strategic filing
+beyond the bond/gain threshold is not derived.
 
 **Not claimed.** That any stated threshold, bond or window is
 the right one, that reversal probabilities in any real system
@@ -611,6 +616,84 @@ theorem finality_locks_capture :
   change filed ≤ 5 at hwin
   omega
 
+/-- **Composition with Stages 1230 and 1233.** One coalition at one
+quota carries both decisions. Decisiveness at the entrenched
+amendment quota is decisiveness at the access quota when the two
+quotas agree. Both applications increment their version by one.
+A blocking coalition vetoes both decisions for its complement.
+The bond and window gates still bar an appeal against either. -/
+theorem amendment_access_appeal_composition [Fintype I]
+    [DecidableEq I]
+    (w : I → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (c : ComputeConstitutionalAmendments.Constitution)
+    (a : ComputeConstitutionalAmendments.Amendment) (S : Finset I)
+    (r : ComputeParticipationAccessGovernance.AccessRegime I)
+    (auth' subscribers' : Finset I)
+    (appeal : GovernanceAppeal I) (threshold : ℝ)
+    (liquid : I → ℝ) (filed : ℕ)
+    (hent : a.entrenched = true) (hquota : r.quota = c.amendQuota)
+    (hamends : ComputeConstitutionalAmendments.Amends w c a S) :
+    ComputeParticipationAccessGovernance.AdmitsVote w r S ∧
+    (ComputeConstitutionalAmendments.applyAmendment c a).version
+      = c.version + 1 ∧
+    (ComputeParticipationAccessGovernance.applyAccess r auth'
+        subscribers').version = r.version + 1 ∧
+    (ComputeParticipationAccessGovernance.applyAccess r auth'
+        subscribers').quota = c.amendQuota ∧
+    (∀ B : Finset I,
+      ComputeGovernanceCoalitions.Blocking w c.amendQuota B →
+      ¬ ComputeConstitutionalAmendments.Amends w c a Bᶜ ∧
+      ¬ ComputeParticipationAccessGovernance.AdmitsVote w r Bᶜ) ∧
+    (liquid appeal.appellant < appeal.bond →
+      ∀ f : ℕ, ¬ CanAppeal appeal w threshold liquid f) ∧
+    (appeal.window < filed →
+      ¬ CanAppeal appeal w threshold liquid filed) := by
+  have hdec : VotingPower.Decisive w c.amendQuota S :=
+    (((ComputeConstitutionalAmendments.amendment_validity.{_, 0, 0}
+      (ι := I)).2.1 w c a S).2.2.1 hent).mp hamends
+  have haccess : ComputeParticipationAccessGovernance.AdmitsVote
+      w r S := by
+    refine ((ComputeParticipationAccessGovernance.admission_decision_form.{_, 0, 0, 0, 0}
+      (ι := I)).1 w r S).mpr ?_
+    rw [hquota]
+    exact hdec
+  have hversion : (ComputeConstitutionalAmendments.applyAmendment
+        c a).version = c.version + 1 :=
+    ((ComputeConstitutionalAmendments.amendment_validity.{_, 0, 0}
+      (ι := I)).1 c a).1
+  have haccessver :
+      (ComputeParticipationAccessGovernance.applyAccess r auth'
+          subscribers').version = r.version + 1 :=
+    ((ComputeParticipationAccessGovernance.admission_decision_form.{_, 0, 0, 0, 0}
+      (ι := I)).2.1 r auth' subscribers').1
+  have haccessquota :
+      (ComputeParticipationAccessGovernance.applyAccess r auth'
+          subscribers').quota = r.quota :=
+    ((ComputeParticipationAccessGovernance.admission_decision_form.{_, 0, 0, 0, 0}
+      (ι := I)).2.1 r auth' subscribers').2.2.2
+  have hbond : liquid appeal.appellant < appeal.bond →
+      ∀ f : ℕ, ¬ CanAppeal appeal w threshold liquid f :=
+    (standing_threshold_incidence.{_, 0} w (fun _ => 0) liquid threshold
+      (fun _ _ _ => le_refl 0) appeal).2.2.1
+  have hwindow : appeal.window < filed →
+      ¬ CanAppeal appeal w threshold liquid filed :=
+    (standing_threshold_incidence.{_, 0} w (fun _ => 0) liquid threshold
+      (fun _ _ _ => le_refl 0) appeal).2.2.2.1 filed
+  refine ⟨haccess, hversion, haccessver, ?_, fun B hB => ?_,
+    hbond, hwindow⟩
+  · rw [haccessquota, hquota]
+  · have hveto : ¬ ComputeConstitutionalAmendments.Amends
+        w c a Bᶜ :=
+      ((ComputeConstitutionalAmendments.entrenchment_binds
+        (ι := I) hw).2.1 c a B hB hent).1
+    refine ⟨hveto, fun h => hveto ?_⟩
+    have hdecB : VotingPower.Decisive w r.quota Bᶜ :=
+      ((ComputeParticipationAccessGovernance.admission_decision_form.{_, 0, 0, 0, 0}
+        (ι := I)).1 w r Bᶜ).mp h
+    rw [hquota] at hdecB
+    exact (((ComputeConstitutionalAmendments.amendment_validity.{_, 0, 0}
+      (ι := I)).2.1 w c a Bᶜ).2.2.1 hent).mpr hdecB
+
 end ComputeGovernanceAppeals
 
 #print axioms ComputeGovernanceAppeals.GovernanceAppeal
@@ -624,3 +707,4 @@ end ComputeGovernanceAppeals
 #print axioms ComputeGovernanceAppeals.recognition_appeal_regression
 #print axioms ComputeGovernanceAppeals.appeal_theatre
 #print axioms ComputeGovernanceAppeals.finality_locks_capture
+#print axioms ComputeGovernanceAppeals.amendment_access_appeal_composition
