@@ -6,7 +6,7 @@ Author: Shehzad Ahmed
 import OnePathCapstone
 
 /-!
-# Kappa compatibility audit (Stage 1791)
+# Kappa semantic split and compatibility audit (Stage 1791)
 
 Status: PARTIAL. Priority audit before sector etc.
 Old base leg: `kappaS i = c * beta i` with one common `c`,
@@ -16,11 +16,43 @@ For positive beta, both force `c = 1 / (1 + beta i)` for
 every i, hence homogeneous patience. Homogeneous boundary:
 `beta i = b`, `c = 1 / (1 + b)`,
 `kappaNorm = card I * b / (1 + b)`, derived not supplied.
-Decision adopted 2026-12-17: corrected heterogeneous kappa.
-Drop common-c proportionality and supplied normalisation;
-`kappa_i = beta_i / (1 + beta_i)`. Old obstruction retained
-as NEGATIVE. Canonical predicate restated accordingly,
-listed change; downstream re-audited.
+Decision adopted 2026-12-17: semantic split first, then
+corrected heterogeneous saving rate. `beta_i` patience primitive.
+`s_i,t` actual saving rate out of income, derived from exact
+household problem. `a_i,t = s_i,t * y_i,t` saving amount.
+`omega_i,t = a_i,t / sum_j a_j,t` ownership weight.
+Canonical `kappaS` was conflated: consumption leg uses saving
+rate, issuance leg uses saving amount, successor `saveStep
+kappaS x` uses ownership weight assuming income proportional
+to shares. Drop common-c proportionality and supplied
+normalisation. Candidate `s_i = beta_i/(1+beta_i)` is log
+two-period income regime only: maximise
+`log c + beta log (R a)` subject `c+a=y`. It is not generic:
+log wealth regime saving fraction is `beta` (Stage 1257),
+CRRA wealth saving share is `(beta R^(1-sigma))^(1/sigma)`
+(Stage 1178), no-borrowing actual saving can be zero at KKT
+corner (Stage 1183). Canonical successor restated to
+ownershipWeight of saving amounts, listed change. Old
+obstruction retained NEGATIVE.
+
+Re-audit. 1257: beta weights are wealth-regime saving weights,
+scale-free in saveStep, labour income breaks multiplicativity.
+1630/1668: derived kappa is beta under supplied identification,
+level not identified from successor, scale fibre remains.
+1178: CRRA rate depends sigma/R, log candidate not generic.
+1183: desired saving formula, constrained actual zero, Euler
+equality false at corner. 1318: kappa pinned only under named
+identification, not recovered from successor. 1770: imposed
+FOC in Strong, base proportional/normalisation incompatible,
+successor conflated. 1771: dated FOC rate plus saveStep x
+conflates income shares; wage income not proportional x.
+1772: identification inherits conflation. 1773: own tuple
+proportional kappa/kappaNorm old formulation, not identified.
+1774: Euler finite/interior/CRRA, not canonical rate derivation.
+1775: uniqueness/multiplicity at old tuple. 1776: ballot shares,
+not omega. 1777: entry/ESC, kappa not derived. 1778: sector/
+stability conditional. 1779: stochastic tuple not identified.
+Sector work after this audit only.
 
 Same-economy rule audit. Exact primitives/populations/state/
 successor/income/price/initial must match before identification:
@@ -136,6 +168,124 @@ theorem witness_concrete :
   refine ⟨z, hz, ?_⟩
   rw [hkap 0 0]; norm_num [witnessPar]
 
+/-! ## Semantic split: beta, saving rate, ownership weight -/
+
+/-- Actual saving amount `a i = s i * y i`. -/
+def savingAmount {I : Type*} (s y : I → ℝ) : I → ℝ :=
+  fun i => s i * y i
+
+omit [Fintype κ] [Fintype J] [Nonempty I] in
+/-- Ownership weights sum to one when total saving positive. -/
+theorem ownershipWeight_sum {s y : I → ℝ}
+    (h : (∑ j, s j * y j) ≠ 0) :
+    ∑ i, CanonicalJointTuple.ownershipWeight s y i = 1 := by
+  unfold CanonicalJointTuple.ownershipWeight
+  rw [← Finset.sum_div]
+  exact div_self h
+
+omit [Fintype κ] [Fintype J] [Nonempty I] in
+/-- Ownership weight ratio formula. -/
+theorem ownershipWeight_ratio {s y : I → ℝ} {i j : I}
+    (hsum : (∑ k, s k * y k) ≠ 0) (_hj : s j * y j ≠ 0) :
+    CanonicalJointTuple.ownershipWeight s y i
+        / CanonicalJointTuple.ownershipWeight s y j
+      = (s i * y i) / (s j * y j) := by
+  unfold CanonicalJointTuple.ownershipWeight
+  field_simp
+
+omit [Fintype I] [Fintype κ] [Fintype J] [Nonempty I] in
+/-- Saving-rate ratio in candidate log two-period regime. -/
+theorem log_saving_rate_ratio {beta : I → ℝ} {i j : I}
+    (hi : 0 < beta i) (hj : 0 < beta j) :
+    (beta i / (1 + beta i)) / (beta j / (1 + beta j))
+      = (beta i / beta j) * ((1 + beta j) / (1 + beta i)) := by
+  field_simp
+
+omit [Fintype κ] [Fintype J] [Nonempty I] in
+/-- Heterogeneous witness: beta `1/2,1`, rates `1/3,1/2`,
+ratio `2/3`, ownership weights at equal income `2/5,3/5`. -/
+theorem heterogeneous_semantic_witness :
+    (1 / 2 : ℝ) / (1 + 1 / 2) = 1 / 3 ∧
+    (1 : ℝ) / (1 + 1) = 1 / 2 ∧
+    ((1 / 3 : ℝ) / (1 / 2)) = 2 / 3 ∧
+    CanonicalJointTuple.ownershipWeight ![1 / 3, 1 / 2]
+        ![1, 1] 0 = 2 / 5 ∧
+    CanonicalJointTuple.ownershipWeight ![1 / 3, 1 / 2]
+        ![1, 1] 1 = 3 / 5 := by
+  norm_num [CanonicalJointTuple.ownershipWeight, Fin.sum_univ_two]
+
+omit [Fintype κ] [Fintype J] [Nonempty I] in
+/-- `saveStep s x` equals ownership weight exactly in the
+income-proportional-to-shares case. -/
+theorem saveStep_eq_ownershipWeight_of_income_proportional
+    {s x : I → ℝ} {Y : ℝ} (hY : Y ≠ 0) :
+    ConstrainedShares.saveStep s x
+      = CanonicalJointTuple.ownershipWeight s (fun i => Y * x i) := by
+  funext i
+  have hden : (∑ j, s j * (Y * x j)) = Y * ∑ j, s j * x j := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  show s i * x i / ∑ j, s j * x j
+      = s i * (Y * x i) / ∑ j, s j * (Y * x j)
+  rw [hden, show s i * (Y * x i) = Y * (s i * x i) by ring,
+    mul_div_mul_left _ _ hY]
+
+/-- **NEGATIVE conflation.** Income not proportional to shares:
+ownership weight `2/5` differs saveStep weight `2/3`, same
+saving rates. Successor cannot use saveStep generally. -/
+theorem saveStep_conflation_NEGATIVE :
+    CanonicalJointTuple.ownershipWeight ![1 / 3, 1 / 2]
+        ![1, 1] 0
+      ≠ ConstrainedShares.saveStep ![1 / 3, 1 / 2]
+          ![3 / 4, 1 / 4] 0 := by
+  norm_num [CanonicalJointTuple.ownershipWeight,
+    ConstrainedShares.saveStep, Fin.sum_univ_two]
+
+/-- **Exact log regime.** Candidate rate derived from two-period
+log problem, composing Stage 1786 log optimum. Not generic. -/
+theorem log_two_period_rate_derived {beta Y R c a : ℝ}
+    (hbeta : 0 < beta) (hY : 0 < Y) (hR : 0 < R)
+    (hc : 0 < c) (ha : 0 < a) (hbud : c + a = Y) :
+    Real.log c + beta * Real.log (R * a)
+      ≤ Real.log ((1 - beta / (1 + beta)) * Y)
+        + beta * Real.log (R * ((beta / (1 + beta)) * Y)) := by
+  have h := HouseholdOptimalityDerived.log_optimum hbeta hY hR hc ha hbud
+  have e1 : (1 - beta / (1 + beta)) * Y = Y / (1 + beta) := by
+    field_simp
+    ring
+  have e2 : (beta / (1 + beta)) * Y = beta * Y / (1 + beta) := by
+    ring
+  rw [e1, e2]
+  exact h
+
+/-- **NEGATIVE regime conflation.** Log wealth rate `beta=1/2`
+differs log two-period income rate `1/3`, same patience. -/
+theorem log_regime_conflation_NEGATIVE :
+    (1 / 2 : ℝ) ≠ (1 / 2) / (1 + 1 / 2) := by norm_num
+
+/-- CRRA candidate saving rate, Stage 1178 form. -/
+noncomputable def crraSavingRate (sigma beta R : ℝ) : ℝ :=
+  (beta * R ^ (1 - sigma)) ^ (1 / sigma)
+
+/-- No-borrowing actual saving amount: desired Euler amount
+truncated at zero, Stage 1183 semantics. -/
+noncomputable def constrainedSavingAmount
+    (beta R W y : ℝ) : ℝ :=
+  max 0 ((beta * R * W - y) / (R * (1 + beta)))
+
+theorem constrained_saving_zero_of_threshold
+    {beta R W y : ℝ} (hR : 0 < R) (hbeta : 0 < beta)
+    (h : beta * R * W ≤ y) :
+    constrainedSavingAmount beta R W y = 0 := by
+  unfold constrainedSavingAmount
+  apply max_eq_left
+  apply div_nonpos_of_nonpos_of_nonneg
+  · linarith
+  · positivity
+
+
 end KappaCompatibilityAudit
 
 #print axioms KappaCompatibilityAudit.common_c_forced
@@ -144,3 +294,13 @@ end KappaCompatibilityAudit
 #print axioms KappaCompatibilityAudit.heterogeneous_old_kappa_NEGATIVE
 #print axioms KappaCompatibilityAudit.kappa_compatibility_PARTIAL
 #print axioms KappaCompatibilityAudit.witness_concrete
+#print axioms KappaCompatibilityAudit.ownershipWeight_sum
+#print axioms KappaCompatibilityAudit.ownershipWeight_ratio
+#print axioms KappaCompatibilityAudit.log_saving_rate_ratio
+#print axioms KappaCompatibilityAudit.heterogeneous_semantic_witness
+#print axioms
+  KappaCompatibilityAudit.saveStep_eq_ownershipWeight_of_income_proportional
+#print axioms KappaCompatibilityAudit.saveStep_conflation_NEGATIVE
+#print axioms KappaCompatibilityAudit.log_two_period_rate_derived
+#print axioms KappaCompatibilityAudit.log_regime_conflation_NEGATIVE
+#print axioms KappaCompatibilityAudit.constrained_saving_zero_of_threshold
