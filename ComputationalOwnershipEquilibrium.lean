@@ -8,6 +8,8 @@ Authors: Shehzad Ahmed
 -/
 import ComputeIndustryGE
 import ComputeGovernance
+import ComputeEventStateContracts
+import ComputeProjectFinanceability
 
 /-!
 # One-period computational ownership equilibrium (Stage 1146)
@@ -36,7 +38,7 @@ households of Stage 1130. Each household spends a share `θ ∈ [0, 1]` of its c
 
 **Built on.** Stage 1130 (`equilibrium`, `goods_clear`, `law`), Stage 1131 (`distribution_free`),
 Stage 1136 (`no_production`), Stage 1137 (`outputs_clear`, `inputs_clear`, `zero_profits`,
-`split_free`), Stage 1140 (`competitive_no_buffer`), Stage 1142 (`buyer_owes`).
+`split_free`), Stage 1140 (`nonnegative_replicate_no_buffer`), Stage 1142 (`buyer_owes`).
 
 **Status: PARTIAL.** One period of the dynamic economy at a time; log utility, full depreciation;
 compute is a consumption good, not an input to goods production; the resource cost of compute
@@ -102,7 +104,7 @@ theorem one_period_bundle_supplied_parts {κ J : Type*} [Fintype κ] [Fintype J]
       incomes_exhaust hA hα hβ hK0 h t⟩, spending_derived hA hα hβ hK0 θ h t,
     ⟨ComputeIndustryGE.outputs_clear hσ, ComputeIndustryGE.inputs_clear hσ,
       fun j => ComputeIndustryGE.zero_profits j⟩,
-    (ComputeProjectFinanceability.competitive_no_buffer (δh := δh) hqh hρ hB S Kc R n).2,
+    (ComputeProjectFinanceability.nonnegative_replicate_no_buffer (δh := δh) hqh hρ hB S Kc R n).2,
     ComputeEventStateContracts.buyer_owes buyer op price hist Rec⟩
 
 /-- **Linked core.** Only legs 1 to 3 of the bundle. These share the

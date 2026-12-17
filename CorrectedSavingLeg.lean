@@ -31,8 +31,8 @@ every date, with no new supplied field.
 `sOf = ∑ kappa * x` holds iff `c * aggPatience = sOf`. The
 level is therefore pinned by the leg itself when
 `aggPatience ≠ 0`, and a positive level exists iff
-`sOf / aggPatience > 0`. Stage 1771's choice `c = 1` is the
-interior-impossible special case of Stage 1782. Adopting the
+`sOf / aggPatience > 0`. The beta choice `c = 1` is the
+interior-impossible special case of Stage 1782. Stage 1786 adopted FOC kappa `beta/(1+beta)`, agent-specific level `1/(1+beta)`, not a common proportional level in general. Adopting the
 pinned level is a statement change to 1770/1771 (the
 `kappaNorm` primitive must then equal the pinned level times
 `∑ beta`), recorded here, not silently made.
@@ -50,10 +50,11 @@ leg forces `s = 1 / 8` at `b = 1 / 2` and `s = 3 / 8` at
 **Witness.** The dated path at witness primitives satisfies
 the corrected leg at every date, headline applied.
 
-**Not claimed.** That the corrected leg is the canonical
-1770 `s_eq` leg (it is a proposed replacement, a statement
-change); household optimality for heterogeneous patience
-beyond aggregate form; binding price or ballot legs.
+**Adopted.** The corrected leg is now the canonical 1770
+`s_eq` leg and the Stage 1771 dated-path leg, as a listed
+statement change. **Not claimed.** Household optimality for
+heterogeneous patience beyond aggregate form; binding price
+or ballot legs.
 -/
 
 namespace CorrectedSavingLeg
@@ -150,7 +151,7 @@ theorem pinned_level_unique (par : Primitives I κ J)
   exact mul_right_cancel₀ hb this
 
 omit [Nonempty I] in
-/-- Stage 1771's level `c = 1` is interior-impossible:
+/-- Beta level `c = 1` is interior-impossible:
 composition with Stage 1782. -/
 theorem level_one_impossible_NEGATIVE
     (par : Primitives I κ J) (hA : 0 < par.A)
