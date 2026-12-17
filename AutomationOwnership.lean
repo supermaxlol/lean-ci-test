@@ -128,6 +128,34 @@ theorem universal_issuance_converges (g σ c x0 : ℝ) (hg : 0 < g) (hσ : 0 < �
   have := shareAt_dev g σ c x0 (by linarith) t
   linarith
 
+
+/-- Batch H witness and composition. Equal issuance of half the new units
+drives a zero initial share to the equal share `1 / 2`, by
+`universal_issuance_converges`. Total income at labour share `1 / 4` is
+revenue 100, by `income_total`. -/
+theorem witness_universal_issuance_and_income_total :
+    Tendsto (shareAt 1 (1 / 2) (1 / 2) 0) atTop (𝓝 (1 / 2)) ∧
+    (∑ h, income ![1 / 2, 1 / 2] ![1 / 4, 3 / 4] 100 (1 / 4) h) = 100 := by
+  refine ⟨universal_issuance_converges 1 (1 / 2) (1 / 2) 0
+    (by norm_num) (by norm_num) (by norm_num), ?_⟩
+  exact income_total ![1 / 2, 1 / 2] ![1 / 4, 3 / 4] 100 (1 / 4)
+    (by norm_num [Fin.sum_univ_two]) (by norm_num [Fin.sum_univ_two])
+
+/-- Batch H NEGATIVE. Dropping the named hypothesis `0 < σ` breaks
+convergence to the equal share in the same model. At `σ = 0` issuance is
+pro rata, a zero share stays zero by `pro_rata_preserves`, and the share
+does not converge to `1 / 2`. -/
+theorem universal_issuance_converges_NEGATIVE :
+    ¬ Tendsto (shareAt 1 0 (1 / 2) 0) atTop (𝓝 (1 / 2)) := by
+  intro h
+  have hconst : Tendsto (shareAt 1 0 (1 / 2) 0) atTop (𝓝 0) := by
+    have heq : shareAt 1 0 (1 / 2) 0 = fun _ => (0 : ℝ) :=
+      funext fun t => pro_rata_preserves 1 (1 / 2) 0 (by norm_num) t
+    rw [heq]
+    exact tendsto_const_nhds
+  have := tendsto_nhds_unique hconst h
+  norm_num at this
+
 end AutomationOwnership
 
 end
@@ -143,3 +171,5 @@ end
 #print axioms AutomationOwnership.rate_lt_one
 #print axioms AutomationOwnership.rate_nonneg
 #print axioms AutomationOwnership.universal_issuance_converges
+#print axioms AutomationOwnership.witness_universal_issuance_and_income_total
+#print axioms AutomationOwnership.universal_issuance_converges_NEGATIVE
