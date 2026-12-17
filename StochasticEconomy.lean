@@ -121,7 +121,7 @@ theorem stochastic_kernel_witness :
       (fun _ _ : Fin 2 => (1 : ℝ) / 2)) ∧
     expect (fun _ _ : Fin 2 => (1 : ℝ) / 2) (fun _ => 3) 0 = 3 := by
   have hP : Stochastic (fun _ _ : Fin 2 => (1 : ℝ) / 2) :=
-    ⟨fun _ _ => by norm_num, fun _ => by simp [Fin.sum_univ_two]; norm_num⟩
+    ⟨fun _ _ => by norm_num, fun _ => by simp⟩
   exact ⟨hP, kernel_comp hP hP, expect_const hP 3 0⟩
 
 /-- NEGATIVE. Drop the row-sum part of the kernel hypothesis. The two-state
@@ -133,13 +133,13 @@ theorem expect_const_NEGATIVE :
   constructor
   · intro h
     have hrow := h.2 0
-    simp [Fin.sum_univ_two] at hrow
-  · simp [expect, Fin.sum_univ_two]
+    simp at hrow
+  · simp [expect]
 
 /-- Composition inside the stage. The two-step kernel is a Markov kernel
 and keeps constants, by `kpow_stochastic`, `kernel_comp` and
 `expect_const` at the same kernel. -/
-theorem two_step_expect_composition {P : S → S → ℝ} (hP : Stochastic P)
+theorem two_step_expect_composition [DecidableEq S] {P : S → S → ℝ} (hP : Stochastic P)
     (c : ℝ) (s : S) :
     Stochastic (kpow P 2) ∧ expect (comp P P) (fun _ => c) s = c :=
   ⟨kpow_stochastic hP 2, expect_const (kernel_comp hP hP) c s⟩
