@@ -23,8 +23,9 @@ stated for heterogeneous beta. Classification: wrong canonical
 statement, not missing supplied outcome. Corrected heterogeneous
 kappa adopted Stage 1791: proportional/normalisation legs
 replaced by FOC leg in canonical predicate. Not claimed:
-production, profit split, goods/issuance clearing, floor units,
-contestability, entry-cost active rule, successor mixing.
+profit split, goods/issuance clearing, floor units,
+contestability, entry-cost active rule, lam successor mixing.
+Production, invK and stock-flow successor legs proved.
 -/
 
 namespace CanonicalIdentification1793
@@ -78,7 +79,12 @@ theorem canonical_identification_PARTIAL
         (∀ i, c.c i = (1 - c.kappaS i) * (c.m i + c.w * c.hours i)) ∧
         (1 - par.δ) * c.K + c.s * c.Y
           = (∑ i, par.β i * c.x i)
-            * ((1 - par.δ) * c.K + c.div + c.retained) := by
+            * ((1 - par.δ) * c.K + c.div + c.retained) ∧
+        c.Y = par.A * c.K ∧ c.invK = c.s * c.Y ∧
+        (toCanonicalCorrected par entryCost sectorTech
+            (z (t + 1))).x
+          = CanonicalJointTuple.postIssuanceShares c.ph 1
+              (fun i => c.kappaS i * c.m i) c.x := by
   obtain ⟨z, hz, -, hsec⟩ :=
     sector_allocation_same_path_PARTIAL par hbeta hA hα hα1 hδ
       hK0 hx0 hx0sum hLbar hcap hcapsum
@@ -91,11 +97,21 @@ theorem canonical_identification_PARTIAL
   refine ⟨hsurv.1, hsurv.2.1, hsurv.2.2.1, (hsec t).1,
     (hsec t).2.1, fun j => ?_, fun g => by
       show 0 < 1 / (Fintype.card κ : ℝ); positivity, ?_,
-    hsurv.2.2.2.2, hcorr⟩
+    hsurv.2.2.2.2, hcorr, rfl, rfl, ?_⟩
   · show decide (0 < sectorAlloc par (z t).K j) = true ↔ 0 < par.cap j
     simp [(hsec t).2.2 j]
   · show (∑ _g : κ, 1 / (Fintype.card κ : ℝ)) = 1
     simp [Finset.sum_const, nsmul_eq_mul, hcard.ne']
+  · show (z (t + 1)).x = _
+    rw [hz.2.2.1 t]
+    unfold successorShares
+    congr 1
+    · exact (hlegs.2.2.2.2.2.2.2.2.2.1).symm
+    · funext i
+      show focKappa par i
+          * ((z t).x i * dividendPool par (z t).K)
+        = (z t).kappa i * (z t).m i
+      rw [hlegs.2.2.2.2.1, hlegs.2.2.2.2.2.2.1 i]
 
 /-- **Witness.** Headline applied; sector sum and price sum. -/
 theorem witness_concrete :
