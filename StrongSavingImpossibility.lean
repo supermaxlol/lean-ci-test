@@ -9,8 +9,7 @@ import DatedJointExistence
 # Strong saving leg impossibility and boundary (Stage 1782)
 
 Status: NEGATIVE-bounded. The Stage 1771 `StrongSavingLeg`,
-`sOf = ∑ i, kappa i * x i` with `kappa = beta` from the state
-legs, cannot hold at any date of any dated joint equilibrium
+`sOf = ∑ i, beta i * x i` (beta leg; state kappa is FOC since Stage 1786), cannot hold at any date of any dated joint equilibrium
 under interior primitives. This is an impossibility theorem,
 not a missing construction.
 
@@ -71,12 +70,12 @@ theorem sOf_closed_form (par : Primitives I κ J)
   field_simp
 
 omit [Nonempty I] in
-/-- Under the state legs, `∑ i, kappa i * x i = aggPatience`. -/
+/-- Beta-leg sum equals aggregate patience. State kappa is
+now FOC (Stage 1786); StrongSavingLeg is the beta leg. -/
 theorem sum_kappa_x (par : Primitives I κ J)
-    {z : JointState I κ J} (hz : StateLegs par z) :
-    (∑ i, z.kappa i * z.x i) = aggPatience par z.x := by
+    {z : JointState I κ J} (_hz : StateLegs par z) :
+    (∑ i, par.β i * z.x i) = aggPatience par z.x := by
   unfold aggPatience
-  rw [hz.2.2.2.2.1]
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 omit [Nonempty I] in
