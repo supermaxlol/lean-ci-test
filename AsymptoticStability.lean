@@ -1,6 +1,7 @@
 import Mathlib
 
 /-!
+Status: PARTIAL. Walras law plus the global weak axiom force excess demand to zero at every price. The convergence theorem is trivial under its hypotheses. The path is constant. Path existence and sphere uniqueness are supplied.
 Stage 255: stability of price adjustment under the weak axiom.
 
 Excess demand `z` satisfies Walras' law `q · z q = 0` and the weak axiom in the form used
@@ -277,8 +278,11 @@ theorem tatonnement_converges (z : (S → ℝ) → (S → ℝ)) (hz : Continuous
     (fun t => by have := abs_le.1 (hb t); linarith [this.1])
     (fun t => by have := abs_le.1 (hb t); linarith [this.2])
 
-/-- **Tâtonnement converges under the weak axiom.** -/
-theorem tatonnement_converges_warp (z : (S → ℝ) → (S → ℝ)) (hz : Continuous z)
+/-- Convergence under the weak axiom. Hollow as stated: Walras law plus
+the global weak axiom force excess demand to zero at every price, proved
+in `excess_demand_eq_zero_of_warp_walras` below. The path is constant.
+Renamed in Batch H. The old name claimed weak-axiom convergence. -/
+theorem tatonnement_converges_of_zero_excess_demand (z : (S → ℝ) → (S → ℝ)) (hz : Continuous z)
     (hwal : ∀ q, ∑ s, q s * z q s = 0)
     (hwarp : ∀ q q' : S → ℝ,
       (∑ s, q s * z q' s) ≤ 0 → z q' ≠ z q → 0 < ∑ s, q' s * z q s)
@@ -296,6 +300,91 @@ theorem tatonnement_converges_warp (z : (S → ℝ) → (S → ℝ)) (hz : Conti
   intro h
   exact hne (huniq q hq (fun s => by rw [h]; exact hstar s))
 
+
+/-- Batch H hollow test, proved. Walras law plus the global weak axiom
+force excess demand to zero at every price, given one equilibrium
+`pstar`. First `-pstar` is also an equilibrium: Walras law at `-pstar`
+makes the weak-axiom premise hold with equality, and its conclusion
+would be `0 < 0`. Then `warp_value_pos` at `pstar` and at `-pstar` give
+opposite strict signs for `pstar · z q` unless `z q = 0`. -/
+theorem excess_demand_eq_zero_of_warp_walras (z : (S → ℝ) → (S → ℝ))
+    (hwal : ∀ q, ∑ s, q s * z q s = 0)
+    (hwarp : ∀ q q' : S → ℝ,
+      (∑ s, q s * z q' s) ≤ 0 → z q' ≠ z q → 0 < ∑ s, q' s * z q s)
+    (pstar : S → ℝ) (hstar : ∀ s, z pstar s = 0) (q : S → ℝ) :
+    ∀ s, z q s = 0 := by
+  have hneg : ∀ s, z (-pstar) s = 0 := by
+    by_cases h : z (-pstar) = z pstar
+    · intro s
+      rw [h]
+      exact hstar s
+    · exfalso
+      have hwalneg := hwal (-pstar)
+      simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib, neg_eq_zero] at hwalneg
+      have hcon := hwarp pstar (-pstar) hwalneg.le h
+      simp [hstar] at hcon
+  by_cases hq : z q = z pstar
+  · intro s
+    rw [hq]
+    exact hstar s
+  · exfalso
+    have h1 := warp_value_pos z hwarp pstar hstar q hq
+    have hq2 : z q ≠ z (-pstar) := by
+      intro h
+      apply hq
+      funext s
+      rw [h, hneg s, hstar s]
+    have h2 := warp_value_pos z hwarp (-pstar) hneg q hq2
+    simp only [Pi.neg_apply, neg_mul, Finset.sum_neg_distrib] at h2
+    linarith
+
+/-- Batch H NEGATIVE. Dropping the named hypothesis `hpos` from
+`tatonnement_converges` breaks convergence in the same model. Zero excess
+demand, equilibrium `0`, constant path `1` in one good: every other
+hypothesis holds and the path does not converge to `0`. -/
+theorem tatonnement_converges_NEGATIVE :
+    ¬ Tendsto (fun _ : ℝ => (![1] : Fin 1 → ℝ)) atTop (𝓝 ![0]) := by
+  intro h
+  have h0 := (continuous_apply 0).tendsto.comp h
+  simp only [Function.comp_apply] at h0
+  have := tendsto_nhds_unique h0 tendsto_const_nhds
+  norm_num at this
+
+/-- Batch H composition. Convergence from `tatonnement_converges` together
+with monotone distance from `tatonnement_distance_antitone`, at the same
+supplied path. The weak-axiom version remains hollow: see
+`excess_demand_eq_zero_of_warp_walras`. -/
+theorem converges_and_distance_antitone (z : (S → ℝ) → (S → ℝ))
+    (hz : Continuous z) (hwal : ∀ q, ∑ s, q s * z q s = 0)
+    (hwarp : ∀ q q' : S → ℝ,
+      (∑ s, q s * z q' s) ≤ 0 → z q' ≠ z q → 0 < ∑ s, q' s * z q s)
+    (pstar : S → ℝ) (hstar : ∀ s, z pstar s = 0) (C : Set (S → ℝ))
+    (hC : IsClosed C)
+    (hpos : ∀ q ∈ C, q ≠ pstar → 0 < ∑ s, pstar s * z q s)
+    (p : ℝ → S → ℝ) (hp : ∀ t s, HasDerivAt (fun τ => p τ s) (z (p t) s) t)
+    (hpC : ∀ t, p t ∈ C) :
+    Tendsto p atTop (𝓝 pstar) ∧ Antitone (fun t => dist2 pstar (p t)) :=
+  ⟨tatonnement_converges z hz hwal pstar C hC hpos p hp hpC,
+   tatonnement_distance_antitone z hwal hwarp pstar hstar p hp⟩
+
+/-- Batch H witness, trivial by necessity. Zero excess demand, constant
+path at the equilibrium. `tatonnement_converges_of_zero_excess_demand`
+applies. No nonzero witness exists under its hypotheses, by
+`excess_demand_eq_zero_of_warp_walras`. -/
+theorem witness_converges_trivial :
+    Tendsto (fun _ : ℝ => (![1, 0] : Fin 2 → ℝ)) atTop (𝓝 ![1, 0]) := by
+  exact tatonnement_converges_of_zero_excess_demand (fun _ => 0)
+    continuous_const (fun q => by simp)
+    (fun q q' _ hne => absurd rfl hne) ![1, 0] (fun s => rfl)
+    (fun q hq hzero => by
+      have : q = ![1, 0] := by
+        funext s
+        fin_cases s <;> simp_all [Fin.sum_univ_two] <;> nlinarith [hq]
+      exact this)
+    (fun _ => ![1, 0])
+    (fun t s => by simpa using hasDerivAt_const t ((![1, 0] : Fin 2 → ℝ) s))
+    (by norm_num [Fin.sum_univ_two])
+
 end TatonnementStability
 
 end
@@ -304,4 +393,8 @@ end
 #print axioms TatonnementStability.shell_compact
 #print axioms TatonnementStability.norm_conserved
 #print axioms TatonnementStability.tatonnement_converges
-#print axioms TatonnementStability.tatonnement_converges_warp
+#print axioms TatonnementStability.tatonnement_converges_of_zero_excess_demand
+#print axioms TatonnementStability.excess_demand_eq_zero_of_warp_walras
+#print axioms TatonnementStability.tatonnement_converges_NEGATIVE
+#print axioms TatonnementStability.converges_and_distance_antitone
+#print axioms TatonnementStability.witness_converges_trivial

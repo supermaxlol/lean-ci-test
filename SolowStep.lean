@@ -89,6 +89,44 @@ theorem shrink (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ) (hs : 0 < s) (K : ℝ
   unfold fs
   nlinarith [hq, e]
 
+/-- Concrete witness. Capital share one half, productivity two, depreciation
+one half and saving share one half. The rest stock is four, the map fixes
+it, stock one grows and stock nine shrinks. -/
+theorem solow_step_witness :
+    kss (1 / 2) 2 (1 / 2) (1 / 2) = 4 ∧
+    fs (1 / 2) 2 (1 / 2) (1 / 2) (kss (1 / 2) 2 (1 / 2) (1 / 2)) =
+      kss (1 / 2) 2 (1 / 2) (1 / 2) ∧
+    (1 : ℝ) < fs (1 / 2) 2 (1 / 2) (1 / 2) 1 ∧
+    fs (1 / 2) 2 (1 / 2) (1 / 2) 9 < 9 := by
+  have hk : kss (1 / 2) 2 (1 / 2) (1 / 2) = 4 := by
+    unfold kss
+    norm_num [Real.rpow_two]
+  refine ⟨hk, fixed (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+    grow (by norm_num) (by norm_num) (by norm_num) (by norm_num) 1 (by norm_num)
+      (by rw [hk]; norm_num),
+    shrink (by norm_num) (by norm_num) (by norm_num) (by norm_num) 9
+      (by rw [hk]; norm_num)⟩
+
+/-- NEGATIVE. Drop the hypothesis `0 < s`. With saving share zero the map
+sends stock one to one half, so the growth conclusion below the rest stock
+fails. -/
+theorem grow_NEGATIVE :
+    ¬ (1 : ℝ) < fs (1 / 2) 2 (1 / 2) 0 1 := by
+  unfold fs
+  norm_num
+
+/-- Composition inside the stage. At the same parameters the map fixes the
+rest stock, grows every positive stock below it and shrinks every stock
+above it. -/
+theorem fixed_grow_shrink_composition (hα1 : α < 1) (hA : 0 < A) (hδ : 0 < δ)
+    (hs : 0 < s) (K K' : ℝ) (hK : 0 < K) (hlt : K < kss α A δ s)
+    (hgt : kss α A δ s < K') :
+    fs α A δ s (kss α A δ s) = kss α A δ s ∧ K < fs α A δ s K ∧
+      fs α A δ s K' < K' :=
+  ⟨fixed hα1 hA hδ hs, grow hα1 hA hδ hs K hK hlt,
+    shrink hα1 hA hδ hs K' hgt⟩
+
+
 end SolowStep
 
 #print axioms SolowStep.kss_pos
@@ -97,3 +135,6 @@ end SolowStep
 #print axioms SolowStep.mono
 #print axioms SolowStep.grow
 #print axioms SolowStep.shrink
+#print axioms SolowStep.solow_step_witness
+#print axioms SolowStep.grow_NEGATIVE
+#print axioms SolowStep.fixed_grow_shrink_composition

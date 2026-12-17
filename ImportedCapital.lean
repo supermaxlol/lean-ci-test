@@ -63,4 +63,39 @@ theorem example_site :
 #print axioms ImportedCapital.nfx_pos_iff
 #print axioms ImportedCapital.example_site
 
+
+/-- Batch H witness and composition: the site example is tied to the
+headlines. At receipts `1`, inputs `1 / 5`, obsolescence `3 / 10`,
+hardware `3 / 2` and horizon `5`, `share_star`, `share_least`,
+`home_retained` and `nfx_pos_iff` are all applied. -/
+theorem site_witness_composition :
+    ((3 / 2 / 5) / m 1 (1 / 5) (3 / 10) (3 / 2)) *
+        m 1 (1 / 5) (3 / 10) (3 / 2) = 3 / 2 / 5 ∧
+      (3 / 2 / 5) / m 1 (1 / 5) (3 / 10) (3 / 2) ≤ 6 / 7 ∧
+      (1 - (3 / 2 / 5) / m 1 (1 / 5) (3 / 10) (3 / 2)) *
+        m 1 (1 / 5) (3 / 10) (3 / 2) = m 1 (1 / 5) (3 / 10) (3 / 2) - 3 / 2 / 5 ∧
+      (0 : ℝ) < m 1 (1 / 5) (3 / 10) (3 / 2) - 3 / 2 / 5 - 0 := by
+  have hm : (0 : ℝ) < m 1 (1 / 5) (3 / 10) (3 / 2) := by
+    unfold m
+    norm_num
+  refine ⟨(share_star hm).1, ?_, home_retained hm, ?_⟩
+  · refine share_least hm ?_
+    unfold m
+    norm_num
+  · rw [nfx_pos_iff]
+    norm_num
+
+/-- Batch H NEGATIVE: dropping positive surplus `0 < m` in the same
+imported-capital model, with surplus `-1` no nonnegative foreign share
+repays `c / T = 1`. -/
+theorem no_repaying_share_without_surplus_NEGATIVE :
+    ¬ ∃ β : ℝ, 0 ≤ β ∧ (1 : ℝ) / 1 ≤ β * m 0 0 1 1 := by
+  rintro ⟨β, hβ, hrep⟩
+  unfold m at hrep
+  norm_num at hrep
+  nlinarith
+
+#print axioms ImportedCapital.site_witness_composition
+#print axioms ImportedCapital.no_repaying_share_without_surplus_NEGATIVE
+
 end ImportedCapital
