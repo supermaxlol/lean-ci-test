@@ -118,7 +118,6 @@ theorem beta_above_one_NEGATIVE :
 end GovernanceMenuDerived1795
 
 #print axioms GovernanceMenuDerived1795.ballot_payoff_antitone
-#print axioms
-  GovernanceMenuDerived1795.governance_menu_same_path_PARTIAL
+#print axioms GovernanceMenuDerived1795.governance_menu_same_path_PARTIAL
 #print axioms GovernanceMenuDerived1795.witness_concrete
 #print axioms GovernanceMenuDerived1795.beta_above_one_NEGATIVE

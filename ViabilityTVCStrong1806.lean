@@ -3,6 +3,7 @@ Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Author: Shehzad Ahmed
 -/
+import ConstructiveDatedEconomy1803
 import EntryContestabilityStrong1801
 import HouseholdOptimalityDerived
 
@@ -10,10 +11,10 @@ import HouseholdOptimalityDerived
 # Viability, TVC and Strong recount (Stage 1806)
 
 Status: PARTIAL. Iterates the constructive dated successor of
-Stage 1803 (same formulas; restated here because the committed
-1803 module does not yet compile: noncomputable definitions,
-goods/sector proofs and the witness values `S = 7/12`,
-`ph = 7/10` in place of the correct `S = 3/4`, `ph = 1/2`).
+Stage 1803. The bridge theorems at the end import Stage 1803
+and identify primitives, state and successor coordinates with
+that module; the corrected witness values are `S = 3/4` and
+`ph = 1/2`.
 Under named parameter restrictions the successor preserves
 nonnegative capital and the ownership simplex, with strict
 share positivity when the legacy-plus-retained base is
@@ -722,6 +723,82 @@ theorem residual_recount_PARTIAL :
     zero_base_NEGATIVE,
     EntryContestabilityStrong1801.contestability_binds_NEGATIVE⟩
 
+/-- Explicit identification with Stage 1803 primitives. -/
+def to1803Prim {I J : Type*} (par : Prim I J) :
+    ConstructiveDatedEconomy1803.DatedPrimitives I J where
+  beta := par.beta
+  endowment := par.endowment
+  techA := par.techA
+  techAc := par.techAc
+  delta := par.delta
+  deltaC := par.deltaC
+  lam := par.lam
+  retainedShare := par.retainedShare
+  floorRule := par.floorRule
+  shock := par.shock
+  entryCost := par.entryCost
+  sectorTech := par.sectorTech
+  capacity := par.capacity
+  alpha := par.alpha
+  invShareK := par.invShareK
+
+/-- Explicit identification with Stage 1803 state. -/
+def to1803State {I : Type*} (z : State I) :
+    ConstructiveDatedEconomy1803.DatedState I where
+  K := z.K
+  Kc := z.Kc
+  x := z.x
+
+/-- Stage 1806 successor is the Stage 1803 successor under the
+explicit primitive and state identification. -/
+theorem successor_eq_1803 {I J : Type*} [Fintype I] [Fintype J]
+    [Nonempty I] (par : Prim I J) (t : ℕ) (z : State I) :
+    (successor par t z).K =
+      (ConstructiveDatedEconomy1803.successor
+        (to1803Prim par) t (to1803State z)).K ∧
+    (successor par t z).Kc =
+      (ConstructiveDatedEconomy1803.successor
+        (to1803Prim par) t (to1803State z)).Kc ∧
+    (successor par t z).x =
+      (ConstructiveDatedEconomy1803.successor
+        (to1803Prim par) t (to1803State z)).x := by
+  have hsave : savingAmount par t z =
+      ConstructiveDatedEconomy1803.savingAmount
+        (to1803Prim par) t (to1803State z) := by
+    funext i
+    simp [savingAmount, saveRate, income, wage, dividend, retained,
+      profit, output, to1803Prim, to1803State,
+      ConstructiveDatedEconomy1803.savingAmount,
+      ConstructiveDatedEconomy1803.saveRate,
+      ConstructiveDatedEconomy1803.income,
+      ConstructiveDatedEconomy1803.nonLabourIncome,
+      ConstructiveDatedEconomy1803.wage,
+      ConstructiveDatedEconomy1803.labour,
+      ConstructiveDatedEconomy1803.dividend,
+      ConstructiveDatedEconomy1803.retained,
+      ConstructiveDatedEconomy1803.profit,
+      ConstructiveDatedEconomy1803.output, add_comm]
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp [successor, ConstructiveDatedEconomy1803.successor, hsave,
+      invK, invC, investment, aggregateSaving, savingAmount,
+      saveRate, income, wage, dividend, retained, profit, output,
+      legacyValue, to1803Prim, to1803State,
+      ConstructiveDatedEconomy1803.invK,
+      ConstructiveDatedEconomy1803.invC,
+      ConstructiveDatedEconomy1803.investment,
+      ConstructiveDatedEconomy1803.aggregateSaving,
+      ConstructiveDatedEconomy1803.savingAmount,
+      ConstructiveDatedEconomy1803.saveRate,
+      ConstructiveDatedEconomy1803.income,
+      ConstructiveDatedEconomy1803.nonLabourIncome,
+      ConstructiveDatedEconomy1803.wage,
+      ConstructiveDatedEconomy1803.labour,
+      ConstructiveDatedEconomy1803.dividend,
+      ConstructiveDatedEconomy1803.retained,
+      ConstructiveDatedEconomy1803.profit,
+      ConstructiveDatedEconomy1803.output,
+      ConstructiveDatedEconomy1803.legacyValue, add_comm]
+
 end ViabilityTVCStrong1806
 
 #print axioms ViabilityTVCStrong1806.successor_viable
@@ -734,3 +811,4 @@ end ViabilityTVCStrong1806
 #print axioms ViabilityTVCStrong1806.witness_concrete
 #print axioms ViabilityTVCStrong1806.euler_candidate_NEGATIVE
 #print axioms ViabilityTVCStrong1806.residual_recount_PARTIAL
+#print axioms ViabilityTVCStrong1806.successor_eq_1803
