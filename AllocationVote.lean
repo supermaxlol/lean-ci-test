@@ -49,18 +49,17 @@ theorem risk_shift_example :
 so `unanimous_opt` applies to a unit-weight member. `same_ranking` and
 `state_dominance` are applied at the same positive share. -/
 theorem unanimous_witness_composition :
-    (∀ y : Unit → ℝ, feasible (fun _ => 1) 1 y →
-      (1 : ℝ) * (1 / 2) * value (fun _ => 2) y ≤
-        1 * (1 / 2) * value (fun _ => 2) (fun _ => 1)) ∧
+    (∀ y : Unit → ℝ, feasible (fun _ : Unit => 1) 1 y →
+      (1 : ℝ) * (1 / 2) * value (fun _ : Unit => 2) y ≤
+        1 * (1 / 2) * value (fun _ : Unit => 2) (fun _ : Unit => 1)) ∧
     ((1 : ℝ) * (1 / 2) * 3 ≤ 1 * (1 / 2) * 4 ↔ (3 : ℝ) ≤ 4) := by
   constructor
   · intro y hy
-    have hopt : ∀ z : Unit → ℝ, feasible (fun _ => 1) 1 z →
-        value (fun _ => 2) z ≤ value (fun _ => 2) (fun _ => 1) := by
+    have hopt : ∀ z : Unit → ℝ, feasible (fun _ : Unit => 1) 1 z →
+        value (fun _ : Unit => 2) z ≤ value (fun _ : Unit => 2) (fun _ : Unit => 1) := by
       intro z hz
       unfold value
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_unit,
-        nsmul_eq_mul, Nat.cast_one, one_mul]
+      simp only [Fintype.univ_unit, Finset.sum_singleton]
       have hz1 : z () ≤ 1 := (hz.1 ()).2
       linarith
     exact unanimous_opt (w := fun _ : Unit => 1) (ρ := 1 / 2)

@@ -30,6 +30,8 @@ needed. The stationary state exists and is unique (Stage 1015), and at it:
 * `reproduction_equilibrium`: there is exactly one stationary state at `s*`; it is a Stage 876
   reproduction with positive consumption, Stage 876's ownership prices exist with `π ≥ 0`, and
   `β (1 + π) = 1`.
+* `impatient_share_NEGATIVE` (NEGATIVE): without `β < 1`, `s*` can exceed one. Positive
+  consumption at `s*` then fails.
 
 Status: **PARTIAL.**
 
@@ -144,8 +146,25 @@ theorem reproduction_equilibrium [Nonempty I] (H : Hyp μ m φ A α i0) {β : �
   obtain ⟨h1, h2, h3, h4, -⟩ := U K L w r γ K' L' w' r' γ' ℓ x ℓ' x' S S'
   exact ⟨h1, h2, h3, h4⟩
 
+/-- NEGATIVE. Drop `β < 1` in `sstar_lt_alpha` and `reproduction_equilibrium`.
+Take `α = δ = 1 / 2` and `β = 3 / 2`. Then `s* = 3 / 2`.
+It is not below `α`. At unit output, consumption `(1 - s*)` times output is negative. -/
+theorem impatient_share_NEGATIVE :
+    ¬ (3 / 2 : ℝ) < 1 ∧
+      LabourConverge.sstar (1 / 2) (3 / 2) (1 / 2) = 3 / 2 ∧
+      ¬ LabourConverge.sstar (1 / 2 : ℝ) (3 / 2) (1 / 2) < 1 / 2 ∧
+      ¬ 0 < (1 - LabourConverge.sstar (1 / 2 : ℝ) (3 / 2) (1 / 2)) *
+        output 1 (1 / 2) 1 1 := by
+  have hs : LabourConverge.sstar (1 / 2 : ℝ) (3 / 2) (1 / 2) = 3 / 2 := by
+    unfold LabourConverge.sstar
+    norm_num
+  refine ⟨by norm_num, hs, by rw [hs]; norm_num, ?_⟩
+  rw [hs]
+  norm_num [output]
+
 end ReproductionEquilibrium
 
+#print axioms ReproductionEquilibrium.impatient_share_NEGATIVE
 #print axioms ReproductionEquilibrium.sstar_lt_alpha
 #print axioms ReproductionEquilibrium.holders_optimal
 #print axioms ReproductionEquilibrium.reproduction_path
