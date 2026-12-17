@@ -88,6 +88,47 @@ theorem varying_converges [Nonempty I] (γ hi : ℝ) (lam : ℕ → ℝ) (s0 : I
       exact gap_upper γ hi lam s0 hγ.le hl0 hhi i t) h
   simpa using hz.add_const (1 / (Fintype.card I : ℝ))
 
+
+/-- Batch H witness and composition: two households, issue size `1`,
+constant sold fraction `1 / 2` and starting shares `1 / 4` and
+`3 / 4`. `varying_converges` gives convergence to equal shares and
+`gap_upper` bounds the gap at every date. -/
+theorem varying_witness_composition :
+    Filter.Tendsto
+        (fun t => ForwardVoting.planPath 1 (fun _ => 1 / 2)
+          (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t false)
+        Filter.atTop (nhds (1 / (Fintype.card Bool : ℝ))) ∧
+    (∀ t, |ForwardVoting.planPath 1 (fun _ => 1 / 2)
+          (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t false -
+        1 / (Fintype.card Bool : ℝ)| ≤
+      VotedOwnership.rho 1 (1 / 2) ^ t *
+        |(fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) false -
+          1 / (Fintype.card Bool : ℝ)|) := by
+  constructor
+  · exact varying_converges 1 (1 / 2) (fun _ => 1 / 2) _ one_pos
+      (fun _ => by norm_num) (fun _ => le_rfl) (by norm_num) false
+  · intro t
+    exact gap_upper 1 (1 / 2) (fun _ => 1 / 2) _ (by norm_num)
+      (fun _ => by norm_num) (fun _ => le_rfl) false t
+
+/-- Batch H NEGATIVE: dropping the bound `hi < 1` in the same
+varying-rule model, with sold fraction `1` at every date the gap
+from equal shares stays at its starting size `1 / 4`. -/
+theorem gap_persists_at_lam_one_NEGATIVE (t : ℕ) :
+    |ForwardVoting.planPath 1 (fun _ => 1)
+        (fun b : Bool => if b then (3 / 4 : ℝ) else 1 / 4) t false -
+      1 / (Fintype.card Bool : ℝ)| = 1 / 4 := by
+  rw [gap_abs 1 (fun _ => 1) _ (by norm_num) (fun _ => by norm_num) false t]
+  have hrho : ∀ k : ℕ, VotedOwnership.rho 1 ((fun _ => (1 : ℝ)) k) = 1 := by
+    intro k
+    unfold VotedOwnership.rho
+    norm_num
+  simp only [hrho, Finset.prod_const_one, one_mul, Fintype.card_bool]
+  norm_num
+
+#print axioms VaryingIssueConvergence.varying_witness_composition
+#print axioms VaryingIssueConvergence.gap_persists_at_lam_one_NEGATIVE
+
 end VaryingIssueConvergence
 
 end

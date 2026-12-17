@@ -98,6 +98,35 @@ theorem assetless_no_labour_zero (α p : S → ℝ) (L θ : H → ℝ) (π : ℝ
     cdDemand α p (wealth L θ π h) s = 0 := by
   simp [cdDemand, wealth, hL, h0]
 
+
+/-- Batch H witness and composition. Two households, two goods, profit 20.
+Aggregate demand at each good is the same under equal ownership and under
+concentrated ownership, by `clearing_ownership_neutral` applied to the
+aggregate demand computed under equal ownership. -/
+theorem witness_clearing_ownership_neutral :
+    (∀ s, ∑ h, cdDemand ![1 / 2, 1 / 2] ![1, 2]
+        (wealth ![10, 0] ![1, 0] (20 : ℝ) h) s
+      = ∑ h, cdDemand ![1 / 2, 1 / 2] ![1, 2]
+        (wealth ![10, 0] ![1 / 2, 1 / 2] (20 : ℝ) h) s) ∧
+    (∑ h, cdDemand ![1 / 2, 1 / 2] ![1, 2]
+        (wealth ![10, 0] ![1 / 2, 1 / 2] (20 : ℝ) h) 0) = 15 := by
+  have hθ : ∑ h, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hθ' : ∑ h, (![1, 0] : Fin 2 → ℝ) h = 1 := by
+    norm_num [Fin.sum_univ_two]
+  refine ⟨fun s => ?_, ?_⟩
+  · exact clearing_ownership_neutral ![1 / 2, 1 / 2] ![1, 2] ![10, 0]
+      ![1 / 2, 1 / 2] ![1, 0] 20 hθ hθ' (fun _ => rfl) s
+  · norm_num [Fin.sum_univ_two, cdDemand, wealth]
+
+/-- Batch H NEGATIVE. Dropping the named hypothesis that ownership shares
+sum to one breaks `total_wealth` in the same model: shares `![1, 1]` sum
+to two, and total wealth is 2, not labour income plus profit, which is 1. -/
+theorem total_wealth_NEGATIVE :
+    ¬ (∑ h, wealth ![0, 0] ![1, 1] (1 : ℝ) h
+      = (∑ h, (![0, 0] : Fin 2 → ℝ) h) + 1) := by
+  norm_num [Fin.sum_univ_two, wealth]
+
 end OwnershipDistribution
 
 end
@@ -112,3 +141,5 @@ end
 #print axioms OwnershipDistribution.consumption_share
 #print axioms OwnershipDistribution.pure_capital_consumption
 #print axioms OwnershipDistribution.assetless_no_labour_zero
+#print axioms OwnershipDistribution.witness_clearing_ownership_neutral
+#print axioms OwnershipDistribution.total_wealth_NEGATIVE

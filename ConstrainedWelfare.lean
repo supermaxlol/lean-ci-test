@@ -64,6 +64,35 @@ theorem no_grant_htm_zero (R : ℝ) (t : ℕ) :
   | zero => rw [ConstrainedEuler.cons_zero]; ring
   | succ t => rw [ConstrainedEuler.cons_succ]; ring
 
+/-- Concrete witness. Discount factor one half, gross return two, capital
+three and grant one. The holder consumes four against the grant one, the
+value gap of `holder_gap` is strict, and `holder_value` gives the holder
+lifetime value at these numbers. -/
+theorem holder_gap_witness :
+    Real.log 1 / (1 - (1 : ℝ) / 2) < Real.log ((2 - 1) * 3 + 1) / (1 - (1 : ℝ) / 2) ∧
+    HasSum (fun t : ℕ => ((1 : ℝ) / 2) ^ t * Real.log ((2 - 1) * 3 + 1))
+      (Real.log ((2 - 1) * 3 + 1) / (1 - (1 : ℝ) / 2)) :=
+  ⟨holder_gap (1 / 2) 2 3 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+    holder_value (1 / 2) 2 3 1 (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE. Drop the hypothesis `1 < R`. At gross return one the holder
+consumes exactly the grant, so the strict value gap fails. -/
+theorem holder_gap_NEGATIVE (β K y : ℝ) :
+    ¬ Real.log y / (1 - β) < Real.log ((1 - 1) * K + y) / (1 - β) := by
+  simp
+
+/-- Composition with Stage 908. The holder consumption path of
+`StationaryHolder.holder_cons` is the constant stream whose lifetime value
+is `holder_value`, at the same return, grant and capital. -/
+theorem holder_value_stationary_composition (β R K y : ℝ) (hβ0 : 0 ≤ β)
+    (hβ1 : β < 1) :
+    HasSum (fun t : ℕ => β ^ t *
+        Real.log (ConstrainedEuler.cons R (R * K + y) (fun _ => y) (fun _ => K) t))
+      (Real.log ((R - 1) * K + y) / (1 - β)) := by
+  simp only [StationaryHolder.holder_cons]
+  exact holder_value β R K y hβ0 hβ1
+
+
 end ConstrainedWelfare
 
 #print axioms ConstrainedWelfare.const_value
@@ -72,3 +101,6 @@ end ConstrainedWelfare
 #print axioms ConstrainedWelfare.holder_gap
 #print axioms ConstrainedWelfare.grant_floor_value
 #print axioms ConstrainedWelfare.no_grant_htm_zero
+#print axioms ConstrainedWelfare.holder_gap_witness
+#print axioms ConstrainedWelfare.holder_gap_NEGATIVE
+#print axioms ConstrainedWelfare.holder_value_stationary_composition
