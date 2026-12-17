@@ -97,5 +97,4 @@ end StrongSavingDisposition
 
 #print axioms StrongSavingDisposition.disposition_PARTIAL
 #print axioms StrongSavingDisposition.witness_concrete
-#print axioms
-  StrongSavingDisposition.boundary_breaks_disposition_NEGATIVE
+#print axioms StrongSavingDisposition.boundary_breaks_disposition_NEGATIVE

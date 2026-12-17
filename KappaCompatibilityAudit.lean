@@ -382,8 +382,7 @@ end KappaCompatibilityAudit
 #print axioms KappaCompatibilityAudit.ownershipWeight_ratio
 #print axioms KappaCompatibilityAudit.log_saving_rate_ratio
 #print axioms KappaCompatibilityAudit.heterogeneous_semantic_witness
-#print axioms
-  KappaCompatibilityAudit.saveStep_eq_ownershipWeight_of_income_proportional
+#print axioms KappaCompatibilityAudit.saveStep_eq_ownershipWeight_of_income_proportional
 #print axioms KappaCompatibilityAudit.saveStep_conflation_NEGATIVE
 #print axioms KappaCompatibilityAudit.log_two_period_rate_derived
 #print axioms KappaCompatibilityAudit.log_regime_conflation_NEGATIVE
