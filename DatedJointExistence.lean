@@ -209,7 +209,7 @@ def StateLegs (par : Primitives I κ J) (z : JointState I κ J) :
   (∀ k, z.p k = JointComputeFactorChoice.unitCost par.q par.a) ∧
   z.ph = dividendPool par z.K ∧
   z.retained = par.retainedRate * dividendPool par z.K ∧
-  z.floor = par.floorRate * (par.A * z.K) ∧
+  z.floor = par.floorRate ∧
   (∀ i, z.esc i = z.x i * z.retained) ∧
   z.Kc = ∑ j, par.cap j ∧
   z.sector = par.cap
@@ -257,7 +257,7 @@ noncomputable def stateOf (par : Primitives I κ J) (u : ℝ × (I → ℝ)) :
   w := (1 - par.α) * (par.A * u.1) / par.Lbar
   ph := dividendPool par u.1
   retained := par.retainedRate * dividendPool par u.1
-  floor := par.floorRate * (par.A * u.1)
+  floor := par.floorRate
   ballot := u.2
   esc := fun i =>
     u.2 i * (par.retainedRate * dividendPool par u.1)
@@ -477,7 +477,7 @@ theorem equilibrium_path_unique (par : Primitives I κ J)
   refine ⟨hK, hx, by rw [hs, hs', hK, hx], by rw [hkap, hkap'],
     ?_, by rw [hbal, hbal', hx], by rw [hph, hph', hK],
     by rw [hw, hw', hK], by rw [hret, hret', hK],
-    by rw [hfloor, hfloor', hK], ?_, funext fun k => by
+    by rw [hfloor, hfloor'], ?_, funext fun k => by
       rw [hp k, hp' k], by rw [hKc, hKc'], by rw [hsec, hsec']⟩
   · funext i
     rw [hm i, hm' i, hx, hK]

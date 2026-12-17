@@ -30,7 +30,7 @@ theorem governance_legs (par : Primitives I κ J)
       (∑ i, (z t).ballot i) = 1 ∧
       (z t).retained
         = par.retainedRate * dividendPool par (z t).K ∧
-      (z t).floor = par.floorRate * (par.A * (z t).K) ∧
+      (z t).floor = par.floorRate ∧
       (∑ i, (z t).esc i) = (z t).retained ∧
       (∑ i, (z t).ballot i * ((z t).m i + (z t).w))
         = (∑ i, (z t).x i * (z t).m i) + (z t).w := by
