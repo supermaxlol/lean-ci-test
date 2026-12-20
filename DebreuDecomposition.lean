@@ -108,6 +108,43 @@ theorem positive_decomposition [Nonempty S] (p z : S → ℝ) (hp : ∀ s, 0 < p
     exact Finset.sum_congr rfl (fun s _ => by ring)
   rw [h, proj_walras p hn i, mul_zero]
 
+/-- Non-vacuity witness for `positive_decomposition`: two goods, price
+`p = ![1, 2]` and excess demand `z = ![2, -1]`, which obeys Walras' law
+at `p`. Every hypothesis holds and the headline is applied. -/
+theorem witness_positive_decomposition :
+    (∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s) ∧
+    (∑ s, (![1, 2] : Fin 2 → ℝ) s * (![2, -1] : Fin 2 → ℝ) s = 0) ∧
+    ∃ β : Fin 2 → ℝ, (∀ i, 0 < β i) ∧
+      (∀ t, ∑ i, β i * proj ![1, 2] i t = (![2, -1] : Fin 2 → ℝ) t) ∧
+      (∀ i, ∑ s, (![1, 2] : Fin 2 → ℝ) s * (β i * proj ![1, 2] i s) = 0) := by
+  have hp : ∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hwal : ∑ s, (![1, 2] : Fin 2 → ℝ) s * (![2, -1] : Fin 2 → ℝ) s = 0 := by
+    norm_num [Fin.sum_univ_two]
+  exact ⟨hp, hwal, positive_decomposition ![1, 2] ![2, -1] hp hwal⟩
+
+/-- NEGATIVE for `positive_decomposition`, dropping the named hypothesis
+`hwal` (Walras' law). The same price `p = ![1, 2]` with
+`z = ![1, 0]` has `p · z = 1`, and no decomposition into individually
+Walrasian summands exists: pricing any such decomposition gives
+`p · z = 0`. -/
+theorem positive_decomposition_NEGATIVE :
+    (∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s) ∧
+    ¬ (∑ s, (![1, 2] : Fin 2 → ℝ) s * (![1, 0] : Fin 2 → ℝ) s = 0) ∧
+    ¬ ∃ β : Fin 2 → ℝ, (∀ i, 0 < β i) ∧
+      (∀ t, ∑ i, β i * proj ![1, 2] i t = (![1, 0] : Fin 2 → ℝ) t) ∧
+      (∀ i, ∑ s, (![1, 2] : Fin 2 → ℝ) s * (β i * proj ![1, 2] i s) = 0) := by
+  refine ⟨fun s => by fin_cases s <;> norm_num, by norm_num [Fin.sum_univ_two], ?_⟩
+  rintro ⟨β, -, hsum, hwi⟩
+  have hprice : ∑ t, (![1, 2] : Fin 2 → ℝ) t * (![1, 0] : Fin 2 → ℝ) t = 0 := by
+    have h1 : ∀ t, (![1, 2] : Fin 2 → ℝ) t * (![1, 0] : Fin 2 → ℝ) t
+        = ∑ i, (![1, 2] : Fin 2 → ℝ) t * (β i * proj ![1, 2] i t) := by
+      intro t
+      rw [← hsum t, Finset.mul_sum]
+    rw [Finset.sum_congr rfl (fun t _ => h1 t), Finset.sum_comm]
+    exact Finset.sum_eq_zero (fun i _ => hwi i)
+  norm_num [Fin.sum_univ_two] at hprice
+
 end DebreuDecomposition
 
 end
@@ -117,3 +154,5 @@ end
 #print axioms DebreuDecomposition.decomposition
 #print axioms DebreuDecomposition.exists_positive_coeff
 #print axioms DebreuDecomposition.positive_decomposition
+#print axioms DebreuDecomposition.witness_positive_decomposition
+#print axioms DebreuDecomposition.positive_decomposition_NEGATIVE
