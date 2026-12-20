@@ -162,6 +162,40 @@ theorem pro_rata_equilibrium_preserves (q d g c x0 : ℝ) (hden : q * (1 + g) + 
   rw [hr, one_pow, one_mul] at this
   linarith
 
+/-- Non-vacuity witness for `equal_issuance_equilibrium_converges`: price
+`q = 2`, dividend `d = 1`, growth `g = 1`, equal-issuance fraction
+`σ = 1 / 2`, equal share `c = 1 / 2` and starting share `x0 = 1 / 4`.
+Every hypothesis holds and the headline is applied to these objects. -/
+theorem witness_equal_issuance_equilibrium_converges :
+    (0 < (2 : ℝ)) ∧ (0 ≤ (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 / 2 : ℝ)) ∧
+    ((1 / 2 : ℝ) ≤ 1) ∧
+    Tendsto (eqShareAt 2 1 1 (1 / 2) (1 / 2) (1 / 4)) atTop (𝓝 (1 / 2)) :=
+  ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    equal_issuance_equilibrium_converges 2 1 1 (1 / 2) (1 / 2) (1 / 4)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `equal_issuance_equilibrium_converges`, dropping the named
+hypothesis `hσ : 0 < σ`. The same price, dividend, growth, equal share and
+starting share, but with pro-rata issuance `σ = 0`, satisfy every other
+hypothesis, yet the share stays at `1 / 4` and does not converge to the
+equal share `1 / 2`. -/
+theorem equal_issuance_equilibrium_converges_NEGATIVE :
+    (0 < (2 : ℝ)) ∧ (0 ≤ (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ ¬ (0 < (0 : ℝ)) ∧
+    ((0 : ℝ) ≤ 1) ∧
+    ¬ Tendsto (eqShareAt 2 1 1 0 (1 / 2) (1 / 4)) atTop (𝓝 (1 / 2)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  intro hlim
+  have hconst : Tendsto (eqShareAt 2 1 1 0 (1 / 2) (1 / 4)) atTop
+      (𝓝 (1 / 4 : ℝ)) := by
+    have heq : eqShareAt 2 1 1 0 (1 / 2) (1 / 4) = fun _ => (1 / 4 : ℝ) :=
+      funext (fun t => pro_rata_equilibrium_preserves 2 1 1 (1 / 2) (1 / 4)
+        (by norm_num) t)
+    rw [heq]
+    exact tendsto_const_nhds
+  have huniq := tendsto_nhds_unique hlim hconst
+  norm_num at huniq
+
+
 end EquilibriumIssuance
 
 end
@@ -177,3 +211,5 @@ end
 #print axioms EquilibriumIssuance.eqRate_nonneg
 #print axioms EquilibriumIssuance.equal_issuance_equilibrium_converges
 #print axioms EquilibriumIssuance.pro_rata_equilibrium_preserves
+#print axioms EquilibriumIssuance.witness_equal_issuance_equilibrium_converges
+#print axioms EquilibriumIssuance.equal_issuance_equilibrium_converges_NEGATIVE
