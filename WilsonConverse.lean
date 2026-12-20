@@ -151,7 +151,7 @@ theorem wilson_converse_witness :
   have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
   have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
@@ -178,7 +178,7 @@ theorem wilson_converse_witness :
 /-- NEGATIVE for `wilson_converse`, dropping the named efficiency
 hypothesis `hfj` for household `j`. Household `i` is as in the witness.
 Household `j` instead has marginal utility `-exp x`, derivative `-exp x`,
-constant risk tolerance `1`, so cautiousness `0` against household `i`'s
+constant risk tolerance `-1`, so cautiousness `0` against household `i`'s
 `-1`. Every other hypothesis holds, `hfj` fails at `Y = 0`, and the
 common-cautiousness conclusion fails. -/
 theorem wilson_converse_NEGATIVE :
@@ -198,10 +198,10 @@ theorem wilson_converse_NEGATIVE :
       (1 : ℝ) * (fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)
         = (fun (Y : ℝ) => -(Y / 2)) Y) ∧
     (∀ (x : ℝ), (fun (x : ℝ) => -x) x * (fun _ => (-2 : ℝ)) x = -(fun (x : ℝ) => -2 * x) x) ∧
-    (∀ (x : ℝ), (fun _ => (1 : ℝ)) x * (fun (x : ℝ) => -Real.exp x) x
+    (∀ (x : ℝ), (fun _ => (-1 : ℝ)) x * (fun (x : ℝ) => -Real.exp x) x
       = -(fun (x : ℝ) => -Real.exp x) x) ∧
     (∀ (x : ℝ), HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
-    (∀ (x : ℝ), HasDerivAt (fun _ => (1 : ℝ)) ((fun _ => (0 : ℝ)) x) x) ∧
+    (∀ (x : ℝ), HasDerivAt (fun _ => (-1 : ℝ)) ((fun _ => (0 : ℝ)) x) x) ∧
     ¬ ∀ Y ∈ (Set.univ : Set ℝ),
       (fun _ => (-1 : ℝ)) (1 / 4 * Y + 0)
         = (fun _ => (0 : ℝ)) (1 / 2 * Y + 0) := by
@@ -214,25 +214,24 @@ theorem wilson_converse_NEGATIVE :
       HasDerivAt (fun (x : ℝ) => -Real.exp x)
         ((fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0) := by
     intro Y _
-    simpa using (hasDerivAt_neg' (Real.exp (1 / 2 * Y + 0))).comp (1 / 2 * Y + 0)
-      (Real.hasDerivAt_exp (1 / 2 * Y + 0))
+    simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
   have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
   have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
     ring
   have hTi : ∀ (x : ℝ), (fun (x : ℝ) => -x) x * (fun _ => (-2 : ℝ)) x
       = -(fun (x : ℝ) => -2 * x) x := fun (x : ℝ) => by ring
-  have hTj : ∀ (x : ℝ), (fun _ => (1 : ℝ)) x * (fun (x : ℝ) => -Real.exp x) x
+  have hTj : ∀ (x : ℝ), (fun _ => (-1 : ℝ)) x * (fun (x : ℝ) => -Real.exp x) x
       = -(fun (x : ℝ) => -Real.exp x) x := fun (x : ℝ) => by ring
   have hTi' : ∀ (x : ℝ), HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) x) x := by
     intro x
     exact hasDerivAt_neg' x
-  have hTj' : ∀ (x : ℝ), HasDerivAt (fun _ => (1 : ℝ)) ((fun _ => (0 : ℝ)) x) x :=
-    fun (x : ℝ) => hasDerivAt_const x 1
+  have hTj' : ∀ (x : ℝ), HasDerivAt (fun _ => (-1 : ℝ)) ((fun _ => (0 : ℝ)) x) x :=
+    fun (x : ℝ) => hasDerivAt_const x (-1)
   refine ⟨isOpen_univ, by norm_num, by norm_num, by norm_num,
     fun (x : ℝ) => by norm_num, hgi, hgj, hμ, hfi, ?_, hTi, hTj, hTi', hTj', ?_⟩
   · intro h
