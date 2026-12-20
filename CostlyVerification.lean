@@ -229,7 +229,7 @@ theorem townsend_witness :
     fin_cases s <;> norm_num
   have hIC : IC (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) {0} := by
     intro s s' hs' h
-    fin_cases s <;> fin_cases s' <;> simp at hs' <;> norm_num at h ⊢
+    fin_cases s <;> fin_cases s' <;> simp at hs' <;> norm_num
   have hLL : LL (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) := by
     intro s
     fin_cases s <;> constructor <;> norm_num
