@@ -768,6 +768,73 @@ theorem weight_pk_explicit (P : Set (S → ℝ)) (ε β : ℝ) (hε : 0 < ε) (h
     (fun a b ha0 ha1 hb0 hb1 =>
       WeightPkExplicit.scalar_ab K σ ε β hσ hK hε.le hεβ hβ1 hσa a b ha0 ha1 hb0 hb1) hne
 
+/-- **Stage 344 witness.**  Concrete two-good instance applying the headline
+`weight_pk_explicit`: the single unit price `![3/5, 4/5]`, `ε = 1/2`, `β = 4/5`,
+consumer `k = 0`.  Every hypothesis holds at these values, and the conclusion is
+the continuous, concave, strictly monotone utility maximised by the weight-`p_k`
+trade on the budget. -/
+theorem stage344_witness_weight_pk_explicit :
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        WeightPkReduction.dot p (fun s => p 0 * WeightPkReduction.dirk 0 p s) = 0 ∧
+        ∀ y, WeightPkReduction.dot p y ≤ 0 →
+          u y ≤ u (fun s => p 0 * WeightPkReduction.dirk 0 p s) :=
+  weight_pk_explicit {![3 / 5, 4 / 5]} (1 / 2) (4 / 5) (by norm_num) (by norm_num)
+    (by norm_num) 0
+    (by
+      intro q hq
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      norm_num [Fin.sum_univ_two])
+    (by
+      intro q hq s
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      fin_cases s <;> norm_num)
+    (by
+      intro q hq s
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      fin_cases s <;> norm_num)
+    (Set.singleton_nonempty _)
+
+/-- **Stage 344 NEGATIVE, dropping the named hypothesis
+`hP : ∀ q ∈ P, ∑ s, q s ^ 2 = 1` of `weight_pk_explicit`.**  Same two-good model
+with `ε = 1/2`, `β = 4/5`, `k = 0`, but the single price is `![1/2, 1/2]`, whose
+coordinates lie in `[ε, β]` while `∑ s, q s ^ 2 = 1/2 ≠ 1`.  The retained
+hypotheses hold, `hP` fails, and the conclusion fails: the budget component
+`dot p (fun s => p 0 * dirk 0 p s) = 0` would require `1/8 = 0`.  Composition
+with earlier stages is OPEN here: this module is Mathlib-only and repeats stages
+336 and 339 internally. -/
+theorem stage344_negative_drop_hP :
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 4 / 5) ∧ ((4 / 5 : ℝ) ^ 2 ≤ 1 - (1 / 2) ^ 2) ∧
+      (∀ q ∈ ({![1 / 2, 1 / 2]} : Set (Fin 2 → ℝ)), ∀ s, (1 / 2 : ℝ) ≤ q s) ∧
+      (∀ q ∈ ({![1 / 2, 1 / 2]} : Set (Fin 2 → ℝ)), ∀ s, q s ≤ (4 / 5 : ℝ)) ∧
+      ({![1 / 2, 1 / 2]} : Set (Fin 2 → ℝ)).Nonempty ∧
+      ¬ (∀ q ∈ ({![1 / 2, 1 / 2]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+      ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+        (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+        ∀ p ∈ ({![1 / 2, 1 / 2]} : Set (Fin 2 → ℝ)),
+          WeightPkReduction.dot p (fun s => p 0 * WeightPkReduction.dirk 0 p s) = 0 ∧
+          ∀ y, WeightPkReduction.dot p y ≤ 0 →
+            u y ≤ u (fun s => p 0 * WeightPkReduction.dirk 0 p s) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_, ?_, Set.singleton_nonempty _, ?_, ?_⟩
+  · intro q hq s
+    simp only [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  · intro q hq s
+    simp only [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  · intro h
+    have h1 := h ![1 / 2, 1 / 2] (by simp)
+    norm_num [Fin.sum_univ_two] at h1
+  · rintro ⟨u, -, -, -, hu⟩
+    have hdot := (hu ![1 / 2, 1 / 2] (by simp)).1
+    norm_num [WeightPkReduction.dot, WeightPkReduction.dirk, Fin.sum_univ_two] at hdot
+
 end WeightPkGlued
 
 end
@@ -803,3 +870,5 @@ end
 #print axioms WeightPkExplicit.L_bounds
 #print axioms WeightPkExplicit.sigma_symmetric
 #print axioms WeightPkGlued.weight_pk_explicit
+#print axioms WeightPkGlued.stage344_witness_weight_pk_explicit
+#print axioms WeightPkGlued.stage344_negative_drop_hP
