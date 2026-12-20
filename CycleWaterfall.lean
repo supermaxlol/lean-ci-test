@@ -169,7 +169,7 @@ per-unit net distribution is `2 - 98 / 2 = -47`. Date-1 resources then
 sum to `2 - 47 * 2 = -92` at any date-0 equilibrium, so no path
 satisfies the conclusion, for any data `D`. -/
 theorem waterfall_cycle_NEGATIVE :
-    ¬ (∀ t : ℕ, ∀ j : Unit,
+    ¬ (∀ _t : ℕ, ∀ j : Unit,
       ownerLoss (fun _ : Unit => (100 : ℝ)) (fun _ : Unit => (1 : ℝ)) 1
         (by norm_num) j ≤ (2 : ℝ) * 2) ∧
     CycleIterate.Admissible (fun _ : Unit => (2 : ℝ)) (fun _ : Fin 2 => (3 : ℝ))

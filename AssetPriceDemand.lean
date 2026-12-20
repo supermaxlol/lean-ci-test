@@ -219,7 +219,7 @@ theorem witness_qdem_continuousAt :
     refine ⟨q, ?_⟩
     funext j
     fin_cases j
-    simp [priceL_apply, qp, Fin.sum_univ_one]
+    simp [priceL_apply, qp]
   exact ⟨hπ, hu, he, hsurj,
     qdem_continuousAt _ hπ 1 (by norm_num) Real.log hu _ _ he hsurj _ hπ,
     qdem_opt _ hπ 1 (by norm_num) Real.log hu _ _ he hπ⟩
@@ -255,12 +255,14 @@ theorem qdem_opt_NEGATIVE :
       (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ)
       (qp (![0] : Fin 1 → ℝ) (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))) = 0 := by
     unfold qdem
-    rw [dif_neg]
-    rintro ⟨ψ, hψ, hq⟩
-    have h0 := congrFun hq 0
-    simp [qp, Fin.sum_univ_one] at h0
-    have hpos := hψ 0
-    linarith
+    split_ifs with h
+    · obtain ⟨ψ, hψ, hq⟩ := h
+      exfalso
+      have h0 := congrFun hq 0
+      simp [qp] at h0
+      have hpos := hψ 0
+      linarith
+    · rfl
   refine ⟨hπ, hu, he, by norm_num, fun hopt => ?_⟩
   obtain ⟨-, hpos, -, -⟩ := hopt
   rw [hqdem] at hpos

@@ -1,6 +1,6 @@
 import CycleIterate
 
-/-! Stage 406 (draft): ownership and governance on the repeated cycle.
+/-! Stage 406: ownership and governance on the repeated cycle.
 
 On the stage-400 path, ownership of enterprise `j` at date `t` is `a0 t i j` with
 `∑ i, a0 t i j = N j`. Three control rules are compared on that ownership state.
@@ -103,6 +103,79 @@ theorem cycle_shares {J S : Type*} [Fintype J] [Fintype S] [Nonempty H]
     exact share_nonneg (hN j) hnn i
   · exact share_sum (hN j) _ ((h t).2.2.2.1 j)
 
+
+/-- Non-vacuity witness for `cycle_shares`: two households, one issue
+of supply `2`, unit CRRA data, income `1`, net distribution `1 / 2`,
+initial resources `3` and ownership `1` each, so each household starts
+with share `1 / 2`. The headline gives the cycle with ownership shares
+a distribution at every date. -/
+theorem witness_cycle_shares :
+    ∃ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      (∀ t : ℕ, ∀ i : Fin 2, (D t i).delta = 1 ∧ (D t i).gamma = 1 ∧
+        ∀ s : Fin 2, (D t i).payoff s () = 1) ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            ∀ j : Unit, (∀ i : Fin 2,
+                0 ≤ share 2 (fun i : Fin 2 => a0 t i j) i) ∧
+              ∑ i : Fin 2, share 2 (fun i : Fin 2 => a0 t i j) i = 1 := by
+  refine ⟨fun (_ : ℕ) (_ : Fin 2) =>
+      ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+        fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+        by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+        fun _ => by norm_num, fun _ _ => by norm_num, by
+          intro a b h
+          funext j
+          cases j
+          have h0 := congrFun h 0
+          simpa using h0⟩, fun _ _ => ⟨rfl, rfl, fun _ => rfl⟩, ?_⟩
+  exact cycle_shares _ (fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (1 / 2 : ℝ))
+    (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+
+/-- NEGATIVE for `cycle_shares`, dropping the named hypothesis
+`h0 : CycleIterate.Admissible N e0 a00`, specifically its `e_pos`
+component. The same model with initial ownership `1` each (nonnegative
+and clearing supply `2`, checked below) but initial resources `-3`
+each: date-0 consumption is positive and clears against total
+resources `-6`, which is impossible, so no path satisfies the
+conclusion, for any data `D`. Shares of a negative-resource state are
+not a distribution the cycle can start from. -/
+theorem cycle_shares_NEGATIVE :
+    ¬ CycleIterate.Admissible (fun _ : Unit => (2 : ℝ))
+      (fun _ : Fin 2 => (-3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+    (∀ _i : Fin 2, ∀ _j : Unit, 0 ≤ (1 : ℝ)) ∧
+    (∀ _j : Unit, ∑ _i : Fin 2, (1 : ℝ) = 2) ∧
+    ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (-3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            ∀ j : Unit, (∀ i : Fin 2,
+                0 ≤ share 2 (fun i : Fin 2 => a0 t i j) i) ∧
+              ∑ i : Fin 2, share 2 (fun i : Fin 2 => a0 t i j) i = 1 := by
+  refine ⟨fun h => by
+      have hpos := h.e_pos 0
+      norm_num at hpos,
+    fun _ _ => by norm_num, fun _ => by norm_num [Fin.sum_univ_two], ?_⟩
+  rintro D ⟨e, a0, q, c, a, he0, -, ht⟩
+  have hcons : c 0 0 + c 0 1 = -(2 * 3) := by
+    have h := (ht 0).1.consumption_clears
+    rw [he0] at h
+    simpa [Fin.sum_univ_two] using h
+  have hp0 := (ht 0).1.consumption_positive 0
+  have hp1 := (ht 0).1.consumption_positive 1
+  linarith
 end CycleGovernance
 
 #print axioms CycleGovernance.share_sum
@@ -113,3 +186,5 @@ end CycleGovernance
 #print axioms CycleGovernance.issuance_dilutes
 #print axioms CycleGovernance.issuance_dilutes_strict
 #print axioms CycleGovernance.cycle_shares
+#print axioms CycleGovernance.witness_cycle_shares
+#print axioms CycleGovernance.cycle_shares_NEGATIVE
