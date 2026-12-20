@@ -755,6 +755,47 @@ theorem cycle_path : IsPath 3 (343 / 32768) 1 0 20 (5 / 16) cyc ∧ cyc 0 ≠ cy
 
 end
 
+
+/-- Non-vacuity witness for `fwd_existsUnique`: `γ = 1 / 2`, `β = 1`,
+`G = 1`, `μ = 0`, `e1 = 5`, `e2 = 1` and current balances `x = 2`. Every
+hypothesis is checked (in particular `Kc 1 1 0 = 1 > 0`) and the headline
+gives exactly one successor. -/
+theorem witness_fwd_existsUnique :
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    (0 < Kc 1 1 0) ∧ (0 < (2 : ℝ)) ∧ ((2 : ℝ) < 5) ∧
+    ∃! y : ℝ, 0 < y ∧ Av (1 / 2) 5 2 = Kc 1 1 0 * Bv (1 / 2) 1 1 y :=
+  ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num [Kc],
+    by norm_num, by norm_num,
+    fwd_existsUnique (1 / 2) 1 1 0 5 1 2 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num [Kc]) (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `fwd_existsUnique`, dropping the named hypothesis
+`hγ1 : γ < 1`. The same economy as the witness, but with `γ = 2`,
+satisfies every other hypothesis and the successor is not unique:
+`Av 2 5 2 = 2 / 9` and both `y = 1 / 2` and `y = 2` give
+`Bv 2 1 1 y = 2 / 9` (the multi-valued forward map of `fwd_multivalued`,
+at the explicit current balances `x = 2`). -/
+theorem fwd_existsUnique_NEGATIVE :
+    (0 < (2 : ℝ)) ∧ ¬ ((2 : ℝ) < 1) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    (0 < Kc 1 1 0) ∧ (0 < (2 : ℝ)) ∧ ((2 : ℝ) < 5) ∧
+    ¬ ∃! y : ℝ, 0 < y ∧ Av 2 5 2 = Kc 1 1 0 * Bv 2 1 1 y := by
+  have heq1 : Av 2 5 2 = Kc 1 1 0 * Bv 2 1 1 (1 / 2) := by
+    unfold Av Bv Kc
+    rw [rpow_neg_two (5 - 2) (by norm_num),
+      rpow_neg_two (1 + 1 * (1 / 2)) (by norm_num)]
+    norm_num
+  have heq2 : Av 2 5 2 = Kc 1 1 0 * Bv 2 1 1 2 := by
+    unfold Av Bv Kc
+    rw [rpow_neg_two (5 - 2) (by norm_num), rpow_neg_two (1 + 1 * 2) (by norm_num)]
+    norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num [Kc],
+    by norm_num, by norm_num, fun h => ?_⟩
+  obtain ⟨y, -, huniq⟩ := h
+  have h1 := huniq (1 / 2) ⟨by norm_num, heq1⟩
+  have h2 := huniq 2 ⟨by norm_num, heq2⟩
+  rw [← h1] at h2
+  norm_num at h2
+
 end MoneyDynamics
 
 #print axioms MoneyDynamics.Bv_unbounded
@@ -787,3 +828,5 @@ end MoneyDynamics
 #print axioms MoneyDynamics.Bv_two_example
 #print axioms MoneyDynamics.fwd_multivalued
 #print axioms MoneyDynamics.cycle_path
+#print axioms MoneyDynamics.witness_fwd_existsUnique
+#print axioms MoneyDynamics.fwd_existsUnique_NEGATIVE

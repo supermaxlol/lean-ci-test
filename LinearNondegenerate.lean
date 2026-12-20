@@ -1,7 +1,7 @@
 import PathUniquenessGeneral
 
 /-!
-# Stage 398 (draft): nondegeneracy of the no-issuance fixed point
+# Stage 398: nondegeneracy of the no-issuance fixed point
 
 Gap B (issuance with heterogeneous patience), step (i) of the small-issuance argument
 (NOTES finding 52). At the unique fixed point `ρ` of the stage-364 system with no issuance,
@@ -32,7 +32,7 @@ noncomputable def dG (N : ℕ) (π b : H → ℝ) (ρ X : ℕ → ℝ) (t : ℕ)
     - Tc N (fun k => b h ^ k) ρ t * Tc N (fun k => b h ^ k) X 0
         / Tc N (fun k => b h ^ k) ρ 0 ^ 2)
 
-/-- **Stage 398 (draft).** The linearised no-issuance system is nonsingular: any direction
+/-- **Stage 398.** The linearised no-issuance system is nonsingular: any direction
 `X` with `X 0 = 0` solving `p ρ_t^p X_t = ρ_t · dG_t(X)` for `1 ≤ t ≤ N` is zero. -/
 theorem lin_kernel_zero (N : ℕ) (π b : H → ℝ) (hbpos : ∀ h, 0 < b h) (hπ : ∀ h, 0 ≤ π h)
     (κ : ℝ) (hκ0 : 0 < κ) (hκ1 : κ < 1)
@@ -179,6 +179,85 @@ theorem lin_kernel_zero (N : ℕ) (π b : H → ℝ) (hbpos : ∀ h, 0 < b h) (h
   · rw [hk0, hX0]
   · exact hcore k hk0 hk
 
+/-- Non-vacuity witness for `lin_kernel_zero`: horizon `N = 1`, two
+households with weights `π = ![1, 5 / 8]` and patience `b = ![1, 4]`,
+`κ = 1 / 2` and constant fixed point `ρ = 1` (at date `1`,
+`G = 1 * (1 / 2) + (5 / 8) * (4 / 5) = 1 = ρ 1`). Every hypothesis is
+checked and the headline is applied to an arbitrary direction `X`. -/
+theorem witness_lin_kernel_zero :
+    (∀ h : Fin 2, 0 < (![1, 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 ≤ (![1, 5 / 8] : Fin 2 → ℝ) h) ∧
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧
+    IsFix 1 (![1, 5 / 8] : Fin 2 → ℝ)
+      (fun (h : Fin 2) (k : ℕ) => (![1, 4] : Fin 2 → ℝ) h ^ k) (1 / 2)
+      (fun _ : ℕ => (1 : ℝ)) ∧
+    ∀ X : ℕ → ℝ, X 0 = 0 →
+      (∀ t : ℕ, 1 ≤ t → t ≤ 1 →
+        (1 / 2 : ℝ)⁻¹ * (fun _ : ℕ => (1 : ℝ)) t ^ (1 / 2 : ℝ)⁻¹ * X t =
+          (fun _ : ℕ => (1 : ℝ)) t *
+            dG 1 (![1, 5 / 8] : Fin 2 → ℝ) (![1, 4] : Fin 2 → ℝ)
+              (fun _ : ℕ => (1 : ℝ)) X t) →
+      ∀ t : ℕ, t ≤ 1 → X t = 0 := by
+  have hf : IsFix 1 (![1, 5 / 8] : Fin 2 → ℝ)
+      (fun (h : Fin 2) (k : ℕ) => (![1, 4] : Fin 2 → ℝ) h ^ k) (1 / 2)
+      (fun _ : ℕ => (1 : ℝ)) := by
+    refine ⟨rfl, fun k _ => by norm_num, fun t ht1 ht2 => ?_⟩
+    interval_cases t
+    norm_num [G, Tc, Fin.sum_univ_two,
+      show Finset.Ico 1 (1 + 1) = {1} from by decide,
+      show Finset.Ico 0 (1 + 1) = {0, 1} from by decide]
+  refine ⟨fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num, by norm_num, by norm_num, hf,
+    fun X hX0 hlin => ?_⟩
+  exact lin_kernel_zero 1 (![1, 5 / 8] : Fin 2 → ℝ)
+    (![1, 4] : Fin 2 → ℝ) (fun h => by fin_cases h <;> norm_num)
+    (fun h => by fin_cases h <;> norm_num) (1 / 2) (by norm_num)
+    (by norm_num) (fun _ : ℕ => (1 : ℝ)) hf X hX0 hlin
+
+/-- NEGATIVE for `lin_kernel_zero`, dropping the named hypothesis
+`hκ1 : κ < 1`. The same weights, patience and fixed point `ρ = 1` with
+`κ = 20 / 7` satisfy every other hypothesis, but the direction
+`X = ![0, 1]` (as a sequence) with `X 0 = 0` solves the linearised
+equation at `t = 1`: both sides equal `7 / 20`, since
+`dG = 1 * (1 / 4) + (5 / 8) * (4 / 25) = 7 / 20`. So the kernel is
+nonzero without `κ < 1`. -/
+theorem lin_kernel_zero_NEGATIVE :
+    (∀ h : Fin 2, 0 < (![1, 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 ≤ (![1, 5 / 8] : Fin 2 → ℝ) h) ∧
+    (0 < (20 / 7 : ℝ)) ∧ ¬ ((20 / 7 : ℝ) < 1) ∧
+    IsFix 1 (![1, 5 / 8] : Fin 2 → ℝ)
+      (fun (h : Fin 2) (k : ℕ) => (![1, 4] : Fin 2 → ℝ) h ^ k) (20 / 7)
+      (fun _ : ℕ => (1 : ℝ)) ∧
+    (fun t : ℕ => if t = 0 then (0 : ℝ) else 1) 0 = 0 ∧
+    (∀ t : ℕ, 1 ≤ t → t ≤ 1 →
+      (20 / 7 : ℝ)⁻¹ * (fun _ : ℕ => (1 : ℝ)) t ^ (20 / 7 : ℝ)⁻¹ *
+          (fun t : ℕ => if t = 0 then (0 : ℝ) else 1) t =
+        (fun _ : ℕ => (1 : ℝ)) t *
+          dG 1 (![1, 5 / 8] : Fin 2 → ℝ) (![1, 4] : Fin 2 → ℝ)
+            (fun _ : ℕ => (1 : ℝ))
+            (fun t : ℕ => if t = 0 then (0 : ℝ) else 1) t) ∧
+    ¬ (∀ t : ℕ, t ≤ 1 →
+      (fun t : ℕ => if t = 0 then (0 : ℝ) else 1) t = 0) := by
+  have hf : IsFix 1 (![1, 5 / 8] : Fin 2 → ℝ)
+      (fun (h : Fin 2) (k : ℕ) => (![1, 4] : Fin 2 → ℝ) h ^ k) (20 / 7)
+      (fun _ : ℕ => (1 : ℝ)) := by
+    refine ⟨rfl, fun k _ => by norm_num, fun t ht1 ht2 => ?_⟩
+    interval_cases t
+    norm_num [G, Tc, Fin.sum_univ_two,
+      show Finset.Ico 1 (1 + 1) = {1} from by decide,
+      show Finset.Ico 0 (1 + 1) = {0, 1} from by decide]
+  refine ⟨fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num, by norm_num, by norm_num, hf,
+    rfl, fun t ht1 ht2 => ?_, fun h => by
+      have h1 := h 1 (by norm_num)
+      norm_num at h1⟩
+  interval_cases t
+  norm_num [dG, Tc, Fin.sum_univ_two,
+    show Finset.Ico 1 (1 + 1) = {1} from by decide,
+    show Finset.Ico 0 (1 + 1) = {0, 1} from by decide]
+
 #print axioms LinearNondegenerate.lin_kernel_zero
+#print axioms LinearNondegenerate.witness_lin_kernel_zero
+#print axioms LinearNondegenerate.lin_kernel_zero_NEGATIVE
 
 end LinearNondegenerate
