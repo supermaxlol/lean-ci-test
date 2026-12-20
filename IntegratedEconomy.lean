@@ -33,7 +33,7 @@ import EndToEndRun
 import CESExistence
 import GovernanceWelfare
 
-/-! Stage 433 (draft): the integrated productive-ownership economy in one environment.
+/-! Stage 433: the integrated productive-ownership economy in one environment.
 
 This file imports every stage 399–432 together, so all definitions and theorems are checked to
 coexist in one Lean environment (no clashes, one shared canonical state from stage 409).
@@ -109,6 +109,61 @@ theorem integrated_economy {H S S1 A Sh : Type*} [Fintype H] [Fintype S] [Nonemp
     fun t => e2e_replay hN G rule ω s0 t,
     fun ω' t h => e2e_nonanticipating hN G rule ω ω' s0 t h⟩
 
+
+/-- Witness (Stage 433): `integrated_economy` on the Stage 405 formation
+(price `2`, holdings `3` each, loss `8`, reserves and pool `0`) with the
+shared Stage 428 gate, constant rule and shock path: first-date loss
+accounting is exact and at every date shares sum to `1` with positive
+resources. Label remains PARTIAL: formation, rule, shocks and evidence are
+supplied. -/
+theorem stage433_witness_integrated :
+    let run : ℕ → State (Fin 2) Unit
+        (fun _ : Unit => VoluntaryPrimaryMarket.supply IntegratedExample.plan) :=
+      e2eRun (fun j : Unit => VoluntaryPrimaryMarket.supply_pos IntegratedExample.plan)
+        EvidenceGate.stage428Gate
+        (fun (_ : State (Fin 2) Unit
+            (fun _ : Unit => VoluntaryPrimaryMarket.supply IntegratedExample.plan))
+            (_ : Fin 2) => UncertainRun.stage427Inputs)
+        (fun _ : ℕ => 0)
+        (ofFormation IntegratedExample.plan IntegratedExample.economy (2 : ℝ)
+          (fun _ : Fin 2 => (3 : ℝ)) IntegratedExample.formation 0 (8 : ℝ)
+          (fun _ : Unit => (0 : ℝ)) (fun _ : Unit => by norm_num) (0 : ℝ)
+          (by norm_num))
+    (min (8 : ℝ) IntegratedExample.plan.buffer +
+        IntegratedCycle.firstLoss IntegratedExample.plan IntegratedExample.economy 0 8 +
+        IntegratedCycle.firstWriteOff IntegratedExample.plan IntegratedExample.economy
+          0 8 = 8) ∧
+      ∀ t : ℕ,
+        (∀ j : Unit, ∑ i : Fin 2,
+            CycleGovernance.share
+              (VoluntaryPrimaryMarket.supply IntegratedExample.plan)
+              (fun i : Fin 2 => (run t).ownership i j) i = 1) ∧
+          ∀ i : Fin 2, 0 < (run t).resources i := by
+  intro run
+  have h := integrated_economy IntegratedExample.plan IntegratedExample.economy
+    (2 : ℝ) (fun _ : Fin 2 => (3 : ℝ)) IntegratedExample.formation 0 (8 : ℝ)
+    (fun _ : Unit => (0 : ℝ)) (fun _ : Unit => by norm_num) (0 : ℝ) (by norm_num)
+    EvidenceGate.stage428Gate
+    (fun (_ : State (Fin 2) Unit
+        (fun _ : Unit => VoluntaryPrimaryMarket.supply IntegratedExample.plan))
+        (_ : Fin 2) => UncertainRun.stage427Inputs)
+    (fun _ : ℕ => 0)
+  exact ⟨h.1, h.2.2.2.1⟩
+
+/-- NEGATIVE (Stage 433): dropping the named hypothesis `he`
+(formation equilibrium, in particular clearing) in the same formation
+model: holdings `4` each against supply `6` give ownership shares summing
+to `4 / 3`, not `1`, so the date-`0` share invariant fails without it. -/
+theorem stage433_negative_drop_formation_equilibrium :
+    ¬ ∑ i : Fin 2,
+      CycleGovernance.share (VoluntaryPrimaryMarket.supply IntegratedExample.plan)
+        (fun i : Fin 2 =>
+          CycleHandoff.handoffOwnership (fun _ : Fin 2 => (4 : ℝ)) i ()) i = 1 := by
+  norm_num [CycleGovernance.share, VoluntaryPrimaryMarket.supply,
+    IntegratedExample.plan, CycleHandoff.handoffOwnership, Fin.sum_univ_two]
+
 end IntegratedEconomy
 
 #print axioms IntegratedEconomy.integrated_economy
+#print axioms IntegratedEconomy.stage433_witness_integrated
+#print axioms IntegratedEconomy.stage433_negative_drop_formation_equilibrium

@@ -1,6 +1,6 @@
 import LogUniqueness
 
-/-! Stage 429 (draft): uniqueness of the stage-414 multi-issue equilibrium WITH cross-price
+/-! Stage 429: uniqueness of the stage-414 multi-issue equilibrium WITH cross-price
 effects.
 
 Stage 425 proved uniqueness when demand for each issue depends only on its own price. Here
@@ -133,6 +133,50 @@ theorem ces_unique [Nonempty J] (θ K : J → ℝ) (hθ : ∀ j, 0 < θ j) (hK :
     q = q' :=
   cross_unique θ K hθ hK _ (ces_grossSubst hW hσ ha) (ces_scale ha) h h'
 
+
+/-- Witness (Stage 429): `ces_unique` with two issues, `θ = ![1, 2]`,
+`K = ![3, 4]`, CES wealth `12`, elasticity `σ = 2`, weights `![1, 3]`:
+any two equilibria have the same prices. -/
+theorem stage429_witness_ces_unique :
+    ∀ q q' : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (12 : ℝ) (2 : ℝ) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q →
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (12 : ℝ) (2 : ℝ) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q' →
+      q = q' := by
+  intro q q' h h'
+  exact ces_unique _ _ (fun j : Fin 2 => by fin_cases j <;> norm_num)
+    (fun j : Fin 2 => by fin_cases j <;> norm_num) (by norm_num) (by norm_num)
+    (fun k : Fin 2 => by fin_cases k <;> norm_num) h h'
+
+/-- NEGATIVE (Stage 429): dropping the named hypothesis `hsc`
+(`ScaleSpend`) of `cross_unique` in the same two-issue model with
+`θ = K = ![1, 1]`: flat demand `1` satisfies `GrossSubst` yet has
+equilibria at prices `![1, 1]` and `![2, 2]`, so uniqueness fails. -/
+theorem stage429_negative_drop_scale_spend :
+    GrossSubst (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) ∧
+      MultiJoint ![(1 : ℝ), 1] ![(1 : ℝ), 1]
+        (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) ![(1 : ℝ), 1] ∧
+      MultiJoint ![(1 : ℝ), 1] ![(1 : ℝ), 1]
+        (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) ![(2 : ℝ), 2] ∧
+      (![(1 : ℝ), 1] : Fin 2 → ℝ) ≠ ![(2 : ℝ), 2] := by
+  have hflat : ∀ c : Fin 2 → ℝ, (∀ j : Fin 2, 0 < c j) →
+      MultiJoint ![(1 : ℝ), 1] ![(1 : ℝ), 1]
+        (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) c := by
+    intro c hc
+    refine ⟨hc,
+      fun j : Fin 2 => supply_optimal (by fin_cases j <;> norm_num)
+        (by fin_cases j <;> norm_num) (hc j),
+      fun j : Fin 2 => by fin_cases j <;> norm_num [supplyAt],
+      fun j : Fin 2 => funded (by fin_cases j <;> norm_num)
+        (by fin_cases j <;> norm_num) (hc j)⟩
+  refine ⟨fun (_ : Fin 2 → ℝ) (_ : Fin 2 → ℝ) (_ : Fin 2) _ _ _ => by norm_num,
+    hflat _ (fun j : Fin 2 => by fin_cases j <;> norm_num),
+    hflat _ (fun j : Fin 2 => by fin_cases j <;> norm_num), ?_⟩
+  intro h
+  have h0 := congrFun h 0
+  norm_num at h0
+
 end CrossPriceUniqueness
 
 #print axioms CrossPriceUniqueness.no_rise
@@ -140,3 +184,5 @@ end CrossPriceUniqueness
 #print axioms CrossPriceUniqueness.ces_grossSubst
 #print axioms CrossPriceUniqueness.ces_scale
 #print axioms CrossPriceUniqueness.ces_unique
+#print axioms CrossPriceUniqueness.stage429_witness_ces_unique
+#print axioms CrossPriceUniqueness.stage429_negative_drop_scale_spend

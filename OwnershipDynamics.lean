@@ -609,6 +609,71 @@ theorem ex_unequal_rest (h : Fin 2) :
     Tp 1 (1 / 5) (1 / 2) φex ![1 / 5, 4 / 5] h = ![1 / 5, 4 / 5] h := by
   fin_cases h <;> norm_num [Tp, T, B, amp, φex, Fin.sum_univ_two]
 
+/-- Non-vacuity witness for `converges_tendsto`: two households, `g = 1`,
+`σ = 1 / 2`, `c = 1 / 2`, common saving rate `1 / 2`, starting distribution
+`(1 / 4, 3 / 4)` and long-run distribution `(1 / 2, 1 / 2)`. Every
+hypothesis is checked and the headline is applied to these objects. -/
+theorem witness_converges_tendsto :
+    (0 < (1 : ℝ)) ∧ (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧ (0 < (1 / 2 : ℝ)) ∧
+    ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (∀ h : Fin 2, 0 < (fun _ => (1 / 2 : ℝ)) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 4, 3 / 4] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 4, 3 / 4] : Fin 2 → ℝ) h = 1) ∧
+    (∀ h : Fin 2, 0 < (fun _ => (1 / 2 : ℝ)) h) ∧
+    (∑ h : Fin 2, (fun _ => (1 / 2 : ℝ)) h = 1) ∧
+    (∀ h : Fin 2, T 1 (1 / 2) (1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2) h =
+      (fun _ => 1 / 2) h) ∧
+    ∀ h : Fin 2, Tendsto
+      (fun n => orbit 1 (1 / 2) (1 / 2) (fun _ => 1 / 2) (![1 / 4, 3 / 4] : Fin 2 → ℝ) n h)
+      atTop (𝓝 ((fun _ => (1 / 2 : ℝ)) h)) := by
+  have hfix : ∀ h : Fin 2,
+      T 1 (1 / 2) (1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2) h =
+        (fun _ => 1 / 2) h :=
+    fun h => by norm_num [T, B, amp, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], fun _ => by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    by norm_num [Fin.sum_univ_two], fun _ => by norm_num,
+    by norm_num [Fin.sum_univ_two], hfix, fun h => ?_⟩
+  exact converges_tendsto 1 (1 / 2) (1 / 2) (fun _ => 1 / 2) (![1 / 4, 3 / 4] : Fin 2 → ℝ)
+    (fun _ => 1 / 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [Fintype.card_fin]) (fun _ => by norm_num)
+    (fun h => by fin_cases h <;> norm_num) (by norm_num [Fin.sum_univ_two])
+    (fun _ => by norm_num) (by norm_num [Fin.sum_univ_two]) hfix h
+
+/-- NEGATIVE for `converges_tendsto`, dropping the named hypothesis
+`hσ : 0 < σ`. The same economy with `σ = 0` satisfies every other
+hypothesis, including that `(1 / 2, 1 / 2)` is a rest point, but with no
+issued share the step is the identity on distributions, so the path from
+`(1 / 4, 3 / 4)` stays there and does not converge to `(1 / 2, 1 / 2)`. -/
+theorem converges_tendsto_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ ¬ (0 < (0 : ℝ)) ∧ ((0 : ℝ) ≤ 1) ∧ (0 < (1 / 2 : ℝ)) ∧
+    ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (∀ h : Fin 2, 0 < (fun _ => (1 / 2 : ℝ)) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 4, 3 / 4] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 4, 3 / 4] : Fin 2 → ℝ) h = 1) ∧
+    (∀ h : Fin 2, 0 < (fun _ => (1 / 2 : ℝ)) h) ∧
+    (∑ h : Fin 2, (fun _ => (1 / 2 : ℝ)) h = 1) ∧
+    (∀ h : Fin 2, T 1 0 (1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2) h =
+      (fun _ => 1 / 2) h) ∧
+    ¬ ∀ h : Fin 2, Tendsto
+      (fun n => orbit 1 0 (1 / 2) (fun _ => 1 / 2) (![1 / 4, 3 / 4] : Fin 2 → ℝ) n h)
+      atTop (𝓝 ((fun _ => (1 / 2 : ℝ)) h)) := by
+  have hfix : ∀ h : Fin 2,
+      T 1 0 (1 / 2) (fun _ => 1 / 2) (fun _ => 1 / 2) h = (fun _ => 1 / 2) h :=
+    fun h => by norm_num [T, B, amp, Fin.sum_univ_two]
+  have hfix0 : ∀ h : Fin 2,
+      T 1 0 (1 / 2) (fun _ => 1 / 2) (![1 / 4, 3 / 4] : Fin 2 → ℝ) h = (![1 / 4, 3 / 4] : Fin 2 → ℝ) h :=
+    fun h => by fin_cases h <;> norm_num [T, B, amp, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], fun _ => by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    by norm_num [Fin.sum_univ_two], fun _ => by norm_num,
+    by norm_num [Fin.sum_univ_two], hfix, fun hT => ?_⟩
+  have hlim := hT 0
+  simp only [orbit_fixed 1 0 (1 / 2) (fun _ => 1 / 2) (![1 / 4, 3 / 4] : Fin 2 → ℝ) hfix0]
+    at hlim
+  have heq := tendsto_nhds_unique tendsto_const_nhds hlim
+  norm_num at heq
+
 end OwnershipDynamics
 
 end
@@ -632,3 +697,5 @@ end
 #print axioms OwnershipDynamics.threshold_equalizes
 #print axioms OwnershipDynamics.ex_equal_rest
 #print axioms OwnershipDynamics.ex_unequal_rest
+#print axioms OwnershipDynamics.witness_converges_tendsto
+#print axioms OwnershipDynamics.converges_tendsto_NEGATIVE
