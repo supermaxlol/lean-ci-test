@@ -767,6 +767,114 @@ theorem mantel_finite_endow [Nonempty O] (p : O → S → ℝ) (hp : ∀ k s, 0 
     have h3 := he i s
     linarith
 
+/-- Non-vacuity witness for `mantel_finite_endow`. Two goods, one price
+vector `![3 / 5, 4 / 5]` (strictly positive, squared length `1`, injective
+on the one-element index), excess demand `![4, -3]`, which obeys Walras'
+law: `3 / 5 * 4 + 4 / 5 * (-3) = 0`. Every hypothesis holds and the
+headline is applied. Composition with earlier stages is OPEN: this module
+imports only Mathlib and reproduces stage 326 internally; inside the
+module `mantel_finite_endow` uses `mantel_finite_unique`,
+`endow_transfer` and the `eu_*` lemmas. -/
+theorem mantel_finite_endow_witness :
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    (∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k) = 0) ∧
+    ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ) (M : ℝ), 0 ≤ M ∧
+      ∀ (lam : ℝ) (e : Fin 2 → Fin 2 → ℝ), 0 < lam → (∀ i s, lam * M ≤ e i s) →
+        (∀ i, Continuous (eu (u i) (e i) lam)) ∧
+        (∀ i, ConcaveOn ℝ Set.univ (eu (u i) (e i) lam)) ∧
+        (∀ i (y z : Fin 2 → ℝ), (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+          eu (u i) (e i) lam y < eu (u i) (e i) lam z) ∧
+        (∀ k s, ∑ i, ((e i s + lam * x i k s) - e i s)
+          = lam * (fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k s) ∧
+        (∀ i k s, 0 ≤ e i s + lam * x i k s) ∧
+        (∀ i k, dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+          (fun s => e i s + lam * x i k s)
+          = dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (e i)) ∧
+        (∀ i k c, dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) c
+            ≤ dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (e i) →
+          c ≠ (fun s => e i s + lam * x i k s) →
+          eu (u i) (e i) lam c < eu (u i) (e i) lam (fun s => e i s + lam * x i k s)) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+    intro k s
+    fin_cases s <;> norm_num
+  have hunit : ∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+      = 1 := by
+    intro k
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hinj : Function.Injective
+      (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+    intro a b _
+    exact Subsingleton.elim a b
+  have hW : ∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k) = 0 := by
+    intro k
+    simp [dot, Fin.sum_univ_two]
+    norm_num
+  exact ⟨hp, hunit, hinj, hW,
+    mantel_finite_endow (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) hp hunit hinj
+      (fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) hW⟩
+
+/-- NEGATIVE for `mantel_finite_endow`, dropping the named Walras
+hypothesis `hW`. Same price vector, but excess demand `![1, 0]`, whose
+value at the price is `3 / 5 ≠ 0`. No utilities, trades and bound `M`
+meet the conclusion: at scale `lam = 1` with every endowment coordinate
+equal to `M`, the aggregate clause makes the net trades sum to `![1, 0]`
+while each consumer's budget clause makes each net trade worth `0` at
+the price, and budget-balanced trades cannot sum to a demand violating
+Walras' law. -/
+theorem mantel_finite_endow_NEGATIVE :
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    ¬ (∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) k) = 0) ∧
+    ¬ ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ) (M : ℝ), 0 ≤ M ∧
+      ∀ (lam : ℝ) (e : Fin 2 → Fin 2 → ℝ), 0 < lam → (∀ i s, lam * M ≤ e i s) →
+        (∀ i, Continuous (eu (u i) (e i) lam)) ∧
+        (∀ i, ConcaveOn ℝ Set.univ (eu (u i) (e i) lam)) ∧
+        (∀ i (y z : Fin 2 → ℝ), (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+          eu (u i) (e i) lam y < eu (u i) (e i) lam z) ∧
+        (∀ k s, ∑ i, ((e i s + lam * x i k s) - e i s)
+          = lam * (fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) k s) ∧
+        (∀ i k s, 0 ≤ e i s + lam * x i k s) ∧
+        (∀ i k, dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+          (fun s => e i s + lam * x i k s)
+          = dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (e i)) ∧
+        (∀ i k c, dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) c
+            ≤ dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (e i) →
+          c ≠ (fun s => e i s + lam * x i k s) →
+          eu (u i) (e i) lam c < eu (u i) (e i) lam (fun s => e i s + lam * x i k s)) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+    intro k s
+    fin_cases s <;> norm_num
+  have hunit : ∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+      = 1 := by
+    intro k
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hinj : Function.Injective
+      (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+    intro a b _
+    exact Subsingleton.elim a b
+  refine ⟨hp, hunit, hinj, ?_, ?_⟩
+  · intro h
+    have := h 0
+    simp [dot, Fin.sum_univ_two] at this
+  · rintro ⟨u, x, M, -, h⟩
+    obtain ⟨-, -, -, hagg, -, hbud, -⟩ :=
+      h 1 (fun _ _ => M) (by norm_num) (fun i s => by simp)
+    have ha0 := hagg 0 0
+    have ha1 := hagg 0 1
+    have hb0 := hbud 0 0
+    have hb1 := hbud 1 0
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at ha0 ha1
+    simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hb0 hb1
+    linarith
+
 end MantelFiniteEndow
 
 end
@@ -802,3 +910,5 @@ end
 #print axioms MantelFiniteEndow.dot_scale
 #print axioms MantelFiniteEndow.endow_transfer
 #print axioms MantelFiniteEndow.mantel_finite_endow
+#print axioms MantelFiniteEndow.mantel_finite_endow_witness
+#print axioms MantelFiniteEndow.mantel_finite_endow_NEGATIVE

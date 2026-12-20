@@ -705,6 +705,83 @@ theorem infinite_equilibrium_low (g σ c γ bmin : ℝ) (b x0 : H → ℝ) (hg :
     (fun h => Finset.le_sup' f (Finset.mem_univ h))
     ((Finset.sup'_lt_iff _).2 fun h _ => hcond h) hfin
 
+/-- Non-vacuity witness for `finite_equilibrium`: two households with
+patience factors `4` and `1 / 4`, `g = 1`, `σ = 1 / 2`, `c = 1 / 2`,
+`γ = 1` and equal starting shares. Every hypothesis is checked and the
+headline is applied to these objects. -/
+theorem witness_finite_equilibrium :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
+    (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < (![4, 1 / 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1) ∧
+    ∃ M : ℝ, 1 ≤ M ∧ ∀ N : ℕ, ∃ (x : ℕ → Fin 2 → ℝ) (Q : ℕ → ℝ),
+      IsEqN 1 (1 / 2) (1 / 2) 1 (![4, 1 / 4] : Fin 2 → ℝ) (![1 / 2, 1 / 2] : Fin 2 → ℝ) N x Q ∧
+      ∀ t, 1 ≤ Q t ∧ Q t ≤ M := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    by norm_num [Fin.sum_univ_two], ?_⟩
+  exact finite_equilibrium 1 (1 / 2) (1 / 2) 1 ![4, 1 / 4] ![1 / 2, 1 / 2]
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [Fintype.card_fin]) (by norm_num)
+    (fun h => by fin_cases h <;> norm_num)
+    (fun h => by fin_cases h <;> norm_num) (by norm_num [Fin.sum_univ_two])
+
+/-- NEGATIVE for `finite_equilibrium`, dropping the named hypothesis
+`hσ1 : σ ≤ 1`. The same economy with issued share `σ = 10` satisfies every
+other hypothesis, but no equilibrium with returns bounded below by `1`
+exists already at horizon `2`: with `γ = 1` the saving rates are
+`(20 / 21, 5 / 21)` at date `0` and `(4 / 5, 1 / 5)` at date `1`
+whatever the returns, the date-`1` distribution is forced to
+`(-7 / 10, 17 / 10)`, so aggregate saving at date `1` is `-11 / 50` and
+the date-`1` return `1 / B` is negative. -/
+theorem finite_equilibrium_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (10 : ℝ)) ∧ ¬ ((10 : ℝ) ≤ 1) ∧
+    (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < (![4, 1 / 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1) ∧
+    ¬ ∃ M : ℝ, 1 ≤ M ∧ ∀ N : ℕ, ∃ (x : ℕ → Fin 2 → ℝ) (Q : ℕ → ℝ),
+      IsEqN 1 10 (1 / 2) 1 (![4, 1 / 4] : Fin 2 → ℝ) (![1 / 2, 1 / 2] : Fin 2 → ℝ) N x Q ∧
+      ∀ t, 1 ≤ Q t ∧ Q t ≤ M := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    by norm_num [Fin.sum_univ_two], ?_⟩
+  rintro ⟨M, -, hN⟩
+  obtain ⟨x, Q, hE, hQ⟩ := hN 2
+  have hsav0 : savN 1 ![4, 1 / 4] 2 Q 0 = ![20 / 21, 5 / 21] := by
+    funext h
+    fin_cases h
+    · show (4 : ℝ) * Q 0 ^ ex 1 * (1 + 4 * Q 1 ^ ex 1 * (1 + 0)) /
+          (1 + 4 * Q 0 ^ ex 1 * (1 + 4 * Q 1 ^ ex 1 * (1 + 0))) =
+        ![20 / 21, 5 / 21] 0
+      norm_num [ex]
+    · show (1 / 4 : ℝ) * Q 0 ^ ex 1 * (1 + (1 / 4) * Q 1 ^ ex 1 * (1 + 0)) /
+          (1 + (1 / 4) * Q 0 ^ ex 1 * (1 + (1 / 4) * Q 1 ^ ex 1 * (1 + 0))) =
+        ![20 / 21, 5 / 21] 1
+      norm_num [ex]
+  have hsav1 : savN 1 ![4, 1 / 4] 2 Q 1 = ![4 / 5, 1 / 5] := by
+    funext h
+    fin_cases h
+    · show (4 : ℝ) * Q 1 ^ ex 1 * (1 + 0) /
+          (1 + 4 * Q 1 ^ ex 1 * (1 + 0)) = ![4 / 5, 1 / 5] 0
+      norm_num [ex]
+    · show (1 / 4 : ℝ) * Q 1 ^ ex 1 * (1 + 0) /
+          (1 + (1 / 4) * Q 1 ^ ex 1 * (1 + 0)) = ![4 / 5, 1 / 5] 1
+      norm_num [ex]
+  have hx1 : x 1 = T 1 10 (1 / 2) (savN 1 ![4, 1 / 4] 2 Q 0) (x 0) :=
+    (hE.2 0 (by norm_num)).1
+  have hQ1 : Q 1 = 1 / B (savN 1 ![4, 1 / 4] 2 Q 1) (x 1) :=
+    (hE.2 1 (by norm_num)).2
+  have hB : B (savN 1 ![4, 1 / 4] 2 Q 1) (x 1) = -11 / 50 := by
+    rw [hx1, hE.1, hsav0, hsav1]
+    norm_num [B, T, amp, Fin.sum_univ_two]
+  have hge := (hQ 1).1
+  rw [hQ1, hB] at hge
+  norm_num at hge
+
 end FiniteHorizonPath
 
 end
@@ -723,3 +800,5 @@ end
 #print axioms FiniteHorizonPath.infinite_equilibrium_of
 #print axioms FiniteHorizonPath.infinite_equilibrium
 #print axioms FiniteHorizonPath.infinite_equilibrium_low
+#print axioms FiniteHorizonPath.witness_finite_equilibrium
+#print axioms FiniteHorizonPath.finite_equilibrium_NEGATIVE

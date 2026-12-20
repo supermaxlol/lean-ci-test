@@ -189,6 +189,62 @@ theorem saver_bellman_eq (β R W : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hR : 0 <
   rw [e] at h
   linarith
 
+/-- Non-vacuity witness for `mdp_bellman`: two states and two actions,
+reward `r x a = x + a` (state and action read as numbers), deterministic
+transition to the chosen action, discount factor `β = 1 / 2`. Every
+hypothesis holds and the headline is applied to these objects. -/
+theorem witness_mdp_bellman :
+    (0 ≤ (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧
+    (∀ (_x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
+    (∀ (_x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
+    ∃ V : Fin 2 → ℝ,
+      bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) (1 / 2) V = V ∧
+      (∀ W, bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) (1 / 2) W = W → W = V) ∧
+      (∀ v0, Tendsto (fun n => (bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) (1 / 2))^[n] v0)
+        atTop (𝓝 V)) ∧
+      (∀ x a, (x.val : ℝ) + (a.val : ℝ)
+          + (1 / 2) * ∑ y, (if y = a then (1 : ℝ) else 0) * V y ≤ V x) ∧
+      ∃ π : Fin 2 → Fin 2, ∀ x, V x = (x.val : ℝ) + ((π x).val : ℝ)
+        + (1 / 2) * ∑ y, (if y = π x then (1 : ℝ) else 0) * V y := by
+  have hP : ∀ (x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0) := by
+    intro x a y; split_ifs <;> norm_num
+  have hPsum : ∀ (x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1 := by
+    intro x a; fin_cases a <;> simp
+  exact ⟨by norm_num, by norm_num, hP, hPsum,
+    mdp_bellman _ _ (1 / 2) (by norm_num) (by norm_num) hP hPsum⟩
+
+/-- NEGATIVE for `mdp_bellman`, dropping the named hypothesis
+`hβ1 : β < 1`. The same reward and transition with no discounting,
+`β = 1`, satisfy every other hypothesis, but no value function exists:
+in state `1`, action `1` pays `2` and returns to state `1`, so the
+dominance leg would give `2 + V 1 ≤ V 1`. -/
+theorem mdp_bellman_NEGATIVE :
+    (0 ≤ (1 : ℝ)) ∧ ¬ ((1 : ℝ) < 1) ∧
+    (∀ (_x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
+    (∀ (_x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
+    ¬ ∃ V : Fin 2 → ℝ,
+      bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) 1 V = V ∧
+      (∀ W, bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) 1 W = W → W = V) ∧
+      (∀ v0, Tendsto (fun n => (bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
+          (fun _ a y => if y = a then (1 : ℝ) else 0) 1)^[n] v0)
+        atTop (𝓝 V)) ∧
+      (∀ x a, (x.val : ℝ) + (a.val : ℝ)
+          + 1 * ∑ y, (if y = a then (1 : ℝ) else 0) * V y ≤ V x) ∧
+      ∃ π : Fin 2 → Fin 2, ∀ x, V x = (x.val : ℝ) + ((π x).val : ℝ)
+        + 1 * ∑ y, (if y = π x then (1 : ℝ) else 0) * V y := by
+  refine ⟨by norm_num, by norm_num,
+    fun x a y => by split_ifs <;> norm_num,
+    fun x a => by fin_cases a <;> simp, ?_⟩
+  rintro ⟨V, -, -, -, hdom, -⟩
+  have h := hdom 1 1
+  simp at h
+  linarith
+
 end BellmanContraction
 
 end
@@ -202,3 +258,5 @@ end
 #print axioms BellmanContraction.saver_gap
 #print axioms BellmanContraction.saver_bellman_le
 #print axioms BellmanContraction.saver_bellman_eq
+#print axioms BellmanContraction.witness_mdp_bellman
+#print axioms BellmanContraction.mdp_bellman_NEGATIVE
