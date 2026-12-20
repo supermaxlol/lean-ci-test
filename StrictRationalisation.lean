@@ -526,6 +526,188 @@ theorem strict_rationalisation (hU : Continuous U) (hl : Continuous lam) (hpr : 
     fun p y hy hne => unique_max hU hl hpr hx hφc hφ0 hφpos (fun p => (hlam p).le) hmargin p y
       hy hne⟩
 
+/-- Non-vacuity witness for `strict_rationalisation`: two observations
+(`P = Fin 2`, `n = 2`) with potentials `U = 0`, multipliers `lam = 1`,
+prices `![![1, 2], ![2, 1]]` and observed bundles `![![2, 1], ![1, 2]]`.
+The slack is `0` on the diagonal and `1` off it, so it is strict
+whenever the bundles differ. Every hypothesis is checked and the
+headline is applied. -/
+theorem witness_strict_rationalisation :
+    Continuous (fun _ : Fin 2 => (0 : ℝ)) ∧
+    Continuous (fun _ : Fin 2 => (1 : ℝ)) ∧
+    Continuous (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) ∧
+    Continuous (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) ∧
+    (∀ p : Fin 2, 0 < (fun _ : Fin 2 => (1 : ℝ)) p) ∧
+    (∀ (p : Fin 2) (i : Fin 2),
+      0 < (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p i) ∧
+    (∀ p p' : Fin 2, (fun _ : Fin 2 => (0 : ℝ)) p ≤
+      (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+        ∑ i : Fin 2, (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p' i *
+          ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p i -
+            (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' i)) ∧
+    (∀ p p' : Fin 2,
+      (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p ≠
+        (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' →
+      (fun _ : Fin 2 => (0 : ℝ)) p <
+        (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+          ∑ i : Fin 2, (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p' i *
+            ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p i -
+              (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' i)) ∧
+    ∃ φ : (Fin 2 → ℝ) → ℝ,
+      StrictConcaveOn ℝ univ
+        (u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+          (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+          (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) φ) ∧
+      StrictMono
+        (u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+          (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+          (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) φ) ∧
+      (∀ p : Fin 2,
+        u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+            (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) φ
+            ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p) =
+          (fun _ : Fin 2 => (0 : ℝ)) p) ∧
+      ∀ (p : Fin 2) (y : Fin 2 → ℝ),
+        (∑ i : Fin 2, (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p i *
+          (y i - (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p i)) ≤ 0 →
+        y ≠ (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p →
+        u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+            (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) φ y <
+          u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+            (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) φ
+            ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p) := by
+  have hU : Continuous (fun _ : Fin 2 => (0 : ℝ)) :=
+    continuous_of_discreteTopology
+  have hl : Continuous (fun _ : Fin 2 => (1 : ℝ)) :=
+    continuous_of_discreteTopology
+  have hpr : Continuous (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) :=
+    continuous_of_discreteTopology
+  have hx : Continuous (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) :=
+    continuous_of_discreteTopology
+  have hlam : ∀ p : Fin 2, 0 < (fun _ : Fin 2 => (1 : ℝ)) p :=
+    fun _ => by norm_num
+  have hpr0 : ∀ (p : Fin 2) (i : Fin 2),
+      0 < (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p i :=
+    fun p i => by fin_cases p <;> fin_cases i <;> norm_num
+  have hs0 : ∀ p p' : Fin 2, (fun _ : Fin 2 => (0 : ℝ)) p ≤
+      (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+        ∑ i : Fin 2, (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p' i *
+          ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p i -
+            (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' i) :=
+    fun p p' => by
+      fin_cases p <;> fin_cases p' <;> norm_num [Fin.sum_univ_two]
+  have hs : ∀ p p' : Fin 2,
+      (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p ≠
+        (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' →
+      (fun _ : Fin 2 => (0 : ℝ)) p <
+        (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+          ∑ i : Fin 2, (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) p' i *
+            ((![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p i -
+              (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ) p' i) := by
+    intro p p' hne
+    fin_cases p <;> fin_cases p'
+    · exact absurd rfl hne
+    · norm_num [Fin.sum_univ_two]
+    · norm_num [Fin.sum_univ_two]
+    · exact absurd rfl hne
+  refine ⟨hU, hl, hpr, hx, hlam, hpr0, hs0, hs, ?_⟩
+  exact strict_rationalisation (n := 2) (P := Fin 2)
+    (U := fun _ : Fin 2 => (0 : ℝ)) (lam := fun _ : Fin 2 => (1 : ℝ))
+    (pr := (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ))
+    (x := (![![2, 1], ![1, 2]] : Fin 2 → Fin 2 → ℝ))
+    hU hl hpr hx hlam hpr0 hs0 hs
+
+/-- NEGATIVE for `strict_rationalisation`, dropping the named
+hypothesis `hpr0 : ∀ p i, 0 < pr p i`. With zero prices, constant
+observed bundle `![1, 2]`, `U = 0` and `lam = 1`, every other
+hypothesis holds (the strict slack is vacuous), but the conclusion
+fails: the budget constraint is vacuous at zero prices, so unique
+maximality at `![1, 2]` contradicts strict monotonicity at the larger
+bundle `![2, 3]`. -/
+theorem strict_rationalisation_NEGATIVE :
+    Continuous (fun _ : Fin 2 => (0 : ℝ)) ∧
+    Continuous (fun _ : Fin 2 => (1 : ℝ)) ∧
+    Continuous (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) ∧
+    Continuous (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) ∧
+    (∀ p : Fin 2, 0 < (fun _ : Fin 2 => (1 : ℝ)) p) ∧
+    ¬ (∀ (p : Fin 2) (i : Fin 2),
+      0 < (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) p i) ∧
+    (∀ p p' : Fin 2, (fun _ : Fin 2 => (0 : ℝ)) p ≤
+      (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+        ∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) p' i *
+          ((fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p i -
+            (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p' i)) ∧
+    (∀ p p' : Fin 2,
+      (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p ≠
+        (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p' →
+      (fun _ : Fin 2 => (0 : ℝ)) p <
+        (fun _ : Fin 2 => (0 : ℝ)) p' + (fun _ : Fin 2 => (1 : ℝ)) p' *
+          ∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) p' i *
+            ((fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p i -
+              (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p' i)) ∧
+    ¬ ∃ φ : (Fin 2 → ℝ) → ℝ,
+      StrictConcaveOn ℝ univ
+        (u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+          (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ) ∧
+      StrictMono
+        (u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+          (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ) ∧
+      (∀ p : Fin 2,
+        u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+            (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+            ((fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p) =
+          (fun _ : Fin 2 => (0 : ℝ)) p) ∧
+      ∀ (p : Fin 2) (y : Fin 2 → ℝ),
+        (∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) p i *
+          (y i - (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p i)) ≤ 0 →
+        y ≠ (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p →
+        u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+            (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ y <
+          u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+            (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+            ((fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) p) := by
+  refine ⟨continuous_of_discreteTopology, continuous_of_discreteTopology,
+    continuous_of_discreteTopology, continuous_of_discreteTopology,
+    fun _ => by norm_num, ?_, fun p p' => by norm_num [Fin.sum_univ_two],
+    fun p p' hne => absurd rfl hne, ?_⟩
+  · intro h
+    have h00 := h 0 0
+    norm_num at h00
+  · rintro ⟨φ, -, hmono, -, hmax⟩
+    have hlt : u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+        (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+        (![2, 3] : Fin 2 → ℝ) <
+      u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+        (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+        (![1, 2] : Fin 2 → ℝ) :=
+      hmax 0 (![2, 3] : Fin 2 → ℝ) (by norm_num [Fin.sum_univ_two])
+        (by
+          intro h
+          have h0 := congrFun h 0
+          norm_num at h0)
+    have hlt2 : u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+        (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+        (![1, 2] : Fin 2 → ℝ) <
+      u (fun _ : Fin 2 => (0 : ℝ)) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ))
+        (fun _ : Fin 2 => (![1, 2] : Fin 2 → ℝ)) φ
+        (![2, 3] : Fin 2 → ℝ) :=
+      hmono (by
+        rw [Pi.lt_def]
+        exact ⟨fun i => by fin_cases i <;> norm_num, 0, by norm_num⟩)
+    linarith
+
 end StrictRationalisation
 
 #print axioms StrictRationalisation.attain
@@ -544,3 +726,5 @@ end StrictRationalisation
 #print axioms StrictRationalisation.exists_L
 #print axioms StrictRationalisation.exists_phi
 #print axioms StrictRationalisation.strict_rationalisation
+#print axioms StrictRationalisation.witness_strict_rationalisation
+#print axioms StrictRationalisation.strict_rationalisation_NEGATIVE

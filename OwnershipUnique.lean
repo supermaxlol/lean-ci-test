@@ -135,8 +135,114 @@ theorem optimal_is_share (π Y x ω : S → ℝ) (u m h : ℝ → ℝ) (w : ℝ)
     exact le_of_eq (Finset.sum_congr rfl (fun s _ => by ring)))
   linarith
 
+/-- Witness for `optimal_is_share`: log utility, probabilities `1/2, 1/2`,
+output `2, 4`, share `w = 1/2`, bundle and endowment `![1, 2]`. Every
+hypothesis is proved for these concrete objects, then the headline is
+applied. -/
+theorem witness_optimal_is_share :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧ (0 : ℝ) < 1 / 2 ∧
+    (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b)) ∧
+    (∀ y : ℝ, 0 < y → 1 / (1 / 2 * y) = 1 / (1 / 2 : ℝ) * (1 / y)) ∧
+    (0 : ℝ) ≤ 1 / (1 / 2 : ℝ) ∧
+    (∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s) ∧
+    (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+        * (![1, 2] : Fin 2 → ℝ) s
+      = 1 / 2 * ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+        * (1 / (![2, 4] : Fin 2 → ℝ) s) * (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+        * (![1, 2] : Fin 2 → ℝ) s
+      ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+        * (![1, 2] : Fin 2 → ℝ) s) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s) * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * (![1, 2] : Fin 2 → ℝ) s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![1, 2] : Fin 2 → ℝ) s)) ∧
+    ∀ s, (![1, 2] : Fin 2 → ℝ) s = 1 / 2 * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hsg : ∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b) :=
+    fun a b ha hb hab => HomotheticFixedClaim.log_strict_supergradient a b ha hb hab
+  have hhom : ∀ y : ℝ, 0 < y → 1 / (1 / 2 * y) = 1 / (1 / 2 : ℝ) * (1 / y) := by
+    intro y hy; field_simp
+  have hx : ∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hwdef : ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+        * (![1, 2] : Fin 2 → ℝ) s
+      = 1 / 2 * ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+        * (1 / (![2, 4] : Fin 2 → ℝ) s) * (![2, 4] : Fin 2 → ℝ) s := by
+    norm_num [Fin.sum_univ_two]
+  have hopt : ∀ x' : Fin 2 → ℝ, (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s) * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * (![1, 2] : Fin 2 → ℝ) s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![1, 2] : Fin 2 → ℝ) s) := by
+    intro x' hx' hbud'
+    have h1 : Real.log (x' 0) ≤ Real.log 1 + 1 / (1 : ℝ) * (x' 0 - 1) := by
+      by_cases h : x' 0 = 1
+      · rw [h]; norm_num
+      · exact (hsg (x' 0) 1 (hx' 0) one_pos h).le
+    have h2 : Real.log (x' 1) ≤ Real.log 2 + 1 / (2 : ℝ) * (x' 1 - 2) := by
+      by_cases h : x' 1 = 2
+      · rw [h]; norm_num
+      · exact (hsg (x' 1) 2 (hx' 1) (by norm_num) h).le
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud' ⊢
+    norm_num at hbud' h1 h2 ⊢
+    linarith
+  exact ⟨hπ, hY, by norm_num, hsg, hhom, by norm_num, hx, hwdef, le_rfl, hopt,
+    optimal_is_share _ _ _ _ Real.log (fun y => 1 / y) (fun v => 1 / v) (1 / 2)
+      hπ hY (by norm_num) hsg hhom (by norm_num) hx hwdef le_rfl hopt⟩
+
+/-- NEGATIVE for `optimal_is_share`, dropping the named hypothesis `hsg`
+(strict supergradient). Same probabilities and output, but linear felicity
+`u c = c` with `m = h = 1`, bundle and endowment `![3/2, 1]`, `w = 5/12`.
+Every other hypothesis holds, including optimality, but the bundle is not
+the share bundle. -/
+theorem optimal_is_share_NEGATIVE :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧ (0 : ℝ) < 5 / 12 ∧
+    ¬ (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b → a < b + 1 * (a - b)) ∧
+    (∀ y : ℝ, 0 < y → (1 : ℝ) = 1 * 1) ∧ (0 : ℝ) ≤ 1 ∧
+    (∀ s, 0 < (![3 / 2, 1] : Fin 2 → ℝ) s) ∧
+    (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1 * (![3 / 2, 1] : Fin 2 → ℝ) s
+      = 5 / 12 * ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1
+        * (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1 * (![3 / 2, 1] : Fin 2 → ℝ) s
+      ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1 * (![3 / 2, 1] : Fin 2 → ℝ) s) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1 * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * 1 * (![3 / 2, 1] : Fin 2 → ℝ) s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![3 / 2, 1] : Fin 2 → ℝ) s) ∧
+    ¬ ∀ s, (![3 / 2, 1] : Fin 2 → ℝ) s = 5 / 12 * (![2, 4] : Fin 2 → ℝ) s := by
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num, by norm_num, ?_,
+    fun y _ => by norm_num, by norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    by norm_num [Fin.sum_univ_two], le_rfl, ?_, ?_⟩
+  · intro hsg
+    have h := hsg 2 1 (by norm_num) one_pos (by norm_num)
+    norm_num at h
+  · intro x' _ hbud'
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud' ⊢
+    linarith
+  · intro hcon
+    have h := hcon 0
+    norm_num at h
+
 end OwnershipUnique
 
 end
 
 #print axioms OwnershipUnique.optimal_is_share
+#print axioms OwnershipUnique.witness_optimal_is_share
+#print axioms OwnershipUnique.optimal_is_share_NEGATIVE

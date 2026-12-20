@@ -164,6 +164,201 @@ theorem tolerance_sum {I : Type*} [Fintype I] (g h T : I → ℝ → ℝ) (μ μ
     ← Finset.sum_mul, Finset.sum_neg_distrib, hsum]
   ring
 
+
+/-- Non-vacuity witness for `wilson_converse_all`. Two households:
+marginal utilities `-2x` and `-x`, derivatives `-2` and `-1`, risk
+tolerances both `-x`, sharing slopes `1 / 4` and `1 / 2`, intercepts `0`,
+weights `1`, common value `-Y / 2` on the whole line. Every hypothesis
+holds and the headline is applied. -/
+theorem wilson_converse_all_witness :
+    IsOpen (Set.univ : Set ℝ) ∧
+    (∀ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i ≠ 0) ∧
+    (∀ i : Fin 2, (![1 / 4, 1 / 2] : Fin 2 → ℝ) i ≠ 0) ∧
+    (∀ (i : Fin 2) (x : ℝ), (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+      ≠ 0) ∧
+    (∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (((![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+            + (![0, 0] : Fin 2 → ℝ) i))
+        ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+          + (![0, 0] : Fin 2 → ℝ) i)) ∧
+    (∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y) ∧
+    (∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      (![1, 1] : Fin 2 → ℝ) i
+          * (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i
+            ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+              + (![0, 0] : Fin 2 → ℝ) i)
+        = (fun Y : ℝ => -(Y / 2)) Y) ∧
+    (∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x
+        * (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+      = -(![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x) ∧
+    (∀ (i : Fin 2) (x : ℝ), HasDerivAt (((![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
+      ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x) x) ∧
+    ∀ (i j : Fin 2), ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y + (![0, 0] : Fin 2 → ℝ) i)
+        = (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) j
+            ((![1 / 4, 1 / 2] : Fin 2 → ℝ) j * Y
+              + (![0, 0] : Fin 2 → ℝ) j) := by
+  have hlam : ∀ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i ≠ 0 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hb : ∀ i : Fin 2, (![1 / 4, 1 / 2] : Fin 2 → ℝ) i ≠ 0 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hh : ∀ (i : Fin 2) (x : ℝ),
+      (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x ≠ 0 := by
+    intro i x
+    fin_cases i <;> norm_num
+  have hg : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (((![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+            + (![0, 0] : Fin 2 → ℝ) i))
+        ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+          + (![0, 0] : Fin 2 → ℝ) i) := by
+    intro i
+    fin_cases i
+    · intro Y _
+      simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
+    · intro Y _
+      simpa using hasDerivAt_neg' (1 / 2 * Y + 0)
+  have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
+    intro Y _
+    simpa [neg_div] using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+  have hf : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      (![1, 1] : Fin 2 → ℝ) i
+          * (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i
+            ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+              + (![0, 0] : Fin 2 → ℝ) i)
+        = (fun Y : ℝ => -(Y / 2)) Y := by
+    intro i
+    fin_cases i <;> intro Y _ <;>
+      simp <;>
+      ring
+  have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x
+        * (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+      = -(![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x := by
+    intro i x
+    fin_cases i <;> simp
+    ring
+  have hT' : ∀ (i : Fin 2) (x : ℝ),
+      HasDerivAt (((![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x)
+        x := by
+    intro i x
+    fin_cases i <;> simpa using hasDerivAt_neg' x
+  exact ⟨isOpen_univ, hlam, hb, hh, hg, hμ, hf, hT, hT',
+    wilson_converse_all
+      (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)
+      (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)
+      (![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)
+      (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)
+      (fun Y : ℝ => -(Y / 2)) (fun _ : ℝ => (-1 / 2 : ℝ))
+      (![1, 1] : Fin 2 → ℝ) (![1 / 4, 1 / 2] : Fin 2 → ℝ)
+      (![0, 0] : Fin 2 → ℝ) (Set.univ : Set ℝ) isOpen_univ hlam hb hh hg hμ
+      hf hT hT'⟩
+
+/-- NEGATIVE for `wilson_converse_all`, dropping the named efficiency
+hypothesis `hf`. Household `0` is as in the witness. Household `1` instead
+has marginal utility `-exp x`, derivative `-exp x`, constant risk tolerance
+`-1`, so cautiousness `0` against household `0`'s `-1`. Every other
+hypothesis holds, `hf` fails for household `1` at `Y = 0`, and the common
+cautiousness conclusion fails. -/
+theorem wilson_converse_all_NEGATIVE :
+    IsOpen (Set.univ : Set ℝ) ∧
+    (∀ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i ≠ 0) ∧
+    (∀ i : Fin 2, (![1 / 4, 1 / 2] : Fin 2 → ℝ) i ≠ 0) ∧
+    (∀ (i : Fin 2) (x : ℝ),
+      (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
+        ≠ 0) ∧
+    (∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (((![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+            + (![0, 0] : Fin 2 → ℝ) i))
+        ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+          + (![0, 0] : Fin 2 → ℝ) i)) ∧
+    (∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y) ∧
+    ¬ (∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      (![1, 1] : Fin 2 → ℝ) i
+          * (![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i
+            ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+              + (![0, 0] : Fin 2 → ℝ) i)
+        = (fun Y : ℝ => -(Y / 2)) Y) ∧
+    (∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+        * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
+      = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x) ∧
+    (∀ (i : Fin 2) (x : ℝ),
+      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i x) x) ∧
+    ¬ ∀ (i j : Fin 2), ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y + (![0, 0] : Fin 2 → ℝ) i)
+        = (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) j
+            ((![1 / 4, 1 / 2] : Fin 2 → ℝ) j * Y
+              + (![0, 0] : Fin 2 → ℝ) j) := by
+  have hlam : ∀ i : Fin 2, (![1, 1] : Fin 2 → ℝ) i ≠ 0 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hb : ∀ i : Fin 2, (![1 / 4, 1 / 2] : Fin 2 → ℝ) i ≠ 0 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hh : ∀ (i : Fin 2) (x : ℝ),
+      (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
+        ≠ 0 := by
+    intro i x
+    fin_cases i
+    · simp
+    · simp only [Matrix.cons_val_succ', Matrix.cons_val_fin_one]
+      exact neg_ne_zero.mpr (Real.exp_pos x).ne'
+  have hg : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (((![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i
+          ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+            + (![0, 0] : Fin 2 → ℝ) i))
+        ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
+          + (![0, 0] : Fin 2 → ℝ) i) := by
+    intro i
+    fin_cases i
+    · intro Y _
+      simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
+    · intro Y _
+      simpa [Pi.neg_def] using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
+  have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
+      HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
+    intro Y _
+    simpa [neg_div] using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+  have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+        * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
+      = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x := by
+    intro i x
+    fin_cases i <;> simp
+    ring
+  have hT' : ∀ (i : Fin 2) (x : ℝ),
+      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
+        ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i x)
+        x := by
+    intro i x
+    fin_cases i
+    · simpa using hasDerivAt_neg' x
+    · simpa using hasDerivAt_const x (-1 : ℝ)
+  refine ⟨isOpen_univ, hlam, hb, hh, hg, hμ, ?_, hT, hT', ?_⟩
+  · intro h
+    have := h (1 : Fin 2) (0 : ℝ) (Set.mem_univ (0 : ℝ))
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      at this
+    norm_num at this
+  · intro h
+    have := h (0 : Fin 2) (1 : Fin 2) (0 : ℝ) (Set.mem_univ (0 : ℝ))
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      at this
+    norm_num at this
+
 end WilsonMany
 
 end
@@ -172,3 +367,5 @@ end
 #print axioms WilsonMany.common_cautiousness
 #print axioms WilsonMany.wilson_hara_all
 #print axioms WilsonMany.tolerance_sum
+#print axioms WilsonMany.wilson_converse_all_witness
+#print axioms WilsonMany.wilson_converse_all_NEGATIVE
