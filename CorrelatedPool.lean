@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 420 (draft): correlated losses and the limits of pooling.
+/-! Stage 420: correlated losses and the limits of pooling.
 
 A protection pool has `n ≥ 1` members. Each member's loss has variance `σ² ≥ 0`, and any two
 members' losses have correlation `ρ ∈ [0, 1]` (equicorrelation). The variance of the pool's
@@ -85,6 +85,37 @@ and no pool goes below 1/4. -/
 theorem example_100 : share 100 1 (1 / 4) = 103 / 400 := by
   rw [share_eq (by norm_num)]; norm_num
 
+
+/-- Non-vacuity witness for `floor` and `share_antitone`: `100`
+members, variance `σ2 = 1`, correlation `ρ = 1 / 4`. Per-member
+variance share is `103 / 400`, above the correlation floor `1 / 4`,
+below the `10`-member share, and the boundary cases are
+`share 100 1 0 = 1 / 100` (independence) and `share 100 1 1 = 1`
+(perfect correlation). -/
+theorem witness_share_antitone :
+    share 100 1 (1 / 4) = 103 / 400 ∧
+    (1 / 4 : ℝ) * 1 ≤ share 100 1 (1 / 4) ∧
+    share 100 1 (1 / 4) ≤ share 10 1 (1 / 4) ∧
+    share 100 1 0 = 1 / 100 ∧
+    share 100 1 1 = 1 := by
+  refine ⟨example_100, floor (by norm_num) (by norm_num) (by norm_num),
+    share_antitone (by norm_num) (by norm_num) (by norm_num) (by norm_num),
+    ?_, perfect (by norm_num) 1⟩
+  have h := independent (n := 100) (by norm_num) (1 : ℝ)
+  norm_num at h
+  exact h
+
+/-- NEGATIVE for `floor`, dropping the named hypothesis `hρ1 : ρ ≤ 1`.
+Same `100` members and `σ2 = 1` with correlation `ρ = 2`: the share is
+`(1 + 99 * 2) / 100 = 199 / 100 < 2 = ρ * σ2`, so the correlation
+floor fails outside the correlation range. -/
+theorem floor_NEGATIVE :
+    ¬ ((2 : ℝ) ≤ 1) ∧
+    ¬ (2 : ℝ) * 1 ≤ share 100 1 2 := by
+  have h := share_eq (n := 100) (by norm_num) (1 : ℝ) (2 : ℝ)
+  refine ⟨by norm_num, ?_⟩
+  rw [h]
+  norm_num
 end CorrelatedPool
 
 #print axioms CorrelatedPool.cov_diag
@@ -96,3 +127,5 @@ end CorrelatedPool
 #print axioms CorrelatedPool.perfect
 #print axioms CorrelatedPool.share_antitone
 #print axioms CorrelatedPool.example_100
+#print axioms CorrelatedPool.witness_share_antitone
+#print axioms CorrelatedPool.floor_NEGATIVE

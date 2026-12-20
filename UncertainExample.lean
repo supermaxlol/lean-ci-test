@@ -1,7 +1,7 @@
 import MultiPeriodTrace
 import GovernanceWelfare
 
-/-! Stage 434 (draft): exact example under uncertainty with alternative governance rules.
+/-! Stage 434: exact example under uncertainty with alternative governance rules.
 
 Same economy as stage 423: households (5, 0), (3, 5), (2, 5) units of farm and workshop, 10
 units each, outputs (2, 1), farm reserve 1, pool resources 6 at date 2. Date 1 is normal and
@@ -132,6 +132,31 @@ theorem next_resources_pos :
       (∀ i, 0 < 1 + (![10, 7, 5] : Fin 3 → ℝ) i / 2) := by
   refine ⟨?_, ?_, ?_⟩ <;> intro i <;> fin_cases i <;> norm_num
 
+
+/-- Witness (Stage 434): `expected_total` and `reinvest_shares` on the
+fixture: the expected pro-rata distribution over the good and bad states
+totals `28`, and reinvesting the good-state distribution `![10, 11, 9]`
+gives farm shares summing to `1`. -/
+theorem stage434_witness_expected_reinvest :
+    (∑ i : Fin 3, ((1 / 2 : ℝ) * dist hold (net L1 B out N 6 (by norm_num)) i +
+        (1 / 2 : ℝ) * dist hold (net L2 B out N 6 (by norm_num)) i) = 28) ∧
+      ∑ i : Fin 3,
+        CycleGovernance.share (∑ k : Fin 3, units (![(10 : ℝ), 11, 9] : Fin 3 → ℝ) k)
+          (units (![(10 : ℝ), 11, 9] : Fin 3 → ℝ)) i = 1 := by
+  exact ⟨expected_total,
+    reinvest_shares (![(10 : ℝ), 11, 9] : Fin 3 → ℝ)
+      (fun i : Fin 3 => by fin_cases i <;> norm_num)⟩
+
+/-- NEGATIVE (Stage 434): dropping the named hypothesis `hd`
+(distributions are nonnegative) of `reinvest_shares` in the same fixture:
+distribution `![-20, -12, -8]` makes every reinvested unit holding `0`,
+so the shares sum to `0`, not `1`. -/
+theorem stage434_negative_drop_dist_nonneg :
+    ¬ ∑ i : Fin 3,
+      CycleGovernance.share (∑ k : Fin 3, units (![(-20 : ℝ), -12, -8] : Fin 3 → ℝ) k)
+        (units (![(-20 : ℝ), -12, -8] : Fin 3 → ℝ)) i = 1 := by
+  norm_num [units, hold, CycleGovernance.share, Fin.sum_univ_three]
+
 end UncertainExample
 
 #print axioms UncertainExample.good_net
@@ -149,3 +174,5 @@ end UncertainExample
 #print axioms UncertainExample.good_net_noReserve
 #print axioms UncertainExample.reinvest_shares
 #print axioms UncertainExample.next_resources_pos
+#print axioms UncertainExample.stage434_witness_expected_reinvest
+#print axioms UncertainExample.stage434_negative_drop_dist_nonneg

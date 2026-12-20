@@ -1,6 +1,7 @@
 import EvidenceGate
+import UncertainRun
 
-/-! Stage 430 (draft): general end-to-end run: uncertainty, governance rule, protection,
+/-! Stage 430: general end-to-end run: uncertainty, governance rule, protection,
 evidence gating and audit, for any number of households, enterprises and dates.
 
 Stage 423 checked one fixed three-household trace number by number. Here nothing is fixed:
@@ -132,6 +133,76 @@ theorem e2e_nonanticipating (hN : ∀ j, 0 < N j) (G : Gate A J)
         else e2eRun hN G P ω' s0 t)
     rw [ih, h t (Nat.lt_succ_self t)]
 
+
+/-- Witness (Stage 430): `e2e_invariants` and `e2e_replay` on the shared
+model (Stage 427 state and inputs, Stage 428 gate, constant rule and shock
+path) at date `3`: shares sum to `1`, resources are positive, and replaying
+the record reproduces the date-`3` state. -/
+theorem stage430_witness_e2e_invariants_replay :
+    let hN : ∀ j : Unit, 0 < (fun _ : Unit => (6 : ℝ)) j :=
+      fun _ : Unit => by norm_num
+    let P : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) → Fin 2 →
+        Inputs (Fin 2) Unit Unit :=
+      fun (_ : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ))) (_ : Fin 2) =>
+        UncertainRun.stage427Inputs
+    let ω : ℕ → Fin 2 := fun _ : ℕ => 0
+    (∀ j : Unit, ∑ i : Fin 2,
+        CycleGovernance.share ((fun _ : Unit => (6 : ℝ)) j)
+          (fun i : Fin 2 =>
+            (e2eRun hN EvidenceGate.stage428Gate P ω UncertainRun.stage427State 3).ownership
+              i j) i = 1) ∧
+      (∀ i : Fin 2,
+        0 < (e2eRun hN EvidenceGate.stage428Gate P ω UncertainRun.stage427State 3).resources
+          i) ∧
+      replay hN UncertainRun.stage427State
+          (log EvidenceGate.stage428Gate
+            (chosenIn hN EvidenceGate.stage428Gate P ω UncertainRun.stage427State) 3) =
+        e2eRun hN EvidenceGate.stage428Gate P ω UncertainRun.stage427State 3 := by
+  intro hN P ω
+  exact ⟨(e2e_invariants hN EvidenceGate.stage428Gate P ω
+      UncertainRun.stage427State 3).1,
+    (e2e_invariants hN EvidenceGate.stage428Gate P ω
+      UncertainRun.stage427State 3).2,
+    e2e_replay hN EvidenceGate.stage428Gate P ω UncertainRun.stage427State 3⟩
+
+/-- NEGATIVE (Stage 430): dropping the named hypothesis `hc`
+(`Cert G t`) of `e2e_interface` in the same model, with settlement evidence
+removed from the shared gate: date `0` is not certified and the run is held
+at the initial state instead of taking the market step (whose reserve would
+be `3`, not the held reserve `5`). -/
+theorem stage430_negative_drop_cert :
+    let hN : ∀ j : Unit, 0 < (fun _ : Unit => (6 : ℝ)) j :=
+      fun _ : Unit => by norm_num
+    let G : Gate (Fin 2) Unit :=
+      { EvidenceGate.stage428Gate with settled := fun _ : ℕ => False }
+    let P : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) → Fin 2 →
+        Inputs (Fin 2) Unit Unit :=
+      fun (_ : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ))) (_ : Fin 2) =>
+        UncertainRun.stage427Inputs
+    let ω : ℕ → Fin 2 := fun _ : ℕ => 0
+    ¬ Cert G 0 ∧
+      e2eRun hN G P ω UncertainRun.stage427State 1 = UncertainRun.stage427State ∧
+      e2eRun hN G P ω UncertainRun.stage427State 1 ≠
+        step hN (P UncertainRun.stage427State (ω 0)) UncertainRun.stage427State := by
+  intro hN G P ω
+  have hcert : ¬ Cert G 0 := fun h => h.2.2
+  have hheld : e2eRun hN G P ω UncertainRun.stage427State 1 =
+      UncertainRun.stage427State := by
+    classical
+    show (if Cert G 0 then
+        step hN (P (e2eRun hN G P ω UncertainRun.stage427State 0) (ω 0))
+          (e2eRun hN G P ω UncertainRun.stage427State 0)
+      else e2eRun hN G P ω UncertainRun.stage427State 0) =
+        UncertainRun.stage427State
+    simp [e2eRun, hcert]
+  refine ⟨hcert, hheld, ?_⟩
+  intro heq
+  have hres := congrArg
+    (fun s : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) => s.reserve ()) heq
+  rw [hheld] at hres
+  norm_num [CanonicalState.step, UncertainRun.stage427State,
+    UncertainRun.stage427Inputs] at hres
+
 end EndToEndRun
 
 #print axioms EndToEndRun.e2e_eq_gated
@@ -141,3 +212,5 @@ end EndToEndRun
 #print axioms EndToEndRun.e2e_replay
 #print axioms EndToEndRun.e2e_log_prefix
 #print axioms EndToEndRun.e2e_nonanticipating
+#print axioms EndToEndRun.stage430_witness_e2e_invariants_replay
+#print axioms EndToEndRun.stage430_negative_drop_cert

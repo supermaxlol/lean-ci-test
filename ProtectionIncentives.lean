@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 411 (draft): pricing protection contributions, moral hazard and verification.
+/-! Stage 411: pricing protection contributions, moral hazard and verification.
 
 A member of a mutual protection pool faces a loss `L > 0` that occurs with probability
 `p e` depending on effort `e ∈ {0, 1}`; effort lowers the loss probability
@@ -133,6 +133,37 @@ theorem example_verified_full :
     verifiedCost example_risk 1 true ≤ verifiedCost example_risk 1 false := by
   rw [verified_effort_iff]; norm_num [example_risk]
 
+
+/-- Non-vacuity witness for `ic_iff_le_max` on `example_risk` (loss
+`10`, probabilities `3 / 10` without effort and `1 / 10` with, effort
+cost `1`): maximal incentive-compatible coverage is `1 / 2`, at
+coverage `1 / 2` and contribution `1 / 10` effort is weakly chosen,
+the retained share is `1 / 2`, and the fair contribution at that
+coverage is `1 / 2`. -/
+theorem witness_ic_iff_le_max :
+    maxCoverage example_risk = 1 / 2 ∧
+    cost example_risk (1 / 2) (1 / 10) true ≤
+      cost example_risk (1 / 2) (1 / 10) false ∧
+    1 - maxCoverage example_risk = 1 / 2 ∧
+    fair example_risk (1 / 2) = 1 / 2 :=
+  ⟨example_max_coverage,
+    (ic_iff_le_max example_risk (1 / 2) (1 / 10)).mpr (by
+      rw [example_max_coverage]),
+    by rw [example_max_coverage]; norm_num,
+    by norm_num [fair, example_risk]⟩
+
+/-- NEGATIVE for `ic_iff_le_max`, dropping the named bound
+`α ≤ maxCoverage R` on the right of the equivalence. Same
+`example_risk` at full coverage `α = 1` and contribution `1 / 10`:
+`1 ≤ maxCoverage example_risk = 1 / 2` fails, and effort is not
+chosen — shirking is strictly cheaper, by
+`full_coverage_moral_hazard`. -/
+theorem ic_iff_le_max_NEGATIVE :
+    ¬ ((1 : ℝ) ≤ maxCoverage example_risk) ∧
+    ¬ cost example_risk 1 (1 / 10) true ≤ cost example_risk 1 (1 / 10) false := by
+  refine ⟨by rw [example_max_coverage]; norm_num, fun h => ?_⟩
+  have hlt := full_coverage_moral_hazard example_risk (1 / 10)
+  linarith
 end ProtectionIncentives
 
 #print axioms ProtectionIncentives.full_coverage_moral_hazard
@@ -144,3 +175,5 @@ end ProtectionIncentives
 #print axioms ProtectionIncentives.verified_full_first_best
 #print axioms ProtectionIncentives.example_max_coverage
 #print axioms ProtectionIncentives.example_verified_full
+#print axioms ProtectionIncentives.witness_ic_iff_le_max
+#print axioms ProtectionIncentives.ic_iff_le_max_NEGATIVE

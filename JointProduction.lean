@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 408 (draft): joint same-date equilibrium of production and ownership demand.
+/-! Stage 408: joint same-date equilibrium of production and ownership demand.
 
 Closes the sequential gap of stage 407 for one issue at one date. An enterprise chooses
 capacity `k ∈ [0, K]` to maximise `q k − k² / (2θ)` at the market price `q`, taking `q`
@@ -157,9 +157,103 @@ theorem joint_every_date (E : ℕ → Economy I S) (θ K q0 : ℕ → ℝ)
   choose q k a h using fun t => joint_exists (E t) (hθ t) (hK t) (hq0 t) (hd t)
   exact ⟨q, k, a, h⟩
 
+
+/-- Non-vacuity witness for `joint_exists`: two buyers with cash `3`
+and unit curvatures, income, weight and output, technology `θ = 1`,
+capacity bound `K = 10`. At price `q0 = 1` each buyer's score at
+holding `1` is `1 - 1 / 2 = 1 / 2 > 0`, so aggregate demand exceeds
+`2 > 0`; the headline gives a same-date joint equilibrium of production
+and ownership demand. -/
+theorem witness_joint_exists :
+    ∃ E : Economy (Fin 2) (Fin 2),
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      0 < aggregate E 1 ∧
+      ∃ q k a, Joint E 1 10 q k a := by
+  refine ⟨⟨fun _ : Fin 2 =>
+        ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+          by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ => by norm_num⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    fun _ => rfl, ?_, ?_⟩
+  · have hdem : ∀ i : Fin 2, 1 < demand
+        ((⟨fun _ : Fin 2 =>
+            ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+              fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+              by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+              fun _ => by norm_num, fun _ => by norm_num⟩,
+          fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num,
+          fun _ _ => rfl⟩ : Economy (Fin 2) (Fin 2)).buyers i) 1 := by
+      intro i
+      refine positive_score_below _ (by norm_num) ⟨by norm_num, ?_⟩ ?_
+      · norm_num [current]
+      · norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one]
+    unfold aggregate
+    rw [Fin.sum_univ_two]
+    linarith [hdem 0, hdem 1]
+  · refine joint_exists (θ := (1 : ℝ)) (K := (10 : ℝ)) (q0 := (1 : ℝ)) _
+      (by norm_num) (by norm_num) (by norm_num) ?_
+    have hdem : ∀ i : Fin 2, 1 < demand
+        ((⟨fun _ : Fin 2 =>
+            ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+              fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+              by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+              fun _ => by norm_num, fun _ => by norm_num⟩,
+          fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num,
+          fun _ _ => rfl⟩ : Economy (Fin 2) (Fin 2)).buyers i) 1 := by
+      intro i
+      refine positive_score_below _ (by norm_num) ⟨by norm_num, ?_⟩ ?_
+      · norm_num [current]
+      · norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one]
+    unfold aggregate
+    rw [Fin.sum_univ_two]
+    linarith [hdem 0, hdem 1]
+
+/-- NEGATIVE for `joint_exists`, dropping the named hypothesis
+`hK : 0 < K`. The same economy, with aggregate demand at price `1`
+positive as checked below, and `θ = 1`, but capacity bound `K = -1`:
+a joint equilibrium would need capacity `k ∈ Icc 0 (-1)`, which is
+empty, so none exists. -/
+theorem joint_exists_NEGATIVE :
+    ∃ E : Economy (Fin 2) (Fin 2),
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      0 < aggregate E 1 ∧
+      ¬ (0 < (-1 : ℝ)) ∧
+      ¬ ∃ q k a, Joint E 1 (-1) q k a := by
+  refine ⟨⟨fun _ : Fin 2 =>
+        ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+          by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ => by norm_num⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    fun _ => rfl, ?_, by norm_num, ?_⟩
+  · have hdem : ∀ i : Fin 2, 1 < demand
+        ((⟨fun _ : Fin 2 =>
+            ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+              fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+              by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+              fun _ => by norm_num, fun _ => by norm_num⟩,
+          fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num,
+          fun _ _ => rfl⟩ : Economy (Fin 2) (Fin 2)).buyers i) 1 := by
+      intro i
+      refine positive_score_below _ (by norm_num) ⟨by norm_num, ?_⟩ ?_
+      · norm_num [current]
+      · norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one]
+    unfold aggregate
+    rw [Fin.sum_univ_two]
+    linarith [hdem 0, hdem 1]
+  · rintro ⟨q, k, a, hj⟩
+    have hk := hj.cap_mem
+    simp only [Set.mem_Icc] at hk
+    linarith
 end JointProduction
 
 #print axioms JointProduction.supply_optimal
 #print axioms JointProduction.joint_exists
 #print axioms JointProduction.discrete_menu_no_joint
 #print axioms JointProduction.joint_every_date
+#print axioms JointProduction.witness_joint_exists
+#print axioms JointProduction.joint_exists_NEGATIVE

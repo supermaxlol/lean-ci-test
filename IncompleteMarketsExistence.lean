@@ -909,6 +909,108 @@ theorem equilibrium_of_zero_excess {I : Type*} [Fintype I] [Nonempty S] (i0 : I)
   rw [(hi i).1 s]
   exact (hO i).2.1 s
 
+/-- Non-vacuity witness for `dem_continuousAt`: one state, one asset paying
+`1`, probability `![1]`, log utility (`γ = 1`), endowment portfolio `![1]`
+paying a positive amount, and state price `ψ0 = ![1]`. Every hypothesis is
+checked and the headline is applied to these objects. -/
+theorem witness_dem_continuousAt :
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s) ∧
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧
+    ContinuousAt (dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)) (![1] : Fin 1 → ℝ) := by
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
+  exact ⟨hπ, by norm_num, hu, he, hπ,
+    dem_continuousAt (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) he (![1] : Fin 1 → ℝ) hπ⟩
+
+/-- NEGATIVE for `dem_continuousAt`, dropping the named hypothesis
+`hψ0 : ∀ s, 0 < ψ0 s`. The same economy at the zero state price
+`ψ0 = fun _ => 0` satisfies every other hypothesis, but demand is not
+continuous there: at every strictly positive price `t` the budget binds
+and demand is `![1]`, while at price zero there is no optimal payoff at
+all (doubling any marketed payoff is still affordable and strictly
+better), so demand is `0` by definition. Along prices `(1 / 2) ^ n`
+demand is constantly `![1]` and does not converge to `0`. -/
+theorem dem_continuousAt_NEGATIVE :
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s) ∧
+    ¬ (∀ s : Fin 1, 0 < (fun _ => (0 : ℝ)) s) ∧
+    ¬ ContinuousAt (dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ))
+      (fun _ => 0) := by
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
+  have hdem_pos : ∀ t : ℝ, 0 < t →
+      dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) (fun _ => t) = (![1] : Fin 1 → ℝ) := by
+    intro t ht
+    have hspec := dem_spec (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) (![1] : Fin 1 → ℝ) he
+    have hb := budget_binds (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) (![1] : Fin 1 → ℝ) he _ hspec
+    obtain ⟨⟨θ, hθ⟩, -, -, -⟩ := hspec
+    rw [← hθ] at hb
+    simp [pay] at hb
+    have hθ0 : θ 0 = 1 := mul_left_cancel₀ ht.ne' (by simpa using hb)
+    have h1 : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ))
+        (![1] : Fin 1 → ℝ) (fun _ => t) 0 = 1 := by
+      rw [← congrFun hθ 0]
+      simp [pay, Fin.sum_univ_one, hθ0]
+    funext s
+    fin_cases s
+    exact h1
+  have hdem_zero : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+      (fun _ => 0) = 0 := by
+    unfold dem
+    rw [dif_neg]
+    rintro ⟨x, hx⟩
+    obtain ⟨⟨θ, rfl⟩, hpos, -, hopt⟩ := hx
+    have hθ : 0 < θ 0 := by
+      have h0 := hpos 0
+      simpa [pay, Fin.sum_univ_one] using h0
+    have hle := hopt (fun s => pay (fun _ _ => (1 : ℝ)) (fun j => 2 * θ j) s)
+      (mem_Mset _ _)
+      (fun s => by
+        fin_cases s
+        simp only [pay, Fin.sum_univ_one]
+        norm_num
+        linarith)
+      (by simp)
+    unfold V at hle
+    simp [pay] at hle
+    have hlt : Real.log (θ 0) < Real.log (2 * θ 0) :=
+      Real.log_lt_log hθ (by linarith)
+    linarith
+  refine ⟨hπ, by norm_num, hu, he, fun h => by
+    have h0 := h 0
+    norm_num at h0, fun hcont => ?_⟩
+  have hseq : Tendsto (fun n : ℕ => fun _ : Fin 1 => (1 / 2 : ℝ) ^ n)
+      atTop (𝓝 (fun _ => 0)) :=
+    tendsto_pi_nhds.2 fun _ =>
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have hcomp := hcont.tendsto.comp hseq
+  rw [hdem_zero] at hcomp
+  have hval : (fun n : ℕ =>
+        dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+          (fun _ : Fin 1 => (1 / 2 : ℝ) ^ n)) =
+      fun _ => (![1] : Fin 1 → ℝ) :=
+    funext fun n => hdem_pos _ (pow_pos (by norm_num) n)
+  simp only [Function.comp_def, hval] at hcomp
+  have heq := tendsto_nhds_unique tendsto_const_nhds hcomp
+  have h0 := congrFun heq 0
+  norm_num at h0
+
 end IncompleteMarketsExistence
 
 end
@@ -926,3 +1028,5 @@ end
 #print axioms IncompleteMarketsExistence.walras
 #print axioms IncompleteMarketsExistence.equilibrium_of_payoff_clearing
 #print axioms IncompleteMarketsExistence.equilibrium_of_zero_excess
+#print axioms IncompleteMarketsExistence.witness_dem_continuousAt
+#print axioms IncompleteMarketsExistence.dem_continuousAt_NEGATIVE

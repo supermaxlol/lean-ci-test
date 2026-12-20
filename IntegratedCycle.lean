@@ -1,7 +1,8 @@
 import CRRALotsExecution
 import CycleResolution
 
-/-! Stage 404 (draft): the integrated productive-ownership cycle.
+/-! Stage 404: the integrated productive-ownership cycle.
+Status: PARTIAL. Formation equilibrium, whole lots, consent and settlement evidence, cash safe flows, incomes and losses are supplied. Formation optimality and evidence are not derived. Later markets are sequential.
 
 One theorem composes accepted and new stages, each output state being the next input:
 
@@ -106,8 +107,170 @@ theorem integrated_cycle {T : Type*} {S2 : Type*} [Fintype S2]
     ⟨fun i => firstResources_pos P E he s L i, fun i _ => (he.feasible i).1,
       fun _ => by simpa [handoffOwnership] using he.clearing⟩
 
+
+/-- Non-vacuity witness for `integrated_cycle`: plan cap `2`, physical
+cost `1`, buffer `1`, outside option `0`; two buyers with cash `3` and
+unit curvatures, income, weight and output, in formation equilibrium at
+price `3 / 2` with `1` unit each (score `1 - (3 / 2) / (3 / 2) = 0`, so
+the KKT condition holds); whole lots `1` each, evidence predicates
+`True` (a fixture, not a claim about real consent), operating flows
+`[-1, 2]` needing buffer `1`, realised state `0` with loss `3`, unit
+later data, income `1`, and later loss `3`, reserve `1`, output `2`,
+pool `1` at every date. The headline is applied. -/
+theorem witness_integrated_cycle :
+    ∃ (P : Plan) (E : Economy (Fin 2) (Fin 2))
+      (D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2)),
+      P.cap = 2 ∧ P.physicalCost = 1 ∧ P.buffer = 1 ∧ P.outside = 0 ∧
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      ∃ he : Equilibrium P E (3 / 2) (fun _ : Fin 2 => (1 : ℝ)),
+        (∃ st, PrimaryEscrow.Reachable
+            (CRRALotsExecution.termsFor P E (3 / 2) (fun _ : Fin 2 => (1 : ℝ)) he)
+            (fun _ _ _ => True) (fun _ _ _ => True)
+            (CRRALotsExecution.initialCash E) st ∧
+          st.phase = .released ∧
+          (∀ i : Fin 2, (PrimaryEscrow.activeUnits st (.inl i) : ℝ) = 1) ∧
+          st.funds.operating = P.buffer ∧
+          (∀ x : Fin 2, FormationLedgerCore.CashSafe st.funds.operating
+            ((fun _ : Fin 2 => [(-1 : ℝ), 2]) x))) ∧
+        min (3 : ℝ) P.buffer + firstLoss P E 0 3 + firstWriteOff P E 0 3 = 3 ∧
+        ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ qq : ℕ → Unit → ℝ,
+          ∃ c : ℕ → Fin 2 → ℝ, ∃ aa : ℕ → Fin 2 → Unit → ℝ,
+            e 0 = firstResources P E (fun _ : Fin 2 => (1 : ℝ)) 0 3 ∧
+            a0 0 = handoffOwnership (fun _ : Fin 2 => (1 : ℝ)) ∧
+            ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+                (fun _ : Unit => supply P) (qq t) (c t) (aa t) ∧
+              a0 (t + 1) = aa t ∧
+              e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+                (CycleResolution.netLimited (fun _ : Unit => (3 : ℝ))
+                  (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (2 : ℝ))
+                  (fun _ : Unit => supply P) 1 (by norm_num)) (aa t) ∧
+              (∀ j : Unit, ∑ i : Fin 2, a0 t i j = supply P) ∧
+              (∀ i : Fin 2, 0 < e t i) := by
+  refine ⟨⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩,
+    ⟨fun _ : Fin 2 =>
+        ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+          by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ => by norm_num⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    fun (_ : ℕ) (_ : Fin 2) =>
+      ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+        fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+        by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+        fun _ => by norm_num, fun _ _ => by norm_num, by
+          intro a b h
+          funext j
+          cases j
+          have h0 := congrFun h 0
+          simpa using h0⟩,
+    rfl, rfl, rfl, rfl, fun _ => rfl, ?_, ?_⟩
+  · refine ⟨by norm_num, fun i => ⟨by norm_num, by norm_num [current]⟩,
+      fun i x hx => kkt_globally_optimal _ ⟨⟨by norm_num,
+        by norm_num [current]⟩,
+        by norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one],
+        by norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one]⟩ hx,
+      by norm_num [supply, Fin.sum_univ_two], by norm_num [supply],
+      fun enter => by
+        cases enter <;> norm_num [issuerUtility, constructionQuote, supply]⟩
+  · exact integrated_cycle _ _ (3 / 2) (fun _ : Fin 2 => (1 : ℝ)) _
+      (fun _ : Fin 2 => 1) (fun _ => by norm_num)
+      (fun _ _ _ => True) (fun _ _ _ => True) (fun _ _ => ⟨trivial, trivial⟩)
+      (fun _ : Fin 2 => [(-1 : ℝ), 2])
+      (fun _ => by norm_num [FormationLedgerCore.bufferNeeded])
+      0 3 _ (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun _ _ => by norm_num)
+      (fun (_ : ℕ) (_ : Unit) => (3 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (1 : ℝ))
+      (fun (_ : ℕ) (_ : Unit) => (2 : ℝ)) (fun _ : ℕ => (1 : ℝ))
+      (fun _ => by norm_num)
+
+/-- NEGATIVE for `integrated_cycle`, dropping the named hypothesis
+`hinc : ∀ t i, 0 < inc t i`. The same plan, economy and formation
+equilibrium at price `3 / 2` as in the witness, the same flows, loss
+and later waterfall (net distribution `3 / 2` per unit), but income
+`-100`: date-1 resources of the ongoing cycle sum to
+`-200 + (3 / 2) * 2 = -197`, so the cycle part of the conclusion
+cannot hold, for any later data `D`. -/
+theorem integrated_cycle_NEGATIVE :
+    ∃ (P : Plan) (E : Economy (Fin 2) (Fin 2)),
+      P.cap = 2 ∧ P.physicalCost = 1 ∧ P.buffer = 1 ∧ P.outside = 0 ∧
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      ∃ he : Equilibrium P E (3 / 2) (fun _ : Fin 2 => (1 : ℝ)),
+        ¬ (∀ _t : ℕ, ∀ _i : Fin 2, 0 < (-100 : ℝ)) ∧
+        ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+          ¬ ((∃ st, PrimaryEscrow.Reachable
+                (CRRALotsExecution.termsFor P E (3 / 2)
+                  (fun _ : Fin 2 => (1 : ℝ)) he)
+                (fun _ _ _ => True) (fun _ _ _ => True)
+                (CRRALotsExecution.initialCash E) st ∧
+              st.phase = .released ∧
+              (∀ i : Fin 2, (PrimaryEscrow.activeUnits st (.inl i) : ℝ) = 1) ∧
+              st.funds.operating = P.buffer ∧
+              (∀ x : Fin 2, FormationLedgerCore.CashSafe st.funds.operating
+                ((fun _ : Fin 2 => [(-1 : ℝ), 2]) x))) ∧
+            min (3 : ℝ) P.buffer + firstLoss P E 0 3 + firstWriteOff P E 0 3 = 3 ∧
+            ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ,
+              ∃ qq : ℕ → Unit → ℝ, ∃ c : ℕ → Fin 2 → ℝ,
+              ∃ aa : ℕ → Fin 2 → Unit → ℝ,
+                e 0 = firstResources P E (fun _ : Fin 2 => (1 : ℝ)) 0 3 ∧
+                a0 0 = handoffOwnership (fun _ : Fin 2 => (1 : ℝ)) ∧
+                ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+                    (fun _ : Unit => supply P) (qq t) (c t) (aa t) ∧
+                  a0 (t + 1) = aa t ∧
+                  e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (-100 : ℝ))
+                    (CycleResolution.netLimited (fun _ : Unit => (3 : ℝ))
+                      (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (2 : ℝ))
+                      (fun _ : Unit => supply P) 1 (by norm_num)) (aa t) ∧
+                  (∀ j : Unit, ∑ i : Fin 2, a0 t i j = supply P) ∧
+                  (∀ i : Fin 2, 0 < e t i)) := by
+  refine ⟨⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩,
+    ⟨fun _ : Fin 2 =>
+        ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+          by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ => by norm_num⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    rfl, rfl, rfl, rfl, fun _ => rfl, ?_, by norm_num, ?_⟩
+  · refine ⟨by norm_num, fun i => ⟨by norm_num, by norm_num [current]⟩,
+      fun i x hx => kkt_globally_optimal _ ⟨⟨by norm_num,
+        by norm_num [current]⟩,
+        by norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one],
+        by norm_num [score, marginal, future, current, Fin.sum_univ_two,
+          Real.rpow_neg_one]⟩ hx,
+      by norm_num [supply, Fin.sum_univ_two], by norm_num [supply],
+      fun enter => by
+        cases enter <;> norm_num [issuerUtility, constructionQuote, supply]⟩
+  · intro D h
+    obtain ⟨-, -, e, a0, qq, c, aa, -, -, ht⟩ := h
+    have hnet : CycleResolution.netLimited (fun _ : Unit => (3 : ℝ))
+        (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (2 : ℝ))
+        (fun _ : Unit => supply
+          (⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+            by norm_num⟩ : Plan)) 1 (by norm_num) () = 3 / 2 := by
+      norm_num [CycleResolution.netLimited, CycleResolution.limitedLoss,
+        CycleWaterfall.ownerLoss, CycleWaterfall.excess, CycleWaterfall.pool,
+        FundedProtection.payout, FundedProtection.total, supply]
+    have hclear : aa 0 0 () + aa 0 1 () = 2 := by
+      have h := (ht 0).1.ownership_clears ()
+      simpa [Fin.sum_univ_two, supply] using h
+    have he1 : ∀ i : Fin 2, e 1 i = -100 + 3 / 2 * aa 0 i () := by
+      intro i
+      have h := congrFun (ht 0).2.2.1 i
+      have h2 : e 1 i = -100 + aa 0 i () * (3 / 2) := by
+        simpa [CycleIterate.next, hnet] using h
+      linarith
+    have h0 := (ht 1).2.2.2.2 0
+    have h1 := (ht 1).2.2.2.2 1
+    rw [he1 0] at h0
+    rw [he1 1] at h1
+    linarith
 end IntegratedCycle
 
 #print axioms IntegratedCycle.first_accounting
 #print axioms IntegratedCycle.firstResources_pos
 #print axioms IntegratedCycle.integrated_cycle
+#print axioms IntegratedCycle.witness_integrated_cycle
+#print axioms IntegratedCycle.integrated_cycle_NEGATIVE

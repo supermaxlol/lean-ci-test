@@ -1,5 +1,7 @@
 import OwnershipComposition
 import IntegratedExample
+import UncertainRun
+import EvidenceGate
 
 /-! Stage 438: the integrated theorem on a concrete accepted economy.
 

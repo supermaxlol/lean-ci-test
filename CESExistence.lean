@@ -1,6 +1,6 @@
 import CrossPriceUniqueness
 
-/-! Stage 431 (draft): existence (and uniqueness) of the multi-issue equilibrium with CES
+/-! Stage 431: existence (and uniqueness) of the multi-issue equilibrium with CES
 demand across issues.
 
 Stage 429 proved uniqueness for CES demand `D_j(q) = W a_j q_j^(−σ) / Σ_k a_k q_k^(1−σ)`
@@ -123,7 +123,44 @@ theorem ces_exists_unique (θ K : J → ℝ) (hθ : ∀ j, 0 < θ j) (hK : ∀ j
   obtain ⟨q, hq⟩ := ces_exists θ K hθ hK hW hσ ha
   exact ⟨q, hq, fun q' hq' => ces_unique θ K hθ hK hW.le hσ ha hq' hq⟩
 
+
+/-- Witness (Stage 431): `ces_exists_unique` with two issues,
+`θ = ![1, 2]`, `K = ![3, 4]`, CES wealth `12`, elasticity `σ = 2`,
+weights `![1, 3]`: a unique joint equilibrium exists. -/
+theorem stage431_witness_ces_exists_unique :
+    ∃! q : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (12 : ℝ) (2 : ℝ) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q := by
+  exact ces_exists_unique _ _ (fun j : Fin 2 => by fin_cases j <;> norm_num)
+    (fun j : Fin 2 => by fin_cases j <;> norm_num) (by norm_num) (by norm_num)
+    (fun k : Fin 2 => by fin_cases k <;> norm_num)
+
+/-- NEGATIVE (Stage 431): dropping the named hypothesis `hW` (`0 < W`) in
+the same two-issue CES model, with wealth `W = -12`: demand for issue `0`
+is negative at every positive price while supply is positive, so no
+equilibrium exists. -/
+theorem stage431_negative_drop_wealth_pos :
+    ¬ ∃ q : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (-12 : ℝ) (2 : ℝ) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q := by
+  rintro ⟨q, hq⟩
+  have hc := hq.clears 0
+  have hneg : cesDemand (-12 : ℝ) (2 : ℝ) (![(1 : ℝ), 3] : Fin 2 → ℝ) q 0 < 0 := by
+    unfold cesDemand
+    apply div_neg_of_neg_of_pos _ (cesDen_pos
+      (fun k : Fin 2 => by fin_cases k <;> norm_num) hq.price_pos)
+    have hpow : 0 < q 0 ^ (-(2 : ℝ)) :=
+      Real.rpow_pos_of_pos (hq.price_pos 0) _
+    norm_num only [Matrix.cons_val_zero, Matrix.head_cons]
+    nlinarith
+  have hsupply : 0 < supplyAt (![(1 : ℝ), 2] 0) (![(3 : ℝ), 4] 0) (q 0) := by
+    norm_num only [Matrix.cons_val_zero, Matrix.head_cons]
+    exact lt_min (by nlinarith [hq.price_pos 0]) (by norm_num)
+  linarith
+
 end CESExistence
 
 #print axioms CESExistence.ces_exists
 #print axioms CESExistence.ces_exists_unique
+#print axioms CESExistence.stage431_witness_ces_exists_unique
+#print axioms CESExistence.stage431_negative_drop_wealth_pos
