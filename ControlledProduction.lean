@@ -1,7 +1,7 @@
 import CycleGovernance
 import CycleProduction
 
-/-! Stage 410 (draft): control with economic effect — owners vote on production.
+/-! Stage 410: control with economic effect -- owners vote on production.
 
 At each date the capacity `k` of each enterprise is chosen by its owners from the finite
 menu of stage 407. Household `i` with ownership share `s i` values capacity `k` at
@@ -253,6 +253,104 @@ theorem governed_cycle_unanimous (D : ℕ → H → OwnershipCRRA.Data J S) (N :
 
 end Cycle
 
+
+/-- Non-vacuity witness for `governed_cycle_unanimous`: two households,
+one enterprise of supply `2`, unit CRRA data, income `1`, initial
+resources `3` and ownership `1` each, menu `{0, 1}` with capacity `1`
+costing `1 / 2`, price `1`, yield `2`, and share voting weights
+`W s = s`, which satisfy the unanimity condition since
+`∑ i : Fin 2, s i * s i > 0` whenever shares sum to `1`
+(`share_rule_pos`). With no private benefits the governed choice is
+profit-optimal at every date, inside the cycle. -/
+theorem witness_governed_cycle_unanimous :
+    ∃ (M : Menu) (D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2)),
+      (∀ k : ℕ, M.cost k = if k = 1 then (1 / 2 : ℝ) else 0) ∧
+      0 ∈ M.caps ∧ 1 ∈ M.caps ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ, ∃ k : ℕ → Unit → ℕ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, (∀ j : Unit, Optimal M 1 (k t j)) ∧
+            OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+              (fun j : Unit => (k t j : ℝ) * 2 / 2) (a t) := by
+  refine ⟨⟨{0, 1}, ⟨0, by simp⟩, fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩,
+    fun (_ : ℕ) (_ : Fin 2) =>
+      ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+        fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+        by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+        fun _ => by norm_num, fun _ _ => by norm_num, by
+          intro a b h
+          funext j
+          cases j
+          have h0 := congrFun h 0
+          simpa using h0⟩,
+    fun _ => rfl, by simp, by simp, ?_⟩
+  exact governed_cycle_unanimous _ (fun _ : Unit => (2 : ℝ))
+    (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun _ _ => by norm_num)
+    (fun _ : Unit => (⟨{0, 1}, ⟨0, by simp⟩,
+      fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩ : Menu))
+    (fun (_ : ℕ) (_ : Unit) => (1 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (2 : ℝ))
+    (fun _ _ => by norm_num) (fun s : Fin 2 → ℝ => s)
+    (fun s hs => share_rule_pos hs)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+
+/-- NEGATIVE for `governed_cycle_unanimous`, dropping the named
+hypothesis `hy : ∀ t j, 0 ≤ yield t j`. The same menu, price, share
+voting and model with yield `-100`: capacity `1` is the unique optimum
+at price `1`, the per-unit distribution is `-50`, date-1 resources sum
+to `-98`, and date-1 consumption cannot clear against them. Control
+being unanimous does not repair a negative yield. -/
+theorem governed_cycle_unanimous_NEGATIVE :
+    ∃ M : Menu,
+      (∀ k : ℕ, M.cost k = if k = 1 then (1 / 2 : ℝ) else 0) ∧
+      0 ∈ M.caps ∧ 1 ∈ M.caps ∧
+      ¬ (∀ _t : ℕ, ∀ _j : Unit, 0 ≤ (-100 : ℝ)) ∧
+      ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+        ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+          ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ, ∃ k : ℕ → Unit → ℕ,
+            e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+            a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+            ∀ t : ℕ, (∀ j : Unit, Optimal M 1 (k t j)) ∧
+              OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+                (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+              a0 (t + 1) = a t ∧
+              e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+                (fun j : Unit => (k t j : ℝ) * (-100) / 2) (a t) := by
+  refine ⟨⟨{0, 1}, ⟨0, by simp⟩, fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩,
+    fun _ => rfl, by simp, by simp, by norm_num, ?_⟩
+  rintro D ⟨e, a0, q, c, a, k, -, -, ht⟩
+  have hk : k 0 () = 1 := by
+    have hopt := (ht 0).1 ()
+    have hmem : k 0 () = 0 ∨ k 0 () = 1 := by
+      have h := hopt.1
+      simpa using h
+    rcases hmem with h0 | h1
+    · have hle := hopt.2 1 (by simp)
+      rw [h0] at hle
+      norm_num [profit] at hle
+    · exact h1
+  have hclear : a 0 0 () + a 0 1 () = 2 := by
+    have h := (ht 0).2.1.ownership_clears ()
+    simpa [Fin.sum_univ_two] using h
+  have he1 : ∀ i : Fin 2, e 1 i = 1 - 50 * a 0 i () := by
+    intro i
+    have h := congrFun (ht 0).2.2.2 i
+    have h2 : e 1 i = 1 + a 0 i () * (-100 / 2) := by
+      simpa [CycleIterate.next, hk] using h
+    linarith
+  have hcons : c 1 0 + c 1 1 = e 1 0 + e 1 1 := by
+    have h := (ht 1).2.1.consumption_clears
+    simpa [Fin.sum_univ_two] using h
+  have hp0 := (ht 1).2.1.consumption_positive 0
+  have hp1 := (ht 1).2.1.consumption_positive 1
+  rw [he1 0, he1 1] at hcons
+  linarith
 end ControlledProduction
 
 #print axioms ControlledProduction.chosen_exists
@@ -264,3 +362,5 @@ end ControlledProduction
 #print axioms ControlledProduction.minority_loses
 #print axioms ControlledProduction.governed_cycle
 #print axioms ControlledProduction.governed_cycle_unanimous
+#print axioms ControlledProduction.witness_governed_cycle_unanimous
+#print axioms ControlledProduction.governed_cycle_unanimous_NEGATIVE

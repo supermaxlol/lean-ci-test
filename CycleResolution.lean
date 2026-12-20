@@ -1,6 +1,6 @@
 import CycleWaterfall
 
-/-! Stage 402 (draft): resolution past the boundary, and two liability rules.
+/-! Stage 402: resolution past the boundary, and two liability rules.
 
 Stage 401 needs owner loss at most gross output (`ownerLoss ≤ N * out`). Past that point
 something must give. Two institutional rules are compared.
@@ -103,6 +103,103 @@ theorem unlimited_liability_can_stop :
   refine ⟨fun _ => 1, fun _ => -2, fun _ _ => 1, fun _ => one_pos, fun _ _ => zero_le_one, ?_⟩
   simp [CycleIterate.next]
 
+
+/-- Non-vacuity witness for `limited_liability_cycle`: two households,
+one enterprise with supply `2`, unit CRRA data, income `1`, and at every
+date loss `100`, reserve `1`, output `2` per unit and pool resources
+`1` — a loss far past the stage-401 coverage boundary, which limited
+liability absorbs by write-off. Initial resources and ownership are
+`3` and `1` each. The headline is applied. -/
+theorem witness_limited_liability_cycle :
+    ∃ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      (∀ t : ℕ, ∀ i : Fin 2, (D t i).delta = 1 ∧ (D t i).gamma = 1 ∧
+        ∀ s : Fin 2, (D t i).payoff s () = 1) ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+              (netLimited (fun _ : Unit => (100 : ℝ)) (fun _ : Unit => (1 : ℝ))
+                (fun _ : Unit => (2 : ℝ)) (fun _ : Unit => (2 : ℝ)) 1
+                (by norm_num)) (a t) ∧
+            (∀ j : Unit, ∑ i : Fin 2, a0 t i j = 2) ∧ (∀ i : Fin 2, 0 < e t i) := by
+  refine ⟨fun (_ : ℕ) (_ : Fin 2) =>
+    { delta := 1
+      gamma := 1
+      eta := fun _ : Fin 2 => (1 : ℝ)
+      income := fun _ : Fin 2 => (1 : ℝ)
+      weight := fun _ : Fin 2 => (1 : ℝ)
+      payoff := fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)
+      delta_pos := by norm_num
+      gamma_pos := by norm_num
+      eta_pos := fun _ => by norm_num
+      income_pos := fun _ => by norm_num
+      weight_pos := fun _ => by norm_num
+      payoff_nonneg := fun _ _ => by norm_num
+      payoff_injective := by
+        intro a b h
+        funext j
+        cases j
+        have h0 := congrFun h 0
+        simpa using h0 }, fun _ _ => ⟨rfl, rfl, fun _ => rfl⟩, ?_⟩
+  exact limited_liability_cycle _ (fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun _ _ => by norm_num)
+    (fun (_ : ℕ) (_ : Unit) => (100 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (1 : ℝ))
+    (fun (_ : ℕ) (_ : Unit) => (2 : ℝ)) (fun _ : ℕ => (1 : ℝ))
+    (fun _ => by norm_num)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+
+/-- NEGATIVE for `limited_liability_cycle`, dropping the named
+hypothesis `hinc : ∀ t i, 0 < inc t i`. The same model with the milder
+loss `3` (excess `2`, pool pays `1`, owner loss `1`, limited-liability
+net distribution `2 - 1 / 2 = 3 / 2` per unit) but income `-100`:
+date-1 resources sum to `-200 + (3 / 2) * 2 = -197` at any date-0
+equilibrium, so no path satisfies the conclusion, for any data `D`.
+Limited liability caps the loss; it does not replace income. -/
+theorem limited_liability_cycle_NEGATIVE :
+    ¬ (∀ _t : ℕ, ∀ _i : Fin 2, 0 < (-100 : ℝ)) ∧
+    CycleIterate.Admissible (fun _ : Unit => (2 : ℝ)) (fun _ : Fin 2 => (3 : ℝ))
+      (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+    ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (-100 : ℝ))
+              (netLimited (fun _ : Unit => (3 : ℝ)) (fun _ : Unit => (1 : ℝ))
+                (fun _ : Unit => (2 : ℝ)) (fun _ : Unit => (2 : ℝ)) 1
+                (by norm_num)) (a t) ∧
+            (∀ j : Unit, ∑ i : Fin 2, a0 t i j = 2) ∧ (∀ i : Fin 2, 0 < e t i) := by
+  have hnet : netLimited (fun _ : Unit => (3 : ℝ)) (fun _ : Unit => (1 : ℝ))
+      (fun _ : Unit => (2 : ℝ)) (fun _ : Unit => (2 : ℝ)) 1 (by norm_num) () = 3 / 2 := by
+    norm_num [netLimited, limitedLoss, CycleWaterfall.ownerLoss,
+      CycleWaterfall.excess, CycleWaterfall.pool, FundedProtection.payout,
+      FundedProtection.total]
+  refine ⟨by norm_num, ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+    fun _ => by norm_num [Fin.sum_univ_two]⟩, ?_⟩
+  rintro D ⟨e, a0, q, c, a, -, -, ht⟩
+  have hclear : a 0 0 () + a 0 1 () = 2 := by
+    have h := (ht 0).1.ownership_clears ()
+    simpa [Fin.sum_univ_two] using h
+  have he1 : ∀ i : Fin 2, e 1 i = -100 + 3 / 2 * a 0 i () := by
+    intro i
+    have h := congrFun (ht 0).2.2.1 i
+    have h2 : e 1 i = -100 + a 0 i () * (3 / 2) := by
+      simpa [CycleIterate.next, hnet] using h
+    linarith
+  have h0 := (ht 1).2.2.2.2 0
+  have h1 := (ht 1).2.2.2.2 1
+  rw [he1 0] at h0
+  rw [he1 1] at h1
+  linarith
 end CycleResolution
 
 #print axioms CycleResolution.limited_split
@@ -112,3 +209,5 @@ end CycleResolution
 #print axioms CycleResolution.netLimited_nonneg
 #print axioms CycleResolution.limited_liability_cycle
 #print axioms CycleResolution.unlimited_liability_can_stop
+#print axioms CycleResolution.witness_limited_liability_cycle
+#print axioms CycleResolution.limited_liability_cycle_NEGATIVE

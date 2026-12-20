@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 418 (draft): incentives of whoever decides disputed claims.
+/-! Stage 418: incentives of whoever decides disputed claims.
 
 Stage 413 proved that a dispute process keeps pool accounting sound for *whatever* the arbiter
 decides. This stage asks when the arbiter decides honestly. The arbiter receives a fee `f`
@@ -73,6 +73,31 @@ theorem example_audit : minAudit 10 100 = 1 / 10 := by norm_num [minAudit]
 
 theorem example_double : minAudit 10 200 = minAudit 10 100 / 2 := by norm_num [minAudit]
 
+
+/-- Non-vacuity witness for `minAudit_deters` and `minAudit_least`
+with maximum bribe `B = 10` and stake `S = 100`: the minimal audit
+probability is `1 / 10`, it deters every bribe `b ≤ 10` at every fee
+`f`, and no smaller audit probability deters the maximal bribe. -/
+theorem witness_minAudit_deters :
+    minAudit 10 100 = 1 / 10 ∧
+    (∀ b : ℝ, b ≤ 10 → ∀ f : ℝ,
+      wrong f b (minAudit 10 100) 100 ≤ honest f) ∧
+    (∀ q : ℝ, (∀ f : ℝ, wrong f 10 q 100 ≤ honest f) → 1 / 10 ≤ q) := by
+  refine ⟨example_audit, fun b hb f =>
+    minAudit_deters (by norm_num) hb f, fun q hq => ?_⟩
+  have h := minAudit_least (B := (10 : ℝ)) (S := (100 : ℝ)) (q := q)
+    (by norm_num) hq
+  rwa [example_audit] at h
+
+/-- NEGATIVE for `minAudit_deters`, dropping the named hypothesis
+`hb : b ≤ B`. Same `B = 10`, `S = 100` and audit probability
+`minAudit 10 100 = 1 / 10`, but bribe `b = 20` at fee `f = 0`: the
+wrong ruling pays `20 - (1 / 10) * 100 = 10 > 0`, so deterrence
+fails. The audit probability is calibrated to the bribe bound. -/
+theorem minAudit_deters_NEGATIVE :
+    ¬ ((20 : ℝ) ≤ 10) ∧
+    ¬ wrong 0 20 (minAudit 10 100) 100 ≤ honest 0 := by
+  norm_num [wrong, honest, minAudit]
 end ArbiterIncentives
 
 #print axioms ArbiterIncentives.flat_fee_corruptible
@@ -84,3 +109,5 @@ end ArbiterIncentives
 #print axioms ArbiterIncentives.stake_audit_tradeoff
 #print axioms ArbiterIncentives.example_audit
 #print axioms ArbiterIncentives.example_double
+#print axioms ArbiterIncentives.witness_minAudit_deters
+#print axioms ArbiterIncentives.minAudit_deters_NEGATIVE

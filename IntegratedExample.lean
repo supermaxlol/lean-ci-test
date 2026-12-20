@@ -1,6 +1,6 @@
 import IntegratedCycle
 
-/-! Stage 405 (draft): an exact two-household, multi-period instance of stage 404.
+/-! Stage 405: an exact two-household, multi-period instance of stage 404.
 
 Formation data are the accepted `ConnectedEnterpriseDemo` fixture, restated here so the
 example does not depend on the persistent-database modules: two CRRA buyers with cash
@@ -119,9 +119,107 @@ theorem example_cycle (s : Fin 2) (Lt Bt out : ℕ → Unit → ℝ) (R : ℕ �
       Lt Bt out R hR
   exact ⟨e, h0, fun t => ⟨⟨a0 t, c t, aa t, qq t, (ht t).1⟩, (ht t).2.2.2.2⟩⟩
 
+
+/-- Non-vacuity witness for `integrated_cycle` on this stage's exact
+example (plan cap `6`, cost `7`, reserve `5`; buyers with cash `16` and
+`20`; equilibrium price `2`, `3` units each; loss `8` in the good
+state): the good-state numbers `firstLoss = 3`, `firstWriteOff = 0`,
+starting resources `11 / 2` each, and the full integrated conclusion —
+escrow execution to release with operating account `5` and cash-safe
+flows, first-date accounting, and the ongoing cycle with later loss
+`8`, reserve `5`, output `2` and empty pool at every date. Evidence
+predicates are `True`: a fixture, not a claim about real consent. -/
+theorem witness_integrated_cycle :
+    (firstLoss plan economy 0 8 = 3 ∧ firstWriteOff plan economy 0 8 = 0 ∧
+      firstResources plan economy (fun _ : Fin 2 => (3 : ℝ)) 0 8 =
+        fun _ : Fin 2 => (11 / 2 : ℝ)) ∧
+    (∃ st, PrimaryEscrow.Reachable
+        (CRRALotsExecution.termsFor plan economy 2 (fun _ : Fin 2 => (3 : ℝ))
+          formation)
+        (fun _ _ _ => True) (fun _ _ _ => True)
+        (CRRALotsExecution.initialCash economy) st ∧
+      st.phase = .released ∧
+      (∀ i : Fin 2, (PrimaryEscrow.activeUnits st (.inl i) : ℝ) = 3) ∧
+      st.funds.operating = plan.buffer ∧
+      (∀ x : Fin 2, FormationLedgerCore.CashSafe st.funds.operating
+        (flows x))) ∧
+    min (8 : ℝ) plan.buffer + firstLoss plan economy 0 8 +
+      firstWriteOff plan economy 0 8 = 8 ∧
+    ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ qq : ℕ → Unit → ℝ,
+      ∃ c : ℕ → Fin 2 → ℝ, ∃ aa : ℕ → Fin 2 → Unit → ℝ,
+        e 0 = firstResources plan economy (fun _ : Fin 2 => (3 : ℝ)) 0 8 ∧
+        a0 0 = CycleHandoff.handoffOwnership (fun _ : Fin 2 => (3 : ℝ)) ∧
+        ∀ t : ℕ, OwnershipPositive.IsEquilibrium (fun _ : Fin 2 => later)
+            (e t) (a0 t) (fun _ : Unit => VoluntaryPrimaryMarket.supply plan)
+            (qq t) (c t) (aa t) ∧
+          a0 (t + 1) = aa t ∧
+          e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+            (CycleResolution.netLimited (fun _ : Unit => (8 : ℝ))
+              (fun _ : Unit => (5 : ℝ)) (fun _ : Unit => (2 : ℝ))
+              (fun _ : Unit => VoluntaryPrimaryMarket.supply plan) 0
+              (by norm_num)) (aa t) ∧
+          (∀ j : Unit, ∑ i : Fin 2, a0 t i j =
+            VoluntaryPrimaryMarket.supply plan) ∧
+          (∀ i : Fin 2, 0 < e t i) :=
+  ⟨good_state_numbers,
+    integrated_cycle plan economy 2 (fun _ : Fin 2 => (3 : ℝ)) formation
+      (fun _ : Fin 2 => 3) (fun _ => by norm_num)
+      (fun _ _ _ => True) (fun _ _ _ => True) (fun _ _ => ⟨trivial, trivial⟩)
+      flows flows_buffer 0 8 (fun (_ : ℕ) (_ : Fin 2) => later)
+      (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun _ _ => by norm_num)
+      (fun (_ : ℕ) (_ : Unit) => (8 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (5 : ℝ))
+      (fun (_ : ℕ) (_ : Unit) => (2 : ℝ)) (fun _ : ℕ => (0 : ℝ))
+      (fun _ => by norm_num)⟩
+
+/-- NEGATIVE for `integrated_cycle` on the same example, dropping the
+named hypothesis `hb : ∀ st, bufferNeeded (flows st) ≤ P.buffer`. With
+operating flows `[-100]` the buffer needed is `100 > 5 = plan.buffer`,
+and the execution part of the conclusion fails: the operating account
+holds exactly `plan.buffer = 5`, which is not cash-safe for a flow of
+`-100`. (The hypothesis `hR` of `example_cycle` is not used this way:
+its stated conclusion does not mention the pool, so dropping `hR`
+alone would not falsify it.) -/
+theorem integrated_cycle_NEGATIVE :
+    ¬ (∀ _st : Fin 2, FormationLedgerCore.bufferNeeded
+        ((fun _ : Fin 2 => [(-100 : ℝ)]) _st) ≤ plan.buffer) ∧
+    ¬ ((∃ st, PrimaryEscrow.Reachable
+          (CRRALotsExecution.termsFor plan economy 2 (fun _ : Fin 2 => (3 : ℝ))
+            formation)
+          (fun _ _ _ => True) (fun _ _ _ => True)
+          (CRRALotsExecution.initialCash economy) st ∧
+        st.phase = .released ∧
+        (∀ i : Fin 2, (PrimaryEscrow.activeUnits st (.inl i) : ℝ) = 3) ∧
+        st.funds.operating = plan.buffer ∧
+        (∀ x : Fin 2, FormationLedgerCore.CashSafe st.funds.operating
+          ((fun _ : Fin 2 => [(-100 : ℝ)]) x))) ∧
+      min (8 : ℝ) plan.buffer + firstLoss plan economy 0 8 +
+        firstWriteOff plan economy 0 8 = 8 ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ qq : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ aa : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = firstResources plan economy (fun _ : Fin 2 => (3 : ℝ)) 0 8 ∧
+          a0 0 = CycleHandoff.handoffOwnership (fun _ : Fin 2 => (3 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (fun _ : Fin 2 => later)
+              (e t) (a0 t) (fun _ : Unit => VoluntaryPrimaryMarket.supply plan)
+              (qq t) (c t) (aa t) ∧
+            a0 (t + 1) = aa t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+              (CycleResolution.netLimited (fun _ : Unit => (8 : ℝ))
+                (fun _ : Unit => (5 : ℝ)) (fun _ : Unit => (2 : ℝ))
+                (fun _ : Unit => VoluntaryPrimaryMarket.supply plan) 0
+                (by norm_num)) (aa t) ∧
+            (∀ j : Unit, ∑ i : Fin 2, a0 t i j =
+              VoluntaryPrimaryMarket.supply plan) ∧
+            (∀ i : Fin 2, 0 < e t i)) := by
+  refine ⟨by norm_num [FormationLedgerCore.bufferNeeded, plan], ?_⟩
+  rintro ⟨⟨st, -, -, -, hoper, hcash⟩, -, -⟩
+  have h := hcash 0
+  rw [hoper] at h
+  norm_num [FormationLedgerCore.CashSafe, plan] at h
 end IntegratedExample
 
 #print axioms IntegratedExample.formation
 #print axioms IntegratedExample.good_state_numbers
 #print axioms IntegratedExample.bad_state_numbers
 #print axioms IntegratedExample.example_cycle
+#print axioms IntegratedExample.witness_integrated_cycle
+#print axioms IntegratedExample.integrated_cycle_NEGATIVE

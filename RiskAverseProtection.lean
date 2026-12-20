@@ -1,6 +1,6 @@
 import ProtectionIncentives
 
-/-! Stage 417 (draft): optimal protection coverage for a risk-averse member.
+/-! Stage 417: optimal protection coverage for a risk-averse member.
 
 Stage 411 isolated incentives with a risk-neutral member. Here a member faces loss `L > 0`
 with probability `p ∈ (0, 1)`. They choose coverage `α`, pay the contribution
@@ -100,6 +100,46 @@ theorem example_cap_binds :
       αstar (1 / 10) 10 (1 / 5) (1 / 2) := by
   rw [ProtectionIncentives.example_max_coverage, example_star]; norm_num
 
+
+/-- Non-vacuity witness for `optimal` and `constrained_optimal` at
+`p = 1 / 10`, `L = 10`, `γ = 1 / 5`, loading `m = 1 / 2`: optimal
+coverage is `αstar = 13 / 18`, every coverage is weakly worse, every
+coverage up to the stage-411 incentive cap `1 / 2` is weakly worse
+than `1 / 2` itself, and that cap binds below `13 / 18`. -/
+theorem witness_optimal :
+    αstar (1 / 10) 10 (1 / 5) (1 / 2) = 13 / 18 ∧
+    (∀ α : ℝ, value (1 / 10) 10 (1 / 5) (1 / 2) α ≤
+      value (1 / 10) 10 (1 / 5) (1 / 2) (13 / 18)) ∧
+    (∀ α : ℝ, α ≤ 1 / 2 → value (1 / 10) 10 (1 / 5) (1 / 2) α ≤
+      value (1 / 10) 10 (1 / 5) (1 / 2) (1 / 2)) ∧
+    ProtectionIncentives.maxCoverage ProtectionIncentives.example_risk <
+      αstar (1 / 10) 10 (1 / 5) (1 / 2) := by
+  refine ⟨example_star, fun α => ?_, fun α hα => ?_, example_cap_binds⟩
+  · have h := optimal (p := (1 / 10 : ℝ)) (L := (10 : ℝ)) (γ := (1 / 5 : ℝ))
+      (m := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) α
+    rwa [example_star] at h
+  · exact constrained_optimal (p := (1 / 10 : ℝ)) (L := (10 : ℝ))
+      (γ := (1 / 5 : ℝ)) (m := (1 / 2 : ℝ)) (c := (1 / 2 : ℝ))
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by rw [example_star]; norm_num) hα
+
+/-- NEGATIVE for `constrained_optimal`, dropping the named hypothesis
+`hc : c ≤ αstar p L γ m`. Same parameters with cap `c = 1`, above
+`αstar = 13 / 18`: coverage `13 / 18 ≤ 1` is strictly better than the
+cap `1` itself, by the exact quadratic `gap`, so the constrained
+conclusion fails at `c = 1`. -/
+theorem constrained_optimal_NEGATIVE :
+    ¬ ((1 : ℝ) ≤ αstar (1 / 10) 10 (1 / 5) (1 / 2)) ∧
+    (13 / 18 : ℝ) ≤ 1 ∧
+    ¬ value (1 / 10) 10 (1 / 5) (1 / 2) (13 / 18) ≤
+      value (1 / 10) 10 (1 / 5) (1 / 2) 1 := by
+  have hgap := gap (p := (1 / 10 : ℝ)) (L := (10 : ℝ)) (γ := (1 / 5 : ℝ))
+    (m := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num) 1
+  rw [example_star] at hgap
+  norm_num at hgap
+  refine ⟨by rw [example_star]; norm_num, by norm_num, fun hle => ?_⟩
+  linarith
 end RiskAverseProtection
 
 #print axioms RiskAverseProtection.gap
@@ -110,3 +150,5 @@ end RiskAverseProtection
 #print axioms RiskAverseProtection.constrained_optimal
 #print axioms RiskAverseProtection.example_star
 #print axioms RiskAverseProtection.example_cap_binds
+#print axioms RiskAverseProtection.witness_optimal
+#print axioms RiskAverseProtection.constrained_optimal_NEGATIVE

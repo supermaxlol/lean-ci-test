@@ -1,6 +1,6 @@
 import CanonicalState
 
-/-! Stage 427 (draft): uncertain outcomes and state-dependent governance in the canonical run.
+/-! Stage 427: uncertain outcomes and state-dependent governance in the canonical run.
 
 Stage 409 runs the canonical state forward under a given sequence of date inputs (`Inputs`:
 preferences, income, reported losses, output, next reserves and pool). Here the inputs are
@@ -138,6 +138,94 @@ theorem closed_nonanticipating {Sh : Type*} (hN : ∀ j, 0 < N j)
     rw [h t (Nat.lt_succ_self t),
       closed_nonanticipating hN P ω ω' s0 t fun k hk => h k (Nat.lt_succ_of_lt hk)]
 
+
+/-- Shared concrete model for Stages 427--449: two households, one enterprise
+with `6` units, resources `![10, 12]`, holdings `![3, 3]`, reserve `5`,
+pool `4`. -/
+def stage427Data : OwnershipCRRA.Data Unit Unit where
+  delta := (1 : ℝ)
+  gamma := (2 : ℝ)
+  eta := fun _ : Unit => (1 : ℝ)
+  income := fun _ : Unit => (3 : ℝ)
+  weight := fun _ : Unit => (1 : ℝ)
+  payoff := fun (_ : Unit) (_ : Unit) => (2 : ℝ)
+  delta_pos := by norm_num
+  gamma_pos := by norm_num
+  eta_pos := fun _ : Unit => by norm_num
+  income_pos := fun _ : Unit => by norm_num
+  weight_pos := fun _ : Unit => by norm_num
+  payoff_nonneg := fun (_ : Unit) (_ : Unit) => by norm_num
+  payoff_injective := by
+    intro a b h
+    funext u
+    cases u
+    have h0 := congrFun h ()
+    simp at h0
+    linarith
+
+def stage427State : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) where
+  resources := ![(10 : ℝ), 12]
+  ownership := fun (i : Fin 2) (_ : Unit) => ![(3 : ℝ), 3] i
+  admissible :=
+    ⟨fun i : Fin 2 => by fin_cases i <;> norm_num,
+     fun (i : Fin 2) (_ : Unit) => by fin_cases i <;> norm_num,
+     fun _ : Unit => by norm_num [Fin.sum_univ_two]⟩
+  reserve := fun _ : Unit => (5 : ℝ)
+  reserve_nonneg := fun _ : Unit => by norm_num
+  pool := (4 : ℝ)
+  pool_nonneg := by norm_num
+
+def stage427Inputs : Inputs (Fin 2) Unit Unit where
+  data := fun _ : Fin 2 => stage427Data
+  income := ![(8 : ℝ), 9]
+  income_pos := fun i : Fin 2 => by fin_cases i <;> norm_num
+  loss := fun _ : Unit => (8 : ℝ)
+  output := fun _ : Unit => (2 : ℝ)
+  nextReserve := fun _ : Unit => (3 : ℝ)
+  nextReserve_nonneg := fun _ : Unit => by norm_num
+  nextPool := (2 : ℝ)
+  nextPool_nonneg := by norm_num
+
+/-- Witness (Stage 427): `every_path` on the shared model, on path `1`
+(loss `14`, against loss `8` on path `0`) at date `2`: ownership shares
+sum to `1` and every household's resources are positive. -/
+theorem stage427_witness_every_path :
+    let hN : ∀ j : Unit, 0 < (fun _ : Unit => (6 : ℝ)) j :=
+      fun _ : Unit => by norm_num
+    let X : Fin 2 → ℕ → Inputs (Fin 2) Unit Unit :=
+      fun (ω : Fin 2) (_ : ℕ) =>
+        { stage427Inputs with loss := fun _ : Unit => ![(8 : ℝ), 14] ω }
+    (∀ j : Unit, ∑ i : Fin 2,
+        CycleGovernance.share ((fun _ : Unit => (6 : ℝ)) j)
+          (fun i : Fin 2 => (pathRun hN X stage427State 1 2).ownership i j) i = 1) ∧
+      ∀ i : Fin 2, 0 < (pathRun hN X stage427State 1 2).resources i := by
+  intro hN X
+  exact ⟨(every_path hN X stage427State 1 2).2.2.2.2.1,
+    (every_path hN X stage427State 1 2).2.2.2.2.2⟩
+
+/-- NEGATIVE (Stage 427): dropping the named hypothesis `h`
+(paths agree before date `t`) of `path_nonanticipating` in the same model:
+paths whose date-`0` next reserves are `5` and `7` have different
+date-`1` states, seen in their reserves. -/
+theorem stage427_negative_drop_path_agreement :
+    let hN : ∀ j : Unit, 0 < (fun _ : Unit => (6 : ℝ)) j :=
+      fun _ : Unit => by norm_num
+    let X : Fin 2 → ℕ → Inputs (Fin 2) Unit Unit :=
+      fun (ω : Fin 2) (_ : ℕ) =>
+        { stage427Inputs with
+          nextReserve := fun _ : Unit => ![(5 : ℝ), 7] ω,
+          nextReserve_nonneg := fun _ : Unit => by fin_cases ω <;> norm_num }
+    pathRun hN X stage427State 0 1 ≠ pathRun hN X stage427State 1 1 := by
+  intro hN X heq
+  have hres := congrArg
+    (fun s : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) => s.reserve ()) heq
+  have e0 : (pathRun hN X stage427State 0 1).reserve () = 5 := by
+    simp [pathRun, CanonicalState.run, CanonicalState.step]
+  have e1 : (pathRun hN X stage427State 1 1).reserve () = 7 := by
+    simp [pathRun, CanonicalState.run, CanonicalState.step]
+  rw [e0, e1] at hres
+  norm_num at hres
+
 end UncertainRun
 
 #print axioms UncertainRun.run_congr
@@ -147,3 +235,5 @@ end UncertainRun
 #print axioms UncertainRun.closed_eq_run
 #print axioms UncertainRun.closed_interface
 #print axioms UncertainRun.closed_nonanticipating
+#print axioms UncertainRun.stage427_witness_every_path
+#print axioms UncertainRun.stage427_negative_drop_path_agreement

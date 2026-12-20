@@ -1,6 +1,6 @@
 import SecondaryJoint
 
-/-! Stage 421 (draft): uniqueness of the log-household equilibria of stages 414 and 415.
+/-! Stage 421: uniqueness of the log-household equilibria of stages 414 and 415.
 
 Stages 414 and 415 proved existence. For log households both equilibria are also unique.
 
@@ -74,6 +74,33 @@ theorem secondary_log_unique (H : Households I) {θ K : ℝ} (hθ : 0 < θ) (hK 
   have e2 := log_revenue h'.new_pos h'.new_clears
   exact revenue_injective hθ hK h.new_pos h'.new_pos (e1.trans e2.symm)
 
+
+/-- Non-vacuity witness for `multi_log_unique` and
+`secondary_log_unique`: on the stage-414 model (`θ = 1`, `K = 10`,
+`A = 1`, two issues) every joint equilibrium price is `1` on both
+issues, and on `exH` with `θ = 3 / 4`, `K = 10` every joint
+new-issue/secondary equilibrium has `qo = 2 / 3` and `qn = 4 / 3`,
+the prices identified in stages 414 and 415. -/
+theorem witness_multi_log_unique :
+    (∀ q : Fin 2 → ℝ, MultiJoint (fun _ : Fin 2 => (1 : ℝ))
+      (fun _ : Fin 2 => (10 : ℝ)) (logDemand (fun _ : Fin 2 => (1 : ℝ))) q →
+      q = fun _ : Fin 2 => (1 : ℝ)) ∧
+    (∀ qn qo : ℝ, SecJoint exH (3 / 4) 10 qn qo → qo = 2 / 3 ∧ qn = 4 / 3) := by
+  refine ⟨fun q hq => multi_log_unique _ _ _ (fun _ => by norm_num)
+      (fun _ => by norm_num) hq example_two_issues,
+    fun qn qo h => secondary_log_unique exH (by norm_num) (by norm_num)
+      (by norm_num [exH]) h example_joint⟩
+
+/-- NEGATIVE for `revenue_injective`, dropping the named hypothesis
+`h1 : 0 < q₁`. Same `θ = 1`, `K = 10` with `q₁ = -1`, `q₂ = 1`:
+revenues agree, `(-1) * min (-1) 10 = 1 = 1 * min 1 10`, but
+`q₁ ≠ q₂`. Revenue injectivity, the engine of both uniqueness
+results, is a positive-price statement. -/
+theorem revenue_injective_NEGATIVE :
+    ¬ (0 < (-1 : ℝ)) ∧
+    (-1 : ℝ) * supplyAt 1 10 (-1) = 1 * supplyAt 1 10 1 ∧
+    (-1 : ℝ) ≠ 1 := by
+  norm_num [supplyAt]
 end LogUniqueness
 
 #print axioms LogUniqueness.revenue_strictMono
@@ -81,3 +108,5 @@ end LogUniqueness
 #print axioms LogUniqueness.multi_log_unique
 #print axioms LogUniqueness.old_price_eq
 #print axioms LogUniqueness.secondary_log_unique
+#print axioms LogUniqueness.witness_multi_log_unique
+#print axioms LogUniqueness.revenue_injective_NEGATIVE

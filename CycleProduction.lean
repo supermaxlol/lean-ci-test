@@ -1,6 +1,7 @@
 import CycleIterate
 
-/-! Stage 407 (draft): production as a choice that responds to price, inside the cycle.
+/-! Stage 407: production as a choice that responds to price, inside the cycle.
+Status: PROVED. Capacity is optimal at the supplied price sequence. That price is not shown to equal the cycle equilibrium price. Price taking and sequential. No investment lags.
 
 At each date the enterprise chooses capacity `k` from a finite nonempty menu to maximise
 `q * k − cost k` at the date's unit price `q` (taken as given: price-taking,
@@ -90,6 +91,101 @@ theorem production_cycle {H J S : Type*} [Fintype H] [Fintype J] [Fintype S] [No
   exact ⟨e, a0, q, c, a, fun t j => choose (M j) (price t j), he0, ha0,
     fun t => ⟨fun j => choose_spec (M j) (price t j), (h t).1, (h t).2.1, (h t).2.2.1⟩⟩
 
+
+/-- Non-vacuity witness for `production_cycle`: two households, one
+enterprise of supply `2`, unit CRRA data, income `1`, initial resources
+`3` and ownership `1` each, and a capacity menu `{0, 1}` where capacity
+`1` costs `1 / 2`, at price `1` and yield `2` per unit of capacity at
+every date. The headline gives an optimal capacity choice at every
+date inside the cycle. -/
+theorem witness_production_cycle :
+    ∃ (M : Menu) (D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2)),
+      (∀ k : ℕ, M.cost k = if k = 1 then (1 / 2 : ℝ) else 0) ∧
+      0 ∈ M.caps ∧ 1 ∈ M.caps ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ, ∃ k : ℕ → Unit → ℕ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, (∀ j : Unit, Optimal M 1 (k t j)) ∧
+            OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+              (fun j : Unit => (k t j : ℝ) * 2 / 2) (a t) := by
+  refine ⟨⟨{0, 1}, ⟨0, by simp⟩, fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩,
+    fun (_ : ℕ) (_ : Fin 2) =>
+      ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+        fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+        by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+        fun _ => by norm_num, fun _ _ => by norm_num, by
+          intro a b h
+          funext j
+          cases j
+          have h0 := congrFun h 0
+          simpa using h0⟩,
+    fun _ => rfl, by simp, by simp, ?_⟩
+  exact production_cycle _ (fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun _ _ => by norm_num)
+    (fun _ : Unit => (⟨{0, 1}, ⟨0, by simp⟩,
+      fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩ : Menu))
+    (fun (_ : ℕ) (_ : Unit) => (1 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (2 : ℝ))
+    (fun _ _ => by norm_num)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+
+/-- NEGATIVE for `production_cycle`, dropping the named hypothesis
+`hy : ∀ t j, 0 ≤ yield t j`. The same menu, price and model with yield
+`-100`: at price `1` capacity `1` is the unique optimum (profit
+`1 - 1 / 2 = 1 / 2 > 0`), so the per-unit distribution is
+`1 * (-100) / 2 = -50`, date-1 resources sum to `2 - 50 * 2 = -98`,
+and date-1 consumption cannot clear against them. No path satisfies
+the conclusion, for any data `D`. -/
+theorem production_cycle_NEGATIVE :
+    ∃ M : Menu,
+      (∀ k : ℕ, M.cost k = if k = 1 then (1 / 2 : ℝ) else 0) ∧
+      0 ∈ M.caps ∧ 1 ∈ M.caps ∧
+      ¬ (∀ _t : ℕ, ∀ _j : Unit, 0 ≤ (-100 : ℝ)) ∧
+      ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+        ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+          ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ, ∃ k : ℕ → Unit → ℕ,
+            e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+            a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+            ∀ t : ℕ, (∀ j : Unit, Optimal M 1 (k t j)) ∧
+              OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+                (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+              a0 (t + 1) = a t ∧
+              e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+                (fun j : Unit => (k t j : ℝ) * (-100) / 2) (a t) := by
+  refine ⟨⟨{0, 1}, ⟨0, by simp⟩, fun k : ℕ => if k = 1 then (1 / 2 : ℝ) else 0⟩,
+    fun _ => rfl, by simp, by simp, by norm_num, ?_⟩
+  rintro D ⟨e, a0, q, c, a, k, -, -, ht⟩
+  have hk : k 0 () = 1 := by
+    have hopt := (ht 0).1 ()
+    have hmem : k 0 () = 0 ∨ k 0 () = 1 := by
+      have h := hopt.1
+      simpa using h
+    rcases hmem with h0 | h1
+    · have hle := hopt.2 1 (by simp)
+      rw [h0] at hle
+      norm_num [profit] at hle
+    · exact h1
+  have hclear : a 0 0 () + a 0 1 () = 2 := by
+    have h := (ht 0).2.1.ownership_clears ()
+    simpa [Fin.sum_univ_two] using h
+  have he1 : ∀ i : Fin 2, e 1 i = 1 - 50 * a 0 i () := by
+    intro i
+    have h := congrFun (ht 0).2.2.2 i
+    have h2 : e 1 i = 1 + a 0 i () * (-100 / 2) := by
+      simpa [CycleIterate.next, hk] using h
+    linarith
+  have hcons : c 1 0 + c 1 1 = e 1 0 + e 1 1 := by
+    have h := (ht 1).2.1.consumption_clears
+    simpa [Fin.sum_univ_two] using h
+  have hp0 := (ht 1).2.1.consumption_positive 0
+  have hp1 := (ht 1).2.1.consumption_positive 1
+  rw [he1 0, he1 1] at hcons
+  linarith
 end CycleProduction
 
 #print axioms CycleProduction.optimal_exists
@@ -97,3 +193,5 @@ end CycleProduction
 #print axioms CycleProduction.optimal_profit_nonneg
 #print axioms CycleProduction.produced_nonneg
 #print axioms CycleProduction.production_cycle
+#print axioms CycleProduction.witness_production_cycle
+#print axioms CycleProduction.production_cycle_NEGATIVE

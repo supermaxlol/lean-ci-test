@@ -1,6 +1,6 @@
 import IncompleteMarketsExistence
 
-/-! Stage 424 (draft): CRRA demand in incomplete markets is continuous in ASSET prices.
+/-! Stage 424: CRRA demand in incomplete markets is continuous in ASSET prices.
 
 Stage 382 (`IncompleteMarketsExistence`, accepted, not modified) proved that a CRRA household's
 optimal marketed payoff `dem ψ` is continuous in the STATE prices `ψ > 0`. Stage 414 needs
@@ -181,6 +181,93 @@ theorem portfolio_continuousAt [Nonempty S] (π : S → ℝ) (hπ : ∀ s, 0 < �
   rw [← hθ', hPθ]
   rfl
 
+
+/-- Non-vacuity witness for `qdem_continuousAt` and `qdem_opt`: one
+state, one asset paying `1`, probability `![1]`, log utility
+(`γ = 1`), endowment portfolio `![1]`, state price `ψ0 = ![1]`. The
+price map is surjective (state price `q` itself generates asset price
+`q`), demand as a function of asset prices is continuous at
+`qp ![1] d`, and the demanded payoff there is optimal. -/
+theorem witness_qdem_continuousAt :
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 1, 0 < pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))
+      (![1] : Fin 1 → ℝ) s) ∧
+    Function.Surjective
+      (priceL (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))) ∧
+    ContinuousAt (qdem (![1] : Fin 1 → ℝ) Real.log
+      (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ))
+      (qp (![1] : Fin 1 → ℝ) (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))) ∧
+    Opt (![1] : Fin 1 → ℝ) Real.log
+      (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+      (∑ s : Fin 1, (![1] : Fin 1 → ℝ) s *
+        pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ) s)
+      (qdem (![1] : Fin 1 → ℝ) Real.log
+        (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+        (qp (![1] : Fin 1 → ℝ) (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)))) := by
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))
+      (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
+  have hsurj : Function.Surjective
+      (priceL (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))) := by
+    intro q
+    refine ⟨q, ?_⟩
+    funext j
+    fin_cases j
+    simp [priceL_apply, qp]
+  exact ⟨hπ, hu, he, hsurj,
+    qdem_continuousAt _ hπ 1 (by norm_num) Real.log hu _ _ he hsurj _ hπ,
+    qdem_opt _ hπ 1 (by norm_num) Real.log hu _ _ he hπ⟩
+
+/-- NEGATIVE for `qdem_opt`, dropping the named hypothesis
+`hψ : ∀ s, 0 < ψ s`. Same one-state, one-asset economy at state price
+`ψ = ![0]`: asset price `qp ![0] d = 0` is not arbitrage-free (every
+strictly positive state price generates a positive asset price), so
+`qdem` there is `0` by definition, and the zero payoff is not optimal
+since optimal payoffs are strictly positive. -/
+theorem qdem_opt_NEGATIVE :
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 1, 0 < pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))
+      (![1] : Fin 1 → ℝ) s) ∧
+    ¬ (∀ s : Fin 1, 0 < (![0] : Fin 1 → ℝ) s) ∧
+    ¬ Opt (![1] : Fin 1 → ℝ) Real.log
+      (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![0] : Fin 1 → ℝ)
+      (∑ s : Fin 1, (![0] : Fin 1 → ℝ) s *
+        pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ) s)
+      (qdem (![1] : Fin 1 → ℝ) Real.log
+        (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+        (qp (![0] : Fin 1 → ℝ) (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)))) := by
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))
+      (![1] : Fin 1 → ℝ) s :=
+    fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
+  have hqdem : qdem (![1] : Fin 1 → ℝ) Real.log
+      (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+      (qp (![0] : Fin 1 → ℝ) (fun (_ : Fin 1) (_ : Fin 1) => (1 : ℝ))) = 0 := by
+    unfold qdem
+    split_ifs with h
+    · obtain ⟨ψ, hψ, hq⟩ := h
+      exfalso
+      have h0 := congrFun hq 0
+      simp [qp] at h0
+      have hpos := hψ 0
+      linarith
+    · rfl
+  refine ⟨hπ, hu, he, by norm_num, fun hopt => ?_⟩
+  obtain ⟨-, hpos, -, -⟩ := hopt
+  rw [hqdem] at hpos
+  have h0 := hpos 0
+  simp at h0
 end AssetPriceDemand
 
 #print axioms AssetPriceDemand.budget_eq
@@ -193,3 +280,5 @@ end AssetPriceDemand
 #print axioms AssetPriceDemand.qdem_continuousOn
 #print axioms AssetPriceDemand.aggregate_continuousAt
 #print axioms AssetPriceDemand.portfolio_continuousAt
+#print axioms AssetPriceDemand.witness_qdem_continuousAt
+#print axioms AssetPriceDemand.qdem_opt_NEGATIVE

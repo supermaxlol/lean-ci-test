@@ -1,7 +1,7 @@
 import CycleWaterfall
 import CycleGovernance
 
-/-! Stage 423 (draft): an exact three-household, two-enterprise, multi-date trace.
+/-! Stage 423: an exact three-household, two-enterprise, multi-date trace.
 
 Two enterprises (0: farm, 1: workshop), each with 10 units outstanding. Households hold
 (5, 0), (3, 5) and (2, 5) units, and each has income 1 per date. Reserves are 1 (farm) and
@@ -121,6 +121,41 @@ theorem date3_net_neg : net L3 B out N 6 (by norm_num) 1 = -1 := by
   norm_num [net, ownerLoss, excess, pool, FundedProtection.payout, FundedProtection.total,
     Fin.sum_univ_two, L3, B, out, N]
 
+
+/-- Non-vacuity witness for `dist_total` on the stage's exact trace
+(three households, two enterprises, holdings `hold`, date-2 loss
+`L2`, reserves `B`, output `out`, pool `6`): total distributions equal
+`∑ j : Fin 2, (∑ i : Fin 3, hold i j) * net L2 B out N 6 _ j`, the
+conserved total is `26`, the date-2 waterfall at enterprise `1` is
+reserve `4`, pool `6`, owner loss `4`, farm shares after reinvestment
+sum to `1`, and next resources are `6, 11 / 2, 9 / 2`, all positive. -/
+theorem witness_dist_total :
+    (∑ i : Fin 3, dist hold (net L2 B out N 6 (by norm_num)) i =
+      ∑ j : Fin 2, (∑ i : Fin 3, hold i j) *
+        net L2 B out N 6 (by norm_num) j) ∧
+    (∑ i : Fin 3, dist hold (net L2 B out N 6 (by norm_num)) i = 26) ∧
+    (reserveUse L2 B 1 = 4 ∧
+      FundedProtection.payout (pool L2 B 6 (by norm_num)) 1 = 6 ∧
+      ownerLoss L2 B 6 (by norm_num) 1 = 4) ∧
+    (∑ i : Fin 3, CycleGovernance.share (33 / 2) farm' i = 1) ∧
+    nextResources = ![6, 11 / 2, 9 / 2] ∧
+    ∀ i : Fin 3, 0 < nextResources i :=
+  ⟨dist_total _ _, date2_conserved, date2_waterfall, farm_shares_sum,
+    next_resources⟩
+
+/-- NEGATIVE for `CycleWaterfall.net_nonneg` on the same trace,
+dropping its named hypothesis `hcover`. At date 3 the loss `L3` at
+enterprise `1` is `30`: excess over reserve `4` is `26`, the pool
+pays `6`, owner loss is `20 > 10 = N 1 * out 1`, coverage fails, and
+the per-unit net distribution is `-1`, not nonnegative. This is the
+boundary the trace was built to exhibit. -/
+theorem net_nonneg_NEGATIVE :
+    ¬ ownerLoss L3 B 6 (by norm_num) 1 ≤ N 1 * out 1 ∧
+    ¬ 0 ≤ net L3 B out N 6 (by norm_num) 1 := by
+  refine ⟨by norm_num [ownerLoss, excess, pool, FundedProtection.payout,
+      FundedProtection.total, L3, B, N, out, Fin.sum_univ_two], ?_⟩
+  rw [date3_net_neg]
+  norm_num
 end MultiPeriodTrace
 
 #print axioms MultiPeriodTrace.dist_total
@@ -137,3 +172,5 @@ end MultiPeriodTrace
 #print axioms MultiPeriodTrace.farm_shares_sum
 #print axioms MultiPeriodTrace.next_resources
 #print axioms MultiPeriodTrace.date3_net_neg
+#print axioms MultiPeriodTrace.witness_dist_total
+#print axioms MultiPeriodTrace.net_nonneg_NEGATIVE
