@@ -705,6 +705,144 @@ theorem dividend_nonneg (p : S → ℝ) (y : J → S → ℝ)
   rw [h0] at h
   exact mul_nonneg (E.θ_nonneg i j) h
 
+/-- The concrete two-household, two-firm, two-good economy used in the
+witness: distinct linear tastes `U i x = x 0 + (i + 1) * x 1`,
+endowments `ω i s = i + s + 1`, every household owns half of each firm,
+each firm has production set the convex hull of inaction and `![1, -1]`,
+box bound `M = 4`. -/
+noncomputable def witnessEconomy : Economy (Fin 2) (Fin 2) (Fin 2) where
+  U := fun i x => x 0 + ((i.val : ℝ) + 1) * x 1
+  U_cont := by intro i; continuity
+  U_qc := by
+    intro i c x hx y hy a b ha hb hab
+    have hlin : (a • x + b • y) 0 + ((i.val : ℝ) + 1) * (a • x + b • y) 1
+        = a * (x 0 + ((i.val : ℝ) + 1) * x 1)
+          + b * (y 0 + ((i.val : ℝ) + 1) * y 1) := by
+      simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    refine ⟨trivial, ?_⟩
+    show c ≤ (a • x + b • y) 0 + ((i.val : ℝ) + 1) * (a • x + b • y) 1
+    rw [hlin]
+    have hx2 : c ≤ x 0 + ((i.val : ℝ) + 1) * x 1 := hx.2
+    have hy2 : c ≤ y 0 + ((i.val : ℝ) + 1) * y 1 := hy.2
+    have h1 := mul_le_mul_of_nonneg_left hx2 ha
+    have h2 := mul_le_mul_of_nonneg_left hy2 hb
+    have hc : c = a * c + b * c := by rw [← add_mul, hab, one_mul]
+    linarith
+  ω := fun i s => (i.val : ℝ) + (s.val : ℝ) + 1
+  ω_pos := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num
+  θ := fun _ _ => 1 / 2
+  θ_nonneg := by intro i j; norm_num
+  θ_sum := by intro j; norm_num [Fin.sum_univ_two]
+  Y := fun _ => convexHull ℝ ({0, ![1, -1]} : Set (Fin 2 → ℝ))
+  Y_compact := fun _ => (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
+  Y_convex := fun _ => convex_convexHull ℝ _
+  Y_zero := fun _ => subset_convexHull ℝ _ (by simp)
+  M := 4
+  M_nonneg := by norm_num
+
+/-- Non-vacuity witness for `competitive_equilibrium`: the concrete
+economy `witnessEconomy` satisfies every structure field, the two extra
+hypotheses `hss` (semi-strict quasi-concavity) and `hns`
+(non-satiation) hold for its linear tastes, and the headline is applied. -/
+theorem witness_competitive_equilibrium :
+    witnessEconomy.U 0 ![0, 1] = 1 ∧ witnessEconomy.U 1 ![0, 1] = 2 ∧
+    witnessEconomy.ω 0 0 = 1 ∧ witnessEconomy.ω 1 1 = 3 ∧
+    (![1, -1] : Fin 2 → ℝ) ∈ witnessEconomy.Y 0 ∧
+    (∀ (i : Fin 2) (x x' : Fin 2 → ℝ),
+      witnessEconomy.U i x < witnessEconomy.U i x' →
+      ∀ t : ℝ, 0 < t → t < 1 →
+        witnessEconomy.U i x
+          < witnessEconomy.U i ((1 - t) • x + t • x')) ∧
+    (∀ (i : Fin 2) (x : Fin 2 → ℝ), (∀ s, 0 ≤ x s) →
+      ∃ x' : Fin 2 → ℝ, (∀ s, 0 ≤ x' s) ∧
+        witnessEconomy.U i x < witnessEconomy.U i x') ∧
+    ∃ p ∈ priceSimplex (Fin 2), ∃ x : Fin 2 → Fin 2 → ℝ,
+      ∃ y : Fin 2 → Fin 2 → ℝ,
+        (∀ j, y j ∈ witnessEconomy.Y j ∧
+          ∀ y' ∈ witnessEconomy.Y j, val p y' ≤ val p (y j)) ∧
+        (∀ i, x i ∈ budgetU p
+            (val p (witnessEconomy.ω i)
+              + ∑ j, witnessEconomy.θ i j * val p (y j)) ∧
+          ∀ x' ∈ budgetU p
+              (val p (witnessEconomy.ω i)
+                + ∑ j, witnessEconomy.θ i j * val p (y j)),
+            witnessEconomy.U i x' ≤ witnessEconomy.U i (x i)) ∧
+        (∀ s, ∑ i, x i s ≤ ∑ i, witnessEconomy.ω i s + ∑ j, y j s) ∧
+        ∀ s, p s * (∑ i, witnessEconomy.ω i s + ∑ j, y j s
+          - ∑ i, x i s) = 0 := by
+  have hss : ∀ (i : Fin 2) (x x' : Fin 2 → ℝ),
+      witnessEconomy.U i x < witnessEconomy.U i x' →
+      ∀ t : ℝ, 0 < t → t < 1 →
+        witnessEconomy.U i x
+          < witnessEconomy.U i ((1 - t) • x + t • x') := by
+    intro i x x' h t ht0 _
+    have hlin : witnessEconomy.U i ((1 - t) • x + t • x')
+        = (1 - t) * witnessEconomy.U i x + t * witnessEconomy.U i x' := by
+      show ((1 - t) • x + t • x') 0
+          + ((i.val : ℝ) + 1) * ((1 - t) • x + t • x') 1
+        = (1 - t) * (x 0 + ((i.val : ℝ) + 1) * x 1)
+          + t * (x' 0 + ((i.val : ℝ) + 1) * x' 1)
+      simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [hlin]
+    nlinarith [mul_pos ht0 (sub_pos.2 h)]
+  have hns : ∀ (i : Fin 2) (x : Fin 2 → ℝ), (∀ s, 0 ≤ x s) →
+      ∃ x' : Fin 2 → ℝ, (∀ s, 0 ≤ x' s) ∧
+        witnessEconomy.U i x < witnessEconomy.U i x' := by
+    intro i x hx
+    refine ⟨fun s => x s + 1, fun s => by linarith [hx s], ?_⟩
+    show x 0 + ((i.val : ℝ) + 1) * x 1
+      < (x 0 + 1) + ((i.val : ℝ) + 1) * (x 1 + 1)
+    have hi : (0 : ℝ) ≤ (i.val : ℝ) := Nat.cast_nonneg _
+    linarith
+  exact ⟨by norm_num [witnessEconomy], by norm_num [witnessEconomy],
+    by norm_num [witnessEconomy], by norm_num [witnessEconomy],
+    subset_convexHull ℝ _ (by simp), hss, hns,
+    witnessEconomy.competitive_equilibrium hss hns⟩
+
+/-- NEGATIVE for `competitive_equilibrium`, dropping the named field
+`Y_compact`. The same tastes, endowments and shares, but with every
+firm's production set `Set.univ` (still convex, still containing
+inaction): at any simplex price some good has positive price, firm
+profit is unbounded above, and no plan maximises it, so the headline
+conclusion is false. -/
+theorem competitive_equilibrium_NEGATIVE :
+    (∀ _j : Fin 2, Convex ℝ (Set.univ : Set (Fin 2 → ℝ))) ∧
+    (∀ _j : Fin 2, (0 : Fin 2 → ℝ) ∈ (Set.univ : Set (Fin 2 → ℝ))) ∧
+    ¬ ∃ p ∈ priceSimplex (Fin 2), ∃ x : Fin 2 → Fin 2 → ℝ,
+        ∃ y : Fin 2 → Fin 2 → ℝ,
+          (∀ j, y j ∈ (Set.univ : Set (Fin 2 → ℝ)) ∧
+            ∀ y' ∈ (Set.univ : Set (Fin 2 → ℝ)), val p y' ≤ val p (y j)) ∧
+          (∀ i, x i ∈ budgetU p
+              (val p (witnessEconomy.ω i)
+                + ∑ j, witnessEconomy.θ i j * val p (y j)) ∧
+            ∀ x' ∈ budgetU p
+                (val p (witnessEconomy.ω i)
+                  + ∑ j, witnessEconomy.θ i j * val p (y j)),
+              witnessEconomy.U i x' ≤ witnessEconomy.U i (x i)) ∧
+          (∀ s, ∑ i, x i s ≤ ∑ i, witnessEconomy.ω i s + ∑ j, y j s) ∧
+          ∀ s, p s * (∑ i, witnessEconomy.ω i s + ∑ j, y j s
+            - ∑ i, x i s) = 0 := by
+  refine ⟨fun _ => convex_univ, fun _ => trivial, ?_⟩
+  rintro ⟨p, hp, _x, y, hy, _hdem, _hclear, _hzero⟩
+  obtain ⟨hpnn, hpsum⟩ := hp
+  have hex : ∃ s, 0 < p s := by
+    by_contra h
+    push Not at h
+    have h0 : ∑ s, p s ≤ 0 := Finset.sum_nonpos (fun s _ => h s)
+    rw [hpsum] at h0
+    norm_num at h0
+  obtain ⟨s, hs⟩ := hex
+  set y' : Fin 2 → ℝ := fun t => y 0 t + if t = s then 1 else 0 with hy'
+  have hval : val p y' = val p (y 0) + p s := by
+    simp [val, hy', mul_add, Finset.sum_add_distrib]
+  have hle := (hy 0).2 y' trivial
+  rw [hval] at hle
+  linarith
+
 end Economy
 
 end ArrowDebreu
@@ -723,3 +861,5 @@ end
 #print axioms ArrowDebreu.Economy.efficient_equilibrium
 #print axioms ArrowDebreu.Economy.dividends_exhaust_profit
 #print axioms ArrowDebreu.Economy.dividend_nonneg
+#print axioms ArrowDebreu.Economy.witness_competitive_equilibrium
+#print axioms ArrowDebreu.Economy.competitive_equilibrium_NEGATIVE

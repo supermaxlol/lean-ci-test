@@ -3,7 +3,7 @@ import GEOverlap
 set_option linter.unusedSectionVars false
 
 /-!
-Stage 242 (draft): Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
+Stage 242: Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
 demand) — upstream target ①.
 
 Generalizes `gale_nikaido_debreu` from a continuous excess-demand FUNCTION to a convex-valued,
@@ -1182,6 +1182,152 @@ theorem exact_equilibrium [Nonempty I]
   · exact absurd h0 (hpos s).ne'
   · linarith
 
+/-- Witness for `exact_equilibrium`: one household, one firm, two goods,
+utility `x 0 + x 1`, endowment `1` in each good, full ownership share,
+production set `{0}`. The semi-strict quasi-concavity and strict
+monotonicity hypotheses are proved for this concrete economy, then the
+headline is applied. -/
+theorem witness_exact_equilibrium :
+    ∃ E : Economy (Fin 1) (Fin 1) (Fin 2),
+      (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), E.U i x < E.U i x' →
+        ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x')) ∧
+      (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), (∀ (s : Fin 2), x s ≤ x' s) → x ≠ x' →
+        E.U i x < E.U i x') ∧
+      ∃ p ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
+        ∃ x : Fin 1 → Fin 2 → ℝ, ∃ y : Fin 1 → Fin 2 → ℝ,
+          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) ∧
+          (∀ (i : Fin 1), x i ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)) ∧
+            ∀ x' ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
+              E.U i x' ≤ E.U i (x i)) ∧
+          ∀ (s : Fin 2), ∑ i : Fin 1, x i s = ∑ i : Fin 1, E.ω i s + ∑ j : Fin 1, y j s := by
+  let E : Economy (Fin 1) (Fin 1) (Fin 2) :=
+    { U := fun (_ : Fin 1) (x : Fin 2 → ℝ) => x 0 + x 1
+      U_cont := fun (_ : Fin 1) => by continuity
+      U_qc := fun (_ : Fin 1) => ConcaveOn.quasiconcaveOn
+        ⟨convex_univ, fun (x : Fin 2 → ℝ) (_ : x ∈ Set.univ) (y : Fin 2 → ℝ)
+          (_ : y ∈ Set.univ) (a b : ℝ) (_ : 0 ≤ a) (_ : 0 ≤ b)
+          (_ : a + b = 1) => by
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+          exact le_of_eq (by ring)⟩
+      ω := fun (_ : Fin 1) (_ : Fin 2) => 1
+      ω_pos := fun (_ : Fin 1) (_ : Fin 2) => one_pos
+      θ := fun (_ : Fin 1) (_ : Fin 1) => 1
+      θ_nonneg := fun (_ : Fin 1) (_ : Fin 1) => zero_le_one
+      θ_sum := fun (_ : Fin 1) => by simp
+      Y := fun (_ : Fin 1) => {0}
+      Y_compact := fun (_ : Fin 1) => isCompact_singleton
+      Y_convex := fun (_ : Fin 1) => convex_singleton 0
+      Y_zero := fun (_ : Fin 1) => Set.mem_singleton 0
+      M := 0
+      M_nonneg := le_rfl }
+  have hss : ∀ (i : Fin 1) (x x' : Fin 2 → ℝ), E.U i x < E.U i x' →
+      ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x') := by
+    intro i x x' h t ht0 ht1
+    have h' : x 0 + x 1 < x' 0 + x' 1 := h
+    show x 0 + x 1 < ((1 - t) • x + t • x') 0 + ((1 - t) • x + t • x') 1
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    nlinarith [mul_pos ht0 (sub_pos.2 h')]
+  have hmono : ∀ (i : Fin 1) (x x' : Fin 2 → ℝ), (∀ (s : Fin 2), x s ≤ x' s) → x ≠ x' →
+      E.U i x < E.U i x' := by
+    intro i x x' hle hne
+    show x 0 + x 1 < x' 0 + x' 1
+    by_contra hcon
+    push Not at hcon
+    have e0 : x 0 = x' 0 := by linarith [hle 0, hle 1]
+    have e1 : x 1 = x' 1 := by linarith [hle 0, hle 1]
+    apply hne
+    funext s
+    fin_cases s
+    · exact e0
+    · exact e1
+  exact ⟨E, hss, hmono, exact_equilibrium E hss hmono⟩
+
+/-- NEGATIVE for `exact_equilibrium`, dropping the named hypothesis `hmono`
+(strict monotonicity). Same one-household, one-firm, two-good economy, but
+utility `x 0` only cares about the first good. Semi-strict quasi-concavity
+still holds, but strict monotonicity fails, and there is no equilibrium
+with every price strictly positive and exact clearing: clearing forces
+consumption `![1, 1]`, which is not optimal since `![1 / p 0, 0]` costs the
+same wealth and gives strictly more utility. -/
+theorem exact_equilibrium_NEGATIVE :
+    ∃ E : Economy (Fin 1) (Fin 1) (Fin 2),
+      (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), E.U i x < E.U i x' →
+        ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x')) ∧
+      ¬ (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), (∀ (s : Fin 2), x s ≤ x' s) → x ≠ x' →
+        E.U i x < E.U i x') ∧
+      ¬ ∃ p ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
+        ∃ x : Fin 1 → Fin 2 → ℝ, ∃ y : Fin 1 → Fin 2 → ℝ,
+          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) ∧
+          (∀ (i : Fin 1), x i ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)) ∧
+            ∀ x' ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
+              E.U i x' ≤ E.U i (x i)) ∧
+          ∀ (s : Fin 2), ∑ i : Fin 1, x i s = ∑ i : Fin 1, E.ω i s + ∑ j : Fin 1, y j s := by
+  let E : Economy (Fin 1) (Fin 1) (Fin 2) :=
+    { U := fun (_ : Fin 1) (x : Fin 2 → ℝ) => x 0
+      U_cont := fun (_ : Fin 1) => by continuity
+      U_qc := fun (_ : Fin 1) => ConcaveOn.quasiconcaveOn
+        ⟨convex_univ, fun (x : Fin 2 → ℝ) (_ : x ∈ Set.univ) (y : Fin 2 → ℝ)
+          (_ : y ∈ Set.univ) (a b : ℝ) (_ : 0 ≤ a) (_ : 0 ≤ b)
+          (_ : a + b = 1) => by
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+          exact le_of_eq (by ring)⟩
+      ω := fun (_ : Fin 1) (_ : Fin 2) => 1
+      ω_pos := fun (_ : Fin 1) (_ : Fin 2) => one_pos
+      θ := fun (_ : Fin 1) (_ : Fin 1) => 1
+      θ_nonneg := fun (_ : Fin 1) (_ : Fin 1) => zero_le_one
+      θ_sum := fun (_ : Fin 1) => by simp
+      Y := fun (_ : Fin 1) => {0}
+      Y_compact := fun (_ : Fin 1) => isCompact_singleton
+      Y_convex := fun (_ : Fin 1) => convex_singleton 0
+      Y_zero := fun (_ : Fin 1) => Set.mem_singleton 0
+      M := 0
+      M_nonneg := le_rfl }
+  have hss : ∀ (i : Fin 1) (x x' : Fin 2 → ℝ), E.U i x < E.U i x' →
+      ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x') := by
+    intro i x x' h t ht0 ht1
+    have h' : x 0 < x' 0 := h
+    show x 0 < ((1 - t) • x + t • x') 0
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    nlinarith [mul_pos ht0 (sub_pos.2 h')]
+  refine ⟨E, hss, ?_, ?_⟩
+  · intro hmono
+    have h := hmono 0 0 ![0, 1]
+      (by intro s; fin_cases s <;> simp)
+      (by
+        intro heq
+        have h1 := congrFun heq 1
+        simp at h1)
+    have h' : (0 : ℝ) < 0 := h
+    exact lt_irrefl 0 h'
+  · rintro ⟨p, hp, hpos, x, y, hy, hx, hclear⟩
+    have hy0 : y 0 = 0 := Set.mem_singleton_iff.1 (hy 0).1
+    have hx0 : x 0 0 = 1 := by
+      have h := hclear 0
+      simp only [Fin.sum_univ_one] at h
+      rw [hy0] at h
+      simpa using h
+    have hp2 : p 0 + p 1 = 1 := by
+      have h := hp.2
+      rwa [Fin.sum_univ_two] at h
+    have hwealth : val p (E.ω 0) + ∑ j : Fin 1, E.θ 0 j * val p (y j) = 1 := by
+      simp only [Fin.sum_univ_one, hy0]
+      show val p (fun (_ : Fin 2) => (1 : ℝ)) + 1 * val p 0 = 1
+      simp [val, Fin.sum_univ_two]
+      linarith
+    have hval : val p ![1 / p 0, 0] = 1 := by
+      simp [val, Fin.sum_univ_two, mul_inv_cancel₀ (hpos 0).ne']
+    have hmem : ![1 / p 0, 0]
+        ∈ budgetU p (val p (E.ω 0) + ∑ j : Fin 1, E.θ 0 j * val p (y j)) := by
+      refine ⟨Fin.forall_fin_two.2 ⟨(one_div_pos.2 (hpos 0)).le, le_rfl⟩, ?_⟩
+      rw [hval, hwealth]
+    have hopt := (hx 0).2 ![1 / p 0, 0] hmem
+    have hle : 1 / p 0 ≤ 1 := by
+      have h' : (![1 / p 0, 0] : Fin 2 → ℝ) 0 ≤ x 0 0 := hopt
+      rwa [hx0] at h'
+    have hp0lt : p 0 < 1 := by linarith [hpos 1]
+    have hgt : (1 : ℝ) < 1 / p 0 := one_lt_one_div (hpos 0) hp0lt
+    linarith
+
 end Economy
 
 end ArrowDebreu
@@ -1189,3 +1335,5 @@ end ArrowDebreu
 end
 
 #print axioms ArrowDebreu.Economy.exact_equilibrium
+#print axioms ArrowDebreu.Economy.witness_exact_equilibrium
+#print axioms ArrowDebreu.Economy.exact_equilibrium_NEGATIVE

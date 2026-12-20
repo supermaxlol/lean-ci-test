@@ -626,6 +626,133 @@ theorem debreu_jump [Nonempty S] (P : Set (S → ℝ)) (w : (S → ℝ) → ℝ)
   exact no_unique_of_jump u hu P (fun q s => w q * dirk k q s) hb q hq p _ hpP hp hqp hxz hz
     ⟨hopt, huniq⟩
 
+/-- Non-vacuity witness for `debreu_piecewise`. Two unit prices
+`![3 / 5, 4 / 5]` and `![4 / 5, 3 / 5]`, in different pieces according as
+the first coordinate is below the second, with piece weights `1` and
+`51 / 50`; `ε = 1 / 2`, `κ = 1 / 8`, `η = 1 / 4`, `cmin = 1`,
+`cmax = 51 / 50`, `k = 0`. The pieces are `η`-separated
+(`‖p - q‖² = 2 / 25 ≥ 1 / 16`) and the weights differ by `1 / 50`, within
+`κ · c_j · η`. Every hypothesis holds and the headline is applied.
+Composition with earlier stages is OPEN: this module imports only Mathlib
+and reproduces stage 330 internally; inside the module `debreu_piecewise`
+uses `debreu_variable_weight`. -/
+theorem debreu_piecewise_witness :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 / 4 ∧
+    (0 : ℝ) < 1 ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    (∀ i : Fin 2, 1 ≤ (![1, 51 / 50] : Fin 2 → ℝ) i ∧ (![1, 51 / 50] : Fin 2 → ℝ) i ≤ 51 / 50) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      (if p 0 < p 1 then (0 : Fin 2) else 1) ≠ (if q 0 < q 1 then (0 : Fin 2) else 1) →
+      (1 / 4 : ℝ) ^ 2 ≤ ∑ s, (p s - q s) ^ 2) ∧
+    (∀ i j : Fin 2, |(![1, 51 / 50] : Fin 2 → ℝ) i - (![1, 51 / 50] : Fin 2 → ℝ) j| ≤
+      1 / 8 * (![1, 51 / 50] : Fin 2 → ℝ) j * (1 / 4)) ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => (![1, 51 / 50] : Fin 2 → ℝ) (if p 0 < p 1 then (0 : Fin 2) else 1) *
+          dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → u y ≤
+          u (fun s => (![1, 51 / 50] : Fin 2 → ℝ) (if p 0 < p 1 then (0 : Fin 2) else 1) *
+            dirk 0 p s) := by
+  have hP : ∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      ∑ s, q s ^ 2 = 1 := by
+    intro q hq
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
+    rcases hq with rfl | rfl <;> norm_num [Fin.sum_univ_two]
+  have hpos : ∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ s, 1 / 2 ≤ q s := by
+    intro q hq s
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
+    rcases hq with rfl | rfl <;> fin_cases s <;> norm_num
+  have hne : ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)).Nonempty :=
+    ⟨![3 / 5, 4 / 5], by simp⟩
+  have hcw : ∀ i : Fin 2, (1 : ℝ) ≤ (![1, 51 / 50] : Fin 2 → ℝ) i ∧ (![1, 51 / 50] : Fin 2 → ℝ) i ≤ 51 / 50 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hsep : ∀ p ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5], ![4 / 5, 3 / 5]} : Set (Fin 2 → ℝ)),
+      (if p 0 < p 1 then (0 : Fin 2) else 1) ≠ (if q 0 < q 1 then (0 : Fin 2) else 1) →
+      (1 / 4 : ℝ) ^ 2 ≤ ∑ s, (p s - q s) ^ 2 := by
+    intro p hp q hq hne'
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp hq
+    rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+    · exact absurd rfl hne'
+    · norm_num [Fin.sum_univ_two]
+    · norm_num [Fin.sum_univ_two]
+    · exact absurd rfl hne'
+  have hclose : ∀ i j : Fin 2, |(![1, 51 / 50] : Fin 2 → ℝ) i - (![1, 51 / 50] : Fin 2 → ℝ) j| ≤
+      1 / 8 * (![1, 51 / 50] : Fin 2 → ℝ) j * (1 / 4) := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hP, hpos, hne,
+    hcw, hsep, hclose,
+    debreu_piecewise _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (fun q => if q 0 < q 1 then (0 : Fin 2) else 1) (![1, 51 / 50] : Fin 2 → ℝ) 0
+      hP hpos hne hcw hsep hclose⟩
+
+/-- NEGATIVE for `debreu_piecewise`, dropping the named unit price
+hypothesis `hP`. Same pieces, weights and constants, but the second price
+is scaled to `![8 / 5, 6 / 5]`, of squared length `4`: coordinates,
+separation and weight closeness still hold, yet the trade at that price
+costs `(51 / 50) · (-24 / 5) ≠ 0`, so no utility meets the conclusion. -/
+theorem debreu_piecewise_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) ≤ 1 / 4 ∧
+    (0 : ℝ) < 1 ∧
+    ¬ (∀ q ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    (∀ i : Fin 2, 1 ≤ (![1, 51 / 50] : Fin 2 → ℝ) i ∧ (![1, 51 / 50] : Fin 2 → ℝ) i ≤ 51 / 50) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+      (if p 0 < p 1 then (0 : Fin 2) else 1) ≠ (if q 0 < q 1 then (0 : Fin 2) else 1) →
+      (1 / 4 : ℝ) ^ 2 ≤ ∑ s, (p s - q s) ^ 2) ∧
+    (∀ i j : Fin 2, |(![1, 51 / 50] : Fin 2 → ℝ) i - (![1, 51 / 50] : Fin 2 → ℝ) j| ≤
+      1 / 8 * (![1, 51 / 50] : Fin 2 → ℝ) j * (1 / 4)) ∧
+    ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => (![1, 51 / 50] : Fin 2 → ℝ) (if p 0 < p 1 then (0 : Fin 2) else 1) *
+          dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → u y ≤
+          u (fun s => (![1, 51 / 50] : Fin 2 → ℝ) (if p 0 < p 1 then (0 : Fin 2) else 1) *
+            dirk 0 p s) := by
+  have hpos : ∀ q ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ s, 1 / 2 ≤ q s := by
+    intro q hq s
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
+    rcases hq with rfl | rfl <;> fin_cases s <;> norm_num
+  have hcw : ∀ i : Fin 2, (1 : ℝ) ≤ (![1, 51 / 50] : Fin 2 → ℝ) i ∧ (![1, 51 / 50] : Fin 2 → ℝ) i ≤ 51 / 50 := by
+    intro i
+    fin_cases i <;> norm_num
+  have hsep : ∀ p ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5], ![8 / 5, 6 / 5]} : Set (Fin 2 → ℝ)),
+      (if p 0 < p 1 then (0 : Fin 2) else 1) ≠ (if q 0 < q 1 then (0 : Fin 2) else 1) →
+      (1 / 4 : ℝ) ^ 2 ≤ ∑ s, (p s - q s) ^ 2 := by
+    intro p hp q hq hne'
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp hq
+    rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+    · exact absurd rfl hne'
+    · norm_num [Fin.sum_univ_two]
+    · norm_num [Fin.sum_univ_two]
+    · exact absurd rfl hne'
+  have hclose : ∀ i j : Fin 2, |(![1, 51 / 50] : Fin 2 → ℝ) i - (![1, 51 / 50] : Fin 2 → ℝ) j| ≤
+      1 / 8 * (![1, 51 / 50] : Fin 2 → ℝ) j * (1 / 4) := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_, hpos,
+    ⟨![3 / 5, 4 / 5], by simp⟩, hcw, hsep, hclose, ?_⟩
+  · intro h
+    have h1 := h ![8 / 5, 6 / 5] (by simp)
+    norm_num [Fin.sum_univ_two] at h1
+  · rintro ⟨u, -, -, -, h⟩
+    have h1 := (h ![8 / 5, 6 / 5] (by simp)).1
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+      show ¬ ((8 : ℝ) / 5 < 6 / 5) by norm_num, if_false] at h1
+    norm_num [dot, dirk, Fin.sum_univ_two] at h1
+
 end PiecewiseWeights
 
 end
@@ -654,3 +781,5 @@ end
 #print axioms PiecewiseWeights.debreu_jump
 #print axioms PiecewiseWeights.revealed_sign_invariant
 #print axioms PiecewiseWeights.debreu_warp
+#print axioms PiecewiseWeights.debreu_piecewise_witness
+#print axioms PiecewiseWeights.debreu_piecewise_NEGATIVE
