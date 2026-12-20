@@ -422,6 +422,261 @@ theorem hold_beats_bounded_plans [DecidableEq J] (π : S → S → ℝ) (β : �
   refine ⟨K, part1, fun ε hε => ?_, hTend, fun G hG => hmain.2 G hG hTend⟩
   exact (h0.eventually (eventually_le_nhds hε)).mono fun n hn => (part1 n).trans hn
 
+/-- **Non-vacuity witness for `hold_beats_bounded_plans`.** Two states with
+deterministic transition to state `0`, two assets (tree and debt),
+`β = 1 / 2`, linear felicity, `mu`, `Y`, prices and dividends all identically
+`1`, and the hold plan: consume `1` and hold one tree at every node, so
+positions are bounded by `1`. Every headline hypothesis is proved for these
+concrete objects, and the conclusion is obtained by applying
+`hold_beats_bounded_plans` to them. -/
+theorem hold_beats_bounded_plans_witness :
+    ∃ (π : Fin 2 → Fin 2 → ℝ) (β : ℝ) (u : ℝ → ℝ) (mu Y : Fin 2 → ℝ)
+      (P d : Fin 2 → Fin 2 → ℝ) (j0 : Fin 2)
+      (c : Fin 2 → List (Fin 2) → ℝ)
+      (x : Fin 2 → List (Fin 2) → Fin 2 → ℝ) (s0 : Fin 2) (B : ℝ),
+      (∀ s s', 0 ≤ π s s') ∧ (∀ s, ∑ s', π s s' = 1) ∧
+      0 ≤ β ∧ β < 1 ∧ (∀ s, 0 ≤ mu s) ∧
+      (∀ j s, mu s * P j s =
+        β * ∑ s', π s s' * (mu s' * (P j s' + d j s'))) ∧
+      (∀ s, d j0 s = Y s) ∧
+      (∀ s h, c s h + ∑ j, P j s * x s h j ≤
+        ∑ j, inc x (fun j => if j = j0 then 1 else 0) s h j *
+          (P j s + d j s)) ∧
+      (∀ s h, u (c s h) ≤ u (Y s) + mu s * (c s h - Y s)) ∧
+      (∀ s h j, |x s h j| ≤ B) ∧
+      ∃ K, (∀ n, ugap π β u Y c n s0 [] ≤ β ^ n * K) ∧
+        (∀ ε > 0, ∀ᶠ n in atTop, ugap π β u Y c n s0 [] ≤ ε) ∧
+        Tendsto (fun n => term π β mu P d (fun j => if j = j0 then 1 else 0)
+          x (fun j => if j = j0 then 1 else 0) n s0 []) atTop (𝓝 0) ∧
+        (∀ G, Tendsto (fun n => ugap π β u Y c n s0 []) atTop (𝓝 G) →
+          G ≤ 0) := by
+  have hπ : ∀ s s', 0 ≤ (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' := by
+    intro s s'
+    by_cases hs' : s' = 0 <;> simp [hs']
+  have hπ1 : ∀ s, ∑ s', (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' = 1 := by
+    intro s
+    simp
+  have hβ : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have hβ1 : (1 : ℝ) / 2 < 1 := by norm_num
+  have hmu : ∀ s, 0 ≤ (fun _ : Fin 2 => (1 : ℝ)) s := by
+    intro s
+    norm_num
+  have hE : ∀ j s, (fun _ : Fin 2 => (1 : ℝ)) s *
+        (fun _ _ : Fin 2 => (1 : ℝ)) j s =
+      1 / 2 * ∑ s', (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' *
+        ((fun _ : Fin 2 => (1 : ℝ)) s' *
+          ((fun _ _ : Fin 2 => (1 : ℝ)) j s' +
+            (fun _ _ : Fin 2 => (1 : ℝ)) j s')) := by
+    intro j s
+    norm_num [Fin.sum_univ_two]
+  have hd0 : ∀ s, (fun _ _ : Fin 2 => (1 : ℝ)) (0 : Fin 2) s =
+      (fun _ : Fin 2 => (1 : ℝ)) s := fun s => rfl
+  have hbud : ∀ (s : Fin 2) (h : List (Fin 2)),
+        (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 : ℝ)) s h +
+        ∑ j, (fun _ _ : Fin 2 => (1 : ℝ)) j s *
+          (fun (_ : Fin 2) (_ : List (Fin 2)) (j : Fin 2) =>
+            if j = 0 then (1 : ℝ) else 0) s h j ≤
+      ∑ j, inc (fun (_ : Fin 2) (_ : List (Fin 2)) (j : Fin 2) =>
+            if j = 0 then (1 : ℝ) else 0)
+          (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0) s h j *
+        ((fun _ _ : Fin 2 => (1 : ℝ)) j s +
+          (fun _ _ : Fin 2 => (1 : ℝ)) j s) := by
+    intro s h
+    cases h <;> simp only [inc, Fin.sum_univ_two] <;> norm_num
+  have hsg : ∀ (s : Fin 2) (h : List (Fin 2)), (fun t : ℝ => t)
+        ((fun (_ : Fin 2) (_ : List (Fin 2)) => (1 : ℝ)) s h) ≤
+      (fun t : ℝ => t) ((fun _ : Fin 2 => (1 : ℝ)) s) +
+        (fun _ : Fin 2 => (1 : ℝ)) s *
+          ((fun (_ : Fin 2) (_ : List (Fin 2)) => (1 : ℝ)) s h -
+            (fun _ : Fin 2 => (1 : ℝ)) s) := by
+    intro s h
+    norm_num
+  have hB : ∀ (s : Fin 2) (h : List (Fin 2)) (j : Fin 2),
+      |(fun (_ : Fin 2) (_ : List (Fin 2)) (j : Fin 2) =>
+        if j = 0 then (1 : ℝ) else 0) s h j| ≤ 1 := by
+    intro s h j
+    by_cases hj : j = 0 <;> simp [hj]
+  exact ⟨fun _ s' => if s' = 0 then 1 else 0, 1 / 2, fun t => t,
+    fun _ => 1, fun _ => 1, fun _ _ => 1, fun _ _ => 1, 0,
+    fun _ _ => 1, fun _ _ j => if j = 0 then 1 else 0, 0, 1,
+    hπ, hπ1, hβ, hβ1, hmu, hE, hd0, hbud, hsg, hB,
+    hold_beats_bounded_plans (fun _ s' => if s' = 0 then 1 else 0) (1 / 2)
+      (fun t => t) (fun _ => 1) (fun _ => 1) (fun _ _ => 1) (fun _ _ => 1) 0
+      (fun _ _ => 1) (fun _ _ j => if j = 0 then 1 else 0) 0
+      hπ hπ1 hβ hβ1 hmu hE hd0 hbud hsg 1 hB⟩
+
+/-- **NEGATIVE: the position bound `hB` cannot be dropped.** Same economy as
+the witness (`β = 1 / 2`, linear felicity, `mu`, `Y`, prices and dividends
+identically `1`), but the Ponzi plan: consume `4` at the root financed by
+shorting `2` trees, then consume `0` and double the short position at every
+node, rolling the debt over forever. Every other headline hypothesis holds,
+including the budget at every node; no position bound exists, and the
+headline conclusion fails because the utility gap stays at least `2` at
+every positive horizon, so it is not eventually below `1`. -/
+theorem hold_beats_bounded_plans_NEGATIVE_without_hB :
+    ∃ (π : Fin 2 → Fin 2 → ℝ) (β : ℝ) (u : ℝ → ℝ) (mu Y : Fin 2 → ℝ)
+      (P d : Fin 2 → Fin 2 → ℝ) (j0 : Fin 2)
+      (c : Fin 2 → List (Fin 2) → ℝ)
+      (x : Fin 2 → List (Fin 2) → Fin 2 → ℝ) (s0 : Fin 2),
+      (∀ s s', 0 ≤ π s s') ∧ (∀ s, ∑ s', π s s' = 1) ∧
+      0 ≤ β ∧ β < 1 ∧ (∀ s, 0 ≤ mu s) ∧
+      (∀ j s, mu s * P j s =
+        β * ∑ s', π s s' * (mu s' * (P j s' + d j s'))) ∧
+      (∀ s, d j0 s = Y s) ∧
+      (∀ s h, c s h + ∑ j, P j s * x s h j ≤
+        ∑ j, inc x (fun j => if j = j0 then 1 else 0) s h j *
+          (P j s + d j s)) ∧
+      (∀ s h, u (c s h) ≤ u (Y s) + mu s * (c s h - Y s)) ∧
+      (¬ ∃ B : ℝ, ∀ s h j, |x s h j| ≤ B) ∧
+      ¬ ∃ K, (∀ n, ugap π β u Y c n s0 [] ≤ β ^ n * K) ∧
+        (∀ ε > 0, ∀ᶠ n in atTop, ugap π β u Y c n s0 [] ≤ ε) ∧
+        Tendsto (fun n => term π β mu P d (fun j => if j = j0 then 1 else 0)
+          x (fun j => if j = j0 then 1 else 0) n s0 []) atTop (𝓝 0) ∧
+        (∀ G, Tendsto (fun n => ugap π β u Y c n s0 []) atTop (𝓝 G) →
+          G ≤ 0) := by
+  have hπ : ∀ s s', 0 ≤ (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' := by
+    intro s s'
+    by_cases hs' : s' = 0 <;> simp [hs']
+  have hπ1 : ∀ s, ∑ s', (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' = 1 := by
+    intro s
+    simp
+  have hβ : (0 : ℝ) ≤ 1 / 2 := by norm_num
+  have hβ1 : (1 : ℝ) / 2 < 1 := by norm_num
+  have hmu : ∀ s, 0 ≤ (fun _ : Fin 2 => (1 : ℝ)) s := by
+    intro s
+    norm_num
+  have hE : ∀ j s, (fun _ : Fin 2 => (1 : ℝ)) s *
+        (fun _ _ : Fin 2 => (1 : ℝ)) j s =
+      1 / 2 * ∑ s', (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) s s' *
+        ((fun _ : Fin 2 => (1 : ℝ)) s' *
+          ((fun _ _ : Fin 2 => (1 : ℝ)) j s' +
+            (fun _ _ : Fin 2 => (1 : ℝ)) j s')) := by
+    intro j s
+    norm_num [Fin.sum_univ_two]
+  have hd0 : ∀ s, (fun _ _ : Fin 2 => (1 : ℝ)) (0 : Fin 2) s =
+      (fun _ : Fin 2 => (1 : ℝ)) s := fun s => rfl
+  have hbud : ∀ (s : Fin 2) (h : List (Fin 2)),
+        (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0) s h +
+        ∑ j, (fun _ _ : Fin 2 => (1 : ℝ)) j s *
+          (fun (_ : Fin 2) (h : List (Fin 2)) (j : Fin 2) =>
+            if j = 0 then -(2 : ℝ) ^ (h.length + 1) else 0) s h j ≤
+      ∑ j, inc (fun (_ : Fin 2) (h : List (Fin 2)) (j : Fin 2) =>
+            if j = 0 then -(2 : ℝ) ^ (h.length + 1) else 0)
+          (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0) s h j *
+        ((fun _ _ : Fin 2 => (1 : ℝ)) j s +
+          (fun _ _ : Fin 2 => (1 : ℝ)) j s) := by
+    intro s h
+    cases h with
+    | nil => norm_num [inc, Fin.sum_univ_two]
+    | cons s' h' =>
+      simp [inc, List.length_cons, pow_succ]
+      ring_nf
+      norm_num
+  have hsg : ∀ (s : Fin 2) (h : List (Fin 2)), (fun t : ℝ => t)
+        ((fun (_ : Fin 2) (h : List (Fin 2)) =>
+          if h = [] then (4 : ℝ) else 0) s h) ≤
+      (fun t : ℝ => t) ((fun _ : Fin 2 => (1 : ℝ)) s) +
+        (fun _ : Fin 2 => (1 : ℝ)) s *
+          ((fun (_ : Fin 2) (h : List (Fin 2)) =>
+            if h = [] then (4 : ℝ) else 0) s h -
+            (fun _ : Fin 2 => (1 : ℝ)) s) := by
+    intro s h
+    by_cases hh : h = [] <;> simp [hh]
+  have hnot_bounded : ¬ ∃ B : ℝ, ∀ (s : Fin 2) (h : List (Fin 2)) (j : Fin 2),
+      |(fun (_ : Fin 2) (h : List (Fin 2)) (j : Fin 2) =>
+        if j = 0 then -(2 : ℝ) ^ (h.length + 1) else 0) s h j| ≤ B := by
+    intro hb
+    obtain ⟨B, hB⟩ := hb
+    obtain ⟨n, hn⟩ := exists_nat_gt B
+    have hle := hB 0 (List.replicate n 0) 0
+    simp at hle
+    have hpow : (n : ℝ) < (2 : ℝ) ^ (n + 1) := by
+      have h1 : (n : ℝ) < (2 : ℝ) ^ n := by
+        exact_mod_cast Nat.lt_two_pow_self
+      have h2 : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ (n + 1) := by
+        rw [pow_succ]
+        nlinarith [pow_pos (show (0 : ℝ) < 2 by norm_num) n]
+      linarith
+    have hsucc : (2 : ℝ) ^ (n + 1) = 2 * (2 : ℝ) ^ n := by
+      rw [pow_succ]
+      ring
+    have habs : |(2 : ℝ) ^ (n + 1)| = (2 : ℝ) ^ (n + 1) :=
+      abs_of_pos (pow_pos (by norm_num) _)
+    linarith
+  have htail : ∀ n s h, h ≠ [] →
+      -2 ≤ ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) (1 / 2)
+        (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0) n s h := by
+    intro n
+    induction n with
+    | zero =>
+      intro s h _
+      simp [ugap]
+    | succ n ih =>
+      intro s h hh
+      have ih' := ih 0 (s :: h) (by simp)
+      have hstep : ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+            (1 / 2) (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0)
+            (n + 1) s h =
+          -1 + 1 / 2 * ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+            (1 / 2) (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0)
+            n 0 (s :: h) := by
+        simp [ugap, hh]
+      rw [hstep]
+      linarith
+  have hge : ∀ n, 2 ≤ ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+        (1 / 2) (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+        (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0) (n + 1) 0 [] := by
+    intro n
+    have htail' := htail n 0 [0] (by simp)
+    have hroot : ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+          (1 / 2) (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0) (n + 1) 0 [] =
+        3 + 1 / 2 * ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+          (1 / 2) (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0) n 0 [0] := by
+      simp [ugap]
+      ring
+    rw [hroot]
+    linarith
+  have hnot_conclusion : ¬ ∃ K,
+      (∀ n, ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) (1 / 2)
+          (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0)
+          n 0 [] ≤ (1 / 2 : ℝ) ^ n * K) ∧
+      (∀ ε > 0, ∀ᶠ n in atTop,
+        ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) (1 / 2)
+          (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+          (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0)
+          n 0 [] ≤ ε) ∧
+      Tendsto (fun n => term (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0)
+          (1 / 2) (fun _ : Fin 2 => (1 : ℝ)) (fun _ _ : Fin 2 => (1 : ℝ))
+          (fun _ _ : Fin 2 => (1 : ℝ))
+          (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0)
+          (fun (_ : Fin 2) (h : List (Fin 2)) (j : Fin 2) =>
+            if j = 0 then -(2 : ℝ) ^ (h.length + 1) else 0)
+          (fun j : Fin 2 => if j = 0 then (1 : ℝ) else 0) n 0 [])
+        atTop (𝓝 0) ∧
+      (∀ G, Tendsto (fun n =>
+          ugap (fun _ s' : Fin 2 => if s' = 0 then (1 : ℝ) else 0) (1 / 2)
+            (fun t : ℝ => t) (fun _ : Fin 2 => (1 : ℝ))
+            (fun (_ : Fin 2) (h : List (Fin 2)) => if h = [] then (4 : ℝ) else 0)
+            n 0 []) atTop (𝓝 G) → G ≤ 0) := by
+    intro h
+    obtain ⟨K, -, heps, -, -⟩ := h
+    obtain ⟨N, hN⟩ := eventually_atTop.1 (heps 1 (by norm_num))
+    have hle := hN (N + 1) (Nat.le_succ N)
+    have hge' := hge N
+    linarith
+  exact ⟨fun _ s' => if s' = 0 then 1 else 0, 1 / 2, fun t => t,
+    fun _ => 1, fun _ => 1, fun _ _ => 1, fun _ _ => 1, 0,
+    fun _ h => if h = [] then 4 else 0,
+    fun _ h j => if j = 0 then -(2 : ℝ) ^ (h.length + 1) else 0, 0,
+    hπ, hπ1, hβ, hβ1, hmu, hE, hd0, hbud, hsg,
+    hnot_bounded, hnot_conclusion⟩
+
 end LucasTransversality
 
 end
@@ -430,3 +685,5 @@ end
 #print axioms LucasTransversality.Fv_bound
 #print axioms LucasTransversality.term_bound
 #print axioms LucasTransversality.hold_beats_bounded_plans
+#print axioms LucasTransversality.hold_beats_bounded_plans_witness
+#print axioms LucasTransversality.hold_beats_bounded_plans_NEGATIVE_without_hB

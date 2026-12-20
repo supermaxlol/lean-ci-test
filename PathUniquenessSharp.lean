@@ -394,6 +394,178 @@ theorem unique_noissuance_sharp [Nonempty H] (σ c γ bL bU : ℝ) (b x0 : H →
     (by rw [he2]; exact pow_ratio bL bU hL hLU b hb N) _ hκ0 hκ _ _
     (eq_to_fix σ c γ b x0 hb0 N x Q he hQ) (eq_to_fix σ c γ b x0 hb0 N x' Q' he' hQ')
 
+/-- Non-vacuity witness for `unique_noissuance_sharp`: `σ = 2`, `c = 6 / 7`, `γ = 3`, patience `![1, 4]` in
+`[bL, bU] = [1, 4]`, horizon `N = 1`, so
+`e = Real.sqrt ((1 / 4) ^ 1) = 1 / 2` and
+`(γ - 1) * (1 - e) = 1 < 3 / 2 = 1 + e`; starting distribution
+`![5 / 16, 1 / 8]` and the explicit equilibrium with return `8`,
+saving rates `![1 / 5, 1 / 2]`, aggregate saving `1 / 8` and date-`1`
+distribution `![1 / 2, 1 / 2]`.
+Every hypothesis is checked, this equilibrium is verified, and the
+headline is applied against an arbitrary second equilibrium with
+positive returns. -/
+theorem witness_unique_noissuance_sharp :
+    (1 < (3 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ ((1 : ℝ) ≤ 4) ∧
+    (∀ h : Fin 2, (1 : ℝ) ≤ (![1, 4] : Fin 2 → ℝ) h ∧ (![1, 4] : Fin 2 → ℝ) h ≤ 4) ∧
+    (∀ h : Fin 2, 0 ≤ (![5 / 16, 1 / 8] : Fin 2 → ℝ) h) ∧
+    ((3 : ℝ) - 1) * (1 - Real.sqrt (((1 : ℝ) / 4) ^ 1)) <
+      1 + Real.sqrt (((1 : ℝ) / 4) ^ 1) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ) (![5 / 16, 1 / 8] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![5 / 16, 1 / 8] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) t) ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ) (![5 / 16, 1 / 8] : Fin 2 → ℝ) 1
+        x' Q' →
+      (∀ t : ℕ, t < 1 → 0 < Q' t) →
+      (∀ t : ℕ, t < 1 → (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) t = Q' t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![5 / 16, 1 / 8] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t = x' t := by
+  have hex : ex (3 : ℝ) = -2 / 3 := by norm_num [ex]
+  have hpow : (8 : ℝ) ^ (-2 / 3 : ℝ) = 1 / 4 := by
+    rw [show (8 : ℝ) = (2 : ℝ) ^ (3 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((3 : ℕ) : ℝ) * (-2 / 3) = -2 by norm_num,
+      show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num,
+      Real.rpow_neg (by norm_num), Real.rpow_natCast]
+    norm_num
+  have hsqrt : Real.sqrt (((1 : ℝ) / 4) ^ 1) = 1 / 2 := by
+    rw [pow_one, show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  have hspread : ((3 : ℝ) - 1) * (1 - Real.sqrt (((1 : ℝ) / 4) ^ 1)) <
+      1 + Real.sqrt (((1 : ℝ) / 4) ^ 1) := by
+    rw [hsqrt]
+    norm_num
+  have hsav : savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0 =
+      (![1 / 5, 1 / 2] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (1 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 5, 1 / 2] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (4 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (4 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 5, 1 / 2] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hE : IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ)
+      (![5 / 16, 1 / 8] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![5 / 16, 1 / 8] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![1 / 2, 1 / 2] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0) (![5 / 16, 1 / 8] : Fin 2 → ℝ)
+      rw [hsav]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (8 : ℝ) = 1 / B (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0)
+        (![5 / 16, 1 / 8] : Fin 2 → ℝ)
+      rw [hsav]
+      norm_num [B, Fin.sum_univ_two]
+  have hQ : ∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) t :=
+    fun t ht => by interval_cases t <;> norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num, hspread, hE, hQ, fun x' Q' hE' hQ' => ?_⟩
+  exact unique_noissuance_sharp (2 : ℝ) (6 / 7) 3 1 4 (![1, 4] : Fin 2 → ℝ) (![5 / 16, 1 / 8] : Fin 2 → ℝ) (by norm_num) (by norm_num)
+    (by norm_num) (fun h => by fin_cases h <;> norm_num)
+    (fun h => by fin_cases h <;> norm_num) 1 hspread _ x' _ Q'
+    hE hE' hQ hQ'
+
+/-- NEGATIVE for `unique_noissuance_sharp`, dropping the named hypothesis
+`hx0 : ∀ h, 0 ≤ x0 h`. The same economy with signed starting
+distribution `![40 / 9, -55 / 36]` satisfies every other hypothesis,
+including the sharp spread condition, and has two equilibria with
+positive returns: return `8` with saving rates `![1 / 5, 1 / 2]` and
+aggregate saving `1 / 8`, and return `1` with saving rates
+`![1 / 2, 4 / 5]` and aggregate saving `1`. So uniqueness of the return fails. -/
+theorem unique_noissuance_sharp_NEGATIVE :
+    (1 < (3 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ ((1 : ℝ) ≤ 4) ∧
+    (∀ h : Fin 2, (1 : ℝ) ≤ (![1, 4] : Fin 2 → ℝ) h ∧ (![1, 4] : Fin 2 → ℝ) h ≤ 4) ∧
+    ¬ (∀ h : Fin 2, 0 ≤ (![40 / 9, -55 / 36] : Fin 2 → ℝ) h) ∧
+    ((3 : ℝ) - 1) * (1 - Real.sqrt (((1 : ℝ) / 4) ^ 1)) <
+      1 + Real.sqrt (((1 : ℝ) / 4) ^ 1) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ) (![40 / 9, -55 / 36] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![20 / 9, -11 / 9] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ) (![40 / 9, -55 / 36] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![64 / 9, -55 / 9] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) t) ∧
+    ¬ ((∀ t : ℕ, t < 1 → (fun _ : ℕ => (1 : ℝ)) t = (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![20 / 9, -11 / 9] : Fin 2 → ℝ)) t = (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![64 / 9, -55 / 9] : Fin 2 → ℝ)) t) := by
+  have hex : ex (3 : ℝ) = -2 / 3 := by norm_num [ex]
+  have hpow : (8 : ℝ) ^ (-2 / 3 : ℝ) = 1 / 4 := by
+    rw [show (8 : ℝ) = (2 : ℝ) ^ (3 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((3 : ℕ) : ℝ) * (-2 / 3) = -2 by norm_num,
+      show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num,
+      Real.rpow_neg (by norm_num), Real.rpow_natCast]
+    norm_num
+  have hsqrt : Real.sqrt (((1 : ℝ) / 4) ^ 1) = 1 / 2 := by
+    rw [pow_one, show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  have hspread : ((3 : ℝ) - 1) * (1 - Real.sqrt (((1 : ℝ) / 4) ^ 1)) <
+      1 + Real.sqrt (((1 : ℝ) / 4) ^ 1) := by
+    rw [hsqrt]
+    norm_num
+  have hsavB : savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0 =
+      (![1 / 2, 4 / 5] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (1 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (1 : ℝ) * (1 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 2, 4 / 5] : Fin 2 → ℝ) 0
+      norm_num [hex]
+    · show (4 : ℝ) * (1 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (4 : ℝ) * (1 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 2, 4 / 5] : Fin 2 → ℝ) 1
+      norm_num [hex]
+  have hEB : IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ)
+      (![40 / 9, -55 / 36] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![20 / 9, -11 / 9] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![20 / 9, -11 / 9] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0) (![40 / 9, -55 / 36] : Fin 2 → ℝ)
+      rw [hsavB]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (1 : ℝ) = 1 / B (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0)
+        (![40 / 9, -55 / 36] : Fin 2 → ℝ)
+      rw [hsavB]
+      norm_num [B, Fin.sum_univ_two]
+  have hsavA : savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0 =
+      (![1 / 5, 1 / 2] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (1 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 5, 1 / 2] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (4 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0) /
+          (1 + (4 : ℝ) * (8 : ℝ) ^ ex (3) * (1 + 0)) =
+        (![1 / 5, 1 / 2] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hEA : IsEqN (0 : ℝ) 2 (6 / 7) (3) (![1, 4] : Fin 2 → ℝ)
+      (![40 / 9, -55 / 36] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![40 / 9, -55 / 36] : Fin 2 → ℝ) else (![64 / 9, -55 / 9] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![64 / 9, -55 / 9] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0) (![40 / 9, -55 / 36] : Fin 2 → ℝ)
+      rw [hsavA]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (8 : ℝ) = 1 / B (savN (3 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (8 : ℝ) else 1) 0)
+        (![40 / 9, -55 / 36] : Fin 2 → ℝ)
+      rw [hsavA]
+      norm_num [B, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by have h1 := h 1; norm_num at h1, hspread, hEB, hEA,
+    fun t ht => by interval_cases t <;> norm_num,
+    fun t ht => by interval_cases t <;> norm_num, fun h => ?_⟩
+  have h0 := h.1 0 (by norm_num)
+  norm_num at h0
+
 end PathUniquenessSharp
 
 #print axioms PathUniquenessSharp.one_d
@@ -401,3 +573,5 @@ end PathUniquenessSharp
 #print axioms PathUniquenessSharp.two_weight_sharp
 #print axioms PathUniquenessSharp.unique_fixS
 #print axioms PathUniquenessSharp.unique_noissuance_sharp
+#print axioms PathUniquenessSharp.witness_unique_noissuance_sharp
+#print axioms PathUniquenessSharp.unique_noissuance_sharp_NEGATIVE

@@ -712,10 +712,10 @@ headline is applied to these objects. -/
 theorem witness_finite_equilibrium :
     (0 < (1 : ℝ)) ∧ (0 ≤ (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
     (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
-    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < ![4, 1 / 4] h) ∧
-    (∀ h : Fin 2, 0 < ![1 / 2, 1 / 2] h) ∧ (∑ h, ![1 / 2, 1 / 2] h = 1) ∧
+    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < (![4, 1 / 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1) ∧
     ∃ M : ℝ, 1 ≤ M ∧ ∀ N : ℕ, ∃ (x : ℕ → Fin 2 → ℝ) (Q : ℕ → ℝ),
-      IsEqN 1 (1 / 2) (1 / 2) 1 ![4, 1 / 4] ![1 / 2, 1 / 2] N x Q ∧
+      IsEqN 1 (1 / 2) (1 / 2) 1 (![4, 1 / 4] : Fin 2 → ℝ) (![1 / 2, 1 / 2] : Fin 2 → ℝ) N x Q ∧
       ∀ t, 1 ≤ Q t ∧ Q t ≤ M := by
   refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num [Fintype.card_fin], by norm_num,
@@ -739,10 +739,10 @@ the date-`1` return `1 / B` is negative. -/
 theorem finite_equilibrium_NEGATIVE :
     (0 < (1 : ℝ)) ∧ (0 ≤ (10 : ℝ)) ∧ ¬ ((10 : ℝ) ≤ 1) ∧
     (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
-    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < ![4, 1 / 4] h) ∧
-    (∀ h : Fin 2, 0 < ![1 / 2, 1 / 2] h) ∧ (∑ h, ![1 / 2, 1 / 2] h = 1) ∧
+    (0 < (1 : ℝ)) ∧ (∀ h : Fin 2, 0 < (![4, 1 / 4] : Fin 2 → ℝ) h) ∧
+    (∀ h : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) h) ∧ (∑ h : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1) ∧
     ¬ ∃ M : ℝ, 1 ≤ M ∧ ∀ N : ℕ, ∃ (x : ℕ → Fin 2 → ℝ) (Q : ℕ → ℝ),
-      IsEqN 1 10 (1 / 2) 1 ![4, 1 / 4] ![1 / 2, 1 / 2] N x Q ∧
+      IsEqN 1 10 (1 / 2) 1 (![4, 1 / 4] : Fin 2 → ℝ) (![1 / 2, 1 / 2] : Fin 2 → ℝ) N x Q ∧
       ∀ t, 1 ≤ Q t ∧ Q t ≤ M := by
   refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num [Fintype.card_fin], by norm_num,
