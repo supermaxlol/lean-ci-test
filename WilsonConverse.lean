@@ -110,6 +110,137 @@ theorem wilson_hara (gi hi Ti gj hj Tj μ μd : ℝ → ℝ)
   exact wilson_converse gi hi Ti (fun _ => ρi) gj hj Tj (fun _ => ρj) μ μd lami lamj bi ki bj kj
     U hU hlami hbi hbj hhi hgi hgj hμ hfi hfj hTi hTj hTi' hTj' Y hY
 
+
+/-- Non-vacuity witness for `wilson_converse`. Household `i` has marginal
+utility `-2x`, derivative `-2`, risk tolerance `-x`; household `j` has
+marginal utility `-x`, derivative `-1`, risk tolerance `-x`. Sharing slopes
+`1/4` and `1/2`, intercepts `0`, weights `1`, common value `-Y / 2` on the
+whole line. Every hypothesis holds and the headline is applied. -/
+theorem wilson_converse_witness :
+    IsOpen (Set.univ : Set ℝ) ∧ (1 : ℝ) ≠ 0 ∧ (1 / 4 : ℝ) ≠ 0 ∧
+    (1 / 2 : ℝ) ≠ 0 ∧ (∀ x, (fun _ => (-2 : ℝ)) x ≠ 0) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
+        (1 / 4 * Y + 0)) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) (1 / 2 * Y + 0))
+        (1 / 2 * Y + 0)) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun Y => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun x => -2 * x) (1 / 4 * Y + 0)
+      = (fun Y => -(Y / 2)) Y) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun x => -x) (1 / 2 * Y + 0)
+      = (fun Y => -(Y / 2)) Y) ∧
+    (∀ x, (fun x => -x) x * (fun _ => (-2 : ℝ)) x = -(fun x => -2 * x) x) ∧
+    (∀ x, (fun x => -x) x * (fun _ => (-1 : ℝ)) x = -(fun x => -x) x) ∧
+    (∀ x, HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
+    (∀ x, HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
+    ∀ Y ∈ (Set.univ : Set ℝ),
+      (fun _ => (-1 : ℝ)) (1 / 4 * Y + 0)
+        = (fun _ => (-1 : ℝ)) (1 / 2 * Y + 0) := by
+  have hgi : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
+        (1 / 4 * Y + 0) := by
+    intro Y _
+    simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
+  have hgj : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) (1 / 2 * Y + 0))
+        (1 / 2 * Y + 0) := by
+    intro Y _
+    simpa using (hasDerivAt_id' (1 / 2 * Y + 0)).neg
+  have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun Y => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
+    intro Y _
+    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+  have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
+      (1 : ℝ) * (fun x => -2 * x) (1 / 4 * Y + 0) = (fun Y => -(Y / 2)) Y := by
+    intro Y _
+    ring
+  have hfj : ∀ Y ∈ (Set.univ : Set ℝ),
+      (1 : ℝ) * (fun x => -x) (1 / 2 * Y + 0) = (fun Y => -(Y / 2)) Y := by
+    intro Y _
+    ring
+  have hTi : ∀ x, (fun x => -x) x * (fun _ => (-2 : ℝ)) x
+      = -(fun x => -2 * x) x := fun x => by ring
+  have hTj : ∀ x, (fun x => -x) x * (fun _ => (-1 : ℝ)) x
+      = -(fun x => -x) x := fun x => by ring
+  have hT' : ∀ x, HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) x) x := by
+    intro x
+    simpa using (hasDerivAt_id' x).neg
+  exact ⟨isOpen_univ, by norm_num, by norm_num, by norm_num,
+    fun x => by norm_num, hgi, hgj, hμ, hfi, hfj, hTi, hTj, hT', hT',
+    wilson_converse (fun x => -2 * x) (fun _ => -2) (fun x => -x)
+      (fun _ => -1) (fun x => -x) (fun _ => -1) (fun x => -x) (fun _ => -1)
+      (fun Y => -(Y / 2)) (fun _ => -1 / 2) 1 1 (1 / 4) 0 (1 / 2) 0 Set.univ
+      isOpen_univ (by norm_num) (by norm_num) (by norm_num)
+      (fun x => by norm_num) hgi hgj hμ hfi hfj hTi hTj hT' hT'⟩
+
+/-- NEGATIVE for `wilson_converse`, dropping the named efficiency
+hypothesis `hfj` for household `j`. Household `i` is as in the witness.
+Household `j` instead has marginal utility `-exp x`, derivative `-exp x`,
+constant risk tolerance `1`, so cautiousness `0` against household `i`'s
+`-1`. Every other hypothesis holds, `hfj` fails at `Y = 0`, and the
+common-cautiousness conclusion fails. -/
+theorem wilson_converse_NEGATIVE :
+    IsOpen (Set.univ : Set ℝ) ∧ (1 : ℝ) ≠ 0 ∧ (1 / 4 : ℝ) ≠ 0 ∧
+    (1 / 2 : ℝ) ≠ 0 ∧ (∀ x, (fun _ => (-2 : ℝ)) x ≠ 0) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
+        (1 / 4 * Y + 0)) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -Real.exp x)
+        ((fun x => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0)) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun Y => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y) ∧
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun x => -2 * x) (1 / 4 * Y + 0)
+      = (fun Y => -(Y / 2)) Y) ∧
+    ¬ (∀ Y ∈ (Set.univ : Set ℝ),
+      (1 : ℝ) * (fun x => -Real.exp x) (1 / 2 * Y + 0)
+        = (fun Y => -(Y / 2)) Y) ∧
+    (∀ x, (fun x => -x) x * (fun _ => (-2 : ℝ)) x = -(fun x => -2 * x) x) ∧
+    (∀ x, (fun _ => (1 : ℝ)) x * (fun x => -Real.exp x) x
+      = -(fun x => -Real.exp x) x) ∧
+    (∀ x, HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
+    (∀ x, HasDerivAt (fun _ => (1 : ℝ)) ((fun _ => (0 : ℝ)) x) x) ∧
+    ¬ ∀ Y ∈ (Set.univ : Set ℝ),
+      (fun _ => (-1 : ℝ)) (1 / 4 * Y + 0)
+        = (fun _ => (0 : ℝ)) (1 / 2 * Y + 0) := by
+  have hgi : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
+        (1 / 4 * Y + 0) := by
+    intro Y _
+    simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
+  have hgj : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun x => -Real.exp x)
+        ((fun x => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0) := by
+    intro Y _
+    simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
+  have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
+      HasDerivAt (fun Y => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
+    intro Y _
+    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+  have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
+      (1 : ℝ) * (fun x => -2 * x) (1 / 4 * Y + 0) = (fun Y => -(Y / 2)) Y := by
+    intro Y _
+    ring
+  have hTi : ∀ x, (fun x => -x) x * (fun _ => (-2 : ℝ)) x
+      = -(fun x => -2 * x) x := fun x => by ring
+  have hTj : ∀ x, (fun _ => (1 : ℝ)) x * (fun x => -Real.exp x) x
+      = -(fun x => -Real.exp x) x := fun x => by ring
+  have hTi' : ∀ x, HasDerivAt (fun x => -x) ((fun _ => (-1 : ℝ)) x) x := by
+    intro x
+    simpa using (hasDerivAt_id' x).neg
+  have hTj' : ∀ x, HasDerivAt (fun _ => (1 : ℝ)) ((fun _ => (0 : ℝ)) x) x :=
+    fun x => hasDerivAt_const x 1
+  refine ⟨isOpen_univ, by norm_num, by norm_num, by norm_num,
+    fun x => by norm_num, hgi, hgj, hμ, hfi, ?_, hTi, hTj, hTi', hTj', ?_⟩
+  · intro h
+    have := h 0 (Set.mem_univ 0)
+    norm_num at this
+  · intro h
+    have := h 0 (Set.mem_univ 0)
+    norm_num at this
+
 end WilsonConverse
 
 end
@@ -118,3 +249,5 @@ end
 #print axioms WilsonConverse.tolerance_share
 #print axioms WilsonConverse.wilson_converse
 #print axioms WilsonConverse.wilson_hara
+#print axioms WilsonConverse.wilson_converse_witness
+#print axioms WilsonConverse.wilson_converse_NEGATIVE

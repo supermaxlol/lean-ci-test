@@ -120,6 +120,34 @@ theorem pro_rata_preserves (g c x0 : ℝ) (hg : 1 + g ≠ 0) (n : ℕ) :
   rw [hr, one_pow, one_mul] at h
   linarith
 
+/-- Non-vacuity witness for `share_converges`: growth `g = 1`,
+equal-issuance fraction `σ = 1 / 2`, equal share `c = 1 / 2` and starting
+share `x0 = 1 / 4`. Every hypothesis holds and the headline is applied. -/
+theorem witness_share_converges :
+    (0 < (1 : ℝ)) ∧ (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
+    Tendsto (shareAt 1 (1 / 2) (1 / 2) (1 / 4)) atTop (𝓝 (1 / 2)) :=
+  ⟨by norm_num, by norm_num, by norm_num,
+    share_converges 1 (1 / 2) (1 / 2) (1 / 4)
+      (by norm_num) (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `share_converges`, dropping the named hypothesis
+`hσ : 0 < σ`. The same growth, equal share and starting share, but with
+pro-rata issuance `σ = 0`, satisfy every other hypothesis, yet the share
+stays at `1 / 4` and does not converge to the equal share `1 / 2`. -/
+theorem share_converges_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ ¬ (0 < (0 : ℝ)) ∧ ((0 : ℝ) ≤ 1) ∧
+    ¬ Tendsto (shareAt 1 0 (1 / 2) (1 / 4)) atTop (𝓝 (1 / 2)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, ?_⟩
+  intro hlim
+  have hconst : Tendsto (shareAt 1 0 (1 / 2) (1 / 4)) atTop
+      (𝓝 (1 / 4 : ℝ)) := by
+    have heq : shareAt 1 0 (1 / 2) (1 / 4) = fun _ => (1 / 4 : ℝ) :=
+      funext (fun n => pro_rata_preserves 1 (1 / 2) (1 / 4) (by norm_num) n)
+    rw [heq]
+    exact tendsto_const_nhds
+  have huniq := tendsto_nhds_unique hlim hconst
+  norm_num at huniq
+
 end InfiniteHorizonIssuance
 
 end
@@ -131,3 +159,5 @@ end
 #print axioms InfiniteHorizonIssuance.consumption_share
 #print axioms InfiniteHorizonIssuance.share_converges
 #print axioms InfiniteHorizonIssuance.pro_rata_preserves
+#print axioms InfiniteHorizonIssuance.witness_share_converges
+#print axioms InfiniteHorizonIssuance.share_converges_NEGATIVE
