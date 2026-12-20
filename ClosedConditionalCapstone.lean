@@ -398,9 +398,13 @@ theorem witness_concrete :
           (fun r => r ≠ Residual.datedPathIdentification) True True
       ∧ Residual.datedPathIdentification
           ∈ Survivors (fun r => r ≠ Residual.datedPathIdentification)
-      ∧ ¬ UnconditionalKappaLevel := by
+      ∧ ¬ UnconditionalKappaLevel
+      ∧ ((ClosedConditionalLabel (fun _ => True) True True
+            ↔ (∀ r : Residual, (fun _ => True) r) ∧ True ∧ True)
+          ∧ ¬ UnconditionalKappaLevel) := by
   refine ⟨allResiduals_length, ⟨fun _ => trivial, trivial, trivial⟩,
-    ?_, ?_, kappa_level_saveStep_NEGATIVE⟩
+    ?_, ?_, kappa_level_saveStep_NEGATIVE,
+    closed_conditional_capstone_PARTIAL (fun _ => True) True True⟩
   · exact (partial_of_missing_residual (scopeGate := True) (processGate := True)
       (r := Residual.datedPathIdentification) (by simp)).1
   · exact (partial_of_missing_residual (scopeGate := True) (processGate := True)
