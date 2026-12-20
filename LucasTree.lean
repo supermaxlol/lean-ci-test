@@ -115,6 +115,103 @@ theorem tree_clears (θ : I → ℝ) (Y : S → ℝ) (hθ : ∑ i, θ i = 1) (s 
     ∑ i, θ i * Y s = Y s := by
   rw [← Finset.sum_mul, hθ, one_mul]
 
+
+/-- Non-vacuity witness for `tree_bellman`. Two states, transition weights
+`1/2` to each state, output `![2, 4]`, discount `1/2`, value correction
+`![5/2 * log 2, 7/2 * log 2]`, share `1/2` kept at `1/2`, consumption `1`
+(the share of output in state `0`). Every hypothesis holds, with the budget
+met with equality, and the headline is applied. -/
+theorem tree_bellman_witness :
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧
+    (∀ s, ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s' = 1) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s
+      = Real.log ((![2, 4] : Fin 2 → ℝ) s)
+        + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s'
+            * (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s') ∧
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (1 : ℝ) + (1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0 * (1 / 2)
+      ≤ (1 / 2) * ((1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0
+          + (![2, 4] : Fin 2 → ℝ) 0) ∧
+    Real.log 1 + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) 0 s'
+        * (Real.log (1 / 2) / (1 - 1 / 2)
+            + (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s')
+      ≤ Real.log (1 / 2) / (1 - 1 / 2)
+          + (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) 0 := by
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  have hsum : ∀ s, ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s' = 1 := by
+    intro s
+    simp [Fin.sum_univ_two]
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hv : ∀ s, (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s
+      = Real.log ((![2, 4] : Fin 2 → ℝ) s)
+        + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s'
+            * (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s' := by
+    intro s
+    fin_cases s <;> simp [Fin.sum_univ_two] <;> linarith [hlog4]
+  have hbud : (1 : ℝ) + (1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0 * (1 / 2)
+      ≤ (1 / 2) * ((1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0
+          + (![2, 4] : Fin 2 → ℝ) 0) := by norm_num
+  exact ⟨by norm_num, by norm_num, hsum, hY, hv, by norm_num, by norm_num,
+    by norm_num, hbud,
+    tree_bellman (1 / 2) (fun _ _ => (1 / 2 : ℝ)) ![2, 4]
+      ![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] (by norm_num) (by norm_num)
+      hsum hY hv 0 (1 / 2) (1 / 2) 1 (by norm_num) (by norm_num) (by norm_num)
+      hbud⟩
+
+/-- NEGATIVE for `tree_bellman`, dropping the named budget hypothesis
+`hbud`. Same two-state model, same share `1/2` kept at `1/2`, but
+consumption `4` instead of the affordable `1`: the budget inequality fails
+and the Bellman conclusion fails, since `log 4 > log 1` and holding attains
+the value at consumption `1` by `tree_bellman_eq`. -/
+theorem tree_bellman_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧
+    (∀ s, ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s' = 1) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s
+      = Real.log ((![2, 4] : Fin 2 → ℝ) s)
+        + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s'
+            * (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s') ∧
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 4 ∧
+    ¬ (4 : ℝ) + (1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0 * (1 / 2)
+      ≤ (1 / 2) * ((1 / 2) / (1 - 1 / 2) * (![2, 4] : Fin 2 → ℝ) 0
+          + (![2, 4] : Fin 2 → ℝ) 0) ∧
+    ¬ Real.log 4 + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) 0 s'
+        * (Real.log (1 / 2) / (1 - 1 / 2)
+            + (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s')
+      ≤ Real.log (1 / 2) / (1 - 1 / 2)
+          + (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) 0 := by
+  have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    norm_num
+  have hsum : ∀ s, ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s' = 1 := by
+    intro s
+    simp [Fin.sum_univ_two]
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hv : ∀ s, (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s
+      = Real.log ((![2, 4] : Fin 2 → ℝ) s)
+        + 1 / 2 * ∑ s', (fun _ _ => (1 / 2 : ℝ)) s s'
+            * (![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] : Fin 2 → ℝ) s' := by
+    intro s
+    fin_cases s <;> simp [Fin.sum_univ_two] <;> linarith [hlog4]
+  refine ⟨by norm_num, by norm_num, hsum, hY, hv, by norm_num, by norm_num,
+    by norm_num, by norm_num, ?_⟩
+  intro h
+  have heq := tree_bellman_eq (1 / 2) (fun _ _ => (1 / 2 : ℝ)) ![2, 4]
+    ![5 / 2 * Real.log 2, 7 / 2 * Real.log 2] (by norm_num) hsum hY hv 0
+    (1 / 2) (by norm_num)
+  have h1 : (1 / 2 : ℝ) * (![2, 4] : Fin 2 → ℝ) 0 = 1 := by norm_num
+  rw [h1] at heq
+  have hlog : Real.log 1 < Real.log 4 :=
+    Real.log_lt_log (by norm_num) (by norm_num)
+  linarith
+
 end LucasTree
 
 end
@@ -125,3 +222,5 @@ end
 #print axioms LucasTree.tree_bellman
 #print axioms LucasTree.tree_bellman_eq
 #print axioms LucasTree.tree_clears
+#print axioms LucasTree.tree_bellman_witness
+#print axioms LucasTree.tree_bellman_NEGATIVE
