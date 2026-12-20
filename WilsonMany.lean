@@ -224,11 +224,11 @@ theorem wilson_converse_all_witness :
     · intro Y _
       simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
     · intro Y _
-      simpa using (hasDerivAt_id' (1 / 2 * Y + 0)).neg
+      simpa using hasDerivAt_neg' (1 / 2 * Y + 0)
   have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
   have hf : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       (![1, 1] : Fin 2 → ℝ) i
           * (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i
@@ -237,21 +237,21 @@ theorem wilson_converse_all_witness :
         = (fun Y : ℝ => -(Y / 2)) Y := by
     intro i
     fin_cases i <;> intro Y _ <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
+      simp <;>
       ring
   have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x
         * (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x := by
     intro i x
     fin_cases i <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] <;>
+      simp <;>
       ring
   have hT' : ∀ (i : Fin 2) (x : ℝ),
       HasDerivAt (((![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
         ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x)
         x := by
     intro i x
-    fin_cases i <;> simpa using (hasDerivAt_id' x).neg
+    fin_cases i <;> simpa using hasDerivAt_neg' x
   exact ⟨isOpen_univ, hlam, hb, hh, hg, hμ, hf, hT, hT',
     wilson_converse_all
       (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)
@@ -314,8 +314,8 @@ theorem wilson_converse_all_NEGATIVE :
         ≠ 0 := by
     intro i x
     fin_cases i
-    · norm_num
-    · simp only [Matrix.cons_val_one]
+    · simp
+    · simp only [Matrix.cons_val_succ', Matrix.cons_val_fin_one]
       exact neg_ne_zero.mpr (Real.exp_pos x).ne'
   have hg : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (((![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ)) i)
@@ -329,17 +329,18 @@ theorem wilson_converse_all_NEGATIVE :
     · intro Y _
       simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
     · intro Y _
-      simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
+      simpa using (hasDerivAt_neg' (Real.exp (1 / 2 * Y + 0))).comp (1 / 2 * Y + 0)
+        (Real.hasDerivAt_exp (1 / 2 * Y + 0))
   have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
   have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
         * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x := by
     intro i x
     fin_cases i <;>
-      simp only [Matrix.cons_val_zero] <;>
+      simp <;>
       ring
   have hT' : ∀ (i : Fin 2) (x : ℝ),
       HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
@@ -347,7 +348,7 @@ theorem wilson_converse_all_NEGATIVE :
         x := by
     intro i x
     fin_cases i
-    · simpa using (hasDerivAt_id' x).neg
+    · simpa using hasDerivAt_neg' x
     · simpa using hasDerivAt_const x (1 : ℝ)
   refine ⟨isOpen_univ, hlam, hb, hh, hg, hμ, ?_, hT, hT', ?_⟩
   · intro h

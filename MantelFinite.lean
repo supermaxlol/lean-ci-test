@@ -351,7 +351,6 @@ theorem mantel_finite_NEGATIVE :
   · intro h
     have := h 0
     simp [dot, Fin.sum_univ_two] at this
-    norm_num at this
   · rintro ⟨u, x, -, -, -, hbud, -, hagg⟩
     have hdot : dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0)
         ((fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) 0) = 0 := by
@@ -364,7 +363,6 @@ theorem mantel_finite_NEGATIVE :
       rw [Finset.sum_congr rfl (fun (s : Fin 2) (_ : s ∈ Finset.univ) => e s), Finset.sum_comm]
       exact Finset.sum_eq_zero (fun (i : Fin 2) (_ : i ∈ Finset.univ) => hbud i 0)
     simp [dot, Fin.sum_univ_two] at hdot
-    norm_num at hdot
 
 end MantelFinite
 

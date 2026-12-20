@@ -1193,11 +1193,11 @@ theorem witness_exact_equilibrium :
         ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x')) ∧
       (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), (∀ (s : Fin 2), x s ≤ x' s) → x ≠ x' →
         E.U i x < E.U i x') ∧
-      ∃ (p : Fin 2 → ℝ) ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
+      ∃ p ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
         ∃ x : Fin 1 → Fin 2 → ℝ, ∃ y : Fin 1 → Fin 2 → ℝ,
-          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ (y' : Fin 2 → ℝ) ∈ E.Y j, val p y' ≤ val p (y j)) ∧
+          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) ∧
           (∀ (i : Fin 1), x i ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)) ∧
-            ∀ (x' : Fin 2 → ℝ) ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
+            ∀ x' ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
               E.U i x' ≤ E.U i (x i)) ∧
           ∀ (s : Fin 2), ∑ i : Fin 1, x i s = ∑ i : Fin 1, E.ω i s + ∑ j : Fin 1, y j s := by
   let E : Economy (Fin 1) (Fin 1) (Fin 2) :=
@@ -1255,11 +1255,11 @@ theorem exact_equilibrium_NEGATIVE :
         ∀ t : ℝ, 0 < t → t < 1 → E.U i x < E.U i ((1 - t) • x + t • x')) ∧
       ¬ (∀ (i : Fin 1) (x x' : Fin 2 → ℝ), (∀ (s : Fin 2), x s ≤ x' s) → x ≠ x' →
         E.U i x < E.U i x') ∧
-      ¬ ∃ (p : Fin 2 → ℝ) ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
+      ¬ ∃ p ∈ priceSimplex (Fin 2), (∀ (s : Fin 2), 0 < p s) ∧
         ∃ x : Fin 1 → Fin 2 → ℝ, ∃ y : Fin 1 → Fin 2 → ℝ,
-          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ (y' : Fin 2 → ℝ) ∈ E.Y j, val p y' ≤ val p (y j)) ∧
+          (∀ (j : Fin 1), y j ∈ E.Y j ∧ ∀ y' ∈ E.Y j, val p y' ≤ val p (y j)) ∧
           (∀ (i : Fin 1), x i ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)) ∧
-            ∀ (x' : Fin 2 → ℝ) ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
+            ∀ x' ∈ budgetU p (val p (E.ω i) + ∑ j : Fin 1, E.θ i j * val p (y j)),
               E.U i x' ≤ E.U i (x i)) ∧
           ∀ (s : Fin 2), ∑ i : Fin 1, x i s = ∑ i : Fin 1, E.ω i s + ∑ j : Fin 1, y j s := by
   let E : Economy (Fin 1) (Fin 1) (Fin 2) :=
@@ -1292,11 +1292,11 @@ theorem exact_equilibrium_NEGATIVE :
   refine ⟨E, hss, ?_, ?_⟩
   · intro hmono
     have h := hmono 0 0 ![0, 1]
-      (by intro s; fin_cases s <;> norm_num)
+      (by intro s; fin_cases s <;> simp)
       (by
         intro heq
         have h1 := congrFun heq 1
-        norm_num at h1)
+        simp at h1)
     have h' : (0 : ℝ) < 0 := h
     exact lt_irrefl 0 h'
   · rintro ⟨p, hp, hpos, x, y, hy, hx, hclear⟩
@@ -1315,7 +1315,7 @@ theorem exact_equilibrium_NEGATIVE :
       simp [val, Fin.sum_univ_two]
       linarith
     have hval : val p ![1 / p 0, 0] = 1 := by
-      simp [val, Fin.sum_univ_two]
+      simp [val, Fin.sum_univ_two, mul_one_div_cancel (hpos 0).ne']
     have hmem : ![1 / p 0, 0]
         ∈ budgetU p (val p (E.ω 0) + ∑ j : Fin 1, E.θ 0 j * val p (y j)) := by
       refine ⟨Fin.forall_fin_two.2 ⟨(one_div_pos.2 (hpos 0)).le, le_rfl⟩, ?_⟩
