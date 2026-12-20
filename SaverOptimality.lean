@@ -279,6 +279,81 @@ theorem rule_optimal (β R : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hR : 0 < R) (c
     (fun T => truncated_le β R hβ hβ1 hR c W hc hcW hW T)
   linarith
 
+/-- Non-vacuity witness for `rule_optimal`: discount factor `β = 1 / 2`,
+gross return `R = 2`, and the rule itself as the plan, consuming
+`c t = 1 / 2` from constant wealth `W t = 1`. Every hypothesis holds
+(the utility limit is `saverValue (1 / 2) 2 1` by `rule_value`, the tail
+limit is `0` by `rule_tail`) and the headline is applied. -/
+theorem witness_rule_optimal :
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧ (0 < (2 : ℝ)) ∧
+    (∀ t, 0 < (fun _ => (1 / 2 : ℝ)) t) ∧
+    (∀ t, (fun _ => (1 / 2 : ℝ)) t < (fun _ => (1 : ℝ)) t) ∧
+    (∀ t, (fun _ => (1 : ℝ)) (t + 1)
+      = 2 * ((fun _ => (1 : ℝ)) t - (fun _ => (1 / 2 : ℝ)) t)) ∧
+    Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+      (1 / 2 : ℝ) ^ t * Real.log ((fun _ => (1 / 2 : ℝ)) t))
+      atTop (𝓝 (saverValue (1 / 2) 2 1)) ∧
+    Tendsto (fun T : ℕ => (1 / 2 : ℝ) ^ T
+      * saverValue (1 / 2) 2 ((fun _ => (1 : ℝ)) T)) atTop (𝓝 0) ∧
+    (0 ≤ (0 : ℝ)) ∧
+    saverValue (1 / 2) 2 1 ≤ saverValue (1 / 2) 2 ((fun _ => (1 : ℝ)) 0) := by
+  have hU : Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+      (1 / 2 : ℝ) ^ t * Real.log ((fun _ => (1 / 2 : ℝ)) t))
+      atTop (𝓝 (saverValue (1 / 2) 2 1)) := by
+    simpa using rule_value (1 / 2) 2 1 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  have hL : Tendsto (fun T : ℕ => (1 / 2 : ℝ) ^ T
+      * saverValue (1 / 2) 2 ((fun _ => (1 : ℝ)) T)) atTop (𝓝 0) := by
+    simpa using rule_tail (1 / 2) 2 1 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  exact ⟨by norm_num, by norm_num, by norm_num, fun _ => by norm_num,
+    fun _ => by norm_num, fun _ => by norm_num, hU, hL, le_rfl,
+    rule_optimal (1 / 2) 2 (by norm_num) (by norm_num) (by norm_num)
+      _ _ (fun _ => by norm_num) (fun _ => by norm_num)
+      (fun _ => by norm_num) _ _ hU hL le_rfl⟩
+
+/-- NEGATIVE for `rule_optimal`, dropping the named hypothesis
+`hcW : ∀ t, c t < W t`. With `β = 1 / 2`, `R = 1 / 2`, constant
+consumption `c t = 1` and constant wealth `W t = -1`, every other
+hypothesis holds (utility limit `0`, tail limit `0`), but the plan
+consumes more than its wealth and its utility `0` exceeds
+`saverValue (1 / 2) (1 / 2) (-1) = 6 * log (1 / 2) < 0`. -/
+theorem rule_optimal_NEGATIVE :
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧ (0 < (1 / 2 : ℝ)) ∧
+    (∀ t, 0 < (fun _ => (1 : ℝ)) t) ∧
+    ¬ (∀ t, (fun _ => (1 : ℝ)) t < (fun _ => (-1 : ℝ)) t) ∧
+    (∀ t, (fun _ => (-1 : ℝ)) (t + 1)
+      = (1 / 2) * ((fun _ => (-1 : ℝ)) t - (fun _ => (1 : ℝ)) t)) ∧
+    Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+      (1 / 2 : ℝ) ^ t * Real.log ((fun _ => (1 : ℝ)) t)) atTop (𝓝 0) ∧
+    Tendsto (fun T : ℕ => (1 / 2 : ℝ) ^ T
+      * saverValue (1 / 2) (1 / 2) ((fun _ => (-1 : ℝ)) T)) atTop (𝓝 0) ∧
+    (0 ≤ (0 : ℝ)) ∧
+    ¬ (0 : ℝ) ≤ saverValue (1 / 2) (1 / 2) ((fun _ => (-1 : ℝ)) 0) := by
+  have hU : Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+      (1 / 2 : ℝ) ^ t * Real.log ((fun _ => (1 : ℝ)) t)) atTop (𝓝 0) := by
+    simp
+  have hL : Tendsto (fun T : ℕ => (1 / 2 : ℝ) ^ T
+      * saverValue (1 / 2) (1 / 2) ((fun _ => (-1 : ℝ)) T)) atTop (𝓝 0) := by
+    have h := (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ) ≤ 1 / 2)
+      (by norm_num : (1 / 2 : ℝ) < 1)).mul_const (saverValue (1 / 2) (1 / 2) (-1))
+    simpa using h
+  have hval : saverValue (1 / 2) (1 / 2) (-1) = 6 * Real.log (1 / 2) := by
+    unfold saverValue valueConst
+    rw [Real.log_neg_eq_log, Real.log_one]
+    norm_num
+    ring
+  have hlog : Real.log (1 / 2 : ℝ) < 0 := by
+    rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, Real.log_inv]
+    have h2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+    linarith
+  refine ⟨by norm_num, by norm_num, by norm_num, fun _ => by norm_num,
+    fun h => by have := h 0; norm_num at this, fun _ => by norm_num,
+    hU, hL, le_rfl, ?_⟩
+  show ¬ (0 : ℝ) ≤ saverValue (1 / 2) (1 / 2) (-1)
+  rw [hval]
+  linarith
+
 end SaverOptimality
 
 end
@@ -288,3 +363,5 @@ end
 #print axioms SaverOptimality.rule_tail
 #print axioms SaverOptimality.rule_value
 #print axioms SaverOptimality.rule_optimal
+#print axioms SaverOptimality.witness_rule_optimal
+#print axioms SaverOptimality.rule_optimal_NEGATIVE

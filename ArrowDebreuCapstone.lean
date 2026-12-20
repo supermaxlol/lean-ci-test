@@ -3,7 +3,7 @@ import GEOverlap
 set_option linter.unusedSectionVars false
 
 /-!
-Stage 242 (draft): Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
+Stage 242: Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
 demand) — upstream target ①.
 
 Generalizes `gale_nikaido_debreu` from a continuous excess-demand FUNCTION to a convex-valued,
@@ -848,6 +848,102 @@ theorem equilibrium_exists :
     rw [E.net_apply] at h
     linarith
 
+/-- The concrete two-household, two-good economy used in the witness:
+distinct linear tastes `U i x = x 0 + (i + 1) * x 1`, endowments
+`ω i s = i + s + 1`, equal profit shares, production set the convex hull
+of inaction and `![1, -1]`, box bound `M = 4`. -/
+noncomputable def witnessEconomy : Economy (Fin 2) (Fin 2) where
+  U := fun i x => x 0 + ((i.val : ℝ) + 1) * x 1
+  U_cont := by intro i; continuity
+  U_qc := by
+    intro i c x hx y hy a b ha hb hab
+    have hlin : (a • x + b • y) 0 + ((i.val : ℝ) + 1) * (a • x + b • y) 1
+        = a * (x 0 + ((i.val : ℝ) + 1) * x 1)
+          + b * (y 0 + ((i.val : ℝ) + 1) * y 1) := by
+      simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    refine ⟨trivial, ?_⟩
+    show c ≤ (a • x + b • y) 0 + ((i.val : ℝ) + 1) * (a • x + b • y) 1
+    rw [hlin]
+    have hx2 : c ≤ x 0 + ((i.val : ℝ) + 1) * x 1 := hx.2
+    have hy2 : c ≤ y 0 + ((i.val : ℝ) + 1) * y 1 := hy.2
+    have h1 := mul_le_mul_of_nonneg_left hx2 ha
+    have h2 := mul_le_mul_of_nonneg_left hy2 hb
+    have hc : c = a * c + b * c := by rw [← add_mul, hab, one_mul]
+    linarith
+  ω := fun i s => (i.val : ℝ) + (s.val : ℝ) + 1
+  ω_pos := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num
+  θ := ![1 / 2, 1 / 2]
+  θ_nonneg := by intro i; fin_cases i <;> norm_num
+  θ_sum := by norm_num [Fin.sum_univ_two]
+  Y := convexHull ℝ ({0, ![1, -1]} : Set (Fin 2 → ℝ))
+  Y_compact := (Set.toFinite _).isCompact_convexHull (𝕜 := ℝ)
+  Y_convex := convex_convexHull ℝ _
+  Y_zero := subset_convexHull ℝ _ (by simp)
+  M := 4
+  M_nonneg := by norm_num
+
+/-- Non-vacuity witness for `equilibrium_exists`: the concrete economy
+`witnessEconomy` satisfies every structure field, its tastes and
+endowments are distinct and it has a genuine production plan, and the
+headline is applied to it. -/
+theorem witness_equilibrium_exists :
+    witnessEconomy.U 0 ![0, 1] = 1 ∧ witnessEconomy.U 1 ![0, 1] = 2 ∧
+    witnessEconomy.ω 0 0 = 1 ∧ witnessEconomy.ω 1 1 = 3 ∧
+    (![1, -1] : Fin 2 → ℝ) ∈ witnessEconomy.Y ∧
+    ∃ p ∈ priceSimplex (Fin 2), ∃ x : Fin 2 → Fin 2 → ℝ,
+      ∃ y ∈ witnessEconomy.Y,
+        (∀ y' ∈ witnessEconomy.Y, val p y' ≤ val p y) ∧
+        (∀ i, x i ∈ budgetW witnessEconomy.M p
+            (val p (witnessEconomy.ω i)
+              + witnessEconomy.θ i * val p y) ∧
+          ∀ x' ∈ budgetW witnessEconomy.M p
+              (val p (witnessEconomy.ω i)
+                + witnessEconomy.θ i * val p y),
+            witnessEconomy.U i x' ≤ witnessEconomy.U i (x i)) ∧
+        ∀ s, ∑ i, x i s ≤ ∑ i, witnessEconomy.ω i s + y s :=
+  ⟨by norm_num [witnessEconomy], by norm_num [witnessEconomy],
+    by norm_num [witnessEconomy], by norm_num [witnessEconomy],
+    subset_convexHull ℝ _ (by simp), witnessEconomy.equilibrium_exists⟩
+
+/-- NEGATIVE for `equilibrium_exists`, dropping the named field
+`Y_compact`. The same tastes, endowments, shares and box, but with
+`Y = Set.univ` (still convex, still containing inaction): at any simplex
+price some good has positive price, profit is unbounded above, and no
+plan maximises it, so the headline conclusion is false. -/
+theorem equilibrium_exists_NEGATIVE :
+    Convex ℝ (Set.univ : Set (Fin 2 → ℝ)) ∧
+    (0 : Fin 2 → ℝ) ∈ (Set.univ : Set (Fin 2 → ℝ)) ∧
+    ¬ ∃ p ∈ priceSimplex (Fin 2), ∃ x : Fin 2 → Fin 2 → ℝ,
+        ∃ y ∈ (Set.univ : Set (Fin 2 → ℝ)),
+          (∀ y' ∈ (Set.univ : Set (Fin 2 → ℝ)), val p y' ≤ val p y) ∧
+          (∀ i, x i ∈ budgetW 4 p
+              (val p (witnessEconomy.ω i)
+                + witnessEconomy.θ i * val p y) ∧
+            ∀ x' ∈ budgetW 4 p
+                (val p (witnessEconomy.ω i)
+                  + witnessEconomy.θ i * val p y),
+              witnessEconomy.U i x' ≤ witnessEconomy.U i (x i)) ∧
+          ∀ s, ∑ i, x i s ≤ ∑ i, witnessEconomy.ω i s + y s := by
+  refine ⟨convex_univ, trivial, ?_⟩
+  rintro ⟨p, hp, _x, y, _hy, hmax, _hdem, _hclear⟩
+  obtain ⟨hpnn, hpsum⟩ := hp
+  have hex : ∃ s, 0 < p s := by
+    by_contra h
+    push Not at h
+    have h0 : ∑ s, p s ≤ 0 := Finset.sum_nonpos (fun s _ => h s)
+    rw [hpsum] at h0
+    norm_num at h0
+  obtain ⟨s, hs⟩ := hex
+  set y' : Fin 2 → ℝ := fun t => y t + if t = s then 1 else 0 with hy'
+  have hval : val p y' = val p y + p s := by
+    simp [val, hy', mul_add, Finset.sum_add_distrib]
+  have hle := hmax y' trivial
+  rw [hval] at hle
+  linarith
+
 end Economy
 
 end ArrowDebreu
@@ -861,3 +957,5 @@ end
 #print axioms ArrowDebreu.Economy.N_closed
 #print axioms ArrowDebreu.Economy.N_walras
 #print axioms ArrowDebreu.Economy.equilibrium_exists
+#print axioms ArrowDebreu.Economy.witness_equilibrium_exists
+#print axioms ArrowDebreu.Economy.equilibrium_exists_NEGATIVE

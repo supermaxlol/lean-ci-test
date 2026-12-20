@@ -224,6 +224,89 @@ theorem crra_ownership_equilibrium [Nonempty S] (p : ℝ) (hp1 : p < 1) (hp0 : p
     (fun w y hw hy => crra_homogeneous p w y hw hy)
     (fun _ hw => (Real.rpow_pos_of_pos hw _).le)
 
+/-- Witness for `crra_ownership_equilibrium` at exponent `p = -1`:
+probabilities `1/2, 1/2`, output `2, 4`, endowments `![![1, 1], ![1, 3]]`
+summing to output in each state. Every hypothesis is proved, then the
+headline is applied. -/
+theorem witness_crra_ownership_equilibrium :
+    (-1 : ℝ) < 1 ∧ (-1 : ℝ) ≠ 0 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    (∀ s, ∑ i, (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      (∀ i, ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) * (w i * (![2, 4] : Fin 2 → ℝ) s)
+        = ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+      (∀ i (x : Fin 2 → ℝ), (∀ s, 0 < x s) →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+            * x s
+          ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+            * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+            * (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (-1 : ℝ) * x s ^ (-1 : ℝ))
+          ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+            * (1 / (-1 : ℝ) * (w i * (![2, 4] : Fin 2 → ℝ) s) ^ (-1 : ℝ))) ∧
+      ∀ s, ∑ i, w i * (![2, 4] : Fin 2 → ℝ) s
+        = ∑ i, (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hωpos : ∀ i s, 0 < (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s := by
+    intro i s; fin_cases i <;> fin_cases s <;> norm_num
+  have hω : ∀ s, ∑ i, (![![1, 1], ![1, 3]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num [Fin.sum_univ_two]
+  exact ⟨by norm_num, by norm_num, hπ, hY, hωpos, hω,
+    crra_ownership_equilibrium (-1) (by norm_num) (by norm_num) _ _ _
+      hπ hY hωpos hω⟩
+
+/-- NEGATIVE for `crra_ownership_equilibrium`, dropping the named hypothesis
+`hω` (endowments sum to output). Same exponent, probabilities and output,
+but endowments `![![1, 1], ![1, 1]]` sum to `2`, not `4`, in the second
+state. Every other hypothesis holds, but no shares can both sum to one and
+clear that state. -/
+theorem crra_ownership_equilibrium_NEGATIVE :
+    (-1 : ℝ) < 1 ∧ (-1 : ℝ) ≠ 0 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![1, 1], ![1, 1]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    ¬ (∀ s, ∑ i, (![![1, 1], ![1, 1]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    ¬ ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      (∀ i, ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) * (w i * (![2, 4] : Fin 2 → ℝ) s)
+        = ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (![![1, 1], ![1, 1]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+      (∀ i (x : Fin 2 → ℝ), (∀ s, 0 < x s) →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+            * x s
+          ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+            * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+            * (![![1, 1], ![1, 1]] : Fin 2 → Fin 2 → ℝ) i s →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (-1 : ℝ) * x s ^ (-1 : ℝ))
+          ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+            * (1 / (-1 : ℝ) * (w i * (![2, 4] : Fin 2 → ℝ) s) ^ (-1 : ℝ))) ∧
+      ∀ s, ∑ i, w i * (![2, 4] : Fin 2 → ℝ) s
+        = ∑ i, (![![1, 1], ![1, 1]] : Fin 2 → Fin 2 → ℝ) i s := by
+  refine ⟨by norm_num, by norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun i s => by fin_cases i <;> fin_cases s <;> norm_num, ?_, ?_⟩
+  · intro hω
+    have h := hω 1
+    norm_num [Fin.sum_univ_two] at h
+  · rintro ⟨w, _, hw1, _, _, hclear⟩
+    have h := hclear 1
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons] at hw1 h
+    linarith
+
 end GeneralCRRA
 
 end
@@ -235,3 +318,5 @@ end
 #print axioms GeneralCRRA.crra_strict_supergradient
 #print axioms GeneralCRRA.crra_homogeneous
 #print axioms GeneralCRRA.crra_ownership_equilibrium
+#print axioms GeneralCRRA.witness_crra_ownership_equilibrium
+#print axioms GeneralCRRA.crra_ownership_equilibrium_NEGATIVE
