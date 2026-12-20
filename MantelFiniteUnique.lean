@@ -634,6 +634,99 @@ theorem mantel_finite_unique [Nonempty O] (p : O → S → ℝ) (hp : ∀ k s, 0
   exact ⟨u, x, fun i => (hu i).1, fun i => (hu i).2.1, fun i => (hu i).2.2.1, hbud,
     fun i => (hu i).2.2.2, hagg⟩
 
+/-- Non-vacuity witness for `mantel_finite_unique`. Two goods, one price
+vector `![3 / 5, 4 / 5]` (strictly positive, squared length `1`, injective
+on the one-element index), excess demand `![4, -3]`, which obeys Walras'
+law: `3 / 5 * 4 + 4 / 5 * (-3) = 0`. Every hypothesis holds and the
+headline is applied, including unique optimality on the budget set.
+Composition with earlier stages is OPEN: this module imports only Mathlib
+and reproduces stage 296 internally; inside the module
+`mantel_finite_unique` uses `afriat_unique`. -/
+theorem mantel_finite_unique_witness :
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    (∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k) = 0) ∧
+    ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ),
+      (∀ (i : Fin 2), Continuous (u i)) ∧ (∀ (i : Fin 2), ConcaveOn ℝ Set.univ (u i)) ∧
+      (∀ (i : Fin 2) (y z : Fin 2 → ℝ), (∀ (s : Fin 2), y s ≤ z s) → (∃ (s : Fin 2), y s < z s) →
+        u i y < u i z) ∧
+      (∀ (i : Fin 2) (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ),
+        dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 → y ≠ x i k →
+        u i y < u i (x i k)) ∧
+      (∀ (k : Fin 1) (s : Fin 2), ∑ i : Fin 2, x i k s = (fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k s) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+    intro k s
+    fin_cases s <;> norm_num
+  have hunit : ∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+      = 1 := by
+    intro k
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hinj : Function.Injective
+      (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+    intro a b _
+    exact Subsingleton.elim a b
+  have hW : ∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) k) = 0 := by
+    intro k
+    simp [dot, Fin.sum_univ_two]
+    norm_num
+  exact ⟨hp, hunit, hinj, hW,
+    mantel_finite_unique (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) hp hunit hinj
+      (fun (_ : Fin 1) => (![4, -3] : Fin 2 → ℝ)) hW⟩
+
+/-- NEGATIVE for `mantel_finite_unique`, dropping the named Walras
+hypothesis `hW`. Same price vector, but excess demand `![1, 0]`, whose
+value at the price is `3 / 5 ≠ 0`. No utilities and net trades can meet
+the conclusion: budget-balanced net trades sum to a budget-balanced
+aggregate, so Walras' law is necessary, not a convenience. -/
+theorem mantel_finite_unique_NEGATIVE :
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    ¬ (∀ (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) k) = 0) ∧
+    ¬ ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ),
+      (∀ (i : Fin 2), Continuous (u i)) ∧ (∀ (i : Fin 2), ConcaveOn ℝ Set.univ (u i)) ∧
+      (∀ (i : Fin 2) (y z : Fin 2 → ℝ), (∀ (s : Fin 2), y s ≤ z s) → (∃ (s : Fin 2), y s < z s) →
+        u i y < u i z) ∧
+      (∀ (i : Fin 2) (k : Fin 1), dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ),
+        dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 → y ≠ x i k →
+        u i y < u i (x i k)) ∧
+      (∀ (k : Fin 1) (s : Fin 2), ∑ i : Fin 2, x i k s = (fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) k s) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+    intro k s
+    fin_cases s <;> norm_num
+  have hunit : ∀ (k : Fin 1), ∑ s : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+      = 1 := by
+    intro k
+    simp [Fin.sum_univ_two]
+    norm_num
+  have hinj : Function.Injective
+      (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+    intro a b _
+    exact Subsingleton.elim a b
+  refine ⟨hp, hunit, hinj, ?_, ?_⟩
+  · intro h
+    have := h 0
+    simp [dot, Fin.sum_univ_two] at this
+  · rintro ⟨u, x, -, -, -, hbud, -, hagg⟩
+    have hdot : dot ((fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0)
+        ((fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) 0) = 0 := by
+      unfold dot
+      have e : ∀ (s : Fin 2), (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s
+            * (fun (_ : Fin 1) => (![1, 0] : Fin 2 → ℝ)) 0 s
+          = ∑ i : Fin 2, (fun (_ : Fin 1) => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s * x i 0 s := by
+        intro s
+        rw [← hagg 0 s, Finset.mul_sum]
+      rw [Finset.sum_congr rfl (fun (s : Fin 2) (_ : s ∈ Finset.univ) => e s), Finset.sum_comm]
+      exact Finset.sum_eq_zero (fun (i : Fin 2) (_ : i ∈ Finset.univ) => hbud i 0)
+    simp [dot, Fin.sum_univ_two] at hdot
+
 end MantelFiniteUnique
 
 end
@@ -662,3 +755,5 @@ end
 #print axioms MantelFiniteUnique.ev_small
 #print axioms MantelFiniteUnique.afriat_unique
 #print axioms MantelFiniteUnique.mantel_finite_unique
+#print axioms MantelFiniteUnique.mantel_finite_unique_witness
+#print axioms MantelFiniteUnique.mantel_finite_unique_NEGATIVE
