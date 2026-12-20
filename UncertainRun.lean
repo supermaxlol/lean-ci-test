@@ -221,9 +221,11 @@ theorem stage427_negative_drop_path_agreement :
     (fun s : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) => s.reserve ()) heq
   have e0 : (pathRun hN X stage427State 0 1).reserve () = 5 := by
     simp only [pathRun, CanonicalState.run, CanonicalState.step]
+    show (![(5 : ℝ), 7] (0 : Fin 2)) = 5
     norm_num
   have e1 : (pathRun hN X stage427State 1 1).reserve () = 7 := by
     simp only [pathRun, CanonicalState.run, CanonicalState.step]
+    show (![(5 : ℝ), 7] (1 : Fin 2)) = 7
     norm_num
   rw [e0, e1] at hres
   norm_num at hres

@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 669 (draft): consumption and saving with ANY elasticity of intertemporal substitution (517's limit
+/-! Stage 669: consumption and saving with ANY elasticity of intertemporal substitution (517's limit
 "the elasticity of substitution between consumption now and wealth later is one").
 
 Stage 517 valued consumption now and wealth later by `log c + γ log CE`. Here the felicity is the power function
@@ -24,7 +24,7 @@ Let `m > 0` be the best certainty equivalent per unit spent at prices `q` (`M z 
 So every household's plan exists, is explicit and its consumption is unique, for every elasticity and every
 homogeneous certainty equivalent. Unlike the log case the saving rate depends on prices through `m`; existence of the
 market step with price-dependent budgets is NOT claimed here (OPEN).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open Finset
 

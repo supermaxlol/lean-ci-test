@@ -11,6 +11,7 @@ import MaximumTheorem
 import TiedBottleneckRentAllocation
 import StrategicComputeCompetition
 import OperatorCapacityInvestment
+import ComputeFeasibleStateInvariant
 
 /-!
 # Operator best-response correspondences (Stage 1239)
@@ -31,11 +32,16 @@ that lineage only; no other `argmax` convention is imported into
 this file), `supplyBR` (profit-maximal operator output at a common
 price against Stage 1153 unit costs, one date, capacities
 `cap : J → ℝ`), and `firmDemandBR` (Stage 1169 derived demand as a
-singleton). The price truncation is stated locally as
-`Set.Icc pmin pmax` with `0 < pmin`: Stage 1238's price box is not
-yet landed, and `demand_no_zero_price_extension` proves the floor
-is load-bearing, so no stage may extend firm demand to price zero
-by convention.
+singleton). The price truncation in the headline is
+`Set.Icc pmin pmax` with `0 < pmin`, and
+`firmDemandBR_on_priceBox` binds it to Stage 1238's `Truncation`
+and `PriceBox`: at one shared truncation the Stage 1238
+stock/share/price projection is nonempty, compact and convex, and
+firm demand on that same price box is the singleton with its
+expenditure identity and continuity. The binding is proved, not
+asserted by matching interval shapes.
+`demand_no_zero_price_extension` proves the floor is load-bearing,
+so no stage may extend firm demand to price zero by convention.
 
 **Supplied:** operator costs, capacities, requirements, shared
 input capacities, attainable demand, input prices, the price
@@ -91,6 +97,15 @@ characterisations, and the two NEGATIVE boundaries.
   (`optimal_iff_marginal`), and expenditure is the compute share
   of output, `p * Cstar = γ * Y` (`demand_derived`) — the budget
   leg Stage 1243 consumes.
+* `firmDemandBR_on_priceBox` (composition with Stage 1238): for a
+  truncation with non-negative stock caps and `0 < pmin ≤ pmax`,
+  Stage 1238 `feasible_nonempty_compact_convex`, applied at its
+  concrete valid witness parameters, gives the nonempty, compact,
+  convex stock/share/price projection ending in `PriceBox tr`;
+  at every price in that same `PriceBox tr`, firm demand is the
+  `Cstar` singleton and `p * Cstar = γ * Y`, and `Cstar` is
+  continuous on `PriceBox tr`. One shared truncation object
+  carries both conclusions.
 * `strategic_identification`: Stage 1158 Nash equilibrium is the
   markup membership conditions (`markup_equation`), Stage 1161
   capacity best response is the corner-or-marginal-revenue
@@ -127,7 +142,10 @@ Stage 1153 (`unitCostOp`, `equal_cost_split_free`); Stage 1169
 (`ShadowPriceExistence`, `ShadowPrices`,
 `optimal_iff_shadow_prices`); Stage 1158 (`NashEq`,
 `stratProfit`, `markup_equation`, `symmetric_equilibrium`);
-Stage 1161 (`investPayoff`, `best_response_iff`).
+Stage 1161 (`investPayoff`, `best_response_iff`); Stage 1238
+(`Truncation`, `PriceBox`, `shareSet`,
+`feasible_nonempty_compact_convex`, applied at the concrete valid
+witness parameters of Stage 1237).
 
 **Status: PARTIAL.** The three correspondences carry the Kakutani
 properties where they are true, with identifications. Shared-input
@@ -135,7 +153,7 @@ shadow prices remain a named interface (LP strong duality is not
 in the programme); closed graph in demand is not claimed (lower
 hemicontinuity fails at the capacity boundary); strategic
 asymmetric existence is deferred to Stage 1244 under its stated
-restrictions. Draft, not yet compiled; CI is the first compiler.
+restrictions. Integrated; CI compiles the library.
 Manifest, lakefile and axiom-log entries follow CI confirmation.
 
 **Not claimed.** Any equilibrium or existence theorem (Stage
@@ -651,6 +669,58 @@ theorem firmDemandBR_singleton_continuous (A α γ K L rent wage pmin pmax : ℝ
       A α γ K L p rent wage C hA hK hL hγ hγ1 hp hC
 
 #print axioms OperatorBestResponseCorrespondence.firmDemandBR_singleton_continuous
+
+/-- **Composition with Stage 1238: firm demand on the feasible
+price box.** At one shared truncation `tr` with non-negative stock
+caps and a positive price floor, Stage 1238
+`feasible_nonempty_compact_convex` (applied at the concrete valid
+witness parameters, so its validity hypothesis is discharged, not
+supplied) gives the nonempty, compact, convex stock/share/price
+projection whose price coordinate is `PriceBox tr`. On that same
+price box, `firmDemandBR_singleton_continuous` gives the singleton
+firm demand, the expenditure identity at every boxed price (the
+box membership is what supplies price positivity), and continuity
+of `Cstar` on `PriceBox tr` itself. The hypotheses are satisfiable,
+for example at `tr = ⟨8, 4, 1 / 2, 2⟩` with `A = K = L = 1` and
+`γ = 1 / 4`. Whether the box binds at a solution is not claimed. -/
+theorem firmDemandBR_on_priceBox
+    (tr : ComputeFeasibleStateInvariant.Truncation)
+    (A α γ K L rent wage : ℝ) (hA : 0 < A) (hK : 0 < K) (hL : 0 < L)
+    (hγ : 0 < γ) (hγ1 : γ < 1) (hKmax : 0 ≤ tr.Kmax)
+    (hKcmax : 0 ≤ tr.Kcmax) (hpmin : 0 < tr.pmin)
+    (hp : tr.pmin ≤ tr.pmax) :
+    (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr).Nonempty ∧
+    IsCompact (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr) ∧
+    Convex ℝ (Set.Icc 0 tr.Kmax ×ˢ Set.Icc 0 tr.Kcmax
+        ×ˢ ComputeFeasibleStateInvariant.shareSet (Fin 1)
+        ×ˢ ComputeFeasibleStateInvariant.PriceBox tr) ∧
+    (∀ p ∈ ComputeFeasibleStateInvariant.PriceBox tr,
+      firmDemandBR A α γ K L p
+          = {FirmOptimalComputeDemand.Cstar A α γ K L p} ∧
+        p * FirmOptimalComputeDemand.Cstar A α γ K L p
+          = γ * ComputeAugmentedProduction.Y A α γ K L
+              (FirmOptimalComputeDemand.Cstar A α γ K L p)) ∧
+    ContinuousOn (fun p => FirmOptimalComputeDemand.Cstar A α γ K L p)
+      (ComputeFeasibleStateInvariant.PriceBox tr) := by
+  have hfeas :=
+    ComputeFeasibleStateInvariant.feasible_nonempty_compact_convex
+      (P := Unit) DynamicComputeEquilibriumState.witnessParamsFin1
+      DynamicComputeEquilibriumState.witnessParamsFin1_valid tr
+      hKmax hKcmax hpmin hp
+  have hfirm := firmDemandBR_singleton_continuous A α γ K L rent wage
+    tr.pmin tr.pmax hA hK hL hγ hγ1 hpmin
+  refine ⟨hfeas.1, hfeas.2.1, hfeas.2.2.1, fun p hpbox => ⟨?_, ?_⟩,
+    hfirm.2.1⟩
+  · have hp' : p ∈ Set.Icc tr.pmin tr.pmax := hpbox
+    exact hfirm.1 p hp'
+  · have hp' : p ∈ Set.Icc tr.pmin tr.pmax := hpbox
+    exact hfirm.2.2.2.2 p (lt_of_lt_of_le hpmin hp'.1)
+
+#print axioms OperatorBestResponseCorrespondence.firmDemandBR_on_priceBox
 
 /-- **Strategic identification.** Nash equilibrium is the markup
 membership conditions; capacity best response is the

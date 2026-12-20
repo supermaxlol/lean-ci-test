@@ -169,6 +169,62 @@ theorem ps_beats_debt [Nonempty S] (y π : S → ℝ) (θ c D : ℝ) (hθ0 : 0 �
       _ = θ := by rw [← Finset.sum_mul, h1, one_mul]
   exact mul_lt_mul_of_pos_left (lt_of_le_of_lt ha hlt) hc
 
+/-- Witness for `ps_break_even`: outputs `2` and `6` with equal probability,
+share `1/2`, audit unit cost `1` and principal `1` satisfy every hypothesis,
+and the headline gives break-even net of audit costs. -/
+theorem ps_break_even_witness :
+    0 ≤ (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) ≤ 1 ∧ 0 ≤ (1 : ℝ) ∧
+      (∀ s : Fin 2, 0 ≤ (![2, 6] : Fin 2 → ℝ) s) ∧
+      (∀ s : Fin 2, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+      (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) = 1 ∧
+      (1 : ℝ) ≤ 1 / 2 * ((∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+          (![2, 6] : Fin 2 → ℝ) s) - 1) ∧
+      (1 : ℝ) ≤ (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+          ((1 / 2) * (![2, 6] : Fin 2 → ℝ) s)) -
+        1 * ∑ m : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) m *
+          astar (![2, 6] : Fin 2 → ℝ) (fun s => (1 / 2) * (![2, 6] : Fin 2 → ℝ) s) m := by
+  have hy : ∀ s : Fin 2, 0 ≤ (![2, 6] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hπ : ∀ s : Fin 2, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have h1 : (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hI : (1 : ℝ) ≤ 1 / 2 * ((∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+      (![2, 6] : Fin 2 → ℝ) s) - 1) := by
+    norm_num [Fin.sum_univ_two]
+  exact ⟨by norm_num, by norm_num, by norm_num, hy, hπ, h1, hI,
+    ps_break_even _ _ (1 / 2) 1 1 (by norm_num) (by norm_num) (by norm_num) hy hπ h1 hI⟩
+
+/-- NEGATIVE for `ps_break_even` without the named hypothesis `hI`: the same
+contract cannot break even at principal `10`, since expected repayment is
+`2` and audit costs are nonnegative. -/
+theorem ps_break_even_NEGATIVE_without_hI :
+    0 ≤ (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) ≤ 1 ∧ 0 ≤ (1 : ℝ) ∧
+      (∀ s : Fin 2, 0 ≤ (![2, 6] : Fin 2 → ℝ) s) ∧
+      (∀ s : Fin 2, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+      (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) = 1 ∧
+      ¬ ((10 : ℝ) ≤ 1 / 2 * ((∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+          (![2, 6] : Fin 2 → ℝ) s) - 1)) ∧
+      ¬ ((10 : ℝ) ≤ (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+          ((1 / 2) * (![2, 6] : Fin 2 → ℝ) s)) -
+        1 * ∑ m : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) m *
+          astar (![2, 6] : Fin 2 → ℝ) (fun s => (1 / 2) * (![2, 6] : Fin 2 → ℝ) s) m) := by
+  have hsum : (∑ s : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+      ((1 / 2) * (![2, 6] : Fin 2 → ℝ) s)) = 2 := by
+    norm_num [Fin.sum_univ_two]
+  have hnonneg : 0 ≤ ∑ m : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) m *
+      astar (![2, 6] : Fin 2 → ℝ) (fun s => (1 / 2) * (![2, 6] : Fin 2 → ℝ) s) m :=
+    Finset.sum_nonneg fun m _ => mul_nonneg
+      (by fin_cases m <;> norm_num) (astar_nonneg _ _ m)
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun s => by fin_cases s <;> norm_num, fun s => by fin_cases s <;> norm_num,
+    by norm_num [Fin.sum_univ_two], by norm_num [Fin.sum_univ_two], ?_⟩
+  intro hcon
+  rw [hsum] at hcon
+  linarith
+
 end RandomAudit
 
 end
@@ -183,3 +239,5 @@ end
 #print axioms RandomAudit.ps_astar_le
 #print axioms RandomAudit.ps_break_even
 #print axioms RandomAudit.ps_beats_debt
+#print axioms RandomAudit.ps_break_even_witness
+#print axioms RandomAudit.ps_break_even_NEGATIVE_without_hI

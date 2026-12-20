@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 526 (draft): when majority voting over three or more designs has a winner.
+/-! Stage 526: when majority voting over three or more designs has a winner.
 
 Stage 521 shows that, with different beliefs, every mixture of three designs can be beaten by a two-thirds
 majority. Here the designs are ordered on a line (for example by the share paid to outside claimants) and each

@@ -1,6 +1,6 @@
 import RandomShares
 
-/-! Stage 607 (draft): ownership shares under random returns WITH new contributions.
+/-! Stage 607: ownership shares under random returns WITH new contributions.
 
 Stage 531 lets shares evolve by `x' h = (x h · g h + e h) / ∑_k (x k · g k + e k)`; stage 605 treats random i.i.d.
 returns with no contributions (`e = 0`) and leaves `e > 0` open. Here:
@@ -16,7 +16,7 @@ returns with no contributions (`e = 0`) and leaves `e > 0` open. Here:
 So with contributions the fate of a household splits: a contributor keeps a positive floor; a pure holder vanishes
 against any household with a higher expected log return. Still OPEN: the long-run distribution of shares among
 contributors (a Markov chain on the simplex; existence and uniqueness of a stationary law are not shown).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

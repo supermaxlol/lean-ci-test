@@ -245,8 +245,7 @@ theorem witness_ownership_fails_heterogeneous :
     intro x' hx' hbud
     have g0 := hlog (x' 0) 1 (hx' 0) one_pos
     have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at hbud ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
     norm_num at hbud g0 g1 ⊢
     linarith
   have hst : (![2, 4] : Fin 2 → ℝ) 0 ≠ (![2, 4] : Fin 2 → ℝ) 1 := by norm_num
@@ -304,8 +303,7 @@ theorem ownership_fails_heterogeneous_NEGATIVE :
   · intro x' hx' hbud
     have g0 := hlog (x' 0) 1 (hx' 0) one_pos
     have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at hbud ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
     norm_num at hbud g0 g1 ⊢
     linarith
   · intro hopt

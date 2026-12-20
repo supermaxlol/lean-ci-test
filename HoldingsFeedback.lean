@@ -1,6 +1,6 @@
 import RiskAdjustedProductivity
 
-/-! Stage 462 (draft): infinite horizon with feedback from holdings to contributions.
+/-! Stage 462: infinite horizon with feedback from holdings to contributions.
 
 Stages 460–461 had a stationary per-period surplus. Here incentives and holdings feed back on
 each other. Output from contributions is paid pro rata to HOLDINGS, so household `i` with share

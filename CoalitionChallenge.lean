@@ -1,6 +1,6 @@
 import ChallengeRound
 
-/-! Stage 553 (draft): groups of attesters under a challenge round.
+/-! Stage 553: groups of attesters under a challenge round.
 
 Stage 549 shows that with a challenger and a check that sees the truth, each attester's best report is the truth
 whatever the others do. Here groups are covered.

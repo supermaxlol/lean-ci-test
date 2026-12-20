@@ -1,6 +1,6 @@
 import QuorumConsistency
 
-/-! Stage 541 (draft): paying attesters by stake and slash.
+/-! Stage 541: paying attesters by stake and slash.
 
 Stage 539 counts reports; it says nothing about why attesters report truthfully. Here each attester reports yes or
 no, the event is accepted when at least `k` say yes, and an attester whose report agrees with the outcome is paid

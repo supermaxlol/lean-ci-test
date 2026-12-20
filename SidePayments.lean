@@ -1,6 +1,6 @@
 import CoalitionChallenge
 
-/-! Stage 560 (draft): coalitions that share their gains.
+/-! Stage 560: coalitions that share their gains.
 
 Stage 553 shows that a group of attesters deviating from the truth leaves some member strictly worse off. A group could
 try to fix that by side payments: members who gain pay those who lose. Here:

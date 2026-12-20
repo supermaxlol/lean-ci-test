@@ -1,6 +1,6 @@
 import WriteOffIncidence
 
-/-! Stage 416 (draft): several creditors with legal priority.
+/-! Stage 416: several creditors with legal priority.
 
 Stage 412 had one trade creditor. Here a senior and a junior creditor deliver inputs of cost
 `cs > 0` and `cj > 0` and are owed `Ps` and `Pj`. In state `s` the enterprise can pay at most
@@ -112,6 +112,35 @@ theorem example_writeOffs :
   rw [Fintype.sum_bool, Fintype.sum_bool]
   norm_num [πx, Rx]
 
+
+/-- Non-vacuity witness for `both_funded` on the stage-412 example
+(two equally likely states, capacity `0` and `12`): senior cost `2`
+and junior cost `3`, total `5 ≤ 6 = ∑ s : Bool, πx s * Rx s`, are both
+funded at some prices, and each markup is the expected write-off of
+its tranche, by `markups`. -/
+theorem witness_both_funded :
+    ∃ Ps Pj : ℝ, 0 ≤ Ps ∧ 0 ≤ Pj ∧ receipts πx Rx Ps = 2 ∧
+      receipts πx (residual Rx Ps) Pj = 3 ∧
+      Ps - 2 = expectedWriteOff πx Rx Ps ∧
+      Pj - 3 = expectedWriteOff πx (residual Rx Ps) Pj := by
+  obtain ⟨Ps, Pj, hPs, hPj, hs, hj⟩ := both_funded (cs := (2 : ℝ))
+    (cj := (3 : ℝ)) πx Rx (fun s => by cases s <;> norm_num [Rx])
+    (by norm_num) (by norm_num) (by norm_num [πx, Rx, Fintype.sum_bool])
+  exact ⟨Ps, Pj, hPs, hPj, hs, hj,
+    markups πx Rx (by norm_num [πx, Fintype.sum_bool]) hs hj⟩
+
+/-- NEGATIVE for `both_funded`, dropping the named hypothesis
+`hcap : cs + cj ≤ ∑ s, π s * R s`. Same example with senior cost `2`
+and junior cost `5`, total `7 > 6`: the junior tranche cannot be
+funded at any price once the senior is paid, by `junior_rationed`. -/
+theorem both_funded_NEGATIVE :
+    ¬ ((2 : ℝ) + 5 ≤ ∑ s : Bool, πx s * Rx s) ∧
+    ¬ ∃ Ps Pj : ℝ, 0 ≤ Ps ∧ 0 ≤ Pj ∧ receipts πx Rx Ps = 2 ∧
+      receipts πx (residual Rx Ps) Pj = 5 := by
+  refine ⟨by norm_num [πx, Rx, Fintype.sum_bool], ?_⟩
+  rintro ⟨Ps, Pj, -, -, hs, hj⟩
+  exact junior_rationed πx Rx (fun s => by cases s <;> norm_num [πx])
+    (by norm_num [πx, Rx, Fintype.sum_bool]) hs Pj hj
 end CreditorPriority
 
 #print axioms CreditorPriority.total_paid
@@ -123,3 +152,5 @@ end CreditorPriority
 #print axioms CreditorPriority.example_senior
 #print axioms CreditorPriority.example_junior
 #print axioms CreditorPriority.example_writeOffs
+#print axioms CreditorPriority.witness_both_funded
+#print axioms CreditorPriority.both_funded_NEGATIVE

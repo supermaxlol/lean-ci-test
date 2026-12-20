@@ -1369,6 +1369,129 @@ theorem exists_equilibrium_incomplete [Nonempty I] [Nonempty S] (π : I → S �
     equilibrium_of_planner l hlp π hπ γ hγ u hu d e (X l) (hX l hlp) k0 hT
   exact ⟨ψ, hψ, θ, hθ, fun i => ⟨(hall i).1, (hall i).2.2.1, (hall i).2.2.2⟩⟩
 
+/-- Non-vacuity witness for `exists_equilibrium_incomplete`: two
+households, two states and two assets, beliefs `1 / 2` in every state,
+log utility (`γ = ![1, 1]`), asset payoffs `![![1, 2], ![2, 1]]` and
+endowment portfolios `![![1, 0], ![0, 1]]`, paying `![1, 2]` and
+`![2, 1]`. Every hypothesis is checked and the headline is applied. -/
+theorem witness_exists_equilibrium_incomplete :
+    (∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s) ∧
+    (∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i)
+        (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c) ∧
+    (∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+      ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s) ∧
+    ∃ ψ : Fin 2 → ℝ, (∀ s : Fin 2, 0 < ψ s) ∧
+      ∃ θ : Fin 2 → Fin 2 → ℝ,
+        (∑ i : Fin 2, θ i) =
+          ∑ i : Fin 2, (![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i ∧
+        ∀ i : Fin 2,
+          (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+            (θ i) s) ∧
+          cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) (θ i) ≤
+            cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ))
+              ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) ∧
+          ∀ θ' : Fin 2 → ℝ,
+            cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) θ' ≤
+              cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ))
+                ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) →
+            (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+              θ' s) →
+            EU ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i)
+                ((fun _ : Fin 2 => Real.log) i)
+                (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) θ' ≤
+              EU ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i)
+                ((fun _ : Fin 2 => Real.log) i)
+                (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (θ i) := by
+  have hπ : ∀ i s : Fin 2,
+      0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s :=
+    fun _ _ => by norm_num
+  have hγ : ∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i)
+        (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c := by
+    intro i c hc
+    fin_cases i <;> simpa [Real.rpow_neg_one] using
+      Real.hasDerivAt_log hc.ne'
+  have he : ∀ i s : Fin 2,
+      0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+        ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num [pay, Fin.sum_univ_two]
+  refine ⟨hπ, hγ, hu, he, ?_⟩
+  exact exists_equilibrium_incomplete
+    (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) hπ
+    (![1, 1] : Fin 2 → ℝ) hγ (fun _ : Fin 2 => Real.log) hu
+    (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+    (![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) he
+
+/-- NEGATIVE for `exists_equilibrium_incomplete`, dropping the named
+hypothesis `he : ∀ i s, 0 < pay d (e i) s`. The same economy with zero
+endowment portfolios satisfies every other hypothesis, but no
+equilibrium exists: a portfolio paying a positive amount in every
+state costs `∑ s : Fin 2, ψ s * pay d (θ i) s > 0` at positive state prices,
+while the zero endowment costs `0`. -/
+theorem exists_equilibrium_incomplete_NEGATIVE :
+    (∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s) ∧
+    (∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i)
+        (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c) ∧
+    ¬ (∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+      ((fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) i) s) ∧
+    ¬ ∃ ψ : Fin 2 → ℝ, (∀ s : Fin 2, 0 < ψ s) ∧
+      ∃ θ : Fin 2 → Fin 2 → ℝ,
+        (∑ i : Fin 2, θ i) =
+          ∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) i ∧
+        ∀ i : Fin 2,
+          (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+            (θ i) s) ∧
+          cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) (θ i) ≤
+            cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ))
+              ((fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) i) ∧
+          ∀ θ' : Fin 2 → ℝ,
+            cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) θ' ≤
+              cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ))
+                ((fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) i) →
+            (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+              θ' s) →
+            EU ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i)
+                ((fun _ : Fin 2 => Real.log) i)
+                (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) θ' ≤
+              EU ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i)
+                ((fun _ : Fin 2 => Real.log) i)
+                (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (θ i) := by
+  have hπ : ∀ i s : Fin 2,
+      0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s :=
+    fun _ _ => by norm_num
+  have hγ : ∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i)
+        (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c := by
+    intro i c hc
+    fin_cases i <;> simpa [Real.rpow_neg_one] using
+      Real.hasDerivAt_log hc.ne'
+  refine ⟨hπ, hγ, hu, ?_, ?_⟩
+  · intro h
+    have h00 := h 0 0
+    norm_num [pay, Fin.sum_univ_two] at h00
+  · rintro ⟨ψ, hψ, θ, -, hall⟩
+    obtain ⟨hpay, hcost, -⟩ := hall 0
+    have hpos : 0 < ∑ s : Fin 2, ψ s *
+        pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (θ 0) s :=
+      Finset.sum_pos (fun s _ => mul_pos (hψ s) (hpay s))
+        Finset.univ_nonempty
+    rw [cost_qp, cost_qp] at hcost
+    have hzero : (∑ s : Fin 2, ψ s *
+        pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
+          ((fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) 0) s) = 0 := by
+      simp [pay, Fin.sum_univ_two]
+    rw [hzero] at hcost
+    linarith
+
 end IncompleteNegishi
 
 end
@@ -1384,3 +1507,5 @@ end
 #print axioms IncompleteNegishi.planner_continuous
 #print axioms IncompleteNegishi.small_weight
 #print axioms IncompleteNegishi.exists_equilibrium_incomplete
+#print axioms IncompleteNegishi.witness_exists_equilibrium_incomplete
+#print axioms IncompleteNegishi.exists_equilibrium_incomplete_NEGATIVE

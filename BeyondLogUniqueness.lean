@@ -1,6 +1,6 @@
 import LogUniqueness
 
-/-! Stage 425 (draft): uniqueness of the stage-414 multi-issue equilibrium beyond log households.
+/-! Stage 425: uniqueness of the stage-414 multi-issue equilibrium beyond log households.
 
 Stage 421 proved uniqueness when demand for issue `j` is `A j / q j` (log households: constant
 spending). Here demand for each issue may be any function of that issue's own price
@@ -153,6 +153,44 @@ theorem flat_demand_two_equilibria :
       (by norm_num), fun _ => ?_, fun _ => funded (by norm_num) (by norm_num) (by norm_num)⟩
     norm_num [supplyAt]
 
+
+/-- Witness (Stage 425): `separable_unique_strict` on the one-issue model
+`θ = K = 1`, demand `1 / x`, equilibrium price `1`: every equilibrium price
+equals `1`. -/
+theorem stage425_witness_separable_unique :
+    ∀ q' : Unit → ℝ,
+      MultiJoint (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+        (sepDemand (fun (_ : Unit) (x : ℝ) => (1 : ℝ) / x)) q' →
+      q' = fun _ : Unit => (1 : ℝ) := by
+  intro q' hq'
+  have hq : MultiJoint (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+      (sepDemand (fun (_ : Unit) (x : ℝ) => (1 : ℝ) / x))
+      (fun _ : Unit => (1 : ℝ)) := by
+    refine ⟨fun _ : Unit => by norm_num,
+      fun _ : Unit => supply_optimal (by norm_num) (by norm_num) (by norm_num),
+      fun _ : Unit => ?_,
+      fun _ : Unit => funded (by norm_num) (by norm_num) (by norm_num)⟩
+    norm_num [sepDemand, supplyAt]
+  exact (separable_unique_strict (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+    (fun _ : Unit => by norm_num) (fun (_ : Unit) (x : ℝ) => (1 : ℝ) / x)
+    (fun (_ : Unit) (x : ℝ) hx (y : ℝ) _hy hxy =>
+      div_lt_div_of_pos_left one_pos hx hxy) hq hq').symm
+
+/-- NEGATIVE (Stage 425): dropping the named hypothesis `hf`
+(strictly decreasing separable demand) in the same `θ = K = 1` one-issue
+model: flat demand `1` has equilibria at prices `1` and `2`, so uniqueness
+fails. -/
+theorem stage425_negative_drop_strictAnti :
+    MultiJoint (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+        (fun (_ : Unit → ℝ) (_ : Unit) => (1 : ℝ)) (fun _ : Unit => (1 : ℝ)) ∧
+      MultiJoint (fun _ : Unit => (1 : ℝ)) (fun _ : Unit => (1 : ℝ))
+        (fun (_ : Unit → ℝ) (_ : Unit) => (1 : ℝ)) (fun _ : Unit => (2 : ℝ)) ∧
+      (fun _ : Unit => (1 : ℝ)) ≠ (fun _ : Unit => (2 : ℝ)) := by
+  refine ⟨flat_demand_two_equilibria.1, flat_demand_two_equilibria.2, ?_⟩
+  intro h
+  have h0 := congrFun h ()
+  norm_num at h0
+
 end BeyondLogUniqueness
 
 #print axioms BeyondLogUniqueness.separable_unique_strict
@@ -164,3 +202,5 @@ end BeyondLogUniqueness
 #print axioms BeyondLogUniqueness.crraSave_strictAnti
 #print axioms BeyondLogUniqueness.crra_unique
 #print axioms BeyondLogUniqueness.flat_demand_two_equilibria
+#print axioms BeyondLogUniqueness.stage425_witness_separable_unique
+#print axioms BeyondLogUniqueness.stage425_negative_drop_strictAnti

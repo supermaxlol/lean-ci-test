@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 634 (draft): Birkhoff's pointwise ergodic theorem.
+/-! Stage 634: Birkhoff's pointwise ergodic theorem.
 
 For a measure-preserving `f` on a probability space and integrable `φ : α → ℝ`, the time averages
 `(1/n) ∑_{k<n} φ (f^[k] x)` converge for a.e. `x` to `μ[φ | invariants f] x`.
@@ -13,7 +13,7 @@ everything is placed in namespace `KnifeBirkhoff`; helper lemmas that pinned Mat
 `partialSups_add_one'`) are taken from Mathlib; the rest are kept below with the same proofs, adapted to
 current lemma names. The mathematics is theirs (Katok–Hasselblatt / Garsia style maximal argument).
 
-Status: upstream compiled against Lean v4.20; this port is not yet compiled on the pinned toolchain. -/
+Status: upstream compiled against Lean v4.20; this port is compiled in the library on the pinned toolchain. -/
 set_option autoImplicit true
 
 namespace KnifeBirkhoff

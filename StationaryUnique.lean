@@ -1,6 +1,7 @@
+import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 import StationaryLaw
 
-/-! Stage 614 (draft): the stationary share law of stage 613 is unique.
+/-! Stage 614: the stationary share law of stage 613 is unique.
 
 Setting as in 613: i.i.d. states with law `ν`, sequence law `μ = infinitePi (fun _ ↦ ν)`, measurable one-step map
 `Φ (a, z) = next z (g a) (e a)`, and `π = μ.map Zlim`.
@@ -15,7 +16,7 @@ Proof (coupling, by Lebesgue integrals, so no integrability side conditions):
 (iv)  For bounded continuous `F`, `g n F y → ∫⁻ F dπ` for every `y` above the floor (612 `Z_tendsto`,
       `Zlim_indep`, dominated convergence); integrating over `π'` and using (iii) gives `∫⁻ F dπ' = ∫⁻ F dπ`.
 (v)   `unique`: bounded continuous functions determine a finite measure, so `π' = π`.
-Status: PROVED ON PAPER, Lean draft not yet compiled. Convergence in law from every start: PROVED ON PAPER only. -/
+Status: PARTIAL. Integrated and compiled in the library. Convergence in law from every start: PROVED ON PAPER only. -/
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology
 open MeasureTheory ProbabilityTheory Filter
@@ -148,6 +149,97 @@ theorem unique {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] (hΦ : Measu
   simp only [lintegral_const, measure_univ, mul_one] at this
   exact this.trans hc
 
+/-! ## Concrete witness and NEGATIVE
+
+The chain is the stage 613 witness chain.
+The candidate stationary law is the point mass at the starting shares.
+One step does not move those shares. Returns and contributions are `1`.
+So that point mass is stationary. -/
+
+theorem phi_witnessX0 (a : Fin 2) :
+    Φ StationaryLaw.witnessG StationaryLaw.witnessE (a, StationaryLaw.witnessX0) = StationaryLaw.witnessX0 := by
+  funext h
+  norm_num [Φ, ShareDynamics.next, ShareDynamics.raw, StationaryLaw.witnessG, StationaryLaw.witnessE, StationaryLaw.witnessX0,
+    Fin.sum_univ_two]
+
+theorem dirac_witnessX0_stationary :
+    Measure.dirac StationaryLaw.witnessX0
+      = ((Measure.dirac (0 : Fin 2)).prod (Measure.dirac StationaryLaw.witnessX0)).map
+          (Φ StationaryLaw.witnessG StationaryLaw.witnessE) := by
+  show Measure.dirac StationaryLaw.witnessX0
+      = ((Measure.dirac (0 : Fin 2)).prod (Measure.dirac StationaryLaw.witnessX0)).map
+          (Φ (fun _ _ : Fin 2 => (1 : ℝ)) (fun _ _ => 1))
+  rw [Measure.prod_dirac,
+    Measure.map_map (StationaryLaw.measurable_phi_const 1 1)
+      (by fun_prop : Measurable fun a : Fin 2 => (a, StationaryLaw.witnessX0))]
+  have hcomp : Φ (fun _ _ : Fin 2 => (1 : ℝ)) (fun _ _ => 1) ∘ (fun a : Fin 2 => (a, StationaryLaw.witnessX0))
+      = fun _ => StationaryLaw.witnessX0 :=
+    funext fun a => phi_witnessX0 a
+  rw [hcomp, Measure.map_const]
+  simp
+
+/-- Non-vacuity witness. Every hypothesis of `unique` holds
+for the concrete chain and the point mass at the starting shares.
+The conclusion identifies that point mass with the backward limit law. -/
+theorem unique_witness :
+    Measure.dirac StationaryLaw.witnessX0
+      = (Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)).map
+          (Zlim StationaryLaw.witnessG StationaryLaw.witnessE StationaryLaw.witnessX0) :=
+  unique (Measure.dirac (0 : Fin 2)) StationaryLaw.witnessBounds (StationaryLaw.measurable_phi_const 1 1)
+    (fun h => by norm_num [StationaryLaw.witnessX0])
+    (by norm_num [StationaryLaw.witnessX0, Fin.sum_univ_two])
+    dirac_witnessX0_stationary
+    ((ae_dirac_iff (StationaryLaw.measurableSet_witness_floor (1 / 4))).2
+      ⟨fun h => by norm_num [StationaryLaw.witnessX0],
+        by norm_num [StationaryLaw.witnessX0, Fin.sum_univ_two]⟩)
+
+/-- NEGATIVE. The contribution floor in `Bounds` is dropped.
+Returns are `1` and contributions are `0`.
+The point mass at `StationaryLaw.witnessY` is stationary and sits above the floor.
+It is not the backward limit law from `StationaryLaw.witnessX0`.
+So uniqueness fails. -/
+theorem unique_NEGATIVE :
+    (Measure.dirac StationaryLaw.witnessY
+      = ((Measure.dirac (0 : Fin 2)).prod (Measure.dirac StationaryLaw.witnessY)).map
+          (Φ StationaryLaw.witnessG (fun _ _ => 0))) ∧
+    (∀ᵐ y ∂Measure.dirac StationaryLaw.witnessY, (∀ h, (1 : ℝ) / 4 ≤ y h) ∧ ∑ k, y k = 1) ∧
+    Measure.dirac StationaryLaw.witnessY
+      ≠ (Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)).map
+          (Zlim StationaryLaw.witnessG (fun _ _ => 0) StationaryLaw.witnessX0) := by
+  have hsumY : ∑ k, StationaryLaw.witnessY k = 1 := by
+    norm_num [StationaryLaw.witnessY, Fin.sum_univ_two]
+  have hsumX0 : ∑ k, StationaryLaw.witnessX0 k = 1 := by
+    norm_num [StationaryLaw.witnessX0, Fin.sum_univ_two]
+  refine ⟨?_, ?_, ?_⟩
+  · show Measure.dirac StationaryLaw.witnessY
+        = ((Measure.dirac (0 : Fin 2)).prod (Measure.dirac StationaryLaw.witnessY)).map
+            (Φ (fun _ _ : Fin 2 => (1 : ℝ)) (fun _ _ => 0))
+    rw [Measure.prod_dirac,
+      Measure.map_map (StationaryLaw.measurable_phi_const 1 0)
+        (by fun_prop : Measurable fun a : Fin 2 => (a, StationaryLaw.witnessY))]
+    have hcomp : Φ (fun _ _ : Fin 2 => (1 : ℝ)) (fun _ _ => (0 : ℝ)) ∘ (fun a : Fin 2 => (a, StationaryLaw.witnessY))
+        = fun _ => StationaryLaw.witnessY :=
+      funext fun a => StationaryLaw.next_witness_NEGATIVE hsumY
+    rw [hcomp, Measure.map_const]
+    simp
+  · exact (ae_dirac_iff (StationaryLaw.measurableSet_witness_floor (1 / 4))).2
+      ⟨fun h => by fin_cases h <;> norm_num [StationaryLaw.witnessY], hsumY⟩
+  · have hZ : Zlim StationaryLaw.witnessG (fun _ _ => 0) StationaryLaw.witnessX0 = fun _ => StationaryLaw.witnessX0 :=
+      funext fun ω => StationaryLaw.Zlim_witness_NEGATIVE hsumX0 ω
+    rw [hZ, Measure.map_const]
+    simp only [measure_univ, one_smul]
+    intro h
+    have h1 : Measure.dirac StationaryLaw.witnessY {StationaryLaw.witnessY} = 1 :=
+      Measure.dirac_apply_of_mem (Set.mem_singleton StationaryLaw.witnessY)
+    have hne : StationaryLaw.witnessX0 ≠ StationaryLaw.witnessY := by
+      intro hxy
+      have h0 := congrFun hxy 0
+      norm_num [StationaryLaw.witnessX0, StationaryLaw.witnessY] at h0
+    have h2 : Measure.dirac StationaryLaw.witnessX0 {StationaryLaw.witnessY} = 0 := by
+      simp [hne]
+    rw [h, h2] at h1
+    exact zero_ne_one h1
+
 end StationaryUnique
 
 end
@@ -155,3 +247,5 @@ end
 #print axioms StationaryUnique.g_succ
 #print axioms StationaryUnique.stat_iter
 #print axioms StationaryUnique.unique
+#print axioms StationaryUnique.unique_witness
+#print axioms StationaryUnique.unique_NEGATIVE

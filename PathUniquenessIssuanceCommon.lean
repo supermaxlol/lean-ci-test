@@ -332,6 +332,149 @@ theorem unique_issuance_common (g σ c γ β : ℝ) (b x0 : H → ℝ) (hγ1 : 1
   exact unique_fixC (fun k => pow_nonneg hβ k) (by simp) hC _ hκ0 hκ _ _
     (eq_to_fixC g σ c γ β x0 hβ N x Q he hQ) (eq_to_fixC g σ c γ β x0 hβ N x' Q' he' hQ')
 
+/-- Non-vacuity witness for `unique_issuance_common`: issuance `g = 1`, `σ = 2`, `c = 6 / 7`, `γ = 5 / 4`, common
+patience `![1, 1]` with `β = 1`, starting distribution
+`![3 / 64, 3 / 64]`, horizon `N = 1` and the explicit equilibrium with
+return `32`, saving rates `![1 / 3, 1 / 3]`, aggregate saving `1 / 32`
+and date-`1` distribution `![6 / 7, 6 / 7]`.
+Every hypothesis is checked, this equilibrium is verified, and the
+headline is applied against an arbitrary second equilibrium with
+positive returns. -/
+theorem witness_unique_issuance_common :
+    (1 < (5 / 4 : ℝ)) ∧ (0 ≤ (1 : ℝ)) ∧
+    (∀ h : Fin 2, (![1, 1] : Fin 2 → ℝ) h = 1) ∧
+    IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 1] : Fin 2 → ℝ) (![3 / 64, 3 / 64] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![3 / 64, 3 / 64] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) t) ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 1] : Fin 2 → ℝ) (![3 / 64, 3 / 64] : Fin 2 → ℝ) 1
+        x' Q' →
+      (∀ t : ℕ, t < 1 → 0 < Q' t) →
+      (∀ t : ℕ, t < 1 → (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) t = Q' t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![3 / 64, 3 / 64] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) t = x' t := by
+  have hex : ex (5 / 4 : ℝ) = -1 / 5 := by norm_num [ex]
+  have hpow : (32 : ℝ) ^ (-1 / 5 : ℝ) = 1 / 2 := by
+    rw [show (32 : ℝ) = (2 : ℝ) ^ (5 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((5 : ℕ) : ℝ) * (-1 / 5) = -1 by norm_num, Real.rpow_neg_one]
+    norm_num
+  have hsav : savN (5 / 4 : ℝ) (![1, 1] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0 =
+      (![1 / 3, 1 / 3] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 3, 1 / 3] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 3, 1 / 3] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hE : IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 1] : Fin 2 → ℝ)
+      (![3 / 64, 3 / 64] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![3 / 64, 3 / 64] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![6 / 7, 6 / 7] : Fin 2 → ℝ) = T (1 : ℝ) 2 (6 / 7)
+        (savN (5 / 4 : ℝ) (![1, 1] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0) (![3 / 64, 3 / 64] : Fin 2 → ℝ)
+      rw [hsav]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (32 : ℝ) = 1 / B (savN (5 / 4 : ℝ) (![1, 1] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0)
+        (![3 / 64, 3 / 64] : Fin 2 → ℝ)
+      rw [hsav]
+      norm_num [B, Fin.sum_univ_two]
+  have hQ : ∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) t :=
+    fun t ht => by interval_cases t <;> norm_num
+  refine ⟨by norm_num, by norm_num, fun h => by fin_cases h <;> norm_num, hE, hQ, fun x' Q' hE' hQ' => ?_⟩
+  exact unique_issuance_common (1 : ℝ) 2 (6 / 7) (5 / 4) 1 (![1, 1] : Fin 2 → ℝ) (![3 / 64, 3 / 64] : Fin 2 → ℝ) (by norm_num)
+    (by norm_num) (fun h => by fin_cases h <;> norm_num) 1 _ x' _ Q'
+    hE hE' hQ hQ'
+
+/-- NEGATIVE for `unique_issuance_common`, dropping the named hypothesis
+`hbβ : ∀ h, b h = β`. The same economy with heterogeneous
+patience `![1, 2]` (so `b 1 ≠ β = 1`) and signed starting distribution
+`![69 / 4, -183 / 16]` satisfies every other hypothesis and has two
+equilibria with positive returns and the same date-`1` distribution
+`![6 / 7, 6 / 7]`: return `32` with saving rates `![1 / 3, 1 / 2]` and
+aggregate saving `1 / 32`, and return `1` with saving rates
+`![1 / 2, 2 / 3]` and aggregate saving `1`. So uniqueness of the return fails. -/
+theorem unique_issuance_common_NEGATIVE :
+    (1 < (5 / 4 : ℝ)) ∧ (0 ≤ (1 : ℝ)) ∧
+    ¬ (∀ h : Fin 2, (![1, 2] : Fin 2 → ℝ) h = 1) ∧
+    IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 2] : Fin 2 → ℝ) (![69 / 4, -183 / 16] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) ∧
+    IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 2] : Fin 2 → ℝ) (![69 / 4, -183 / 16] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) t) ∧
+    ¬ ((∀ t : ℕ, t < 1 → (fun _ : ℕ => (1 : ℝ)) t = (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) t = (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) t) := by
+  have hex : ex (5 / 4 : ℝ) = -1 / 5 := by norm_num [ex]
+  have hpow : (32 : ℝ) ^ (-1 / 5 : ℝ) = 1 / 2 := by
+    rw [show (32 : ℝ) = (2 : ℝ) ^ (5 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((5 : ℕ) : ℝ) * (-1 / 5) = -1 by norm_num, Real.rpow_neg_one]
+    norm_num
+  have hsavB : savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0 =
+      (![1 / 2, 2 / 3] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (1 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (1 : ℝ) * (1 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 2, 2 / 3] : Fin 2 → ℝ) 0
+      norm_num [hex]
+    · show (2 : ℝ) * (1 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (2 : ℝ) * (1 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 2, 2 / 3] : Fin 2 → ℝ) 1
+      norm_num [hex]
+  have hEB : IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 2] : Fin 2 → ℝ)
+      (![69 / 4, -183 / 16] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![6 / 7, 6 / 7] : Fin 2 → ℝ) = T (1 : ℝ) 2 (6 / 7)
+        (savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0) (![69 / 4, -183 / 16] : Fin 2 → ℝ)
+      rw [hsavB]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (1 : ℝ) = 1 / B (savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0)
+        (![69 / 4, -183 / 16] : Fin 2 → ℝ)
+      rw [hsavB]
+      norm_num [B, Fin.sum_univ_two]
+  have hsavA : savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0 =
+      (![1 / 3, 1 / 2] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (1 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 3, 1 / 2] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (2 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0) /
+          (1 + (2 : ℝ) * (32 : ℝ) ^ ex (5 / 4) * (1 + 0)) =
+        (![1 / 3, 1 / 2] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hEA : IsEqN (1 : ℝ) 2 (6 / 7) (5 / 4) (![1, 2] : Fin 2 → ℝ)
+      (![69 / 4, -183 / 16] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![69 / 4, -183 / 16] : Fin 2 → ℝ) else (![6 / 7, 6 / 7] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![6 / 7, 6 / 7] : Fin 2 → ℝ) = T (1 : ℝ) 2 (6 / 7)
+        (savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0) (![69 / 4, -183 / 16] : Fin 2 → ℝ)
+      rw [hsavA]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (32 : ℝ) = 1 / B (savN (5 / 4 : ℝ) (![1, 2] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (32 : ℝ) else 1) 0)
+        (![69 / 4, -183 / 16] : Fin 2 → ℝ)
+      rw [hsavA]
+      norm_num [B, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num,
+    fun h => by have h1 := h 1; norm_num at h1, hEB, hEA,
+    fun t ht => by interval_cases t <;> norm_num,
+    fun t ht => by interval_cases t <;> norm_num, fun h => ?_⟩
+  have h0 := h.1 0 (by norm_num)
+  norm_num at h0
+
 end PathUniquenessIssuanceCommon
 
 #print axioms PathUniquenessIssuanceCommon.unique_fixC
@@ -341,3 +484,5 @@ end PathUniquenessIssuanceCommon
 #print axioms PathUniquenessIssuanceCommon.eq_to_fixC
 #print axioms PathUniquenessIssuanceCommon.from_rhoG
 #print axioms PathUniquenessIssuanceCommon.unique_issuance_common
+#print axioms PathUniquenessIssuanceCommon.witness_unique_issuance_common
+#print axioms PathUniquenessIssuanceCommon.unique_issuance_common_NEGATIVE

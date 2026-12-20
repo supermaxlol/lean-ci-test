@@ -42,8 +42,8 @@ exit condition, and the book-value overstatement.
   1138's `V` is affine in price with the same slope for every vintage, it
   collapses to total stock times the capitalised price gap,
   `K * (p - p') / (δ + ρ)`. Vintage composition does not change the loss on
-  units that keep running; it decides which units are scrapped.
-* `scrapped_vintage_exits`: a vintage with `p' < u v` (Stage 1138 `scrapped`)
+  units that keep running; it decides which units are negative_running_value_at_zero_scrap.
+* `scrapped_vintage_exits`: a vintage with `p' < u v` (Stage 1138 `negative_running_value_at_zero_scrap`)
   has zero floored unit value, contributes nothing to floored value, and
   carried on the register at book price `q` overstates value by `q * KcV v t`
   (joining Stage 1148's `scrapped_units_must_retire`).
@@ -56,11 +56,14 @@ exit condition, and the book-value overstatement.
   is positive and the wave cuts the price, the loss is strictly positive for
   every vintage composition. Diversification bounds the loss share; it
   cannot make it zero.
+* `price_rise_no_wave_loss_NEGATIVE` (NEGATIVE): dropping the
+  price-cut hypothesis reverses the loss sign. A price rise gives
+  a strictly negative value difference.
 * `register_value_bounds`: when the vintage split refines Stage 1148's
   register, `∑ v, KcV v t = Kreg t`, the bounds are stated on the register's
   own serviceable stock.
 
-**Built on.** Stage 1138 (`V`, `value_before`, `capital_loss`, `scrapped`,
+**Built on.** Stage 1138 (`V`, `value_before`, `capital_loss`, `negative_running_value_at_zero_scrap`,
 `loss_shared`, `reserve_not_insurance`), Stage 1148 (register, `Kreg`,
 `scrapped_units_must_retire`), Stage 1153 (operator unit costs), Stage 1126
 (`claims_conserve`).
@@ -92,7 +95,7 @@ noncomputable def Val (KcV : ι → ℕ → ℝ) (u : ι → ℝ) (δ ρ : ℝ) 
   ∑ v, HardwareObsolescenceShocks.V (u v) δ ρ p * KcV v t
 
 /-- Floored unit value of a vintage: running value with scrap value zero,
-as in Stage 1138's `scrapped`. -/
+as in Stage 1138's `negative_running_value_at_zero_scrap`. -/
 noncomputable def unitValue (u : ι → ℝ) (δ ρ p : ℝ) (v : ι) : ℝ :=
   max (HardwareObsolescenceShocks.V (u v) δ ρ p) 0
 
@@ -211,7 +214,7 @@ theorem wave_loss_pos (hr : 0 < δ + ρ) {p' : ℝ}
 
 omit [Fintype ι] [Nonempty ι] in
 /-- **Scrapped vintages exit.** When the post-wave price is below vintage
-`v`'s running cost, its floored unit value is zero (Stage 1138 `scrapped`),
+`v`'s running cost, its floored unit value is zero (Stage 1138 `negative_running_value_at_zero_scrap`),
 it contributes nothing to floored value, and carrying it on the register at
 book price `q` overstates value by `q * KcV v t`. -/
 theorem scrapped_vintage_exits (hr : 0 < δ + ρ) {v : ι} {p' q : ℝ}
@@ -220,7 +223,7 @@ theorem scrapped_vintage_exits (hr : 0 < δ + ρ) {v : ι} {p' q : ℝ}
       unitValue u δ ρ p' v * KcV v t = 0 ∧
       q * KcV v t - unitValue u δ ρ p' v * KcV v t = q * KcV v t := by
   have h : unitValue u δ ρ p' v = 0 :=
-    (HardwareObsolescenceShocks.scrapped (q := q) hr hc).2.2.1
+    (HardwareObsolescenceShocks.negative_running_value_at_zero_scrap (q := q) hr hc).2.2.1
   refine ⟨h, by rw [h, zero_mul], by rw [h, zero_mul, sub_zero]⟩
 
 omit [Nonempty ι] in
@@ -279,6 +282,22 @@ theorem valFloor_ge_val (hK : ∀ v, 0 ≤ KcV v t) :
   exact Finset.sum_le_sum fun v _ =>
     mul_le_mul_of_nonneg_right (le_max_left _ _) (hK v)
 
+omit [Nonempty ι] in
+/-- **NEGATIVE: a price rise is not a wave loss.**
+`wave_loss_pos` needs the price-cut hypothesis `hp : p' < p`.
+The capitalisation rate and the positive stock are retained.
+With `p < p'` the same value difference is strictly negative.
+The positive-loss conclusion fails. -/
+theorem price_rise_no_wave_loss_NEGATIVE (hr : 0 < δ + ρ) {p' : ℝ}
+    (hK : 0 < totalStock KcV t) (hp : p < p') :
+    Val KcV u δ ρ t p - Val KcV u δ ρ t p' < 0 ∧
+    ¬ 0 < Val KcV u δ ρ t p - Val KcV u δ ρ t p' := by
+  have hneg : Val KcV u δ ρ t p - Val KcV u δ ρ t p' < 0 := by
+    rw [(wave_loss_decomposition (p' := p')).2]
+    exact mul_neg_of_pos_of_neg hK
+      (div_neg_of_neg_of_pos (by linarith) hr)
+  exact ⟨hneg, not_lt_of_ge hneg.le⟩
+
 end OperatorValueBounds
 
 #print axioms OperatorValueBounds.value_bounds
@@ -292,3 +311,4 @@ end OperatorValueBounds
 #print axioms OperatorValueBounds.diversification_cannot_zero_loss
 #print axioms OperatorValueBounds.register_value_bounds
 #print axioms OperatorValueBounds.valFloor_ge_val
+#print axioms OperatorValueBounds.price_rise_no_wave_loss_NEGATIVE

@@ -131,6 +131,10 @@ sign, state-contingent labour, and the retained NEGATIVE below.
   proportionally; it does not share wage risk. Insurance requires
   Stage 1194's state-contingent instruments, not shares alone.
 
+* `taste_above_one_no_household_demand_NEGATIVE` (NEGATIVE):
+  dropping `θ < 1` makes goods demand negative. The household
+  clearing leg fails in the same economy.
+
 **Built on.** Stage 1132 (`boundary`, `capital_clears`, `goods_clear`,
 `incomes_exhaust`, `wage_risk`; full depreciation, no compute, workers
 consume wages — partial depreciation with workers under shocks was named
@@ -555,6 +559,23 @@ theorem ownership_does_not_insure_wage_risk (E : StochGE S ι)
       (w := w) (H := Hh) (cw := cw) (cc := cc) (s := s) (t := u)
       hbelow hhtm hmove⟩
 
+/-- **NEGATIVE: taste above one breaks household clearing.**
+`clearing_every_history` needs the taste hypothesis `hθ1 : θ < 1`.
+Positive taste, positive price and the same `StochGE` economy are
+retained. At `1 < θ` goods demand is negative in every state.
+The household-demand leg of clearing fails. -/
+theorem taste_above_one_no_household_demand_NEGATIVE
+    (E : StochGE S ι) {θ p : ℝ}
+    (_hθ0 : 0 < θ) (_hp : 0 < p) (hθ : 1 < θ) (s : S) :
+    ¬ HouseholdComputeDemand.HouseholdDemand θ p (E.demand.e s)
+      (HouseholdComputeDemand.goodsDemand θ (E.demand.e s))
+      (ComputeDemandMarkovProcess.qty θ p E.demand s) := by
+  intro h
+  have hg := h.g_pos
+  unfold HouseholdComputeDemand.goodsDemand at hg
+  have he := E.demand.he s
+  nlinarith [mul_pos (show (0 : ℝ) < θ - 1 by linarith) he]
+
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.StochGE
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.outPath
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.clearing_every_history
@@ -567,5 +588,6 @@ theorem ownership_does_not_insure_wage_risk (E : StochGE S ι)
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.labour_state_contingent
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.degenerate_and_independent_regression
 #print axioms StochasticWorkerOwnerGEPartialDepreciation.ownership_does_not_insure_wage_risk
+#print axioms StochasticWorkerOwnerGEPartialDepreciation.taste_above_one_no_household_demand_NEGATIVE
 
 end StochasticWorkerOwnerGEPartialDepreciation

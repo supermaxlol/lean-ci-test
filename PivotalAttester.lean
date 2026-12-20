@@ -1,6 +1,6 @@
 import StakeSlash
 
-/-! Stage 547 (draft): attesters who decide the outcome.
+/-! Stage 547: attesters who decide the outcome.
 
 Stage 541 covers attesters who cannot change the outcome alone. Here one attester is pivotal: the outcome follows
 its report.
