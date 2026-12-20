@@ -427,42 +427,42 @@ theorem mantel_strict [Nonempty O] (p : O → S → ℝ) (hp : ∀ k s, 0 < p k 
 which obeys Walras' law: `3 / 5 * 4 + 4 / 5 * (-3) = 0`. Every
 hypothesis holds and the headline is applied. -/
 theorem mantel_strict_witness :
-    (∀ k s, 0 < (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
-    (∀ k, ∑ s, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
-    Function.Injective (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
-    (∀ k, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
-      ((fun _ => (![4, -3] : Fin 2 → ℝ)) k) = 0) ∧
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ k : Fin 1, ∑ s, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    (∀ k : Fin 1, dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun _ : Fin 1 => (![4, -3] : Fin 2 → ℝ)) k) = 0) ∧
     ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ),
       (∀ i, Continuous (u i)) ∧
       (∀ i, StrictConcaveOn ℝ Set.univ (u i)) ∧
       (∀ i (y z : Fin 2 → ℝ), (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
         u i y < u i z) ∧
-      (∀ i k, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
-      (∀ i k y, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
+      (∀ (i : Fin 2) (k : Fin 1), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
         u i y ≤ u i (x i k)) ∧
-      (∀ i k y, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
         y ≠ x i k → u i y < u i (x i k)) ∧
-      (∀ k s, ∑ i, x i k s = (fun _ => (![4, -3] : Fin 2 → ℝ)) k s) := by
-  have hp : ∀ k s, 0 < (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+      (∀ (k : Fin 1) (s : Fin 2), ∑ i, x i k s = (fun _ : Fin 1 => (![4, -3] : Fin 2 → ℝ)) k s) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
     intro k s
     fin_cases s <;> norm_num
-  have hunit : ∀ k, ∑ s, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+  have hunit : ∀ k : Fin 1, ∑ s, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
       = 1 := by
     intro k
     simp [Fin.sum_univ_two]
     norm_num
   have hinj : Function.Injective
-      (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+      (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
     intro a b _
     exact Subsingleton.elim a b
-  have hW : ∀ k, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
-      ((fun _ => (![4, -3] : Fin 2 → ℝ)) k) = 0 := by
+  have hW : ∀ k : Fin 1, dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun _ : Fin 1 => (![4, -3] : Fin 2 → ℝ)) k) = 0 := by
     intro k
     simp [dot, Fin.sum_univ_two]
     norm_num
   exact ⟨hp, hunit, hinj, hW,
-    mantel_strict (fun _ => ![3 / 5, 4 / 5]) hp hunit hinj
-      (fun _ => ![4, -3]) hW⟩
+    mantel_strict (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) hp hunit hinj
+      (fun _ : Fin 1 => (![4, -3] : Fin 2 → ℝ)) hW⟩
 
 /-- NEGATIVE for `mantel_strict`, dropping the named Walras hypothesis
 `hW`. Same price vector, but excess demand `![1, 0]`, whose value at the
@@ -470,32 +470,32 @@ price is `3 / 5 ≠ 0`. No utilities and net trades can meet the
 conclusion: budget-balanced net trades sum to a budget-balanced
 aggregate, so Walras' law is necessary, not a convenience. -/
 theorem mantel_strict_NEGATIVE :
-    (∀ k s, 0 < (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
-    (∀ k, ∑ s, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
-    Function.Injective (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
-    ¬ (∀ k, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
-      ((fun _ => (![1, 0] : Fin 2 → ℝ)) k) = 0) ∧
+    (∀ (k : Fin 1) (s : Fin 2), 0 < (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s) ∧
+    (∀ k : Fin 1, ∑ s, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2 = 1) ∧
+    Function.Injective (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) ∧
+    ¬ (∀ k : Fin 1, dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k)
+      ((fun _ : Fin 1 => (![1, 0] : Fin 2 → ℝ)) k) = 0) ∧
     ¬ ∃ (u : Fin 2 → (Fin 2 → ℝ) → ℝ) (x : Fin 2 → Fin 1 → Fin 2 → ℝ),
       (∀ i, Continuous (u i)) ∧
       (∀ i, StrictConcaveOn ℝ Set.univ (u i)) ∧
       (∀ i (y z : Fin 2 → ℝ), (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
         u i y < u i z) ∧
-      (∀ i k, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
-      (∀ i k y, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
+      (∀ (i : Fin 2) (k : Fin 1), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) (x i k) = 0) ∧
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
         u i y ≤ u i (x i k)) ∧
-      (∀ i k y, dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
+      (∀ (i : Fin 2) (k : Fin 1) (y : Fin 2 → ℝ), dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k) y ≤ 0 →
         y ≠ x i k → u i y < u i (x i k)) ∧
-      (∀ k s, ∑ i, x i k s = (fun _ => (![1, 0] : Fin 2 → ℝ)) k s) := by
-  have hp : ∀ k s, 0 < (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
+      (∀ (k : Fin 1) (s : Fin 2), ∑ i, x i k s = (fun _ : Fin 1 => (![1, 0] : Fin 2 → ℝ)) k s) := by
+  have hp : ∀ (k : Fin 1) (s : Fin 2), 0 < (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s := by
     intro k s
     fin_cases s <;> norm_num
-  have hunit : ∀ k, ∑ s, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
+  have hunit : ∀ k : Fin 1, ∑ s, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) k s ^ 2
       = 1 := by
     intro k
     simp [Fin.sum_univ_two]
     norm_num
   have hinj : Function.Injective
-      (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
+      (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) := by
     intro a b _
     exact Subsingleton.elim a b
   refine ⟨hp, hunit, hinj, ?_, ?_⟩
@@ -504,12 +504,12 @@ theorem mantel_strict_NEGATIVE :
     simp [dot, Fin.sum_univ_two] at this
     norm_num at this
   · rintro ⟨u, x, -, -, -, hbud, -, -, hagg⟩
-    have hdot : dot ((fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0)
-        ((fun _ => (![1, 0] : Fin 2 → ℝ)) 0) = 0 := by
+    have hdot : dot ((fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0)
+        ((fun _ : Fin 1 => (![1, 0] : Fin 2 → ℝ)) 0) = 0 := by
       unfold dot
-      have e : ∀ s, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s
-            * (fun _ => (![1, 0] : Fin 2 → ℝ)) 0 s
-          = ∑ i, (fun _ => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s * x i 0 s := by
+      have e : ∀ s, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s
+            * (fun _ : Fin 1 => (![1, 0] : Fin 2 → ℝ)) 0 s
+          = ∑ i, (fun _ : Fin 1 => (![3 / 5, 4 / 5] : Fin 2 → ℝ)) 0 s * x i 0 s := by
         intro s
         rw [← hagg 0 s, Finset.mul_sum]
       rw [Finset.sum_congr rfl (fun s _ => e s), Finset.sum_comm]
