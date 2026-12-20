@@ -715,6 +715,7 @@ theorem mantel_endow_NEGATIVE :
       h (fun _ _ => M) (fun k i => le_rfl) _ (Set.mem_singleton_iff.2 rfl)
     have h0 := hagg 0
     norm_num [cons, xd, alpha, dir, Fin.sum_univ_two] at h0
+    linarith
 
 end MantelEndow
 

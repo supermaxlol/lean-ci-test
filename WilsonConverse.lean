@@ -119,44 +119,44 @@ whole line. Every hypothesis holds and the headline is applied. -/
 theorem wilson_converse_witness :
     IsOpen (Set.univ : Set ℝ) ∧ (1 : ℝ) ≠ 0 ∧ (1 / 4 : ℝ) ≠ 0 ∧
     (1 / 2 : ℝ) ≠ 0 ∧ (∀ (x : ℝ), (fun _ => (-2 : ℝ)) x ≠ 0) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
         (1 / 4 * Y + 0)) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) (1 / 2 * Y + 0))
         (1 / 2 * Y + 0)) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0)
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0)
       = (fun (Y : ℝ) => -(Y / 2)) Y) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -x) (1 / 2 * Y + 0)
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -x) (1 / 2 * Y + 0)
       = (fun (Y : ℝ) => -(Y / 2)) Y) ∧
     (∀ (x : ℝ), (fun (x : ℝ) => -x) x * (fun _ => (-2 : ℝ)) x = -(fun (x : ℝ) => -2 * x) x) ∧
     (∀ (x : ℝ), (fun (x : ℝ) => -x) x * (fun _ => (-1 : ℝ)) x = -(fun (x : ℝ) => -x) x) ∧
     (∀ (x : ℝ), HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
     (∀ (x : ℝ), HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
-    ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    ∀ Y ∈ (Set.univ : Set ℝ),
       (fun _ => (-1 : ℝ)) (1 / 4 * Y + 0)
         = (fun _ => (-1 : ℝ)) (1 / 2 * Y + 0) := by
-  have hgi : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hgi : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
         (1 / 4 * Y + 0) := by
     intro Y _
     simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
-  have hgj : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hgj : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) (1 / 2 * Y + 0))
         (1 / 2 * Y + 0) := by
     intro Y _
     exact hasDerivAt_neg' _
-  have hμ : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
     simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
-  have hfi : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
     ring
-  have hfj : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hfj : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -x) (1 / 2 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
     ring
@@ -184,17 +184,17 @@ common-cautiousness conclusion fails. -/
 theorem wilson_converse_NEGATIVE :
     IsOpen (Set.univ : Set ℝ) ∧ (1 : ℝ) ≠ 0 ∧ (1 / 4 : ℝ) ≠ 0 ∧
     (1 / 2 : ℝ) ≠ 0 ∧ (∀ (x : ℝ), (fun _ => (-2 : ℝ)) x ≠ 0) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
         (1 / 4 * Y + 0)) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -Real.exp x)
         ((fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0)) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    (∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y) ∧
-    (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0)
+    (∀ Y ∈ (Set.univ : Set ℝ), (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0)
       = (fun (Y : ℝ) => -(Y / 2)) Y) ∧
-    ¬ (∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    ¬ (∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)
         = (fun (Y : ℝ) => -(Y / 2)) Y) ∧
     (∀ (x : ℝ), (fun (x : ℝ) => -x) x * (fun _ => (-2 : ℝ)) x = -(fun (x : ℝ) => -2 * x) x) ∧
@@ -202,24 +202,25 @@ theorem wilson_converse_NEGATIVE :
       = -(fun (x : ℝ) => -Real.exp x) x) ∧
     (∀ (x : ℝ), HasDerivAt (fun (x : ℝ) => -x) ((fun _ => (-1 : ℝ)) x) x) ∧
     (∀ (x : ℝ), HasDerivAt (fun _ => (1 : ℝ)) ((fun _ => (0 : ℝ)) x) x) ∧
-    ¬ ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    ¬ ∀ Y ∈ (Set.univ : Set ℝ),
       (fun _ => (-1 : ℝ)) (1 / 4 * Y + 0)
         = (fun _ => (0 : ℝ)) (1 / 2 * Y + 0) := by
-  have hgi : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hgi : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -2 * x) ((fun _ => (-2 : ℝ)) (1 / 4 * Y + 0))
         (1 / 4 * Y + 0) := by
     intro Y _
     simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
-  have hgj : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hgj : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (x : ℝ) => -Real.exp x)
         ((fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0) := by
     intro Y _
-    simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
-  have hμ : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+    simpa using (hasDerivAt_neg' (Real.exp (1 / 2 * Y + 0))).comp (1 / 2 * Y + 0)
+      (Real.hasDerivAt_exp (1 / 2 * Y + 0))
+  have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
     simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
-  have hfi : ∀ (Y : ℝ) ∈ (Set.univ : Set ℝ),
+  have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
     ring
@@ -239,7 +240,7 @@ theorem wilson_converse_NEGATIVE :
     simp at this
   · intro h
     have := h 0 (Set.mem_univ 0)
-    norm_num at this
+    simp at this
 
 end WilsonConverse
 
