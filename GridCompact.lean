@@ -336,7 +336,7 @@ theorem witness_grid_cluster :
               ((3 / 5 : ℝ) * b 0 + (4 / 5 : ℝ) * b 1)|
           = |(3 / 5 : ℝ) * (a 0 - b 0) + (4 / 5 : ℝ) * (a 1 - b 1)| := by
             congr 1; ring
-        _ ≤ |(3 / 5 : ℝ) * (a 0 - b 0)| + |(4 / 5 : ℝ) * (a 1 - b 1)| := abs_add _ _
+        _ ≤ |(3 / 5 : ℝ) * (a 0 - b 0)| + |(4 / 5 : ℝ) * (a 1 - b 1)| := abs_add_le _ _
         _ = (3 / 5 : ℝ) * |a 0 - b 0| + (4 / 5 : ℝ) * |a 1 - b 1| := by
             rw [abs_mul, abs_mul]; norm_num
         _ ≤ (3 / 5 : ℝ) * dist a b + (4 / 5 : ℝ) * dist a b :=
@@ -373,8 +373,7 @@ theorem witness_grid_cluster :
     subst hq
     have hdot : dot ![(3 / 5 : ℝ), 4 / 5] y =
         (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1 := by
-      simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons]
+      simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [hdot] at hy
     show (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1 ≤
       (3 / 5 : ℝ) * (0 : Fin 2 → ℝ) 0 + (4 / 5 : ℝ) * (0 : Fin 2 → ℝ) 1
