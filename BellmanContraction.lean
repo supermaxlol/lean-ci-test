@@ -195,8 +195,8 @@ transition to the chosen action, discount factor `β = 1 / 2`. Every
 hypothesis holds and the headline is applied to these objects. -/
 theorem witness_mdp_bellman :
     (0 ≤ (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧
-    (∀ (x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
-    (∀ (x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
+    (∀ (_x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
+    (∀ (_x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
     ∃ V : Fin 2 → ℝ,
       bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
           (fun _ a y => if y = a then (1 : ℝ) else 0) (1 / 2) V = V ∧
@@ -212,7 +212,7 @@ theorem witness_mdp_bellman :
   have hP : ∀ (x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0) := by
     intro x a y; split_ifs <;> norm_num
   have hPsum : ∀ (x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1 := by
-    intro x a; fin_cases a <;> simp [Fin.sum_univ_two]
+    intro x a; fin_cases a <;> simp
   exact ⟨by norm_num, by norm_num, hP, hPsum,
     mdp_bellman _ _ (1 / 2) (by norm_num) (by norm_num) hP hPsum⟩
 
@@ -223,8 +223,8 @@ in state `1`, action `1` pays `2` and returns to state `1`, so the
 dominance leg would give `2 + V 1 ≤ V 1`. -/
 theorem mdp_bellman_NEGATIVE :
     (0 ≤ (1 : ℝ)) ∧ ¬ ((1 : ℝ) < 1) ∧
-    (∀ (x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
-    (∀ (x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
+    (∀ (_x a y : Fin 2), 0 ≤ (if y = a then (1 : ℝ) else 0)) ∧
+    (∀ (_x a : Fin 2), ∑ y, (if y = a then (1 : ℝ) else 0) = 1) ∧
     ¬ ∃ V : Fin 2 → ℝ,
       bellmanOp (fun x a => (x.val : ℝ) + (a.val : ℝ))
           (fun _ a y => if y = a then (1 : ℝ) else 0) 1 V = V ∧
@@ -239,10 +239,10 @@ theorem mdp_bellman_NEGATIVE :
         + 1 * ∑ y, (if y = π x then (1 : ℝ) else 0) * V y := by
   refine ⟨by norm_num, by norm_num,
     fun x a y => by split_ifs <;> norm_num,
-    fun x a => by fin_cases a <;> simp [Fin.sum_univ_two], ?_⟩
+    fun x a => by fin_cases a <;> simp, ?_⟩
   rintro ⟨V, -, -, -, hdom, -⟩
   have h := hdom 1 1
-  simp [Fin.sum_univ_two] at h
+  simp at h
   linarith
 
 end BellmanContraction

@@ -841,6 +841,125 @@ theorem continuous_mantel_endowments (z : (S → ℝ) → S → ℝ) (ε M : ℝ
       simp only [c]
       linarith
 
+/-- Non-vacuity witness for `continuous_mantel_utility`: two goods, excess
+demand `z p = ![p 1, -p 0]` (Walras at every price, continuous, bounded by
+`1` on `Peps (1 / 2)` since coordinates there are at most `1`), `ε = 1 / 2`,
+`M = 1`. Every hypothesis is checked, the headline is applied, and the
+decomposition and consumer `0`'s continuous, monotone, quasi-concave utility are exhibited at the unit
+price `![3 / 5, 4 / 5] ∈ Peps (1 / 2)`. -/
+theorem witness_continuous_mantel_utility :
+    (0 < (1 / 2 : ℝ)) ∧ (0 ≤ (1 : ℝ)) ∧
+    (∀ p ∈ Peps (1 / 2 : ℝ), dot p ((fun p : Fin 2 → ℝ => ![p 1, -p 0]) p) = 0) ∧
+    (∀ (k : Fin 2) (q : Fin 2 → ℝ), q ∈ Peps (1 / 2 : ℝ) →
+      |(fun p : Fin 2 → ℝ => ![p 1, -p 0]) q k| ≤ 1) ∧
+    ContinuousOn (fun p : Fin 2 → ℝ => ![p 1, -p 0]) (Peps (1 / 2 : ℝ)) ∧
+    (∀ s : Fin 2, (fun p : Fin 2 → ℝ => ![p 1, -p 0]) ![(3 / 5 : ℝ), 4 / 5] s =
+      ∑ k : Fin 2, trade (fun q => (1 / (1 / 2 : ℝ) + 1) * q k +
+        (fun p : Fin 2 → ℝ => ![p 1, -p 0]) q k) k ![(3 / 5 : ℝ), 4 / 5] s) ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ,
+      Continuous u ∧
+      (∀ y y' : Fin 2 → ℝ, (∀ s, y s ≤ y' s) → u y ≤ u y') ∧
+      QuasiconcaveOn ℝ Set.univ u ∧
+      ∀ y : Fin 2 → ℝ, dot ![(3 / 5 : ℝ), 4 / 5] y ≤ 0 →
+        u y ≤ u (trade (fun q => (1 / (1 / 2 : ℝ) + 1) * q 0 +
+          (fun p : Fin 2 → ℝ => ![p 1, -p 0]) q 0) 0 ![(3 / 5 : ℝ), 4 / 5]) ∧
+        (y ≠ trade (fun q => (1 / (1 / 2 : ℝ) + 1) * q 0 +
+          (fun p : Fin 2 → ℝ => ![p 1, -p 0]) q 0) 0 ![(3 / 5 : ℝ), 4 / 5] →
+          u y < u (trade (fun q => (1 / (1 / 2 : ℝ) + 1) * q 0 +
+            (fun p : Fin 2 → ℝ => ![p 1, -p 0]) q 0) 0 ![(3 / 5 : ℝ), 4 / 5])) := by
+  have hW : ∀ p ∈ Peps (1 / 2 : ℝ),
+      dot p ((fun p : Fin 2 → ℝ => ![p 1, -p 0]) p) = 0 := by
+    intro p _
+    show dot p ![p 1, -p 0] = 0
+    simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons]
+    ring
+  have hz : ∀ (k : Fin 2) (q : Fin 2 → ℝ), q ∈ Peps (1 / 2 : ℝ) →
+      |(fun p : Fin 2 → ℝ => ![p 1, -p 0]) q k| ≤ 1 := by
+    intro k q hq
+    fin_cases k
+    · show |![q 1, -q 0] 0| ≤ 1
+      simp only [Matrix.cons_val_zero]
+      rw [abs_of_pos (hq.1.2 1)]
+      exact coord_le_one q hq.1 1
+    · show |![q 1, -q 0] 1| ≤ 1
+      simp only [Matrix.cons_val_one, Matrix.cons_val_zero, abs_neg]
+      rw [abs_of_pos (hq.1.2 0)]
+      exact coord_le_one q hq.1 0
+  have hzc : ContinuousOn (fun p : Fin 2 → ℝ => ![p 1, -p 0]) (Peps (1 / 2 : ℝ)) := by
+    apply Continuous.continuousOn
+    refine continuous_pi fun s => ?_
+    fin_cases s
+    · show Continuous fun p : Fin 2 → ℝ => p 1
+      exact continuous_apply 1
+    · show Continuous fun p : Fin 2 → ℝ => -p 0
+      exact (continuous_apply 0).neg
+  have hp0 : ![(3 / 5 : ℝ), 4 / 5] ∈ Peps (1 / 2 : ℝ) :=
+    ⟨⟨by norm_num [dot, Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩,
+      fun s => by fin_cases s <;> norm_num⟩
+  obtain ⟨hdec, hu⟩ := continuous_mantel_utility
+    (fun p : Fin 2 → ℝ => ![p 1, -p 0]) (1 / 2) 1 (by norm_num) (by norm_num)
+    hW hz hzc
+  obtain ⟨u, huc, hm, hq, hopt⟩ := hu 0
+  exact ⟨by norm_num, by norm_num, hW, hz, hzc, hdec _ hp0, u, huc, hm, hq, hopt _ hp0⟩
+
+/-- NEGATIVE for `continuous_mantel_utility`, dropping the named hypothesis
+`hW : ∀ p ∈ Peps ε, dot p (z p) = 0` (Walras' law). The constant excess
+demand `z = ![4, -3]` (the witness excess demand at the unit price
+`![3 / 5, 4 / 5]`, now imposed at every price), with `ε = 1 / 2`, `M = 4`,
+satisfies every other hypothesis and the conclusion fails at the price
+`![4 / 5, 3 / 5] ∈ Peps (1 / 2)`: each Debreu trade exhausts its budget
+(`budget`), so their sum has value `0` at that price, while
+`![4 / 5, 3 / 5] · ![4, -3] = 7 / 5 ≠ 0`. -/
+theorem continuous_mantel_utility_NEGATIVE :
+    (0 < (1 / 2 : ℝ)) ∧ (0 ≤ (4 : ℝ)) ∧
+    ¬ (∀ p ∈ Peps (1 / 2 : ℝ),
+      dot p ((fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) p) = 0) ∧
+    (∀ (k : Fin 2) (q : Fin 2 → ℝ), q ∈ Peps (1 / 2 : ℝ) →
+      |(fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q k| ≤ 4) ∧
+    ContinuousOn (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) (Peps (1 / 2 : ℝ)) ∧
+    ¬ ((∀ s : Fin 2, (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) ![(4 / 5 : ℝ), 3 / 5] s =
+        ∑ k : Fin 2, trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q k +
+          (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q k) k ![(4 / 5 : ℝ), 3 / 5] s) ∧
+      ∃ u : (Fin 2 → ℝ) → ℝ,
+      Continuous u ∧
+        (∀ y y' : Fin 2 → ℝ, (∀ s, y s ≤ y' s) → u y ≤ u y') ∧
+        QuasiconcaveOn ℝ Set.univ u ∧
+        ∀ y : Fin 2 → ℝ, dot ![(4 / 5 : ℝ), 3 / 5] y ≤ 0 →
+          u y ≤ u (trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q 0 +
+            (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q 0) 0 ![(4 / 5 : ℝ), 3 / 5]) ∧
+          (y ≠ trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q 0 +
+            (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q 0) 0 ![(4 / 5 : ℝ), 3 / 5] →
+            u y < u (trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q 0 +
+              (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q 0) 0
+              ![(4 / 5 : ℝ), 3 / 5]))) := by
+  have hp0 : ![(4 / 5 : ℝ), 3 / 5] ∈ Peps (1 / 2 : ℝ) :=
+    ⟨⟨by norm_num [dot, Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩,
+      fun s => by fin_cases s <;> norm_num⟩
+  refine ⟨by norm_num, by norm_num, fun h => ?_,
+    fun k q _ => by fin_cases k <;> norm_num, continuousOn_const, fun h => ?_⟩
+  · have h0 := h ![(4 / 5 : ℝ), 3 / 5] hp0
+    norm_num [dot, Fin.sum_univ_two] at h0
+  · have hdec := h.1
+    have hzero : dot ![(4 / 5 : ℝ), 3 / 5] ![(4 : ℝ), -3] = 0 := by
+      calc dot ![(4 / 5 : ℝ), 3 / 5] ![(4 : ℝ), -3]
+          = ∑ s : Fin 2, ![(4 / 5 : ℝ), 3 / 5] s * ∑ k : Fin 2,
+              trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q k +
+                (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q k) k
+                ![(4 / 5 : ℝ), 3 / 5] s := by
+            unfold dot
+            exact Finset.sum_congr rfl fun s _ =>
+              congrArg (fun t => ![(4 / 5 : ℝ), 3 / 5] s * t) (hdec s)
+        _ = ∑ k : Fin 2, dot ![(4 / 5 : ℝ), 3 / 5]
+              (trade (fun q => (4 / (1 / 2 : ℝ) + 1) * q k +
+                (fun _ : Fin 2 → ℝ => ![(4 : ℝ), -3]) q k) k
+                ![(4 / 5 : ℝ), 3 / 5]) := by
+            simp only [dot, Finset.mul_sum]
+            exact Finset.sum_comm
+        _ = 0 := Finset.sum_eq_zero fun k _ =>
+            budget _ k _ (by norm_num [dot, Fin.sum_univ_two])
+    norm_num [dot, Fin.sum_univ_two] at hzero
+
 end ContinuousUtility
 
 end
@@ -859,3 +978,5 @@ end
 #print axioms ContinuousUtility.unique2
 #print axioms ContinuousUtility.continuous_mantel_utility
 #print axioms ContinuousUtility.continuous_mantel_endowments
+#print axioms ContinuousUtility.witness_continuous_mantel_utility
+#print axioms ContinuousUtility.continuous_mantel_utility_NEGATIVE

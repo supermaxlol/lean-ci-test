@@ -1232,7 +1232,7 @@ theorem witness_exact_equilibrium :
     intro i x x' hle hne
     show x 0 + x 1 < x' 0 + x' 1
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have e0 : x 0 = x' 0 := by linarith [hle 0, hle 1]
     have e1 : x 1 = x' 1 := by linarith [hle 0, hle 1]
     apply hne

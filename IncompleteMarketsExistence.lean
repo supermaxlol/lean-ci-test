@@ -914,21 +914,21 @@ theorem equilibrium_of_zero_excess {I : Type*} [Fintype I] [Nonempty S] (i0 : I)
 paying a positive amount, and state price `ψ0 = ![1]`. Every hypothesis is
 checked and the headline is applied to these objects. -/
 theorem witness_dem_continuousAt :
-    (∀ s : Fin 1, 0 < ![1] s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧ (0 < (1 : ℝ)) ∧
     (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
-    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) ![1] s) ∧
-    (∀ s : Fin 1, 0 < ![1] s) ∧
-    ContinuousAt (dem ![1] Real.log (fun _ _ => (1 : ℝ)) ![1]) ![1] := by
-  have hπ : ∀ s : Fin 1, 0 < ![1] s :=
+    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s) ∧
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧
+    ContinuousAt (dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)) (![1] : Fin 1 → ℝ) := by
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
     fun s => by fin_cases s; norm_num
   have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
     fun c hc => by
-      simpa [Real.rpow_neg_one] using hasDerivAt_log (ne_of_gt hc)
-  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) ![1] s :=
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s :=
     fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
   exact ⟨hπ, by norm_num, hu, he, hπ,
-    dem_continuousAt ![1] hπ 1 (by norm_num) Real.log hu
-      (fun _ _ => (1 : ℝ)) ![1] he ![1] hπ⟩
+    dem_continuousAt (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) he (![1] : Fin 1 → ℝ) hπ⟩
 
 /-- NEGATIVE for `dem_continuousAt`, dropping the named hypothesis
 `hψ0 : ∀ s, 0 < ψ0 s`. The same economy at the zero state price
@@ -939,35 +939,38 @@ all (doubling any marketed payoff is still affordable and strictly
 better), so demand is `0` by definition. Along prices `(1 / 2) ^ n`
 demand is constantly `![1]` and does not converge to `0`. -/
 theorem dem_continuousAt_NEGATIVE :
-    (∀ s : Fin 1, 0 < ![1] s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s) ∧ (0 < (1 : ℝ)) ∧
     (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
-    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) ![1] s) ∧
+    (∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s) ∧
     ¬ (∀ s : Fin 1, 0 < (fun _ => (0 : ℝ)) s) ∧
-    ¬ ContinuousAt (dem ![1] Real.log (fun _ _ => (1 : ℝ)) ![1])
+    ¬ ContinuousAt (dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ))
       (fun _ => 0) := by
-  have hπ : ∀ s : Fin 1, 0 < ![1] s :=
+  have hπ : ∀ s : Fin 1, 0 < (![1] : Fin 1 → ℝ) s :=
     fun s => by fin_cases s; norm_num
   have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
     fun c hc => by
-      simpa [Real.rpow_neg_one] using hasDerivAt_log (ne_of_gt hc)
-  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) ![1] s :=
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have he : ∀ s : Fin 1, 0 < pay (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) s :=
     fun s => by fin_cases s; norm_num [pay, Fin.sum_univ_one]
   have hdem_pos : ∀ t : ℝ, 0 < t →
-      dem ![1] Real.log (fun _ _ => (1 : ℝ)) ![1] (fun _ => t) = ![1] := by
+      dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ) (fun _ => t) = (![1] : Fin 1 → ℝ) := by
     intro t ht
-    have hspec := dem_spec ![1] hπ 1 (by norm_num) Real.log hu
-      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) ![1] he
-    have hb := budget_binds ![1] hπ 1 (by norm_num) Real.log hu
-      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) ![1] he _ hspec
+    have hspec := dem_spec (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) (![1] : Fin 1 → ℝ) he
+    have hb := budget_binds (![1] : Fin 1 → ℝ) hπ 1 (by norm_num) Real.log hu
+      (fun _ _ => (1 : ℝ)) (fun _ => t) (fun _ => ht) (![1] : Fin 1 → ℝ) he _ hspec
     obtain ⟨⟨θ, hθ⟩, -, -, -⟩ := hspec
     rw [← hθ] at hb
-    simp [pay, Fin.sum_univ_one] at hb
+    simp [pay] at hb
     have hθ0 : θ 0 = 1 := mul_left_cancel₀ ht.ne' (by simpa using hb)
+    have h1 : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ))
+        (![1] : Fin 1 → ℝ) (fun _ => t) 0 = 1 := by
+      rw [← congrFun hθ 0]
+      simp [pay, Fin.sum_univ_one, hθ0]
     funext s
     fin_cases s
-    rw [← congrFun hθ 0]
-    simp [pay, Fin.sum_univ_one, hθ0]
-  have hdem_zero : dem ![1] Real.log (fun _ _ => (1 : ℝ)) ![1]
+    exact h1
+  have hdem_zero : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)
       (fun _ => 0) = 0 := by
     unfold dem
     rw [dif_neg]
@@ -985,7 +988,7 @@ theorem dem_continuousAt_NEGATIVE :
         linarith)
       (by simp)
     unfold V at hle
-    simp [Fin.sum_univ_one, pay] at hle
+    simp [pay] at hle
     have hlt : Real.log (θ 0) < Real.log (2 * θ 0) :=
       Real.log_lt_log hθ (by linarith)
     linarith
@@ -999,9 +1002,9 @@ theorem dem_continuousAt_NEGATIVE :
   have hcomp := hcont.tendsto.comp hseq
   rw [hdem_zero] at hcomp
   have hval : (fun n : ℕ =>
-        dem ![1] Real.log (fun _ _ => (1 : ℝ)) ![1]
-          ((fun n : ℕ => fun _ : Fin 1 => (1 / 2 : ℝ) ^ n) n)) =
-      fun _ => ![1] :=
+        dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)
+          (fun _ : Fin 1 => (1 / 2 : ℝ) ^ n)) =
+      fun _ => (![1] : Fin 1 → ℝ) :=
     funext fun n => hdem_pos _ (pow_pos (by norm_num) n)
   simp only [Function.comp_def, hval] at hcomp
   have heq := tendsto_nhds_unique tendsto_const_nhds hcomp

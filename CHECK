@@ -1,7 +1,10 @@
-BoundaryPower
-EfficientIsOwnership
-IncompleteMultiAsset
-MantelRationalizable
-PathUniquenessH2
-SaverOptimalityAll
-WilsonMany
+BellmanContraction
+ContinuousUtility
+CycleWaterfall
+ExactClearing
+IncompleteMarketsExistence
+MantelClassical
+MultiIssueEquilibrium
+PathUniquenessSharp
+ShareConvergence
+WeightPkClosedCap

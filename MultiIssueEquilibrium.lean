@@ -1,7 +1,7 @@
 import FixedPointTheorems.brouwer
 import JointProduction
 
-/-! Stage 414 (draft): joint same-date equilibrium of several issues.
+/-! Stage 414: joint same-date equilibrium of several issues.
 
 Stage 408 proved joint equilibrium of production and ownership demand for one issue, by the
 intermediate value theorem. With several issues at once, demand for one issue can depend on
@@ -199,9 +199,43 @@ theorem example_two_issues :
     fun _ => ?_, fun _ => funded one_pos (by norm_num) one_pos⟩
   norm_num [logDemand, supplyAt]
 
+
+/-- Non-vacuity witness for `log_exists`: two issues with `θ = 1`,
+`K = 10` and log-demand weights `A = 1` each. The headline gives a
+joint equilibrium price vector, and `example_two_issues` identifies
+`q = 1` on both issues as one. -/
+theorem witness_log_exists :
+    (∃ q : Fin 2 → ℝ, MultiJoint (fun _ : Fin 2 => (1 : ℝ))
+      (fun _ : Fin 2 => (10 : ℝ)) (logDemand (fun _ : Fin 2 => (1 : ℝ))) q) ∧
+    MultiJoint (fun _ : Fin 2 => (1 : ℝ)) (fun _ : Fin 2 => (10 : ℝ))
+      (logDemand (fun _ : Fin 2 => (1 : ℝ))) (fun _ : Fin 2 => (1 : ℝ)) :=
+  ⟨log_exists _ _ _ (fun _ => by norm_num) (fun _ => by norm_num)
+      (fun _ => by norm_num),
+    example_two_issues⟩
+
+/-- NEGATIVE for `log_exists`, dropping the named hypothesis
+`hA : ∀ j, 0 < A j`. Same `θ = 1`, `K = 10` with demand weights
+`A = -1`: log demand `-1 / q j` is negative at any positive price,
+while supply `min (q j) 10` is positive, so clearing is impossible
+and no joint equilibrium exists. -/
+theorem log_exists_NEGATIVE :
+    ¬ (∀ _j : Fin 2, 0 < (-1 : ℝ)) ∧
+    ¬ ∃ q : Fin 2 → ℝ, MultiJoint (fun _ : Fin 2 => (1 : ℝ))
+      (fun _ : Fin 2 => (10 : ℝ)) (logDemand (fun _ : Fin 2 => (-1 : ℝ))) q := by
+  refine ⟨by norm_num, ?_⟩
+  rintro ⟨q, hj⟩
+  have hpos := hj.price_pos 0
+  have hclear : (-1 : ℝ) / q 0 = min (q 0) 10 := by
+    have h := hj.clears 0
+    simpa [logDemand, supplyAt] using h
+  have hneg : (-1 : ℝ) / q 0 < 0 := div_neg_of_neg_of_pos (by norm_num) hpos
+  have hmin : 0 < min (q 0) 10 := lt_min hpos (by norm_num)
+  linarith
 end MultiIssueEquilibrium
 
 #print axioms MultiIssueEquilibrium.zero_exists
 #print axioms MultiIssueEquilibrium.multi_issue_exists
 #print axioms MultiIssueEquilibrium.log_exists
 #print axioms MultiIssueEquilibrium.example_two_issues
+#print axioms MultiIssueEquilibrium.witness_log_exists
+#print axioms MultiIssueEquilibrium.log_exists_NEGATIVE
