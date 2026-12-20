@@ -319,6 +319,156 @@ theorem unique_one_period (g σ c γ : ℝ) (b x0 : H → ℝ) (hγ : 0 < γ) (h
     funext h; rw [r, r, hq]
   rw [(hE.2 0 one_pos).1, (hE'.2 0 one_pos).1, hE.1, hE'.1, hsv]
 
+/-- Non-vacuity witness for `unique_one_period`: two households with
+patience factors `1` and `2`, `γ = 5 / 4`, `g = 1`, `σ = 2`, `c = 6 / 7`
+(so `amp = 0`), starting distribution `(1, 3 / 4)` and the explicit
+one-period equilibrium with return `1` (saving rates `(1 / 2, 2 / 3)`,
+aggregate saving `1 / 2 + 1 / 2 = 1`) and date-`1` distribution
+`(6 / 7, 6 / 7)`. Every hypothesis is checked, the equilibrium is
+verified, and the headline is applied against an arbitrary second
+equilibrium with positive return. -/
+theorem witness_unique_one_period :
+    (0 < (5 / 4 : ℝ)) ∧
+    (∀ h : Fin 2, 0 < ![(1 : ℝ), 2] h) ∧
+    (∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 3 / 4] h) ∧
+    IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(1 : ℝ), 3 / 4] 1
+      (fun t => if t = 0 then ![(1 : ℝ), 3 / 4] else fun _ => 6 / 7)
+      (fun _ => 1) ∧
+    (0 < (fun _ : ℕ => (1 : ℝ)) 0) ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(1 : ℝ), 3 / 4] 1 x' Q' →
+      0 < Q' 0 →
+      (fun _ : ℕ => (1 : ℝ)) 0 = Q' 0 ∧
+      (fun t => if t = 0 then ![(1 : ℝ), 3 / 4] else fun _ => (6 / 7 : ℝ)) 1 =
+        x' 1 := by
+  have hex : ex (5 / 4 : ℝ) = -1 / 5 := by norm_num [ex]
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav : savN (5 / 4) ![(1 : ℝ), 2] 1 (fun _ => 1) 0 = ![(1 / 2 : ℝ), 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0) /
+          (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0) /
+          (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hE : IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(1 : ℝ), 3 / 4] 1
+      (fun t => if t = 0 then ![(1 : ℝ), 3 / 4] else fun _ => 6 / 7)
+      (fun _ => 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(1 : ℝ), 3 / 4] else fun _ => (6 / 7 : ℝ)) =
+          fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (5 / 4) ![(1 : ℝ), 2] 1 (fun _ => 1) 0)
+            ![(1 : ℝ), 3 / 4]
+        rw [hsav]
+        norm_num [B, Fin.sum_univ_two]
+  refine ⟨by norm_num, fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num, hE, by norm_num,
+    fun x' Q' hE' hQ' => ?_⟩
+  exact unique_one_period 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(1 : ℝ), 3 / 4]
+    (by norm_num) (fun h => by fin_cases h <;> norm_num)
+    (fun h => by fin_cases h <;> norm_num) _ x' _ Q' hE hE' (by norm_num) hQ'
+
+/-- NEGATIVE for `unique_one_period`, dropping the named hypothesis
+`hx0 : ∀ h, 0 ≤ x0 h`. The same economy as the witness, but with the
+signed starting distribution `(69 / 4, -183 / 16)`, satisfies every other
+hypothesis and has two one-period equilibria with positive returns and
+the same distribution path: return `1`, where saving rates are
+`(1 / 2, 2 / 3)` and aggregate saving is `1`, and return `32`, where they
+are `(1 / 3, 1 / 2)` and aggregate saving is `1 / 32`. So uniqueness of
+the return fails without nonnegative starting holdings. -/
+theorem unique_one_period_NEGATIVE :
+    (0 < (5 / 4 : ℝ)) ∧
+    (∀ h : Fin 2, 0 < ![(1 : ℝ), 2] h) ∧
+    ¬ (∀ h : Fin 2, 0 ≤ ![(69 / 4 : ℝ), -183 / 16] h) ∧
+    IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(69 / 4 : ℝ), -183 / 16] 1
+      (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16] else fun _ => 6 / 7)
+      (fun _ => 1) ∧
+    IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(69 / 4 : ℝ), -183 / 16] 1
+      (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 32 else 1) ∧
+    (0 < (fun _ : ℕ => (1 : ℝ)) 0) ∧
+    (0 < (fun t => if t = 0 then (32 : ℝ) else 1) 0) ∧
+    ¬ ((fun _ : ℕ => (1 : ℝ)) 0 = (fun t => if t = 0 then (32 : ℝ) else 1) 0 ∧
+      (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16]
+          else fun _ => (6 / 7 : ℝ)) 1 =
+        (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16]
+          else fun _ => (6 / 7 : ℝ)) 1) := by
+  have hex : ex (5 / 4 : ℝ) = -1 / 5 := by norm_num [ex]
+  have h32 : (32 : ℝ) ^ (-1 / 5 : ℝ) = 1 / 2 := by
+    rw [show (32 : ℝ) = (2 : ℝ) ^ (5 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((5 : ℕ) : ℝ) * (-1 / 5) = -1 by norm_num, Real.rpow_neg_one]
+    norm_num
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav1 : savN (5 / 4) ![(1 : ℝ), 2] 1 (fun _ => 1) 0 = ![(1 / 2 : ℝ), 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0) /
+          (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0) /
+          (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (5 / 4) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hsav32 : savN (5 / 4) ![(1 : ℝ), 2] 1
+        (fun t => if t = 0 then (32 : ℝ) else 1) 0 = ![(1 / 3 : ℝ), 1 / 2] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (32 : ℝ) else 1) 0 ^ ex (5 / 4) *
+          (1 + 0) /
+          (1 + 1 * (fun t => if t = 0 then (32 : ℝ) else 1) 0 ^ ex (5 / 4) *
+            (1 + 0)) =
+        ![(1 / 3 : ℝ), 1 / 2] 0
+      norm_num [hex, h32, Real.one_rpow]
+    · show (2 : ℝ) * (fun t => if t = 0 then (32 : ℝ) else 1) 0 ^ ex (5 / 4) *
+          (1 + 0) /
+          (1 + 2 * (fun t => if t = 0 then (32 : ℝ) else 1) 0 ^ ex (5 / 4) *
+            (1 + 0)) =
+        ![(1 / 3 : ℝ), 1 / 2] 1
+      norm_num [hex, h32, Real.one_rpow]
+  have hE : IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(69 / 4 : ℝ), -183 / 16] 1
+      (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16] else fun _ => 6 / 7)
+      (fun _ => 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(69 / 4 : ℝ), -183 / 16]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (5 / 4) ![(1 : ℝ), 2] 1 (fun _ => 1) 0)
+            ![(69 / 4 : ℝ), -183 / 16]
+        rw [hsav1]
+        norm_num [B, Fin.sum_univ_two]
+  have hE' : IsEqN 1 2 (6 / 7) (5 / 4) ![(1 : ℝ), 2] ![(69 / 4 : ℝ), -183 / 16] 1
+      (fun t => if t = 0 then ![(69 / 4 : ℝ), -183 / 16] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 32 else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(69 / 4 : ℝ), -183 / 16]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (32 : ℝ) = 1 / B (savN (5 / 4) ![(1 : ℝ), 2] 1
+            (fun t => if t = 0 then (32 : ℝ) else 1) 0)
+            ![(69 / 4 : ℝ), -183 / 16]
+        rw [hsav32]
+        norm_num [B, Fin.sum_univ_two]
+  refine ⟨by norm_num, fun h => by fin_cases h <;> norm_num,
+    fun h => by have h1 := h 1; norm_num at h1, hE, hE', by norm_num, by norm_num,
+    fun h => by norm_num at h⟩
+
 end PathUniqueness
 
 end
@@ -330,3 +480,5 @@ end
 #print axioms PathUniqueness.unique_common
 #print axioms PathUniqueness.date_unique_path
 #print axioms PathUniqueness.unique_one_period
+#print axioms PathUniqueness.witness_unique_one_period
+#print axioms PathUniqueness.unique_one_period_NEGATIVE

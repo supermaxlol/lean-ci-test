@@ -1,4 +1,7 @@
 ArrowDebreuGeneral
-ExactClearing
-MantelClassical
-PiecewiseWeights
+DecompositionOvershoot
+IncompleteExistence
+MantelFiniteEndow
+PathUniqueness
+PriceUniqueness
+WeightPkReduction
