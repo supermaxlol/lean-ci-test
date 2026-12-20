@@ -15,6 +15,8 @@ Closes the gap named in Stage 1047.
 * `step`, `step_law`: one step of a law under a kernel, and that it keeps a probability law.
 * `exists_stationary`: every Markov kernel on a finite non-empty state space has a stationary
   probability law, in the sense of Stage 1047's `Stationary`.
+* `no_stationary_without_rows_NEGATIVE` (NEGATIVE): without row sums equal to one, a
+  non-negative kernel can have no stationary law.
 
 The proof is Brouwer's theorem on the probability simplex, as in Stage 885's share law
 (`GrantSaving.stationary_exists`), with the same simplex argument.
@@ -86,7 +88,22 @@ theorem exists_stationary [Nonempty S] {P : S → S → ℝ} (hP0 : ∀ s s', 0 
   have hfix : step P p.1 = p.1 := congrArg Subtype.val hp
   exact ⟨p.1, p.2, fun s' => congrFun hfix s'⟩
 
+/-- NEGATIVE. Drop the row-sum condition in `exists_stationary`.
+There is one state. The kernel is zero. It is non-negative.
+A law puts mass one on the state. Stationarity would force that mass to be zero. -/
+theorem no_stationary_without_rows_NEGATIVE :
+    (∀ s s' : Unit, 0 ≤ (fun _ _ : Unit => (0 : ℝ)) s s') ∧
+      ¬ (∀ s : Unit, ∑ s', (fun _ _ : Unit => (0 : ℝ)) s s' = 1) ∧
+      ¬ ∃ μ : Unit → ℝ, Law μ ∧ Stationary (fun _ _ : Unit => (0 : ℝ)) μ := by
+  refine ⟨fun s s' => le_rfl, by simp, ?_⟩
+  rintro ⟨μ, hμ, hstat⟩
+  have hsum := hμ.2
+  have hone := hstat ()
+  simp at hsum hone
+  linarith
+
 end MarkovStationary
 
+#print axioms MarkovStationary.no_stationary_without_rows_NEGATIVE
 #print axioms MarkovStationary.step_law
 #print axioms MarkovStationary.exists_stationary

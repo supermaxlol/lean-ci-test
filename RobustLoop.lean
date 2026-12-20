@@ -1,7 +1,7 @@
 import EndogenousMenu
 import FailureLoop
 
-/-! Stage 685 (draft): shocks, disputed claims and failure together in the loop.
+/-! Stage 685: shocks, disputed claims and failure together in the loop.
 
 Stages 680–683 each add one feature. Here they run together, and the accounts are checked in every branch.
 
@@ -24,7 +24,7 @@ realised. In state `s`:
 So the loop stays well defined and its accounts balance under shocks, disputes and failure at once.
 Not claimed: joint failure of every project in a state (excluded by `hcov`, as in 683); filing, delay and cost of
 disputes (as in 502); shocks that are not known before trading other than through the state `s`.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

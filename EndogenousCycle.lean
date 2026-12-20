@@ -1,6 +1,6 @@
 import OverlapHeteroExistence
 
-/-! Stage 491 (draft): a recurring ownership economy whose investment is determined inside it.
+/-! Stage 491: a recurring ownership economy whose investment is determined inside it.
 
 Each period starts with household savings `S_h > 0`. The stage-490 equilibrium then fixes, jointly,
 which projects are financed, the capacity of each, the issue prices and who owns what. A state `s`

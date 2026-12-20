@@ -60,8 +60,10 @@ economy `e` in one primitive, all other hypotheses kept).
   (Stage 1023's `lambda_one_vanishes'`).
 * `delta_zero`: `δ = 0`: an equilibrium exists, its capital tends to `+∞`, and there is no
   stationary state (Stage 1023).
-* `delta_one`: `δ = 1`: the formal equilibrium has `γ_t = 0`, the unit price is `0`, investment
-  is positive, and no issuance rate finances it (Stage 1023).
+* `delta_one`: `δ = 1`: **no** infinite-horizon equilibrium exists. The `issue` field is the
+  financing equation `Finances 1 K_t I_t γ_t`, i.e. `0 = I_t`, while investment `s Y_t` is
+  positive (Stage 1023). The earlier claim that a formal equilibrium exists with `γ_t = 0`
+  (Lean's `x / 0 = 0` in the quotient `issueRate`) is false for the equation form and withdrawn.
 * `no_balanced_growth`: `δ + g ≤ 0` with `1 + g > 0`: growth equilibria exist, detrended capital
   tends to `+∞`, no growth equilibrium is a balanced path, and the detrended economy has no
   stationary state (Stage 1023).
@@ -371,23 +373,14 @@ theorem delta_zero (V : e.Valid) :
     InfiniteBoundary.delta_zero V.hyp V.hs V.hl0 V.hl1 V.hκ V.hK0 V.hx0
   exact ⟨⟨_, _, _, _, _, _, _, P, rfl, rfl⟩, fun _ _ _ _ _ _ _ E => hdiv E, hno⟩
 
-/-- **Negative: with `δ = 1` no issuance rate finances the positive investment.** -/
+/-- **NEGATIVE: with `δ = 1` no infinite-horizon equilibrium exists**, because no issuance
+rate finances the positive investment: the `issue` field `Finances 1 (K t) I_t (γ t)` reads
+`0 = I_t` while accumulation gives `I_t = s Y_t > 0` (Stage 1023's `delta_one`). -/
 theorem delta_one (V : e.Valid) :
-    (∃ K L w r γ : ℕ → ℝ, ∃ ℓ x : ℕ → I → ℝ,
-      ({ e with δ := 1 } : ProductiveOwnershipEconomy I).Equilibrium K L w r γ ℓ x ∧
-        K 0 = e.K0 ∧ x 0 = e.x0) ∧
-    ∀ K L w r γ : ℕ → ℝ, ∀ ℓ x : ℕ → I → ℝ,
-      ({ e with δ := 1 } : ProductiveOwnershipEconomy I).Equilibrium K L w r γ ℓ x → ∀ t,
-        γ t = 0 ∧ IntegratedIssuance.price 1 (K t) = 0 ∧
-        0 < EnterpriseInvest.invest 1 (K t) (K (t + 1)) ∧
-        ∀ γ' : ℝ, IntegratedIssuance.price 1 (K t) * γ' ≠
-          EnterpriseInvest.invest 1 (K t) (K (t + 1)) := by
-  have := V.nonempty
-  refine ⟨⟨_, _, _, _, _, _, _,
-    InfiniteBoundary.delta_one_exists V.hyp V.hs V.hl0 V.hl1 V.hκ V.hK0 V.hx0, rfl, rfl⟩,
-    fun K L w r γ ℓ x E t => ?_⟩
-  obtain ⟨h1, -, h3, h4⟩ := InfiniteBoundary.delta_one V.hyp V.hs E t
-  exact ⟨h1, (IntegratedIssuance.full_depreciation_breaks (K t) 0).1, h3, h4⟩
+    ¬ ∃ K L w r γ : ℕ → ℝ, ∃ ℓ x : ℕ → I → ℝ,
+      ({ e with δ := 1 } : ProductiveOwnershipEconomy I).Equilibrium K L w r γ ℓ x := by
+  rintro ⟨K, L, w, r, γ, ℓ, x, E⟩
+  exact InfiniteBoundary.delta_one V.hyp V.hs ⟨K, L, w, r, γ, ℓ, x, E⟩
 
 /-- **Negative: with `δ + g ≤ 0` there is no balanced growth path.** -/
 theorem no_balanced_growth (V : e.Valid) {g' : ℝ} (hg : 0 < 1 + g') (hdg : e.δ + g' ≤ 0) :

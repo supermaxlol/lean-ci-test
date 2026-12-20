@@ -1,6 +1,6 @@
 import ForeseenLoop
 
-/-! Stage 697 (draft): is 684's anticipated vote profile unique? (684 open item)
+/-! Stage 697: is 684's anticipated vote profile unique? (684 open item)
 
 684 proves that a foreseen profile `τ ∈ Fore` exists (each project's anticipated mixture is a holding-weighted
 median of the favourites it induces), and that the loop path is unique once a selection from `Fore` is fixed.
@@ -18,7 +18,7 @@ Two results settle the uniqueness question.
 
 Not claimed: uniqueness under weights that react to `τ` (then generic weights alone do not give the median
 bound); a characterisation of when (c) holds for 524/507 favourites.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

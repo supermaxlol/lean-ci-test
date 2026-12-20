@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 768 (draft): value iteration for CRRA `γ ≠ 1` on the continuum `W ∈ (0, ∞)` (the open item of Stage 757).
+/-! Stage 768: value iteration for CRRA `γ ≠ 1` on the continuum `W ∈ (0, ∞)` (the open item of Stage 757).
 
 A saver with wealth `W > 0` consumes `(1 − s) W` and saves the fraction `s ∈ (0, 1)`. Next wealth is
 `ρ_j R s W` with probability `p_j` (finitely many shocks `ρ_j > 0`). Utility is `c^{1−γ}/(1−γ)` with `γ > 0`, `γ ≠ 1`.

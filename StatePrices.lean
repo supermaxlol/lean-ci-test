@@ -1,6 +1,6 @@
 import SpannedPortfolio
 
-/-! Stage 551 (draft): where stage 544's state prices come from.
+/-! Stage 551: where stage 544's state prices come from.
 
 Stage 544 assumes firm-share prices of the form `q j = ∑ s, p s * R s j` with `p > 0`. Here, with as many firms as
 states and linearly independent payoffs (`R` invertible), this form is derived.

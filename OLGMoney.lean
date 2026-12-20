@@ -316,7 +316,7 @@ theorem exists_iff_NEGATIVE :
   have hopt := hm.2.2 ((m + 2) / 2) (by linarith [hm.1]) (by linarith [hm.2.1])
   unfold U at hopt
   dsimp only [id] at hopt
-  linarith
+  linarith [hm.2.1]
 
 end OLGMoney
 

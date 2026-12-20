@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 532 (draft): where outside facts enter.
+/-! Stage 532: where outside facts enter.
 
 Settlement never reads the world directly. It reads attestations: each of `n` attesters reports whether an event
 happened, and the rule accepts the event when at least `k` report yes.

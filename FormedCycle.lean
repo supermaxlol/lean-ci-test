@@ -1,7 +1,7 @@
 import FundedReturn
 import PrimaryCRRAFormation
 
-/-! Stage 791 (draft): formation as date 0 of the funded productive cycle (one theorem from initial wealth
+/-! Stage 791: formation as date 0 of the funded productive cycle (one theorem from initial wealth
 to the whole path).
 
 Date 0 is the accepted voluntary formation (`PrimaryCRRAFormation.Equilibrium`, stages 399/404): buyers choose

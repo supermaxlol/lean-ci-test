@@ -1,6 +1,6 @@
 import InvestmentGrowth
 
-/-! Stage 515 (draft): growth with start-up costs and capacity limits, beliefs and saving rates differing.
+/-! Stage 515: growth with start-up costs and capacity limits, beliefs and saving rates differing.
 
 Setting of stage 498 (scale follows total savings, assumed). Stage 505 needed no start-up cost and slack capacity.
 

@@ -1,6 +1,6 @@
 import ValueCoeff
 
-/-! Stage 732 (draft): log utility gives a closed form under ANY reaction, including random (Markov) reaction
+/-! Stage 732: log utility gives a closed form under ANY reaction, including random (Markov) reaction
 (725's open item, log case).
 
 (i)   `aeff_log`: at `ρ = 0` the effective discount factor is `β`, whatever the return `m`: reaction of returns to
@@ -11,7 +11,7 @@ import ValueCoeff
       `Am_closed`: `A_n(e) = 1 + β + … + βⁿ` in EVERY state.
 So under log utility the consumption share is `1 / (1 + β + … + β^{n+1})` for every environment process: the
 closed form survives any reaction. For `ρ ≠ 0` with random reaction it stays OPEN.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: persistent Markov ρ≠0 (741, 743).
 -/
 noncomputable section

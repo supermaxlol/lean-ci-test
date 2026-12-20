@@ -1,6 +1,6 @@
 import RetentionVote
 
-/-! Stage 723 (draft): ideal retention rates from household values (712's "ideal points taken as given").
+/-! Stage 723: ideal retention rates from household values (712's "ideal points taken as given").
 
 712 votes on the retention rate by a weighted median of ideal points and assumes single-peaked preferences. Here
 both come from the households' own values: household `k` values rate `λ ∈ [0,1]` by `V k λ`, concave on `[0,1]`
@@ -12,7 +12,7 @@ both come from the households' own values: household `k` values rate `λ ∈ [0,
       hypothesis exactly.
 (iv)  `voted_undefeated`: so the weighted median of ideal rates is undefeated by majority for the households' own
       values: 712's preference assumption is derived, not assumed, whenever values are concave in the rate.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: partly closed by later stages: concavity derived for CRRA one-period affine payouts; loop continuation values OPEN (745). The rest stays OPEN.
 -/
 noncomputable section

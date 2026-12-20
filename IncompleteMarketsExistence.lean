@@ -966,14 +966,14 @@ theorem dem_continuousAt_NEGATIVE :
     have h1 : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ))
         (![1] : Fin 1 → ℝ) (fun _ => t) 0 = 1 := by
       rw [← congrFun hθ 0]
-      simp [pay, Fin.sum_univ_one, hθ0]
+      simp [pay, hθ0]
     funext s
     fin_cases s
     exact h1
   have hdem_zero : dem (![1] : Fin 1 → ℝ) Real.log (fun _ _ => (1 : ℝ)) (![1] : Fin 1 → ℝ)
       (fun _ => 0) = 0 := by
     unfold dem
-    rw [dif_neg]
+    rw [dite_eq_right]
     rintro ⟨x, hx⟩
     obtain ⟨⟨θ, rfl⟩, hpos, -, hopt⟩ := hx
     have hθ : 0 < θ 0 := by

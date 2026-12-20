@@ -43,7 +43,26 @@ theorem fK_pos (α A δ K : ℝ) (hA : 0 < A) (hδ1 : δ ≤ 1) (hK : 0 < K) : 0
   have h2 : 0 ≤ (1 - δ) * K := mul_nonneg (by linarith) hK.le
   linarith
 
+/-- Connect witness (Stage 979): `fK_concave` and `fK_pos` at `α = 1 / 2`,
+`A = 1`, `δ = 0`, `a = 4`, `b = 1`: resources at `4` lie below the tangent
+at `1`, and resources at `4` are positive. -/
+theorem witness_fK_concave :
+    fK (1 / 2) 1 0 4 ≤ fK (1 / 2) 1 0 1 + rgross (1 / 2) 1 0 1 * (4 - 1) ∧
+      0 < fK (1 / 2) 1 0 4 := by
+  exact ⟨fK_concave _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num),
+    fK_pos _ _ _ _ (by norm_num) (by norm_num) (by norm_num)⟩
+
+/-- Connect NEGATIVE (Stage 979): dropping the named hypothesis `hα1`
+(`α < 1`) in the same model breaks `fK_concave`: at `α = 2` resources are
+convex, `fK 2 = 6` lies strictly above the tangent value `5` at `b = 1`. -/
+theorem fK_concave_NEGATIVE :
+    ¬ fK 2 1 0 2 ≤ fK 2 1 0 1 + rgross 2 1 0 1 * (2 - 1) := by
+  norm_num [fK, DepreciationGolden.rgross, ModifiedGoldenRule.mpk]
+
 end RamseyConcave
 
 #print axioms RamseyConcave.fK_concave
 #print axioms RamseyConcave.fK_pos
+#print axioms RamseyConcave.witness_fK_concave
+#print axioms RamseyConcave.fK_concave_NEGATIVE

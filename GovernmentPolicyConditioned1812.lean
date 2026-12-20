@@ -235,9 +235,12 @@ theorem fiscal_balance_bridge :
 omit [Nonempty I] in
 /-- Headline PARTIAL policy-conditioned layer: household
 budgets and log optimum on disposable income, aggregate
-disposable identity, public successor accounting, and
-the Stage 1398 fiscal balance bridge, all at the same
-Stage 1803 state and specified policy. Endogenous policy
+disposable identity and public successor accounting, all at
+the same Stage 1803 state and specified policy. Only the log
+optimum leg has economic content; the budget, aggregate and
+successor legs unfold definitions. The Stage 1398 fiscal
+balance bridge is the separate theorem
+`fiscal_balance_bridgeCD`, not a conjunct here. Endogenous policy
 choice and policy feedback into production, prices and
 ownership are not claimed. -/
 theorem headline_PARTIAL (deltaG : ℝ)

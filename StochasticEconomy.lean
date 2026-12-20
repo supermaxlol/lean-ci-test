@@ -112,6 +112,39 @@ alias bellman_contraction_739 := StochasticInfinite.T_contr
 /-- Stage 436: ownership splits under random contributions. -/
 alias pro_rata_rule_436 := StochasticOwnership.pro_rata_rule
 
+/-- Concrete witness. The two-state kernel with every entry one half is a
+Markov kernel, its composition with itself is a Markov kernel, and its
+expectation of the constant three is three. -/
+theorem stochastic_kernel_witness :
+    Stochastic (fun _ _ : Fin 2 => (1 : ℝ) / 2) ∧
+    Stochastic (comp (fun _ _ : Fin 2 => (1 : ℝ) / 2)
+      (fun _ _ : Fin 2 => (1 : ℝ) / 2)) ∧
+    expect (fun _ _ : Fin 2 => (1 : ℝ) / 2) (fun _ => 3) 0 = 3 := by
+  have hP : Stochastic (fun _ _ : Fin 2 => (1 : ℝ) / 2) :=
+    ⟨fun _ _ => by norm_num, fun _ => by simp⟩
+  exact ⟨hP, kernel_comp hP hP, expect_const hP 3 0⟩
+
+/-- NEGATIVE. Drop the row-sum part of the kernel hypothesis. The two-state
+kernel with every entry one is not a Markov kernel, and its expectation of
+the constant one is two, not one. -/
+theorem expect_const_NEGATIVE :
+    ¬ Stochastic (fun _ _ : Fin 2 => (1 : ℝ)) ∧
+    expect (fun _ _ : Fin 2 => (1 : ℝ)) (fun _ => 1) 0 ≠ 1 := by
+  constructor
+  · intro h
+    have hrow := h.2 0
+    simp at hrow
+  · simp [expect]
+
+/-- Composition inside the stage. The two-step kernel is a Markov kernel
+and keeps constants, by `kpow_stochastic`, `kernel_comp` and
+`expect_const` at the same kernel. -/
+theorem two_step_expect_composition [DecidableEq S] {P : S → S → ℝ} (hP : Stochastic P)
+    (c : ℝ) (s : S) :
+    Stochastic (kpow P 2) ∧ expect (comp P P) (fun _ => c) s = c :=
+  ⟨kpow_stochastic hP 2, expect_const (kernel_comp hP hP) c s⟩
+
+
 end StochasticEconomy
 
 #print axioms StochasticEconomy.kernel_comp
@@ -127,3 +160,6 @@ end StochasticEconomy
 #print axioms StochasticEconomy.markov_history_744
 #print axioms StochasticEconomy.bellman_contraction_739
 #print axioms StochasticEconomy.pro_rata_rule_436
+#print axioms StochasticEconomy.stochastic_kernel_witness
+#print axioms StochasticEconomy.expect_const_NEGATIVE
+#print axioms StochasticEconomy.two_step_expect_composition

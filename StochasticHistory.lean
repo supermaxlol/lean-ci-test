@@ -1,6 +1,6 @@
 import StochasticInfinite
 
-/-! Stage 744 (draft): history-dependent policies in the finite-shock infinite-horizon problem (739's open item).
+/-! Stage 744: history-dependent policies in the finite-shock infinite-horizon problem (739's open item).
 
 A history-dependent policy `τ : List Sx → X → Act` chooses the action from the list of shocks seen so far (most
 recent first) and the current state. From a fixed start this covers every non-anticipating policy: date, past

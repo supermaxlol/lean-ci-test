@@ -32,16 +32,21 @@ run from `s` to a later state `t`; a productive network `A` with ownership margi
   one gross output for demand `c0 + F b`, and the value of that demand is owners' residual plus
   wages, with no interest paid (Stage 1103).
 
-`recognition_not_truth_1069` (NEGATIVE): drop assumption 1 and a quorum can make the economy
-pay on an event that did not happen.
+`settlement_identity_needed_NEGATIVE` (NEGATIVE): drop the identity between the settled
+amount and investment. The conclusion of `settlement_finances_issuance` can then fail.
 
-**Status: PARTIAL.** Every link above is proved. Three gaps remain.
+**Status: PARTIAL. Settlement financing assumes validity, equilibrium and the investment identity. Stage 1121 defines bids from investment. It does not derive independent settlement.
 * The settled amount enters production as a given investment stream. It is not derived from
   household choice. Targets 1106 and 1107 address this.
-* The link to the Stage 1024 economy of Stage 1028 is \`settlement_finances_issuance\`: when
+* The link to the Stage 1024 economy of Stage 1028 is `settlement_finances_issuance`: when
   the settled amount at a date equals that date's investment, it equals the saving share of
-  output, it is positive, and it buys exactly the issued units \`γ_t\` at the unit price
-  \`p_t\`. That the settled amount matches investment is assumed, not derived.
+  output, it is positive, and it buys exactly the issued units `γ_t` at the unit price
+  `p_t`. That the settled amount matches investment is assumed, not derived.
+* `settlement_finances_issuance_witness`: the joint hypotheses are inhabited. A concrete
+  two-type economy (`witnessEconomy`, every unit sold) is valid, its constructed path is an
+  equilibrium, and the headline conclusion holds at date `0` for the settled amount taken to
+  be that date's investment. The witness does not derive the investment identity for an
+  independently given settled amount.
 * Disputes need not end. Termination is not assumed or proved.
 
 **Not claimed.** That reporters are honest, that any real platform meets these assumptions, or
@@ -86,7 +91,7 @@ theorem institutional_finance {h : List (Event K)} {auth : Finset A} {k wd : ℕ
   obtain ⟨h1, h2, -, -⟩ := institutional_consistent ht cs h
   obtain ⟨h3, -, h4⟩ := DynamicSettlement.settlement_path hs hrun cs h
   obtain ⟨u, cap, net⟩ :=
-    ContractsToProduction.contracts_fund_production F hv hδ0 hδ1 K0 hM hP hπ hPπ hw hl hc0 hb
+    ContractsToProduction.supplied_funding_network_bundle F hv hδ0 hδ1 K0 hM hP hπ hPπ hw hl hc0 hb
   exact ⟨hrec, hpaid, ⟨h1, h2⟩, ⟨h3, h4⟩,
     ContractsToProduction.claims_keep_total cs h t.paid sold f, u, cap, net⟩
 
@@ -100,11 +105,101 @@ theorem settlement_finances_issuance {I : Type*} [Fintype I] {e : ProductiveOwne
   refine ⟨hF.trans hpγ.symm, by rw [hF]; linarith, ?_⟩
   rw [hF, ← hpγ]; exact mul_pos hp hγ
 
-/-- Stage 1101 (NEGATIVE): recognition is not truth. -/
-alias recognition_not_truth_1069 := EventsToStates.recognition_not_truth_1069
+/-- Concrete witness economy on two household types: equal masses, leisure
+weights, saving weights and initial shares, no non-labour income, and every
+unit sold (`lam = 1`). Stages 1121 and 1127 reuse this economy through their
+existing imports. -/
+noncomputable def witnessEconomy : ProductiveOwnershipEconomy (Fin 2) where
+  μ := fun _ => 1
+  φ := fun _ => 1
+  m := fun _ => 0
+  κ := fun _ => 1
+  i0 := 0
+  A := 1
+  α := 1 / 2
+  δ := 1 / 2
+  s := 1 / 2
+  lam := 1
+  g := 0
+  K0 := 1
+  x0 := fun _ => 1 / 2
+
+/-- The witness economy is valid, clause by clause. -/
+theorem witnessEconomy_valid : witnessEconomy.Valid where
+  hμ := fun _ => by show (0 : ℝ) ≤ 1; norm_num
+  hm := fun _ => by show (0 : ℝ) ≤ 0; norm_num
+  hφ := fun _ => by show (0 : ℝ) < 1; norm_num
+  hκ := fun _ => by show (0 : ℝ) < 1; norm_num
+  hα := by show (0 : ℝ) < 1 / 2; norm_num
+  hα1 := by show (1 : ℝ) / 2 < 1; norm_num
+  hA := by show (0 : ℝ) < 1; norm_num
+  hm0 := by show (0 : ℝ) = 0; norm_num
+  hμ0 := by show (0 : ℝ) < 1; norm_num
+  hδ := by show (0 : ℝ) < 1 / 2; norm_num
+  hδ1 := by show (1 : ℝ) / 2 < 1; norm_num
+  hs := by show (0 : ℝ) < 1 / 2; norm_num
+  hs1 := by show (1 : ℝ) / 2 < 1; norm_num
+  hl0 := by show (0 : ℝ) ≤ 1; norm_num
+  hl1 := by show (1 : ℝ) ≤ 1; norm_num
+  hg := by show (0 : ℝ) < 1 + 0; norm_num
+  hdg := by show (0 : ℝ) < 1 / 2 + 0; norm_num
+  hK0 := by show (0 : ℝ) < 1; norm_num
+  hx0 := ⟨fun _ => by show (0 : ℝ) ≤ 1 / 2; norm_num, by
+    norm_num [witnessEconomy, Fin.sum_univ_two]⟩
+
+/-- **Non-vacuity witness for `settlement_finances_issuance`.** The joint
+hypotheses are inhabited: the concrete two-type witness economy is valid,
+its constructed path is an equilibrium (Stage 1024 `Valid.equilibrium`),
+and at date `0` the settled amount taken to be that date's investment
+satisfies the headline conclusion. This does not derive the investment
+identity for an independently given settled amount. -/
+theorem settlement_finances_issuance_witness :
+    ∃ (e : ProductiveOwnershipEconomy (Fin 2)) (K L w r γ : ℕ → ℝ)
+      (ℓ x : ℕ → Fin 2 → ℝ) (F : ℝ),
+      e.Valid ∧ e.Equilibrium K L w r γ ℓ x ∧
+        F = EnterpriseInvest.invest e.δ (K 0) (K (0 + 1)) ∧
+        F = IntegratedIssuance.price e.δ (K 0) * γ 0 ∧
+        F = e.s * FactorPrices.output e.A e.α (K 0) (L 0) ∧ 0 < F :=
+  ⟨witnessEconomy, witnessEconomy.capital, witnessEconomy.labour,
+    witnessEconomy.wagePath, witnessEconomy.rentPath, witnessEconomy.issuePath,
+    witnessEconomy.hoursPath, witnessEconomy.sharesPath,
+    EnterpriseInvest.invest witnessEconomy.δ (witnessEconomy.capital 0)
+      (witnessEconomy.capital (0 + 1)),
+    witnessEconomy_valid, witnessEconomy_valid.equilibrium, rfl,
+    settlement_finances_issuance witnessEconomy_valid
+      witnessEconomy_valid.equilibrium 0 rfl⟩
+
+/-- NEGATIVE. Drop the settlement identity in `settlement_finances_issuance`.
+Use the witness economy and its equilibrium path. Take the settled amount to be zero.
+Investment at date zero is positive. So zero is not investment.
+The positivity part of the conclusion also fails. -/
+theorem settlement_identity_needed_NEGATIVE :
+    witnessEconomy.Valid ∧
+      witnessEconomy.Equilibrium witnessEconomy.capital witnessEconomy.labour
+        witnessEconomy.wagePath witnessEconomy.rentPath witnessEconomy.issuePath
+        witnessEconomy.hoursPath witnessEconomy.sharesPath ∧
+      ¬ (0 : ℝ) = EnterpriseInvest.invest witnessEconomy.δ
+        (witnessEconomy.capital 0) (witnessEconomy.capital (0 + 1)) ∧
+      ¬ ((0 : ℝ) = IntegratedIssuance.price witnessEconomy.δ
+            (witnessEconomy.capital 0) * witnessEconomy.issuePath 0 ∧
+          (0 : ℝ) = witnessEconomy.s *
+            FactorPrices.output witnessEconomy.A witnessEconomy.α
+              (witnessEconomy.capital 0) (witnessEconomy.labour 0) ∧
+          0 < (0 : ℝ)) := by
+  obtain ⟨-, -, hpos⟩ := settlement_finances_issuance witnessEconomy_valid
+    witnessEconomy_valid.equilibrium 0 rfl
+  refine ⟨witnessEconomy_valid, witnessEconomy_valid.equilibrium, ?_, ?_⟩
+  · intro h
+    rw [← h] at hpos
+    exact lt_irrefl 0 hpos
+  · intro h
+    exact lt_irrefl 0 h.2.2
 
 end InstitutionalFinance
 
 #print axioms InstitutionalFinance.institutional_finance
 #print axioms InstitutionalFinance.settlement_finances_issuance
-#print axioms InstitutionalFinance.recognition_not_truth_1069
+#print axioms InstitutionalFinance.witnessEconomy
+#print axioms InstitutionalFinance.witnessEconomy_valid
+#print axioms InstitutionalFinance.settlement_finances_issuance_witness
+#print axioms InstitutionalFinance.settlement_identity_needed_NEGATIVE

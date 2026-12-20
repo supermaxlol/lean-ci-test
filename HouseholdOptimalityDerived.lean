@@ -130,8 +130,9 @@ theorem witness_concrete :
   rw [(hz.1 t).2.2.2.2.1]
   norm_num [focKappa, witnessPar]
 
-/-- **NEGATIVE.** Dropping beta>0: at beta=0 interior saving
-is not optimal, same log model. FOC interiority load-bearing. -/
+/-- **NEGATIVE (numeric boundary).** At beta=0 the stated interior
+saving point is not optimal in the log formula. This does not negate
+the headline; a same-model dropped-hypothesis NEGATIVE is OPEN. -/
 theorem zero_beta_interior_NEGATIVE :
     ¬ (Real.log (1/2 : ℝ) + 0 * Real.log (1 * (1/2 : ℝ))
       ≥ Real.log (1 : ℝ) + 0 * Real.log (1 * (0 : ℝ))) := by

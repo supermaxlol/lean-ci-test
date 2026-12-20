@@ -1,6 +1,6 @@
 import RetentionIdeal
 
-/-! Stage 755 (draft): the median retention vote is strategy-proof (711's open item "strategic voting"; T6 of
+/-! Stage 755: the median retention vote is strategy-proof (711's open item "strategic voting"; T6 of
 CLOSE_PLAN_2).
 
 712 chooses the retention rate as the lowest weighted median `rmed w t` of reported ideal rates `t_k ∈ [0, 1]`.

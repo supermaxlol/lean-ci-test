@@ -1,7 +1,7 @@
 import DividendFloor
 import FormedCycle
 
-/-! Stage 796 (draft): the reserve floor without output in every state, and the least formation contribution that
+/-! Stage 796: the reserve floor without output in every state, and the least formation contribution that
 attains it.
 
 792 derives the fund floor from primitives, but needs every issue to yield at least `r₀ > 0` in EVERY state, and

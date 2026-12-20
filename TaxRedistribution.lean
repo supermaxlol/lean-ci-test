@@ -59,9 +59,28 @@ alias equal_max_362 := DiminishingWelfare.equal_maximises
 alias pro_rata_432 := GovernanceWelfare.pro_rata_incentive
 alias equal_no_incentive_432 := GovernanceWelfare.equal_no_incentive
 
+/-- Connect witness (Stage 1087): `post_total` and `post_rank` at `τ = 1 / 2`,
+incomes `![0, 10]`: redistribution preserves the total `10` and the poorer
+household stays no richer after tax. -/
+theorem witness_post_total :
+    (∑ i, post (1 / 2) ![0, 10] i) = 10 ∧
+      post (1 / 2) ![0, 10] 0 ≤ post (1 / 2) ![0, 10] 1 := by
+  refine ⟨?_, post_rank (by norm_num) (by norm_num)⟩
+  have h := post_total (ι := Fin 2) (1 / 2) ![0, 10]
+  norm_num [Fin.sum_univ_two] at h ⊢
+  exact h
+
+/-- Connect NEGATIVE (Stage 1087): dropping the named hypothesis `hτ`
+(`τ < 1`) in the same model breaks `post_rank`: at `τ = 2` the ranking
+reverses, post-tax incomes are `10` and `0`. -/
+theorem post_rank_NEGATIVE : ¬ post 2 ![0, 10] 0 ≤ post 2 ![0, 10] 1 := by
+  norm_num [post, mean, Fin.sum_univ_two]
+
 end TaxRedistribution
 
 #print axioms TaxRedistribution.post_total
 #print axioms TaxRedistribution.post_gap
 #print axioms TaxRedistribution.post_rank
 #print axioms TaxRedistribution.infrastructure_budget
+#print axioms TaxRedistribution.witness_post_total
+#print axioms TaxRedistribution.post_rank_NEGATIVE

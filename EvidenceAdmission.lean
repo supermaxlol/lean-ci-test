@@ -105,6 +105,24 @@ alias quorum_truth_428 := EvidenceGate.quorum_truth
 /-- Stage 428: a dishonest quorum certifies a false figure. -/
 alias certified_not_true_428 := EvidenceGate.certified_not_true
 
+/-- Connect witness (Stage 1062): `honest_quorum_true` with one authorised
+honest attester reporting `true`, quorum `k = 1`, event at time `5` admitted
+at time `5`: the admitted event happened (`(1 : ℕ) = 1`). -/
+theorem witness_honest_quorum_true : (1 : ℕ) = 1 := by
+  exact honest_quorum_true (auth := {()}) (k := 1) (w := 10)
+    (r := fun _ : Unit => true) (e := ⟨1, 5, ()⟩) (t := 5)
+    (happened := (1 : ℕ) = 1) (fun _ => True)
+    (fun a _ _ => by simp) (by simp) (by simp [Admits, authYes])
+
+/-- Connect NEGATIVE (Stage 1062): dropping the named hypothesis `hfew`
+(fewer dishonest authorised attesters than the quorum) in the same model
+breaks `honest_quorum_true`: the single attester's `true` report admits the
+event although it did not happen (`¬ (1 : ℕ) = 2`). -/
+theorem honest_quorum_true_NEGATIVE :
+    Admits ({()} : Finset Unit) 1 10 (fun _ : Unit => true) 5
+        (⟨1, 5, ()⟩ : Event Unit) ∧ ¬ (1 : ℕ) = 2 := by
+  exact ⟨by simp [Admits, authYes], by norm_num⟩
+
 end EvidenceAdmission
 
 #print axioms EvidenceAdmission.admits_quorum
@@ -117,3 +135,5 @@ end EvidenceAdmission
 #print axioms EvidenceAdmission.admits_univ
 #print axioms EvidenceAdmission.quorum_truth_428
 #print axioms EvidenceAdmission.certified_not_true_428
+#print axioms EvidenceAdmission.witness_honest_quorum_true
+#print axioms EvidenceAdmission.honest_quorum_true_NEGATIVE

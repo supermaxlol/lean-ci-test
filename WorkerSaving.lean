@@ -27,13 +27,16 @@ Setting: a worker with log utility and discount `β`, gross returns `R (t + 1) >
   consumes the wage when `β R = 1`, and wants to borrow when `β R < 1`.
 * `no_borrowing_optimal`: if the rule never carries a negative amount, it is also optimal among
   plans that may not borrow.
-* `borrowing_needed` (NEGATIVE): if `β w < (1 - β) H` for a worker holding only the wage, the rule
+* `borrowing_needed`: if `β w < (1 - β) H` for a worker holding only the wage, the rule
   needs a negative carry, so the no-borrowing limit binds (Stage 885 gives the generic case).
+* `consume_beyond_total_wealth_NEGATIVE` (NEGATIVE): with every other `worker_gain_bound`
+  hypothesis kept, a plan that consumes beyond total wealth `a + H` beats the stated bound.
+  The total wealth cap cannot be dropped.
 
 **Built on.** Stage 1116 (`Plan`, `polW`, `polC`, `gain_bound`), Stage 885 (total wealth with
 grants, at a constant return), Stage 908 and Stage 950 (when a worker holds capital).
 
-**Status: PARTIAL.** Wages and returns are given paths. Feeding workers' saving back into capital,
+**Status: PARTIAL. Given wage and return paths. The no borrowing theorem bounds competing plans. It does not assume or prove the rule itself never carries a negative amount.
 and the equilibrium path when the no-borrowing limit binds, are OPEN.
 
 **Not claimed.** Any number from simulation or data.
@@ -56,7 +59,7 @@ theorem total_plan (hH : ∀ t, R (t + 1) * H t = w (t + 1) + H (t + 1))
   pos := hc
   nb := hcX
 
-/-- **The rule `c = (1 - β)(a + H)` is optimal against every plan that may borrow against
+/-- **The rule `c = (1 - β)(a + H)` is optimal against transversality plans that may borrow against
 future wages.** -/
 theorem worker_gain_bound (hR : ∀ t, 0 < R t) {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1)
     (hX : 0 < a 0 + H 0) (hH : ∀ t, R (t + 1) * H t = w (t + 1) + H (t + 1))
@@ -111,10 +114,66 @@ theorem no_borrowing_optimal (hR : ∀ t, 0 < R t) {β : ℝ} (hβ : 0 < β) (h�
       Real.log (OwnerTransition.polC β (a 0 + H 0) R t)) ≤ β ^ n / (1 - β) :=
   worker_gain_bound hR hβ hβ1 hX hH ha hc (fun t => (hnb t).trans (by linarith [hH0 t])) n
 
-/-- **NEGATIVE.** When `β w < (1 - β) H`, the rule asks a worker holding only the wage to
-borrow. -/
+/-- When `β w < (1 - β) H`, the rule asks a worker holding only the wage to borrow. -/
 theorem borrowing_needed {β w H : ℝ} (h : β * w < (1 - β) * H) :
     w - (1 - β) * (w + H) < 0 := by linarith
+
+/-- **NEGATIVE: consuming beyond total wealth beats the gain bound.**
+Returns are `1`. Wages and the value of future wages are `0`. Discounting is `β = 1 / 2`.
+The worker starts with wealth `1` and consumes `2` at every date.
+The budget law holds. Consumption is positive. Total wealth starts positive.
+Only the cap `c t ≤ a t + H t` fails, already at date `0`.
+At horizon `1` the gain over the rule is `log 4`, which exceeds the bound `1`. -/
+theorem consume_beyond_total_wealth_NEGATIVE :
+    (∀ t, 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+      0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧
+      0 < (fun t : ℕ => 1 - 2 * (t : ℝ)) 0 + (fun _ : ℕ => (0 : ℝ)) 0 ∧
+      (∀ t, (fun _ : ℕ => (1 : ℝ)) (t + 1) * (fun _ : ℕ => (0 : ℝ)) t =
+        (fun _ : ℕ => (0 : ℝ)) (t + 1) + (fun _ : ℕ => (0 : ℝ)) (t + 1)) ∧
+      (∀ t, (fun t : ℕ => 1 - 2 * (t : ℝ)) (t + 1) =
+        (fun _ : ℕ => (1 : ℝ)) (t + 1) *
+            ((fun t : ℕ => 1 - 2 * (t : ℝ)) t - (fun _ : ℕ => (2 : ℝ)) t) +
+          (fun _ : ℕ => (0 : ℝ)) (t + 1)) ∧
+      (∀ t, 0 < (fun _ : ℕ => (2 : ℝ)) t) ∧
+      ¬ (∀ t, (fun _ : ℕ => (2 : ℝ)) t ≤
+        (fun t : ℕ => 1 - 2 * (t : ℝ)) t + (fun _ : ℕ => (0 : ℝ)) t) ∧
+      ¬ ∑ t ∈ range 1, (1 / 2 : ℝ) ^ t * (Real.log ((fun _ : ℕ => (2 : ℝ)) t) -
+          Real.log (OwnerTransition.polC (1 / 2)
+            ((fun t : ℕ => 1 - 2 * (t : ℝ)) 0 + (fun _ : ℕ => (0 : ℝ)) 0)
+            (fun _ : ℕ => (1 : ℝ)) t)) ≤ (1 / 2 : ℝ) ^ 1 / (1 - (1 / 2 : ℝ)) := by
+  have hlog : (1 : ℝ) < Real.log 4 := by
+    have hhalf : Real.log (1 / 2 : ℝ) < -1 / 2 := by
+      have h := Real.log_lt_sub_one_of_pos (show (0 : ℝ) < 1 / 2 by norm_num)
+        (by norm_num)
+      linarith
+    have heq : Real.log (4 : ℝ) = -2 * Real.log (1 / 2) := by
+      rw [show (4 : ℝ) = ((1 / 2 : ℝ)⁻¹) ^ 2 by norm_num, Real.log_pow, Real.log_inv]
+      push_cast
+      ring
+    rw [heq]
+    linarith
+  have hsum :
+      ∑ t ∈ range 1, (1 / 2 : ℝ) ^ t * (Real.log ((fun _ : ℕ => (2 : ℝ)) t) -
+          Real.log (OwnerTransition.polC (1 / 2)
+            ((fun t : ℕ => 1 - 2 * (t : ℝ)) 0 + (fun _ : ℕ => (0 : ℝ)) 0)
+            (fun _ : ℕ => (1 : ℝ)) t)) = Real.log 4 := by
+    have hpol : OwnerTransition.polC (1 / 2)
+        ((fun t : ℕ => 1 - 2 * (t : ℝ)) 0 + (fun _ : ℕ => (0 : ℝ)) 0)
+        (fun _ : ℕ => (1 : ℝ)) 0 = 1 / 2 := by
+      norm_num [OwnerTransition.polC, OwnerTransition.polW, OwnerTransition.D]
+    simp only [range_one, sum_singleton, pow_zero, one_mul, hpol]
+    show Real.log 2 - Real.log (1 / 2) = Real.log 4
+    rw [← Real.log_div (by norm_num : (2 : ℝ) ≠ 0) (by norm_num : (1 / 2 : ℝ) ≠ 0)]
+    norm_num
+  refine ⟨fun _ => by norm_num, by norm_num, by norm_num, by norm_num,
+    fun _ => by norm_num, fun t => by push_cast; ring, fun _ => by norm_num,
+    ?_, ?_⟩
+  · intro hcap
+    have h0 := hcap 0
+    norm_num at h0
+  · rw [hsum]
+    norm_num
+    exact hlog
 
 end WorkerSaving
 
@@ -125,3 +184,4 @@ end WorkerSaving
 #print axioms WorkerSaving.constant_saves_iff
 #print axioms WorkerSaving.no_borrowing_optimal
 #print axioms WorkerSaving.borrowing_needed
+#print axioms WorkerSaving.consume_beyond_total_wealth_NEGATIVE

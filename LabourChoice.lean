@@ -85,6 +85,34 @@ theorem optimal (hw : 0 < w) (hm : 0 ≤ m) (hφ : 0 < φ) (hint : φ * m ≤ w)
   unfold util
   linarith
 
+/-- Concrete witness. Wage two, non-labour income one and leisure weight
+one. The chosen hours are one quarter, they are feasible, and working zero
+hours is no better, by `optimal`. -/
+theorem labour_choice_witness :
+    lstar 2 1 1 = 1 / 4 ∧ (0 ≤ lstar 2 1 1 ∧ lstar 2 1 1 < 1) ∧
+      util 2 1 1 0 ≤ util 2 1 1 (lstar 2 1 1) := by
+  refine ⟨by unfold lstar; norm_num,
+    lstar_mem (by norm_num) (by norm_num) (by norm_num) (by norm_num), ?_⟩
+  exact optimal (by norm_num) (by norm_num) (by norm_num) (by norm_num) 0
+    (by norm_num) (by norm_num)
+
+/-- NEGATIVE. Drop the interior hypothesis `φ * m ≤ w`. With wage one,
+non-labour income two and leisure weight one, the formula gives hours
+minus one half, outside the feasible set. -/
+theorem lstar_mem_NEGATIVE :
+    ¬ (0 : ℝ) ≤ lstar 1 2 1 := by
+  unfold lstar
+  norm_num
+
+/-- Composition inside the stage. At the same wage, income and leisure
+weight, the chosen hours are optimal and meet the first-order condition. -/
+theorem optimal_foc_composition (hw : 0 < w) (hm : 0 ≤ m) (hφ : 0 < φ)
+    (hint : φ * m ≤ w) (ℓ : ℝ) (hℓ1 : ℓ < 1) (hpos : 0 < m + w * ℓ) :
+    util w m φ ℓ ≤ util w m φ (lstar w m φ) ∧
+      w * (1 - lstar w m φ) = φ * (m + w * lstar w m φ) :=
+  ⟨optimal hw hm hφ hint ℓ hℓ1 hpos, foc hw hφ⟩
+
+
 end LabourChoice
 
 #print axioms LabourChoice.log_diff_le
@@ -92,3 +120,6 @@ end LabourChoice
 #print axioms LabourChoice.foc
 #print axioms LabourChoice.cons_pos
 #print axioms LabourChoice.optimal
+#print axioms LabourChoice.labour_choice_witness
+#print axioms LabourChoice.lstar_mem_NEGATIVE
+#print axioms LabourChoice.optimal_foc_composition

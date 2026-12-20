@@ -1,6 +1,6 @@
 import GovernanceWelfare
 
-/-! Stage 450 (draft): expected household welfare under uncertainty.
+/-! Stage 450: expected household welfare under uncertainty.
 
 Finitely many outcome states `s` with probabilities `π s ≥ 0`, `Σ π = 1`. In state `s`,
 households have prior resources `b s` and a distribution rule pays `d s` with `Σ_i d s i = T s`.

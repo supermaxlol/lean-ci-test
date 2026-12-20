@@ -100,6 +100,44 @@ theorem ps_need_tendsto (Δ F : ℝ) (hF : 0 < F) :
   simp only [zero_mul, zero_div] at this
   exact this
 
+/-- Witness for `ps_uniform_ic`: outputs `0` and `10`, share `1/2`, output-gap
+bound `10` and fine `5` satisfy every hypothesis for the lie "true state `1`,
+report `0`", and the headline gives incentive compatibility at the uniform
+audit probability. -/
+theorem ps_uniform_ic_witness :
+    0 ≤ (1 / 2 : ℝ) ∧ 0 < (5 : ℝ) ∧
+      (∀ s m : Fin 2, (![0, 10] : Fin 2 → ℝ) s - (![0, 10] : Fin 2 → ℝ) m ≤ 10) ∧
+      0 ≤ (1 / 2 : ℝ) * (![0, 10] : Fin 2 → ℝ) 1 -
+        (1 / 2) * (![0, 10] : Fin 2 → ℝ) 0 ∧
+      (1 - need ((1 / 2) * 10) 5) *
+          ((1 / 2 : ℝ) * (![0, 10] : Fin 2 → ℝ) 1 -
+            (1 / 2) * (![0, 10] : Fin 2 → ℝ) 0) ≤
+        need ((1 / 2) * 10) 5 * 5 := by
+  have hΔ : ∀ s m : Fin 2, (![0, 10] : Fin 2 → ℝ) s - (![0, 10] : Fin 2 → ℝ) m ≤ 10 := by
+    intro s m
+    fin_cases s <;> fin_cases m <;> norm_num
+  exact ⟨by norm_num, by norm_num, hΔ, by norm_num,
+    ps_uniform_ic ![0, 10] (1 / 2) 10 5 (by norm_num) (by norm_num) hΔ 1 0
+      (by norm_num)⟩
+
+/-- NEGATIVE for `ps_uniform_ic` without the named hypothesis
+`hΔ : ∀ s m, y s - y m ≤ Δ`: with the false gap bound `Δ = 2` for the same
+outputs, share and fine, the uniform audit probability is too small and the
+incentive-compatibility inequality fails. -/
+theorem ps_uniform_ic_NEGATIVE_without_hΔ :
+    0 ≤ (1 / 2 : ℝ) ∧ 0 < (5 : ℝ) ∧
+      ¬ (∀ s m : Fin 2, (![0, 10] : Fin 2 → ℝ) s - (![0, 10] : Fin 2 → ℝ) m ≤ 2) ∧
+      0 ≤ (1 / 2 : ℝ) * (![0, 10] : Fin 2 → ℝ) 1 -
+        (1 / 2) * (![0, 10] : Fin 2 → ℝ) 0 ∧
+      ¬ ((1 - need ((1 / 2) * 2) 5) *
+          ((1 / 2 : ℝ) * (![0, 10] : Fin 2 → ℝ) 1 -
+            (1 / 2) * (![0, 10] : Fin 2 → ℝ) 0) ≤
+        need ((1 / 2) * 2) 5 * 5) := by
+  refine ⟨by norm_num, by norm_num, ?_, by norm_num, by norm_num [need]⟩
+  intro h
+  have h10 := h 1 0
+  norm_num at h10
+
 end BoundedPenalty
 
 end
@@ -116,3 +154,5 @@ end
 #print axioms BoundedPenalty.ps_uniform_ic
 #print axioms BoundedPenalty.ps_cost_le_debt
 #print axioms BoundedPenalty.ps_need_tendsto
+#print axioms BoundedPenalty.ps_uniform_ic_witness
+#print axioms BoundedPenalty.ps_uniform_ic_NEGATIVE_without_hΔ

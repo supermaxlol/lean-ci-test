@@ -1,7 +1,7 @@
 import EquilibriumContinuity
 import FixedPointTheorems.kakutani
 
-/-! Stage 672 (draft): the market step when saving depends on prices (669's open item; 517's EIS ≠ 1 limit at the
+/-! Stage 672: the market step when saving depends on prices (669's open item; 517's EIS ≠ 1 limit at the
 market level).
 
 Households `k` have incomes `y k > 0`. At budgets `B` (what each saves), the issue market is a Fisher market
@@ -26,7 +26,7 @@ the market step exists for every elasticity. The box condition `hbox` for 669's 
 (on paper: for `ψ > 1` take `lo k ≤ σ k (μ k / Y)`; for `ψ < 1`, `σ k (m) ≥ c m^(ρψ)` with `ρψ ∈ (−1, 0)`, so
 `lo ≤ (c' y)^(1/(1+ρψ))` works); it is a hypothesis in the Lean draft.
 Not claimed: uniqueness of the step.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open Set Finset Filter Topology
 

@@ -82,9 +82,24 @@ alias own_floor_812 := ObsolescenceReserve.own_floor
 alias own_sharp_812 := ObsolescenceReserve.own_sharp
 alias debt_spiral_812 := ObsolescenceReserve.debt_spiral
 
+/-- Connect witness (Stage 1073): `replacement_holds` at `δ = 1 / 2`,
+`K0 = 10`, investment `5 = δ * K0`: capital is still `10` at date 3. -/
+theorem witness_replacement_holds : K (1 / 2) 5 10 3 = 10 := by
+  have h := replacement_holds (1 / 2) 10 3
+  norm_num at h ⊢
+  exact h
+
+/-- Connect NEGATIVE (Stage 1073): dropping the named replacement condition
+`I = δ * K0` in the same model breaks `replacement_holds`: with no
+investment capital falls to `5` after one date, not `10`. -/
+theorem replacement_holds_NEGATIVE : ¬ K (1 / 2) 0 10 1 = 10 := by
+  norm_num [K]
+
 end CapacityReplacement
 
 #print axioms CapacityReplacement.replacement_holds
 #print axioms CapacityReplacement.gap_closed
 #print axioms CapacityReplacement.converges
 #print axioms CapacityReplacement.no_replacement_decays
+#print axioms CapacityReplacement.witness_replacement_holds
+#print axioms CapacityReplacement.replacement_holds_NEGATIVE

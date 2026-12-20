@@ -1,7 +1,7 @@
 import PooledLoop
 import ControlVotesForeseen
 
-/-! Stage 684 (draft): prices that anticipate every control vote, inside the loop.
+/-! Stage 684: prices that anticipate every control vote, inside the loop.
 
 In stages 679–683 the control votes are taken after prices are set (507's `votes`), so prices do not anticipate how
 projects will be run. Stage 657 (`ControlVotesForeseen.foreseen_profile`) shows, for one period, that some
@@ -26,7 +26,7 @@ concerns a different object (a single foreseen majority RATE under increasing di
 Not claimed: uniqueness of the foreseen profile (so the path is unique only given the selection `σ`); a
 selection continuous in `X`; robustness to joint deviations across projects; that 524/507 favourites satisfy the
 continuity conditions is 651's on-paper argument, not re-proved here.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

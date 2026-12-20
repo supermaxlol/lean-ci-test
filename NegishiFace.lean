@@ -1,6 +1,6 @@
 import NegishiPrice
 
-/-! Stage 747 (draft): D1 with a top-face condition in place of 742's uniform floor on spending shares.
+/-! Stage 747: D1 with a top-face condition in place of 742's uniform floor on spending shares.
 
 742 `a3_equilibrium` needed `phimin ≤ Φ_h` at EVERY weight profile, which can fail (a household with large reserve
 income may hold nothing at low weight, `Φ_h = 0`). Here only the top face of a weight box is used.

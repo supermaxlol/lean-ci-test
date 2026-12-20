@@ -46,10 +46,10 @@ proves the spending mode and the physical boundary, and does not blend them.
 * `capacity_path`: total capacity within the serviceable stock, and budget
   capex exactly the hardware bill for derived investment.
 * `net_eq_rent`: operator net cash flow is rent plus other inflows less
-  wages, maintenance, capex and distributions — the bridge viability
+  wages, maintenance, capex and distributions: the bridge viability
   (1156) consumes.
 * `exists_path_of_per_date_dispatch`, `stationary_equilibrium_exists`:
-  existence where it is honestly provable — conditional assembly from
+  existence where it is honestly provable: conditional assembly from
   per-date witnesses, and the constant path. No fixed point across dates
   is needed because investment is derived and additions allocation is
   supplied; per-date dispatch existence is 1154's question, inherited.
@@ -72,7 +72,7 @@ stationary existence, and both negative boundaries.
 **Built on:** 1154 dispatch and merit order, 1149 budgets, 1152 schedule,
 1133 demand shape. Nothing from those stages is re-proved.
 
-**Status: PARTIAL.** Existence in general is not proved (1244); dispatch is
+**Status: PARTIAL. Clearing and solvency are supplied fields and hypotheses. Path existence is assembly from supplied clearing and solvency. It is not derived.
 cost-minimising, not strategic; household demand feedback is derived only
 in 1146's setting.
 
@@ -151,8 +151,8 @@ theorem clearing_identities (E : DynamicEq c a X M q I serv) (t : ℕ) :
 
 omit [Fintype ι] [DecidableEq J] in
 /-- **The dated 1133 regimes.** At each date exactly one shape holds:
-slack — some operator below capacity, price is marginal cost, and no
-dispatched operator sells below cost; or full — every operator at
+slack: some operator below capacity, price is marginal cost, and no
+dispatched operator sells below cost; or full: every operator at
 capacity, demand is total capacity, and spending is price times total
 capacity (so price is spending over total capacity when that is
 positive), at least marginal cost. Price is determined by marginal cost
@@ -285,8 +285,8 @@ theorem stationary_equilibrium_exists
     hrec hin hcapex hsolv
 
 /-- **NEGATIVE: clearing is not reproduction.** An operator whose receipts
-exactly cover input cost every date — zero rent, the marginal-cost pricing
-outcome — with no resale, finance-in, wages, maintenance or distributions,
+exactly cover input cost every date: zero rent, the marginal-cost pricing
+outcome: with no resale, finance-in, wages, maintenance or distributions,
 but replacement capex of at least `c₀ > 0` recurring, loses at least `c₀`
 of cash per date and is insolvent in finite time, however cleanly the
 market clears. Marginal-cost pricing with no scarcity rent does not fund

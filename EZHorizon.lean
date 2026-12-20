@@ -1,7 +1,7 @@
 import EISPlan
 import EISBox
 
-/-! Stage 676 (draft): long-horizon saving for any elasticity of intertemporal substitution and any homogeneous
+/-! Stage 676: long-horizon saving for any elasticity of intertemporal substitution and any homogeneous
 certainty equivalent (670's open item "other utilities"; 670/671 covered log utility only).
 
 The household has recursive (Epstein–Zin) preferences with power felicity `U ρ c = c^ρ / ρ`
@@ -29,7 +29,7 @@ only through `m`. This extends 670 beyond log utility.
 Not claimed: the plan-level (history-by-history) induction is the dynamic-programming step stated here, as in 670,
 applied period by period; the infinite-horizon limit of `A n` (it exists when `β m^ρ` is small enough, on paper);
 time-varying prices in this non-log case (671 covers them for log only).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open Finset
 

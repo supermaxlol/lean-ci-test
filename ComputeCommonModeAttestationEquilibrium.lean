@@ -88,12 +88,12 @@ bribery bound and its converse, the reputation threshold, and the buffer consequ
   is not decentralisation when failure is shared.
 * `quorum_not_truth` (NEGATIVE): an on-time authorised quorum recognises and pays a
   false job exactly as a real one (`false_recognised`, Stage 1143
-  `collusion_threshold`, Stage B1 `false_job_funds`), and certification without an
+  `authorised_threshold_admits_and_pays`, Stage B1 `false_job_funds`), and certification without an
   honest quorum does not imply truth (`EvidenceGate.certified_not_true`). The gate
   certifies reports, never the world.
 
 **Built on.** Stage 1143 `AdversarialComputeEvidence` (`independent_meters`,
-`common_mode_floor`, `collusion_threshold`), `CorrelatedAttesters`
+`common_mode_floor`, `authorised_threshold_admits_and_pays`), `CorrelatedAttesters`
 (`independent_all_wrong`, `all_wrong_vanishes`, `common_error_floor`), `EvidenceGate`
 (`QuorumOK`, `quorum_truth`, `certified_not_true`), `EvidenceAdmission` (`Admits`,
 `honest_quorum_true`, `false_recognised`), `QuorumConsistency` (`no_contradiction`,
@@ -367,7 +367,7 @@ theorem quorum_not_truth {P A : Type*} [Fintype A] (r : AttestationRegime A)
         EvidenceGate.QuorumOK (fun _ => True) 1 sig ∧ reported () ≠ truth () := by
   have hadm := EvidenceAdmission.false_recognised (auth := r.auth) (k := r.k) (w := w)
     (t := t) (r := prof) (e := e) hk h1 h2
-  obtain ⟨-, htotal⟩ := AdversarialComputeEvidence.collusion_threshold (P := P) (A := A)
+  obtain ⟨-, htotal⟩ := AdversarialComputeEvidence.authorised_threshold_admits_and_pays (P := P) (A := A)
     (auth := r.auth) (k := r.k) (w := w) (t := t) (r := prof)
     b.buyer b.op b.price e hdone hk h1 h2
   obtain ⟨-, hrec⟩ := RecognisedReceipts.false_job_funds (P := P) (A := A)

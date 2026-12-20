@@ -68,9 +68,29 @@ alias top_takes_all_956 := UnequalSaveTakeover.top_takes_all
 alias majority_dissolves_359 := ControlInheritance.majority_dissolves
 alias pro_rata_persists_359 := ControlInheritance.pro_rata_majority_persists
 
+/-- Connect witness (Stage 1083): `herfindahl_ge` and `herfindahl_le_one` at
+shares `![3 / 4, 1 / 4]`: the index is `5 / 8`, between `1 / 2` and `1`. -/
+theorem witness_herfindahl :
+    herf ![3 / 4, 1 / 4] = 5 / 8 ∧ 1 / 2 ≤ herf ![3 / 4, 1 / 4] ∧
+      herf ![3 / 4, 1 / 4] ≤ 1 := by
+  refine ⟨by norm_num [herf, Fin.sum_univ_two], ?_, ?_⟩
+  · have h := herfindahl_ge (s := ![3 / 4, 1 / 4]) (by norm_num [Fin.sum_univ_two])
+    norm_num at h ⊢
+    exact h
+  · exact herfindahl_le_one (fun i => by fin_cases i <;> norm_num)
+      (by norm_num [Fin.sum_univ_two])
+
+/-- Connect NEGATIVE (Stage 1083): dropping the named hypothesis `hs`
+(shares sum to one) in the same model breaks `herfindahl_le_one`: shares
+`![2, 0]` have index `4 > 1`. -/
+theorem herfindahl_le_one_NEGATIVE : ¬ herf ![2, 0] ≤ 1 := by
+  norm_num [herf, Fin.sum_univ_two]
+
 end CaptureConcentration
 
 #print axioms CaptureConcentration.herfindahl_ge
 #print axioms CaptureConcentration.herfindahl_le_max
 #print axioms CaptureConcentration.herfindahl_le_one
 #print axioms CaptureConcentration.majority_floor
+#print axioms CaptureConcentration.witness_herfindahl
+#print axioms CaptureConcentration.herfindahl_le_one_NEGATIVE

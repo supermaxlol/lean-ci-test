@@ -1,6 +1,6 @@
 import VotedCycle
 
-/-! Stage 502 (draft): claims, disputes and insolvency inside the recurring cycle.
+/-! Stage 502: claims, disputes and insolvency inside the recurring cycle.
 
 Two layers of claims act after the state is known.
 

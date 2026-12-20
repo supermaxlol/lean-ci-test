@@ -101,6 +101,22 @@ theorem hyperinflation_example : ((1:ℝ) + 0.5) / (1 + 5) = 0.25 := by norm_num
 theorem cash_dominated (W ρ R : ℝ) (hW : 0 < W) (hlt : ρ < R) : ρ * W < R * W :=
   mul_lt_mul_of_pos_right hlt hW
 
+/-- Non-vacuity witness for `ownership_clearing`: saving rate `β = 1 / 2`,
+dividend `D = 4` and clearing unit value `Q = 4`. Every hypothesis is checked
+and `ownership_clearing` is applied. -/
+theorem ownership_clearing_witness :
+    ∃ β Q D : ℝ, β < 1 ∧ (1 - β) * (Q + D) = D ∧ Q = β * D / (1 - β) := by
+  exact ⟨1 / 2, 4, 4, by norm_num, by norm_num,
+    ownership_clearing (1 / 2) 4 4 (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `ownership_clearing`, dropping the clearing equation
+`h : (1 - β) * (Q + D) = D` in the same ownership economy: with `β = 1 / 2`,
+dividend `D = 4` and non-clearing value `Q = 1`, the clearing value would be
+`4`, so the conclusion `Q = β * D / (1 - β)` fails. -/
+theorem ownership_clearing_without_clearing_NEGATIVE :
+    ∃ β Q D : ℝ, β < 1 ∧ ¬ (1 - β) * (Q + D) = D ∧ ¬ Q = β * D / (1 - β) := by
+  exact ⟨1 / 2, 1, 4, by norm_num, by norm_num, by norm_num⟩
+
 end RamseyOwnership
 
 end
@@ -115,3 +131,5 @@ end
 #print axioms RamseyOwnership.fisher_example_deflation
 #print axioms RamseyOwnership.hyperinflation_example
 #print axioms RamseyOwnership.cash_dominated
+#print axioms RamseyOwnership.ownership_clearing_witness
+#print axioms RamseyOwnership.ownership_clearing_without_clearing_NEGATIVE

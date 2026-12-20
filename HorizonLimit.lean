@@ -113,15 +113,16 @@ theorem congr {T : ℕ} {K L w r γ K' L' w' r' γ' : ℕ → ℝ} {ℓ x ℓ' x
   simplex t ht := by rw [hx t ht]; exact E.simplex t ht
 
 /-- **The date-`t` part of an equilibrium does not depend on the horizon.** -/
-theorem consistent (H : Hyp μ m φ A α i0) {T T' : ℕ} {K L w r γ K' L' w' r' γ' : ℕ → ℝ}
+theorem consistent (H : Hyp μ m φ A α i0) (hδ1 : δ < 1) {T T' : ℕ}
+    {K L w r γ K' L' w' r' γ' : ℕ → ℝ}
     {ℓ x ℓ' x' : ℕ → I → ℝ} (E : FiniteEq μ m φ κ A α s δ lam T K L w r γ ℓ x)
     (E' : FiniteEq μ m φ κ A α s δ lam T' K' L' w' r' γ' ℓ' x') (hK0 : K 0 = K' 0)
     (hx0 : x 0 = x' 0) :
     (∀ t, t ≤ T → t ≤ T' →
       K t = K' t ∧ L t = L' t ∧ w t = w' t ∧ r t = r' t ∧ ℓ t = ℓ' t ∧ x t = x' t) ∧
     (∀ t, t < T → t < T' → γ t = γ' t) := by
-  have U := unique (K0 := K 0) (x0 := x 0) H E rfl rfl
-  have U' := unique (K0 := K 0) (x0 := x 0) H E' hK0.symm hx0.symm
+  have U := unique (K0 := K 0) (x0 := x 0) H hδ1 E rfl rfl
+  have U' := unique (K0 := K 0) (x0 := x 0) H hδ1 E' hK0.symm hx0.symm
   refine ⟨fun t ht ht' => ?_, fun t ht ht' => (U.2 t ht).trans (U'.2 t ht').symm⟩
   obtain ⟨a1, a2, a3, a4, a5, a6⟩ := U.1 t ht
   obtain ⟨b1, b2, b3, b4, b5, b6⟩ := U'.1 t ht'
@@ -134,19 +135,19 @@ section Family
 variable {KT LT wT rT γT : ℕ → ℕ → ℝ} {ℓT xT : ℕ → ℕ → I → ℝ} {x0 : I → ℝ}
 
 /-- For `T ≥ t` the horizon-`T` equilibrium at date `t` is the constructed path. -/
-theorem eventually_eq (H : Hyp μ m φ A α i0)
+theorem eventually_eq (H : Hyp μ m φ A α i0) (hδ1 : δ < 1)
     (E : ∀ T, FiniteEq μ m φ κ A α s δ lam T (KT T) (LT T) (wT T) (rT T) (γT T) (ℓT T) (xT T))
     (hK0 : ∀ T, KT T 0 = K0) (hx0 : ∀ T, xT T 0 = x0) (t T : ℕ) (hT : t ≤ T) :
     KT T t = Kp μ m φ A α s δ K0 t ∧ LT T t = Lp μ m φ A α s δ K0 t ∧
       wT T t = wp μ m φ A α s δ K0 t ∧ rT T t = rp μ m φ A α s δ K0 t ∧
       (∀ i, ℓT T t i = ℓp μ m φ A α s δ K0 t i) ∧ xT T t = xp μ m φ κ A α s δ lam K0 x0 t :=
-  (unique H (E T) (hK0 T) (hx0 T)).1 t hT
+  (unique H hδ1 (E T) (hK0 T) (hx0 T)).1 t hT
 
-theorem eventually_gamma (H : Hyp μ m φ A α i0)
+theorem eventually_gamma (H : Hyp μ m φ A α i0) (hδ1 : δ < 1)
     (E : ∀ T, FiniteEq μ m φ κ A α s δ lam T (KT T) (LT T) (wT T) (rT T) (γT T) (ℓT T) (xT T))
     (hK0 : ∀ T, KT T 0 = K0) (hx0 : ∀ T, xT T 0 = x0) (t T : ℕ) (hT : t < T) :
     γT T t = γp μ m φ A α s δ K0 t :=
-  (unique H (E T) (hK0 T) (hx0 T)).2 t hT
+  (unique H hδ1 (E T) (hK0 T) (hx0 T)).2 t hT
 
 /-- A coordinate that is eventually equal to `c` tends to `c`. -/
 theorem tendsto_of_ge {f : ℕ → ℝ} {c : ℝ} (t : ℕ) (h : ∀ T, t ≤ T → f T = c) :
@@ -155,36 +156,36 @@ theorem tendsto_of_ge {f : ℕ → ℝ} {c : ℝ} (t : ℕ) (h : ∀ T, t ≤ T 
   filter_upwards [eventually_ge_atTop t] with T hT
   exact (h T hT).symm
 
-variable (H : Hyp μ m φ A α i0)
+variable (H : Hyp μ m φ A α i0) (hδ1 : δ < 1)
   (E : ∀ T, FiniteEq μ m φ κ A α s δ lam T (KT T) (LT T) (wT T) (rT T) (γT T) (ℓT T) (xT T))
   (hK0 : ∀ T, KT T 0 = K0) (hx0 : ∀ T, xT T 0 = x0)
 include H E hK0 hx0
 
 theorem tendsto_K : Tendsto KT atTop (𝓝 (Kp μ m φ A α s δ K0)) :=
-  tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT => (eventually_eq H E hK0 hx0 t T hT).1
+  tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT => (eventually_eq H hδ1 E hK0 hx0 t T hT).1
 
 theorem tendsto_L : Tendsto LT atTop (𝓝 (Lp μ m φ A α s δ K0)) :=
-  tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT => (eventually_eq H E hK0 hx0 t T hT).2.1
+  tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT => (eventually_eq H hδ1 E hK0 hx0 t T hT).2.1
 
 theorem tendsto_w : Tendsto wT atTop (𝓝 (wp μ m φ A α s δ K0)) :=
   tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT =>
-    (eventually_eq H E hK0 hx0 t T hT).2.2.1
+    (eventually_eq H hδ1 E hK0 hx0 t T hT).2.2.1
 
 theorem tendsto_r : Tendsto rT atTop (𝓝 (rp μ m φ A α s δ K0)) :=
   tendsto_pi_nhds.2 fun t => tendsto_of_ge t fun T hT =>
-    (eventually_eq H E hK0 hx0 t T hT).2.2.2.1
+    (eventually_eq H hδ1 E hK0 hx0 t T hT).2.2.2.1
 
 theorem tendsto_gamma : Tendsto γT atTop (𝓝 (γp μ m φ A α s δ K0)) :=
   tendsto_pi_nhds.2 fun t => tendsto_of_ge (t + 1) fun T hT =>
-    eventually_gamma H E hK0 hx0 t T hT
+    eventually_gamma H hδ1 E hK0 hx0 t T hT
 
 theorem tendsto_hours : Tendsto ℓT atTop (𝓝 (ℓp μ m φ A α s δ K0)) :=
   tendsto_pi_nhds.2 fun t => tendsto_pi_nhds.2 fun i => tendsto_of_ge t fun T hT =>
-    (eventually_eq H E hK0 hx0 t T hT).2.2.2.2.1 i
+    (eventually_eq H hδ1 E hK0 hx0 t T hT).2.2.2.2.1 i
 
 theorem tendsto_shares : Tendsto xT atTop (𝓝 (xp μ m φ κ A α s δ lam K0 x0)) :=
   tendsto_pi_nhds.2 fun t => tendsto_pi_nhds.2 fun i => tendsto_of_ge t fun T hT => by
-    rw [(eventually_eq H E hK0 hx0 t T hT).2.2.2.2.2]
+    rw [(eventually_eq H hδ1 E hK0 hx0 t T hT).2.2.2.2.2]
 
 /-- **Horizon-`T` equilibria converge, in the product topology, to the constructed path.** -/
 theorem horizon_limit :
@@ -194,8 +195,9 @@ theorem horizon_limit :
       Tendsto γT atTop (𝓝 (γp μ m φ A α s δ K0)) ∧
       Tendsto ℓT atTop (𝓝 (ℓp μ m φ A α s δ K0)) ∧
       Tendsto xT atTop (𝓝 (xp μ m φ κ A α s δ lam K0 x0)) :=
-  ⟨tendsto_K H E hK0 hx0, tendsto_L H E hK0 hx0, tendsto_w H E hK0 hx0, tendsto_r H E hK0 hx0,
-    tendsto_gamma H E hK0 hx0, tendsto_hours H E hK0 hx0, tendsto_shares H E hK0 hx0⟩
+  ⟨tendsto_K H hδ1 E hK0 hx0, tendsto_L H hδ1 E hK0 hx0, tendsto_w H hδ1 E hK0 hx0,
+    tendsto_r H hδ1 E hK0 hx0, tendsto_gamma H hδ1 E hK0 hx0, tendsto_hours H hδ1 E hK0 hx0,
+    tendsto_shares H hδ1 E hK0 hx0⟩
 
 /-- **Joint limit: horizons and dates both to infinity, with `t ≤ T`.** -/
 theorem joint_limit [Nonempty I] (hs : 0 < s) (hδ : 0 < δ) (hδ1 : δ < 1) (hl0 : 0 ≤ lam)
@@ -208,7 +210,7 @@ theorem joint_limit [Nonempty I] (hs : 0 < s) (hδ : 0 < δ) (hδ1 : δ < 1) (hl
       Tendsto (fun n => rT (Tn n) (tn n)) atTop (𝓝 r) ∧
       ∀ i, Tendsto (fun n => xT (Tn n) (tn n) i) atTop (𝓝 (x i)) := by
   obtain ⟨cK, cL, cw, cr, -, cx⟩ := integrated_converge H hs hδ hδ1 hl0 hl1 hκ S h0 hx
-  have e := fun n => eventually_eq H E hK0 hx0 (tn n) (Tn n) (hle n)
+  have e := fun n => eventually_eq H hδ1 E hK0 hx0 (tn n) (Tn n) (hle n)
   refine ⟨?_, ?_, ?_, ?_, fun i => ?_⟩
   · exact (cK.comp ht).congr fun n => (e n).1.symm
   · exact (cL.comp ht).congr fun n => (e n).2.1.symm
@@ -237,7 +239,7 @@ theorem iterated_limit [Nonempty I] (hs : 0 < s) (hδ : 0 < δ) (hδ1 : δ < 1) 
       Tendsto (Lp μ m φ A α s δ K0) atTop (𝓝 L) ∧ Tendsto (wp μ m φ A α s δ K0) atTop (𝓝 w) ∧
       Tendsto (rp μ m φ A α s δ K0) atTop (𝓝 r) ∧ Tendsto (γp μ m φ A α s δ K0) atTop (𝓝 γ) ∧
       ∀ i, Tendsto (fun t => xp μ m φ κ A α s δ lam K0 x0 t i) atTop (𝓝 (x i)) :=
-  ⟨tendsto_pi_nhds.1 (tendsto_K H E hK0 hx0),
+  ⟨tendsto_pi_nhds.1 (tendsto_K H hδ1 E hK0 hx0),
     integrated_converge H hs hδ hδ1 hl0 hl1 hκ S h0 hx⟩
 
 end Family
@@ -264,7 +266,7 @@ theorem not_uniform [Nonempty I] (H : Hyp μ m φ A α i0) (hs : 0 < s) (hδ : 0
     congr (path_eq H hs hδ hδ1 hl0 hl1 hκ h0 hx0 T) (fun t ht => by simp [ht])
       (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
       (fun _ _ => rfl)
-  refine ⟨E, tendsto_K H E (fun T => by simp; rfl) (fun _ => rfl), ?_⟩
+  refine ⟨E, tendsto_K H hδ1 E (fun T => by simp; rfl) (fun _ => rfl), ?_⟩
   refine ⟨min K0 (Klo μ φ i0 A α s δ), lt_min h0 (Klo_pos H hs hδ), fun T => ?_⟩
   have hn : ¬ (T + 1 ≤ T) := Nat.not_succ_le_self T
   simp only [hn, ↓reduceIte, zero_sub, abs_neg]

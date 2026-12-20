@@ -1,7 +1,7 @@
 import ShareDynamics
 import SelectionAS
 
-/-! Stage 605 (draft): ownership shares under random returns.
+/-! Stage 605: ownership shares under random returns.
 
 Stage 531 lets shares evolve by `x' h ∝ x h · g h` (no new contributions) and proves concentration when one
 household's return is uniformly lower, every period. It left convergence under random returns OPEN. Here the state of
@@ -18,7 +18,7 @@ each period is drawn independently from a fixed law `q`, and household `h`'s ret
 
 So under i.i.d. random returns the shares converge, almost surely, to the households with the largest expected log
 return; with a tie at the top they keep oscillating. New contributions (`e > 0`, stage 531 (v)) are not covered.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

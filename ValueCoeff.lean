@@ -1,6 +1,6 @@
 import EZHorizon
 
-/-! Stage 719 (draft): closed form of the value coefficient (694/695's open item, non-reactive case).
+/-! Stage 719: closed form of the value coefficient (694/695's open item, non-reactive case).
 
 676/694 define the value coefficient by the recursion `A_0 = 1`, `A_{n+1} = (1 + κ(β A_n, ρ, m))^{1−ρ}`
 (`EZHorizon.Aseq`), with `κ(γ, ρ, m) = (γ m^ρ)^{1/(1−ρ)}`. With a constant best certainty-equivalent return `m`:
@@ -16,7 +16,7 @@ This holds for every `ρ < 1`, including the log case `ρ = 0` (then `a = β`, t
 Under reaction (695) the coefficient depends on the environment state `e`, and wealth drops out of the Bellman
 equation (695 `best_scale`), so `C(n, e)` solves a recursion on `(n, e)` alone: PROVED ON PAPER from 695. A closed
 form for general reaction stays OPEN.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: value coefficient: dated, Markov, ρ≠0 limit (725, 733, 741).
 -/
 noncomputable section

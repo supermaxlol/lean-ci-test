@@ -1,7 +1,7 @@
 import GEOverlap
 
 /-!
-Stage 242 (draft): Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
+Stage 242: Gale–Nikaido–Debreu for excess-demand CORRESPONDENCES (convex-valued
 demand) — upstream target ①.
 
 Generalizes `gale_nikaido_debreu` from a continuous excess-demand FUNCTION to a convex-valued,

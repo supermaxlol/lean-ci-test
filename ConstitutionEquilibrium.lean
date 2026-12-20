@@ -1,7 +1,7 @@
 import TrancheContract
 import ClaimsIncentive
 
-/-! Stage 806 (draft): a fund constitution chosen by its members that meets every requirement at once.
+/-! Stage 806: a fund constitution chosen by its members that meets every requirement at once.
 
 801–805 each make one rule endogenous. Here they are put together. A constitution is a payout share `ρ` and a
 claims cap `κ` (with fair shares, 802; the verification rule, 805 (i); a tranche bought by contract, 803). The

@@ -78,9 +78,9 @@ Stage 1174 (`JointClearing`, `compute_raises_wage`), Stage 1167 (`Y`,
 **Status: PARTIAL.** Hours, dividends and aggregate labour are derived
 along the transition and dated clearing exists and is unique in
 coefficient form, but the wage, net-return, capital and share paths are
-supplied, not jointly solved: the wage is not yet required to equal
+supplied, not jointly solved: the wage is not required to equal
 `wageC` at the clearing labour level date by date (Stage 1184), shares
-are not yet endogenous (Stages 1181–1182), and worker saving feedback
+are not endogenous (Stages 1181–1182), and worker saving feedback
 into the capital path is Stage 1180.
 
 **Not claimed.** Any number about a real economy.
@@ -207,7 +207,7 @@ theorem stationary_recovers_A1 {μ φ κ : I → ℝ}
 
 /-- **The idle corner, dated.** Type `i` works zero hours at date `t`
 exactly when the wage does not exceed `φ i` times its dividend income —
-Stage A2's `idle_type_possible` condition at a single date — while
+Stage A2's `idle_type_possible` condition at a single date: while
 aggregate labour remains strictly positive as long as some type is
 interior. Individual idleness and positive aggregate labour coexist along
 the transition, not only at the stationary state. -/

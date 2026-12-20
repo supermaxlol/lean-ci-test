@@ -200,8 +200,10 @@ theorem stage430_negative_drop_cert :
   have hres := congrArg
     (fun s : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) => s.reserve ()) heq
   rw [hheld] at hres
-  norm_num [CanonicalState.step, UncertainRun.stage427State,
-    UncertainRun.stage427Inputs] at hres
+  have hstep : (step hN (P UncertainRun.stage427State (ω 0))
+      UncertainRun.stage427State).reserve () = 3 := rfl
+  rw [hstep] at hres
+  norm_num [UncertainRun.stage427State] at hres
 
 end EndToEndRun
 

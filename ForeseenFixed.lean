@@ -1,6 +1,6 @@
 import PoolVote
 
-/-! Stage 550 (draft): a foreseen majority rate without increasing differences.
+/-! Stage 550: a foreseen majority rate without increasing differences.
 
 Stage 534 finds a foreseen majority rate when favourites rise with the anticipated rate; stage 542 shows that this
 can fail. Here the condition is replaced by continuity. Household `k` has favourite rate `t k τ` when it anticipates

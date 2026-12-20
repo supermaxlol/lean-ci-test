@@ -47,7 +47,7 @@ is assumed; settlement risk stays visible as the receivables gap.
   capex `q * δh * B` and operating cost `c`, net cash is Stage 1126's `cashFlow`;
   at the competitive price `p = q * (δh + ρ)` net cash is the owners' surplus
   `q * ρ * B` each date and financeability reduces to `K + R ≤ S` (Stage 1140
-  `competitive_no_buffer` regime). The ESC chain recovers the earlier competitive
+  `nonnegative_replicate_no_buffer` regime). The ESC chain recovers the earlier competitive
   results as its full-recognition, instant-settlement special case.
 
 **Supplied:** the dated book (metering, admission and dispute outcomes, price and
@@ -60,7 +60,7 @@ receipts line; no theorem here assumes it.
 **Built on.** Stage B1 (`DatedBook`, `receipts`, `receivables`, `owed_increment_eq`,
 `unrecognised_unpaid`), Stage 1149 (`Budget`, `budget_identity`, `financeable_budget`,
 `one_date_specialisation`), Stage 1140 (`financeable_iff`, `buffer_nonneg_path`,
-`competitive_no_buffer` regime, `no_reserve_forever` shape), Stage 1126
+`nonnegative_replicate_no_buffer` regime, `no_reserve_forever` shape), Stage 1126
 (`cashFlow`, `cash_flow`), `FormationLedgerCore` (`bufferNeeded`, `CashSafe`,
 `safe_iff_buffer`).
 
@@ -348,7 +348,7 @@ input, wage and maintenance lines, and no resale, finance-in or distributions, n
 cash is Stage 1126's `cashFlow`. At the competitive price `p = q * (δh + ρ)` with
 `c = 0`, net cash is the owners' surplus `q * ρ * B` every date, no buffer is needed,
 and financeability over any horizon reduces to `K + R ≤ S` — Stage 1140's
-`competitive_no_buffer` regime, now derived from settled activity rather than
+`nonnegative_replicate_no_buffer` regime, now derived from settled activity rather than
 supplied rent. -/
 theorem competitive_receipts {p q δh ρ c B S K R : ℝ}
     (hq : 0 ≤ q) (hρ : 0 ≤ ρ) (hB : 0 ≤ B)

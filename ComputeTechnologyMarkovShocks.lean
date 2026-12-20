@@ -62,7 +62,7 @@ two NEGATIVE boundaries below.
   is strict when the gap is strict (Stage 1138 `loss_pos`), and the
   one-step expected loss is nonnegative.
 * `scrap_region` (statewise and stationary-law): states with `c s < u`
-  are Stage 1138 `scrapped` states — running loses money, value is
+  are Stage 1138 `negative_running_value_at_zero_scrap` states, running loses money, value is
   negative, scrap value zero loses the whole cost `q`; the complement is
   Stage 1138 `keep_running_iff`. Stationary mass on the scrap region is
   between zero and one, and positive when a scrap state carries positive
@@ -107,7 +107,7 @@ two NEGATIVE boundaries below.
 (`δc` and the stock-flow form), Stage 1150
 (`required`, `shortfall`, `obsolescence_raises_required`,
 `shortfall_accounting`), Stage
-1138 (`V`, `capital_loss`, `loss_pos`, `loss_shared`, `scrapped`,
+1138 (`V`, `capital_loss`, `loss_pos`, `loss_shared`, `negative_running_value_at_zero_scrap`,
 `keep_running_iff`, `reserve_not_insurance`), Stage 1153 (`unitCostOp`,
 `FeasibleOp`, `frontier_cost`, `cheapest_cannot_serve_all`), Stage 1167
 (`Y`, `rentC`, `wageC`, `rC`, `output_pos`, `factor_shares`).
@@ -276,7 +276,7 @@ theorem obsolescence_loss_statewise {H : Type*} [Fintype H]
     linarith
 
 /-- **The scrap region and its stationary mass.** States with `c s < u`
-are Stage 1138 `scrapped` states; the complement keeps running exactly
+are Stage 1138 `negative_running_value_at_zero_scrap` states; the complement keeps running exactly
 when cash flow is nonnegative (Stage 1138 `keep_running_iff`); under any
 law the scrap mass lies in `[0, 1]` and is positive when a scrap state
 carries positive mass. Law mass only: no frequency claim. -/
@@ -293,7 +293,7 @@ theorem scrap_region (_tech : TechShock S) (c : S → ℝ) (q u δh ρ : ℝ)
     split_ifs
     · exact hμ.1 s
     · exact le_rfl
-  refine ⟨fun s hs => HardwareObsolescenceShocks.scrapped (q := q) (u := u)
+  refine ⟨fun s hs => HardwareObsolescenceShocks.negative_running_value_at_zero_scrap (q := q) (u := u)
       (δh := δh) (ρ := ρ) hr hs,
     fun s => (HardwareObsolescenceShocks.keep_running_iff (u := u) (c s)).symm,
     Finset.sum_nonneg fun s _ => hterm s, ?_, fun s hs hμs => ?_⟩

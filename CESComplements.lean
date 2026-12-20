@@ -1,6 +1,6 @@
 import CESExistence
 
-/-! Stage 446 (draft): existence of the multi-issue CES equilibrium for gross complements
+/-! Stage 446: existence of the multi-issue CES equilibrium for gross complements
 (`0 ≤ σ ≤ 1`).
 
 Stage 431 proved existence for `σ ≥ 1`. For `σ ≤ 1` the exponent `1 − σ ≥ 0`, so on the price
@@ -115,7 +115,46 @@ theorem ces_exists_all (θ K : J → ℝ) (hθ : ∀ j, 0 < θ j) (hK : ∀ j, 0
   · exact ces_exists_complements θ K hθ hK hW hσ0 h ha
   · exact CESExistence.ces_exists θ K hθ hK hW h ha
 
+
+/-- Witness (Stage 446): `ces_exists_all` with two issues, `θ = ![1, 2]`,
+`K = ![3, 4]`, CES wealth `12`, gross-complements elasticity `σ = 1 / 2`,
+weights `![1, 3]`: a joint equilibrium exists. Uniqueness for `σ < 1`
+remains open. -/
+theorem stage446_witness_ces_exists_all :
+    ∃ q : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (12 : ℝ) ((1 : ℝ) / 2) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q := by
+  exact ces_exists_all _ _ (fun j : Fin 2 => by fin_cases j <;> norm_num)
+    (fun j : Fin 2 => by fin_cases j <;> norm_num) (by norm_num) (by norm_num)
+    (fun k : Fin 2 => by fin_cases k <;> norm_num)
+
+/-- NEGATIVE (Stage 446): dropping the named hypothesis `hW` (`0 < W`) in
+the same two-issue CES model, with wealth `W = -12` and `σ = 1 / 2`:
+demand for issue `0` is negative at every positive price while supply is
+positive, so no equilibrium exists. -/
+theorem stage446_negative_drop_wealth_pos :
+    ¬ ∃ q : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (cesDemand (-12 : ℝ) ((1 : ℝ) / 2) (![(1 : ℝ), 3] : Fin 2 → ℝ)) q := by
+  rintro ⟨q, hq⟩
+  have hc := hq.clears 0
+  have hneg : cesDemand (-12 : ℝ) ((1 : ℝ) / 2) (![(1 : ℝ), 3] : Fin 2 → ℝ) q 0 <
+      0 := by
+    unfold cesDemand
+    apply div_neg_of_neg_of_pos _ (cesDen_pos
+      (fun k : Fin 2 => by fin_cases k <;> norm_num) hq.price_pos)
+    have hpow : 0 < q 0 ^ (-((1 : ℝ) / 2)) :=
+      Real.rpow_pos_of_pos (hq.price_pos 0) _
+    norm_num only [Matrix.cons_val_zero, Matrix.head_cons]
+    nlinarith
+  have hsupply : 0 < supplyAt (![(1 : ℝ), 2] 0) (![(3 : ℝ), 4] 0) (q 0) := by
+    norm_num only [Matrix.cons_val_zero, Matrix.head_cons]
+    exact lt_min (by nlinarith [hq.price_pos 0]) (by norm_num)
+  linarith
+
 end CESComplements
 
 #print axioms CESComplements.ces_exists_complements
 #print axioms CESComplements.ces_exists_all
+#print axioms CESComplements.stage446_witness_ces_exists_all
+#print axioms CESComplements.stage446_negative_drop_wealth_pos

@@ -1,7 +1,7 @@
 import FullCycle
 import InstalledCapital
 
-/-! Stage 679 (draft): production, financing, protection and governance jointly determine the next state.
+/-! Stage 679: production, financing, protection and governance jointly determine the next state.
 
 Stage 507 (`FullCycle`) runs one full period: managers' effort under the preferred contract, financing at the
 stage-490 equilibrium, project-by-project control votes, the claims pool for private losses, the voted income pool,
@@ -31,7 +31,7 @@ Not claimed: installed units' output passing through the claims and income pools
 the manager's contract value `m` responding to equilibrium prices within the period (given per state; a later
 stage); a resale market for installed units; forward-looking saving (676/677; stage 684); failure and wind-down of
 installed capacity (681); uniqueness without `hinj`.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

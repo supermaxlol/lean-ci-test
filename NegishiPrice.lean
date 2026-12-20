@@ -1,7 +1,7 @@
 import NegishiContinuity
 import NegishiIncome
 
-/-! Stage 742 (draft): the price step for the reserve-income equilibrium (D1), and the assembled A3 equilibrium.
+/-! Stage 742: the price step for the reserve-income equilibrium (D1), and the assembled A3 equilibrium.
 
 Built only from theorems already in the program:
 (i)   `price_step`: at any maximiser `u` of the weighted planner with income (738), there are prices `q_j > 0` with

@@ -1,6 +1,6 @@
 import StrictPoolValue
 
-/-! Stage 585 (draft): stage 524's pooling values are strictly concave for every CRRA curvature `δ > −1`.
+/-! Stage 585: stage 524's pooling values are strictly concave for every CRRA curvature `δ > −1`.
 
 Stage 561 (`StrictPoolValue`) proved strict concavity of `VC δ p a Y` on `[0, 1]` only for log utility (`δ = 0`),
 and left CRRA with `δ ≠ 0` OPEN: the power and exponential steps of stage 524's concavity proof

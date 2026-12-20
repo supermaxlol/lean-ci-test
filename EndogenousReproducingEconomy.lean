@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL assembly. Wealth and wedge are supplied KKT data carried as structure fields, not returned as headline conclusions and not derived from Stage 1183 plans at these prices. Distribution, hours and price consistency are supplied. Worked example applies the headline at concrete parameters. Equal unequal-patience shares in that example are a supplied one-date tuple, not an invariant distribution.
+
 -/
 import StationaryPartialDepreciationComputeGE
 import ComputeTransitionStability
@@ -32,7 +35,7 @@ unit labour, compute-claim return `1 / β`, input prices pricing the
 compute unit cost); and the no-borrowing KKT data `wealth`, `wedge`
 (non-negative wealth, non-negative wedge, complementary slackness).
 Stage 1183 (`NoBorrowingComputeEquilibrium`) has landed: its
-`kkt_equilibrium` gives constrained and unconstrained households
+`kkt_of_supplied_clearing` gives constrained and unconstrained households
 coexisting at clearing prices, and `no_borrowing_boundary` below
 cites its NEGATIVE leg by name. What remains supplied here is the
 binding of that equilibrium KKT data to this stage's stationary
@@ -188,7 +191,6 @@ theorem endogenous_reproduction [Nonempty I]
       econ.eq.K = Kstar A α γ uc β δ ∧
       econ.eq.C = Cstar A α γ uc β δ ∧
       econ.eq.Kc = Kcstar A α γ uc β δ lam ph δc ∧
-      econ.wealth = wealth ∧ econ.wedge = wedge ∧
       δ * econ.eq.K + ph * δc * econ.eq.Kc
         = econ.eq.savings + econ.eq.retained ∧
       econ.eq.cons + δ * econ.eq.K + uc * econ.eq.C
@@ -219,7 +221,7 @@ theorem endogenous_reproduction [Nonempty I]
     StationaryPartialDepreciationComputeGE.reproduction_exact_wave4
       A α γ uc β δ δc lam ph p σ θ μ φ βi x ℓ m q a hA hγ hγ1 huc eq
   exact ⟨⟨eq, wealth, wedge, hwealth, hwedge, hcompl⟩,
-    hK, hC, hKc, rfl, rfl, hfund, hres, hfactor, hshort, hport⟩
+    hK, hC, hKc, hfund, hres, hfactor, hshort, hport⟩
 
 /-- **Acceptance tests.** The stationary acceptance-table rows as
 properties of any reproducing economy: positive stocks and
@@ -463,15 +465,13 @@ theorem worked_example_wave4 :
           * (4 : ℝ) ^ ((1 : ℝ) / 4)
         = (8 : ℝ) ^ ((1 : ℝ) / 2) * (4 : ℝ) ^ ((1 : ℝ) / 4) by ring]
     exact hprod
-  obtain ⟨econ, hK, hC, hKc, hwealth, hwedge, hfund, hres, -, -, -⟩ :=
-    endogenous_reproduction (I := Bool) (κ := Fin 1)
+  obtain ⟨eq, hK, hC, hKc, -⟩ :=
+    StationaryPartialDepreciationComputeGE.stationary_exists (I := Bool) (κ := Fin 1)
       4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) (1 / 2) (1 / 2) 1 1 2 (1 / 4)
       (fun _ => 1) (fun _ => 1)
       (fun b : Bool => if b then 5 / 6 else 1 / 2) (fun _ => 1 / 2)
       (fun _ => 1 / 2) (fun _ => 0)
       (fun _ : Fin 1 => 1) (fun _ : Fin 1 => 1)
-      (fun b : Bool => if b then 1 else 0)
-      (fun b : Bool => if b then 0 else 1 / 4)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -494,9 +494,26 @@ theorem worked_example_wave4 :
         unfold HouseholdPortfolioComputeEquilibrium.computeReturn
         norm_num)
       (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (fun b => by cases b <;> simp)
-      (fun b => by cases b <;> simp)
-      (fun b => by cases b <;> simp)
+  obtain ⟨hfund, hres, -, -⟩ :=
+    StationaryPartialDepreciationComputeGE.reproduction_exact_wave4
+      4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2) (1 / 2) (1 / 2) 1 1 2 (1 / 4)
+      (fun _ => 1) (fun _ => 1)
+      (fun b : Bool => if b then 5 / 6 else 1 / 2) (fun _ => 1 / 2)
+      (fun _ => 1 / 2) (fun _ => 0)
+      (fun _ : Fin 1 => 1) (fun _ : Fin 1 => 1)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) eq
+  let econ : ReproducingEconomy 4 (1 / 2) (1 / 4) 1 (2 / 3) (1 / 2)
+      (1 / 2) (1 / 2) 1 1 2 (1 / 4)
+      (fun _ => 1) (fun _ => 1)
+      (fun b : Bool => if b then 5 / 6 else 1 / 2) (fun _ => 1 / 2)
+      (fun _ => 1 / 2) (fun _ => 0)
+      (fun _ : Fin 1 => 1) (fun _ : Fin 1 => 1) :=
+    ⟨eq, (fun b : Bool => if b then 1 else 0),
+      (fun b : Bool => if b then 0 else 1 / 4),
+      (fun b => by cases b <;> simp), (fun b => by cases b <;> simp),
+      (fun b => by cases b <;> simp)⟩
+  have hwealth : econ.wealth = (fun b : Bool => if b then 1 else 0) := rfl
+  have hwedge : econ.wedge = (fun b : Bool => if b then 0 else 1 / 4) := rfl
   rw [hKstar] at hK
   rw [hCstar] at hC
   rw [hKcstar] at hKc

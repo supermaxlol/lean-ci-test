@@ -2,6 +2,10 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL corollary bundle. Cash flow and fixed credit are definitions unfolded. Owner return and claim conservation use supplied prices, capacity and shares. No claim market or settlement-unit equilibrium is derived.
+ Credit fixed is rfl by definition. Cash flow is definition unfolding.
+
 -/
 import ComputeInvestment
 import OLGMoney
@@ -20,7 +24,7 @@ wear and obsolescence `δh`, operating cost `c`, owners' shares `α`.
   `p / q - δh`. It exceeds their patience rate `ρ` exactly when investment pays (Stage 1125's
   threshold). The return is a share of cash flow, not interest.
 * `claims_conserve`: shares of the cash flow add up to the cash flow.
-* `claim_bears_demand`, `credit_fixed`: when demand falls below capacity, an ownership claim's
+* `claim_bears_demand`, `credit_fixed_by_definition`: when demand falls below capacity, an ownership claim's
   payout falls by its share of `p (B - D')`, while an energy credit, a claim to a fixed quantity
   of energy, pays the same. The two are different objects.
 * `capped_unit_drifts` (NEGATIVE): a settlement unit with a fixed supply `M` used for real
@@ -72,7 +76,7 @@ theorem claim_bears_demand {a p q δh c B D' : ℝ} (hD : D' ≤ B) :
 /-- An energy credit: a claim to a fixed quantity `x` of energy, whatever demand for compute. -/
 def credit (x : ℝ) (_D : ℝ) : ℝ := x
 
-theorem credit_fixed (x D D' : ℝ) : credit x D = credit x D' := rfl
+theorem credit_fixed_by_definition (x D D' : ℝ) : credit x D = credit x D' := rfl
 
 /-- **NEGATIVE.** A capped unit's price level moves with the growth of real balances. -/
 theorem capped_unit_drifts {M N0 G m : ℝ} (hM : 0 < M) (hN : 0 < N0) (hG : 0 < G) (hm : 0 < m)
@@ -92,5 +96,5 @@ end ComputeClaims
 #print axioms ComputeClaims.owner_return
 #print axioms ComputeClaims.claims_conserve
 #print axioms ComputeClaims.claim_bears_demand
-#print axioms ComputeClaims.credit_fixed
+#print axioms ComputeClaims.credit_fixed_by_definition
 #print axioms ComputeClaims.capped_unit_drifts

@@ -43,7 +43,7 @@ consistency identity below.
   output, `w * L + r * K = netOutput`; household spending is pinned to
   compute's Euler share, `Mh = γ * Y`; the split divides factor
   incomes, `cons + invG = w * L + r * K`; and the priced input bill
-  equals `Mh` exactly (Stage 1171 `cost_deducted_once`). Spending,
+  equals `Mh` exactly (Stage 1171 `resource_cost_identity_of_supplied_prices`). Spending,
   quantity and output cannot be chosen independently.
 * `walras_redundancy`: given factor pricing and `p * C` equal to the
   resource cost, the goods leg (resource exhaustion) holds exactly when
@@ -88,7 +88,7 @@ consistency identity below.
   shortage is backlog or rationing (Stages 1152, 1159), not a price.
 
 **Built on.** Stage 1171 (`ResourceFeasible`, `netOutput`,
-`cost_deducted_once`, `resource_identity`), Stage 1167 (`Y`, `wageC`,
+`resource_cost_identity_of_supplied_prices`, `resource_identity`), Stage 1167 (`Y`, `wageC`,
 `rentC`, `rC`, `euler_augmented`, `factor_shares`), Stage 1169
 (`Cstar`, `demand_derived`, `marginal_at_cstar`, `cstar_pos`), Stage
 1172 (`computeDemand`, `demand_elasticity`, aggregate quantity at
@@ -158,7 +158,7 @@ theorem joint_clearing_consistent (A α γ K L C w r p cons invG Mh : ℝ)
       hA hK hL hγ hγ1 hp
     rw [← h.firm_optimal] at hd
     exact hd
-  have hsplit := cost_deducted_once A α γ K L C p Mh q a cons invG
+  have hsplit := resource_cost_identity_of_supplied_prices A α γ K L C p Mh q a cons invG
     h.goods h.household_demand.symm h.price_cost
   have hpriceC : rC A α γ K L C * C = p * C := by rw [hprice]
   have hres := resource_identity A α γ K L C q a cons invG h.goods

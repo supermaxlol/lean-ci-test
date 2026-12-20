@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 801 (draft): the payout share chosen, not supplied.
+/-! Stage 801: the payout share chosen, not supplied.
 
 Stages 787–800 run the fund on a SUPPLIED payout share `ρ`. Here `ρ` is chosen by the fund's own members. The fund
 keeps the share `(1 − ρ)(1 − κ)` of its balance each date (787: payout `ρ`, claims cap `κ`) and receives an inflow
@@ -182,5 +182,42 @@ theorem unanimous {Hh : Type*} (ω : Hh → ℝ) (hκ0 : 0 < κ) (hκ1 : κ < 1)
 #print axioms SustainablePayout.feasible_iff
 #print axioms SustainablePayout.best_payout
 #print axioms SustainablePayout.unanimous
+
+
+/-- Batch H witness and composition: claims share `κ = 1 / 4`, inflow
+`3` and reserve target `4`. `best_payout` is applied at these numbers,
+and `unanimous` compares a member with unit share at payout share `0`
+against the best share. Kappa remains a supplied rule parameter here.
+Its level is not pinned by this witness. -/
+theorem best_payout_witness_composition :
+    (4 : ℝ) ≤ fund (1 / 4) 3 (best (1 / 4) 3 4) ∧
+      (fun _ : Unit => (1 : ℝ)) () * pay (1 / 4) 3 0 <
+        (fun _ : Unit => (1 : ℝ)) () * pay (1 / 4) 3 (best (1 / 4) 3 4) := by
+  have hbest := best_payout (κ := 1 / 4) (I := 3) (T := 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨hbest.1, ?_⟩
+  have hne : (0 : ℝ) ≠ best (1 / 4) 3 4 := by
+    unfold best
+    norm_num
+  exact unanimous (fun _ : Unit => 1) (κ := 1 / 4) (I := 3) (T := 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    () one_pos 0 le_rfl (by norm_num) (by
+      unfold fund
+      norm_num) hne
+
+/-- Batch H NEGATIVE: dropping target attainability `T * κ <= I` in
+the same fund model, target `16` with `κ = 1 / 4` and inflow `3` is
+met by no payout share in `[0, 1]`. Kappa is still supplied, not pinned. -/
+theorem unattainable_target_NEGATIVE :
+    ¬ ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ ≤ 1 ∧ (16 : ℝ) ≤ fund (1 / 4) 3 ρ := by
+  rintro ⟨ρ, hρ0, hρ1, hfund⟩
+  have hle := (feasible_iff (κ := 1 / 4) (I := 3) (ρ := ρ) (T := 16)
+    (by norm_num) (by norm_num) (by norm_num) hρ0 hρ1).1 hfund
+  unfold best at hle
+  norm_num at hle
+  linarith
+
+#print axioms SustainablePayout.best_payout_witness_composition
+#print axioms SustainablePayout.unattainable_target_NEGATIVE
 
 end SustainablePayout
