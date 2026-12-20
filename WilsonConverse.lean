@@ -151,7 +151,7 @@ theorem wilson_converse_witness :
   have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+    simpa [Pi.neg_def, neg_div] using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
   have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
@@ -214,11 +214,11 @@ theorem wilson_converse_NEGATIVE :
       HasDerivAt (fun (x : ℝ) => -Real.exp x)
         ((fun (x : ℝ) => -Real.exp x) (1 / 2 * Y + 0)) (1 / 2 * Y + 0) := by
     intro Y _
-    simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
+    simpa [Pi.neg_def] using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
   have hμ : ∀ Y ∈ (Set.univ : Set ℝ),
       HasDerivAt (fun (Y : ℝ) => -(Y / 2)) ((fun _ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
+    simpa [Pi.neg_def, neg_div] using ((hasDerivAt_id' Y).div_const (2 : ℝ)).neg
   have hfi : ∀ Y ∈ (Set.univ : Set ℝ),
       (1 : ℝ) * (fun (x : ℝ) => -2 * x) (1 / 4 * Y + 0) = (fun (Y : ℝ) => -(Y / 2)) Y := by
     intro Y _
