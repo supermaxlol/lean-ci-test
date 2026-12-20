@@ -298,6 +298,83 @@ theorem sigma_symmetric (ε β : ℝ) (hε : 0 < ε) (hεβ : ε ≤ β) (hβ : 
   have h2 : a ^ 2 ≤ 1 - ε ^ 2 := by nlinarith
   nlinarith [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h2)]
 
+/-- Non-vacuity witness for `scalar_ab`. `K = 8`, `σ = 9 / 10`,
+`ε = 3 / 5`, `β = 4 / 5`, `a = 3 / 5`, `b = 4 / 5`: `K σ = 36 / 5 ≥ 7`,
+and `σ² = 81 / 100 ≤ 4 a² (1 - a²)` on `[3 / 5, 4 / 5]`, where the right
+side is at least `576 / 625`. Every hypothesis holds and the headline is
+applied. Composition with earlier stages is OPEN: this module imports
+only Mathlib, and the stage-336 reduction that consumes `scalar_ab` is
+not imported here; inside the module `scalar_ab` uses `scalar_angle` and
+`sin_two_ge`. -/
+theorem scalar_ab_witness :
+    (0 : ℝ) < 9 / 10 ∧ 7 ≤ 8 * (9 / 10 : ℝ) ∧ (0 : ℝ) ≤ 3 / 5 ∧
+    (3 : ℝ) / 5 ≤ 4 / 5 ∧ (4 : ℝ) / 5 ≤ 1 ∧
+    (∀ a, (3 : ℝ) / 5 ≤ a → a ≤ 4 / 5 → (9 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2)) ∧
+    (3 : ℝ) / 5 ≤ 3 / 5 ∧ (3 : ℝ) / 5 ≤ 4 / 5 ∧ (3 : ℝ) / 5 ≤ 4 / 5 ∧
+    (4 : ℝ) / 5 ≤ 4 / 5 ∧
+    F 8 (4 / 5) - F 8 (3 / 5) ≤
+      L 8 (3 / 5) * (4 / 5 * (3 / 5 - 4 / 5 *
+        (3 / 5 * (4 / 5) + √((1 - (3 / 5 : ℝ) ^ 2) * (1 - (4 / 5 : ℝ) ^ 2))))) := by
+  have hσa : ∀ a, (3 : ℝ) / 5 ≤ a → a ≤ 4 / 5 →
+      (9 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2) := by
+    intro a ha0 ha1
+    have h1 : (9 : ℝ) / 25 ≤ a ^ 2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr ha0)
+        (show (0 : ℝ) ≤ a + 3 / 5 by linarith)]
+    have h2 : a ^ 2 ≤ 16 / 25 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr ha1)
+        (show (0 : ℝ) ≤ 4 / 5 + a by linarith)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h2)]
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hσa,
+    by norm_num, by norm_num, by norm_num, by norm_num,
+    scalar_ab 8 (9 / 10) (3 / 5) (4 / 5) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) hσa (3 / 5) (4 / 5) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `scalar_ab`, dropping the named hypothesis `ha1 : a ≤ β`.
+Same `K = 8`, `σ = 9 / 10`, `ε = 3 / 5`, `β = 4 / 5`, `b = 3 / 5`, but
+`a = 1`: then `L 8 1 = sin 0 · cos 0 · e⁰ = 0`, while
+`F 8 (3 / 5) - F 8 1 = ∫₀^{arccos (3/5)} (sin t cos t)² e^{-8t} dt > 0`,
+so the scalar inequality fails. -/
+theorem scalar_ab_NEGATIVE :
+    (0 : ℝ) < 9 / 10 ∧ 7 ≤ 8 * (9 / 10 : ℝ) ∧ (0 : ℝ) ≤ 3 / 5 ∧
+    (3 : ℝ) / 5 ≤ 4 / 5 ∧ (4 : ℝ) / 5 ≤ 1 ∧
+    (∀ a, (3 : ℝ) / 5 ≤ a → a ≤ 4 / 5 → (9 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2)) ∧
+    (3 : ℝ) / 5 ≤ 1 ∧ ¬ (1 : ℝ) ≤ 4 / 5 ∧ (3 : ℝ) / 5 ≤ 3 / 5 ∧
+    (3 : ℝ) / 5 ≤ 4 / 5 ∧
+    ¬ F 8 (3 / 5) - F 8 1 ≤
+      L 8 1 * (3 / 5 * (1 - 3 / 5 *
+        (1 * (3 / 5) + √((1 - (1 : ℝ) ^ 2) * (1 - (3 / 5 : ℝ) ^ 2))))) := by
+  have hσa : ∀ a, (3 : ℝ) / 5 ≤ a → a ≤ 4 / 5 →
+      (9 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2) := by
+    intro a ha0 ha1
+    have h1 : (9 : ℝ) / 25 ≤ a ^ 2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr ha0)
+        (show (0 : ℝ) ≤ a + 3 / 5 by linarith)]
+    have h2 : a ^ 2 ≤ 16 / 25 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr ha1)
+        (show (0 : ℝ) ≤ 4 / 5 + a by linarith)]
+    nlinarith [mul_nonneg (sub_nonneg.mpr h1) (sub_nonneg.mpr h2)]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hσa,
+    by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  intro hcon
+  have hL : L 8 1 = 0 := by simp [L, ell]
+  have hθ : 0 < arccos (3 / 5 : ℝ) := arccos_pos.mpr (by norm_num)
+  have hθ2 : arccos (3 / 5 : ℝ) ≤ π / 2 := arccos_le_pi_div_two.mpr (by norm_num)
+  have hF : 0 < F 8 (3 / 5) - F 8 1 := by
+    have h1 : F 8 1 = 0 := by simp [F, G]
+    rw [h1, sub_zero]
+    unfold F G
+    refine intervalIntegral.integral_pos hθ (g_continuous 8).continuousOn
+      (fun t _ => by unfold g; positivity) ⟨arccos (3 / 5 : ℝ) / 2, ⟨by linarith,
+        by linarith⟩, ?_⟩
+    unfold g
+    refine mul_pos (pow_pos ?_ 2) (exp_pos _)
+    refine mul_pos (sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [pi_pos]))
+      (cos_pos_of_mem_Ioo ⟨by linarith [pi_pos], by linarith⟩)
+  rw [hL, zero_mul] at hcon
+  linarith
+
 end WeightPkExplicit
 
 end
@@ -313,3 +390,5 @@ end
 #print axioms WeightPkExplicit.scalar_ab
 #print axioms WeightPkExplicit.L_bounds
 #print axioms WeightPkExplicit.sigma_symmetric
+#print axioms WeightPkExplicit.scalar_ab_witness
+#print axioms WeightPkExplicit.scalar_ab_NEGATIVE

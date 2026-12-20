@@ -886,13 +886,13 @@ internally; inside the module `debreu_closed_cap_unique` uses
 theorem debreu_closed_cap_unique_witness :
     (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
     (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty ∧
-    (∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (1 : ℝ)) q ∧ (fun _ => (1 : ℝ)) q ≤ 1) ∧
-    (∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+    (∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), (1 : ℝ) ≤ (fun _ => (1 : ℝ)) q ∧ (fun _ => (1 : ℝ)) q ≤ 1) ∧
+    (∀ p ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), ∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)),
       ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
-        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s : Fin 2, (p s - q s) ^ 2) ∧
     ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
       (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
-      ∀ p ∈ Pc (1 / 2), dot p (dx (fun _ => 1) 0 p) = 0 ∧
+      ∀ p ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), dot p (dx (fun _ => 1) 0 p) = 0 ∧
         (∀ y, dot p y ≤ 0 → u y ≤ u (dx (fun _ => 1) 0 p)) ∧
         (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 1) 0 p → (∀ s, 1 / 2 < p s) →
           u y < u (dx (fun _ => 1) 0 p)) ∧
@@ -903,82 +903,195 @@ theorem debreu_closed_cap_unique_witness :
   have hne : (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty :=
     ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
       fun s => by fin_cases s <;> norm_num⟩
-  have hw : ∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (1 : ℝ)) q ∧
+  have hw : ∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), (1 : ℝ) ≤ (fun _ => (1 : ℝ)) q ∧
       (fun _ => (1 : ℝ)) q ≤ 1 := fun q _ => ⟨le_rfl, le_rfl⟩
-  have hvar : ∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+  have hvar : ∀ p ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), ∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)),
       ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
-        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2 := by
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s : Fin 2, (p s - q s) ^ 2 := by
     intro p _ q _
-    have h : (0 : ℝ) ≤ ∑ s, (p s - q s) ^ 2 :=
+    have h : (0 : ℝ) ≤ ∑ s : Fin 2, (p s - q s) ^ 2 :=
       Finset.sum_nonneg fun s _ => sq_nonneg _
     nlinarith
   exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, hne, hw, hvar,
     debreu_closed_cap_unique _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
       (by norm_num) (fun _ => 1) 0 hne hw hvar⟩
 
-/-- NEGATIVE for `debreu_closed_cap_unique`, dropping the named weight
-bound hypothesis `hw`. Same closed cap and constants, but `w = 0`, so
-every trade is `0` while `cmin = 1`: relative variation still holds, yet
-interior uniqueness at `![3 / 5, 4 / 5]` against `![4, -3]` and at
-`![4 / 5, 3 / 5]` against `![-4, 3]` contradicts concavity at their
-midpoint `0`, so no utility meets the conclusion. -/
+/-- NEGATIVE for `debreu_closed_cap_unique`, dropping the named relative
+variation hypothesis `hvar`. Same closed cap and constants, with
+`cmin = 1`, `cmax = 2`, but the weight jumps: `w = 2` at
+`![3 / 5, 4 / 5]` and `w = 1` elsewhere, so `hw` holds and `hvar` fails.
+No utility meets the conclusion: uniqueness at `![3 / 5, 4 / 5]` makes
+`![16 / 25, -12 / 25]` strictly worse than the trade
+`![32 / 25, -24 / 25]` there, continuity keeps the trades at nearby
+interior prices `p n` (with `w (p n) = 1`, `p n → ![3 / 5, 4 / 5]` from
+the side where `![32 / 25, -24 / 25]` is strictly inside the budget)
+strictly worse than `![32 / 25, -24 / 25]`, while interior uniqueness
+at `p n` makes `![32 / 25, -24 / 25]` strictly worse than the trade at
+`p n`, a contradiction. -/
 theorem debreu_closed_cap_unique_NEGATIVE :
     (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
     (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty ∧
-    ¬ (∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (0 : ℝ)) q ∧ (fun _ => (0 : ℝ)) q ≤ 1) ∧
-    (∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
-      ((fun _ => (0 : ℝ)) p - (fun _ => (0 : ℝ)) q) ^ 2 ≤
-        (1 / 8 * (fun _ => (0 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+    (∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)),
+      (1 : ℝ) ≤ (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) q ∧
+      (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) q ≤ 2) ∧
+    ¬ (∀ p ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)), ∀ q ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)),
+      ((fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) p -
+        (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) q) ^ 2 ≤
+        (1 / 8 * (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) q) ^ 2 *
+          ∑ s : Fin 2, (p s - q s) ^ 2) ∧
     ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
       (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
-      ∀ p ∈ Pc (1 / 2), dot p (dx (fun _ => 0) 0 p) = 0 ∧
-        (∀ y, dot p y ≤ 0 → u y ≤ u (dx (fun _ => 0) 0 p)) ∧
-        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 0) 0 p → (∀ s, 1 / 2 < p s) →
-          u y < u (dx (fun _ => 0) 0 p)) ∧
-        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 0) 0 p →
+      ∀ p ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)),
+        dot p (dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p) = 0 ∧
+        (∀ y, dot p y ≤ 0 →
+          u y ≤ u (dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 →
+          y ≠ dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p →
+          (∀ s, 1 / 2 < p s) →
+          u y < u (dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 →
+          y ≠ dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p →
           (∃ z' : Fin 2 → ℝ, dot p z' = 0 ∧ (∀ s, p s = 1 / 2 → z' s < 0) ∧
-            0 < dot z' (fun s => y s - dx (fun _ => 0) 0 p s)) →
-          u y < u (dx (fun _ => 0) 0 p)) := by
-  have hm0 : ![3 / 5, 4 / 5] ∈ Pc (1 / 2) :=
+            0 < dot z' (fun s =>
+              y s - dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p s)) →
+          u y < u (dx (fun r : Fin 2 → ℝ => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1) 0 p)) := by
+  set w : (Fin 2 → ℝ) → ℝ :=
+    fun r => if r = ![3 / 5, 4 / 5] then (2 : ℝ) else 1 with hwdef
+  have hq0 : (![3 / 5, 4 / 5] : Fin 2 → ℝ) ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)) :=
     ⟨by norm_num [Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩
-  have hm1 : ![4 / 5, 3 / 5] ∈ Pc (1 / 2) :=
+  have hq1 : (![4 / 5, 3 / 5] : Fin 2 → ℝ) ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)) :=
     ⟨by norm_num [Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩
-  have hvar : ∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
-      ((fun _ => (0 : ℝ)) p - (fun _ => (0 : ℝ)) q) ^ 2 ≤
-        (1 / 8 * (fun _ => (0 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2 := by
-    intro p _ q _
-    simp
-  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ⟨_, hm0⟩, ?_, hvar, ?_⟩
-  · intro h
-    have h1 := (h _ hm0).1
-    norm_num at h1
-  · rintro ⟨u, -, hconc, -, h⟩
-    have hdx0 : dx (fun _ => (0 : ℝ)) 0 ![3 / 5, 4 / 5] = 0 := by
-      funext s
-      simp [dx]
-    have hdx1 : dx (fun _ => (0 : ℝ)) 0 ![4 / 5, 3 / 5] = 0 := by
-      funext s
-      simp [dx]
-    have h0 := (h _ hm0).2.2.1 ![4, -3] (by norm_num [dot, Fin.sum_univ_two]) (by
+  have hwq0 : w ![3 / 5, 4 / 5] = 2 := by simp [hwdef]
+  have hw_of_ne : ∀ r : Fin 2 → ℝ, r ≠ ![3 / 5, 4 / 5] → w r = 1 :=
+    fun r hr => by simp [hwdef, hr]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ⟨_, hq0⟩, ?_, ?_, ?_⟩
+  · intro q _
+    by_cases hq : q = ![3 / 5, 4 / 5] <;> simp [hwdef, hq]
+  · intro hvar
+    have h := hvar _ hq0 _ hq1
+    rw [hwq0, hw_of_ne _ (by
       intro hcon
-      rw [hdx0] at hcon
-      have h2 := congrFun hcon 0
-      norm_num at h2) (fun s => by fin_cases s <;> norm_num)
-    have h1 := (h _ hm1).2.2.1 ![-4, 3] (by norm_num [dot, Fin.sum_univ_two]) (by
-      intro hcon
-      rw [hdx1] at hcon
-      have h2 := congrFun hcon 0
-      norm_num at h2) (fun s => by fin_cases s <;> norm_num)
-    rw [hdx0] at h0
-    rw [hdx1] at h1
-    have hmid := hconc.2 (Set.mem_univ ![4, -3]) (Set.mem_univ ![-4, 3])
-      (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
-      (by norm_num)
-    have heq : (1 / 2 : ℝ) • ![4, -3] + (1 / 2 : ℝ) • ![-4, 3] = (0 : Fin 2 → ℝ) := by
+      have h0 := congrFun hcon 0
+      norm_num at h0)] at h
+    norm_num [Fin.sum_univ_two] at h
+  · rintro ⟨u, hucont, -, -, h⟩
+    have hdxq0 : dx w 0 ![3 / 5, 4 / 5] = ![32 / 25, -24 / 25] := by
       funext s
-      fin_cases s <;> simp <;> norm_num
-    rw [heq] at hmid
-    simp only [smul_eq_mul] at hmid
+      fin_cases s <;> simp [dx, dirk, hwq0] <;> norm_num
+    have hlt : u ![16 / 25, -12 / 25] < u (dx w 0 ![3 / 5, 4 / 5]) :=
+      (h _ hq0).2.2.1 _ (by norm_num [dot, Fin.sum_univ_two]) (by
+        rw [hdxq0]
+        intro hcon
+        have h0 := congrFun hcon 0
+        norm_num at h0) (fun s => by fin_cases s <;> norm_num)
+    set m : ℕ → ℝ := fun n => 2 - 1 / ((n : ℝ) + 2) with hmdef
+    set p : ℕ → Fin 2 → ℝ :=
+      fun n => ![(m n ^ 2 - 1) / (m n ^ 2 + 1), 2 * m n / (m n ^ 2 + 1)] with hpdef
+    have hm_bounds : ∀ n : ℕ, 3 / 2 ≤ m n ∧ m n < 2 := by
+      intro n
+      have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+      have hle : 1 / ((n : ℝ) + 2) ≤ 1 / 2 :=
+        one_div_le_one_div_of_le (by norm_num) (by linarith)
+      have hgt : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
+      simp only [hmdef]
+      constructor <;> linarith
+    have ht_zero : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 2)) atTop (𝓝 0) := by
+      have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
+        (tendsto_add_atTop_nat 1)
+      refine h.congr fun n => ?_
+      simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
+      ring
+    have hm_lim : Tendsto m atTop (𝓝 2) := by
+      simpa [hmdef] using tendsto_const_nhds.sub ht_zero
+    have hp0_lim : Tendsto (fun n => p n 0) atTop (𝓝 (3 / 5)) := by
+      have h := ((hm_lim.pow 2).sub_const (1 : ℝ)).div
+        ((hm_lim.pow 2).add_const (1 : ℝ)) (by norm_num)
+      norm_num at h
+      exact Filter.Tendsto.congr (fun n => by simp [hpdef]) h
+    have hp1_lim : Tendsto (fun n => p n 1) atTop (𝓝 (4 / 5)) := by
+      have h := ((tendsto_const_nhds (x := (2 : ℝ))).mul hm_lim).div
+        ((hm_lim.pow 2).add_const (1 : ℝ)) (by norm_num)
+      norm_num at h
+      exact Filter.Tendsto.congr (fun n => by simp [hpdef]) h
+    have hp_ne : ∀ n : ℕ, p n ≠ ![3 / 5, 4 / 5] := by
+      intro n hcon
+      have hm := hm_bounds n
+      have hden : (0 : ℝ) < m n ^ 2 + 1 := by positivity
+      have hlt : (m n ^ 2 - 1) / (m n ^ 2 + 1) < 3 / 5 := by
+        rw [div_lt_iff₀ hden]
+        nlinarith [mul_pos (sub_pos.mpr hm.2)
+          (show (0 : ℝ) < 2 + m n by linarith [hm.1])]
+      have h0 := congrFun hcon 0
+      simp only [hpdef, Matrix.cons_val_zero] at h0
+      linarith
+    have hp_unit : ∀ n : ℕ, ∑ s, (p n s) ^ 2 = 1 := by
+      intro n
+      have hden : m n ^ 2 + 1 ≠ 0 := ne_of_gt (by positivity)
+      simp only [hpdef, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]
+      field_simp
+      ring
+    have hdxp : ∀ n : ℕ, dx w 0 (p n) = ![1 - (p n 0) ^ 2, -(p n 0 * p n 1)] := by
+      intro n
+      funext s
+      fin_cases s <;> simp [dx, dirk, hw_of_ne _ (hp_ne n)] <;> ring
+    have hdx_lim : Tendsto (fun n => dx w 0 (p n)) atTop (𝓝 ![16 / 25, -12 / 25]) := by
+      have heq : (fun n => dx w 0 (p n)) =
+          fun n => ![1 - (p n 0) ^ 2, -(p n 0 * p n 1)] := funext hdxp
+      rw [heq, tendsto_pi_nhds]
+      intro s
+      fin_cases s
+      · simpa using tendsto_const_nhds.sub (hp0_lim.pow 2)
+      · simpa using (hp0_lim.mul hp1_lim).neg
+    have hev_int : ∀ᶠ n in atTop, ∀ s, 1 / 2 < p n s := by
+      have h0 := hp0_lim.eventually
+        (eventually_gt_nhds (show (1 : ℝ) / 2 < 3 / 5 by norm_num))
+      have h1 := hp1_lim.eventually
+        (eventually_gt_nhds (show (1 : ℝ) / 2 < 4 / 5 by norm_num))
+      filter_upwards [h0, h1] with n hn0 hn1 s
+      fin_cases s
+      · exact hn0
+      · exact hn1
+    have hev_u : ∀ᶠ n in atTop, u (dx w 0 (p n)) < u (dx w 0 ![3 / 5, 4 / 5]) :=
+      hdx_lim.eventually ((hucont.tendsto _).eventually (eventually_lt_nhds hlt))
+    have hdot : ∀ n : ℕ, dot (p n) (dx w 0 ![3 / 5, 4 / 5]) < 0 := by
+      intro n
+      rw [hdxq0]
+      have hm := hm_bounds n
+      have hform : dot (p n) ![32 / 25, -24 / 25] = (8 / 25) * (4 * p n 0 - 3 * p n 1) := by
+        simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+          Matrix.head_cons]
+        ring
+      rw [hform]
+      have hlt : 4 * p n 0 - 3 * p n 1 < 0 := by
+        have hden : (0 : ℝ) < m n ^ 2 + 1 := by positivity
+        have hden' : m n ^ 2 + 1 ≠ 0 := ne_of_gt hden
+        have heq : 4 * ((m n ^ 2 - 1) / (m n ^ 2 + 1)) -
+            3 * (2 * m n / (m n ^ 2 + 1)) =
+            (4 * m n ^ 2 - 6 * m n - 4) / (m n ^ 2 + 1) := by
+          field_simp
+          ring
+        simp only [hpdef, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+        rw [heq]
+        apply div_neg_of_neg_of_pos _ hden
+        nlinarith [mul_pos (sub_pos.mpr hm.2)
+          (show (0 : ℝ) < 2 * m n + 1 by linarith [hm.1])]
+      exact mul_neg_of_pos_of_neg (by norm_num) hlt
+    have hne_dx : ∀ n : ℕ, dx w 0 ![3 / 5, 4 / 5] ≠ dx w 0 (p n) := by
+      intro n hcon
+      have h1 := congrFun hcon 1
+      rw [hdxq0, hdxp n] at h1
+      simp only [Matrix.cons_val_one] at h1
+      have hsum : (p n 0) ^ 2 + (p n 1) ^ 2 = 1 := by
+        simpa [Fin.sum_univ_two] using hp_unit n
+      have hle : p n 0 * p n 1 ≤ 1 / 2 := by
+        nlinarith [sq_nonneg (p n 0 - p n 1), hsum]
+      linarith
+    obtain ⟨n, hn_int, hn_u⟩ := (hev_int.and hev_u).exists
+    have hpPc : p n ∈ (Pc (1 / 2) : Set (Fin 2 → ℝ)) :=
+      ⟨hp_unit n, fun s => (hn_int s).le⟩
+    have hgt := (h _ hpPc).2.2.1 (dx w 0 ![3 / 5, 4 / 5]) (hdot n).le
+      (hne_dx n) hn_int
     linarith
 
 end BoundaryUnique

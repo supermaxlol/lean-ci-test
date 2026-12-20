@@ -169,6 +169,77 @@ theorem single_price_exact [Nonempty I] (p : S → ℝ) (hp : ∀ s, 0 < p s) (Z
     ring
   · exact ku_unique p (c i) hp y (by rw [hdotc i]; exact hy) hne
 
+/-- Non-vacuity witness for `single_price_exact`: the unit price
+`![3 / 5, 4 / 5]`, excess demand `![4, -3]` (Walras: `12 / 5 - 12 / 5 = 0`)
+and two households each endowed with `(3, 3)`, so the aggregate floor
+`-Z = (-4, 3)` is below total endowment `(6, 6)`. Every hypothesis is
+checked and the headline is applied. -/
+theorem witness_single_price_exact :
+    (∀ s : Fin 2, 0 < ![(3 / 5 : ℝ), 4 / 5] s) ∧
+    dot ![(3 / 5 : ℝ), 4 / 5] ![4, -3] = 0 ∧
+    (∀ i : Fin 2, 0 < dot ![(3 / 5 : ℝ), 4 / 5]
+      ((fun _ _ : Fin 2 => (3 : ℝ)) i)) ∧
+    (∀ s : Fin 2, -![(4 : ℝ), -3] s ≤
+      ∑ i : Fin 2, (fun _ _ : Fin 2 => (3 : ℝ)) i s) ∧
+    ∃ c : Fin 2 → Fin 2 → ℝ, (∀ i s, 0 ≤ c i s) ∧
+      (∀ s, ∑ i, (c i s - (fun _ _ : Fin 2 => (3 : ℝ)) i s) = ![(4 : ℝ), -3] s) ∧
+      (∀ i, dot ![(3 / 5 : ℝ), 4 / 5] (c i) =
+        dot ![(3 / 5 : ℝ), 4 / 5] ((fun _ _ : Fin 2 => (3 : ℝ)) i)) ∧
+      ∀ i, ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+        (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+        ∀ y, dot ![(3 / 5 : ℝ), 4 / 5] y ≤
+            dot ![(3 / 5 : ℝ), 4 / 5] ((fun _ _ : Fin 2 => (3 : ℝ)) i) →
+          y ≠ c i → u y < u (c i) := by
+  have hp : ∀ s : Fin 2, 0 < ![(3 / 5 : ℝ), 4 / 5] s :=
+    fun s => by fin_cases s <;> norm_num
+  have hW : dot ![(3 / 5 : ℝ), 4 / 5] ![(4 : ℝ), -3] = 0 := by
+    norm_num [dot, Fin.sum_univ_two]
+  have hpe : ∀ i : Fin 2, 0 < dot ![(3 / 5 : ℝ), 4 / 5]
+      ((fun _ _ : Fin 2 => (3 : ℝ)) i) :=
+    fun _ => by norm_num [dot, Fin.sum_univ_two]
+  have hfloor : ∀ s : Fin 2, -![(4 : ℝ), -3] s ≤
+      ∑ i : Fin 2, (fun _ _ : Fin 2 => (3 : ℝ)) i s :=
+    fun s => by fin_cases s <;> norm_num [Fin.sum_univ_two]
+  exact ⟨hp, hW, hpe, hfloor,
+    single_price_exact ![(3 / 5 : ℝ), 4 / 5] hp ![(4 : ℝ), -3] hW
+      (fun _ _ : Fin 2 => (3 : ℝ)) hpe hfloor⟩
+
+/-- NEGATIVE for `single_price_exact`, dropping the named hypothesis
+`hfloor : ∀ s, -Z s ≤ ∑ i, e i s`. The same price and endowments as the
+witness, but with excess demand `![-8, 6]` (still Walras:
+`-24 / 5 + 24 / 5 = 0`), violates the floor in good `0` (`8 ≤ 6` is
+false), and no nonnegative consumptions can have aggregate excess
+demand `-8` in good `0` against total endowment `6`. -/
+theorem single_price_exact_NEGATIVE :
+    (∀ s : Fin 2, 0 < ![(3 / 5 : ℝ), 4 / 5] s) ∧
+    dot ![(3 / 5 : ℝ), 4 / 5] ![(-8 : ℝ), 6] = 0 ∧
+    (∀ i : Fin 2, 0 < dot ![(3 / 5 : ℝ), 4 / 5]
+      ((fun _ _ : Fin 2 => (3 : ℝ)) i)) ∧
+    ¬ (∀ s : Fin 2, -![(-8 : ℝ), 6] s ≤
+      ∑ i : Fin 2, (fun _ _ : Fin 2 => (3 : ℝ)) i s) ∧
+    ¬ ∃ c : Fin 2 → Fin 2 → ℝ, (∀ i s, 0 ≤ c i s) ∧
+      (∀ s, ∑ i, (c i s - (fun _ _ : Fin 2 => (3 : ℝ)) i s) =
+        ![(-8 : ℝ), 6] s) ∧
+      (∀ i, dot ![(3 / 5 : ℝ), 4 / 5] (c i) =
+        dot ![(3 / 5 : ℝ), 4 / 5] ((fun _ _ : Fin 2 => (3 : ℝ)) i)) ∧
+      ∀ i, ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+        (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+        ∀ y, dot ![(3 / 5 : ℝ), 4 / 5] y ≤
+            dot ![(3 / 5 : ℝ), 4 / 5] ((fun _ _ : Fin 2 => (3 : ℝ)) i) →
+          y ≠ c i → u y < u (c i) := by
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    by norm_num [dot, Fin.sum_univ_two],
+    fun _ => by norm_num [dot, Fin.sum_univ_two], fun h => ?_,
+    fun h => ?_⟩
+  · have h0 := h 0
+    norm_num [Fin.sum_univ_two] at h0
+  · obtain ⟨c, hc, hsum, -, -⟩ := h
+    have h0 := hsum 0
+    norm_num [Fin.sum_univ_two] at h0
+    have hc0 := hc 0 0
+    have hc1 := hc 1 0
+    linarith
+
 end SinglePriceExact
 
 end
@@ -185,3 +256,5 @@ end
 #print axioms SinglePriceExact.ku_le_dot
 #print axioms SinglePriceExact.ku_unique
 #print axioms SinglePriceExact.single_price_exact
+#print axioms SinglePriceExact.witness_single_price_exact
+#print axioms SinglePriceExact.single_price_exact_NEGATIVE

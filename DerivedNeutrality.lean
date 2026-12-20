@@ -183,6 +183,84 @@ theorem optimal_consumption_share (α p : S → ℝ) (hα : ∀ s, 0 < α s)
   have := (hp s).ne'
   field_simp
 
+/-- **Stage 352 witness.**  Concrete two-household, two-good instance applying
+the headline `optimal_demand_ownership_neutral`: common weights
+`α = ![1/2, 1/2]`, prices `p = ![1, 1]`, labour incomes `L = ![1, 1]`, profit
+`π = 2`, and the two ownership distributions `θ = ![1, 0]` and `θ' = ![0, 1]`,
+with each household choosing its Cobb–Douglas bundle, which is a best choice
+by `cd_isBest`.  Every hypothesis holds at these values, and the conclusion is
+that aggregate optimal demand is the same under both distributions, for every
+good. -/
+theorem stage352_witness_optimal_demand_ownership_neutral :
+    ∀ s : Fin 2,
+      (∑ h, (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+        (wealth ![1, 1] ![1, 0] 2 h)) h s) =
+      ∑ h, (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+        (wealth ![1, 1] ![0, 1] 2 h)) h s := by
+  intro s
+  exact optimal_demand_ownership_neutral ![1 / 2, 1 / 2] ![1, 1]
+    (by intro s; fin_cases s <;> norm_num)
+    (by norm_num [Fin.sum_univ_two])
+    (by intro s; fin_cases s <;> norm_num)
+    ![1, 1] ![1, 0] ![0, 1] 2
+    (by norm_num [Fin.sum_univ_two]) (by norm_num [Fin.sum_univ_two])
+    (by intro h; fin_cases h <;> norm_num [wealth])
+    (by intro h; fin_cases h <;> norm_num [wealth])
+    (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![1, 0] 2 h))
+    (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![0, 1] 2 h))
+    (fun h => cd_isBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![1, 0] 2 h)
+      (by intro s; fin_cases s <;> norm_num) (by norm_num [Fin.sum_univ_two])
+      (by intro s; fin_cases s <;> norm_num)
+      (by fin_cases h <;> norm_num [wealth]))
+    (fun h => cd_isBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![0, 1] 2 h)
+      (by intro s; fin_cases s <;> norm_num) (by norm_num [Fin.sum_univ_two])
+      (by intro s; fin_cases s <;> norm_num)
+      (by fin_cases h <;> norm_num [wealth]))
+    s
+
+/-- **Stage 352 NEGATIVE, dropping the named hypothesis
+`hθ' : ∑ h, θ' h = 1` of `optimal_demand_ownership_neutral`.**  Same
+two-household, two-good model, `α = ![1/2, 1/2]`, `p = ![1, 1]`, `L = ![1, 1]`,
+`π = 2`, `θ = ![1, 0]`, but `θ' = ![0, 0]`, whose shares sum to `0`, not `1`.
+Every other hypothesis holds, with each household again choosing its
+Cobb–Douglas bundle, and the conclusion fails for good `0`: aggregate optimal
+demand is `2` under `θ` and `1` under `θ'`.  Composition with earlier stages
+is OPEN here: this module is Mathlib-only and the stage-250 definitions and
+stage-252 lemmas are inlined. -/
+theorem stage352_negative_drop_hθ' :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+      (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s = 1) ∧
+      (∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s) ∧
+      (∑ h, (![1, 0] : Fin 2 → ℝ) h = 1) ∧
+      (∀ h, 0 < wealth ![1, 1] ![1, 0] 2 h) ∧
+      (∀ h, 0 < wealth ![1, 1] ![0, 0] 2 h) ∧
+      (∀ h, IsBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![1, 0] 2 h)
+        ((fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+          (wealth ![1, 1] ![1, 0] 2 h)) h)) ∧
+      (∀ h, IsBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![0, 0] 2 h)
+        ((fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+          (wealth ![1, 1] ![0, 0] 2 h)) h)) ∧
+      ¬ (∑ h, (![0, 0] : Fin 2 → ℝ) h = 1) ∧
+      ¬ ((∑ h, (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+          (wealth ![1, 1] ![1, 0] 2 h)) h 0) =
+        ∑ h, (fun h => cdDemand ![1 / 2, 1 / 2] ![1, 1]
+          (wealth ![1, 1] ![0, 0] 2 h)) h 0) := by
+  refine ⟨by intro s; fin_cases s <;> norm_num, by norm_num [Fin.sum_univ_two],
+    by intro s; fin_cases s <;> norm_num, by norm_num [Fin.sum_univ_two],
+    by intro h; fin_cases h <;> norm_num [wealth],
+    by intro h; fin_cases h <;> norm_num [wealth], ?_, ?_,
+    by norm_num [Fin.sum_univ_two], by norm_num [cdDemand, wealth, Fin.sum_univ_two]⟩
+  · intro h
+    exact cd_isBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![1, 0] 2 h)
+      (by intro s; fin_cases s <;> norm_num) (by norm_num [Fin.sum_univ_two])
+      (by intro s; fin_cases s <;> norm_num)
+      (by fin_cases h <;> norm_num [wealth])
+  · intro h
+    exact cd_isBest ![1 / 2, 1 / 2] ![1, 1] (wealth ![1, 1] ![0, 0] 2 h)
+      (by intro s; fin_cases s <;> norm_num) (by norm_num [Fin.sum_univ_two])
+      (by intro s; fin_cases s <;> norm_num)
+      (by fin_cases h <;> norm_num [wealth])
+
 end DerivedNeutrality
 
 #print axioms DerivedNeutrality.total_wealth
@@ -197,3 +275,5 @@ end DerivedNeutrality
 #print axioms DerivedNeutrality.optimal_demand_ownership_neutral
 #print axioms DerivedNeutrality.optimal_clearing_neutral
 #print axioms DerivedNeutrality.optimal_consumption_share
+#print axioms DerivedNeutrality.stage352_witness_optimal_demand_ownership_neutral
+#print axioms DerivedNeutrality.stage352_negative_drop_hθ'
