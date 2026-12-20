@@ -1049,6 +1049,79 @@ theorem pk_unique_closed_cap {S : Type*} [Fintype S] [DecidableEq S]
     ⟨q0, hsub q0 hq0 hq0b⟩ (fun p hp z hz => rich_band ε' β' p hp.1 hp.2 z hz)
   exact ⟨u, h1, h2, h3, fun p hp hb => h4 p (hsub p hp hb)⟩
 
+/-- **Stage 348 witness.**  Concrete two-good instance applying the headline
+`pk_unique_closed_cap`: `K = 70`, `σ = 1/10`, enlarged band
+`ε' = 2/5 < ε = 1/2 ≤ β = 4/5 < β' = 9/10 < 1`, consumer `k = 0`, with
+`![3/5, 4/5]` a unit price whose coordinates lie in `[ε, β]`.  Every hypothesis
+holds at these values, and the conclusion is the continuous, concave, strictly
+monotone utility whose unique maximiser at every unit price with coordinates in
+the closed range `[1/2, 4/5]` is the weight-`p_k` trade, boundary included. -/
+theorem stage348_witness_pk_unique_closed_cap :
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p : Fin 2 → ℝ, ∑ s, p s ^ 2 = 1 → (∀ s, (1 / 2 : ℝ) ≤ p s ∧ p s ≤ 4 / 5) →
+        WeightPkUnique.dot p (fun s => p 0 * WeightPkUnique.dirk 0 p s) = 0 ∧
+        (∀ y, WeightPkUnique.dot p y ≤ 0 →
+          u y ≤ u (fun s => p 0 * WeightPkUnique.dirk 0 p s)) ∧
+        ∀ y, WeightPkUnique.dot p y ≤ 0 →
+          y ≠ (fun s => p 0 * WeightPkUnique.dirk 0 p s) →
+          u y < u (fun s => p 0 * WeightPkUnique.dirk 0 p s) :=
+  pk_unique_closed_cap 70 (1 / 10) (2 / 5) (9 / 10) (1 / 2) (4 / 5)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+    (by
+      intro a ha0 ha1
+      have h1 : (4 / 25 : ℝ) ≤ a ^ 2 := by nlinarith
+      have h2 : (19 / 100 : ℝ) ≤ 1 - a ^ 2 := by nlinarith
+      nlinarith [mul_le_mul h1 h2 (by norm_num) (sq_nonneg a)])
+    0 ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
+      by intro s; fin_cases s <;> norm_num⟩
+
+/-- **Stage 348 NEGATIVE, dropping the named hypothesis `hε'ε : ε' < ε` of
+`pk_unique_closed_cap`.**  Three goods, `K = 70`, `σ = 1/10`, `ε' = 1/2`,
+`β' = 9/10`, `β = 4/5`, consumer `k = 0`, but `ε = 0`, so `ε' < ε` fails while
+every other hypothesis holds, including a unit price with coordinates in
+`[ε, β]`, namely `p = ![0, 3/5, 4/5]`.  The conclusion fails at that price:
+the weight-`p_0` trade is `0`, the bundle `![1, 0, 0]` is on the budget, and
+strict monotonicity gives it strictly higher utility than `0`, contradicting
+maximality of the trade.  Composition with earlier stages is OPEN here: this
+module is Mathlib-only and repeats stage 347 internally. -/
+theorem stage348_negative_drop_hε'ε :
+    (0 < (1 / 10 : ℝ)) ∧ ((7 : ℝ) ≤ 70 * (1 / 10)) ∧ (0 < (1 / 2 : ℝ)) ∧
+      ((0 : ℝ) ≤ 4 / 5) ∧ ((4 / 5 : ℝ) < 9 / 10) ∧ ((9 / 10 : ℝ) < 1) ∧
+      (∀ a, (1 / 2 : ℝ) ≤ a → a ≤ 9 / 10 →
+        (1 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2)) ∧
+      (∃ q : Fin 3 → ℝ, ∑ s, q s ^ 2 = 1 ∧ ∀ s, (0 : ℝ) ≤ q s ∧ q s ≤ 4 / 5) ∧
+      ¬ ((1 / 2 : ℝ) < 0) ∧
+      ¬ ∃ u : (Fin 3 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+        (∀ y z : Fin 3 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+        ∀ p : Fin 3 → ℝ, ∑ s, p s ^ 2 = 1 → (∀ s, (0 : ℝ) ≤ p s ∧ p s ≤ 4 / 5) →
+          WeightPkUnique.dot p (fun s => p 0 * WeightPkUnique.dirk 0 p s) = 0 ∧
+          (∀ y, WeightPkUnique.dot p y ≤ 0 →
+            u y ≤ u (fun s => p 0 * WeightPkUnique.dirk 0 p s)) ∧
+          ∀ y, WeightPkUnique.dot p y ≤ 0 →
+            y ≠ (fun s => p 0 * WeightPkUnique.dirk 0 p s) →
+            u y < u (fun s => p 0 * WeightPkUnique.dirk 0 p s) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    ?_, ⟨![0, 3 / 5, 4 / 5], by norm_num [Fin.sum_univ_three],
+      by intro s; fin_cases s <;> norm_num⟩, by norm_num, ?_⟩
+  · intro a ha0 ha1
+    have h1 : (1 / 4 : ℝ) ≤ a ^ 2 := by nlinarith
+    have h2 : (19 / 100 : ℝ) ≤ 1 - a ^ 2 := by nlinarith
+    nlinarith [mul_le_mul h1 h2 (by norm_num) (sq_nonneg a)]
+  · rintro ⟨u, -, -, hmono, hu⟩
+    have htrade : (fun s => (![0, 3 / 5, 4 / 5] : Fin 3 → ℝ) 0 *
+        WeightPkUnique.dirk 0 ![0, 3 / 5, 4 / 5] s) = fun _ => 0 := by
+      funext s
+      norm_num
+    have hmax := (hu ![0, 3 / 5, 4 / 5] (by norm_num [Fin.sum_univ_three])
+      (by intro s; fin_cases s <;> norm_num)).2.1 ![1, 0, 0] (by
+      norm_num [WeightPkUnique.dot, Fin.sum_univ_three])
+    rw [htrade] at hmax
+    have hlt := hmono (fun _ => 0) ![1, 0, 0]
+      (by intro s; fin_cases s <;> norm_num) ⟨0, by norm_num⟩
+    linarith
+
 end PkExplicit
 
 end
@@ -1100,3 +1173,5 @@ end
 #print axioms PkExplicit.pk_unique_explicit
 #print axioms PkExplicit.rich_band
 #print axioms PkExplicit.pk_unique_closed_cap
+#print axioms PkExplicit.stage348_witness_pk_unique_closed_cap
+#print axioms PkExplicit.stage348_negative_drop_hε'ε
