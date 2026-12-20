@@ -1,6 +1,6 @@
 import ProfileUnique
 
-/-! Stage 707 (draft): a selection rule for the anticipated vote profile (684/697's open item).
+/-! Stage 707: a selection rule for the anticipated vote profile (684/697's open item).
 
 697 showed the foreseen profile need not be unique (self-fulfilling favourites) and is unique under contracting
 favourites. Here, without any contraction, genericity or continuity: if voting weights do not depend on the

@@ -26,6 +26,8 @@ probabilities `p j`. The saver keeps a fraction `s` of wealth each date.
 * `saving_continuous_R`: the saving rate is a continuous function of the sure return `R > 0`,
   through `κ` alone. No function-space fixed point is needed to know how the rate moves with
   the price.
+* `precautionary_needs_gamma_NEGATIVE` (NEGATIVE): at `γ = 1 / 2`, risk lowers saving. The
+  precautionary inequality for `γ > 1` fails.
 
 **What this closes.** Stage 1042 proved the risk result for log utility only. This stage gives
 the sign of the risk effect at every CRRA level.
@@ -193,8 +195,63 @@ theorem saving_continuous_R {γ β : ℝ} (hγ : 0 < γ) {p ρ : J → ℝ} (hp 
   · intro x hx
     exact Or.inr (by positivity)
 
+/-- NEGATIVE. Drop `γ > 1` in `precautionary`.
+Take `γ = 1 / 2`, `β = 1 / 4` and `R = 1`.
+The shock is `1` or `4`, each with probability `1 / 2`.
+Both hypotheses hold. Saving under risk is below saving under the sure mean. -/
+theorem precautionary_needs_gamma_NEGATIVE :
+    CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4] ∧
+      CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ))
+        (sure (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4]) ∧
+      ¬ (1 : ℝ) < 1 / 2 ∧
+      ¬ sstar (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ))
+          (sure (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4]) ≤
+        sstar (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4] := by
+  have hp1 : ∑ _j : Fin 2, (1 / 2 : ℝ) = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hmean : ∑ j : Fin 2, (1 / 2 : ℝ) * ![1, 4] j = 5 / 2 := by
+    norm_num [Fin.sum_univ_two]
+  have hsqrt4 : (4 : ℝ) ^ ((1 : ℝ) / 2) = 2 := by
+    rw [← Real.sqrt_eq_rpow, show (4 : ℝ) = 2 ^ 2 by norm_num,
+      Real.sqrt_sq (by norm_num)]
+  have hkap : kap (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4] = 3 / 8 := by
+    unfold kap
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      ]
+    norm_num [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, hsqrt4]
+  have hkapsure : kap (1 / 2) (1 / 4) 1 (fun _ : Fin 2 => (1 / 2 : ℝ))
+      (sure (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4]) =
+      (1 / 4) * (5 / 2 : ℝ) ^ ((1 : ℝ) / 2) := by
+    rw [kap_sure hp1, hmean]
+    norm_num [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num]
+  have hsqrt : (5 / 2 : ℝ) ^ ((1 : ℝ) / 2) < 2 := by
+    rw [← Real.sqrt_eq_rpow, Real.sqrt_lt' (by norm_num)]
+    norm_num
+  have H : CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1
+      (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4] :=
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num, fun _ => by norm_num, hp1,
+      fun j => by fin_cases j <;> norm_num, by rw [hkap]; norm_num⟩
+  have Hs : CRRAValueIteration.Hyp (1 / 2) (1 / 4) 1
+      (fun _ : Fin 2 => (1 / 2 : ℝ))
+      (sure (fun _ : Fin 2 => (1 / 2 : ℝ)) ![1, 4]) :=
+    ⟨by norm_num, by norm_num, by norm_num, by norm_num, fun _ => by norm_num, hp1,
+      fun j => by
+        show 0 < ∑ i : Fin 2, (1 / 2 : ℝ) * ![1, 4] i
+        rw [hmean]
+        norm_num,
+      by rw [hkapsure]; linarith⟩
+  refine ⟨H, Hs, by norm_num, ?_⟩
+  rw [sstar_eq Hs, sstar_eq H, hkap, hkapsure,
+    show (1 : ℝ) / (1 / 2) = 2 by norm_num, Real.rpow_two, Real.rpow_two]
+  have hsq : ((1 / 4 : ℝ) * (5 / 2 : ℝ) ^ ((1 : ℝ) / 2)) ^ 2 = 5 / 32 := by
+    rw [mul_pow, ← Real.sqrt_eq_rpow, Real.sq_sqrt (by norm_num)]
+    norm_num
+  rw [hsq]
+  norm_num
+
 end CRRAPrecaution
 
+#print axioms CRRAPrecaution.precautionary_needs_gamma_NEGATIVE
 #print axioms CRRAPrecaution.sstar_eq
 #print axioms CRRAPrecaution.sstar_strictMono
 #print axioms CRRAPrecaution.moment_ge

@@ -1,7 +1,7 @@
 import SelectProfile
 import NetMaster
 
-/-! Stage 712 (draft): the retention rate chosen by a vote (689's open item; A2 of CLOSE_PLAN).
+/-! Stage 712: the retention rate chosen by a vote (689's open item; A2 of CLOSE_PLAN).
 
 689/702/703 took the share `λ` of the protection surplus carried as reserve as GIVEN. 711 allows any rule
 `Λ(state, shock, realised state) ∈ [0, 1]`. Here the rule is a vote: each household `k` has an ideal retention
@@ -18,7 +18,7 @@ single-peaked at `t_k`.
 
 Not claimed: derivation of the ideal rates `t_k` from households' intertemporal problems (they are taken as
 state-dependent primitives); strategic voting.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Ideal retention rates, weights and single peaked preferences are supplied. Deriving ideal points from household optimisation is OPEN. Later stages partly close it.
 Update 2026-12-02: partly closed by later stages: ideal points taken as given (723, 745). The rest stays OPEN.
 -/
 noncomputable section

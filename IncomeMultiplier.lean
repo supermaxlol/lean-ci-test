@@ -1,6 +1,6 @@
 import OverlapUniqueness
 
-/-! Stage 728 (draft): why reserve income breaks the planner route to equilibrium (A3, 713's open item).
+/-! Stage 728: why reserve income breaks the planner route to equilibrium (A3, 713's open item).
 
 Without income, a log (Kelly) household's spending at its reservation prices is exactly its savings
 (`Σ_j u_j · resv_j = S`, OverlapUniqueness/`resv_budget`), because `Σ_s π_s W_s / W_s = 1`. That identity is what
@@ -14,7 +14,7 @@ So with income, decentralising the planner needs household weights `S_h / φ_h`,
 allocation: a fixed point in the weights (Negishi), not 492's direct argument. Equilibrium existence with reserve
 income therefore stays OPEN; the storage asset (698/JointFailure) remains the proved route. This stage records the
 exact obstruction.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: A3 equilibrium with reserve income (748, 749).
 Update 2026-12-02: equilibrium with reserve income is proved in 748/749. Storage is no longer the only proved route.
 -/

@@ -266,6 +266,58 @@ theorem welfare (γ β G e1 e2 m : ℝ) (u : ℝ → ℝ)
   simp only [sub_zero, mul_zero, add_zero] at this
   exact ⟨this, by nlinarith [mul_pos hG hm0]⟩
 
+/-- Non-vacuity witness for `exists_iff`: log utility (`γ = 1`), `β = 1`,
+population growth `G = 2`, endowments `e1 = 2`, `e2 = 1`. The Samuelson
+condition `2⁻¹ < 2` holds, every hypothesis is checked, the headline gives
+a stationary monetary equilibrium, and `mon_eq_unique` shows it is the only
+one. -/
+theorem witness_exists_iff :
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    Samuelson 1 1 2 2 1 ∧
+    ∃ m, IsMonEq Real.log 1 2 2 1 m ∧
+      ∀ m' : ℝ, IsMonEq Real.log 1 2 2 1 m' → m = m' := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c := by
+    intro c hc
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  have hS : Samuelson 1 1 2 2 1 := by
+    unfold Samuelson
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one, Real.one_rpow]
+    norm_num
+  obtain ⟨m, hm⟩ := (exists_iff 1 1 2 2 1 Real.log hu (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)).2 hS
+  exact ⟨hu, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, hS,
+    m, hm, fun m' hm' => mon_eq_unique 1 1 2 2 1 m m' Real.log hu (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) hm hm'⟩
+
+/-- NEGATIVE for `exists_iff`, dropping the named hypothesis `hγ : 0 < γ`.
+With `γ = 0` and linear utility `u = id` (so `u' c = 1 = c ^ 0`), the same
+`β = 1`, `G = 2`, `e1 = 2`, `e2 = 1` satisfy every other hypothesis and
+the Samuelson condition `1 < 2`, but there is no monetary equilibrium:
+lifetime utility `U s = 3 + s` is strictly increasing on `s < e1`, so the
+supremum at `s = e1` is never attained. Hence the stated equivalence
+fails. -/
+theorem exists_iff_NEGATIVE :
+    (∀ c : ℝ, 0 < c → HasDerivAt id (c ^ (-(0 : ℝ))) c) ∧
+    ¬ (0 < (0 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (2 : ℝ)) ∧
+    (0 < (1 : ℝ)) ∧
+    Samuelson 0 1 2 2 1 ∧
+    ¬ ((∃ m, IsMonEq id 1 2 2 1 m) ↔ Samuelson 0 1 2 2 1) := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt id (c ^ (-(0 : ℝ))) c := by
+    intro c _
+    simpa using hasDerivAt_id c
+  have hS : Samuelson 0 1 2 2 1 := by
+    unfold Samuelson
+    simp
+  refine ⟨hu, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    hS, fun h => ?_⟩
+  obtain ⟨m, hm⟩ := h.2 hS
+  have hopt := hm.2.2 ((m + 2) / 2) (by linarith [hm.1]) (by linarith [hm.2.1])
+  unfold U at hopt
+  dsimp only [id] at hopt
+  linarith [hm.2.1]
+
 end OLGMoney
 
 end
@@ -281,3 +333,5 @@ end
 #print axioms OLGMoney.exists_iff
 #print axioms OLGMoney.mon_eq_unique
 #print axioms OLGMoney.welfare
+#print axioms OLGMoney.witness_exists_iff
+#print axioms OLGMoney.exists_iff_NEGATIVE

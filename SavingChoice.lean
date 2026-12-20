@@ -1,6 +1,6 @@
 import OverlapUniqueness
 
-/-! Stage 493 (draft): the saving rate is a household choice.
+/-! Stage 493: the saving rate is a household choice.
 
 A household with resources `y > 0` consumes `c > 0` now and buys units `v ≥ 0` at prices `q`, with
 `c + q·v ≤ y`. It values `log c + γ Σ_s π_s log W_s(v)`, where `γ > 0` weights the wealth it carries

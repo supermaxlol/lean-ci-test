@@ -174,6 +174,24 @@ alias full_run_1033 := ReserveExit.full_run_fails
 /-- Stage 1033: short reserves give a run incentive. -/
 alias run_incentive_1033 := ReserveExit.run_incentive
 
+/-- Connect witness (Stage 1067): `waterfall_sum` at pool 5, claims `[3, 4]`:
+the waterfall pays `[3, 2]`, totalling the pool. -/
+theorem witness_waterfall_sum :
+    waterfall 5 [3, 4] = [3, 2] ∧ (waterfall 5 [3, 4]).sum = 5 := by
+  refine ⟨by decide, ?_⟩
+  have h := waterfall_sum 5 [3, 4]
+  norm_num at h ⊢
+  exact h
+
+/-- Connect NEGATIVE (Stage 1067): dropping the named hypothesis `hpay`
+(total payment within assets) in `par_trilemma` breaks its conclusion in the
+same two-holder model: paying `![10, 10]` against claims `![5, 5]` with
+assets `0` leaves nobody below par. -/
+theorem par_trilemma_NEGATIVE :
+    ¬ ∃ i ∈ ({0, 1} : Finset (Fin 2)), (![10, 10] : Fin 2 → ℝ) i < ![5, 5] i := by
+  rintro ⟨i, -, hi⟩
+  fin_cases i <;> norm_num at hi
+
 end FinancingClaims
 
 #print axioms FinancingClaims.assign_keeps
@@ -197,3 +215,5 @@ end FinancingClaims
 #print axioms FinancingClaims.pro_rata_502
 #print axioms FinancingClaims.full_run_1033
 #print axioms FinancingClaims.run_incentive_1033
+#print axioms FinancingClaims.witness_waterfall_sum
+#print axioms FinancingClaims.par_trilemma_NEGATIVE

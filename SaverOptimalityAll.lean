@@ -349,19 +349,19 @@ Convergence is the inlined stage-264 `rule_value`, then the headline is
 applied. -/
 theorem witness_rule_optimal_all :
     (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
-    (∀ t, 0 < (1 / 2 : ℝ) ^ t) ∧
-    (∀ t, (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t) ∧
-    (∀ t, 2 * (1 / 2 : ℝ) ^ (t + 1) = 1 * (2 * (1 / 2 : ℝ) ^ t - (1 / 2 : ℝ) ^ t)) ∧
+    (∀ (t : ℕ), 0 < (1 / 2 : ℝ) ^ t) ∧
+    (∀ (t : ℕ), (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t) ∧
+    (∀ (t : ℕ), 2 * (1 / 2 : ℝ) ^ (t + 1) = 1 * (2 * (1 / 2 : ℝ) ^ t - (1 / 2 : ℝ) ^ t)) ∧
     Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
         (1 / 2 : ℝ) ^ t * Real.log ((1 / 2 : ℝ) ^ t)) atTop
       (𝓝 (saverValue (1 / 2) 1 2)) ∧
     saverValue (1 / 2) 1 2 ≤ saverValue (1 / 2) 1 (2 * (1 / 2 : ℝ) ^ 0) := by
-  have hc : ∀ t, 0 < (1 / 2 : ℝ) ^ t := fun t => by positivity
-  have hcW : ∀ t, (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t := by
+  have hc : ∀ (t : ℕ), 0 < (1 / 2 : ℝ) ^ t := fun t => by positivity
+  have hcW : ∀ (t : ℕ), (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t := by
     intro t
     have h := hc t
     linarith
-  have hW : ∀ t, 2 * (1 / 2 : ℝ) ^ (t + 1)
+  have hW : ∀ (t : ℕ), 2 * (1 / 2 : ℝ) ^ (t + 1)
       = 1 * (2 * (1 / 2 : ℝ) ^ t - (1 / 2 : ℝ) ^ t) := by
     intro t
     rw [pow_succ]
@@ -387,9 +387,9 @@ to `0`, while `saverValue (1/2) 1 1 = -4 * Real.log 2 < 0`, so the
 conclusion fails. -/
 theorem rule_optimal_all_NEGATIVE :
     (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
-    (∀ t, 0 < (1 : ℝ)) ∧
-    ¬ (∀ t, (1 : ℝ) < 1 - (t : ℝ)) ∧
-    (∀ t, 1 - ((t + 1 : ℕ) : ℝ) = 1 * (1 - (t : ℝ) - 1)) ∧
+    (∀ (_t : ℕ), 0 < (1 : ℝ)) ∧
+    ¬ (∀ (t : ℕ), (1 : ℝ) < 1 - (t : ℝ)) ∧
+    (∀ (t : ℕ), 1 - ((t + 1 : ℕ) : ℝ) = 1 * (1 - (t : ℝ) - 1)) ∧
     Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
         (1 / 2 : ℝ) ^ t * Real.log 1) atTop (𝓝 0) ∧
     ¬ (0 : ℝ) ≤ saverValue (1 / 2) 1 (1 - ((0 : ℕ) : ℝ)) := by

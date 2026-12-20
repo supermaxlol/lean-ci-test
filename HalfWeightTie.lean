@@ -1,6 +1,6 @@
 import UndefeatedUnique
 
-/-! Stage 773 (draft): the half-weight knife edge of 658 is a genuine non-uniqueness (NEGATIVE; closes 658's
+/-! Stage 773: the half-weight knife edge of 658 is a genuine non-uniqueness (NEGATIVE; closes 658's
 open item).
 
 658 proved the undefeated pooling rate is unique when no coalition holds exactly half the weight. Here the

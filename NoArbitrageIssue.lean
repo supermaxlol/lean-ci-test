@@ -134,6 +134,42 @@ theorem unitValue_pstar (V0 γ lam : ℝ) (hγ : 0 ≤ γ) (hl1 : lam ≤ 1) :
     unitValue V0 γ lam (pstar V0 γ lam) = pstar V0 γ lam :=
   (noArb_iff V0 γ lam _ hγ hl1).2 rfl
 
+
+/-- Batch H witness and composition: firm value `3`, issue size `1`
+and sold fraction `1 / 2` give no-arbitrage price `2`. The headlines
+`noArb_iff`, `below_profitable`, `above_unprofitable` and
+`dilution_equals_grant` are applied at prices `1`, `2` and `3`. -/
+theorem no_arbitrage_witness_composition :
+    unitValue 3 1 (1 / 2) 2 = 2 ∧
+      (1 : ℝ) < unitValue 3 1 (1 / 2) 1 ∧
+      unitValue 3 1 (1 / 2) 3 < 3 ∧
+      (3 : ℝ) - pstar 3 1 (1 / 2) = (1 - 1 / 2) * 1 * pstar 3 1 (1 / 2) := by
+  have hpstar : pstar 3 1 (1 / 2) = 2 := by
+    unfold pstar
+    norm_num
+  refine ⟨?_, ?_, ?_, dilution_equals_grant 3 1 (1 / 2)
+    (by norm_num) (by norm_num)⟩
+  · have h := (noArb_iff 3 1 (1 / 2) 2 (by norm_num) (by norm_num)).2
+    rw [hpstar] at h
+    exact h rfl
+  · have h := below_profitable 3 1 (1 / 2) 1 (by norm_num)
+      (by norm_num) (by rw [hpstar]; norm_num)
+    exact h
+  · have h := above_unprofitable 3 1 (1 / 2) 3 (by norm_num)
+      (by norm_num) (by rw [hpstar]; norm_num)
+    exact h
+
+/-- Batch H NEGATIVE: dropping `lam <= 1` in the same issue model,
+with sold fraction `3`, a price below the formula price is not
+profitable. The sign conclusion of `below_profitable` fails. -/
+theorem below_price_not_profitable_without_lam_bound_NEGATIVE :
+    ¬ (-4 : ℝ) < unitValue 3 1 3 (-4) := by
+  unfold unitValue
+  norm_num
+
+#print axioms NoArbitrageIssue.no_arbitrage_witness_composition
+#print axioms NoArbitrageIssue.below_price_not_profitable_without_lam_bound_NEGATIVE
+
 end NoArbitrageIssue
 
 end

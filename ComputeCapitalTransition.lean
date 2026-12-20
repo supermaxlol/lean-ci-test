@@ -43,7 +43,7 @@ the initial stock `Kc0`, and the taste share `θ` of Stage 1146. **Derived:** sp
   stock-flow identity `Kc (t+1) = Kc t - (worn + retired + obsoleted) + I_t`. This is the
   identity Stage 1148's register reconciles against.
 * `kc_nonneg`: the stock never goes negative when the total outflow rate is at most one.
-* `kc_explicit`: the path in closed form — surviving initial stock plus each date's investment
+* `kc_explicit`: the path in closed form: surviving initial stock plus each date's investment
   worn down by the outflow rates since it was installed.
 * `capital_accounting`: over any horizon, closing stock plus total outflow equals opening
   stock plus total investment. Capital is conserved in the accounting sense.
@@ -62,7 +62,7 @@ the initial stock `Kc0`, and the taste share `θ` of Stage 1146. **Derived:** sp
 
 **Built on.** Stage 1146 (`M`, `spending_derived`, `spending_pos`, `no_compute_demand`),
 Stage 1131 (`Ks`, `converges`), Stage 1130 (`Yp`, `Yp_pos`, `output_one`), Stage 1073
-(`CapacityReplacement.K` with given constant investment — here investment is derived and
+(`CapacityReplacement.K` with given constant investment: here investment is derived and
 date-varying and the outflow rate is time-varying, so the path is new), Stage 1125 (hardware
 price `q`, wear `δh`), Stage 1138 (obsolescence as a distinct loss channel).
 
@@ -70,7 +70,7 @@ price `q`, wear `δh`), Stage 1138 (obsolescence as a distinct loss channel).
 the stated economy, but `λ`, `q` and the outflow-rate paths are supplied, not chosen or priced
 inside the economy; goods capital still depreciates fully and utility is log (Stage 1146);
 compute is still a consumption good, not an input to goods production; the resource cost
-`(1 - λ) M_t` is carried explicitly but not yet taken out of goods output; who owns `Kc`, and
+`(1 - λ) M_t` is carried explicitly but not taken out of goods output; who owns `Kc`, and
 the operator-level register behind the aggregate outflows, are Stage 1148.
 
 **Not claimed.** Any number about a real economy.

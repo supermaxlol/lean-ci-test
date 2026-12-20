@@ -1,6 +1,6 @@
 import PooledLoop
 
-/-! Stage 682 (draft): the menu of projects is determined by the loop.
+/-! Stage 682: the menu of projects is determined by the loop.
 
 In stages 507–681 the set of projects `J` is fixed. Here the projects open at a date are a function of installed
 capacity: `Av X ⊆ J`. The date's setup is `P X`, a stage-507 setup on the projects in `Av X` only. The period is
@@ -23,7 +23,7 @@ from outside.
 Not claimed: resale or salvage of written-off units (failure-priced wind-down with recovery is 683); projects
 opening because of prices rather than capacity; a menu that never shrinks (capacity can fall through depreciation,
 and then projects can close).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

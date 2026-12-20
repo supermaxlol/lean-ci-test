@@ -42,6 +42,11 @@ object.
 **The theorem.** `main` is the conjunction of `exists_unique`, `stationary`, `converges`,
 `derived`, `floor` and `balanced`, for a valid economy with `λ < 1`.
 
+* `main_witness`: one concrete two-type economy with `lam = 1 / 2 < 1` meets every
+  hypothesis. The full conclusion of `main` holds for it.
+* `main_NEGATIVE_hK0`: the same economy with `K0 = 0` meets every other hypothesis.
+  No equilibrium starts there. So `hK0` cannot be dropped.
+
 Status: **PARTIAL.** Every component is **PROVED** for the economy of Stage 1024. That economy
 has a constant saving share `s` and given fractions `κ_i`, and the hours decision uses the given
 incomes `m_i`. These are the two places where the theorem is partial.
@@ -215,6 +220,126 @@ theorem main (V : e.Valid) (hl : e.lam < 1) :
     fun _ _ _ _ _ _ _ S _ _ _ _ _ _ _ E => converges V hl S E,
     fun _ _ _ _ _ _ _ E t => derived V E t, floor V hl, balanced V hl⟩
 
+/-- The concrete two-type economy for the witness. It has distinct saving
+fractions, one wage-only type and `lam = 1 / 2 < 1`. -/
+noncomputable def witnessEcon : ProductiveOwnershipEconomy (Fin 2) where
+  μ := ![1, 1]
+  φ := ![1, 2]
+  m := ![0, 1]
+  κ := ![1, 2]
+  i0 := 0
+  A := 2
+  α := 1 / 2
+  δ := 1 / 4
+  s := 1 / 2
+  lam := 1 / 2
+  g := 0
+  K0 := 1
+  x0 := ![1 / 2, 1 / 2]
+
+theorem witnessEcon_valid : witnessEcon.Valid where
+  hμ := by intro i; fin_cases i <;> norm_num [witnessEcon]
+  hm := by intro i; fin_cases i <;> norm_num [witnessEcon]
+  hφ := by intro i; fin_cases i <;> norm_num [witnessEcon]
+  hκ := by intro i; fin_cases i <;> norm_num [witnessEcon]
+  hα := by norm_num [witnessEcon]
+  hα1 := by norm_num [witnessEcon]
+  hA := by norm_num [witnessEcon]
+  hm0 := by norm_num [witnessEcon]
+  hμ0 := by norm_num [witnessEcon]
+  hδ := by norm_num [witnessEcon]
+  hδ1 := by norm_num [witnessEcon]
+  hs := by norm_num [witnessEcon]
+  hs1 := by norm_num [witnessEcon]
+  hl0 := by norm_num [witnessEcon]
+  hl1 := by norm_num [witnessEcon]
+  hg := by norm_num [witnessEcon]
+  hdg := by norm_num [witnessEcon]
+  hK0 := by norm_num [witnessEcon]
+  hx0 := by
+    refine ⟨fun i => ?_, ?_⟩
+    · fin_cases i <;> norm_num [witnessEcon]
+    · norm_num [witnessEcon, Fin.sum_univ_two]
+
+/-- **Witness for `main`.** One concrete economy satisfies every hypothesis,
+with `lam = 1 / 2 < 1`. The full conclusion of `main` holds for it. The proof
+applies `main` by name. -/
+theorem main_witness :
+    ∃ e : ProductiveOwnershipEconomy (Fin 2),
+      e.Valid ∧ e.lam = 1 / 2 ∧ e.lam < 1 ∧ e.κ 0 < e.κ 1 ∧ 0 < e.m 1 ∧
+      e.m e.i0 = 0 ∧ 0 < e.K0 ∧
+      ((∃ K L w r γ : ℕ → ℝ, ∃ ℓ x : ℕ → Fin 2 → ℝ,
+        e.Equilibrium K L w r γ ℓ x ∧ K 0 = e.K0 ∧ x 0 = e.x0) ∧
+      ∀ K L w r γ K' L' w' r' γ' : ℕ → ℝ, ∀ ℓ x ℓ' x' : ℕ → Fin 2 → ℝ,
+        e.Equilibrium K L w r γ ℓ x → K 0 = e.K0 → x 0 = e.x0 →
+        e.Equilibrium K' L' w' r' γ' ℓ' x' → K' 0 = e.K0 → x' 0 = e.x0 →
+          K = K' ∧ L = L' ∧ w = w' ∧ r = r' ∧ γ = γ' ∧ ℓ = ℓ' ∧ x = x') ∧
+      ((∃ K L w r γ : ℝ, ∃ ℓ x : Fin 2 → ℝ,
+          e.Stationary K L w r γ ℓ x ∧ γ = e.δ / (1 - e.δ)) ∧
+      ∀ K L w r γ K' L' w' r' γ' : ℝ, ∀ ℓ x ℓ' x' : Fin 2 → ℝ,
+        e.Stationary K L w r γ ℓ x → e.Stationary K' L' w' r' γ' ℓ' x' →
+          K = K' ∧ L = L' ∧ w = w' ∧ r = r' ∧ γ = γ' ∧ ℓ = ℓ' ∧ x = x') ∧
+      (∀ Ks Ls ws rs γs : ℝ, ∀ ℓs xs : Fin 2 → ℝ,
+        e.Stationary Ks Ls ws rs γs ℓs xs →
+      ∀ K L w r γ : ℕ → ℝ, ∀ ℓ x : ℕ → Fin 2 → ℝ, e.Equilibrium K L w r γ ℓ x →
+        Tendsto K atTop (𝓝 Ks) ∧ Tendsto L atTop (𝓝 Ls) ∧ Tendsto w atTop (𝓝 ws) ∧
+        Tendsto r atTop (𝓝 rs) ∧ Tendsto γ atTop (𝓝 (e.δ / (1 - e.δ))) ∧
+        ∀ i, Tendsto (fun t => x t i) atTop (𝓝 (xs i))) ∧
+      (∀ K L w r γ : ℕ → ℝ, ∀ ℓ x : ℕ → Fin 2 → ℝ, e.Equilibrium K L w r γ ℓ x → ∀ t,
+        L t = e.labourAt (K t) ∧ (∀ i, ℓ t i = lopt (w t) (e.m i) (e.φ i)) ∧
+        output e.A e.α (K t) (L t) = e.derivedOutput (K t) ∧ 0 < e.derivedOutput (K t) ∧
+        w t * L t + r t * K t = e.derivedOutput (K t)) ∧
+      ((∀ K L w r γ : ℕ → ℝ, ∀ ℓ x : ℕ → Fin 2 → ℝ, e.Equilibrium K L w r γ ℓ x → ∀ t i,
+        cc (Fin 2) (γ t) e.lam / (1 + γ t) ≤ x (t + 1) i ∧
+          0 < cc (Fin 2) (γ t) e.lam / (1 + γ t)) ∧
+      ∀ Ks Ls ws rs γs : ℝ, ∀ ℓs xs : Fin 2 → ℝ, e.Stationary Ks Ls ws rs γs ℓs xs → ∀ i,
+        (1 - e.lam) * e.δ / (Fintype.card (Fin 2) : ℝ) ≤ xs i ∧
+          0 < (1 - e.lam) * e.δ / (Fintype.card (Fin 2) : ℝ)) ∧
+      ((∃ ks Ls ws rs γs : ℝ, ∃ ℓs xs : Fin 2 → ℝ,
+        e.DetrendedStationary ks Ls ws rs γs ℓs xs ∧
+        e.GrowthEquilibrium (fun t => ks * tech e.g t) (fun _ => Ls)
+          (fun t => ws * tech e.g t) (fun _ => rs) (fun _ => γs) (fun _ => ℓs)
+          (fun _ => xs) ∧
+        γs = (e.δ + e.g) / (1 - e.δ) ∧
+        ∀ t, output e.A e.α (ks * tech e.g t) (tech e.g t * Ls) =
+          output e.A e.α ks Ls * tech e.g t) ∧
+      ∀ ks Ls ws rs γs : ℝ, ∀ ℓs xs : Fin 2 → ℝ, e.DetrendedStationary ks Ls ws rs γs ℓs xs →
+      ∀ K L w r γ : ℕ → ℝ, ∀ ℓ x : ℕ → Fin 2 → ℝ, e.GrowthEquilibrium K L w r γ ℓ x →
+        Tendsto (fun t => K t / tech e.g t) atTop (𝓝 ks) ∧ Tendsto L atTop (𝓝 Ls) ∧
+        Tendsto (fun t => w t / tech e.g t) atTop (𝓝 ws) ∧ Tendsto r atTop (𝓝 rs) ∧
+        Tendsto γ atTop (𝓝 ((e.δ + e.g) / (1 - e.δ))) ∧
+        (∀ i, Tendsto (fun t => x t i) atTop (𝓝 (xs i))) ∧
+        Tendsto (fun t => K (t + 1) / K t) atTop (𝓝 (1 + e.g))) :=
+  ⟨witnessEcon, witnessEcon_valid, by norm_num [witnessEcon],
+    by norm_num [witnessEcon], by norm_num [witnessEcon], by norm_num [witnessEcon],
+    by norm_num [witnessEcon], by norm_num [witnessEcon],
+    main witnessEcon_valid (by norm_num [witnessEcon])⟩
+
+/-- **NEGATIVE for `main`, dropping `hK0`.** The same economy with `K0 = 0`.
+Every other `Valid` field holds. Also `lam < 1` holds. But no equilibrium
+starts at `K 0 = 0`. An equilibrium has positive capital at every date. So
+component one of `main` fails without `hK0`. -/
+theorem main_NEGATIVE_hK0 :
+    ∃ e : ProductiveOwnershipEconomy (Fin 2),
+      (∀ i, 0 ≤ e.μ i) ∧ (∀ i, 0 ≤ e.m i) ∧ (∀ i, 0 < e.φ i) ∧
+      (∀ i, 0 < e.κ i) ∧ 0 < e.α ∧ e.α < 1 ∧ 0 < e.A ∧ e.m e.i0 = 0 ∧
+      0 < e.μ e.i0 ∧ 0 < e.δ ∧ e.δ < 1 ∧ 0 < e.s ∧ e.s < 1 ∧
+      0 ≤ e.lam ∧ e.lam ≤ 1 ∧ e.lam < 1 ∧ 0 < 1 + e.g ∧ 0 < e.δ + e.g ∧
+      VotedOwnership.Simplex e.x0 ∧ e.K0 = 0 ∧
+      ¬ ∃ K L w r γ : ℕ → ℝ, ∃ ℓ x : ℕ → Fin 2 → ℝ,
+        e.Equilibrium K L w r γ ℓ x ∧ K 0 = e.K0 ∧ x 0 = e.x0 := by
+  refine ⟨{ witnessEcon with K0 := 0 }, witnessEcon_valid.hμ, witnessEcon_valid.hm,
+    witnessEcon_valid.hφ, witnessEcon_valid.hκ, witnessEcon_valid.hα,
+    witnessEcon_valid.hα1, witnessEcon_valid.hA, witnessEcon_valid.hm0,
+    witnessEcon_valid.hμ0, witnessEcon_valid.hδ, witnessEcon_valid.hδ1,
+    witnessEcon_valid.hs, witnessEcon_valid.hs1, witnessEcon_valid.hl0,
+    witnessEcon_valid.hl1, by norm_num [witnessEcon], witnessEcon_valid.hg,
+    witnessEcon_valid.hdg, witnessEcon_valid.hx0, rfl, ?_⟩
+  rintro ⟨K, _L, _w, _r, _γ, _ℓ, _x, hE, hK0, -⟩
+  have hpos := hE.K_pos 0
+  rw [hK0] at hpos
+  exact lt_irrefl 0 hpos
+
 end MainExistence
 
 #print axioms MainExistence.exists_unique
@@ -226,3 +351,6 @@ end MainExistence
 #print axioms MainExistence.balanced
 #print axioms MainExistence.patient_limit
 #print axioms MainExistence.main
+#print axioms MainExistence.witnessEcon_valid
+#print axioms MainExistence.main_witness
+#print axioms MainExistence.main_NEGATIVE_hK0

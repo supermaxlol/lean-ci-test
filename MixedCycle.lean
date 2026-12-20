@@ -1,7 +1,7 @@
 import MixedCrra
 import CrraCycle
 
-/-! Stage 517 (draft): the recurring cycle with any constant relative risk aversion.
+/-! Stage 517: the recurring cycle with any constant relative risk aversion.
 
 The cycle of stage 508, with household risk aversions `1 + δ_h`, `δ_h > −1`, above, at and below one together.
 Consumption now and wealth later are valued by `log c + γ Val`, where `Val` is the log certainty equivalent of stage 516.

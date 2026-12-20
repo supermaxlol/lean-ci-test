@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 736 (draft): the INFINITE-horizon problem (708/726's open item).
+/-! Stage 736: the INFINITE-horizon problem (708/726's open item).
 
 State `x` in any topological space, actions in a fixed nonempty compact set `A`, deterministic transition `f`
 (size-reactive allowed), continuous bounded reward `|r| ≤ Rb`, discount `0 ≤ β < 1`.
@@ -13,7 +13,7 @@ State `x` in any topological space, actions in a fixed nonempty compact set `A`,
 So an optimal stationary policy exists over the infinite horizon. Log rewards: combine with 735's product form on
 a horizon, or bound rewards below (log of a rate bounded away from zero); unbounded log rewards are not covered.
 Not claimed: random transitions on the infinite horizon (same contraction with an expectation; on paper).
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: stochastic / log infinite horizon (739, 740).
 -/
 noncomputable section

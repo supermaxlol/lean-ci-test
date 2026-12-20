@@ -5,6 +5,7 @@ Authors: Shehzad Ahmed
 -/
 import JointHouseholdSaving
 import LabourConverge
+import OwnerWeights
 
 /-!
 # The stationary ownership equilibrium with chosen saving (Stage 1131)
@@ -30,14 +31,28 @@ discount `β`, full depreciation.
   choose.
 * `distribution_free` (NEGATIVE): any division of `Ks` among households is a stationary
   equilibrium with the same capital, prices and output. The economy pins aggregates, not who
-  owns what. Ownership follows history. With unequal patience the most patient owner grows
-  without bound instead (Stage 1122's `patient_grows`), so no stationary division exists there.
+  owns what. Ownership follows history.
+* `distribution_free_equal_patience_share_step` (composition with Stage 1122, at share
+  level only): for an interior division `x i = k0 i / Ks` of the stationary capital, every
+  household's capital stays at `k0 i` in this stage's equilibrium, the Stage 1122 share
+  step `stepK γ 1 (fun _ => β) x` fixes `x` at the common discount factor, and for any
+  positive patience profile `β'` that same share step fixes `x` exactly when all `β'`
+  agree (Stage 1122 `interior_stationary_iff` applied at this `x`). Equal patience is
+  therefore the exact boundary of division freedom in the share-step model. The models
+  differ outside the shares: Stage 1122 owners live on returns with every unit sold,
+  while households here also earn wages, so this composition does not prove unequal
+  patience nonexistence in this stage's economy; that remains not proved here.
+* `stationary_equilibrium_witness`: a concrete instance. It takes `A = 2`, `α = β = 1 / 2`
+  and two households. Then `Ks = 1 / 4`. One division splits `Ks` equally. The other gives
+  all of `Ks` to household `0`. Both satisfy every hypothesis. Both are stationary equilibria.
 
 **Built on.** Stage 1130 (`JointHouseholdSaving`), Stage 1129 (`WorkerCapital`), Stage 976
 (`LabourTransition.ks`, `ks_pow_one_sub`), Stages 974-978 (`LabourConverge.sstar`, `ks_sstar`),
-Stage 1022 (`DepreciationGolden.kstar_d`), Stage 966 (`FactorPrices`).
+Stage 1022 (`DepreciationGolden.kstar_d`), Stage 966 (`FactorPrices`), Stage 1122
+(`OwnerWeights.interior_stationary_iff`, applied at the stationary division shares in
+`distribution_free_equal_patience_share_step`; share level only, as stated there).
 
-**Status: PROVED** for log utility, one discount factor and full depreciation.
+**Status: PARTIAL. Log utility, one discount factor and full depreciation. Household optimality is a gain bound. Distribution freedom is a construction fact. Unequal patience nonexistence is not proved here.
 
 **Not claimed.** Partial depreciation (Stage 1117: shares then move along the transition).
 Different discount factors. Labour choice. Shocks (Stage 1132).
@@ -217,6 +232,133 @@ theorem distribution_free (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1) (hβ : 0 <
   · exact (stationary_cons hA hα hα1 hβ h i t).1
   · exact (stationary_cons hA hα hα1 hβ h' i t).1
 
+/-- **Composition with Stage 1122 at share level: equal patience is
+the boundary of division freedom.** For an interior division of
+the stationary capital, with shares `x i = h.k0 i / Ks A α β`
+(positive, summing to one by `h.k0_sum`), every household's capital
+stays at `h.k0 i` in the stationary equilibrium; the Stage 1122
+share step at the common discount factor fixes `x`; and for any
+positive patience profile `β'`, that share step fixes this same
+`x` exactly when all `β'` agree, by Stage 1122
+`interior_stationary_iff`. The Stage 1122 model is owners living
+on returns with every unit sold (`lam = 1`); households here also
+earn wages. The composition is therefore at the level of shares
+only and does not prove unequal patience nonexistence in this
+stage's economy. The hypotheses are satisfiable, for example the
+equal division in `stationary_equilibrium_witness`. -/
+theorem distribution_free_equal_patience_share_step [Nonempty ι]
+    (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
+    (h : Households ι (Ks A α β)) (hk0 : ∀ i, 0 < h.k0 i)
+    {γ : ℝ} (hγ : 0 ≤ γ) :
+    (∀ i t, kap A α β (Ks A α β) h i t = h.k0 i) ∧
+    ConstrainedShares.stepK γ 1 (fun _ => β)
+        (fun i => h.k0 i / Ks A α β)
+      = (fun i => h.k0 i / Ks A α β) ∧
+    ∀ β' : ι → ℝ, (∀ i, 0 < β' i) →
+      (ConstrainedShares.stepK γ 1 β' (fun i => h.k0 i / Ks A α β)
+          = (fun i => h.k0 i / Ks A α β)
+        ↔ ∀ i j, β' i = β' j) := by
+  have hKs : 0 < Ks A α β := Ks_pos hA hα hβ
+  have hx : ∀ i, 0 < h.k0 i / Ks A α β :=
+    fun i => div_pos (hk0 i) hKs
+  have hsum : ∑ i, h.k0 i / Ks A α β = 1 := by
+    rw [← Finset.sum_div, h.k0_sum, div_self hKs.ne']
+  refine ⟨fun i t => (stationary_cons hA hα hα1 hβ h i t).1, ?_,
+    fun β' hβ' => OwnerWeights.interior_stationary_iff hβ' hx hsum hγ⟩
+  exact (OwnerWeights.interior_stationary_iff (β := fun _ => β)
+    (fun _ => hβ) hx hsum hγ).2 (fun _ _ => rfl)
+
+/-- **Non-vacuity witness.** Take `A = 2`, `α = β = 1 / 2` and two households.
+Then `Ks = 1 / 4`. Each household has labour `1 / 2`.
+The first division gives each household `Ks / 2` of capital.
+The second gives all of `Ks` to household `0` and none to household `1`.
+The divisions differ. Every hypothesis holds. Both divisions are stationary equilibria.
+They also have the same total capital at every date, by `distribution_free`. -/
+theorem stationary_equilibrium_witness :
+    ∃ h h' : Households (Fin 2) (Ks 2 (1 / 2) (1 / 2)),
+      (0 : ℝ) < 2 ∧ (0 : ℝ) < 1 / 2 ∧ (1 : ℝ) / 2 < 1 ∧ (0 : ℝ) < 1 / 2 ∧
+      (1 : ℝ) / 2 < 1 ∧
+      Ks 2 (1 / 2) (1 / 2) = 1 / 4 ∧ 0 < Ks 2 (1 / 2) (1 / 2) ∧
+      h.ℓ = (fun _ => (1 : ℝ) / 2) ∧ h.k0 = (fun _ => Ks 2 (1 / 2) (1 / 2) / 2) ∧
+      h'.ℓ = (fun _ => (1 : ℝ) / 2) ∧ h'.k0 0 = Ks 2 (1 / 2) (1 / 2) ∧ h'.k0 1 = 0 ∧
+      h.k0 0 ≠ h'.k0 0 ∧
+      ((∀ t, Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) t = Ks 2 (1 / 2) (1 / 2)) ∧
+      (∀ t, WorkerCapital.R (1 / 2) (Yp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)))
+        (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2))) t = 1 / (1 / 2)) ∧
+      (∀ i t, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t = h.k0 i ∧
+        con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t =
+          h.ℓ i * FactorPrices.wage 2 (1 / 2) (Ks 2 (1 / 2) (1 / 2)) 1 +
+            (1 - 1 / 2) / (1 / 2) * h.k0 i) ∧
+      (∀ t, ∑ i, con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t +
+          Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1) =
+        Yp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) t) ∧
+      (∀ i {a' c' : ℕ → ℝ}, a' 0 = inc 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i 0 →
+        (∀ t, a' (t + 1) =
+          FactorPrices.rent 2 (1 / 2) (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1)) 1 *
+            (a' t - c' t) +
+          h.ℓ i * FactorPrices.wage 2 (1 / 2)
+            (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1)) 1) →
+        (∀ t, 0 < c' t) → (∀ t, c' t ≤ a' t) → ∀ n,
+        ∑ t ∈ range n, (1 / 2 : ℝ) ^ t *
+            (Real.log (c' t) - Real.log (con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t)) ≤
+          (1 / 2 : ℝ) ^ n / (1 - 1 / 2))) ∧
+      ((∀ t, Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) t = Ks 2 (1 / 2) (1 / 2)) ∧
+      (∀ t, WorkerCapital.R (1 / 2) (Yp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)))
+        (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2))) t = 1 / (1 / 2)) ∧
+      (∀ i t, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t = h'.k0 i ∧
+        con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t =
+          h'.ℓ i * FactorPrices.wage 2 (1 / 2) (Ks 2 (1 / 2) (1 / 2)) 1 +
+            (1 - 1 / 2) / (1 / 2) * h'.k0 i) ∧
+      (∀ t, ∑ i, con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t +
+          Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1) =
+        Yp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) t) ∧
+      (∀ i {a' c' : ℕ → ℝ}, a' 0 = inc 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i 0 →
+        (∀ t, a' (t + 1) =
+          FactorPrices.rent 2 (1 / 2) (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1)) 1 *
+            (a' t - c' t) +
+          h'.ℓ i * FactorPrices.wage 2 (1 / 2)
+            (Kp 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) (t + 1)) 1) →
+        (∀ t, 0 < c' t) → (∀ t, c' t ≤ a' t) → ∀ n,
+        ∑ t ∈ range n, (1 / 2 : ℝ) ^ t *
+            (Real.log (c' t) -
+              Real.log (con 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t)) ≤
+          (1 / 2 : ℝ) ^ n / (1 - 1 / 2))) ∧
+      ∀ t, ∑ i, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t =
+          ∑ i, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t ∧
+        (∀ i, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h i t = h.k0 i) ∧
+        ∀ i, kap 2 (1 / 2) (1 / 2) (Ks 2 (1 / 2) (1 / 2)) h' i t = h'.k0 i := by
+  have hKs : Ks 2 (1 / 2) (1 / 2) = 1 / 4 := by
+    unfold Ks
+    rw [show (1 : ℝ) / 2 * (1 / 2) * 2 = 1 / 2 by norm_num,
+      show (1 : ℝ) / (1 - 1 / 2) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  have hKs_pos : 0 < Ks 2 (1 / 2) (1 / 2) := Ks_pos (by norm_num) (by norm_num) (by norm_num)
+  have hne : Ks 2 (1 / 2) (1 / 2) / 2 ≠ Ks 2 (1 / 2) (1 / 2) := by
+    rw [hKs]
+    norm_num
+  refine ⟨{ ℓ := fun _ => 1 / 2
+            k0 := fun _ => Ks 2 (1 / 2) (1 / 2) / 2
+            ℓ_nonneg := fun _ => by norm_num
+            k0_nonneg := fun _ => div_nonneg hKs_pos.le (by norm_num)
+            has := fun _ => Or.inl (by norm_num)
+            ℓ_sum := by rw [Fin.sum_univ_two]; norm_num
+            k0_sum := by rw [Fin.sum_univ_two]; ring },
+    { ℓ := fun _ => 1 / 2
+      k0 := fun i => if i = 0 then Ks 2 (1 / 2) (1 / 2) else 0
+      ℓ_nonneg := fun _ => by norm_num
+      k0_nonneg := fun i => by split <;> [exact hKs_pos.le; exact le_refl 0]
+      has := fun _ => Or.inl (by norm_num)
+      ℓ_sum := by rw [Fin.sum_univ_two]; norm_num
+      k0_sum := by rw [Fin.sum_univ_two]; simp },
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    hKs, hKs_pos, rfl, rfl, rfl, by simp, by simp,
+    by exact hne,
+    stationary_equilibrium (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) _,
+    stationary_equilibrium (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) _,
+    fun t => distribution_free (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ _ t⟩
+
 end EndogenousStationaryGE
 
 #print axioms EndogenousStationaryGE.stationary_iff
@@ -226,3 +368,5 @@ end EndogenousStationaryGE
 #print axioms EndogenousStationaryGE.stationary_equilibrium
 #print axioms EndogenousStationaryGE.matches_capstone
 #print axioms EndogenousStationaryGE.distribution_free
+#print axioms EndogenousStationaryGE.distribution_free_equal_patience_share_step
+#print axioms EndogenousStationaryGE.stationary_equilibrium_witness

@@ -1,7 +1,7 @@
 import FavouriteContinuity
 import CombinedCycle
 
-/-! Stage 561 (draft): stage 524's pooling values have one favourite, and a foreseen median rate exists.
+/-! Stage 561: stage 524's pooling values have one favourite, and a foreseen median rate exists.
 
 Stage 554 needs values strictly concave in the household's own rate and jointly continuous in (anticipated rate,
 own rate). Stage 524's value `VC δ p a Y t` does not depend on the anticipated rate at all, so joint continuity reduces

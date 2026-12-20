@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 
 **Batch F hollow audit.** PARTIAL funding identity. Allocated saving and retained reserve are supplied, and subscriptions are defined from them. Household allocation choice is OPEN.
+ Subscriptions existential witness is defined sum, first conjunct rfl. Funding identity aggregation is substantive under supplied finance, cash and capex identifications.
 
 -/
 import ComputeCapitalTransition

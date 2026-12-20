@@ -33,7 +33,7 @@ Capital follows `K (t + 1) = α β A K t^α`.
 `EnterpriseInvest` identities `rent_mul` and `wage_mul`, Stages 1108 and 1118 (the saving share
 `α β`).
 
-**Status: PROVED** for log utility, one discount factor and full depreciation.
+**Status: PARTIAL. Log utility, one discount factor and full depreciation. Household structure is supplied. Capital path is defined by recursion.
 
 **Not claimed.** Partial depreciation. Different discount factors. Labour choice.
 -/

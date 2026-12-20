@@ -1,7 +1,7 @@
 import ForeseenUndefeated
 import BeliefVote
 
-/-! Stage 658 (draft): the undefeated pooling rate is unique, so stage 524's vote returns the foreseen rate.
+/-! Stage 658: the undefeated pooling rate is unique, so stage 524's vote returns the foreseen rate.
 
 Stage 653 showed that 652's foreseen rate is undefeated (`CUndef`) but left a tie rule: 524's `csel` picks
 arbitrarily among undefeated rates. Here:
@@ -17,7 +17,7 @@ arbitrarily among undefeated rates. Here:
       No tie rule is needed.
 
 Generic: the half-weight condition fails only on a finite union of hyperplanes of weights.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open Set Finset
 

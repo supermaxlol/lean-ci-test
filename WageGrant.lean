@@ -87,6 +87,20 @@ theorem resources_clear {I : Type*} [Fintype I] [DecidableEq I] [Nonempty I] (α
   unfold rstar
   ring
 
+/-- Connect witness (Stage 921): `euler_exhaust` and `wage_pos` at
+`α = 1 / 2`, `A = 2`, `K = 1`: the wage is positive and capital income plus
+wages exhaust output. -/
+theorem witness_euler_exhaust :
+    0 < wage (1 / 2) 2 1 ∧
+      mpk (1 / 2) 2 1 * 1 + wage (1 / 2) 2 1 = 2 * (1 : ℝ) ^ (1 / 2 : ℝ) := by
+  exact ⟨wage_pos _ _ _ (by norm_num) (by norm_num) (by norm_num),
+    euler_exhaust _ _ _ (by norm_num)⟩
+
+/-- Connect NEGATIVE (Stage 921): dropping the named hypothesis `hα1`
+(`α < 1`) in the same model breaks `wage_pos`: at `α = 2` the wage is `-1`. -/
+theorem wage_pos_NEGATIVE : ¬ (0 : ℝ) < wage 2 1 1 := by
+  norm_num [wage]
+
 end WageGrant
 
 #print axioms WageGrant.euler_exhaust
@@ -94,3 +108,5 @@ end WageGrant
 #print axioms WageGrant.share_pos
 #print axioms WageGrant.wage_stationary
 #print axioms WageGrant.resources_clear
+#print axioms WageGrant.witness_euler_exhaust
+#print axioms WageGrant.wage_pos_NEGATIVE

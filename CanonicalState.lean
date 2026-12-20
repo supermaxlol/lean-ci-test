@@ -1,7 +1,7 @@
 import IntegratedCycle
 import CycleGovernance
 
-/-! Stage 409 (draft): one canonical economic state with verified interfaces.
+/-! Stage 409: one canonical economic state with verified interfaces.
 
 `State H J N` is the single date state of the productive-ownership economy:
 household resources, ownership, enterprise reserves and the protection pool, with the
@@ -155,6 +155,125 @@ theorem formation_run {S1 : Type*} [Fintype S1] (P : VoluntaryPrimaryMarket.Plan
   ⟨IntegratedCycle.first_accounting P E s L, rfl,
     fun t => step_equilibrium _ (x t) _⟩
 
+
+/-- Non-vacuity witness for `run_interface`: two households, one
+enterprise of supply `2`; initial state with resources `3` each,
+ownership `1` each, reserve `1`, pool `1`; inputs at every date with
+unit CRRA data, income `1`, loss `3`, output `2`, next reserve `1`,
+next pool `1`. The headline gives, at every date, the market
+equilibrium at the run state, the ownership and resource transitions,
+exact loss accounting, shares summing to `1`, and positive resources. -/
+theorem witness_run_interface :
+    ∃ (s0 : State (Fin 2) Unit (fun _ : Unit => (2 : ℝ)))
+      (x : ℕ → Inputs (Fin 2) Unit (Fin 2)),
+      s0.resources = (fun _ : Fin 2 => (3 : ℝ)) ∧
+      s0.ownership = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+      s0.reserve = (fun _ : Unit => (1 : ℝ)) ∧ s0.pool = 1 ∧
+      (∀ t : ℕ, ∀ i : Fin 2, (x t).income i = 1 ∧ (x t).loss () = 3 ∧
+        (x t).output () = 2) ∧
+      ∀ t : ℕ,
+        OwnershipPositive.IsEquilibrium (x t).data
+            (run (fun _ => by norm_num) x s0 t).resources
+            (run (fun _ => by norm_num) x s0 t).ownership
+            (fun _ : Unit => (2 : ℝ))
+            (market (fun _ => by norm_num) (x t)
+              (run (fun _ => by norm_num) x s0 t)).1
+            (market (fun _ => by norm_num) (x t)
+              (run (fun _ => by norm_num) x s0 t)).2.1
+            (market (fun _ => by norm_num) (x t)
+              (run (fun _ => by norm_num) x s0 t)).2.2 ∧
+          (run (fun _ => by norm_num) x s0 (t + 1)).ownership =
+            (market (fun _ => by norm_num) (x t)
+              (run (fun _ => by norm_num) x s0 t)).2.2 ∧
+          (run (fun _ => by norm_num) x s0 (t + 1)).resources =
+            CycleIterate.next (x t).income
+              (netOf (x t) (run (fun _ => by norm_num) x s0 t))
+              (market (fun _ => by norm_num) (x t)
+                (run (fun _ => by norm_num) x s0 t)).2.2 ∧
+          (∀ j : Unit, CycleWaterfall.reserveUse (x t).loss
+              (run (fun _ => by norm_num) x s0 t).reserve j
+            + FundedProtection.payout
+              (CycleWaterfall.pool (x t).loss
+                (run (fun _ => by norm_num) x s0 t).reserve
+                (run (fun _ => by norm_num) x s0 t).pool
+                (run (fun _ => by norm_num) x s0 t).pool_nonneg) j
+            + CycleResolution.limitedLoss (x t).loss
+                (run (fun _ => by norm_num) x s0 t).reserve (x t).output
+                (fun _ : Unit => (2 : ℝ))
+                (run (fun _ => by norm_num) x s0 t).pool
+                (run (fun _ => by norm_num) x s0 t).pool_nonneg j
+            + CycleResolution.writeOff (x t).loss
+                (run (fun _ => by norm_num) x s0 t).reserve (x t).output
+                (fun _ : Unit => (2 : ℝ))
+                (run (fun _ => by norm_num) x s0 t).pool
+                (run (fun _ => by norm_num) x s0 t).pool_nonneg j
+            = (x t).loss j) ∧
+          (∀ j : Unit, ∑ i : Fin 2, CycleGovernance.share (2 : ℝ)
+            (fun i : Fin 2 =>
+              (run (fun _ => by norm_num) x s0 t).ownership i j) i = 1) ∧
+          (∀ i : Fin 2, 0 < (run (fun _ => by norm_num) x s0 t).resources i) := by
+  refine ⟨⟨fun _ : Fin 2 => (3 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+      ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+        fun _ => by norm_num [Fin.sum_univ_two]⟩,
+      fun _ : Unit => (1 : ℝ), fun _ => by norm_num, 1, by norm_num⟩,
+    fun _ : ℕ => ⟨fun _ : Fin 2 =>
+        ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+          by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ _ => by norm_num, by
+            intro a b h
+            funext j
+            cases j
+            have h0 := congrFun h 0
+            simpa using h0⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num,
+      fun _ : Unit => (3 : ℝ), fun _ : Unit => (2 : ℝ),
+      fun _ : Unit => (1 : ℝ), fun _ => by norm_num, 1, by norm_num⟩,
+    rfl, rfl, rfl, rfl, fun _ _ => ⟨rfl, rfl, rfl⟩, fun t => ?_⟩
+  exact run_interface (H := Fin 2) (J := Unit) (S := Fin 2)
+    (N := fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun _ : ℕ => ⟨fun _ : Fin 2 =>
+        ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+          fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+          by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+          fun _ => by norm_num, fun _ _ => by norm_num, by
+            intro a b h
+            funext j
+            cases j
+            have h0 := congrFun h 0
+            simpa using h0⟩,
+      fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num,
+      fun _ : Unit => (3 : ℝ), fun _ : Unit => (2 : ℝ),
+      fun _ : Unit => (1 : ℝ), fun _ => by norm_num, 1, by norm_num⟩)
+    ⟨fun _ : Fin 2 => (3 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+      ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+        fun _ => by norm_num [Fin.sum_univ_two]⟩,
+      fun _ : Unit => (1 : ℝ), fun _ => by norm_num, 1, by norm_num⟩ t
+
+/-- NEGATIVE for `shares_distribution`, dropping the named hypothesis
+`hN : ∀ j, 0 < N j`. The same resources `3`, reserve `1` and pool `1`
+as in the witness, but supply `N = 0` and ownership `0` each (the only
+admissible ownership at zero supply): every share is `0 / 0 = 0`, so
+shares sum to `0 ≠ 1` and the distribution conclusion fails. Supply
+positivity is exactly where the share interface needs it; inside `run`
+it enters as a proof argument and cannot be dropped there. -/
+theorem shares_distribution_NEGATIVE :
+    ∃ s : State (Fin 2) Unit (fun _ : Unit => (0 : ℝ)),
+      s.resources = (fun _ : Fin 2 => (3 : ℝ)) ∧
+      s.ownership = (fun (_ : Fin 2) (_ : Unit) => (0 : ℝ)) ∧
+      s.reserve = (fun _ : Unit => (1 : ℝ)) ∧ s.pool = 1 ∧
+      ¬ (∀ _j : Unit, 0 < (0 : ℝ)) ∧
+      ¬ ((∀ i : Fin 2, 0 ≤ CycleGovernance.share (0 : ℝ)
+            (fun i : Fin 2 => s.ownership i ()) i) ∧
+        ∑ i : Fin 2, CycleGovernance.share (0 : ℝ)
+          (fun i : Fin 2 => s.ownership i ()) i = 1) := by
+  refine ⟨⟨fun _ : Fin 2 => (3 : ℝ), fun (_ : Fin 2) (_ : Unit) => (0 : ℝ),
+      ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+        fun _ => by norm_num [Fin.sum_univ_two]⟩,
+      fun _ : Unit => (1 : ℝ), fun _ => by norm_num, 1, by norm_num⟩,
+    rfl, rfl, rfl, rfl, by norm_num, ?_⟩
+  rintro ⟨-, hsum⟩
+  norm_num [CycleGovernance.share, Fin.sum_univ_two] at hsum
 end CanonicalState
 
 #print axioms CanonicalState.step_equilibrium
@@ -162,3 +281,5 @@ end CanonicalState
 #print axioms CanonicalState.shares_distribution
 #print axioms CanonicalState.run_interface
 #print axioms CanonicalState.formation_run
+#print axioms CanonicalState.witness_run_interface
+#print axioms CanonicalState.shares_distribution_NEGATIVE

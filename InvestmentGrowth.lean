@@ -1,6 +1,6 @@
 import EndogenousCycle
 
-/-! Stage 498 (draft): when the ownership economy grows.
+/-! Stage 498: when the ownership economy grows.
 
 With fixed technology stage 491 bounds total savings, so it cannot grow for ever. Here productive
 scale follows investment: in a period with total savings `A = Σ S`, project `j` has `θ_j = A θ⁰_j` and

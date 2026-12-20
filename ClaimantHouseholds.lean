@@ -1,6 +1,6 @@
 import OutsideClaims
 
-/-! Stage 776 (draft): outside claimants as households inside the loop (closes 700's open item).
+/-! Stage 776: outside claimants as households inside the loop (closes 700's open item).
 
 In 700 each project `j` pays the share `ω_j` of its installed operating cash flow to outside claimants who sit
 outside the household sector, so their receipts leave the loop. Here the claimants are households: claim `j` is

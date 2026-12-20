@@ -1,6 +1,6 @@
 import CRRAValueIteration
 
-/-! Stage 769 (draft): verification theorem for the CRRA saver of Stage 768 (768's open item).
+/-! Stage 769: verification theorem for the CRRA saver of Stage 768 (768's open item).
 
 Stage 768 found the Bellman solution `v* W = A* W^{1−γ}/(1−γ)` on `W ∈ (0, ∞)`. Here `v*` is compared with what saving
 plans actually deliver. A plan `σ` picks the saved fraction `σ h ∈ (0, 1)` after every finite shock history `h`

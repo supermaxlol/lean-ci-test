@@ -2,7 +2,7 @@ import EndogenousCycle
 import PoolVote
 import SavingChoice
 
-/-! Stage 497 (draft): the recurring economy with private losses, a voted pool and chosen saving.
+/-! Stage 497: the recurring economy with private losses, a voted pool and chosen saving.
 
 Stage 491 took the saving and pooling rates as rules. Here each period runs as follows. Savings fix the
 stage-490 equilibrium. Before the state is known, households vote on a pooling rate (stage 494),

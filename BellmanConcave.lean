@@ -1,6 +1,6 @@
 import MedianStrategyProof
 
-/-! Stage 757 (draft): concavity is preserved by the Bellman operator (CLOSE_PLAN_2 T5; 711/712/723 open item
+/-! Stage 757: concavity is preserved by the Bellman operator (CLOSE_PLAN_2 T5; 711/712/723 open item
 "concave continuation values inside the loop").
 
 (i)   `sup_concave`: let `G ⊆ E × A` be a convex graph (feasible actions at each state) and `F` jointly concave on

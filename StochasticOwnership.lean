@@ -1,7 +1,7 @@
 import ShareConvergence
 import UncertainExample
 
-/-! Stage 436 (draft): multi-period stochastic ownership example with alternative rules.
+/-! Stage 436: multi-period stochastic ownership example with alternative rules.
 
 The stage-423/434 economy has 3 households, and the largest farm holder starts with share 1/2.
 Over two dates the shock is Good (reinvestment issuance γ = 1) or Bad (γ = 1/2). Each of the
@@ -54,6 +54,27 @@ theorem deconcentrates (a b : Bool) :
     two 0 (1/2) a b < two 1 (1/2) a b ∧ two (1/2) (1/2) a b < two 1 (1/2) a b := by
   cases a <;> cases b <;> refine ⟨?_, ?_⟩ <;> norm_num [two, step, gam]
 
+
+/-- Witness (Stage 436): `deconcentrates` and `entrant` on the good-then-bad
+path under the mixed rule `lam = 1 / 2`: the top share `7 / 16` is below
+its pro-rata level, and an entrant starting at `0` reaches `1 / 8`. -/
+theorem stage436_witness_deconcentrates_entrant :
+    two ((1 : ℝ) / 2) ((1 : ℝ) / 2) true false <
+        two (1 : ℝ) ((1 : ℝ) / 2) true false ∧
+      two ((1 : ℝ) / 2) (0 : ℝ) true false = 1 / 8 := by
+  exact ⟨(deconcentrates true false).2, entrant.2.2.2.2.2.1⟩
+
+/-- NEGATIVE (Stage 436): dropping the named condition `lam < 1`
+(the `hl` hypothesis of Stage 435 `entry`) on the same good-then-bad path:
+under pure pro rata `lam = 1` an entrant stays at `0` and the top share
+stays at `1 / 2`. -/
+theorem stage436_negative_drop_lam_lt_one :
+    ¬ (0 : ℝ) < two (1 : ℝ) (0 : ℝ) true false ∧
+      two (1 : ℝ) ((1 : ℝ) / 2) true false = 1 / 2 := by
+  refine ⟨?_, (pro_rata_rule true false).1⟩
+  rw [(pro_rata_rule true false).2]
+  norm_num
+
 end StochasticOwnership
 
 #print axioms StochasticOwnership.equal_rule
@@ -61,3 +82,5 @@ end StochasticOwnership
 #print axioms StochasticOwnership.pro_rata_rule
 #print axioms StochasticOwnership.entrant
 #print axioms StochasticOwnership.deconcentrates
+#print axioms StochasticOwnership.stage436_witness_deconcentrates_entrant
+#print axioms StochasticOwnership.stage436_negative_drop_lam_lt_one

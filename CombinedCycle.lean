@@ -2,7 +2,7 @@ import FullCycle
 import MixedCycle
 import HonestClaims
 
-/-! Stage 524 (draft): the full cycle of stage 507 with any constant relative risk aversion, votes cast with the
+/-! Stage 524: the full cycle of stage 507 with any constant relative risk aversion, votes cast with the
 voters' own risk aversion, and honest claims.
 
 Household `h` has relative risk aversion `1 + δ_h`, `δ_h > −1`. The events are those of stage 507. Portfolios are the

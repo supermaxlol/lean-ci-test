@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 
 **Batch F hollow audit.** PARTIAL stationary assembly. Distribution, hours and claim-price consistency are supplied. Aggregates are closed form in the parameter region. General existence and transition binding are OPEN here.
+ Exact construction: savings is the goods replacement bill and retained is the compute replacement bill. Funding identity is rfl. Hours, labour aggregate, simplex and aggregate patience legs are copied from hypotheses. Budget derivation is OPEN. Joint inhabitation witness is OPEN.
 
 -/
 import StationaryProductiveComputePath
@@ -230,7 +231,7 @@ theorem stationary_aggregates (A α γ uc β δ : ℝ)
 /-- **Headline: a Wave 4 stationary equilibrium exists** at the closed
 form, given distribution, hours, claim-price and input-price consistency
 and the consumption region `δ * kappa < 1 - γ`. Every leg holds
-simultaneously; no leg is assumed in the conclusion's form. -/
+simultaneously. Several legs are copied from supplied consistency hypotheses, and funding amounts are set equal to replacement bills. -/
 theorem stationary_exists [Nonempty I] (A α γ uc β δ δc lam ph p σ θ : ℝ)
     (μ φ βi x ℓ m : I → ℝ) (q a : κ → ℝ)
     (hA : 0 < A) (hα : 0 < α) (hγ : 0 < γ) (hγ1 : γ < 1)
@@ -392,7 +393,7 @@ theorem distribution_leg [Nonempty I] {γi lamI : ℝ} {βi x : I → ℝ}
     (γ := γi) (lam := lamI) (β := βi) (x := x) hγi hl0 hl1 hβi hx
   exact ⟨h1, h3⟩
 
-/-- **Reproduction is exact and internally funded.** On any Wave 4
+/-- **Reproduction identities at stated funding fields.** On any Wave 4
 equilibrium both replacement bills equal saving plus retained cash,
 consumption plus goods replacement plus the compute bill exhausts output
 with the resource cost deducted once, factor incomes are the `1 - γ`

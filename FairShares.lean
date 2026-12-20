@@ -1,6 +1,6 @@
 import SustainablePayout
 
-/-! Stage 802 (draft): joining the fund voluntarily, in the steady state.
+/-! Stage 802: joining the fund voluntarily, in the steady state.
 
 801 chooses the payout share `ρ`; the inflow `I` was given. Here `I = S + D`, with `S = Σ τ_h` the members'
 contributions per date and `D ≥ 0` the dividend from the production tranche (788). Member `h` holds the fund share

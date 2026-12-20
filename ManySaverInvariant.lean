@@ -125,6 +125,37 @@ theorem fixed_floor (γ lam : ℝ) (κ s : I → ℝ) (hγ : 0 ≤ γ) (hl0 : 0 
   have := step_floor γ lam κ s hγ hl0 hκ hs i
   rwa [hf] at this
 
+/-- Connect witness (Stage 985): `exists_unique_fixed` at two households,
+`γ = 1`, `λ = 0`, saving fractions `![1, 1]`: there is a unique distribution
+fixed by the share step. -/
+theorem witness_exists_unique_fixed :
+    ∃! s : Fin 2 → ℝ, Simplex s ∧ stepK 1 0 ![1, 1] s = s :=
+  exists_unique_fixed 1 0 ![1, 1] (by norm_num) (by norm_num) (by norm_num)
+    (fun i => by fin_cases i <;> norm_num)
+
+/-- Connect NEGATIVE (Stage 985): dropping the named hypothesis `hl1`
+(`λ < 1`, some equal-grant issuance) in the same two-household model breaks
+`exists_unique_fixed`: at `λ = 1` with saving fractions `![2, 1]` both
+concentrated distributions `![1, 0]` and `![0, 1]` are fixed. -/
+theorem exists_unique_fixed_NEGATIVE :
+    ¬ ∃! s : Fin 2 → ℝ, Simplex s ∧ stepK 1 1 ![2, 1] s = s := by
+  rintro ⟨s, -, huniq⟩
+  have hfix : ∀ x : Fin 2 → ℝ, x = ![1, 0] ∨ x = ![0, 1] →
+      Simplex x ∧ stepK 1 1 ![2, 1] x = x := by
+    intro x hx
+    rcases hx with rfl | rfl <;>
+      refine ⟨⟨fun i => by fin_cases i <;> norm_num,
+        by norm_num [Fin.sum_univ_two]⟩, ?_⟩ <;>
+      · unfold stepK
+        rw [VotedOwnership.issue_one 1 _ (by norm_num)]
+        funext i
+        fin_cases i <;> norm_num [ConstrainedShares.saveStep, Fin.sum_univ_two]
+  have h1 := huniq ![1, 0] (hfix _ (Or.inl rfl))
+  have h2 := huniq ![0, 1] (hfix _ (Or.inr rfl))
+  have h10 : (![1, 0] : Fin 2 → ℝ) = ![0, 1] := h1.trans h2.symm
+  have := congrFun h10 0
+  norm_num at this
+
 end ManySaverInvariant
 
 #print axioms ManySaverInvariant.path_succ
@@ -137,3 +168,5 @@ end ManySaverInvariant
 #print axioms ManySaverInvariant.fixed_iff_share
 #print axioms ManySaverInvariant.exists_unique_fixed
 #print axioms ManySaverInvariant.fixed_floor
+#print axioms ManySaverInvariant.witness_exists_unique_fixed
+#print axioms ManySaverInvariant.exists_unique_fixed_NEGATIVE

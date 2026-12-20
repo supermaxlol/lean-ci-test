@@ -10,6 +10,7 @@ import ComputeProjectFinanceability
 import OWRVUpkeepBridge
 
 /-!
+Status: PARTIAL. Viability takes a supplied dynamic equilibrium with supplied clearing and solvency fields. A viable path is not derived from primitives.
 # Compute project viability path (Stage 1156)
 
 Wave 1 built the dated pieces separately: capital transition (1147), asset
@@ -35,7 +36,7 @@ is chosen here.
 * `viable_mono`: viability is downward closed in the horizon, which is
   what makes a maximal viable horizon and a first failure date meaningful.
 * `viable_iff_cumulative` (headline): viability is characterised by
-  cumulative inequalities — cumulative replacement shortfall (Stage 1150)
+  cumulative inequalities: cumulative replacement shortfall (Stage 1150)
   against the capacity slack `Kc 0 - B`, and cumulative net cash flow
   (Stage 1149) against opening cash. Three dated paths collapse to
   cumulative checks; no per-date simulation is needed.
@@ -48,7 +49,7 @@ is chosen here.
   the capacity slack, and that spend is covered by opening cash plus
   cumulative inflows. The finance-in term is explicit: viability with
   `financeIn > 0` is viability conditional on that financing.
-* `constraints_independent`: each leg can bind alone — solvent and
+* `constraints_independent`: each leg can bind alone: solvent and
   clearing with capacity failing, capacity and clearing holding with cash
   failing, capacity and cash holding with clearing failing. No leg is
   redundant; viability is not implied by solvency, capacity preservation
@@ -57,9 +58,9 @@ is chosen here.
   at or before `T`, with the binding constraint named. Entry and exit
   (1157) and resolution (1215) attach consequences to this date; this
   stage only locates it.
-* `finite_reserve_negative_upkeep` (NEGATIVE): if net upkeep — maintenance
+* `finite_reserve_negative_upkeep` (NEGATIVE): if net upkeep: maintenance
   plus required replacement spend plus inputs and wages, net of receipts
-  and resale — is permanently positive with a floor, no finite opening
+  and resale: is permanently positive with a floor, no finite opening
   cash is viable over every horizon. The proof is the joint content:
   invest at the requirement and the cash leg fails; cut investment to
   save cash and the capacity leg fails instead. A reserve delays the
@@ -71,7 +72,7 @@ is chosen here.
   `sustainable_iff`. This stage is the dated generalisation of 1139, not
   a competing viability definition; no dated kernel claim is made.
 * `viability_wave1`: the instantiation binding the interfaces to a Stage
-  1155 dynamic equilibrium operator — clearing holds by construction,
+  1155 dynamic equilibrium operator: clearing holds by construction,
   receipts, input costs and capex are pinned by the market, solvency is
   part of the equilibrium, so viability of that operator is exactly the
   capacity floor plus reserve integrity.
@@ -141,8 +142,8 @@ theorem viable_mono {T T' : ℕ} (h : Viable b Kc I δw δr δo Clearing B T)
 
 /-- **Viability is a cumulative condition (headline).** Under the Stage
 1147 transition, viability over `T` is clearing plus two cumulative
-inequalities — cumulative shortfall against capacity slack, cumulative
-net flow against opening cash — plus reserve integrity. -/
+inequalities: cumulative shortfall against capacity slack, cumulative
+net flow against opening cash: plus reserve integrity. -/
 theorem viable_iff_cumulative
     (hKc : ∀ t, Kc (t + 1)
       = (1 - (δw t + δr t + δo t)) * Kc t + I t) (T : ℕ) :
@@ -330,7 +331,7 @@ theorem failure_date {T : ℕ}
 upkeep.** With no finance-in and no distributions, if net upkeep stays
 above a positive floor, viability fails at some finite horizon, however
 large the opening cash. Invest at the requirement and cash fails; cut
-investment and capacity fails instead — the bound below prices both legs
+investment and capacity fails instead: the bound below prices both legs
 together. A reserve delays the date; it does not change the sign. -/
 theorem finite_reserve_negative_upkeep
     (hKc : ∀ t, Kc (t + 1)

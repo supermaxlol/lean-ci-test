@@ -43,4 +43,37 @@ theorem risk_shift_example :
 #print axioms AllocationVote.state_dominance
 #print axioms AllocationVote.risk_shift_example
 
+
+/-- Batch H witness and composition: one use with capacity `1`, energy
+`1`, return `2` and allocation `1` is optimal in the Stage 815 model,
+so `unanimous_opt` applies to a unit-weight member. `same_ranking` and
+`state_dominance` are applied at the same positive share. -/
+theorem unanimous_witness_composition :
+    (∀ y : Unit → ℝ, feasible (fun _ : Unit => 1) 1 y →
+      (1 : ℝ) * (1 / 2) * value (fun _ : Unit => 2) y ≤
+        1 * (1 / 2) * value (fun _ : Unit => 2) (fun _ : Unit => 1)) ∧
+    ((1 : ℝ) * (1 / 2) * 3 ≤ 1 * (1 / 2) * 4 ↔ (3 : ℝ) ≤ 4) := by
+  constructor
+  · intro y hy
+    have hopt : ∀ z : Unit → ℝ, feasible (fun _ : Unit => 1) 1 z →
+        value (fun _ : Unit => 2) z ≤ value (fun _ : Unit => 2) (fun _ : Unit => 1) := by
+      intro z hz
+      unfold value
+      simp only [Fintype.univ_unit, Finset.sum_singleton]
+      have hz1 : z () ≤ 1 := (hz.1 ()).2
+      linarith
+    exact unanimous_opt (w := fun _ : Unit => 1) (ρ := 1 / 2)
+      (fun _ => one_pos) (by norm_num) hopt () y hy
+  · exact same_ranking one_pos (by norm_num)
+
+/-- Batch H NEGATIVE: dropping positive member weight in the same
+ranking model, a zero-weight member does not rank values strictly:
+the ranking equivalence in `same_ranking` fails at `w = 0`. -/
+theorem zero_weight_ranking_NEGATIVE :
+    ¬ ((0 : ℝ) * 1 * 1 ≤ 0 * 1 * 0 ↔ (1 : ℝ) ≤ 0) := by
+  norm_num
+
+#print axioms AllocationVote.unanimous_witness_composition
+#print axioms AllocationVote.zero_weight_ranking_NEGATIVE
+
 end AllocationVote

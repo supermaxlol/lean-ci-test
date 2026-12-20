@@ -1,6 +1,6 @@
 import GovernanceWelfare
 
-/-! Stage 435 (draft): long-run ownership dynamics under mixed distribution rules.
+/-! Stage 435: long-run ownership dynamics under mixed distribution rules.
 
 Each period new ownership units equal to a fraction `γ t > 0` of outstanding units are issued
 from reinvested payouts. A fraction `lam` of the new units is allocated pro rata to existing
@@ -109,6 +109,35 @@ theorem entry {γ lam n : ℝ} (hγ : 0 < γ) (hl : lam < 1) (hn : 0 < n) :
   have : 0 < (1 - lam) / n := div_pos (by linarith) hn
   nlinarith
 
+
+/-- Witness (Stage 435): `converges` with issuance rate `γ = 1` at every
+date, mixed rule `lam = 1 / 2`, `n = 3` households and initial share
+`1 / 2`: the share converges to the equal share `1 / 3`. -/
+theorem stage435_witness_converges :
+    Tendsto (path (fun _ : ℕ => (1 : ℝ)) ((1 : ℝ) / 2) (3 : ℝ) ((1 : ℝ) / 2))
+      atTop (𝓝 ((1 : ℝ) / 3)) := by
+  exact converges (fun _ : ℕ => (1 : ℝ)) (g0 := (1 : ℝ) / 2) (by norm_num)
+    (fun _ : ℕ => by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- NEGATIVE (Stage 435): dropping the named hypothesis `hl1`
+(`lam < 1`) of `converges` in the same model: under pure pro rata
+`lam = 1` the share stays at `1 / 2` forever and does not converge to
+`1 / 3`. -/
+theorem stage435_negative_drop_lam_lt_one :
+    ¬ Tendsto (path (fun _ : ℕ => (1 : ℝ)) (1 : ℝ) (3 : ℝ) ((1 : ℝ) / 2))
+      atTop (𝓝 ((1 : ℝ) / 3)) := by
+  intro hlim
+  have hpath : ∀ t : ℕ,
+      path (fun _ : ℕ => (1 : ℝ)) (1 : ℝ) (3 : ℝ) ((1 : ℝ) / 2) t = 1 / 2 :=
+    pro_rata_fixed (fun _ : ℕ => (1 : ℝ)) (fun _ : ℕ => by norm_num) (3 : ℝ)
+      ((1 : ℝ) / 2)
+  have hconst : Tendsto (path (fun _ : ℕ => (1 : ℝ)) (1 : ℝ) (3 : ℝ) ((1 : ℝ) / 2))
+      atTop (𝓝 ((1 : ℝ) / 2)) := by
+    rw [funext hpath]
+    exact tendsto_const_nhds
+  have heq := tendsto_nhds_unique hlim hconst
+  norm_num at heq
+
 end ShareConvergence
 
 #print axioms ShareConvergence.step_dev
@@ -119,3 +148,5 @@ end ShareConvergence
 #print axioms ShareConvergence.converges
 #print axioms ShareConvergence.pro_rata_fixed
 #print axioms ShareConvergence.entry
+#print axioms ShareConvergence.stage435_witness_converges
+#print axioms ShareConvergence.stage435_negative_drop_lam_lt_one

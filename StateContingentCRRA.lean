@@ -1,7 +1,7 @@
 import StateContingentIssues
 import CESComplementsUnique
 
-/-! Stage 477 (draft): non-log (CRRA) utility in the state-contingent multi-issue equilibrium.
+/-! Stage 477: non-log (CRRA) utility in the state-contingent multi-issue equilibrium.
 
 Stage 453: issue `j` pays `x_j > 0` per unit in outcome state `j` only (probability
 `π_j > 0`); log households spend `π_j S` on issue `j` whatever payoffs and prices, so payoffs

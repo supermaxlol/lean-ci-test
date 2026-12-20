@@ -1,6 +1,6 @@
 import ReserveNetMaster
 
-/-! Stage 787 (draft): the funded, evidence-gated productive cycle. Reserve income comes from an actual fund.
+/-! Stage 787: the funded, evidence-gated productive cycle. Reserve income comes from an actual fund.
 
 Stages 751–754b run the productive loop on reserve income `y > 0`, but `y` is a fixed input: nothing in the model
 pays for it. Here the reserve is a fund `B` carried in the state, and every flow in and out of it is in the model.

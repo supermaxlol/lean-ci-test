@@ -1,6 +1,6 @@
 import NegishiFace
 
-/-! Stage 748 (draft): the top-face condition of 747 derived from primitives when beliefs are common, so the A3
+/-! Stage 748: the top-face condition of 747 derived from primitives when beliefs are common, so the A3
 equilibrium with reserve income exists (D1) for common beliefs, any finite number of households and issues.
 
 Households share beliefs `π₀ > 0` and differ in savings `S_h > 0` and reserve income `y_h > 0`. Top weights

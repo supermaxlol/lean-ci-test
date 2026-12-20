@@ -158,6 +158,34 @@ alias audit_paid_upheld := DisputeAudit.paid_disputed_upheld
 /-- Stage 793: the claims register inside the funded cycle. -/
 alias funded_dispute := FormedDispute.formed_dispute
 
+/-- Connect witness (Stage 1068): `paid_final` applied to the concrete
+reachable run recognise 1, finalise 1, pay 1 (admission and window-closed
+always true): the paid event is admitted, final and never reversed. -/
+theorem witness_paid_final :
+    (fun _ : ℕ => True) 1 ∧
+      1 ∈ ({ init with recog := {1}, fin := {1}, paid := {1} } : St).fin ∧
+      1 ∉ ({ init with recog := {1}, fin := {1}, paid := {1} } : St).rev := by
+  have h1 : Reach (fun _ => True) (fun _ => False) (fun _ => True)
+      { init with recog := {1} } :=
+    Reach.step Reach.init
+      (Step.recognise init 1 trivial (by simp [init]) (by simp [init]))
+  have h2 : Reach (fun _ => True) (fun _ => False) (fun _ => True)
+      { init with recog := {1}, fin := {1} } :=
+    Reach.step h1 (Step.finalise _ 1 (by simp) trivial)
+  have h3 : Reach (fun _ => True) (fun _ => False) (fun _ => True)
+      { init with recog := {1}, fin := {1}, paid := {1} } :=
+    Reach.step h2 (Step.pay _ 1 (by simp) (by simp [init]))
+  exact paid_final h3 (by simp)
+
+/-- Connect NEGATIVE (Stage 1068): dropping the named hypothesis `Reach`
+(reachability) in `paid_final` breaks its conclusion in the same record
+shape: a record that merely lists event 1 as paid, with admission always
+false and nothing final, does not satisfy the conclusion. -/
+theorem paid_final_NEGATIVE :
+    ¬ ((fun _ : ℕ => False) 1 ∧ 1 ∈ (⟨∅, ∅, ∅, {1}⟩ : St).fin ∧
+      1 ∉ (⟨∅, ∅, ∅, {1}⟩ : St).rev) := by
+  simp
+
 end DisputeFinality
 
 #print axioms DisputeFinality.inv_step
@@ -172,3 +200,5 @@ end DisputeFinality
 #print axioms DisputeFinality.audit_paid_attested
 #print axioms DisputeFinality.audit_paid_upheld
 #print axioms DisputeFinality.funded_dispute
+#print axioms DisputeFinality.witness_paid_final
+#print axioms DisputeFinality.paid_final_NEGATIVE

@@ -360,6 +360,83 @@ theorem exists_equilibrium_common {I : Type*} [Fintype I] [Nonempty I] [Nonempty
     show ∑ i, a i * ebar j = ebar j
     rw [← Finset.sum_mul, hsa, one_mul]
 
+/-- Non-vacuity witness for `exists_equilibrium_common`: two states with
+probabilities `(1 / 2, 1 / 2)`, two Arrow assets `d = ![![1, 0], ![0, 1]]`,
+two households with endowment portfolios `(2, 1)` and `(1, 2)` (positive
+consumption in every state), common CRRA coefficient `γ = 1` with utility
+`log`. Every hypothesis is checked and the headline is applied. -/
+theorem witness_exists_equilibrium_common :
+    (∀ s : Fin 2, 0 < ![(1 / 2 : ℝ), 1 / 2] s) ∧
+    (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ (i : Fin 2) (s : Fin 2),
+      0 < pay ![![(1 : ℝ), 0], ![0, 1]] (![![(2 : ℝ), 1], ![1, 2]] i) s) ∧
+    ∃ (q : Fin 2 → ℝ) (θ : Fin 2 → Fin 2 → ℝ) (a : Fin 2 → ℝ),
+      (∀ i, cost q (θ i) = cost q (![![(2 : ℝ), 1], ![1, 2]] i)) ∧
+      (∀ i s, 0 < pay ![![(1 : ℝ), 0], ![0, 1]] (θ i) s) ∧
+      (∀ i θ', cost q θ' ≤ cost q (![![(2 : ℝ), 1], ![1, 2]] i) →
+        (∀ s, 0 < pay ![![(1 : ℝ), 0], ![0, 1]] θ' s) →
+        EU ![(1 / 2 : ℝ), 1 / 2] Real.log ![![(1 : ℝ), 0], ![0, 1]] θ' ≤
+          EU ![(1 / 2 : ℝ), 1 / 2] Real.log ![![(1 : ℝ), 0], ![0, 1]] (θ i)) ∧
+      (∀ j, ∑ i : Fin 2, θ i j = ∑ i : Fin 2, ![![(2 : ℝ), 1], ![1, 2]] i j) ∧
+      (∀ i, 0 < a i) ∧
+      (∀ i s, pay ![![(1 : ℝ), 0], ![0, 1]] (θ i) s =
+        a i * ∑ k : Fin 2, pay ![![(1 : ℝ), 0], ![0, 1]]
+          (![![(2 : ℝ), 1], ![1, 2]] k) s) := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c := by
+    intro c hc
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  have he : ∀ (i : Fin 2) (s : Fin 2),
+      0 < pay ![![(1 : ℝ), 0], ![0, 1]] (![![(2 : ℝ), 1], ![1, 2]] i) s := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num [pay, Fin.sum_univ_two]
+  exact ⟨fun s => by fin_cases s <;> norm_num, by norm_num, hu, he,
+    exists_equilibrium_common ![(1 / 2 : ℝ), 1 / 2]
+      (fun s => by fin_cases s <;> norm_num) 1 (by norm_num) Real.log hu
+      ![![(1 : ℝ), 0], ![0, 1]] ![![(2 : ℝ), 1], ![1, 2]] he⟩
+
+/-- NEGATIVE for `exists_equilibrium_common`, dropping the named hypothesis
+`he : ∀ i s, 0 < pay d (e i) s` (every endowment gives positive
+consumption). The same economy as the witness, but with the second
+household's endowment `(1, -2)`, satisfies every other hypothesis and the
+conclusion fails: aggregate endowment payoff in state `1` is
+`1 + (-2) = -1`, while the conclusion requires each household's payoff
+there to be a positive share `a i` of that aggregate and also positive. -/
+theorem exists_equilibrium_common_NEGATIVE :
+    (∀ s : Fin 2, 0 < ![(1 / 2 : ℝ), 1 / 2] s) ∧
+    (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    ¬ (∀ (i : Fin 2) (s : Fin 2),
+      0 < pay ![![(1 : ℝ), 0], ![0, 1]] (![![(2 : ℝ), 1], ![1, -2]] i) s) ∧
+    ¬ ∃ (q : Fin 2 → ℝ) (θ : Fin 2 → Fin 2 → ℝ) (a : Fin 2 → ℝ),
+      (∀ i, cost q (θ i) = cost q (![![(2 : ℝ), 1], ![1, -2]] i)) ∧
+      (∀ i s, 0 < pay ![![(1 : ℝ), 0], ![0, 1]] (θ i) s) ∧
+      (∀ i θ', cost q θ' ≤ cost q (![![(2 : ℝ), 1], ![1, -2]] i) →
+        (∀ s, 0 < pay ![![(1 : ℝ), 0], ![0, 1]] θ' s) →
+        EU ![(1 / 2 : ℝ), 1 / 2] Real.log ![![(1 : ℝ), 0], ![0, 1]] θ' ≤
+          EU ![(1 / 2 : ℝ), 1 / 2] Real.log ![![(1 : ℝ), 0], ![0, 1]] (θ i)) ∧
+      (∀ j, ∑ i : Fin 2, θ i j = ∑ i : Fin 2, ![![(2 : ℝ), 1], ![1, -2]] i j) ∧
+      (∀ i, 0 < a i) ∧
+      (∀ i s, pay ![![(1 : ℝ), 0], ![0, 1]] (θ i) s =
+        a i * ∑ k : Fin 2, pay ![![(1 : ℝ), 0], ![0, 1]]
+          (![![(2 : ℝ), 1], ![1, -2]] k) s) := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c := by
+    intro c hc
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  refine ⟨fun s => by fin_cases s <;> norm_num, by norm_num, hu, fun h => ?_,
+    fun h => ?_⟩
+  · have h11 := h 1 1
+    norm_num [pay, Fin.sum_univ_two] at h11
+  · obtain ⟨q, θ, a, -, hpos, -, -, ha, hpay⟩ := h
+    have h1 := hpay 0 1
+    have h2 := hpos 0 1
+    rw [Fin.sum_univ_two] at h1
+    norm_num [pay, Fin.sum_univ_two] at h1 h2
+    have ha0 := ha 0
+    linarith
+
 end MultiAssetGEI
 
 end
@@ -371,3 +448,5 @@ end
 #print axioms MultiAssetGEI.euler_necessary
 #print axioms MultiAssetGEI.state_prices
 #print axioms MultiAssetGEI.exists_equilibrium_common
+#print axioms MultiAssetGEI.witness_exists_equilibrium_common
+#print axioms MultiAssetGEI.exists_equilibrium_common_NEGATIVE

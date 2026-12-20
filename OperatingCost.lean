@@ -1,6 +1,6 @@
 import Reserves
 
-/-! Stage 690 (draft): operating costs on installed units.
+/-! Stage 690: operating costs on installed units.
 
 In stages 678–689 an installed unit pays its full payoff `netT s j` every period at no running cost; it only
 depreciates. Here every installed unit of project `j` that runs in state `s` uses up the operating cost `oc s j ≥ 0`
@@ -24,7 +24,7 @@ households' income, in the private losses that are claimed on the fund, and in t
 Not claimed: costs that must be committed before the state is known (then income can fall below zero in bad states
 and a limited-liability rule is needed); costs on NEW units beyond 495's real cost (unchanged); scrapping a unit
 permanently when it is idle (it still depreciates at `d`, and may run again later).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical
