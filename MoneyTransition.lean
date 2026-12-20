@@ -490,6 +490,46 @@ theorem next_mono_mu (γ β G μ μ' e1 e2 x y y' : ℝ) (hγ : 0 < γ) (hγ1 : 
   have q2 := mul_lt_mul_of_pos_right hKK hBy
   linarith
 
+/-- Non-vacuity witness for `path_exists`: log utility (`γ = 1`), `β = 1`,
+`G = 1`, `μ = 0`, endowments `e1 = 2`, `e2 = 1`, stationary point
+`ms = 1 / 2` (both sides of the forward map equal `1 / 3` there) and
+initial balances `m0 = 1 / 4 ≤ ms`. Every hypothesis is checked and the
+headline is applied to these objects. -/
+theorem witness_path_exists :
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    (0 < Kc 1 1 0) ∧ IsStat 1 1 1 0 2 1 (1 / 2) ∧
+    (0 < (1 / 4 : ℝ)) ∧ (1 / 4 : ℝ) ≤ 1 / 2 ∧
+    ∃ m : ℕ → ℝ, IsPath 1 1 1 0 2 1 m ∧ m 0 = 1 / 4 ∧ Antitone m := by
+  have hK : 0 < Kc 1 1 0 := by norm_num [Kc]
+  have hs : IsStat 1 1 1 0 2 1 (1 / 2) := by
+    refine ⟨by norm_num, by norm_num, ?_⟩
+    norm_num [Av, Bv, Kc, Real.rpow_neg_one]
+  exact ⟨by norm_num, by norm_num, by norm_num, hK, hs, by norm_num,
+    by norm_num,
+    path_exists 1 1 1 0 2 1 (1 / 2) (1 / 4) (by norm_num) (by norm_num)
+      (by norm_num) hK hs (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `path_exists`, dropping the named hypothesis
+`h1 : m0 ≤ ms`. The same economy with initial balances `m0 = 1`, above the
+stationary point `ms = 1 / 2`, satisfies every other hypothesis, but no
+equilibrium path starts there at all, antitone or otherwise, by
+`no_path_above`. -/
+theorem path_exists_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    (0 < Kc 1 1 0) ∧ IsStat 1 1 1 0 2 1 (1 / 2) ∧
+    (0 < (1 : ℝ)) ∧ ¬ (1 : ℝ) ≤ 1 / 2 ∧
+    ¬ ∃ m : ℕ → ℝ, IsPath 1 1 1 0 2 1 m ∧ m 0 = 1 ∧ Antitone m := by
+  have hK : 0 < Kc 1 1 0 := by norm_num [Kc]
+  have hs : IsStat 1 1 1 0 2 1 (1 / 2) := by
+    refine ⟨by norm_num, by norm_num, ?_⟩
+    norm_num [Av, Bv, Kc, Real.rpow_neg_one]
+  refine ⟨by norm_num, by norm_num, by norm_num, hK, hs, by norm_num,
+    by norm_num, ?_⟩
+  rintro ⟨m, hp, hm0, -⟩
+  exact no_path_above 1 1 1 0 2 1 (1 / 2) m (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) hK hs hp
+    (by rw [hm0]; norm_num)
+
 end
 
 end MoneyTransition
@@ -508,3 +548,5 @@ end MoneyTransition
 #print axioms MoneyTransition.path_classify
 #print axioms MoneyTransition.path_exists
 #print axioms MoneyTransition.next_mono_mu
+#print axioms MoneyTransition.witness_path_exists
+#print axioms MoneyTransition.path_exists_NEGATIVE

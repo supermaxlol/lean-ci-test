@@ -344,8 +344,142 @@ theorem equilibrium_is_ownership [Nonempty S] (π Y p : S → ℝ) (u m h : ℝ 
       exact mul_le_mul_of_nonneg_left (hfeas s) (hp s).le)
   linarith
 
+/-- Witness for `equilibrium_is_ownership`: log utility, probabilities
+`1/2, 1/2`, output `2, 4`, prices `![1/4, 1/8]`, allocation
+`![![1, 2], ![1, 2]]` (half shares). Optimality is the inlined stage-268
+`share_optimal`, then the headline is applied. -/
+theorem witness_equilibrium_is_ownership :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    (∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ y : ℝ, 0 < y → 0 < 1 / y) ∧
+    (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b)) ∧
+    (∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y)) ∧
+    (∀ w : ℝ, 0 < w → 0 ≤ 1 / w) ∧
+    (∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s * x' s
+        ≤ ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s
+          * (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s)) ∧
+    ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hp : ∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hx : ∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s := by
+    intro i s; fin_cases i <;> fin_cases s <;> norm_num
+  have hsum : ∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num [Fin.sum_univ_two]
+  have hm : ∀ y : ℝ, 0 < y → 0 < 1 / y := fun y hy => by positivity
+  have hsg : ∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b) :=
+    fun a b ha hb hab => HomotheticFixedClaim.log_strict_supergradient a b ha hb hab
+  have hhom : ∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y) := by
+    intro w y hw hy; field_simp
+  have hh : ∀ w : ℝ, 0 < w → 0 ≤ 1 / w := fun w hw => by positivity
+  have hopt : ∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s * x' s
+        ≤ ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s
+          * (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) := by
+    intro i x' hx' hbud
+    have hbud' : ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * (1 / 2 * (![2, 4] : Fin 2 → ℝ) s) := by
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
+      fin_cases i <;> norm_num at hbud ⊢ <;> linarith
+    have h := HomotheticOwnership.share_optimal _ _ x' Real.log (fun y => 1 / y)
+      (fun v => 1 / v) (1 / 2) (fun s => (hπ s).le) hY (by norm_num)
+      (fun a b ha hb => HomotheticOwnership.log_supergradient a b ha hb)
+      (fun y hy => hhom (1 / 2) y (by norm_num) hy) (hh (1 / 2) (by norm_num))
+      hx' hbud'
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
+    fin_cases i <;> norm_num at h ⊢ <;> linarith
+  exact ⟨hπ, hY, hp, hx, hsum, hm, hsg, hhom, hh, hopt,
+    equilibrium_is_ownership _ _ _ Real.log (fun y => 1 / y) (fun v => 1 / v) _
+      hπ hY hp hx hsum hm hsg hhom hh hopt⟩
+
+/-- NEGATIVE for `equilibrium_is_ownership`, dropping the named hypothesis
+`hsum` (the allocation uses exactly output). Same probabilities, output,
+prices and log utility, but each household holds all of output,
+`![![2, 4], ![2, 4]]`, which is optimal at these prices by the inlined
+stage-268 `share_optimal`. Every other hypothesis holds, but no shares
+summing to one give this allocation. -/
+theorem equilibrium_is_ownership_NEGATIVE :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    ¬ (∀ s, ∑ i, (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ y : ℝ, 0 < y → 0 < 1 / y) ∧
+    (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b)) ∧
+    (∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y)) ∧
+    (∀ w : ℝ, 0 < w → 0 ≤ 1 / w) ∧
+    (∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s * x' s
+        ≤ ∑ s, (![1 / 4, 1 / 8] : Fin 2 → ℝ) s
+          * (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s)) ∧
+    ¬ ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hhom : ∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y) := by
+    intro w y hw hy; field_simp
+  have hh : ∀ w : ℝ, 0 < w → 0 ≤ 1 / w := fun w hw => by positivity
+  refine ⟨hπ, hY, fun s => by fin_cases s <;> norm_num,
+    fun i s => by fin_cases i <;> fin_cases s <;> norm_num, ?_,
+    fun y hy => by positivity,
+    fun a b ha hb hab => HomotheticFixedClaim.log_strict_supergradient a b ha hb hab,
+    hhom, hh, ?_, ?_⟩
+  · intro hsum
+    have h := hsum 0
+    norm_num [Fin.sum_univ_two] at h
+  · intro i x' hx' hbud
+    have hbud' : ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
+          * (1 * (![2, 4] : Fin 2 → ℝ) s) := by
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
+      fin_cases i <;> norm_num at hbud ⊢ <;> linarith
+    have h := HomotheticOwnership.share_optimal _ _ x' Real.log (fun y => 1 / y)
+      (fun v => 1 / v) 1 (fun s => (hπ s).le) hY one_pos
+      (fun a b ha hb => HomotheticOwnership.log_supergradient a b ha hb)
+      (fun y hy => hhom 1 y one_pos hy) (hh 1 one_pos) hx' hbud'
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
+    fin_cases i <;> norm_num at h ⊢ <;> linarith
+  · rintro ⟨w, _, hw1, hw⟩
+    have h0 := hw 0 0
+    have h1 := hw 1 0
+    simp only [Fin.sum_univ_two] at hw1
+    norm_num at h0 h1
+    linarith
+
 end EquilibriumIsOwnership
 
 end
 
 #print axioms EquilibriumIsOwnership.equilibrium_is_ownership
+#print axioms EquilibriumIsOwnership.witness_equilibrium_is_ownership
+#print axioms EquilibriumIsOwnership.equilibrium_is_ownership_NEGATIVE

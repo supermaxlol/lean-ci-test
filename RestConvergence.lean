@@ -217,6 +217,68 @@ theorem common_patience_converges [Nonempty H] (g σ c s0 : ℝ) (hg : 0 < g) (h
   subst he
   exact ⟨hρ1, hcS, hfixc, huniq, hconv⟩
 
+/-- Non-vacuity witness for `common_patience_converges`: two households,
+`g = 1`, `σ = 1 / 2`, `c = 1 / 2` and common saving rate `s₀ = 1 / 3`.
+Every hypothesis is checked and the headline is applied to these objects
+(the `let` bindings of the headline are written out). -/
+theorem witness_common_patience_converges :
+    (0 < (1 : ℝ)) ∧ (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
+    (0 < (1 / 3 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    ((1 + 1 * (1 - 1 / 2) : ℝ)) / (1 + 1) < 1 ∧
+    (fun _ => (1 / 2 : ℝ)) ∈ Simp (Fin 2) ∧
+    (fun x : Fin 2 → ℝ => stepA 1 (1 / 2) (1 / 2) (fun _ => 1)
+      (fun _ => 1 / 3) x) (fun _ => 1 / 2) = (fun _ => 1 / 2) ∧
+    (∀ y ∈ Simp (Fin 2), (fun x : Fin 2 → ℝ => stepA 1 (1 / 2) (1 / 2)
+      (fun _ => 1) (fun _ => 1 / 3) x) y = y → y = fun _ => 1 / 2) ∧
+    ∀ x ∈ Simp (Fin 2),
+      (∀ n : ℕ, dist ((fun x : Fin 2 → ℝ => stepA 1 (1 / 2) (1 / 2)
+        (fun _ => 1) (fun _ => 1 / 3) x)^[n] x) (fun _ => 1 / 2) ≤
+        ((1 + 1 * (1 - 1 / 2)) / (1 + 1)) ^ n * dist x (fun _ => 1 / 2)) ∧
+      Tendsto (fun n => (fun x : Fin 2 → ℝ => stepA 1 (1 / 2) (1 / 2)
+        (fun _ => 1) (fun _ => 1 / 3) x)^[n] x) atTop (𝓝 (fun _ => 1 / 2)) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], ?_⟩
+  exact common_patience_converges (H := Fin 2) 1 (1 / 2) (1 / 2) (1 / 3) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num [Fintype.card_fin])
+
+/-- NEGATIVE for `common_patience_converges`, dropping the named hypothesis
+`hσ0 : 0 < σ`. The same economy with `σ = 0` satisfies every other
+hypothesis, but the retention factor is `1`, not below `1`, and indeed the
+step is the identity on the simplex: `(1 / 4, 3 / 4)` is a second rest
+point besides the equal distribution, so uniqueness and convergence fail. -/
+theorem common_patience_converges_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ ¬ (0 < (0 : ℝ)) ∧ ((0 : ℝ) ≤ 1) ∧
+    (0 < (1 / 3 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    ¬ (((1 + 1 * (1 - 0) : ℝ)) / (1 + 1) < 1 ∧
+      (fun _ => (1 / 2 : ℝ)) ∈ Simp (Fin 2) ∧
+      (fun x : Fin 2 → ℝ => stepA 1 0 (1 / 2) (fun _ => 1)
+        (fun _ => 1 / 3) x) (fun _ => 1 / 2) = (fun _ => 1 / 2) ∧
+      (∀ y ∈ Simp (Fin 2), (fun x : Fin 2 → ℝ => stepA 1 0 (1 / 2)
+        (fun _ => 1) (fun _ => 1 / 3) x) y = y → y = fun _ => 1 / 2) ∧
+      ∀ x ∈ Simp (Fin 2),
+        (∀ n : ℕ, dist ((fun x : Fin 2 → ℝ => stepA 1 0 (1 / 2)
+          (fun _ => 1) (fun _ => 1 / 3) x)^[n] x) (fun _ => 1 / 2) ≤
+          ((1 + 1 * (1 - 0)) / (1 + 1)) ^ n * dist x (fun _ => 1 / 2)) ∧
+        Tendsto (fun n => (fun x : Fin 2 → ℝ => stepA 1 0 (1 / 2)
+          (fun _ => 1) (fun _ => 1 / 3) x)^[n] x) atTop
+          (𝓝 (fun _ => 1 / 2))) ∧
+    ![1 / 4, 3 / 4] ∈ Simp (Fin 2) ∧
+    stepA 1 0 (1 / 2) (fun _ => 1) (fun _ => 1 / 3) ![1 / 4, 3 / 4] =
+      ![1 / 4, 3 / 4] ∧
+    ![1 / 4, 3 / 4] ≠ (fun _ => (1 / 2 : ℝ)) := by
+  have hy : ![1 / 4, 3 / 4] ∈ Simp (Fin 2) :=
+    ⟨fun h => by fin_cases h <;> norm_num, by norm_num [Fin.sum_univ_two]⟩
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin],
+    fun h => by have hρ := h.1; norm_num at hρ, hy, ?_, ?_⟩
+  · rw [step_common 1 0 (1 / 2) (1 / 3) (by norm_num) _ hy]
+    funext h
+    fin_cases h <;> norm_num [affR]
+  · intro h
+    have h0 := congrFun h 0
+    norm_num at h0
+
 end RestConvergence
 
 end
@@ -229,3 +291,5 @@ end
 #print axioms RestConvergence.step_common
 #print axioms RestConvergence.affR_maps
 #print axioms RestConvergence.common_patience_converges
+#print axioms RestConvergence.witness_common_patience_converges
+#print axioms RestConvergence.common_patience_converges_NEGATIVE
