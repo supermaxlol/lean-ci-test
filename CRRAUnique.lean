@@ -595,8 +595,7 @@ theorem witness_crra_equilibrium_is_ownership :
         ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
           * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
           * (1 / 2 * (![2, 4] : Fin 2 → ℝ) s) := by
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hbud ⊢
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
       fin_cases i <;> norm_num at hbud ⊢ <;> linarith
     have h := HomotheticOwnership.share_optimal _ _ x'
       (fun c => 1 / (-1 : ℝ) * c ^ (-1 : ℝ)) (fun y => y ^ ((-1 : ℝ) - 1))
@@ -606,8 +605,7 @@ theorem witness_crra_equilibrium_is_ownership :
         (by norm_num) (by norm_num) ha hb)
       (fun y hy => GeneralCRRA.crra_homogeneous (-1) (1 / 2) y (by norm_num) hy)
       (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 1 / 2) _).le hx' hbud'
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at h ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
     fin_cases i <;> norm_num at h ⊢ <;> linarith
   exact ⟨by norm_num, by norm_num, hπ, hY, hq, hx, hsum, hopt,
     crra_equilibrium_is_ownership (-1) (by norm_num) (by norm_num) _ _ _
@@ -659,8 +657,7 @@ theorem crra_equilibrium_is_ownership_NEGATIVE :
         ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
           * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
           * (1 * (![2, 4] : Fin 2 → ℝ) s) := by
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hbud ⊢
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
       fin_cases i <;> norm_num at hbud ⊢ <;> linarith
     have h := HomotheticOwnership.share_optimal _ _ x'
       (fun c => 1 / (-1 : ℝ) * c ^ (-1 : ℝ)) (fun y => y ^ ((-1 : ℝ) - 1))
@@ -669,8 +666,7 @@ theorem crra_equilibrium_is_ownership_NEGATIVE :
         (by norm_num) (by norm_num) ha hb)
       (fun y hy => GeneralCRRA.crra_homogeneous (-1) 1 y one_pos hy)
       (Real.rpow_pos_of_pos one_pos _).le hx' hbud'
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at h ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
     fin_cases i <;> norm_num at h ⊢ <;> linarith
   · rintro ⟨w, _, hw1, hw⟩
     have h0 := hw 0 0
