@@ -305,6 +305,105 @@ theorem two_rest_continuous (h : Fin 2) :
   fin_cases h <;>
     simp [Ψ, stepA, W, post, B, Fin.sum_univ_two, e1, e2, e3, e1', e3'] <;> norm_num
 
+/-- Non-vacuity witness for `exists_rest`: two households, `g = 1`,
+`σ = 1 / 5`, `c = 1 / 2`, full access `α = 1` and wealth-dependent saving
+`sv x h = φc (x h)` (the continuous patience rule of `two_rest_continuous`,
+always at least `2 / 5`). Every hypothesis is checked, the headline is
+applied, and the explicit rest point `(1 / 5, 4 / 5)` is also exhibited. -/
+theorem witness_exists_rest :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (1 / 5 : ℝ)) ∧ ((1 / 5 : ℝ) ≤ 1) ∧ (0 ≤ (1 / 2 : ℝ)) ∧
+    ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (∀ k : Fin 2, ContinuousOn (fun x => (fun x h => φc (x h)) x k) (Simp (Fin 2))) ∧
+    (∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 < (fun x h => φc (x h)) x k) ∧
+    (∀ k : Fin 2, ContinuousOn (fun x => (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) x k)
+      (Simp (Fin 2))) ∧
+    (∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 ≤ (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) x k) ∧
+    (∀ x ∈ Simp (Fin 2), 0 < W ((fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) x)
+      ((fun x h => φc (x h)) x) x) ∧
+    (∃ x ∈ Simp (Fin 2),
+      Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) (fun x h => φc (x h)) x = x ∧
+      ∀ h : Fin 2, 1 * (1 / 5) * (1 / 2) / (1 + 1) ≤ x h) ∧
+    Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) (fun x h => φc (x h))
+      ![(1 / 5 : ℝ), 4 / 5] = ![(1 / 5 : ℝ), 4 / 5] := by
+  have hspos : ∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 < (fun x h => φc (x h)) x k := by
+    intro x _ k
+    show 0 < φc (x k)
+    rw [φc]
+    exact lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  have hW : ∀ x ∈ Simp (Fin 2), 0 < W ((fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) x)
+      ((fun x h => φc (x h)) x) x := by
+    intro x hx
+    show (0 : ℝ) < W (fun _ : Fin 2 => (1 : ℝ)) (fun h => φc (x h)) x
+    rw [W_full _ x (fun k => hspos x hx k) hx]
+    exact one_pos
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin],
+    fun k => (φc_cont.comp (continuous_apply k)).continuousOn, hspos,
+    fun _ => continuousOn_const, fun _ _ _ => zero_le_one, hW,
+    exists_rest 1 (1 / 5) (1 / 2) _ _ (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num [Fintype.card_fin])
+      (fun k => (φc_cont.comp (continuous_apply k)).continuousOn) hspos
+      (fun _ => continuousOn_const) (fun _ _ _ => zero_le_one) hW,
+    funext fun h => (two_rest_continuous h).2⟩
+
+/-- NEGATIVE for `exists_rest`, dropping the named hypothesis
+`hW : ∀ x ∈ Simp H, 0 < W (α x) (sv x) x` (some saved ownership has
+access). The same economy as the witness, but with access `α = 0`
+everywhere, satisfies every other hypothesis and has no rest point in the
+simplex: the step then sends every distribution to one of total mass
+`3 / 5`, since the pro-rata term vanishes (`0 / W = 0`) while the equal
+share contributes only `1 / 10` per household before dividing by `1 + g`. -/
+theorem exists_rest_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (1 / 5 : ℝ)) ∧ ((1 / 5 : ℝ) ≤ 1) ∧ (0 ≤ (1 / 2 : ℝ)) ∧
+    ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (∀ k : Fin 2, ContinuousOn (fun x => (fun x h => φc (x h)) x k) (Simp (Fin 2))) ∧
+    (∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 < (fun x h => φc (x h)) x k) ∧
+    (∀ k : Fin 2, ContinuousOn (fun x => (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) x k)
+      (Simp (Fin 2))) ∧
+    (∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 ≤ (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) x k) ∧
+    ¬ (∀ x ∈ Simp (Fin 2), 0 < W ((fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) x)
+      ((fun x h => φc (x h)) x) x) ∧
+    ¬ ∃ x ∈ Simp (Fin 2),
+      Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) (fun x h => φc (x h)) x = x ∧
+      ∀ h : Fin 2, 1 * (1 / 5) * (1 / 2) / (1 + 1) ≤ x h := by
+  have hspos : ∀ x ∈ Simp (Fin 2), ∀ k : Fin 2, 0 < (fun x h => φc (x h)) x k := by
+    intro x _ k
+    show 0 < φc (x k)
+    rw [φc]
+    exact lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin],
+    fun k => (φc_cont.comp (continuous_apply k)).continuousOn, hspos,
+    fun _ => continuousOn_const, fun _ _ _ => le_rfl, fun h => ?_, fun h => ?_⟩
+  · have h0 := h ![(1 / 2 : ℝ), 1 / 2]
+      ⟨fun k => by fin_cases k <;> norm_num, by norm_num [Fin.sum_univ_two]⟩
+    simp [W] at h0
+  · obtain ⟨x, hx, hfix, -⟩ := h
+    have hΨ : ∀ h : Fin 2,
+        Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) (fun x h => φc (x h)) x h =
+          (post ((fun x h => φc (x h)) x) x h + 1 / 10) / 2 := by
+      intro h
+      simp only [Ψ, stepA]
+      ring
+    have hpost : ∑ h : Fin 2, post ((fun x h => φc (x h)) x) x h = 1 :=
+      post_sum _ x (fun k => hspos x hx k) hx
+    have hsum : ∑ h : Fin 2,
+        Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) (fun x h => φc (x h)) x h =
+        3 / 5 := by
+      calc ∑ h : Fin 2, Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ))
+              (fun x h => φc (x h)) x h
+          = ∑ h : Fin 2, (post ((fun x h => φc (x h)) x) x h + 1 / 10) / 2 :=
+            Finset.sum_congr rfl fun h _ => hΨ h
+        _ = 3 / 5 := by
+            rw [Fin.sum_univ_two] at hpost ⊢
+            linarith
+    have hsumx : ∑ h : Fin 2,
+        Ψ 1 (1 / 5) (1 / 2) (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (0 : ℝ)) (fun x h => φc (x h)) x h =
+        1 := by
+      rw [hfix]
+      exact hx.2
+    linarith
+
 end EndogenousRest
 
 end
@@ -321,3 +420,5 @@ end
 #print axioms EndogenousRest.φc_cont
 #print axioms EndogenousRest.φc_mono
 #print axioms EndogenousRest.two_rest_continuous
+#print axioms EndogenousRest.witness_exists_rest
+#print axioms EndogenousRest.exists_rest_NEGATIVE

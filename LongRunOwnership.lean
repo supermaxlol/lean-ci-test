@@ -1032,6 +1032,40 @@ theorem forward_takes_all [Nonempty H] (g c : ℝ) (b x0 : H → ℝ) (r : ℕ �
       (fut_compare (b k) (b h) r rhi (hb k).le (hle k) (hb h) hr0 hrhi hq t)
       (fut_le (b h) r rhi (hb h).le hr0 hrhi hq t)
 
+/-- **Stage 357 witness.**  Concrete two-household instance applying the
+headline `stationary_exists`: growth `g = 1`, equal-issuance fraction
+`σ = 1/2`, equal part `c = 1/2` (so `(Fintype.card (Fin 2) : ℝ) * c = 1`), and
+saving rates `s = ![1/4, 1/2]`.  Every hypothesis holds at these values, and
+the conclusion is the existence of the multiplier `l ≥ 0` with all denominators
+`1 + g - l * s h` positive and `F g σ c s l = 1`, giving the long-run
+distribution. -/
+theorem stage357_witness_stationary_exists :
+    ∃ l, 0 ≤ l ∧ (∀ h, 0 < 1 + 1 - l * (![1 / 4, 1 / 2] : Fin 2 → ℝ) h) ∧
+      F 1 (1 / 2) (1 / 2) ![1 / 4, 1 / 2] l = 1 :=
+  stationary_exists 1 (1 / 2) (1 / 2) ![1 / 4, 1 / 2] (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num [Fintype.card_fin])
+    (by intro h; fin_cases h <;> norm_num)
+
+/-- **Stage 357 NEGATIVE, dropping the named hypothesis `hσ : 0 < σ` of
+`stationary_exists`.**  Same two-household model, `g = 1`, `c = 1/2`,
+`s = ![1/4, 1/2]`, but `σ = 0`: there is no equal part of issuance.  Every other
+hypothesis holds, `hσ` fails, and the conclusion fails, since with `σ = 0`
+every candidate stationary share `xs g σ c s l h` is `0`, so
+`F g σ c s l = 0 ≠ 1` for every `l`.  Composition with earlier stages is OPEN
+here: this module is Mathlib-only, the stage-356 definitions are restated, and
+convergence to the long-run distribution is not proved. -/
+theorem stage357_negative_drop_hσ :
+    (0 < (1 : ℝ)) ∧ ((0 : ℝ) ≤ 1) ∧ (0 < (1 / 2 : ℝ)) ∧
+      ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+      (∀ h, 0 < (![1 / 4, 1 / 2] : Fin 2 → ℝ) h) ∧
+      ¬ (0 < (0 : ℝ)) ∧
+      ¬ ∃ l, 0 ≤ l ∧ (∀ h, 0 < 1 + 1 - l * (![1 / 4, 1 / 2] : Fin 2 → ℝ) h) ∧
+        F 1 0 (1 / 2) ![1 / 4, 1 / 2] l = 1 := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num [Fintype.card_fin],
+    by intro h; fin_cases h <;> norm_num, by norm_num, ?_⟩
+  rintro ⟨l, -, -, hF⟩
+  simp [F, xs] at hF
+
 end LongRunOwnership
 
 end
@@ -1063,3 +1097,5 @@ end
 #print axioms LongRunOwnership.fut_compare
 #print axioms LongRunOwnership.save_ratio
 #print axioms LongRunOwnership.forward_takes_all
+#print axioms LongRunOwnership.stage357_witness_stationary_exists
+#print axioms LongRunOwnership.stage357_negative_drop_hσ

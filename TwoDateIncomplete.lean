@@ -1475,6 +1475,103 @@ theorem exists_equilibrium_two_date [Nonempty I] [Nonempty S] (π : I → S → 
       rw [EU_dA, EU_dA] at this
       exact this
 
+/-- Non-vacuity witness for `exists_equilibrium_two_date`: two
+households, two states and two assets, beliefs `1 / 2` in every state,
+discount factors `![1, 2]`, log utility (`γ = ![1, 1]`), asset payoffs
+`![![1, 2], ![2, 1]]`, date-`0` endowments `![2, 1]` and endowment
+portfolios `![![1, 0], ![0, 1]]`. Every hypothesis is checked and the
+headline is applied. -/
+theorem witness_exists_equilibrium_two_date :
+    (∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s) ∧
+    (∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧
+    (∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i) (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c) ∧
+    (∀ i : Fin 2, 0 < (![2, 1] : Fin 2 → ℝ) i) ∧
+    (∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s) ∧
+    ∃ ψ : Fin 2 → ℝ, (∀ s : Fin 2, 0 < ψ s) ∧ ∃ c : Fin 2 → ℝ,
+      ∃ θ : Fin 2 → Fin 2 → ℝ,
+        (∑ i : Fin 2, c i) = ∑ i : Fin 2, (![2, 1] : Fin 2 → ℝ) i ∧
+        (∑ i : Fin 2, θ i) = ∑ i : Fin 2, (![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i ∧
+        ∀ i : Fin 2, 0 < c i ∧
+          (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (θ i) s) ∧
+          c i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) (θ i) ≤
+            (![2, 1] : Fin 2 → ℝ) i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) ∧
+          ∀ (c' : ℝ) (θ' : Fin 2 → ℝ), 0 < c' →
+            (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) θ' s) →
+            c' + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) θ' ≤
+              (![2, 1] : Fin 2 → ℝ) i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) →
+            U2 ((![1, 2] : Fin 2 → ℝ) i) ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i) ((fun _ : Fin 2 => Real.log) i) (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) c' θ' ≤
+              U2 ((![1, 2] : Fin 2 → ℝ) i) ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i) ((fun _ : Fin 2 => Real.log) i) (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (c i) (θ i) := by
+  have hπ : ∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s := fun _ _ => by norm_num
+  have hβ : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hγ : ∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i) (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c := by
+    intro i c hc
+    fin_cases i <;> simpa [Real.rpow_neg_one] using
+      Real.hasDerivAt_log hc.ne'
+  have he : ∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num [pay, Fin.sum_univ_two]
+  have he0 : ∀ i : Fin 2, 0 < (![2, 1] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  refine ⟨hπ, hβ, hγ, hu, he0, he, ?_⟩
+  exact exists_equilibrium_two_date (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) hπ (![1, 2] : Fin 2 → ℝ) hβ (![1, 1] : Fin 2 → ℝ) hγ (fun _ : Fin 2 => Real.log) hu
+    (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (![2, 1] : Fin 2 → ℝ) he0 (![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) he
+
+/-- NEGATIVE for `exists_equilibrium_two_date`, dropping the named
+hypothesis `he0 : ∀ i, 0 < e0 i`. The same economy with date-`0`
+endowments `![0, 0]` satisfies every other hypothesis, but no
+equilibrium exists: date-`0` consumption is positive for both
+households, so it cannot clear against zero aggregate endowment. -/
+theorem exists_equilibrium_two_date_NEGATIVE :
+    (∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s) ∧
+    (∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧
+    (∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i) (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c) ∧
+    ¬ (∀ i : Fin 2, 0 < (![0, 0] : Fin 2 → ℝ) i) ∧
+    (∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s) ∧
+    ¬ ∃ ψ : Fin 2 → ℝ, (∀ s : Fin 2, 0 < ψ s) ∧ ∃ c : Fin 2 → ℝ,
+      ∃ θ : Fin 2 → Fin 2 → ℝ,
+        (∑ i : Fin 2, c i) = ∑ i : Fin 2, (![0, 0] : Fin 2 → ℝ) i ∧
+        (∑ i : Fin 2, θ i) = ∑ i : Fin 2, (![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i ∧
+        ∀ i : Fin 2, 0 < c i ∧
+          (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (θ i) s) ∧
+          c i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) (θ i) ≤
+            (![0, 0] : Fin 2 → ℝ) i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) ∧
+          ∀ (c' : ℝ) (θ' : Fin 2 → ℝ), 0 < c' →
+            (∀ s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) θ' s) →
+            c' + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) θ' ≤
+              (![0, 0] : Fin 2 → ℝ) i + cost (qp ψ (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) →
+            U2 ((![1, 2] : Fin 2 → ℝ) i) ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i) ((fun _ : Fin 2 => Real.log) i) (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) c' θ' ≤
+              U2 ((![1, 2] : Fin 2 → ℝ) i) ((fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i) ((fun _ : Fin 2 => Real.log) i) (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) (c i) (θ i) := by
+  have hπ : ∀ i s : Fin 2, 0 < (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) i s := fun _ _ => by norm_num
+  have hβ : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hγ : ∀ i : Fin 2, 0 < (![1, 1] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt ((fun _ : Fin 2 => Real.log) i) (c ^ (-(![1, 1] : Fin 2 → ℝ) i)) c := by
+    intro i c hc
+    fin_cases i <;> simpa [Real.rpow_neg_one] using
+      Real.hasDerivAt_log hc.ne'
+  have he : ∀ i s : Fin 2, 0 < pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ) ((![![1, 0], ![0, 1]] : Fin 2 → Fin 2 → ℝ) i) s := by
+    intro i s
+    fin_cases i <;> fin_cases s <;> norm_num [pay, Fin.sum_univ_two]
+  refine ⟨hπ, hβ, hγ, hu, ?_, he, ?_⟩
+  · intro h
+    have h0 := h 0
+    norm_num at h0
+  · rintro ⟨ψ, -, c, θ, hc, -, hall⟩
+    have hpos : 0 < ∑ i : Fin 2, c i :=
+      Finset.sum_pos (fun i _ => (hall i).1) Finset.univ_nonempty
+    norm_num [Fin.sum_univ_two] at hc hpos
+    linarith
+
 end TwoDateIncomplete
 
 end
@@ -1495,3 +1592,5 @@ end
 #print axioms TwoDateIncomplete.EU_dA
 #print axioms TwoDateIncomplete.cost_dA
 #print axioms TwoDateIncomplete.exists_equilibrium_two_date
+#print axioms TwoDateIncomplete.witness_exists_equilibrium_two_date
+#print axioms TwoDateIncomplete.exists_equilibrium_two_date_NEGATIVE
