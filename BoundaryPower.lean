@@ -328,8 +328,7 @@ theorem power_optimum_interior_witness :
       have h := sq_nonneg (Real.sqrt a - 1)
       rw [sub_sq, Real.sq_sqrt ha] at h
       linarith
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at hbud ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
     norm_num at hbud ⊢
     have h0 := key (x' 0) (hx' 0)
     have h1 := key (x' 1) (hx' 1)
@@ -376,7 +375,7 @@ theorem power_optimum_interior_NEGATIVE :
             * (![2, 0] : Fin 2 → ℝ) r ^ (2 : ℝ) := by
     intro x' hx' hbud
     simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Real.rpow_two] at hbud ⊢
+      Real.rpow_two] at hbud ⊢
     norm_num at hbud ⊢
     have hab : 0 ≤ x' 0 * x' 1 := mul_nonneg (hx' 0) (hx' 1)
     have hle : (2 - (x' 0 + x' 1)) * (2 + (x' 0 + x' 1)) ≥ 0 :=

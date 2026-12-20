@@ -1,6 +1,6 @@
 import StochasticGrowth
 
-/-! Stage 445 (draft): a probability law on shocks and expectations for the stage-443 run.
+/-! Stage 445: a probability law on shocks and expectations for the stage-443 run.
 
 Shocks are i.i.d. over dates with law `π` on a finite set of states (`π ≥ 0`, `Σ π = 1`).
 Over a horizon `T`, a path is `p : Fin T → Sh` with probability `Π_t π(p_t)`; it is extended
@@ -98,6 +98,31 @@ theorem two_state_expected :
     1 + ∑ b : Bool, (1 / 2 : ℝ) * (if b then 1 else 1 / 2) = 7 / 4 := by
   simp; norm_num
 
+
+/-- Witness (Stage 445): `expected_units` on the shared model with
+two equally likely states, rates `1` and `1 / 2`, mixed rule
+`lam = 1 / 2`, horizon `2`: expected units are `(7 / 4) ^ 2 * 6 = 147 / 8`. -/
+theorem stage445_witness_expected_units :
+    ∑ p : Fin 2 → Bool,
+        prob (fun _ : Bool => (1 : ℝ) / 2) p *
+          (StochasticGrowth.run (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2)
+            (by norm_num) (fun b : Bool => by cases b <;> norm_num)
+            (fun _ : Bool => UncertainRun.stage427Inputs)
+            GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+            (ext p) 2).N () = 147 / 8 := by
+  rw [expected_units (g0 := (1 : ℝ) / 2) _ (by norm_num) (fun b : Bool => by cases b <;> norm_num) _
+    GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+    (fun _ : Bool => (1 : ℝ) / 2) (by simp; norm_num) 2 ()]
+  simp [GrowingState.stage439GState]; norm_num
+
+/-- NEGATIVE (Stage 445): dropping the named hypothesis `hπ`
+(`∑ s, π s = 1`) of `prob_total` in the same two-state model, with
+`π = 1` on both states: the path probabilities over horizon `2` sum to
+`4`, not `1`. -/
+theorem stage445_negative_drop_prob_total :
+    ¬ ∑ p : Fin 2 → Bool, prob (fun _ : Bool => (1 : ℝ)) p = 1 := by
+  norm_num [prob]
+
 end ExpectedGrowth
 
 #print axioms ExpectedGrowth.prob_total
@@ -105,3 +130,5 @@ end ExpectedGrowth
 #print axioms ExpectedGrowth.expected_units
 #print axioms ExpectedGrowth.expected_share_bound
 #print axioms ExpectedGrowth.two_state_expected
+#print axioms ExpectedGrowth.stage445_witness_expected_units
+#print axioms ExpectedGrowth.stage445_negative_drop_prob_total

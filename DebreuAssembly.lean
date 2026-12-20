@@ -1316,6 +1316,112 @@ theorem large_A_exists (ε M Lz δ0 ν : ℝ) (hε : 0 < ε) (hM : 0 ≤ M) (hLz
     rw [← e2, div_le_iff₀ (mul_pos hA hε)]
     nlinarith
 
+/-- **Stage 353 witness.**  Concrete two-good instance applying the headline
+`debreu_assembly_cap`: the single unit price `![3/5, 4/5]` on the symmetric cap
+`ε = 1/2`, `β = 4/5`, with `K = 20`, `μ = 1/40`, `ν = 1/100`, zero excess
+demand `z = 0` (bounded and Lipschitz with `M = Lz = 0`), `A = 1`, `δ0 = 0`.
+Every hypothesis holds at these values, including
+`14 ≤ K * (2 * ε * √(1 - ε ^ 2))`, and the conclusion is the family of
+continuous, concave, strictly monotone utilities whose optimal trades sum to
+`z` at the cap price. -/
+theorem stage353_witness_debreu_assembly_cap :
+    ∃ u : Fin 2 → (Fin 2 → ℝ) → ℝ,
+      (∀ k, Continuous (u k) ∧ ConcaveOn ℝ Set.univ (u k) ∧
+        ∀ y w : Fin 2 → ℝ, (∀ s, y s ≤ w s) → (∃ s, y s < w s) → u k y < u k w) ∧
+      ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        (∀ k, WeightPkReduction.dot p
+            (trade 1 (fun q => ((fun _ _ => 0) : (Fin 2 → ℝ) → Fin 2 → ℝ) q k) k p) = 0 ∧
+          ∀ y, WeightPkReduction.dot p y ≤ 0 →
+            u k y ≤ u k (trade 1 (fun q => ((fun _ _ => 0) : (Fin 2 → ℝ) → Fin 2 → ℝ) q k) k p)) ∧
+        ∀ s, ((fun _ _ => 0) : (Fin 2 → ℝ) → Fin 2 → ℝ) p s =
+          ∑ k, trade 1 (fun q => ((fun _ _ => 0) : (Fin 2 → ℝ) → Fin 2 → ℝ) q k) k p s := by
+  have hr : (4 / 5 : ℝ) ≤ √(1 - (1 / 2 : ℝ) ^ 2) :=
+    Real.le_sqrt_of_sq_le (by norm_num)
+  exact debreu_assembly_cap {![3 / 5, 4 / 5]} 20 (1 / 40) (1 / 2) (4 / 5) (1 / 100)
+    (by norm_num) (by nlinarith) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by nlinarith) (by norm_num)
+    (by
+      intro q hq
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      refine ⟨by norm_num [Fin.sum_univ_two], fun s => ?_⟩
+      fin_cases s <;> norm_num)
+    (Set.singleton_nonempty _)
+    (fun _ _ => 0)
+    (by intro p _; simp [WeightPkReduction.dot])
+    1 0 0 0 (by norm_num) (by norm_num)
+    (by intro k q _; norm_num)
+    (by intro k p _ q _; norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- **Stage 353 NEGATIVE, dropping the named hypothesis
+`hW : ∀ p ∈ P, dot p (z p) = 0` of `debreu_assembly_cap`.**  Same two-good
+cap, single unit price `![3/5, 4/5]`, `K = 20`, `μ = 1/40`, `ε = 1/2`,
+`β = 4/5`, `ν = 1/100`, but excess demand is the constant `z p = ![1, 0]`,
+bounded by `M = 1` and Lipschitz with `Lz = 0`, with `A = 1000` and
+`δ0 = 1/2`.  Every other hypothesis holds, `hW` fails since
+`dot p (z p) = 3/5 ≠ 0`, and the conclusion fails: its decomposition component
+at coordinate `0` would require `1 = 16/25`.  Composition with earlier stages
+is OPEN here: this module is Mathlib-only and repeats stage 346 and the
+stage-330/336 infimum construction internally; `z` must be Lipschitz, not merely
+continuous, and each trade is a maximiser, not shown unique. -/
+theorem stage353_negative_drop_hW :
+    (0 ≤ (20 : ℝ)) ∧ ((14 : ℝ) ≤ 20 * (2 * (1 / 2) * √(1 - (1 / 2 : ℝ) ^ 2))) ∧
+      (0 ≤ (1 / 40 : ℝ)) ∧ ((1 / 40 : ℝ) ≤ 1 / 40) ∧ (0 < (1 / 2 : ℝ)) ∧
+      ((1 / 2 : ℝ) ≤ 4 / 5) ∧ ((4 / 5 : ℝ) ^ 2 ≤ 1 - (1 / 2) ^ 2) ∧
+      (0 ≤ (1 / 100 : ℝ)) ∧
+      ((1 / 100 : ℝ) ≤ (1 / 40) * (2 * (1 / 2) * √(1 - (1 / 2 : ℝ) ^ 2)) / 2) ∧
+      (3 * (1 / 100 : ℝ) ≤ 1 / 2) ∧
+      (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        ∑ s, q s ^ 2 = 1 ∧ ∀ s, (1 / 2 : ℝ) ≤ q s ∧ q s ≤ 4 / 5) ∧
+      ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+      (0 < (1000 : ℝ)) ∧ (0 ≤ (0 : ℝ)) ∧
+      (∀ k, ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        |(fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) q k| ≤ 1) ∧
+      (∀ k, ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+          |(fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) p k -
+            (fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) q k| ≤
+            0 * MarginLemma.dist2 p q) ∧
+      ((1 / 2 : ℝ) < 1) ∧ ((1 : ℝ) / (1000 * (1 / 2)) ≤ 1 / 2) ∧
+      ((0 : ℝ) / (1000 * (1 / 2)) + 1 / (1000 * (1 / 2) ^ 2) ≤
+        (1 / 100) * (1 - 1 / 2)) ∧
+      ¬ (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+          WeightPkReduction.dot p ((fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) p) = 0) ∧
+      ¬ ∃ u : Fin 2 → (Fin 2 → ℝ) → ℝ,
+        (∀ k, Continuous (u k) ∧ ConcaveOn ℝ Set.univ (u k) ∧
+          ∀ y w : Fin 2 → ℝ, (∀ s, y s ≤ w s) → (∃ s, y s < w s) → u k y < u k w) ∧
+        ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+          (∀ k, WeightPkReduction.dot p
+              (trade 1000 (fun q => (fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) q k)
+                k p) = 0 ∧
+            ∀ y, WeightPkReduction.dot p y ≤ 0 →
+              u k y ≤ u k (trade 1000
+                (fun q => (fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) q k) k p)) ∧
+          ∀ s, (fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) p s =
+            ∑ k, trade 1000 (fun q => (fun _ : Fin 2 → ℝ => (![1, 0] : Fin 2 → ℝ)) q k)
+              k p s := by
+  have hr : (4 / 5 : ℝ) ≤ √(1 - (1 / 2 : ℝ) ^ 2) :=
+    Real.le_sqrt_of_sq_le (by norm_num)
+  refine ⟨by norm_num, by nlinarith, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by nlinarith, by norm_num, ?_, Set.singleton_nonempty _,
+    by norm_num, by norm_num, ?_, ?_, by norm_num, by norm_num, by norm_num, ?_, ?_⟩
+  · intro q hq
+    simp only [Set.mem_singleton_iff] at hq
+    subst hq
+    refine ⟨by norm_num [Fin.sum_univ_two], fun s => ?_⟩
+    fin_cases s <;> norm_num
+  · intro k q _
+    fin_cases k <;> norm_num
+  · intro k p _ q _
+    norm_num
+  · intro h
+    have h1 := h ![3 / 5, 4 / 5] (by simp)
+    norm_num [WeightPkReduction.dot, Fin.sum_univ_two] at h1
+  · rintro ⟨u, -, hu⟩
+    have h0 := (hu ![3 / 5, 4 / 5] (by simp)).2 0
+    norm_num [trade, WeightPkReduction.dirk, Fin.sum_univ_two] at h0
+
 end DebreuAssembly
 
 end
@@ -1335,3 +1441,5 @@ end
 #print axioms DebreuAssembly.debreu_assembly
 #print axioms DebreuAssembly.debreu_assembly_cap
 #print axioms DebreuAssembly.large_A_exists
+#print axioms DebreuAssembly.stage353_witness_debreu_assembly_cap
+#print axioms DebreuAssembly.stage353_negative_drop_hW

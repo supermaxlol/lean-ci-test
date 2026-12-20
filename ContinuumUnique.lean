@@ -702,6 +702,67 @@ theorem debreu_constant_weight_unique (P : Set (S → ℝ)) (ε c : ℝ) (hε : 
     have := mul_lt_mul_of_pos_left hWlt hδ0
     linarith
 
+/-- Non-vacuity witness for `debreu_constant_weight_unique`. One unit price
+`![3 / 5, 4 / 5]`, `ε = 1 / 2`, constant weight `c = 1`, good `k = 0`.
+Every hypothesis holds and the headline is applied. Composition with
+earlier stages is OPEN: this module imports only Mathlib and reproduces
+stage 330 internally; inside the module `debreu_constant_weight_unique`
+uses `continuum_afriat`, `U_mono_sum` and the `W_*` lemmas. -/
+theorem debreu_constant_weight_unique_witness :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => 1 * dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → y ≠ (fun s => 1 * dirk 0 p s) →
+          u y < u (fun s => 1 * dirk 0 p s) := by
+  have hP : ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1 := by
+    intro q hq
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    norm_num [Fin.sum_univ_two]
+  have hpos : ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  have hne : ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty := ⟨![3 / 5, 4 / 5], by simp⟩
+  exact ⟨by norm_num, by norm_num, hP, hpos, hne,
+    debreu_constant_weight_unique _ _ _ (by norm_num) (by norm_num) 0 hP hpos hne⟩
+
+/-- NEGATIVE for `debreu_constant_weight_unique`, dropping the named unit
+price hypothesis `hP`. Same `ε = 1 / 2`, `c = 1`, `k = 0`, but the single
+price is `![6 / 5, 8 / 5]`, of squared length `4`: its coordinates are
+still at least `ε`, yet the trade costs
+`![6 / 5, 8 / 5] · (e₀ - (6 / 5) ![6 / 5, 8 / 5]) = -18 / 5 ≠ 0`, so no
+utility meets the conclusion. -/
+theorem debreu_constant_weight_unique_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    ¬ (∀ q ∈ ({![6 / 5, 8 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![6 / 5, 8 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ({![6 / 5, 8 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![6 / 5, 8 / 5]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => 1 * dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → y ≠ (fun s => 1 * dirk 0 p s) →
+          u y < u (fun s => 1 * dirk 0 p s) := by
+  have hpos : ∀ q ∈ ({![6 / 5, 8 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  refine ⟨by norm_num, by norm_num, ?_, hpos, ⟨![6 / 5, 8 / 5], by simp⟩, ?_⟩
+  · intro h
+    have h1 := h ![6 / 5, 8 / 5] (by simp)
+    norm_num [Fin.sum_univ_two] at h1
+  · rintro ⟨u, -, -, -, h⟩
+    have h1 := (h ![6 / 5, 8 / 5] (by simp)).1
+    norm_num [dot, dirk, Fin.sum_univ_two] at h1
+
 end ContinuumUnique
 
 end
@@ -741,3 +802,5 @@ end
 #print axioms ContinuumUnique.W_concave
 #print axioms ContinuumUnique.W_mono
 #print axioms ContinuumUnique.debreu_constant_weight_unique
+#print axioms ContinuumUnique.debreu_constant_weight_unique_witness
+#print axioms ContinuumUnique.debreu_constant_weight_unique_NEGATIVE
