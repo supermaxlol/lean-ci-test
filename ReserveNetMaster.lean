@@ -1,6 +1,6 @@
 import ReserveMaster
 
-/-! Stage 754b (draft): 711's features (state-dependent retention, net-income/vote rules) on the reserve master loop
+/-! Stage 754b: 711's features (state-dependent retention, net-income/vote rules) on the reserve master loop
 (T2c of CLOSE_PLAN_2).
 
 711 runs net-income control votes and a retention rule `Λ(p, ξ, s) ∈ [0, 1]` inside 703's storage loop. Here the

@@ -1,6 +1,8 @@
 import ExpectedGrowth
+import UncertainRun
+import GrowingState
 
-/-! Stage 449 (draft): serially correlated shocks (a Markov chain) in the stage-443 run.
+/-! Stage 449: serially correlated shocks (a Markov chain) in the stage-443 run.
 
 Stage 445 assumed i.i.d. shocks. Here the shock follows a Markov chain on a finite state set:
 `P s s'` is the probability of moving from state `s` to `s'` (`P ≥ 0`, rows sum to 1). Given
@@ -103,6 +105,34 @@ theorem persistence_raises_growth :
   refine ⟨?_, ?_, by norm_num⟩ <;>
     simp [V, Pp, gr] <;> norm_num
 
+
+/-- Witness (Stage 449): `markov_expected_units` on the shared model with
+the persistent two-state chain `Pp` (stay with probability `3 / 4`), rates
+`1` and `1 / 2`, mixed rule `lam = 1 / 2`, horizon `2`, starting in the
+good state: expected units are `V Pp (1 + rate) 2 true * 6 = 657 / 32`. -/
+theorem stage449_witness_markov_expected_units :
+    ∑ p : Fin 2 → Bool,
+        mprob Pp 2 true p *
+          (StochasticGrowth.run (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2)
+            (by norm_num) (fun b : Bool => by cases b <;> norm_num)
+            (fun _ : Bool => UncertainRun.stage427Inputs)
+            GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+            (ext p) 2).N () = 657 / 32 := by
+  rw [markov_expected_units (g0 := (1 : ℝ) / 2) _ (by norm_num)
+    (fun b : Bool => by cases b <;> norm_num) _ GrowingState.stage439GState
+    ((1 : ℝ) / 2) (by norm_num) (by norm_num) Pp 2 true ()]
+  simp [V, Pp, GrowingState.stage439GState]; norm_num
+
+/-- NEGATIVE (Stage 449): dropping the named hypothesis `hP`
+(every row of `P` sums to `1`) of `mprob_total` in the same two-state
+model, with every transition probability `1 / 4`: the path probabilities
+over horizon `1` sum to `1 / 2`, not `1`. -/
+theorem stage449_negative_drop_row_sum :
+    ¬ ∑ p : Fin 1 → Bool,
+      mprob (fun (_ : Bool) (_ : Bool) => (1 : ℝ) / 4) 1 true p = 1 := by
+  rw [sum_cons]
+  norm_num [mprob]
+
 end MarkovGrowth
 
 #print axioms MarkovGrowth.sum_cons
@@ -111,3 +141,5 @@ end MarkovGrowth
 #print axioms MarkovGrowth.markov_expected_units
 #print axioms MarkovGrowth.iid_reduces
 #print axioms MarkovGrowth.persistence_raises_growth
+#print axioms MarkovGrowth.stage449_witness_markov_expected_units
+#print axioms MarkovGrowth.stage449_negative_drop_row_sum

@@ -163,7 +163,7 @@ theorem dividend_equilibrium [Nonempty I] {μ φ κ : I → ℝ} {A α δ lam β
         rw [hks] at hid
         simp only [K]
         linear_combination (-L) * hid
-      issue := rfl
+      issue := (EnterpriseInvest.eq_issueRate_iff _ _ _ _ hδ1 hK).1 rfl
       shares := by rw [gamma_star δ K hδ1 hK]; exact hxf
       simplex := hxs }, fun i => ?_, fun _ => rfl, hR⟩
   show (r - δ) * x i * k / μ i * L = (r - δ) * (x i * (L * k)) / μ i

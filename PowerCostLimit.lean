@@ -1,7 +1,7 @@
 import PowerCostFeedback
 import RiskAverseLimit
 
-/-! Stage 474 (draft): the limit of the power-cost holdings-feedback dynamic.
+/-! Stage 474: the limit of the power-cost holdings-feedback dynamic.
 
 Stage 468: with cost `κc^p/p` household `i` adds `(b x_i)^r` to its holdings each date
 (`b = θ/κ`, `r = 1/(p−1)`), and for `r ≤ 1` (`p ≥ 2`) the larger-to-smaller holdings ratio

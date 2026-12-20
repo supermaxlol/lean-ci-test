@@ -62,6 +62,25 @@ theorem reserve_floor (ρ v α k : ℝ) (hρ : ρ ≤ 1) (hv : 0 ≤ v) (hα : 0
   rw [div_le_iff₀ hα]
   nlinarith
 
+/-- Witness for `reserve_floor`: correlation `1/2`, variance `2`, failure target
+`1/10`, reserve `4` and ten members satisfy every hypothesis, and the headline
+gives the reserve floor. -/
+theorem reserve_floor_witness :
+    (1 / 2 : ℝ) ≤ 1 ∧ 0 ≤ (2 : ℝ) ∧ 0 < (1 / 10 : ℝ) ∧ 0 < (4 : ℝ) ∧
+      pv (1 / 2) 2 10 / (4 : ℝ) ^ 2 ≤ 1 / 10 ∧
+      (1 / 2 : ℝ) * 2 / (1 / 10) ≤ (4 : ℝ) ^ 2 :=
+  ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num [pv],
+    reserve_floor (1 / 2) 2 (1 / 10) 4 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) 10 (by norm_num [pv])⟩
+
+/-- NEGATIVE for `reserve_floor` without the named hypothesis `hρ : ρ ≤ 1`:
+at correlation `2` (outside the model range) the same pooled-variance formula
+meets the Chebyshev guarantee with reserve `1`, yet the reserve floor fails. -/
+theorem reserve_floor_NEGATIVE_without_hρ :
+    ¬ ((2 : ℝ) ≤ 1) ∧ 0 ≤ (1 : ℝ) ∧ 0 < (1 : ℝ) ∧ 0 < (1 : ℝ) ∧
+      pv 2 1 1 / (1 : ℝ) ^ 2 ≤ 1 ∧ ¬ ((2 : ℝ) * 1 / 1 ≤ (1 : ℝ) ^ 2) := by
+  norm_num [pv]
+
 end PoolingLimit
 
 end
@@ -73,3 +92,5 @@ end
 #print axioms PoolingLimit.pv_indep
 #print axioms PoolingLimit.pv_indep_tendsto
 #print axioms PoolingLimit.reserve_floor
+#print axioms PoolingLimit.reserve_floor_witness
+#print axioms PoolingLimit.reserve_floor_NEGATIVE_without_hρ

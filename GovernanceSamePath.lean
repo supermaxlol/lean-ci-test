@@ -83,8 +83,9 @@ theorem witness_concrete :
     (by simp [witnessPar]) (by norm_num [witnessPar])
   exact ⟨z, hz, by rw [(h 0).1, hz.2.2.2.2]; rfl⟩
 
-/-- **NEGATIVE.** Floor rate above one: floor exceeds output,
-same rule model, dropping floorRate≤1. -/
+/-- **NEGATIVE (numeric boundary).** The stated floor arithmetic
+exceeds output at floor rate two. This does not negate the headline;
+a same-model dropped-hypothesis NEGATIVE is OPEN. -/
 theorem floor_rate_NEGATIVE :
     ¬ (2:ℝ) * (2 * 1) ≤ 2 * 1 := by norm_num
 

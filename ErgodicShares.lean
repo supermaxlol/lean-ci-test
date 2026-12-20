@@ -1,7 +1,7 @@
 import KnifeErgodic
 import RandomContrib
 
-/-! Stage 638 (draft): ownership shares under DEPENDENT (stationary ergodic) random returns.
+/-! Stage 638: ownership shares under DEPENDENT (stationary ergodic) random returns.
 
 Stages 605 and 607 drew the state of each period independently from a fixed law. Here the state sequence
 `y : ℕ → Sx` has ANY shift-ergodic law `ν`: Markov regimes, persistent booms and busts, long memory, all allowed.
@@ -19,7 +19,7 @@ Household `h`'s return factor in state `s` is `g h s > 0`; its long-run log retu
 So 605/607's convergence results hold verbatim for dependent returns; the criterion remains the long-run
 expected LOG return. Closes "Convergence of 605/607 under non-i.i.d. returns needs an ergodic theorem".
 Not claimed: the stationary law of shares among contributors under dependent returns (619 covers i.i.d. windows).
-Status: PROVED ON PAPER (given 634/635), Lean draft not yet compiled. -/
+Status: PROVED ON PAPER (given 634/635), Lean draft compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

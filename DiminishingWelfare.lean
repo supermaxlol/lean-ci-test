@@ -143,6 +143,34 @@ theorem floor_welfare (u : ℝ → ℝ) (hu : MonotoneOn u (Ici 0)) (C f : ℝ) 
         (mul_le_mul_of_nonneg_right (hx h) hC)
   rwa [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at this
 
+/-- Non-vacuity witness for `pigou_dalton`: square-root felicity, poorer
+household consumption `a = 1`, richer household consumption `b = 4` and
+transfer `t = 1`. Every hypothesis is checked and `pigou_dalton` is applied. -/
+theorem pigou_dalton_witness :
+    ∃ (u : ℝ → ℝ) (a b t : ℝ),
+      StrictConcaveOn ℝ (Ici 0) u ∧ 0 ≤ a ∧ a < b ∧ 0 < t ∧ t < b - a ∧
+      u a + u b < u (a + t) + u (b - t) := by
+  exact ⟨Real.sqrt, 1, 4, 1, Real.strictConcaveOn_sqrt, by norm_num, by norm_num,
+    by norm_num, by norm_num,
+    pigou_dalton Real.sqrt Real.strictConcaveOn_sqrt 1 4 1 (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `pigou_dalton`, dropping the diminishing-marginal-utility
+hypothesis `hu : StrictConcaveOn ℝ (Ici 0) u` for the same transfer: with
+convex felicity `u x = x ^ 2`, poorer consumption `a = 1`, richer consumption
+`b = 4` and transfer `t = 1`, total felicity falls from `17` to `13`, so the
+Pigou-Dalton conclusion fails. All other hypotheses still hold. -/
+theorem pigou_dalton_without_diminishing_utility_NEGATIVE :
+    ∃ (u : ℝ → ℝ) (a b t : ℝ),
+      ¬ StrictConcaveOn ℝ (Ici 0) u ∧ 0 ≤ a ∧ a < b ∧ 0 < t ∧ t < b - a ∧
+      ¬ u a + u b < u (a + t) + u (b - t) := by
+  refine ⟨fun x => x ^ 2, 1, 4, 1, ?_, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num⟩
+  intro hu
+  have hlt := pigou_dalton (fun x : ℝ => x ^ 2) hu 1 4 1 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  norm_num at hlt
+
 end DiminishingWelfare
 
 end
@@ -153,3 +181,5 @@ end
 #print axioms DiminishingWelfare.concentration_limit
 #print axioms DiminishingWelfare.concentration_eventually_worse
 #print axioms DiminishingWelfare.floor_welfare
+#print axioms DiminishingWelfare.pigou_dalton_witness
+#print axioms DiminishingWelfare.pigou_dalton_without_diminishing_utility_NEGATIVE

@@ -1,6 +1,6 @@
 import CrraOverlap
 
-/-! Stage 602 (draft): how failure is priced with different beliefs, different risk aversions and incomplete markets.
+/-! Stage 602: how failure is priced with different beliefs, different risk aversions and incomplete markets.
 
 Stages 595–599 give closed-form prices for correlated failure when households share beliefs and risk aversion.
 Stages 516/524 (with storage, 601) give existence with different beliefs `π_h`, different relative risk aversions
@@ -23,7 +23,7 @@ optimum (`CrraOverlap.Kkt`, the conditions satisfied in stage 524's equilibrium)
       payoff, `S ≤ E_π[M] · E_π[W]` (Chebyshev: the kernel falls as wealth rises). With storage unit cost at least one
       (no fixed gain, stage 601) this is the aggregate discount of stages 595/598 for each household separately.
 
-Status: PROVED ON PAPER, Lean draft not yet compiled. Closes the pricing part of "different beliefs with incomplete
+Status: PARTIAL. Integrated and compiled in the library. Closes the pricing part of "different beliefs with incomplete
 markets and different γ across households" for correlated failure: each holder prices failure by its own kernel.
 Not claimed: one common kernel across households (with incomplete markets the kernels differ off the span of the
 projects), or that all households overweight the same states by the same amount. -/

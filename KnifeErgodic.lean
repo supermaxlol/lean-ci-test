@@ -1,6 +1,6 @@
 import KnifeBirkhoff
 
-/-! Stage 635 (draft): the ergodic law of large numbers for dependent (stationary ergodic) returns.
+/-! Stage 635: the ergodic law of large numbers for dependent (stationary ergodic) returns.
 
 (i)   `ergodic_average`: if `f` is ergodic for a probability `μ` and `φ` is integrable, the time averages of `φ`
       converge a.s. to the constant `∫ φ dμ`. (634 gives the limit `μ[φ | invariants f]`; it is `f`-invariant,
@@ -9,7 +9,7 @@ import KnifeBirkhoff
       coordinate satisfies `(1/n) ∑_{i<n} x i → ∫ x 0` a.s. No independence: returns may be dependent.
 (iii) `path_escape`: for such a law with nonzero mean, `|∑_{i<n} x i| → ∞` a.s. (the dependent analogue of 630).
 
-Status: PROVED ON PAPER (given 634), Lean draft not yet compiled. -/
+Status: PROVED ON PAPER (given 634), Lean draft compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open MeasureTheory Filter Topology Finset

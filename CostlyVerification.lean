@@ -194,6 +194,97 @@ theorem collateral_necessary (π : S → ℝ) (hπ : ∀ s, 0 ≤ π s) (hπ1 : 
     (hcap : ∀ s, r s ≤ I) (hge : I ≤ lnet π c r V) : ∀ s, 0 < π s → I ≤ y s + K :=
   fun s hs => (((interest_free_bound π hπ hπ1 c hc I _ r V hLL hcap).2 hge).1 s hs).2
 
+/-- Non-vacuity witness for `townsend`: two equally likely states,
+output `![1, 4]`, verification cost `1`, and the truth-telling contract
+paying `![1, 2]` with verification only in the low state `0`, leaving
+state `1` unverified. Every hypothesis holds and the headline is
+applied; the dominating debt has face `2`, verified exactly on
+default. -/
+theorem townsend_witness :
+    (∀ s, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧ (0 ≤ (1 : ℝ)) ∧
+    (∀ s, 0 ≤ (![1, 4] : Fin 2 → ℝ) s) ∧
+    IC (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) {0} ∧
+    LL (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) ∧
+    (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) ∧
+    (IC (![1, 4] : Fin 2 → ℝ) (dpay (![1, 4] : Fin 2 → ℝ)
+        ((![1, 2] : Fin 2 → ℝ) 1))
+      (dver (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1)) ∧
+    LL (![1, 4] : Fin 2 → ℝ) (dpay (![1, 4] : Fin 2 → ℝ)
+        ((![1, 2] : Fin 2 → ℝ) 1)) ∧
+    (∀ s, (![1, 2] : Fin 2 → ℝ) s ≤
+      dpay (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1) s) ∧
+    dver (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1) ⊆ {0} ∧
+    lnet (![1 / 2, 1 / 2] : Fin 2 → ℝ) 1 (![1, 2] : Fin 2 → ℝ) {0} ≤
+      lnet (![1 / 2, 1 / 2] : Fin 2 → ℝ) 1
+        (dpay (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1))
+        (dver (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1)) ∧
+    ∑ s ∈ dver (![1, 4] : Fin 2 → ℝ) ((![1, 2] : Fin 2 → ℝ) 1),
+        (![1 / 2, 1 / 2] : Fin 2 → ℝ) s ≤
+      ∑ s ∈ ({0} : Finset (Fin 2)), (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) := by
+  have hπ : ∀ s, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hy : ∀ s, 0 ≤ (![1, 4] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hIC : IC (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) {0} := by
+    intro s s' hs' h
+    fin_cases s <;> fin_cases s' <;> simp at hs' <;> norm_num
+  have hLL : LL (![1, 4] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) := by
+    intro s
+    fin_cases s <;> constructor <;> norm_num
+  have hs0 : (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) := by simp
+  exact ⟨hπ, by norm_num, hy, hIC, hLL, hs0,
+    townsend (![1 / 2, 1 / 2]) hπ 1 (by norm_num) ![1, 4] ![1, 2] {0}
+      hy hIC hLL 1 hs0⟩
+
+/-- NEGATIVE for `townsend`, dropping the named truth-telling
+hypothesis `hIC`. Same probabilities, cost, output, verification set
+and unverified state, but the contract pays `![1, 1 / 2]`: in state `0`
+the borrower gains by reporting state `1`, so truth-telling fails, and
+the conclusion fails with it, since the payment `1` in state `0`
+exceeds the dominating debt payment `min 1 (1 / 2) = 1 / 2` at face
+`r 1 = 1 / 2`. Every other hypothesis still holds. -/
+theorem townsend_NEGATIVE :
+    (∀ s, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧ (0 ≤ (1 : ℝ)) ∧
+    (∀ s, 0 ≤ (![1, 4] : Fin 2 → ℝ) s) ∧
+    ¬ IC (![1, 4] : Fin 2 → ℝ) (![1, 1 / 2] : Fin 2 → ℝ) {0} ∧
+    LL (![1, 4] : Fin 2 → ℝ) (![1, 1 / 2] : Fin 2 → ℝ) ∧
+    (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) ∧
+    ¬ (IC (![1, 4] : Fin 2 → ℝ) (dpay (![1, 4] : Fin 2 → ℝ)
+          ((![1, 1 / 2] : Fin 2 → ℝ) 1))
+        (dver (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1)) ∧
+      LL (![1, 4] : Fin 2 → ℝ) (dpay (![1, 4] : Fin 2 → ℝ)
+          ((![1, 1 / 2] : Fin 2 → ℝ) 1)) ∧
+      (∀ s, (![1, 1 / 2] : Fin 2 → ℝ) s ≤
+        dpay (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1) s) ∧
+      dver (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1) ⊆ {0} ∧
+      lnet (![1 / 2, 1 / 2] : Fin 2 → ℝ) 1 (![1, 1 / 2] : Fin 2 → ℝ) {0} ≤
+        lnet (![1 / 2, 1 / 2] : Fin 2 → ℝ) 1
+          (dpay (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1))
+          (dver (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1)) ∧
+      ∑ s ∈ dver (![1, 4] : Fin 2 → ℝ) ((![1, 1 / 2] : Fin 2 → ℝ) 1),
+          (![1 / 2, 1 / 2] : Fin 2 → ℝ) s ≤
+        ∑ s ∈ ({0} : Finset (Fin 2)), (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) := by
+  have hπ : ∀ s, 0 ≤ (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hy : ∀ s, 0 ≤ (![1, 4] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hLL : LL (![1, 4] : Fin 2 → ℝ) (![1, 1 / 2] : Fin 2 → ℝ) := by
+    intro s
+    fin_cases s <;> constructor <;> norm_num
+  have hs0 : (1 : Fin 2) ∉ ({0} : Finset (Fin 2)) := by simp
+  refine ⟨hπ, by norm_num, hy, ?_, hLL, hs0, ?_⟩
+  · intro h
+    have hle := h 0 1 hs0 (by norm_num)
+    norm_num at hle
+  · intro h
+    have hle := h.2.2.1 0
+    simp only [dpay] at hle
+    norm_num at hle
+
 end CostlyVerification
 
 end
@@ -209,3 +300,5 @@ end
 #print axioms CostlyVerification.riskless_qard
 #print axioms CostlyVerification.collateral_qard
 #print axioms CostlyVerification.collateral_necessary
+#print axioms CostlyVerification.townsend_witness
+#print axioms CostlyVerification.townsend_NEGATIVE

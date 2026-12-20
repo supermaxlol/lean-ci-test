@@ -69,4 +69,32 @@ theorem example_gap :
 #print axioms ObsolescenceGap.own_no_gap
 #print axioms ObsolescenceGap.example_gap
 
+
+/-- Batch H witness and composition: the numerical example is now tied
+to the headlines. `gap_opens` gives a gap date for debt `8`, value
+`10`, amortisation `1 / 5` and obsolescence `3 / 10`; `gap_persists`
+moves it one date later; `gap_never` gives the covered case when the
+rates are swapped. -/
+theorem gap_witness_composition :
+    (∃ t, V 10 (3 / 10) t < D 8 (1 / 5) t ∧
+      V 10 (3 / 10) (t + 1) < D 8 (1 / 5) (t + 1)) ∧
+    (∀ t, D 8 (3 / 10) t ≤ V 10 (1 / 5) t) := by
+  obtain ⟨t, ht⟩ := gap_opens (V0 := 10) (D0 := 8) (δ := 3 / 10)
+    (m := 1 / 5) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨⟨t, ht, gap_persists (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) ht⟩, fun t => ?_⟩
+  exact gap_never (by norm_num) (by norm_num) (by norm_num) (by norm_num) t
+
+/-- Batch H NEGATIVE: dropping `δ <= m` in the same debt model, it is
+false that debt stays below value at every date. -/
+theorem gap_without_rate_order_NEGATIVE :
+    ¬ ∀ t, D 8 (1 / 5) t ≤ V 10 (3 / 10) t := by
+  intro hall
+  obtain ⟨t, ht⟩ := gap_opens (V0 := 10) (D0 := 8) (δ := 3 / 10)
+    (m := 1 / 5) (by norm_num) (by norm_num) (by norm_num)
+  exact not_lt.2 (hall t) ht
+
+#print axioms ObsolescenceGap.gap_witness_composition
+#print axioms ObsolescenceGap.gap_without_rate_order_NEGATIVE
+
 end ObsolescenceGap

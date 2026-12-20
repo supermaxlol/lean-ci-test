@@ -14,7 +14,7 @@ import ComputeIndustryGE
 Stage 1147 carried the resource cost of running compute, `(1 - λ) M_t`,
 explicitly *not* deducted from goods output. Stage 1167 made compute a
 productive input, so gross output `Y = A * K ^ α * L ^ (1 - α - γ) * C ^ γ`
-now has to pay for the real resources compute uses — the energy, cooling
+now has to pay for the real resources compute uses: the energy, cooling
 and networking inputs of Stages 1136/1137. This stage deducts that cost
 exactly once.
 
@@ -94,7 +94,7 @@ the goods-side deduction and the equivalence of the two forms.
 **Status: PARTIAL.** Net output, the deduction equivalence, positivity
 and the spending decomposition are proved as stated, but prices, shares
 and `λ` are supplied, no firm chooses `C` yet (Stage 1169), the two
-demand sources are not yet cleared against supply (Stage 1171), and the
+demand sources are not cleared against supply (Stage 1171), and the
 goods-price normalisation is assumed. Whether `λ` itself is priced
 inside the economy is not settled here.
 
@@ -245,8 +245,8 @@ theorem resourceCost_pos {A α β K0 : ℝ} (hA : 0 < A) (hα : 0 < α)
     (ComputationalOwnershipEquilibrium.spending_pos hA hα hβ hαβ hK0 hθ h t)
 
 /-- **Gross output overstates consumable output** (NEGATIVE) by exactly
-the resource cost. A budget written against gross `Y` — as Stage 1146's
-was, before compute was productive — claims `rc` more than net output
+the resource cost. A budget written against gross `Y`: as Stage 1146's
+was, before compute was productive: claims `rc` more than net output
 provides. -/
 theorem gross_output_overstates (A α γ K L C rc : ℝ) (hrc : 0 < rc) :
     Y A α γ K L C - Ynet A α γ K L C rc = rc ∧

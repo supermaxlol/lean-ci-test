@@ -1,6 +1,6 @@
 import ExpectedFloor
 
-/-! Stage 804 (draft): the productive probability derived from production and evidence.
+/-! Stage 804: the productive probability derived from production and evidence.
 
 798 assumes that each date is productive AND certified with probability at least `p`. Here `p` comes from two
 primitives: the production process (date `t` is productive, event `Prod_t`, with probability at least `π`) and the

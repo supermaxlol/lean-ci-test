@@ -87,6 +87,43 @@ theorem demand_unique (α p x : S → ℝ) (w : ℝ) (hα : ∀ s, 0 < α s) (hs
   have h1 : (∑ s, p s * x s) / w ≤ 1 := (div_le_one hw).2 hbud
   linarith
 
+
+/-- Batch H witness and composition. Weights `![1 / 3, 2 / 3]`, prices
+`![1, 2]`, wealth 6. The Cobb-Douglas bundle is `![2, 2]`, it spends
+exactly 6 by `demand_budget`, and it strictly beats the affordable bundle
+`![3, 1]` by `demand_unique`. -/
+theorem witness_demand_budget_and_unique :
+    (∑ s, (![1, 2] : Fin 2 → ℝ) s
+      * ((![1 / 3, 2 / 3] : Fin 2 → ℝ) s * 6 / (![1, 2] : Fin 2 → ℝ) s)) = 6 ∧
+    (∑ s, (![1 / 3, 2 / 3] : Fin 2 → ℝ) s * Real.log ((![3, 1] : Fin 2 → ℝ) s))
+      < ∑ s, (![1 / 3, 2 / 3] : Fin 2 → ℝ) s
+        * Real.log ((![1 / 3, 2 / 3] : Fin 2 → ℝ) s * 6
+          / (![1, 2] : Fin 2 → ℝ) s) := by
+  have hα : ∀ s, 0 < (![1 / 3, 2 / 3] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hp : ∀ s, 0 < (![1, 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hx : ∀ s, 0 < (![3, 1] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hsum : ∑ s, (![1 / 3, 2 / 3] : Fin 2 → ℝ) s = 1 := by
+    norm_num [Fin.sum_univ_two]
+  refine ⟨demand_budget _ _ 6 hp hsum, ?_⟩
+  exact demand_unique _ _ _ 6 hα hsum hp (by norm_num) hx
+    (by norm_num [Fin.sum_univ_two]) ⟨0, by norm_num⟩
+
+/-- Batch H NEGATIVE. Dropping the named budget hypothesis breaks
+`demand_optimal` in the same model. One good, weight 1, price 1, wealth 1:
+the bundle 2 is outside the budget and its log utility `log 2` strictly
+exceeds the Cobb-Douglas bundle utility `log 1 = 0`. -/
+theorem demand_optimal_NEGATIVE :
+    ¬ ((∑ s, (![1] : Fin 1 → ℝ) s * Real.log ((![2] : Fin 1 → ℝ) s))
+      ≤ ∑ s, (![1] : Fin 1 → ℝ) s
+        * Real.log ((![1] : Fin 1 → ℝ) s * 1 / (![1] : Fin 1 → ℝ) s)) := by
+  norm_num [Fin.sum_univ_one, Real.log_pos (show (1 : ℝ) < 2 by norm_num)]
+
 end CobbDouglasDemand
 
 end
@@ -96,3 +133,5 @@ end
 #print axioms CobbDouglasDemand.demand_budget
 #print axioms CobbDouglasDemand.demand_optimal
 #print axioms CobbDouglasDemand.demand_unique
+#print axioms CobbDouglasDemand.witness_demand_budget_and_unique
+#print axioms CobbDouglasDemand.demand_optimal_NEGATIVE

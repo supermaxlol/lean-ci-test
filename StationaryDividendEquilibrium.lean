@@ -41,6 +41,11 @@ one integrated theorem and adds the three conclusions Stage 1107 did not state.
   choice at a stationary state. If a stationary state at share `s > 0` satisfies the
   Euler condition then `s = s*` (Stage 1106 `saving_pinned`, restated for the equilibrium).
 
+* `equilibrium_exists_unique_witness`: a concrete two-type instance. Every hypothesis
+  holds at `A = 2`, `α = 1 / 2`, `δ = 1 / 4`, `lam = 1 / 2`, `β = 1 / 2`.
+* `equilibrium_exists_unique_NEGATIVE_hβ1`: the same primitives with `β = 2`. Every
+  other hypothesis holds. No stationary tuple meets the Euler condition there.
+
 **Supplied:** `A, α, δ, β`; type masses `μ`, leisure weights `φ`, issuance weights `κ`
 and pro-rata fraction `lam`. **Derived:** the saving share `s*`, the capital-labour
 ratio, `K, L, w, r, γ`, shares `x`, dividends `m`, hours `ℓ`, aggregate consumption, and
@@ -279,6 +284,72 @@ theorem saving_share_unique {μ m φ κ : I → ℝ} {A α s δ lam K L w r γ :
     s = LabourConverge.sstar α β δ :=
   (HouseholdSaving.saving_pinned S hs hβ hβ1 hδ).1 hEuler
 
+/-- **Witness for `equilibrium_exists_unique`.** Two types with masses
+`![1, 1]`, leisure weights `![1, 2]` and issuance weights `![1, 2]`. Also
+`A = 2`, `α = 1 / 2`, `δ = 1 / 4`, `lam = 1 / 2` and `β = 1 / 2`. Every
+hypothesis holds. The full existence and uniqueness conclusion holds. The
+proof applies `equilibrium_exists_unique` by name. -/
+theorem equilibrium_exists_unique_witness :
+    ∃ K L w r γ : ℝ, ∃ ℓ x m : Fin 2 → ℝ,
+      0 < K ∧ 0 < L ∧
+      (IsStationary ![1, 1] m ![1, 2] ![1, 2] 2 (1 / 2)
+          (LabourConverge.sstar (1 / 2) (1 / 2) (1 / 4)) (1 / 4) (1 / 2)
+          K L w r γ ℓ x ∧
+        (∀ i, m i = (r - 1 / 4) * (x i * K) / ![1, 1] i) ∧
+        (∀ i, ℓ i = lopt w (m i) (![1, 2] i)) ∧
+        (1 / 2 : ℝ) * (1 - 1 / 4 + r) = 1) ∧
+      ∀ K' L' w' r' γ' : ℝ, ∀ ℓ' x' m' : Fin 2 → ℝ,
+        IsStationary ![1, 1] m' ![1, 2] ![1, 2] 2 (1 / 2)
+            (LabourConverge.sstar (1 / 2) (1 / 2) (1 / 4)) (1 / 4) (1 / 2)
+            K' L' w' r' γ' ℓ' x' →
+        (∀ i, m' i = (r' - 1 / 4) * (x' i * K') / ![1, 1] i) →
+        (∀ i, ℓ' i = lopt w' (m' i) (![1, 2] i)) →
+        (1 / 2 : ℝ) * (1 - 1 / 4 + r') = 1 →
+        K' = K ∧ L' = L ∧ w' = w ∧ r' = r ∧ γ' = γ ∧ ℓ' = ℓ ∧ x' = x ∧ m' = m := by
+  obtain ⟨K, L, w, r, γ, ℓ, x, m, ⟨S, hm, hℓ, hEuler⟩, hu⟩ :=
+    equilibrium_exists_unique (μ := ![1, 1]) (φ := ![1, 2]) (κ := ![1, 2])
+      (A := 2) (α := 1 / 2) (δ := 1 / 4) (lam := 1 / 2) (β := 1 / 2)
+      (by intro i; fin_cases i <;>
+        norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons])
+      (by intro i; fin_cases i <;>
+        norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons])
+      (by intro i; fin_cases i <;>
+        norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons])
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨K, L, w, r, γ, ℓ, x, m, S.K_pos, S.L_pos, ⟨S, hm, hℓ, hEuler⟩, hu⟩
+
+/-- **NEGATIVE for `equilibrium_exists_unique`, dropping `hβ1`.** The same
+primitives with `β = 2`. Every other hypothesis holds. No tuple is
+stationary and meets the Euler condition. The Euler condition forces
+`r = -1 / 4`. A stationary rent is positive. So `hβ1` cannot be dropped. -/
+theorem equilibrium_exists_unique_NEGATIVE_hβ1 :
+    (∀ i, 0 < (![1, 1] : Fin 2 → ℝ) i) ∧ (∀ i, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧
+      (∀ i, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧ (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧
+      (0 : ℝ) < 2 ∧ (0 : ℝ) < 1 / 4 ∧ (1 / 4 : ℝ) < 1 ∧ (0 : ℝ) ≤ 1 / 2 ∧
+      (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 2 ∧ ¬ (2 : ℝ) < 1 ∧
+      ¬ ∃ K L w r γ : ℝ, ∃ ℓ x m : Fin 2 → ℝ,
+        IsStationary ![1, 1] m ![1, 2] ![1, 2] 2 (1 / 2)
+            (LabourConverge.sstar (1 / 2) 2 (1 / 4)) (1 / 4) (1 / 2)
+            K L w r γ ℓ x ∧
+          (∀ i, m i = (r - 1 / 4) * (x i * K) / ![1, 1] i) ∧
+          (∀ i, ℓ i = lopt w (m i) (![1, 2] i)) ∧
+          (2 : ℝ) * (1 - 1 / 4 + r) = 1 := by
+  refine ⟨?_, ?_, ?_, by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  · intro i; fin_cases i <;>
+      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  · intro i; fin_cases i <;>
+      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  · intro i; fin_cases i <;>
+      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+  · rintro ⟨K, L, _w, r, _γ, _ℓ, _x, _m, S, -, -, hEuler⟩
+    have hr : 0 < r := by
+      rw [S.rent_eq]
+      exact (prices_pos 2 (1 / 2) K L (by norm_num) (by norm_num) (by norm_num)
+        S.K_pos S.L_pos).2
+    linarith
+
 end StationaryDividendEquilibrium
 
 #print axioms StationaryDividendEquilibrium.hoursAt_eq
@@ -287,3 +358,5 @@ end StationaryDividendEquilibrium
 #print axioms StationaryDividendEquilibrium.household_optimal
 #print axioms StationaryDividendEquilibrium.resources
 #print axioms StationaryDividendEquilibrium.saving_share_unique
+#print axioms StationaryDividendEquilibrium.equilibrium_exists_unique_witness
+#print axioms StationaryDividendEquilibrium.equilibrium_exists_unique_NEGATIVE_hβ1

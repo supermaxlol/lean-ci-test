@@ -34,7 +34,7 @@ Stage 1134 (`long_run_general`, `energyDemand`), Stage 1133 (`long_run_iff`), St
 (`stationary_return`), Stage 1125 (holding cost `q (δh + ρ)`).
 
 **Status: PARTIAL.** Long run, constant returns, one technology. Buyers' spending `M` is given
-here; Stage 1143 is to derive it from households' income.
+here. Stage 1146 gives a restricted formula for it from household consumption, with the taste share supplied, under log utility and full depreciation.
 
 **Not claimed.** Any number about real compute or energy markets.
 -/

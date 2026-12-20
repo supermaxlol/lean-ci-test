@@ -1,7 +1,7 @@
 import RuleProductivity
 import Mathlib.Analysis.SpecificLimits.Basic
 
-/-! Stage 461 (draft): rule-dependent productivity with risk-averse contributors, and the
+/-! Stage 461: rule-dependent productivity with risk-averse contributors, and the
 stationary infinite horizon.
 
 Stage 460 had risk-neutral contributors, for whom pro rata (`α = 1`) maximises surplus. Here

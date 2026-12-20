@@ -1,6 +1,6 @@
 import ShareConvergence
 
-/-! Stage 442 (draft): endogenous contribution responses to the payout rule.
+/-! Stage 442: endogenous contribution responses to the payout rule.
 
 Each of `n` households chooses a contribution `y ∈ [0, C]` at private cost `k` per unit; output
 is `θ` per unit contributed. Output is paid out by the stage-435 mixed rule: a fraction `lam`
@@ -84,6 +84,26 @@ theorem example3 :
     m 2 1 0 3 < 0 ∧ 0 < m 2 1 1 3 ∧ m 2 1 (1 / 2) 3 = 1 / 3 ∧ rho 1 (1 / 2) = 3 / 4 := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> norm_num [m, rho]
 
+
+/-- Witness (Stage 442): `tradeoff` with output `θ = 2`, cost `k = 1`,
+`n = 3` households, issuance `γ = 1`, raising the pro-rata weight from
+`lam = 0` to `lam = 1 / 2`: the contribution incentive `m` rises and the
+share contraction factor `rho` rises with it. -/
+theorem stage442_witness_tradeoff :
+    m (2 : ℝ) (1 : ℝ) (0 : ℝ) (3 : ℝ) < m (2 : ℝ) (1 : ℝ) ((1 : ℝ) / 2) (3 : ℝ) ∧
+      rho (1 : ℝ) (0 : ℝ) < rho (1 : ℝ) ((1 : ℝ) / 2) := by
+  exact tradeoff (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+/-- NEGATIVE (Stage 442): dropping the named hypothesis `hn` (`1 < n`) of
+`tradeoff` in the same model with `n = 1` household: raising `lam` from
+`0` to `1 / 2` does not raise the incentive `m`, which stays at `1`. -/
+theorem stage442_negative_drop_n_gt_one :
+    ¬ m (2 : ℝ) (1 : ℝ) (0 : ℝ) (1 : ℝ) <
+        m (2 : ℝ) (1 : ℝ) ((1 : ℝ) / 2) (1 : ℝ) ∧
+      m (2 : ℝ) (1 : ℝ) (0 : ℝ) (1 : ℝ) = 1 ∧
+      m (2 : ℝ) (1 : ℝ) ((1 : ℝ) / 2) (1 : ℝ) = 1 := by
+  refine ⟨?_, ?_, ?_⟩ <;> norm_num [m]
+
 end EndogenousContribution
 
 #print axioms EndogenousContribution.pay_eq
@@ -95,3 +115,5 @@ end EndogenousContribution
 #print axioms EndogenousContribution.rho_strictMono
 #print axioms EndogenousContribution.tradeoff
 #print axioms EndogenousContribution.example3
+#print axioms EndogenousContribution.stage442_witness_tradeoff
+#print axioms EndogenousContribution.stage442_negative_drop_n_gt_one

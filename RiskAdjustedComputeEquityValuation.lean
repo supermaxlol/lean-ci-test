@@ -12,10 +12,12 @@ import CorrelatedComputeShockLaw
 import MarkovStationary
 import ComputeTechnologyMarkovShocks
 import HouseholdPortfolioComputeEquilibrium
+import ComputeEquityIssueClearing
 
 open scoped BoundedContinuousFunction
 
 /-!
+Status: PARTIAL. The full-sale issue in `equity_value_clears_issue` uses the derived equity value as the Stage 1208 pre-issue value. Partial-sale and cash-short clearing at that value are not joined here.
 # Risk-adjusted compute equity valuation (Stage 1210)
 
 Through Stage 1203 compute equity has a cash flow (Stage 1126), state
@@ -97,9 +99,12 @@ NEGATIVE boundaries.
   pre-issue value leg `V0` that Stage 1208 takes as supplied:
   issuing at a stale book mark above market value is a transfer
   mechanism from subscribers to existing owners, signed and sized.
-  Stage 1208 has not landed, so the transfer is proved here as
-  direct arithmetic and slots into its clearing theorem later
-  without restatement.
+* `equity_value_clears_issue` (composition): the derived equity
+  value is the pre-issue value in a Stage 1208 full-sale issue.
+  With enough subscriber cash, Stage 1208 clearing gives issue
+  price equal to equity value and zero subscriber gain. The anchor
+  transfer at that price is also zero. Proceeds are issue size
+  times equity value.
 * `return_decomposition`: value is additive over cash-flow components
   at state prices, so expected owner return decomposes into cash
   yield plus continuation value; the cash-yield leg is Stage 1126
@@ -108,12 +113,12 @@ NEGATIVE boundaries.
   risk (Stage 1190 `no_statewise_return_equalisation`): no single
   allocation is optimal in both a state where goods dominate and a
   state where compute dominates. Equalisation holds only in the
-  state-price-weighted form proved here — the correct Euler form at
+  state-price-weighted form proved here: the correct Euler form at
   market value.
 * `expected_discounting_overstates` (NEGATIVE, in expectation):
   discounting expected cash flow at the safe factor `β` overstates
   equity value whenever cash flow covaries negatively with marginal
-  utility — positively with income — by exactly `-β * cov μ cf g`.
+  utility: positively with income: by exactly `-β * cov μ cf g`.
   Naive discounted-cash-flow valuation is biased, and the direction
   and size of the bias are proved, not asserted.
 * `value_not_liquidity` (NEGATIVE): strictly positive state-price
@@ -134,13 +139,15 @@ Stage 1189 (`cov`); `ForwardValuation` (`value`, `value_fixed`,
 `beta_one_no_bounded`); Stage 1165 (`Val`, `totalStock`,
 `value_bounds`, `book_value_overstates_after_wave`, `wave_loss_pos`,
 `cheaper_vintage_worth_more`); Stage 1190 (`grossReturnC`,
-`no_statewise_return_equalisation`); Stage 1188 (`TechShock`).
+`no_statewise_return_equalisation`); Stage 1188 (`TechShock`); Stage
+1208 (`EquityIssue`, `issuePrice`, `proceeds`,
+`issue_clears_at_pstar`).
 
 **Status: PARTIAL.** Value given state prices and a supplied
 cash-flow process: price formation is Stages 1208/1213, liquidity is
-Stage 1211, span endogeneity is Waves 8/10. Stage 1208 has not
-landed, so the issue-price anchor is direct transfer arithmetic
-rather than an instantiation of its clearing theorem. Stage 1189's
+Stage 1211, span endogeneity is Waves 8/10. The Stage 1208 join is
+the full-sale cash-sufficient case. Partial-sale and cash-short
+clearing at the derived value are not joined here. Stage 1189's
 `price_cov_bridge` is the covariance decomposition specialised to a
 single-asset CRRA price on a product state space; the general-claim
 identity of Stage 1197 is used instead.
@@ -249,7 +256,7 @@ cash flow plus `cov μ (ownerClaim p q δh c B) g` (Stage 1197
 cost legs are state-independent. Nonpositive covariance prices equity
 at or below expected cash flow, nonnegative at or above; with
 nonnegative stock, a compute price covarying nonpositively with
-marginal utility — paying in high-income states — is discounted. -/
+marginal utility: paying in high-income states: is discounted. -/
 theorem covariance_discount_signed (μ g p : S → ℝ) (q δh c B : ℝ)
     (hμ : MarkovStationary.Law μ) (hg : ∑ s, μ s * g s = 1) :
     equityValue (fun s => μ s * g s) (ownerClaim p q δh c B)
@@ -358,7 +365,7 @@ theorem book_vs_market (KcV : ι → ℕ → ℝ) (u : ι → ℝ)
 /-- **Fair issue price anchor.** Issuing `n` new claims at price `π`
 against pre-issue market value `V` over `N` existing claims gives
 subscribers signed gain `n * (V - N * π) / (N + n)`: zero at the fair
-price `π = V / N`, strictly negative above it — issuing at a stale
+price `π = V / N`, strictly negative above it: issuing at a stale
 book mark above market value transfers wealth to existing owners, who
 gain exactly the opposite amount. This derives the pre-issue value
 leg Stage 1208 takes as supplied. -/
@@ -389,8 +396,8 @@ theorem issue_price_anchor (V N n π : ℝ) (hN : 0 < N) (hn : 0 < n) :
     ring
 
 /-- **Return decomposition at market value.** Value is additive over
-cash-flow components at state prices — cash yield plus continuation
-value — and the cash-yield leg is Stage 1126 `owner_return`,
+cash-flow components at state prices: cash yield plus continuation
+value: and the cash-yield leg is Stage 1126 `owner_return`,
 `p / q - δh`, above hurdle `ρ` exactly when `q * (δh + ρ) < p`.
 Statewise return equalisation fails under risk (Stage 1190
 `no_statewise_return_equalisation`): no allocation is optimal in both
@@ -440,7 +447,7 @@ expectation).** At safe discount factor `β > 0` and state prices
 `β * μ s * g s`, equity value is `β * (E_μ[cf] + cov μ cf g)`, so
 naive safe-rate discounting of expected cash flow overstates value by
 exactly `-β * cov μ cf g` whenever cash flow covaries negatively with
-marginal utility — positively with income. The bias is signed and
+marginal utility: positively with income. The bias is signed and
 sized. -/
 theorem expected_discounting_overstates (μ g cf : S → ℝ) (β : ℝ)
     (hβ : 0 < β) (hμ : MarkovStationary.Law μ)
@@ -507,6 +514,52 @@ theorem value_not_liquidity (ψ cf : S → ℝ) (hψ : ∀ s, 0 < ψ s)
     hinc.2.2.2.2.1, hinc.2.2.2.2.2.1, hinc.2.2.2.2.2.2.1,
     hinc.2.2.2.2.2.2.2⟩
 
+/-- **Derived equity value clears a full-sale issue (composition).**
+The pre-issue value is `equityValue ψ cf`. It is positive by
+`value_not_liquidity`. The issue is full sale. Subscriber cash covers
+issue size times equity value. Stage 1208 `issue_clears_at_pstar`
+then gives issue price equal to equity value and zero subscriber
+gain. `issue_price_anchor` gives zero anchor transfer at that price.
+Proceeds are issue size times equity value. -/
+theorem equity_value_clears_issue (ψ cf : S → ℝ)
+    (hψ : ∀ s, 0 < ψ s) (hcf : ∀ s, 0 ≤ cf s) (s₀ : S)
+    (hs₀ : 0 < cf s₀) (gi cash : ℝ) (hgi : 0 < gi)
+    (hcash : gi * equityValue ψ cf ≤ cash) :
+    ∃ e : ComputeEquityIssueClearing.EquityIssue,
+      e.V0 = equityValue ψ cf ∧ e.gi = gi ∧ e.lam = 1 ∧
+      e.cash = cash ∧ 0 < equityValue ψ cf ∧
+      ComputeEquityIssueClearing.issuePrice e = equityValue ψ cf ∧
+      StrategicIssuance.buyerGain e.V0 e.gi e.lam
+          (ComputeEquityIssueClearing.issuePrice e) = 0 ∧
+      gi * ((equityValue ψ cf
+            + gi * ComputeEquityIssueClearing.issuePrice e) / (1 + gi))
+        - gi * ComputeEquityIssueClearing.issuePrice e = 0 ∧
+      ComputeEquityIssueClearing.proceeds e
+        = gi * equityValue ψ cf := by
+  obtain ⟨hpos, -⟩ := value_not_liquidity ψ cf hψ hcf s₀ hs₀
+  set e : ComputeEquityIssueClearing.EquityIssue :=
+    ⟨equityValue ψ cf, gi, 1, cash⟩
+  have hcash' : e.lam * e.gi
+        * NoArbitrageIssue.pstar e.V0 e.gi e.lam ≤ e.cash := by
+    show 1 * gi * NoArbitrageIssue.pstar (equityValue ψ cf) gi 1 ≤ cash
+    rw [NoArbitrageIssue.pstar_one]
+    linarith
+  have hclear := ComputeEquityIssueClearing.issue_clears_at_pstar e hgi
+    one_pos le_rfl hcash'
+  have hprice : ComputeEquityIssueClearing.issuePrice e
+      = equityValue ψ cf := (hclear.2.2.2 rfl).1
+  have hanchor := (issue_price_anchor (equityValue ψ cf) 1 gi
+    (ComputeEquityIssueClearing.issuePrice e) one_pos hgi).2.1
+    (by rw [div_one]; exact hprice)
+  have hproceeds : ComputeEquityIssueClearing.proceeds e
+      = gi * equityValue ψ cf := by
+    unfold ComputeEquityIssueClearing.proceeds
+    rw [hprice]
+    show equityValue ψ cf * (1 * gi) = gi * equityValue ψ cf
+    ring
+  exact ⟨e, rfl, rfl, rfl, rfl, hpos, hprice, hclear.2.2.1, hanchor,
+    hproceeds⟩
+
 end RiskAdjustedComputeEquityValuation
 
 #print axioms RiskAdjustedComputeEquityValuation.equityValue
@@ -520,3 +573,4 @@ end RiskAdjustedComputeEquityValuation
 #print axioms RiskAdjustedComputeEquityValuation.return_decomposition
 #print axioms RiskAdjustedComputeEquityValuation.expected_discounting_overstates
 #print axioms RiskAdjustedComputeEquityValuation.value_not_liquidity
+#print axioms RiskAdjustedComputeEquityValuation.equity_value_clears_issue

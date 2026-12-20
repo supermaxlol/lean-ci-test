@@ -1,6 +1,6 @@
 import EvidenceInterface
 
-/-! Stage 539 (draft): quorums that cannot contradict each other.
+/-! Stage 539: quorums that cannot contradict each other.
 
 Stage 532 accepts an event when at least `k` of `n` attesters say yes. Here attesters may also say no, and the
 event is rejected when at least `k` say no. An attester who says both is an equivocator.

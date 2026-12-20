@@ -1,6 +1,6 @@
 import LogPortfolio
 
-/-! Stage 544 (draft): from firm shares to state claims, under spanning.
+/-! Stage 544: from firm shares to state claims, under spanning.
 
 Stage 536 derives the log-utility rule in a market for state-contingent claims; stage 522's households instead buy
 firm shares `v j` at prices `q j`, with payoff `∑ j R s j v j` in state `s`. This stage gives the bridge.

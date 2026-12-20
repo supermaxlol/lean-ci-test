@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 730 (draft): optimal policies with random transitions, finite horizon (726's open item; 708).
+/-! Stage 730: optimal policies with random transitions, finite horizon (726's open item; 708).
 
 As 726, but the next state is random: `f x a s` with finitely many shocks `s` of weights `p s ≥ 0`. Policies are
 closed-loop (`σ n x`: action with `n + 1` periods left at state `x`).
@@ -10,7 +10,7 @@ closed-loop (`σ n x`: action with `n + 1` periods left at state `x`).
 (iv)  `policy_attains`: the greedy policy (a maximiser at every `(n, x)`) attains `V`: an optimal policy exists.
 Not claimed: measurability or continuity of the greedy policy (not needed with finitely many shocks); infinite
 horizon; log rewards without truncation.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: infinite horizon; log without truncation (735, 736, 739, 740, 744, 746).
 -/
 noncomputable section

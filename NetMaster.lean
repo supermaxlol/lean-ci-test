@@ -1,7 +1,7 @@
 import MasterLoop
 import NetVote
 
-/-! Stage 711 (draft): the master loop with net-income votes and a chosen retention rate (A1 + A2 of CLOSE_PLAN).
+/-! Stage 711: the master loop with net-income votes and a chosen retention rate (A1 + A2 of CLOSE_PLAN).
 
 703 built the master loop on 702's `KStep`, whose control votes compare incomes GROSS of operating cost and outside
 claims. 705 built `NStep`, whose votes compare NET incomes, but outside the master loop. Here `NMStep` is 703's step
@@ -19,7 +19,7 @@ policy rule, or an optimising choice that depends only on the state.
 
 Not claimed: retention rules that depend on the CURRENT period's prices or allocation (those are determined inside
 the step; a rule `Λ(p, ξ, s)` is fixed before them).
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: partly closed by later stages: ideal retention points (one-period affine payouts; continuation-value concavity still OPEN) (723, 745). The rest stays OPEN.
 -/
 noncomputable section

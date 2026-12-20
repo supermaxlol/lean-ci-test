@@ -1,6 +1,6 @@
 import EquilibriumContinuity
 
-/-! Stage 652 (draft): a foreseen pooling rate in stage 524 with different beliefs and any CRRA.
+/-! Stage 652: a foreseen pooling rate in stage 524 with different beliefs and any CRRA.
 
 Stage 524 does not let households foresee the pooling rate when they buy. Stage 525 needs a continuous or
 increasing vote map; 534 needs increasing differences, which fail (542); 550/554 need favourites that are continuous
@@ -11,7 +11,7 @@ Strict concavity: stage 585 (`StrictPoolCRRA`), used through 645's `holder_stric
 own pre-pool income differs from the mean in some state the household thinks possible. Joint continuity: stage
 651 (`EquilibriumContinuity`), from uniqueness + closed equilibrium set + compact range.
 
-`foreseen_pool`: when the market anticipates pooling rate `τ`, let `A k τ` be household `k`'s pre-pool income
+`foreseen_pool_of_supplied_equilibrium_graph`: when the market anticipates pooling rate `τ`, let `A k τ` be household `k`'s pre-pool income
 (state by state) and `m τ` the mean. If these come from unique equilibria with closed graph and compact range,
 positive, and each household's income differs from the mean in some state it thinks possible, then some `τ ∈ [0,1]`
 is an equal-weight median of the favourite rates of households anticipating `τ`. With single-peaked values no rate
@@ -22,14 +22,16 @@ The pool rule is 524's: income after pooling at rate `t` is `(1 − t) a + t m` 
 Not claimed: uniqueness of the foreseen rate. Households whose income equals the mean in every state they think
 possible are indifferent and are excluded by hypothesis (`hdiff`). The 516 closed-graph and compact-range
 conditions are verified on paper in 651.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open Set
 
 namespace ForeseenPoolCRRA
 
-/-- A foreseen pooling rate, any CRRA, different beliefs. -/
-theorem foreseen_pool {ι Sx : Type*} [Fintype ι] [DecidableEq ι] [Fintype Sx]
+/-- A foreseen pooling rate, any CRRA, different beliefs, from a supplied
+unique equilibrium graph with closed graph and compact range. The graph
+itself is not constructed here. -/
+theorem foreseen_pool_of_supplied_equilibrium_graph {ι Sx : Type*} [Fintype ι] [DecidableEq ι] [Fintype Sx]
     {δ : ι → ℝ} (hδ : ∀ k, -1 < δ k) {π : ι → Sx → ℝ} (hπ : ∀ k s, 0 ≤ π k s)
     {Eq : ℝ → (ι → Sx → ℝ) × (ι → Sx → ℝ) × (ι → ℝ) → Prop}
     (hE : IsClosed {p : ℝ × ((ι → Sx → ℝ) × (ι → Sx → ℝ) × (ι → ℝ)) | Eq p.1 p.2})
@@ -61,4 +63,4 @@ end ForeseenPoolCRRA
 
 end
 
-#print axioms ForeseenPoolCRRA.foreseen_pool
+#print axioms ForeseenPoolCRRA.foreseen_pool_of_supplied_equilibrium_graph

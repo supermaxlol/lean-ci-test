@@ -343,9 +343,79 @@ theorem rule_optimal_all (β R : ℝ) (hβ : 0 < β) (hβ1 : β < 1) (hR : 0 < R
   have h3 : (1 - β) * U ≤ (1 - β) * saverValue β R (W 0) := by linarith
   exact le_of_mul_le_mul_left h3 h1β
 
+/-- Witness for `rule_optimal_all`: `β = 1/2`, `R = 1`, the saving-rule plan
+`c t = (1/2)^t`, `W t = 2 * (1/2)^t`, with `U = saverValue (1/2) 1 2`.
+Convergence is the inlined stage-264 `rule_value`, then the headline is
+applied. -/
+theorem witness_rule_optimal_all :
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
+    (∀ (t : ℕ), 0 < (1 / 2 : ℝ) ^ t) ∧
+    (∀ (t : ℕ), (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t) ∧
+    (∀ (t : ℕ), 2 * (1 / 2 : ℝ) ^ (t + 1) = 1 * (2 * (1 / 2 : ℝ) ^ t - (1 / 2 : ℝ) ^ t)) ∧
+    Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+        (1 / 2 : ℝ) ^ t * Real.log ((1 / 2 : ℝ) ^ t)) atTop
+      (𝓝 (saverValue (1 / 2) 1 2)) ∧
+    saverValue (1 / 2) 1 2 ≤ saverValue (1 / 2) 1 (2 * (1 / 2 : ℝ) ^ 0) := by
+  have hc : ∀ (t : ℕ), 0 < (1 / 2 : ℝ) ^ t := fun t => by positivity
+  have hcW : ∀ (t : ℕ), (1 / 2 : ℝ) ^ t < 2 * (1 / 2 : ℝ) ^ t := by
+    intro t
+    have h := hc t
+    linarith
+  have hW : ∀ (t : ℕ), 2 * (1 / 2 : ℝ) ^ (t + 1)
+      = 1 * (2 * (1 / 2 : ℝ) ^ t - (1 / 2 : ℝ) ^ t) := by
+    intro t
+    rw [pow_succ]
+    ring
+  have hU : Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+        (1 / 2 : ℝ) ^ t * Real.log ((1 / 2 : ℝ) ^ t)) atTop
+      (𝓝 (saverValue (1 / 2) 1 2)) := by
+    have h := SaverOptimality.rule_value (1 / 2) 1 2 (by norm_num) (by norm_num)
+      one_pos (by norm_num)
+    refine h.congr (fun T => ?_)
+    refine Finset.sum_congr rfl (fun t _ => ?_)
+    congr 2
+    ring
+  exact ⟨by norm_num, by norm_num, one_pos, hc, hcW, hW, hU,
+    rule_optimal_all (1 / 2) 1 (by norm_num) (by norm_num) one_pos
+      (fun t => (1 / 2 : ℝ) ^ t) (fun t => 2 * (1 / 2 : ℝ) ^ t) hc hcW hW
+      (saverValue (1 / 2) 1 2) hU⟩
+
+/-- NEGATIVE for `rule_optimal_all`, dropping the named hypothesis `hcW`
+(`c t < W t`). Same `β = 1/2`, `R = 1`, but the plan `c t = 1`,
+`W t = 1 - t` satisfies the wealth law and its discounted utility converges
+to `0`, while `saverValue (1/2) 1 1 = -4 * Real.log 2 < 0`, so the
+conclusion fails. -/
+theorem rule_optimal_all_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
+    (∀ (_t : ℕ), 0 < (1 : ℝ)) ∧
+    ¬ (∀ (t : ℕ), (1 : ℝ) < 1 - (t : ℝ)) ∧
+    (∀ (t : ℕ), 1 - ((t + 1 : ℕ) : ℝ) = 1 * (1 - (t : ℝ) - 1)) ∧
+    Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,
+        (1 / 2 : ℝ) ^ t * Real.log 1) atTop (𝓝 0) ∧
+    ¬ (0 : ℝ) ≤ saverValue (1 / 2) 1 (1 - ((0 : ℕ) : ℝ)) := by
+  refine ⟨by norm_num, by norm_num, one_pos, fun t => one_pos, ?_, ?_, ?_, ?_⟩
+  · intro hcW
+    have h := hcW 0
+    norm_num at h
+  · intro t
+    push_cast
+    ring
+  · simp
+  · have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hval : saverValue (1 / 2) 1 (1 - ((0 : ℕ) : ℝ)) = -4 * Real.log 2 := by
+      unfold saverValue valueConst
+      norm_num
+      rw [show Real.log (1 / 2 : ℝ) = -Real.log 2 by
+        rw [Real.log_div one_ne_zero (by norm_num : (2 : ℝ) ≠ 0)]; simp]
+      ring
+    rw [hval]
+    linarith
+
 end SaverOptimalityAll
 
 end
 
 #print axioms SaverOptimalityAll.step_bound
 #print axioms SaverOptimalityAll.rule_optimal_all
+#print axioms SaverOptimalityAll.witness_rule_optimal_all
+#print axioms SaverOptimalityAll.rule_optimal_all_NEGATIVE

@@ -2,6 +2,10 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL stationary assembly. Distribution, hours and claim-price consistency are supplied. Aggregates are closed form in the parameter region. General existence and transition binding are OPEN here.
+ Exact construction: savings is the goods replacement bill and retained is the compute replacement bill. Funding identity is rfl. Hours, labour aggregate, simplex and aggregate patience legs are copied from hypotheses. Budget derivation is OPEN. Joint inhabitation witness is OPEN.
+
 -/
 import StationaryProductiveComputePath
 import PartialDepreciationHouseholdSaving
@@ -40,7 +44,7 @@ patience `aggPatience βi x = β`; the compute-claim price condition
 `computeReturn δc p ph = 1 / β`; input prices with `unitCost q a = uc`.
 **Derived:** the full stationary tuple `(K, Kc, C, w, r, cons, savings,
 retained)` and every leg below. Stages 1180 (worker saving feedback) and
-1183 (borrowing constraints) are not yet landed, so their legs enter only
+1183 (borrowing constraints) are integrated but not imported here; binding is OPEN, so their legs enter only
 through the supplied distribution and hours consistency, stated as
 hypotheses; binding them is deferred, not claimed.
 
@@ -58,7 +62,7 @@ hypotheses; binding them is deferred, not claimed.
 * `stationary_unique_aggregates`: any positive state paying the compute
   bill with `K = kappa * Y` is the closed form. Aggregates are unique;
   the distribution is not pinned by aggregates (Stage 1181).
-* `distribution_leg`: Stage 1181 at the stationary shares — an interior
+* `distribution_leg`: Stage 1181 at the stationary shares: an interior
   stationary distribution under full sale forces equal patience; with an
   issuance floor every stationary share is held above the floor.
 * `reproduction_exact_wave4`: on any `Wave4Eq`, replacement of both
@@ -67,18 +71,22 @@ hypotheses; binding them is deferred, not claimed.
   deducted once), factor incomes are the `1 - γ` share, and the compute
   shortfall is zero. Zero external inflow.
 * `regressions`: `δ = 1` gives `kappa = α * β` and effective patience
-  `β / (1 - γ)` — Stage 1175's form at that patience, *not* at `β`,
+  `β / (1 - γ)`: Stage 1175's form at that patience, *not* at `β`,
   because Stage 1175 saves out of net output and the Euler ratio is
   against gross output; `σ = 1` recovers the constant share `θ`
   (Stage 1178); `γ = 0` recovers two-factor output.
 * `parameter_region_boundary`: outside the region the state fails in
-  named ways — `α + γ ≥ 1` makes the wage non-positive, a replacement
+  named ways: `α + γ ≥ 1` makes the wage non-positive, a replacement
   bill `δ * kappa ≥ 1 - γ` leaves no positive consumption, and any
   capital-output ratio other than `kappa` breaks the Euler equation.
 * `stationary_not_free_wave4` (NEGATIVE): if saving plus retained cash
   falls short of the two replacement bills at the closed form, the state
   is not fundable from inside; scarcity of funds does not stabilise
   either stock.
+
+* `shares_above_one_no_positive_wage_NEGATIVE` (NEGATIVE):
+  dropping `α + γ < 1` kills the positive-wage leg at the
+  closed-form stocks. Every other parameter hypothesis stays.
 
 **Status: PARTIAL.** Cobb-Douglas, deterministic, conditional parameter
 region, unit-labour normalisation, distribution/hours/price consistency
@@ -223,7 +231,7 @@ theorem stationary_aggregates (A α γ uc β δ : ℝ)
 /-- **Headline: a Wave 4 stationary equilibrium exists** at the closed
 form, given distribution, hours, claim-price and input-price consistency
 and the consumption region `δ * kappa < 1 - γ`. Every leg holds
-simultaneously; no leg is assumed in the conclusion's form. -/
+simultaneously. Several legs are copied from supplied consistency hypotheses, and funding amounts are set equal to replacement bills. -/
 theorem stationary_exists [Nonempty I] (A α γ uc β δ δc lam ph p σ θ : ℝ)
     (μ φ βi x ℓ m : I → ℝ) (q a : κ → ℝ)
     (hA : 0 < A) (hα : 0 < α) (hγ : 0 < γ) (hγ1 : γ < 1)
@@ -385,7 +393,7 @@ theorem distribution_leg [Nonempty I] {γi lamI : ℝ} {βi x : I → ℝ}
     (γ := γi) (lam := lamI) (β := βi) (x := x) hγi hl0 hl1 hβi hx
   exact ⟨h1, h3⟩
 
-/-- **Reproduction is exact and internally funded.** On any Wave 4
+/-- **Reproduction identities at stated funding fields.** On any Wave 4
 equilibrium both replacement bills equal saving plus retained cash,
 consumption plus goods replacement plus the compute bill exhausts output
 with the resource cost deducted once, factor incomes are the `1 - γ`
@@ -485,6 +493,43 @@ theorem stationary_not_free_wave4 (A α γ uc β δ δc lam ph
   rw [hfund.identity] at hbill
   exact absurd hbill (not_lt_of_ge le_rfl)
 
+/-- **NEGATIVE: factor shares at or above one kill the wage.**
+`stationary_aggregates` needs the share hypothesis
+`hαγ : α + γ < 1` for its positive-wage leg. Every other
+parameter hypothesis is retained. The closed-form stocks stay
+positive. At `1 ≤ α + γ` the wage at those stocks is not
+positive. -/
+theorem shares_above_one_no_positive_wage_NEGATIVE
+    (A α γ uc β δ : ℝ)
+    (hA : 0 < A) (hα : 0 < α) (hγ : 0 < γ) (hγ1 : γ < 1)
+    (hαγ : 1 ≤ α + γ) (hβ : 0 < β) (hβ1 : β < 1)
+    (hδ : 0 < δ) (hδ1 : δ < 1) (huc : 0 < uc) :
+    wageC A α γ (Kstar A α γ uc β δ) 1 (Cstar A α γ uc β δ) ≤ 0 ∧
+    ¬ 0 < wageC A α γ (Kstar A α γ uc β δ) 1
+      (Cstar A α γ uc β δ) := by
+  have hk : 0 < kappa α β δ := by
+    unfold kappa
+    exact div_pos (LabourConverge.sstar_pos hα hβ hβ1 hδ) hδ
+  have hbe : 0 < betaEff α γ β δ := by
+    unfold betaEff
+    exact div_pos hk (mul_pos hα (by linarith))
+  have hratio : 0 < ratio α (betaEff α γ β δ) γ uc := by
+    unfold ratio
+    exact div_pos
+      (mul_pos (mul_pos (mul_pos hα hbe) (by linarith)) huc) hγ
+  have hC : 0 < Cstar A α γ uc β δ := by
+    unfold Cstar Cs
+    apply Real.rpow_pos_of_pos
+    exact div_pos
+      (mul_pos (mul_pos hγ hA) (Real.rpow_pos_of_pos hratio α)) huc
+  have hK : 0 < Kstar A α γ uc β δ := by
+    unfold Kstar KsC
+    exact mul_pos hratio hC
+  have hw := (parameter_region_boundary A α γ β δ
+    (Kstar A α γ uc β δ) (Cstar A α γ uc β δ) 0
+    hα hβ hβ1 hδ hδ1 hA hK hC).1 hαγ
+  exact ⟨hw, not_lt_of_ge hw⟩
+
 end StationaryPartialDepreciationComputeGE
 
 #print axioms StationaryPartialDepreciationComputeGE.stationary_aggregates
@@ -495,3 +540,4 @@ end StationaryPartialDepreciationComputeGE
 #print axioms StationaryPartialDepreciationComputeGE.regressions
 #print axioms StationaryPartialDepreciationComputeGE.parameter_region_boundary
 #print axioms StationaryPartialDepreciationComputeGE.stationary_not_free_wave4
+#print axioms StationaryPartialDepreciationComputeGE.shares_above_one_no_positive_wage_NEGATIVE

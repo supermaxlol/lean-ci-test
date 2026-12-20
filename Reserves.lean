@@ -1,6 +1,6 @@
 import PooledLoop
 
-/-! Stage 689 (draft): protection reserves carried from one period to the next.
+/-! Stage 689: protection reserves carried from one period to the next.
 
 In stage 680 the claims fund is the period's contributions `τ · Σ finc2`; what it does not pay out is returned
 equally within the same period, so protection has no balance sheet over time. Here the fund keeps a fraction `lam`
@@ -24,7 +24,7 @@ The state is `(S, H, r)`: savings, installed holdings, reserve. In state `s`:
 `lam = 0` is stage 680 (no reserve carried; `reserve_zero`).
 Not claimed: an optimal retention rate `lam` (here a fixed rule; choosing it by vote, as 680's pool rate, is not
 done); investing the reserve in projects (it is held, earning nothing); households foreseeing the reserve.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

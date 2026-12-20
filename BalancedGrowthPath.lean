@@ -18,7 +18,9 @@ hours are not stationary; see "Not claimed".)
 **Definition** (`GrowthEq`). As Stage 1021's `InfEq`, at every date `t`, with hours chosen at
 the wage `w_t` and income `E_t m_i + w_t ℓ_{t,i}`, `w_t = ∂Y/∂L = E_t · wage(K_t, E_t L_t)`,
 `r_t = rent(K_t, E_t L_t)`, `K_{t+1} = s Y_t + (1 - δ) K_t`, `γ_t` financing investment at the
-unit price, and shares following the many-saver map.
+unit price (the `issue` field is the equation `Finances δ K_t I_t γ_t`;
+`GrowthEq.issue_eq_issueRate` recovers `γ_t = issueRate …` when `δ < 1`), and shares following
+the many-saver map.
 
 **Detrending.** Write `k_t = K_t / E_t` and `ŵ_t = w_t / E_t`.
 
@@ -213,12 +215,19 @@ structure GrowthEq (μ m φ κ : I → ℝ) (A α s δ lam g : ℝ) (K L w r γ 
   wage_eq : ∀ t, w t = tech g t * wage A α (K t) (tech g t * L t)
   rent_eq : ∀ t, r t = rent A α (K t) (tech g t * L t)
   accum : ∀ t, K (t + 1) = s * output A α (K t) (tech g t * L t) + (1 - δ) * K t
-  issue : ∀ t, γ t = issueRate δ (K t) (invest δ (K t) (K (t + 1)))
+  issue : ∀ t, Finances δ (K t) (invest δ (K t) (K (t + 1))) (γ t)
   shares : ∀ t, x (t + 1) = stepK (γ t) lam κ (x t)
   simplex : ∀ t, Simplex (x t)
 
 variable {μ m φ κ : I → ℝ} {A α lam K0 : ℝ} {i0 : I}
 variable {K L w r γ : ℕ → ℝ} {ℓ x : ℕ → I → ℝ}
+
+/-- **Bridge:** for `δ < 1` the financing equation `Finances` pins the issuance rate to
+`issueRate`. -/
+theorem GrowthEq.issue_eq_issueRate (hδ1 : δ < 1)
+    (G : GrowthEq μ m φ κ A α s δ lam g K L w r γ ℓ x) (t : ℕ) :
+    γ t = issueRate δ (K t) (invest δ (K t) (K (t + 1))) :=
+  (eq_issueRate_iff _ _ _ _ hδ1 (G.K_pos t)).2 (G.issue t)
 
 /-- **Detrending: a growth equilibrium is exactly a Stage 1021 equilibrium of the economy with
 saving share `s/(1+g)` and depreciation `(δ+g)/(1+g)`.** -/
@@ -250,9 +259,10 @@ theorem detrend_iff (hg : 0 < 1 + g) (hδ1 : δ < 1) :
           rw [tech_succ]
           exact (accum_iff hg (hE t) _ _ _).1 h
         issue := fun t => by
-          show γ t = issueRate (dg δ g) (K t / tech g t)
-            (invest (dg δ g) (K t / tech g t) (K (t + 1) / tech g (t + 1)))
-          rw [G.issue t, tech_succ, issue_detrend hg hδ1 (hE t) (G.K_pos t)]
+          show Finances (dg δ g) (K t / tech g t)
+            (invest (dg δ g) (K t / tech g t) (K (t + 1) / tech g (t + 1))) (γ t)
+          apply (eq_issueRate_iff _ _ _ _ (dg_lt_one hδ1 hg) (div_pos (G.K_pos t) (hE t))).1
+          rw [G.issue_eq_issueRate hδ1 t, tech_succ, issue_detrend hg hδ1 (hE t) (G.K_pos t)]
         shares := G.shares
         simplex := G.simplex }
   · intro D
@@ -279,8 +289,11 @@ theorem detrend_iff (hg : 0 < 1 + g) (hδ1 : δ < 1) :
           rw [output_eff (hE t) (hK t) (D.L_pos t)]
           exact (accum_iff hg (hE t) _ _ _).2 h
         issue := fun t => by
+          show Finances δ (K t) (invest δ (K t) (K (t + 1))) (γ t)
+          apply (eq_issueRate_iff _ _ _ _ hδ1 (hK t)).1
           have h : γ t = issueRate (dg δ g) (K t / tech g t)
-            (invest (dg δ g) (K t / tech g t) (K (t + 1) / tech g (t + 1))) := D.issue t
+              (invest (dg δ g) (K t / tech g t) (K (t + 1) / tech g (t + 1))) :=
+            (eq_issueRate_iff _ _ _ _ (dg_lt_one hδ1 hg) (div_pos (hK t) (hE t))).2 (D.issue t)
           rwa [tech_succ, issue_detrend hg hδ1 (hE t) (hK t)] at h
         shares := D.shares
         simplex := D.simplex }
@@ -316,7 +329,8 @@ theorem growth_unique (H : Hyp μ m φ A α i0) (hg : 0 < 1 + g) (hδ1 : δ < 1)
   have h0 : (fun t => K t / tech g t) 0 = K0 := by
     show K 0 / tech g 0 = K0
     rw [tech_zero, div_one, hK0]
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := InfiniteEquilibrium.unique H D h0 hx0
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ :=
+    InfiniteEquilibrium.unique H (dg_lt_one hδ1 hg) D h0 hx0
   have back : ∀ f F : ℕ → ℝ, (fun t => f t / tech g t) = F → f = fun t => tech g t * F t :=
     fun f F e => funext fun t => by
       have := congrFun e t
@@ -438,6 +452,7 @@ end BalancedGrowthPath
 #print axioms BalancedGrowthPath.hours_iff
 #print axioms BalancedGrowthPath.accum_iff
 #print axioms BalancedGrowthPath.issue_detrend
+#print axioms BalancedGrowthPath.GrowthEq.issue_eq_issueRate
 #print axioms BalancedGrowthPath.detrend_iff
 #print axioms BalancedGrowthPath.undetrend
 #print axioms BalancedGrowthPath.growth_path

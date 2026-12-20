@@ -144,4 +144,21 @@ theorem exchange [DecidableEq ι] {cap v x : ι → ℝ} {E : ℝ} (hx : feasibl
 #print axioms EnergyAllocation.shadow_optimal
 #print axioms EnergyAllocation.exchange
 
+/-- Connect witness (Stage 815): `more_H_useless` and `q_le` at
+`(H, Eg, e, C, N, Dm) = (10, 4, 2, 3, 5, 6)`: useful output is `2` (energy
+binds), and doubling hardware to `20` changes nothing. -/
+theorem witness_more_H_useless :
+    Q 10 4 2 3 5 6 = 2 ∧ Q 20 4 2 3 5 6 = Q 10 4 2 3 5 6 := by
+  refine ⟨by norm_num [Q], ?_⟩
+  exact more_H_useless (by norm_num [Q]) (by norm_num)
+
+/-- Connect NEGATIVE (Stage 815): dropping the named hypothesis `hb`
+(output strictly below hardware, i.e. hardware not binding) in the same
+model breaks `more_H_useless`: at `H = 1` hardware binds and raising it to
+`10` raises output from `1` to `2`. -/
+theorem more_H_useless_NEGATIVE : ¬ Q 10 4 2 3 5 6 = Q 1 4 2 3 5 6 := by
+  norm_num [Q]
+
 end EnergyAllocation
+#print axioms EnergyAllocation.witness_more_H_useless
+#print axioms EnergyAllocation.more_H_useless_NEGATIVE

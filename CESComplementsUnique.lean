@@ -1,6 +1,6 @@
 import CESComplements
 
-/-! Stage 471 (draft): uniqueness of the multi-issue CES equilibrium for gross complements.
+/-! Stage 471: uniqueness of the multi-issue CES equilibrium for gross complements.
 
 Stage 429 proved uniqueness for `σ ≥ 1` through gross substitutes. That argument does not
 apply for `σ < 1`. Here a different argument is used. At an equilibrium spending on issue `j`

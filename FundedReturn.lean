@@ -1,6 +1,7 @@
 import FundedCycle
 
-/-! Stage 788 (draft): the reserve fund owns a share of production, so reserve income is a return on productive
+/-! Stage 788: the reserve fund owns a share of production, so reserve income is a return on productive
+Status: PROVED. The floor is conditional on a supplied dividend lower bound at every equilibrium. No primitive condition for a positive bound is proved. Joint failure gives zero. Kappa is a rule parameter. Its level is not pinned.
 capital and not only a drawdown.
 
 In 787 the fund held interest-free cash. Its income to households, `ρ B`, was paid from its balance and replenished

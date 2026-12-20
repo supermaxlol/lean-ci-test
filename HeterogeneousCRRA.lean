@@ -1,6 +1,6 @@
 import StateContingentCRRA
 
-/-! Stage 478 (draft): households with different risk aversion and different beliefs.
+/-! Stage 478: households with different risk aversion and different beliefs.
 
 Stage 477: one CRRA household with relative risk aversion `γ` buys the state-contingent
 issues exactly as a CES demander with `σ = 1/γ`. Here there are several households `h`, each

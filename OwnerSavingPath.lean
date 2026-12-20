@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL. Owner optimality is substantive along the generated return path. Non-labour incomes and the return path construction remain supplied or conditional. Joint feeding into issuance, investment, ownership and clearing is OPEN.
+
 -/
 import HouseholdSaving
 import OwnerTransition
@@ -22,7 +25,7 @@ hold the capital, earn the gross return `1 - δ + r_t`, and have log utility wit
   `K_0 > 0`.
 * `owner_wealth`, `owner_cons`: along it the owners' wealth and consumption are exactly the
   Stage 1116 rule for the return path the economy itself produces.
-* `owner_optimal`: so no plan of the owners beats it, for that return path. The path is a
+* `owner_plan_optimal_at_generated_returns`: so no plan of the owners beats it, for that return path. The path is a
   perfect-foresight choice of the owners at every date, not only at the stationary state.
 * `saving_share`: the saving share it implies is `s_t = α β - (1 - β)(1 - δ) K_t / Y_t`.
 * `full_depreciation`: with `δ = 1` it is `α β` at every date (Stage 1108's value).
@@ -121,7 +124,7 @@ theorem owner_cons (μ m φ : I → ℝ) (A α β δ K0 : ℝ) (t : ℕ) :
 
 /-- **Owners' saving is optimal along the transition.** Facing the return path the economy
 produces, no plan of the owners beats the owner path. -/
-theorem owner_optimal (H : Hyp μ m φ A α i0) {β δ K0 : ℝ} (hβ : 0 < β) (hβ1 : β < 1)
+theorem owner_plan_optimal_at_generated_returns (H : Hyp μ m φ A α i0) {β δ K0 : ℝ} (hβ : 0 < β) (hβ1 : β < 1)
     (hδ1 : δ ≤ 1) (h0 : 0 < K0) {W c : ℕ → ℝ}
     (P : Plan (Rk μ m φ A α β δ K0) (Rk μ m φ A α β δ K0 0 * K0) W c) {U U' : ℝ}
     (hU : Tendsto (fun n => ∑ t ∈ range n, β ^ t * Real.log
@@ -205,7 +208,7 @@ theorem constant_share_negative {s β δ K₁ Y₁ r₁ K₂ Y₂ r₂ : ℝ} (h
 
 end OwnerSavingPath
 
-#print axioms OwnerSavingPath.owner_optimal
+#print axioms OwnerSavingPath.owner_plan_optimal_at_generated_returns
 #print axioms OwnerSavingPath.saving_share
 #print axioms OwnerSavingPath.full_depreciation
 #print axioms OwnerSavingPath.share_eq_sstar_iff

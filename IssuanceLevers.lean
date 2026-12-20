@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
 -/
 import Mathlib
+import ConstrainedShares
 
 /-!
 # What the issuance rule controls (Stage 933)
@@ -74,9 +75,39 @@ theorem floor_zero_iff (n γ lam : ℝ) (hn : 0 < n) (hγ : 0 ≤ γ) :
     · exact Or.inl (Or.inl (Or.inl h.symm))
     · exact Or.inl (Or.inl (Or.inr h))
 
+/-- Concrete witness. Four households and issuance rate one. Raising the
+sold fraction from zero to one half lowers the floor, and raising the
+issuance rate from one to three raises it, by the two headline results. -/
+theorem floor_levers_witness :
+    floor 4 1 (1 / 2) < floor 4 1 0 ∧ floor 4 1 (1 / 2) < floor 4 3 (1 / 2) :=
+  ⟨floor_anti_lam 4 1 0 (1 / 2) (by norm_num) (by norm_num) (by norm_num),
+    floor_mono_gamma 4 1 3 (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num)⟩
+
+/-- NEGATIVE. Drop the hypothesis `0 < γ`. With no issuance the floor is
+zero at every sold fraction, so a larger sold fraction does not lower it. -/
+theorem floor_anti_lam_NEGATIVE :
+    ¬ floor 4 0 (1 / 2) < floor 4 0 0 := by
+  unfold floor
+  norm_num
+
+/-- Composition with Stage 909. The floor of this stage is the share a
+non-saver receives in `ConstrainedShares.other_share`, at the same issuance
+rate and sold fraction. -/
+theorem other_share_floor_composition {I : Type*} [Fintype I] [DecidableEq I]
+    (γ lam : ℝ) (i0 i : I) (h : i ≠ i0) :
+    VotedOwnership.issue γ lam (fun j => if j = i0 then (1 : ℝ) else 0) i =
+      floor (Fintype.card I : ℝ) γ lam := by
+  rw [ConstrainedShares.other_share γ lam i0 i h]
+  rfl
+
+
 end IssuanceLevers
 
 #print axioms IssuanceLevers.saver_eq
 #print axioms IssuanceLevers.floor_anti_lam
 #print axioms IssuanceLevers.floor_mono_gamma
 #print axioms IssuanceLevers.floor_zero_iff
+#print axioms IssuanceLevers.floor_levers_witness
+#print axioms IssuanceLevers.floor_anti_lam_NEGATIVE
+#print axioms IssuanceLevers.other_share_floor_composition

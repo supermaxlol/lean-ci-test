@@ -290,6 +290,28 @@ theorem demand_convex (U : (S → ℝ) → ℝ) (hUq : QuasiconcaveOn ℝ Set.un
   refine ⟨budget_convex M ω p.1 ha.1 hb.1 hα hβ hαβ, ?_⟩
   exact (hUq r ⟨Set.mem_univ a, ha2⟩ ⟨Set.mem_univ b, hb2⟩ hα hβ hαβ).2
 
+/-- Connect witness (Stage 257): `argmax_nonempty` for the payoff that is `1`
+at choice `1` and `0` at choice `0` over the whole two-choice set: a
+maximiser exists, and `1` is one. -/
+theorem witness_argmax_nonempty :
+    (argmax (fun pr : Unit × Fin 2 => if pr.2 = 1 then (1 : ℝ) else 0)
+      (fun _ => Set.univ) ()).Nonempty ∧
+    (1 : Fin 2) ∈ argmax (fun pr : Unit × Fin 2 => if pr.2 = 1 then (1 : ℝ) else 0)
+      (fun _ => Set.univ) () := by
+  refine ⟨argmax_nonempty _ _ () isCompact_univ ⟨0, Set.mem_univ 0⟩
+    (continuous_of_discreteTopology), ?_⟩
+  refine ⟨Set.mem_univ 1, fun y _ => ?_⟩
+  fin_cases y <;> simp
+
+/-- Connect NEGATIVE (Stage 257): dropping the named hypothesis `hne`
+(the feasible set is nonempty) in the same model breaks
+`argmax_nonempty`: over the empty feasible set there is no maximiser. -/
+theorem argmax_nonempty_NEGATIVE :
+    ¬ (argmax (fun pr : Unit × Fin 2 => if pr.2 = 1 then (1 : ℝ) else 0)
+      (fun _ => (∅ : Set (Fin 2))) ()).Nonempty := by
+  rintro ⟨x, hx⟩
+  exact hx.1
+
 end MaximumTheorem
 
 end
@@ -306,3 +328,5 @@ end
 #print axioms MaximumTheorem.demand_closedGraph
 #print axioms MaximumTheorem.demand_nonempty
 #print axioms MaximumTheorem.demand_convex
+#print axioms MaximumTheorem.witness_argmax_nonempty
+#print axioms MaximumTheorem.argmax_nonempty_NEGATIVE

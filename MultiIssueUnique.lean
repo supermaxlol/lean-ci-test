@@ -1,6 +1,6 @@
 import SingleIssueUnique
 
-/-! Stage 753 (draft): uniqueness of the A3 equilibrium with reserve income for ANY number of issues, and uniqueness
+/-! Stage 753: uniqueness of the A3 equilibrium with reserve income for ANY number of issues, and uniqueness
 of the 751 path (the open item of 749, 751 and 752).
 
 Key inequality (`two_eq_ineq`). For weights `p > 0`, state wealths `a, b ≥ 0` (not all zero) and income `y > 0`,

@@ -1,6 +1,6 @@
 import ForeseenFixed
 
-/-! Stage 554 (draft): favourites move continuously, so a foreseen median rate exists.
+/-! Stage 554: favourites move continuously, so a foreseen median rate exists.
 
 Stage 550 needs each household's favourite rate to be continuous in the anticipated rate. Here this is derived from
 values that are jointly continuous and strictly concave in the household's own choice (Berge's maximum theorem, unique

@@ -1,6 +1,6 @@
 import ShareDynamics
 
-/-! Stage 608 (draft): with every household contributing, shares forget where they started.
+/-! Stage 608: with every household contributing, shares forget where they started.
 
 Stage 531's share step is `x' = (x · g + e) / ∑ (x · g + e)`. When shares sum to one, `x · g + e = (diag g + e 1ᵀ) x`,
 so the step is the projective action of a matrix with every entry positive as soon as every `e h > 0`. Here we prove,
@@ -23,7 +23,7 @@ exponentially, on EVERY path. With i.i.d. returns from a finite law, the share p
 uniform contractions. By the classical theorem for such systems (Diaconis–Freedman 1999, iterated random functions),
 it has a unique stationary law, and the law of the shares converges to it from every start.
 
-Status: (i)–(iii) PROVED ON PAPER, Lean draft not yet compiled. Uniform κ, stationary law and convergence in law:
+Status: (i)–(iii) PROVED ON PAPER, Lean draft compiled in the library. Uniform κ, stationary law and convergence in law:
 PROVED ON PAPER, relying on the classical contraction theorem, not formalized. -/
 noncomputable section
 open scoped BigOperators

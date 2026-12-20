@@ -2,6 +2,10 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL identity. Spending equals price times quantity and price equals unit cost are supplied hypotheses. The theorem rearranges them. Price and quantity choice are not derived here.
+ Headline substitutes supplied price and spending equalities into assumed feasible split.
+
 -/
 import NetOutputAfterComputeCosts
 import FirmOptimalComputeDemand
@@ -27,7 +31,7 @@ Stage 1174.
 * `resource_identity`: a feasible split satisfies
   `cons + invG = netOutput`, the Stage 1130 goods identity with gross
   output replaced by output net of compute's resource cost.
-* `cost_deducted_once` (headline): when compute spending `M = p * C` is
+* `resource_cost_identity_of_supplied_prices` (headline): when compute spending `M = p * C` is
   booked inside consumption (Stage 1146 accounting) and operators earn
   zero profit at `p = unitCost q a` (Stage 1137), the money paid *is* the
   resource cost: `cons + invG + M = Y` and the priced input bill
@@ -125,7 +129,7 @@ zero-profit unit cost (Stage 1137), then the money paid is exactly the
 resource cost: `cons + invG + M = Y`, the priced input bill equals `M`,
 and deducting both `M` and the input bill overstates the deduction by
 exactly `M`. -/
-theorem cost_deducted_once (A α γ K L C p M : ℝ) (q a : κ → ℝ)
+theorem resource_cost_identity_of_supplied_prices (A α γ K L C p M : ℝ) (q a : κ → ℝ)
     (cons invG : ℝ)
     (h : ResourceFeasible A α γ K L C q a cons invG)
     (hM : M = p * C) (hp : p = unitCost q a) :
@@ -244,7 +248,7 @@ end GoodsComputeResourceConstraint
 
 #print axioms GoodsComputeResourceConstraint.resourceCostOf_eq_inputDiversion
 #print axioms GoodsComputeResourceConstraint.resource_identity
-#print axioms GoodsComputeResourceConstraint.cost_deducted_once
+#print axioms GoodsComputeResourceConstraint.resource_cost_identity_of_supplied_prices
 #print axioms GoodsComputeResourceConstraint.net_le_gross
 #print axioms GoodsComputeResourceConstraint.gamma_zero_recovers
 #print axioms GoodsComputeResourceConstraint.resourceCost_1147_bridge

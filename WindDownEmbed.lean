@@ -1,7 +1,7 @@
 import EndogenousCycle
 import CycleLifecycle
 
-/-! Stage 649 (draft): the wind-down branch of stage 538 embedded in the equilibrium economy.
+/-! Stage 649: the wind-down branch of stage 538 embedded in the equilibrium economy.
 
 Stages 538 and 543 left OPEN "the wind-down branch needs project failure in stage 524". Stage 524 is built on the
 stage-491 economy (`EndogenousCycle.Economy`, via `eco P`), whose payoffs only need `0 ≤ R s j`, so individual
@@ -29,7 +29,7 @@ and per-unit outside claims `c s j : I → ℝ≥0` (suppliers, workers). Set
 So failure and wind-down are priced inside the equilibrium economy: households buy, knowing each project's failure
 states and its salvage net of claims. Remaining exclusion: JOINT failure of every project in some state (`hcov`),
 which is priced with cash in stages 595–600 (600 `StorageCycle` drops `hcov` for the base cycle).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

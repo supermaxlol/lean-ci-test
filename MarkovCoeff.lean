@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 733 (draft): the value coefficient for `ρ ≠ 0` under RANDOM (Markov) reaction (719/725/732's open item).
+/-! Stage 733: the value coefficient for `ρ ≠ 0` under RANDOM (Markov) reaction (719/725/732's open item).
 
 With CRRA/EIS utility and a Markov environment `e`, the root coefficient (725's `Bseq`, `A_n = B_n^{1−ρ}`) obeys
 `B_{n+1}(e) = 1 + M_e(B_n)`, where `M_e` is the discounted certainty equivalent of next period's coefficient
@@ -12,7 +12,7 @@ properties of `M_e` are used: it is monotone, and on constants it lies between `
       depend on `e`), then `B_n(e) = 1 + a + … + aⁿ` exactly: 719's closed form survives the random reaction.
 Not claimed: an exact closed form for general (persistent) Markov reaction with `ρ ≠ 0` (only the bounds); the
 derivation of the recursion from the Bellman equation is on paper.
-Status: PROVED ON PAPER, Lean draft not yet compiled. 
+Status: PARTIAL. Integrated and compiled in the library.
 Update 2026-12-02: closed by later stages: closed form replaced by limit theorem (closed form: none expected) (741, 743).
 -/
 noncomputable section

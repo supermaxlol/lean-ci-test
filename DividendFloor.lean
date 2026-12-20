@@ -1,6 +1,6 @@
 import FundedReturn
 
-/-! Stage 792 (draft): a dividend floor `d > 0` from the model's primitives.
+/-! Stage 792: a dividend floor `d > 0` from the model's primitives.
 
 Stage 788 bounds the fund from below by `min(B₀, d / (1 − (1 − ρ)(1 − κ)))` whenever every date's dividend is at
 least `d`, but leaves `d` as an input. Here `d` is derived.

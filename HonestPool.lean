@@ -1,6 +1,6 @@
 import PoolVote
 
-/-! Stage 500 (draft): hidden income limits the pooling rate that can be voted.
+/-! Stage 500: hidden income limits the pooling rate that can be voted.
 
 Stage 494 assumed incomes are observed. Here a member with true income `y` may report `y - d`, where
 `0 ≤ d`. Reporting less lowers its contribution by `τ d` and its equal share by `τ d / N`, so hiding

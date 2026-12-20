@@ -1,7 +1,7 @@
 import FavouriteContinuity
 import StrictPoolCRRA
 
-/-! Stage 645 (draft): prices that anticipate a majority vote on design when owners DISAGREE.
+/-! Stage 645: prices that anticipate a majority vote on design when owners DISAGREE.
 
 Stage 514 shows that with common beliefs the vote on how a project is run is unanimous and prices anticipate it,
 and leaves OPEN the case of different beliefs, where owners disagree and the outcome is a majority vote. Stages
@@ -28,7 +28,7 @@ state income `A k τ s` under design 0 and `B k τ s` under design 1 (outside we
 So the voting fixed point of 514's open case is CLOSED. What remains is an input, taken as a hypothesis:
 a family of price equilibria indexed by the anticipated mixture whose incomes and holdings are continuous in it
 (existence for each fixed `τ` with different beliefs is stage 386-type; continuity in `τ` is not proved here).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open Finset Set

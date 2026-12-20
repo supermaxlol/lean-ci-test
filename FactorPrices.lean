@@ -124,6 +124,22 @@ theorem homogeneous (A α K L c : ℝ) (hc : 0 < c) (hK : 0 < K) (hL : 0 < L) :
         = α * A * K ^ (α - 1) * L ^ (1 - α) * (c ^ (α - 1) * c ^ (1 - α)) := by ring
       _ = α * A * K ^ (α - 1) * L ^ (1 - α) := by rw [hc2, mul_one]
 
+/-- Connect witness (Stage 1005): `euler` and `prices_pos` at `α = 1 / 2`,
+`A = 2`, `K = L = 1`: wage and rent are positive and factor payments exhaust
+output. -/
+theorem witness_euler :
+    0 < wage 2 (1 / 2) 1 1 ∧ 0 < rent 2 (1 / 2) 1 1 ∧
+      wage 2 (1 / 2) 1 1 * 1 + rent 2 (1 / 2) 1 1 * 1 = output 2 (1 / 2) 1 1 := by
+  obtain ⟨hw, hr⟩ := prices_pos 2 (1 / 2) 1 1 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨hw, hr, euler 2 (1 / 2) 1 1 (by norm_num) (by norm_num)⟩
+
+/-- Connect NEGATIVE (Stage 1005): dropping the named hypothesis `hα1`
+(`α < 1`) in the same model breaks `prices_pos`: at `α = 2` the wage is
+`-1`, not positive. -/
+theorem prices_pos_NEGATIVE : ¬ (0 : ℝ) < wage 1 2 1 1 := by
+  norm_num [wage]
+
 end FactorPrices
 
 #print axioms FactorPrices.hasDerivAt_L
@@ -134,3 +150,5 @@ end FactorPrices
 #print axioms FactorPrices.wage_strictAntiOn_L
 #print axioms FactorPrices.wage_strictMonoOn_K
 #print axioms FactorPrices.homogeneous
+#print axioms FactorPrices.witness_euler
+#print axioms FactorPrices.prices_pos_NEGATIVE

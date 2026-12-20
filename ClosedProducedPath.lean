@@ -701,11 +701,177 @@ theorem closed_equilibrium_exists
 
 end PFClosedEconomy
 
+/-- Concrete closed economy for the joint satisfiability witness.
+There is one household, one enterprise and one good.
+The horizon is `T = 1`, so there are two dates.
+Utility is consumption at date `0` plus consumption at date `1`.
+Outside endowments are zero everywhere.
+The founding stake is `1`.
+The input output coefficient is `1`.
+The tradable float is `1 / 2`.
+Enterprise output lies between `0` and `1` at every date. -/
+noncomputable def closedWitnessEconomy : PFClosedEconomy (Fin 1) (Fin 1) (Fin 1) 1 where
+  U := fun _ c => c 0 0 + c 1 0
+  U_cont := fun _ => by fun_prop
+  U_qc := fun _ r x hx y hy a b ha hb hab => by
+    have hx' : r ≤ x 0 0 + x 1 0 := hx
+    have hy' : r ≤ y 0 0 + y 1 0 := hy
+    have h1 := mul_le_mul_of_nonneg_left hx' ha
+    have h2 := mul_le_mul_of_nonneg_left hy' hb
+    have h3 : a * r + b * r = r := by rw [← add_mul, hab, one_mul]
+    show r ≤ (a • x + b • y) 0 0 + (a • x + b • y) 1 0
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linarith
+  ω := fun _ _ _ => 0
+  ω_nonneg := fun _ _ _ => le_rfl
+  θ₀ := fun _ _ => 1
+  θ₀_pos := fun _ _ => one_pos
+  θ₀_sum := fun _ => by simp
+  A := fun _ _ => 1
+  A_nonneg := fun _ _ => zero_le_one
+  μ := 1 / 2
+  μ_pos := by norm_num
+  μ_lt_one := by norm_num
+  Y := fun _ _ => Set.Icc 0 (fun _ => 1)
+  Y_compact := fun _ _ => isCompact_Icc
+  Y_convex := fun _ _ => convex_Icc 0 (fun _ => 1)
+  Y_zero := fun _ _ => ⟨le_rfl, fun _ => zero_le_one⟩
+  Y_nonneg := fun _ _ _ hy g => hy.1 g
+
+/-- The same concrete economy with zero enterprise output only.
+This drops the survival hypothesis of the headline. -/
+noncomputable def closedZeroEconomy : PFClosedEconomy (Fin 1) (Fin 1) (Fin 1) 1 where
+  U := fun _ c => c 0 0 + c 1 0
+  U_cont := fun _ => by fun_prop
+  U_qc := fun _ r x hx y hy a b ha hb hab => by
+    have hx' : r ≤ x 0 0 + x 1 0 := hx
+    have hy' : r ≤ y 0 0 + y 1 0 := hy
+    have h1 := mul_le_mul_of_nonneg_left hx' ha
+    have h2 := mul_le_mul_of_nonneg_left hy' hb
+    have h3 : a * r + b * r = r := by rw [← add_mul, hab, one_mul]
+    show r ≤ (a • x + b • y) 0 0 + (a • x + b • y) 1 0
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linarith
+  ω := fun _ _ _ => 0
+  ω_nonneg := fun _ _ _ => le_rfl
+  θ₀ := fun _ _ => 1
+  θ₀_pos := fun _ _ => one_pos
+  θ₀_sum := fun _ => by simp
+  A := fun _ _ => 1
+  A_nonneg := fun _ _ => zero_le_one
+  μ := 1 / 2
+  μ_pos := by norm_num
+  μ_lt_one := by norm_num
+  Y := fun _ _ => {(0 : Fin 1 → ℝ)}
+  Y_compact := fun _ _ => isCompact_singleton
+  Y_convex := fun _ _ => convex_singleton 0
+  Y_zero := fun _ _ => rfl
+  Y_nonneg := fun _ _ _ hy g => by
+    rw [Set.mem_singleton_iff] at hy
+    rw [hy]
+    exact le_rfl
+
+/-- Joint satisfiability witness for `closed_equilibrium_exists`.
+The economy is `closedWitnessEconomy`.
+Endowments are zero everywhere.
+Utility is linear, so the strict quasi-concavity hypothesis holds.
+Output `1` is feasible at every date, so survival holds.
+The headline is then applied by name. -/
+theorem closed_equilibrium_exists_witness :
+    (∀ i t g, closedWitnessEconomy.ω i t g = 0) ∧
+    ∃ pv ∈ PPF 1 (Fin 1) (Fin 1),
+      ∃ (hh : Fin 1 → HHPlan 1 (Fin 1) (Fin 1))
+        (y : Fin (1 + 1) → Fin 1 → Fin 1 → ℝ),
+      (∀ t j, y t j ∈ closedWitnessEconomy.Y t j ∧
+        ∀ y' ∈ closedWitnessEconomy.Y t j,
+          val (pBlk pv t) y' ≤ val (pBlk pv t) (y t j)) ∧
+      (∀ i, (∀ t g, 0 ≤ (hh i).1 t g) ∧ (∀ t g, 0 ≤ (hh i).2.1 t g) ∧
+        (∀ t j, 0 ≤ (hh i).2.2 t j) ∧
+        (∀ t, closedWitnessEconomy.cost pv y t (hh i)
+          ≤ closedWitnessEconomy.wealth i pv (hh, y) t) ∧
+        (∀ x' : HHPlan 1 (Fin 1) (Fin 1),
+          (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) →
+          (∀ t j, 0 ≤ x'.2.2 t j) →
+          (∀ t, closedWitnessEconomy.cost pv y t x'
+            ≤ closedWitnessEconomy.wealth i pv (hh, y) t) →
+          closedWitnessEconomy.U i x'.1 ≤ closedWitnessEconomy.U i (hh i).1)) ∧
+      (∀ t g, (∑ i, (hh i).1 t g) + (∑ i, kOut (hh i).2.1 t g)
+        ≤ (∑ i, closedWitnessEconomy.ω i t g)
+          + (∑ i, closedWitnessEconomy.kIn (hh i).2.1 t g) + ∑ j, y t j g) ∧
+      (∀ (t : Fin 1) j, ∑ i, (hh i).2.2 t j ≤ 1) ∧
+      (∀ i t, 0 < closedWitnessEconomy.wealth i pv (hh, y) t) := by
+  have hss : ∀ (i : Fin 1) (c c' : Fin (1 + 1) → Fin 1 → ℝ),
+      closedWitnessEconomy.U i c < closedWitnessEconomy.U i c' →
+      ∀ α : ℝ, 0 < α → α < 1 →
+        closedWitnessEconomy.U i c
+          < closedWitnessEconomy.U i ((1 - α) • c + α • c') := by
+    intro i c c' h α hα0 _hα1
+    have h' : c 0 0 + c 1 0 < c' 0 0 + c' 1 0 := by
+      dsimp only [closedWitnessEconomy] at h
+      exact h
+    dsimp only [closedWitnessEconomy]
+    show c 0 0 + c 1 0 < ((1 - α) • c + α • c') 0 0 + ((1 - α) • c + α • c') 1 0
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    nlinarith [mul_pos hα0 (sub_pos.mpr h')]
+  have hsurv : ∀ t, ∃ j, ∃ y' ∈ closedWitnessEconomy.Y t j, ∀ g, 0 < y' g :=
+    fun _ => ⟨0, fun _ => 1, by simp [closedWitnessEconomy, Pi.le_def], fun _ => one_pos⟩
+  exact ⟨fun _ _ _ => by simp [closedWitnessEconomy], closedWitnessEconomy.closed_equilibrium_exists hss hsurv⟩
+
+/-- NEGATIVE for `closed_equilibrium_exists`.
+The economy is `closedZeroEconomy`.
+It is the witness economy with zero enterprise output only.
+This drops the named survival hypothesis `hsurv`.
+At the terminal date the share price is zero.
+Output and endowments are also zero.
+So terminal wealth is zero, not positive.
+The full headline conclusion is false. -/
+theorem closed_equilibrium_exists_NEGATIVE :
+    ¬ (∃ pv ∈ PPF 1 (Fin 1) (Fin 1),
+      ∃ (hh : Fin 1 → HHPlan 1 (Fin 1) (Fin 1))
+        (y : Fin (1 + 1) → Fin 1 → Fin 1 → ℝ),
+      (∀ t j, y t j ∈ closedZeroEconomy.Y t j ∧
+        ∀ y' ∈ closedZeroEconomy.Y t j,
+          val (pBlk pv t) y' ≤ val (pBlk pv t) (y t j)) ∧
+      (∀ i, (∀ t g, 0 ≤ (hh i).1 t g) ∧ (∀ t g, 0 ≤ (hh i).2.1 t g) ∧
+        (∀ t j, 0 ≤ (hh i).2.2 t j) ∧
+        (∀ t, closedZeroEconomy.cost pv y t (hh i)
+          ≤ closedZeroEconomy.wealth i pv (hh, y) t) ∧
+        (∀ x' : HHPlan 1 (Fin 1) (Fin 1),
+          (∀ t g, 0 ≤ x'.1 t g) → (∀ t g, 0 ≤ x'.2.1 t g) →
+          (∀ t j, 0 ≤ x'.2.2 t j) →
+          (∀ t, closedZeroEconomy.cost pv y t x'
+            ≤ closedZeroEconomy.wealth i pv (hh, y) t) →
+          closedZeroEconomy.U i x'.1 ≤ closedZeroEconomy.U i (hh i).1)) ∧
+      (∀ t g, (∑ i, (hh i).1 t g) + (∑ i, kOut (hh i).2.1 t g)
+        ≤ (∑ i, closedZeroEconomy.ω i t g)
+          + (∑ i, closedZeroEconomy.kIn (hh i).2.1 t g) + ∑ j, y t j g) ∧
+      (∀ (t : Fin 1) j, ∑ i, (hh i).2.2 t j ≤ 1) ∧
+      (∀ i t, 0 < closedZeroEconomy.wealth i pv (hh, y) t)) := by
+  rintro ⟨pv, hpv, hh, y, hy, _hhh, _hclear, _hshare, hW⟩
+  have hy0 : y (Fin.last 1) 0 = 0 := by
+    have hmem : y (Fin.last 1) 0 ∈ ({0} : Set (Fin 1 → ℝ)) := (hy (Fin.last 1) 0).1
+    exact Set.mem_singleton_iff.mp hmem
+  have hω : ∀ i t g, closedZeroEconomy.ω i t g = 0 :=
+    fun _ _ _ => by simp [closedZeroEconomy]
+  have hw : closedZeroEconomy.wealth 0 pv (hh, y) (Fin.last 1) = 0 := by
+    unfold PFClosedEconomy.wealth
+    rw [retrPPF_fix 1 pv hpv]
+    have hpvT : pv (1, Sum.inr 0) = 0 := hpv.2 0
+    have hy00 : y 1 0 0 = 0 := by
+      have hcongr := congrFun hy0 0
+      simpa using hcongr
+    simp [hy00, hpvT, hω, pBlk, vBlk, val, posY]
+  have hW0 := hW 0 (Fin.last 1)
+  rw [hw] at hW0
+  exact lt_irrefl 0 hW0
+
 #print axioms ClosedProducedPath.PFClosedEconomy.perturb_budRHS
 #print axioms ClosedProducedPath.PFClosedEconomy.wealth_pos
 #print axioms ClosedProducedPath.PFClosedEconomy.uniform_bound
 #print axioms ClosedProducedPath.PFClosedEconomy.opt_limit
 #print axioms ClosedProducedPath.PFClosedEconomy.seq_limit
 #print axioms ClosedProducedPath.PFClosedEconomy.closed_equilibrium_exists
+#print axioms ClosedProducedPath.closed_equilibrium_exists_witness
+#print axioms ClosedProducedPath.closed_equilibrium_exists_NEGATIVE
 
 end ClosedProducedPath

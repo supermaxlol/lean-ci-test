@@ -186,7 +186,7 @@ theorem witness_quorum_truth :
   exact quorum_truth (fun _ : Fin 2 => True) 2 0
     (fun _ : Fin 2 => {(0 : Fin 2), 1}) (![(7 : ℝ), 11] : Fin 2 → ℝ)
     (![(7 : ℝ), 11] : Fin 2 → ℝ) (by simp [Honest]) (by norm_num)
-    (fun _ : Fin 2 => by simp [QuorumOK]) 1
+    (fun _ : Fin 2 => by simp) 1
 
 /-- Connect NEGATIVE (Stage 428): dropping the named hypothesis `hfk`
 (`f < k`, fewer dishonest attesters than the quorum) in the same
@@ -195,7 +195,7 @@ is met while the reported figure `11` differs from the truth `7`. -/
 theorem quorum_truth_NEGATIVE :
     QuorumOK (fun _ : Fin 2 => True) 2 (fun _ : Fin 2 => {(0 : Fin 2), 1}) ∧
       (![(7 : ℝ), 11] : Fin 2 → ℝ) 1 ≠ (![(7 : ℝ), 7] : Fin 2 → ℝ) 1 := by
-  exact ⟨fun _ : Fin 2 => by simp [QuorumOK], by norm_num⟩
+  exact ⟨fun _ : Fin 2 => by simp, by norm_num⟩
 
 end EvidenceGate
 

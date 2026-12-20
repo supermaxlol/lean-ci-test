@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 595 (draft): pricing several projects whose failures are correlated.
+/-! Stage 595: pricing several projects whose failures are correlated.
 
 Stage 556 prices one project with two outcomes; stage 562 notes that several projects with correlated failures remain
 open. Here: a finite set of states `S` with probabilities `p`, a finite set of projects `J`, project `j` paying
@@ -18,7 +18,7 @@ cash wealth `W` buys shares at prices `q`; cash pays one in every state (no inte
       expected payoff plus a covariance term; it is discounted when it pays in states where the other projects also pay.
 (v)   `aggregate_discount`: the projects together sell strictly below their total expected payoff.
 
-Status: PROVED ON PAPER, Lean draft not yet compiled. Covers log utility, a representative household, finitely many
+Status: PARTIAL. Integrated and compiled in the library. Covers log utility, a representative household, finitely many
 states, any correlation of failures, provided a joint-failure state has positive probability. CRRA, heterogeneous
 households and embedding into stage 524 remain OPEN. -/
 noncomputable section

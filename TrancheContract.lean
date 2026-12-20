@@ -1,6 +1,6 @@
 import FairShares
 
-/-! Stage 803 (draft): the production tranche acquired by contract.
+/-! Stage 803: the production tranche acquired by contract.
 
 788 gives the fund a tranche `g` of each issue as a rule. Here the fund BUYS it: it pays a price `P` once, out of
 its balance, and the inflow rises by the tranche's dividend `d ≥ 0` per date from then on. The seller (the

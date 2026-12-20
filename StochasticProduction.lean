@@ -9,6 +9,7 @@ import LabourConverge
 import CRRAValueIteration
 
 /-!
+Status: PARTIAL. Log utility and full depreciation in this stage. Euler pinning and transversality are stated. Owner worker equilibrium with partial depreciation is OPEN. Worker optimality with partial depreciation is OPEN. The planner problem with partial depreciation is OPEN.
 # A stochastic economy with production and saving (Stage 1108)
 
 Setting: finitely many shock states `s` with any Markov kernel `P` (Stage 1040,
@@ -31,6 +32,8 @@ financed by issuing ownership claims.
 * `transversality`: `β^t k_{t+1} / c_t → 0` along every history.
 * `income_exhausts`, `resources`, `investment_financed`: rent plus wage is output in every
   state, consumption plus investment is output, and investment is the saved share of output.
+* `euler_without_kernel_NEGATIVE` (NEGATIVE): without a stochastic kernel, `s = α β` need
+  not satisfy the Euler equation.
 
 **What this closes.** Stage 1046 had exchange only. This stage puts production and saving
 under shocks, with the saving share derived from the Euler equation.
@@ -211,8 +214,29 @@ theorem investment_financed (Z α s k : ℝ) :
     EnterpriseInvest.invest 1 k (next Z α s k) = s * output Z α k 1 := by
   unfold EnterpriseInvest.invest next; ring
 
+/-- NEGATIVE. Drop the stochastic kernel in `euler_iff`.
+There is one state. The kernel is zero. Its row sum is zero.
+Take `Z = 1`, `α = β = 1 / 2`, `s = 1 / 4` and `k = 1`.
+Then `s = α β`. The expected return term is zero.
+The Euler equation still has a positive left side. -/
+theorem euler_without_kernel_NEGATIVE :
+    ¬ StochasticEconomy.Stochastic (fun _ _ : Unit => (0 : ℝ)) ∧
+      ¬ (1 / ((1 - (1 / 4 : ℝ)) * output ((fun _ => (1 : ℝ)) ()) (1 / 2) 1 1) =
+          (1 / 2 : ℝ) * StochasticEconomy.expect (fun _ _ : Unit => (0 : ℝ))
+            (fun s' => rent ((fun _ => (1 : ℝ)) s') (1 / 2)
+              (next ((fun _ => (1 : ℝ)) ()) (1 / 2) (1 / 4) 1) 1 /
+              ((1 - (1 / 4 : ℝ)) * output ((fun _ => (1 : ℝ)) s') (1 / 2)
+                (next ((fun _ => (1 : ℝ)) ()) (1 / 2) (1 / 4) 1) 1)) () ↔
+        (1 / 4 : ℝ) = (1 / 2) * (1 / 2)) := by
+  refine ⟨fun hP => ?_, fun hiff => ?_⟩
+  · have hrow := hP.2 ()
+    simp at hrow
+  · have he := hiff.mpr (by norm_num)
+    norm_num [StochasticEconomy.expect, output_one] at he
+
 end StochasticProduction
 
+#print axioms StochasticProduction.euler_without_kernel_NEGATIVE
 #print axioms StochasticProduction.next_pos
 #print axioms StochasticProduction.euler_rhs
 #print axioms StochasticProduction.euler_iff

@@ -1,6 +1,6 @@
 import RandomContrib
 
-/-! Stage 610 (draft): households that contribute only some of the time.
+/-! Stage 610: households that contribute only some of the time.
 
 Stage 607 (`RandomContrib.floor`) gives a contributor a share floor in the period after each contribution. Here the
 household contributes only intermittently: at least `ε` in every window of `K` consecutive periods, with returns
@@ -17,7 +17,7 @@ So intermittent contributors are never squeezed out, however the returns fall, p
 contributions are bounded. A household whose gaps grow without bound has no such guarantee. With stage 607 (iii)
 (a household that never contributes vanishes against a higher expected log return), this leaves only the case of
 unbounded gaps between contributions, which depends on how fast the gaps grow, and is not treated here.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open Finset

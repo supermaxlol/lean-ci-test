@@ -1,6 +1,6 @@
 import MarketSelection
 
-/-! Stage 545 (draft): the accurate belief takes over, almost surely.
+/-! Stage 545: the accurate belief takes over, almost surely.
 
 Stage 535 shows that the household with the true belief gains in expectation each period. Here, with states drawn
 independently from the true law `q`, Mathlib's strong law of large numbers turns this into an almost-sure

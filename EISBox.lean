@@ -1,6 +1,6 @@
 import EISMarket
 
-/-! Stage 673 (draft): the box condition of stage 672, proved for 669's saving function (672's paper-only input).
+/-! Stage 673: the box condition of stage 672, proved for 669's saving function (672's paper-only input).
 
 669's household with income `y`, impatience weight `γ > 0` and `ρ = 1 − 1/ψ < 1`, `ρ ≠ 0`, saves
 `sav m = y κ/(1+κ)`, `κ = (γ m^ρ)^(1/(1−ρ))`, when its certainty equivalent per unit spent is `m`
@@ -14,7 +14,7 @@ import EISMarket
       `lo = min(y/2, (y c/2)^(1/(1−β)))` works.
 (iii) `eis_market`: stage 672's `market_step` with `σ k = sav k` and these `lo k`: the self-confirming market step
       exists for every elasticity, with no hypothesis on the saving functions left.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. The box exists. The market step assumes equilibrium existence and value uniqueness for every positive budget vector. Those inputs are supplied. Kappa is defined from supplied parameters. Its level is not pinned. -/
 noncomputable section
 open Set Finset
 

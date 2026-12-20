@@ -1,6 +1,6 @@
 import NegishiHetero
 
-/-! Stage 751 (draft): a dynamic path of A3 equilibria with reserve income and NO storage asset (loop integration
+/-! Stage 751: a dynamic path of A3 equilibria with reserve income and NO storage asset (loop integration
 of 748/749; 703's note says storage is necessary under joint failure, which holds only without reserve income).
 
 State: savings `S > 0`. Each date `t`, given the realised state sequence `σ`, the date's market is 749's A3

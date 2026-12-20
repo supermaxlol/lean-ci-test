@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 529 (draft): a firm that fails, and who bears the loss.
+/-! Stage 529: a firm that fails, and who bears the loss.
 
 A failed firm has assets `A ≥ 0`. Outside claims `c i ≥ 0` (wages, suppliers, protection) are paid first, pro rata
 if assets fall short. What remains goes to owners by share. No owner owes more than they put in.

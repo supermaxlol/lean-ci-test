@@ -1,6 +1,6 @@
 import ConvexContribution
 
-/-! Stage 460 (draft): productivity that depends on the distribution rule.
+/-! Stage 460: productivity that depends on the distribution rule.
 
 Stage 456 took reinvestment productivity as given. Here the rule changes it through
 contribution incentives (stage 452): under pro-rata weight `lam`, each of `n` households keeps

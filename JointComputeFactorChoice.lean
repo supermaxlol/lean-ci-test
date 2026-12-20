@@ -33,7 +33,7 @@ output at `D ≥ 0`. Compute sells at `p`. Unit cost is `c = Σ q k a k`.
 Stage 1134 (energy at its unit cost), Stage 1135 (`slack_free`, `unique_bottleneck`),
 Stage 205 (the `min` technology).
 
-**Status: PROVED** for the stated technology and given input prices. With 1133-1135 the input
+**Status: PROVED. Stated minimum technology, given input prices and demand cap. No bottleneck rent result is proved.
 prices are the inputs' holding costs.
 
 **Not claimed.** Substitution between inputs. Any number about real data centres.

@@ -1,6 +1,6 @@
 import StakeSlash
 
-/-! Stage 549 (draft): a challenge round against coordinated false reports.
+/-! Stage 549: a challenge round against coordinated false reports.
 
 Stages 541 and 547 show that paying attesters for agreeing with the outcome supports coordinated false reports, and
 fails when one attester is pivotal. Here a challenger may dispute the outcome by posting a bond `D`; a check that

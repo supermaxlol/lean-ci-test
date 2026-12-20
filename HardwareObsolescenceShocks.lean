@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL corollary bundle for a defined value, one known shock and constant parameters. No scrapping or resale equilibrium choice is derived.
+
 -/
 import ComputeInvestment
 import ComputeDemandClearing
@@ -25,8 +28,8 @@ decays at `δh` and is held at rate `ρ`, with `δh + ρ > 0`. While running at 
 * `used_buyer_earns`: a buyer of the used unit at the price `V c'` earns exactly `ρ` net of decay.
   Resale moves the loss to the seller and none to the buyer.
 * `keep_running_iff`: old hardware keeps a nonnegative cash flow exactly when `u ≤ c'`.
-* `scrapped` (NEGATIVE): when `c' < u` every period of running loses money, so the unit is
-  scrapped and its whole cost `q` is lost.
+* `negative_running_value_at_zero_scrap` (NEGATIVE): when `c' < u` every period of running loses money, so the unit is
+  negative_running_value_at_zero_scrap and its whole cost `q` is lost.
 * `loss_shared`: owners bear the loss in proportion to their shares, and nobody else does.
 * `reserve_not_insurance` (NEGATIVE): Stage 1125's replacement reserve keeps the quantity at `B`
   while the value of the stock still falls by `B (c - c') / (δh + ρ)`. A physical reserve does not
@@ -36,7 +39,7 @@ decays at `δh` and is held at rate `ρ`, with `δh + ρ > 0`. While running at 
 **Built on.** Stage 1125 (`threshold_iff`, `reserve_keeps`, `demand_loss_shared`), Stage 1133
 (`long_run_iff`), the ownership allocation identity of `EnergyComputeOwnership`.
 
-**Status: PROVED** for the stated model: one shock, known at arrival, constant `u`, `δh`, `ρ`.
+**Status: PARTIAL. Corollary bundle for a defined value, one known shock and constant parameters. No scrapping decision is proved.
 
 **Not claimed.** Priced obsolescence risk before arrival. Any number about real hardware prices.
 -/
@@ -81,7 +84,7 @@ theorem keep_running_iff (c' : ℝ) : 0 ≤ c' - u ↔ u ≤ c' := sub_nonneg
 /-- **NEGATIVE: when running costs exceed the new price, the unit is scrapped.** Every period of
 running loses money, the running value is negative, and with scrap value zero the whole cost `q`
 is lost. -/
-theorem scrapped (hr : 0 < δh + ρ) {c' : ℝ} (hc : c' < u) :
+theorem negative_running_value_at_zero_scrap (hr : 0 < δh + ρ) {c' : ℝ} (hc : c' < u) :
     c' - u < 0 ∧ V u δh ρ c' < 0 ∧ max (V u δh ρ c') 0 = 0 ∧ q - max (V u δh ρ c') 0 = q := by
   have h1 : V u δh ρ c' < 0 := div_neg_of_neg_of_pos (by linarith) hr
   refine ⟨by linarith, h1, max_eq_right h1.le, ?_⟩
@@ -117,7 +120,7 @@ end HardwareObsolescenceShocks
 #print axioms HardwareObsolescenceShocks.loss_pos
 #print axioms HardwareObsolescenceShocks.used_buyer_earns
 #print axioms HardwareObsolescenceShocks.keep_running_iff
-#print axioms HardwareObsolescenceShocks.scrapped
+#print axioms HardwareObsolescenceShocks.negative_running_value_at_zero_scrap
 #print axioms HardwareObsolescenceShocks.loss_shared
 #print axioms HardwareObsolescenceShocks.reserve_not_insurance
 #print axioms HardwareObsolescenceShocks.demand_shock
