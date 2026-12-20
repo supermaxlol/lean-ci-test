@@ -17,17 +17,21 @@ Stages 1021-1022 need `0 < δ < 1`, `λ < 1`, the patient share `s*` (for the Ra
 failure theorems are imported, not reproved.
 
 **A path lemma.** `path_infEq_of`: Stage 1014's constructed path is an infinite-horizon
-equilibrium whenever capital stays positive and the issuance rate is non-negative, for any `s`,
-`δ`. So the statements below are about equilibria that **exist**; none is vacuous.
+equilibrium whenever capital stays positive, the issuance rate is non-negative and `δ < 1`
+(the `issue` field is now the financing equation `Finances`, so the constructed rate
+`issueRate …` only satisfies it for `δ < 1`), for any `s`. So the statements below are about
+equilibria that **exist**; none is vacuous — except at `δ = 1`, where none exists.
 
 **`δ = 0`: unbounded capital.** `delta_zero`: an infinite-horizon equilibrium exists from every
 start, its capital tends to `+∞`, and there is no stationary state (Stage 1016's
 `delta_zero_fails`, Stage 1009's `no_depreciation_diverges`).
 
-**`δ = 1`: issuance cannot finance investment.** `delta_one`: an equilibrium in the formal sense
-exists, but only because Lean's `x / 0 = 0` sets `γ_t = issueRate 1 K I = 0`. At every date the
-unit price is `0`, any issue raises `0`, while investment `s Y_t` is positive: no issuance rate
-finances it (Stage 1013's `full_depreciation_breaks`). Stage 1014's `financed` identity fails.
+**`δ = 1`: issuance cannot finance investment, and no equilibrium exists (NEGATIVE).**
+`delta_one`: there is no infinite-horizon equilibrium at `δ = 1` (for `s > 0`). The `issue`
+field is the financing equation `Finances 1 K_t I_t γ_t`, i.e. `0 = I_t`, while accumulation
+gives `I_t = s Y_t > 0`. This replaces the earlier statement, in which a formal equilibrium
+existed only because Lean's `x / 0 = 0` set `γ_t = issueRate 1 K I = 0`; with the equation in
+place of the quotient that artefact is gone, and `delta_one_exists` is withdrawn as false.
 
 **`λ = 1`: no floor and no unique split.**
 
@@ -73,11 +77,13 @@ variable {I : Type*} [Fintype I]
 variable {μ m φ κ : I → ℝ} {A α s δ lam K0 : ℝ} {i0 : I}
 variable {K L w r γ : ℕ → ℝ} {ℓ x : ℕ → I → ℝ}
 
-/-! ## The constructed path, without the bounds on `δ` -/
+/-! ## The constructed path, with only `δ < 1` (no lower bound on `δ`) -/
 
-/-- **The constructed path is an equilibrium whenever capital stays positive and the issuance
-rate is non-negative.** -/
-theorem path_infEq_of [Nonempty I] (H : Hyp μ m φ A α i0) (hl0 : 0 ≤ lam) (hl1 : lam ≤ 1)
+/-- **The constructed path is an equilibrium whenever capital stays positive, the issuance
+rate is non-negative and `δ < 1`** (needed so the constructed rate satisfies the financing
+equation `Finances`). -/
+theorem path_infEq_of [Nonempty I] (H : Hyp μ m φ A α i0) (hδ1 : δ < 1) (hl0 : 0 ≤ lam)
+    (hl1 : lam ≤ 1)
     (hκ : ∀ i, 0 < κ i) {x0 : I → ℝ} (hx0 : Simplex x0)
     (hpos : ∀ t, 0 < Kp μ m φ A α s δ K0 t) (hγ : ∀ t, 0 ≤ γp μ m φ A α s δ K0 t) :
     InfEq μ m φ κ A α s δ lam (Kp μ m φ A α s δ K0) (Lp μ m φ A α s δ K0)
@@ -97,7 +103,7 @@ theorem path_infEq_of [Nonempty I] (H : Hyp μ m φ A α i0) (hl0 : 0 ≤ lam) (
       wage_eq := fun _ => rfl
       rent_eq := fun _ => rfl
       accum := fun t => Kp_succ t
-      issue := fun _ => rfl
+      issue := fun t => (eq_issueRate_iff _ _ _ _ hδ1 (hpos t)).1 rfl
       shares := fun _ => rfl
       simplex := fun t => sharePath_simplex _ lam κ x0 hγ hl0 hl1 hκ hx0 t }
 
@@ -170,45 +176,35 @@ theorem delta_zero [Nonempty I] (H : Hyp μ m φ A α i0) (hs : 0 < s) (hl0 : 0 
     ∀ Ks Ls ws rs γs : ℝ, ∀ ℓs xs : I → ℝ,
       ¬ IsStationary μ m φ κ A α s 0 lam Ks Ls ws rs γs ℓs xs := by
   have hpos := nonpos_pos H hs le_rfl h0
-  refine ⟨path_infEq_of H hl0 hl1 hκ hx0 hpos
+  refine ⟨path_infEq_of H zero_lt_one hl0 hl1 hκ hx0 hpos
     (fun t => (γp_pos_of H hs zero_lt_one hpos t).le), fun {K L w r γ ℓ x} E => ?_,
     fun Ks Ls ws rs γs ℓs xs => (delta_zero_fails (κ := κ) (lam := lam) (K := Ks) (L := Ls)
       (w := ws) (r := rs) (γ := γs) (ℓ := ℓs) (x := xs) H hs h0).1⟩
-  obtain ⟨hK, -⟩ := InfiniteEquilibrium.unique (K0 := K 0) (x0 := x 0) H E rfl rfl
+  obtain ⟨hK, -⟩ := InfiniteEquilibrium.unique (K0 := K 0) (x0 := x 0) H zero_lt_one E rfl rfl
   rw [hK]
   exact no_depreciation_diverges H hs (E.K_pos 0)
 
 /-! ## `δ = 1` -/
 
-/-- **Full depreciation: the unit price is zero, so no issue finances the positive
-investment.** -/
-theorem delta_one (H : Hyp μ m φ A α i0) (hs : 0 < s)
-    (E : InfEq μ m φ κ A α s 1 lam K L w r γ ℓ x) (t : ℕ) :
-    γ t = 0 ∧ price 1 (K t) * γ t = 0 ∧ 0 < invest 1 (K t) (K (t + 1)) ∧
-      ∀ γ' : ℝ, price 1 (K t) * γ' ≠ invest 1 (K t) (K (t + 1)) := by
-  have hI : 0 < invest 1 (K t) (K (t + 1)) := by
-    have e : invest 1 (K t) (K (t + 1)) = s * output A α (K t) (L t) := by
+/-- **NEGATIVE. Full depreciation: no infinite-horizon equilibrium exists at `δ = 1`.**
+The `issue` field is the financing equation `Finances 1 (K t) (invest 1 (K t) (K (t+1))) (γ t)`,
+i.e. `(1 - 1) * K t * γ t = invest …`, so it forces investment to be `0`; accumulation with
+`s > 0` forces investment to be `s * output … > 0`. The earlier claim that a formal equilibrium
+still exists at `δ = 1` (with `γ = 0`, via Lean's `x / 0 = 0` in `issueRate`) is **false** for
+the equation form and is withdrawn, not reproved. -/
+theorem delta_one (H : Hyp μ m φ A α i0) (hs : 0 < s) :
+    ¬ ∃ K L w r γ : ℕ → ℝ, ∃ ℓ x : ℕ → I → ℝ,
+      InfEq μ m φ κ A α s 1 lam K L w r γ ℓ x := by
+  rintro ⟨K, L, w, r, γ, ℓ, x, E⟩
+  have hI : 0 < invest 1 (K 0) (K (0 + 1)) := by
+    have e : invest 1 (K 0) (K (0 + 1)) = s * output A α (K 0) (L 0) := by
       unfold invest
-      rw [E.accum t]
+      rw [E.accum 0]
       ring
     rw [e]
-    exact mul_pos hs (output_pos H.hA (E.K_pos t) (E.L_pos t))
-  refine ⟨?_, (full_depreciation_breaks (K t) (γ t)).2, hI, fun γ' h => ?_⟩
-  · rw [E.issue t]
-    unfold issueRate
-    simp
-  · rw [(full_depreciation_breaks (K t) γ').2] at h
-    exact hI.ne h
-
-/-- **With `δ = 1` the formal equilibrium still exists (with `γ = 0`).** -/
-theorem delta_one_exists [Nonempty I] (H : Hyp μ m φ A α i0) (hs : 0 < s) (hl0 : 0 ≤ lam)
-    (hl1 : lam ≤ 1) (hκ : ∀ i, 0 < κ i) (h0 : 0 < K0) {x0 : I → ℝ} (hx0 : Simplex x0) :
-    InfEq μ m φ κ A α s 1 lam (Kp μ m φ A α s 1 K0) (Lp μ m φ A α s 1 K0)
-      (wp μ m φ A α s 1 K0) (rp μ m φ A α s 1 K0) (γp μ m φ A α s 1 K0)
-      (ℓp μ m φ A α s 1 K0) (xp μ m φ κ A α s 1 lam K0 x0) :=
-  path_infEq_of H hl0 hl1 hκ hx0 (Kp_pos H hs zero_lt_one le_rfl h0) fun t => by
-    unfold γp issueRate
-    simp
+    exact mul_pos hs (output_pos H.hA (E.K_pos 0) (E.L_pos 0))
+  exact (finances_delta_one_NEGATIVE (K 0) (invest 1 (K 0) (K (0 + 1))) (γ 0) hI.ne').1
+    (E.issue 0)
 
 /-! ## `λ = 1` -/
 
@@ -279,7 +275,7 @@ theorem growth_no_bgp [Nonempty I] (H : Hyp μ m φ A α i0) {g : ℝ} (hs : 0 <
   have hd := dg_nonpos hdg hg
   have hs' := sg_pos hs hg
   have hpos := nonpos_pos (μ := μ) (m := m) (φ := φ) (A := A) (α := α) H hs' hd h0
-  have P := path_infEq_of H hl0 hl1 hκ hx0 hpos
+  have P := path_infEq_of H (lt_of_le_of_lt hd zero_lt_one) hl0 hl1 hκ hx0 hpos
     (fun t => (γp_pos_of H hs' (lt_of_le_of_lt hd zero_lt_one) hpos t).le)
   have hE := tech_pos hg
   have hdiv : ∀ {K L w r γ : ℕ → ℝ} {ℓ x : ℕ → I → ℝ},
@@ -287,7 +283,8 @@ theorem growth_no_bgp [Nonempty I] (H : Hyp μ m φ A α i0) {g : ℝ} (hs : 0 <
       Tendsto (fun t => K t / tech g t) atTop atTop := by
     intro K L w r γ ℓ x G
     have D := (detrend_iff hg hδ1).1 G
-    obtain ⟨hK, -⟩ := InfiniteEquilibrium.unique (K0 := K 0 / tech g 0) (x0 := x 0) H D rfl rfl
+    obtain ⟨hK, -⟩ := InfiniteEquilibrium.unique (K0 := K 0 / tech g 0) (x0 := x 0) H
+      (lt_of_le_of_lt hd zero_lt_one) D rfl rfl
     rw [hK]
     exact nonpos_diverges H hs' hd (by have := D.K_pos 0; exact this)
   rw [← undetrend hg (Kp μ m φ A α (sg s g) (dg δ g) K0),
@@ -315,7 +312,6 @@ end InfiniteBoundary
 #print axioms InfiniteBoundary.no_stationary_nonpos
 #print axioms InfiniteBoundary.delta_zero
 #print axioms InfiniteBoundary.delta_one
-#print axioms InfiniteBoundary.delta_one_exists
 #print axioms InfiniteBoundary.x_sharePath
 #print axioms InfiniteBoundary.gamma_pos
 #print axioms InfiniteBoundary.lambda_one_vanishes'

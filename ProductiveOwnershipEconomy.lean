@@ -269,7 +269,7 @@ theorem unique (V : e.Valid) {K L w r γ : ℕ → ℝ} {ℓ x : ℕ → I → �
     (E : e.Equilibrium K L w r γ ℓ x) (hK : K 0 = e.K0) (hx : x 0 = e.x0) :
     K = e.capital ∧ L = e.labour ∧ w = e.wagePath ∧ r = e.rentPath ∧ γ = e.issuePath ∧
       ℓ = e.hoursPath ∧ x = e.sharesPath :=
-  InfiniteEquilibrium.unique V.hyp E hK hx
+  InfiniteEquilibrium.unique V.hyp V.hδ1 E hK hx
 
 /-- **Stage 1022's `growth_path`: the growth equilibrium from `(K0, x0)`.** -/
 theorem growth_path (V : e.Valid) :

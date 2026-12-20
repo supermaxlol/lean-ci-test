@@ -40,6 +40,12 @@ capital `V_0 = (1 - δ) K`. Normalise units outstanding to one. The enterprise s
 units per unit outstanding, with `γ = I / V_0` (`issueRate`), all of them for money (`λ = 1`
 in Stage 884). Households bid `b_h ≥ 0` with `Σ b = I`.
 
+* `Finances δ K I γ`: the financing equation `(1 - δ) K γ = I` itself, with no division.
+  `eq_issueRate_iff`: for `δ < 1` and `K > 0` it holds exactly when `γ = issueRate δ K I`;
+  `finances_unique`: for `δ ≠ 1` and `K ≠ 0` at most one `γ` finances `I`;
+  `finances_delta_one_NEGATIVE`: at `δ = 1` no `γ` finances nonzero `I`, although the
+  quotient `issueRate 1 K I` is `0` by Lean's division convention. Equilibrium definitions
+  therefore carry `Finances`, and recover `γ = issueRate …` only under `δ < 1`.
 * `raised`: the units sold at the price `V_0` per unit raise exactly `I`.
 * `fair_price`: Stage 884's clearing price is `V_0`: price per unit equals value per unit.
 * `value_after`: value after the sale is `V_0 + Σ b = K'`.
@@ -236,6 +242,65 @@ theorem law_of_motion (δ K K' : ℝ) : K' = (1 - δ) * K + invest δ K K' := by
 /-- New units per unit outstanding that finance investment `I` at the price `(1 - δ) K`. -/
 def issueRate (δ K I : ℝ) : ℝ := I / ((1 - δ) * K)
 
+/-- **The financing equation, with no division.** Issuing `γ` new units per unit
+outstanding at the unit price `(1 - δ) K` raises exactly the investment `I`. Unlike
+`γ = issueRate δ K I`, this stays meaningful at `δ = 1`, where it correctly has no
+solution for nonzero `I` (`finances_delta_one_NEGATIVE`). -/
+def Finances (δ K I γ : ℝ) : Prop := (1 - δ) * K * γ = I
+
+/-- **The financing equation is the issue rate, away from full depreciation.** -/
+theorem eq_issueRate_iff (δ K I γ : ℝ) (hδ1 : δ < 1) (hK : 0 < K) :
+    γ = issueRate δ K I ↔ Finances δ K I γ := by
+  have hV : (1 - δ) * K ≠ 0 := mul_ne_zero (by linarith) hK.ne'
+  unfold Finances issueRate
+  rw [eq_div_iff hV, mul_comm γ ((1 - δ) * K)]
+
+/-- The issue rate itself finances the investment, for `δ < 1` and `K > 0`. -/
+theorem finances_issueRate (δ K I : ℝ) (hδ1 : δ < 1) (hK : 0 < K) :
+    Finances δ K I (issueRate δ K I) :=
+  (eq_issueRate_iff δ K I (issueRate δ K I) hδ1 hK).1 rfl
+
+/-- **At most one issuance rate finances a given investment**, whenever the unit
+price `(1 - δ) K` is nonzero. This needs only `δ ≠ 1`, not `δ < 1`. -/
+theorem finances_unique (δ K I : ℝ) (hδ : δ ≠ 1) (hK : K ≠ 0) {γ₁ γ₂ : ℝ}
+    (h₁ : Finances δ K I γ₁) (h₂ : Finances δ K I γ₂) : γ₁ = γ₂ := by
+  have hV : (1 - δ) * K ≠ 0 :=
+    mul_ne_zero (sub_ne_zero.mpr (fun h => hδ h.symm)) hK
+  unfold Finances at h₁ h₂
+  exact mul_left_cancel₀ hV (h₁.trans h₂.symm)
+
+/-- NEGATIVE: at full depreciation the financing equation cannot fund nonzero
+investment, although Lean division makes `issueRate 1 K I = 0`. The real constraint
+is the equation, not the quotient at the boundary. -/
+theorem finances_delta_one_NEGATIVE (K I γ : ℝ) (hI : I ≠ 0) :
+    ¬ Finances 1 K I γ ∧ issueRate 1 K I = 0 := by
+  constructor
+  · intro h
+    unfold Finances at h
+    simp only [sub_self, zero_mul] at h
+    exact hI h.symm
+  · unfold issueRate
+    simp
+
+/-- Concrete witness applying `eq_issueRate_iff` at nontrivial numbers:
+`δ = 1/2`, `K = 4`, `I = 6` is financed by `γ = 3`, since `(1 - 1/2) * 4 * 3 = 6`,
+and `3` is the issue rate there. -/
+theorem finances_witness :
+    (3 : ℝ) = issueRate (1 / 2) 4 6 ∧ Finances (1 / 2) 4 6 3 :=
+  ⟨(eq_issueRate_iff (1 / 2) 4 6 3 (by norm_num) (by norm_num)).2 (by norm_num [Finances]),
+    by norm_num [Finances]⟩
+
+/-- NEGATIVE: dropping the hypothesis `δ < 1` breaks `eq_issueRate_iff`. At
+`δ = 1`, `K = 4`, `I = 6` the quotient side holds for `γ = 0` (division by zero),
+but `0` does not finance `6`. -/
+theorem eq_issueRate_NEGATIVE_dropping_delta_lt_one :
+    ¬ ((0 : ℝ) = issueRate 1 4 6 ↔ Finances 1 4 6 0) := by
+  intro h
+  have hγ : (0 : ℝ) = issueRate 1 4 6 := by
+    unfold issueRate
+    norm_num
+  exact (finances_delta_one_NEGATIVE 4 6 0 (by norm_num)).1 (h.1 hγ)
+
 theorem raised (δ K I : ℝ) (hδ1 : δ < 1) (hK : 0 < K) :
     (1 - δ) * K * issueRate δ K I = I := by
   have hV : 0 < (1 - δ) * K := mul_pos (by linarith) hK
@@ -345,6 +410,12 @@ end EnterpriseInvest
 #print axioms EnterpriseInvest.prices_per_worker
 #print axioms EnterpriseInvest.zero_profit_crs
 #print axioms EnterpriseInvest.law_of_motion
+#print axioms EnterpriseInvest.eq_issueRate_iff
+#print axioms EnterpriseInvest.finances_issueRate
+#print axioms EnterpriseInvest.finances_unique
+#print axioms EnterpriseInvest.finances_delta_one_NEGATIVE
+#print axioms EnterpriseInvest.finances_witness
+#print axioms EnterpriseInvest.eq_issueRate_NEGATIVE_dropping_delta_lt_one
 #print axioms EnterpriseInvest.raised
 #print axioms EnterpriseInvest.rate_nonneg
 #print axioms EnterpriseInvest.value_after
