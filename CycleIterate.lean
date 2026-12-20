@@ -1,6 +1,6 @@
 import CycleHandoff
 
-/-! Stage 400 (draft): the ownership cycle repeated for every period.
+/-! Stage 400: the ownership cycle repeated for every period.
 
 State at date `t`: household resources `e t` and initial ownership `a0 t` of a fixed
 issue family `J` with positive supply. At each date an actual equilibrium of the
@@ -136,8 +136,96 @@ theorem formation_then_perpetual_cycle {S2 : Type*} [Fintype S2]
     ⟨fun i => resources_pos P E he s L hL i, fun i _ => (he.feasible i).1,
       fun _ => by simpa [handoffOwnership] using he.clearing⟩
 
+
+/-- Non-vacuity witness for `perpetual_cycle`: two households, one issue
+with supply `2`, unit CRRA data (discount, curvature, income, weight and
+payoff all `1` in both states), income `1` and net distribution `1 / 2`
+per unit at every date, initial resources `3` each and initial ownership
+`1` each. Every hypothesis is checked and the headline is applied. -/
+theorem witness_perpetual_cycle :
+    ∃ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      (∀ t : ℕ, ∀ i : Fin 2, (D t i).delta = 1 ∧ (D t i).gamma = 1 ∧
+        ∀ s : Fin 2, (D t i).payoff s () = 1) ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = next (fun _ : Fin 2 => (1 : ℝ))
+              (fun _ : Unit => (1 / 2 : ℝ)) (a t) ∧
+            (∀ j : Unit, ∑ i : Fin 2, a0 t i j = 2) ∧ (∀ i : Fin 2, 0 < e t i) := by
+  refine ⟨fun (_ : ℕ) (_ : Fin 2) =>
+    { delta := 1
+      gamma := 1
+      eta := fun _ : Fin 2 => (1 : ℝ)
+      income := fun _ : Fin 2 => (1 : ℝ)
+      weight := fun _ : Fin 2 => (1 : ℝ)
+      payoff := fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)
+      delta_pos := by norm_num
+      gamma_pos := by norm_num
+      eta_pos := fun _ => by norm_num
+      income_pos := fun _ => by norm_num
+      weight_pos := fun _ => by norm_num
+      payoff_nonneg := fun _ _ => by norm_num
+      payoff_injective := by
+        intro a b h
+        funext j
+        cases j
+        have h0 := congrFun h 0
+        simpa using h0 }, fun _ _ => ⟨rfl, rfl, fun _ => rfl⟩, ?_⟩
+  exact perpetual_cycle _ (fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (1 / 2 : ℝ))
+    (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+
+/-- NEGATIVE for `perpetual_cycle`, dropping the named hypothesis
+`hnet : ∀ t j, 0 ≤ net t j`. The same two-household, one-issue model
+with income `1`, initial resources `3` and ownership `1` each, but net
+distribution `-2` per unit: date-1 resources sum to
+`∑ i : Fin 2, (1 - 2 * a 0 i ()) = 2 - 2 * 2 = -2` at any date-0
+equilibrium (clearing `∑ i : Fin 2, a 0 i () = 2`), so they cannot both
+be positive and no path satisfies the conclusion, for any data `D`. -/
+theorem perpetual_cycle_NEGATIVE :
+    (∀ _t : ℕ, ∀ _i : Fin 2, 0 < (1 : ℝ)) ∧
+    ¬ (∀ _t : ℕ, ∀ _j : Unit, 0 ≤ (-2 : ℝ)) ∧
+    Admissible (fun _ : Unit => (2 : ℝ)) (fun _ : Fin 2 => (3 : ℝ))
+      (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+    ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+      ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ c : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          ∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (c t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = next (fun _ : Fin 2 => (1 : ℝ))
+              (fun _ : Unit => (-2 : ℝ)) (a t) ∧
+            (∀ j : Unit, ∑ i : Fin 2, a0 t i j = 2) ∧ (∀ i : Fin 2, 0 < e t i) := by
+  refine ⟨fun _ _ => by norm_num, by norm_num,
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩, ?_⟩
+  rintro D ⟨e, a0, q, c, a, -, -, ht⟩
+  have hclear : a 0 0 () + a 0 1 () = 2 := by
+    have h := (ht 0).1.ownership_clears ()
+    simpa [Fin.sum_univ_two] using h
+  have he1 : ∀ i : Fin 2, e 1 i = 1 - 2 * a 0 i () := by
+    intro i
+    have h := congrFun (ht 0).2.2.1 i
+    have h2 : e 1 i = 1 + -(a 0 i () * 2) := by simpa [next] using h
+    linarith
+  have h0 := (ht 1).2.2.2.2 0
+  have h1 := (ht 1).2.2.2.2 1
+  rw [he1 0] at h0
+  rw [he1 1] at h1
+  linarith
 end CycleIterate
 
 #print axioms CycleIterate.next_admissible
 #print axioms CycleIterate.perpetual_cycle
 #print axioms CycleIterate.formation_then_perpetual_cycle
+#print axioms CycleIterate.witness_perpetual_cycle
+#print axioms CycleIterate.perpetual_cycle_NEGATIVE

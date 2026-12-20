@@ -1,6 +1,6 @@
 import CycleIterate
 
-/-! Stage 403 (draft): reinvestment. Cycle resources finance the next formation.
+/-! Stage 403: reinvestment. Cycle resources finance the next formation.
 
 A new issue (plan `P`) is offered at date `t` to buyers whose cash is their date-`t`
 cycle resources `e t i`; preferences, outside income and the new asset's output are
@@ -110,6 +110,169 @@ theorem cycle_reinvests {H J S2 : Type*} [Fintype H] [Fintype J] [Fintype S2] [N
   exact ⟨e, a0, q, cc, a, he0, ha0, fun t => ⟨(h t).1, (h t).2.1, (h t).2.2.1⟩,
     fun t hpos hle => reinvestment_forms P E c (e t) hc hpos hle hfin⟩
 
+
+/-- Non-vacuity witness for `cycle_reinvests`: the stage-400 model (two
+households, one issue of supply `2`, unit CRRA data, income `1`, net
+distribution `1 / 2`, initial resources `3` and ownership `1` each)
+together with a new plan of cap `2`, physical cost `1`, buffer `1`,
+outside option `0`, offered to two buyers with cash `3` and unit
+curvatures, income, weight and output. At the floor price `1` each
+buyer's score at holding `1` is `1 - 1 / 2 = 1 / 2 > 0`, so each demand
+exceeds `1` and the plan is financeable at cash profile `3`; the
+headline then gives the cycle and formation at every date whose
+resources dominate `3`. -/
+theorem witness_cycle_reinvests :
+    ∃ (P : Plan) (E : Economy (Fin 2) (Fin 2))
+      (D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2)),
+      P.cap = 2 ∧ P.physicalCost = 1 ∧ P.buffer = 1 ∧ P.outside = 0 ∧
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+        ∃ cc : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+          e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+          a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+          (∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+              (fun _ : Unit => (2 : ℝ)) (q t) (cc t) (a t) ∧
+            a0 (t + 1) = a t ∧
+            e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+              (fun _ : Unit => (1 / 2 : ℝ)) (a t)) ∧
+          ∀ t : ℕ, ∀ hpos : ∀ i : Fin 2, 0 < e t i,
+            (∀ i : Fin 2, (3 : ℝ) ≤ e t i) →
+              ∃ q' a', Equilibrium P (withCashes E (e t) hpos) q' a' := by
+  refine ⟨⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩,
+    ⟨fun _ : Fin 2 =>
+          ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+            fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+            by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+            fun _ => by norm_num, fun _ => by norm_num⟩,
+        fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    fun (_ : ℕ) (_ : Fin 2) =>
+      ⟨1, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+        fun _ : Fin 2 => (1 : ℝ), fun (_ : Fin 2) (_ : Unit) => (1 : ℝ),
+        by norm_num, by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+        fun _ => by norm_num, fun _ _ => by norm_num, by
+          intro a b h
+          funext j
+          cases j
+          have h0 := congrFun h 0
+          simpa using h0⟩,
+    rfl, rfl, rfl, rfl, fun _ => rfl, ?_⟩
+  refine cycle_reinvests _ (fun _ : Unit => (2 : ℝ)) (fun _ => by norm_num)
+    (fun (_ : ℕ) (_ : Fin 2) => (1 : ℝ)) (fun (_ : ℕ) (_ : Unit) => (1 / 2 : ℝ))
+    (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+    (fun _ : Fin 2 => (3 : ℝ)) (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ))
+    ⟨fun _ => by norm_num, fun _ _ => by norm_num,
+      fun _ => by norm_num [Fin.sum_univ_two]⟩
+    _ _ (fun _ : Fin 2 => (3 : ℝ)) (fun _ => by norm_num) ?_
+  have hfloor : floorPrice
+      (⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩ : Plan) = 1 := by
+    norm_num [floorPrice, supply]
+  rw [hfloor]
+  have hdem : ∀ i : Fin 2, 1 < demand
+      ((withCashes
+        ⟨fun _ : Fin 2 =>
+          ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+            fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+            by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+            fun _ => by norm_num, fun _ => by norm_num⟩,
+        fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩
+        (fun _ : Fin 2 => (3 : ℝ)) (fun _ => by norm_num)).buyers i) 1 := by
+    intro i
+    refine positive_score_below _ (by norm_num) ⟨by norm_num, ?_⟩ ?_
+    · norm_num [current, withCashes, withCash]
+    · norm_num [score, marginal, future, current, withCashes, withCash,
+        Fin.sum_univ_two, Real.rpow_neg_one]
+  have hsupply : supply
+      (⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩ : Plan) = 2 := by
+    norm_num [supply]
+  rw [hsupply]
+  unfold PrimaryCRRAFormation.aggregate
+  rw [Fin.sum_univ_two]
+  linarith [hdem 0, hdem 1]
+
+/-- NEGATIVE for `cycle_reinvests`, dropping the named hypothesis
+`hnet : ∀ t j, 0 ≤ net t j`. The same plan, economy and financeable
+cash profile `3` as in the witness (the financeability hypothesis is
+checked again below), the same income `1` and initial state, but net
+distribution `-2` per unit: date-1 resources sum to `-2` at any date-0
+equilibrium, while date-1 consumption is positive and clears against
+them, so no path satisfies the conclusion, for any data `D`. -/
+theorem cycle_reinvests_NEGATIVE :
+    ∃ (P : Plan) (E : Economy (Fin 2) (Fin 2)),
+      P.cap = 2 ∧ P.physicalCost = 1 ∧ P.buffer = 1 ∧ P.outside = 0 ∧
+      (∀ i : Fin 2, (E.buyers i).cash = 3) ∧
+      supply P ≤ PrimaryCRRAFormation.aggregate
+        (withCashes E (fun _ : Fin 2 => (3 : ℝ)) (fun _ => by norm_num))
+        (floorPrice P) ∧
+      ¬ (∀ _t : ℕ, ∀ _j : Unit, 0 ≤ (-2 : ℝ)) ∧
+      ∀ D : ℕ → Fin 2 → OwnershipCRRA.Data Unit (Fin 2),
+        ¬ ∃ e : ℕ → Fin 2 → ℝ, ∃ a0 : ℕ → Fin 2 → Unit → ℝ, ∃ q : ℕ → Unit → ℝ,
+          ∃ cc : ℕ → Fin 2 → ℝ, ∃ a : ℕ → Fin 2 → Unit → ℝ,
+            e 0 = (fun _ : Fin 2 => (3 : ℝ)) ∧
+            a0 0 = (fun (_ : Fin 2) (_ : Unit) => (1 : ℝ)) ∧
+            (∀ t : ℕ, OwnershipPositive.IsEquilibrium (D t) (e t) (a0 t)
+                (fun _ : Unit => (2 : ℝ)) (q t) (cc t) (a t) ∧
+              a0 (t + 1) = a t ∧
+              e (t + 1) = CycleIterate.next (fun _ : Fin 2 => (1 : ℝ))
+                (fun _ : Unit => (-2 : ℝ)) (a t)) ∧
+            ∀ t : ℕ, ∀ hpos : ∀ i : Fin 2, 0 < e t i,
+              (∀ i : Fin 2, (3 : ℝ) ≤ e t i) →
+                ∃ q' a', Equilibrium P (withCashes E (e t) hpos) q' a' := by
+  refine ⟨⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩,
+    ⟨fun _ : Fin 2 =>
+          ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+            fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+            by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+            fun _ => by norm_num, fun _ => by norm_num⟩,
+        fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩,
+    rfl, rfl, rfl, rfl, fun _ => rfl, ?_, by norm_num, ?_⟩
+  · have hfloor : floorPrice
+        (⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩ : Plan) = 1 := by
+      norm_num [floorPrice, supply]
+    rw [hfloor]
+    have hdem : ∀ i : Fin 2, 1 < demand
+        ((withCashes
+          ⟨fun _ : Fin 2 =>
+          ⟨3, 1, fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ),
+            fun _ : Fin 2 => (1 : ℝ), fun _ : Fin 2 => (1 : ℝ), by norm_num,
+            by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+            fun _ => by norm_num, fun _ => by norm_num⟩,
+        fun _ : Fin 2 => (1 : ℝ), fun _ => by norm_num, fun _ _ => rfl⟩
+          (fun _ : Fin 2 => (3 : ℝ)) (fun _ => by norm_num)).buyers i) 1 := by
+      intro i
+      refine positive_score_below _ (by norm_num) ⟨by norm_num, ?_⟩ ?_
+      · norm_num [current, withCashes, withCash]
+      · norm_num [score, marginal, future, current, withCashes, withCash,
+          Fin.sum_univ_two, Real.rpow_neg_one]
+    have hsupply : supply
+        (⟨2, 1, 1, 0, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num⟩ : Plan) = 2 := by
+      norm_num [supply]
+    rw [hsupply]
+    unfold PrimaryCRRAFormation.aggregate
+    rw [Fin.sum_univ_two]
+    linarith [hdem 0, hdem 1]
+  · rintro D ⟨e, a0, q, cc, a, -, -, ht, -⟩
+    have hclear : a 0 0 () + a 0 1 () = 2 := by
+      have h := (ht 0).1.ownership_clears ()
+      simpa [Fin.sum_univ_two] using h
+    have he1 : ∀ i : Fin 2, e 1 i = 1 - 2 * a 0 i () := by
+      intro i
+      have h := congrFun (ht 0).2.2 i
+      have h2 : e 1 i = 1 + -(a 0 i () * 2) := by
+        simpa [CycleIterate.next] using h
+      linarith
+    have hcons : cc 1 0 + cc 1 1 = e 1 0 + e 1 1 := by
+      have h := (ht 1).1.consumption_clears
+      simpa [Fin.sum_univ_two] using h
+    have hp0 := (ht 1).1.consumption_positive 0
+    have hp1 := (ht 1).1.consumption_positive 1
+    rw [he1 0, he1 1] at hcons
+    linarith
 end CycleReinvest
 
 #print axioms CycleReinvest.demand_mono_cash
@@ -117,3 +280,5 @@ end CycleReinvest
 #print axioms CycleReinvest.floorPrice_pos
 #print axioms CycleReinvest.reinvestment_forms
 #print axioms CycleReinvest.cycle_reinvests
+#print axioms CycleReinvest.witness_cycle_reinvests
+#print axioms CycleReinvest.cycle_reinvests_NEGATIVE

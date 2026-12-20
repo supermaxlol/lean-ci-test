@@ -1,7 +1,7 @@
 import BeyondLogUniqueness
 import IncompleteMarketsExistence
 
-/-! Stage 426 (draft): CRRA households in the stage-414 multi-issue equilibrium.
+/-! Stage 426: CRRA households in the stage-414 multi-issue equilibrium.
 
 Stage 414 proved existence of a joint equilibrium of several issues (Brouwer) under three
 conditions on aggregate demand: continuity, a spending bound, and excess demand at the lowest
@@ -159,6 +159,45 @@ theorem crra_exists_unique {J I : Type*} [Fintype J] [Fintype I] [Nonempty I] (�
   obtain ⟨q, hq⟩ := crra_exists θ K hθ hK w β γ hw hβ hγ
   exact ⟨q, hq, fun q' hq' => (crra_unique θ K hθ w β γ hw hβ hγ hq hq').symm⟩
 
+
+/-- Witness (Stage 426): `crra_exists_unique` with two issues, two CRRA
+households per issue, `θ = ![1, 2]`, `K = ![3, 4]` and explicit wealth,
+patience and curvature matrices: a unique joint equilibrium exists. -/
+theorem stage426_witness_crra_exists_unique :
+    ∃! q : Fin 2 → ℝ,
+      MultiJoint ![(1 : ℝ), 2] ![(3 : ℝ), 4]
+        (sepDemand (fun (j : Fin 2) (x : ℝ) => ∑ i : Fin 2,
+          crraSave (![![(2 : ℝ), 3], ![4, 5]] i j) (![![(1 : ℝ), 2], ![3, 4]] i j)
+            (![![(2 : ℝ), 1], ![1, 3]] i j) x)) q := by
+  exact crra_exists_unique _ _ (fun j : Fin 2 => by fin_cases j <;> norm_num)
+    (fun j : Fin 2 => by fin_cases j <;> norm_num) _ _ _
+    (fun (i : Fin 2) (j : Fin 2) => by fin_cases i <;> fin_cases j <;> norm_num)
+    (fun (i : Fin 2) (j : Fin 2) => by fin_cases i <;> fin_cases j <;> norm_num)
+    (fun (i : Fin 2) (j : Fin 2) => by fin_cases i <;> fin_cases j <;> norm_num)
+
+/-- NEGATIVE (Stage 426): dropping the named hypothesis `hθ`
+(`θ j > 0` for every issue) in the same two-issue CRRA model, with
+`θ = ![0, 2]`: issue `0` supplies `min (0 * q) 3 = 0` while CRRA demand
+there is positive, so no equilibrium exists. -/
+theorem stage426_negative_drop_theta_pos :
+    ¬ ∃ q : Fin 2 → ℝ,
+      MultiJoint ![(0 : ℝ), 2] ![(3 : ℝ), 4]
+        (sepDemand (fun (j : Fin 2) (x : ℝ) => ∑ i : Fin 2,
+          crraSave (![![(2 : ℝ), 3], ![4, 5]] i j) (![![(1 : ℝ), 2], ![3, 4]] i j)
+            (![![(2 : ℝ), 1], ![1, 3]] i j) x)) q := by
+  rintro ⟨q, hq⟩
+  have hc := hq.clears 0
+  have hpos : 0 < ∑ i : Fin 2,
+      crraSave (![![(2 : ℝ), 3], ![4, 5]] i 0) (![![(1 : ℝ), 2], ![3, 4]] i 0)
+        (![![(2 : ℝ), 1], ![1, 3]] i 0) (q 0) :=
+    Finset.sum_pos (fun (i : Fin 2) _ =>
+      crraSave_pos (by fin_cases i <;> norm_num) (by fin_cases i <;> norm_num)
+        (hq.price_pos 0)) Finset.univ_nonempty
+  have hsupply : supplyAt (![(0 : ℝ), 2] 0) (![(3 : ℝ), 4] 0) (q 0) = 0 := by
+    norm_num [supplyAt]
+  rw [hsupply] at hc
+  exact (ne_of_gt hpos) hc
+
 end CRRAMultiIssue
 
 #print axioms CRRAMultiIssue.crra_optimal
@@ -166,3 +205,5 @@ end CRRAMultiIssue
 #print axioms CRRAMultiIssue.low_point
 #print axioms CRRAMultiIssue.crra_exists
 #print axioms CRRAMultiIssue.crra_exists_unique
+#print axioms CRRAMultiIssue.stage426_witness_crra_exists_unique
+#print axioms CRRAMultiIssue.stage426_negative_drop_theta_pos

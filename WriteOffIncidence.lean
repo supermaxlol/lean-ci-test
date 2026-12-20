@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 412 (draft): who bears the write-off, as a competitive equilibrium.
+/-! Stage 412: who bears the write-off, as a competitive equilibrium.
 
 Stages 401–404 end with a write-off: loss beyond the reserve, the pool and owners'
 limited liability. Someone outside the owners bears it. Here that party is a supplier
@@ -96,6 +96,32 @@ theorem example_price : receipts πx Rx 8 = 4 := by
 theorem example_writeOff : expectedWriteOff πx Rx 8 = 4 := by
   unfold expectedWriteOff; rw [Fintype.sum_bool]; norm_num [πx, Rx]
 
+
+/-- Non-vacuity witness for `price_exists` on the stage's example
+(two equally likely states, repayment capacity `0` and `12`, input
+cost `4 ≤ 6 = ∑ s : Bool, πx s * Rx s`): a price exists at which
+expected receipts equal `4`, and its markup over cost is exactly the
+expected write-off, by `markup_eq_expected_writeOff`. -/
+theorem witness_price_exists :
+    ∃ P : ℝ, 0 ≤ P ∧ receipts πx Rx P = 4 ∧
+      P - 4 = expectedWriteOff πx Rx P := by
+  obtain ⟨P, hP, hr⟩ := price_exists (c := (4 : ℝ)) πx Rx
+    (fun s => by cases s <;> norm_num [Rx]) (by norm_num)
+    (by norm_num [πx, Rx, Fintype.sum_bool])
+  exact ⟨P, hP, hr,
+    markup_eq_expected_writeOff πx Rx (by norm_num [πx, Fintype.sum_bool]) hr⟩
+
+/-- NEGATIVE for `price_exists`, dropping the named hypothesis
+`hcap : c ≤ ∑ s, π s * R s`. Same states and capacities with cost
+`7 > 6 = ∑ s : Bool, πx s * Rx s`: no price yields expected receipts
+`7`, by `rationing` — the input is not supplied at any price. -/
+theorem price_exists_NEGATIVE :
+    ¬ ((7 : ℝ) ≤ ∑ s : Bool, πx s * Rx s) ∧
+    ¬ ∃ P : ℝ, 0 ≤ P ∧ receipts πx Rx P = 7 := by
+  refine ⟨by norm_num [πx, Rx, Fintype.sum_bool], ?_⟩
+  rintro ⟨P, -, hr⟩
+  exact rationing πx Rx (fun s => by cases s <;> norm_num [πx])
+    (by norm_num [πx, Rx, Fintype.sum_bool]) P hr
 end WriteOffIncidence
 
 #print axioms WriteOffIncidence.price_exists
@@ -103,3 +129,5 @@ end WriteOffIncidence
 #print axioms WriteOffIncidence.rationing
 #print axioms WriteOffIncidence.example_price
 #print axioms WriteOffIncidence.example_writeOff
+#print axioms WriteOffIncidence.witness_price_exists
+#print axioms WriteOffIncidence.price_exists_NEGATIVE

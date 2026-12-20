@@ -1,7 +1,9 @@
 import IntegratedEconomy
 import StochasticOwnership
+import UncertainRun
+import EvidenceGate
 
-/-! Stage 437 (draft): long-run ownership dynamics composed with the integrated run.
+/-! Stage 437: long-run ownership dynamics composed with the integrated run.
 
 Stage 433 (`integrated_economy`) runs the economy from an accepted voluntary formation under any
 shocks, governance rule and evidence. Its date-0 ownership shares form a distribution. Here
@@ -58,7 +60,65 @@ theorem formation_ownership_dynamics {H S S1 A Sh : Type*} [Fintype H] [Fintype 
   · rintro rfl t i
     exact pro_rata_fixed γ hγ n (x0 i) t
 
+
+/-- Witness (Stage 437): `formation_ownership_dynamics` on the Stage 405
+formation (price `2`, holdings `3` each, loss `8`) with the shared gate,
+constant rule and shock path, issuance `γ = 1` and mixed rule
+`lam = 1 / 2`: the formation shares fed into the Stage 435 law sum to `1`
+at every date and each converges to `1 / 2`. Label remains PARTIAL: the
+share law is the Stage 435 reduced form. -/
+theorem stage437_witness_formation_dynamics :
+    let x0 : Fin 2 → ℝ := fun i : Fin 2 =>
+      CycleGovernance.share (VoluntaryPrimaryMarket.supply IntegratedExample.plan)
+        (fun i : Fin 2 =>
+          (e2eRun (fun j : Unit =>
+              VoluntaryPrimaryMarket.supply_pos IntegratedExample.plan)
+            EvidenceGate.stage428Gate
+            (fun (_ : State (Fin 2) Unit
+                (fun _ : Unit =>
+                  VoluntaryPrimaryMarket.supply IntegratedExample.plan))
+                (_ : Fin 2) => UncertainRun.stage427Inputs)
+            (fun _ : ℕ => 0)
+            (ofFormation IntegratedExample.plan IntegratedExample.economy (2 : ℝ)
+              (fun _ : Fin 2 => (3 : ℝ)) IntegratedExample.formation 0 (8 : ℝ)
+              (fun _ : Unit => (0 : ℝ)) (fun _ : Unit => by norm_num) (0 : ℝ)
+              (by norm_num)) 0).ownership i ()) i
+    (∀ t : ℕ, ∑ i : Fin 2,
+        path (fun _ : ℕ => (1 : ℝ)) ((1 : ℝ) / 2) (2 : ℝ) (x0 i) t = 1) ∧
+      ∀ i : Fin 2,
+        Tendsto (path (fun _ : ℕ => (1 : ℝ)) ((1 : ℝ) / 2) (2 : ℝ) (x0 i))
+          atTop (𝓝 ((1 : ℝ) / 2)) := by
+  intro x0
+  have h := formation_ownership_dynamics IntegratedExample.plan
+    IntegratedExample.economy (2 : ℝ) (fun _ : Fin 2 => (3 : ℝ))
+    IntegratedExample.formation 0 (8 : ℝ) (fun _ : Unit => (0 : ℝ))
+    (fun _ : Unit => by norm_num) (0 : ℝ) (by norm_num)
+    EvidenceGate.stage428Gate
+    (fun (_ : State (Fin 2) Unit
+        (fun _ : Unit => VoluntaryPrimaryMarket.supply IntegratedExample.plan))
+        (_ : Fin 2) => UncertainRun.stage427Inputs)
+    (fun _ : ℕ => 0) (fun _ : ℕ => (1 : ℝ)) (fun _ : ℕ => by norm_num)
+    ((1 : ℝ) / 2)
+  refine ⟨fun t : ℕ => ?_, fun i : Fin 2 => ?_⟩
+  · simpa using h.2.1 t
+  · simpa using h.2.2.1 ((1 : ℝ) / 2) (by norm_num) (fun _ : ℕ => by norm_num)
+      (by norm_num) (by norm_num) i
+
+/-- NEGATIVE (Stage 437): dropping the named hypothesis `hx`
+(initial shares sum to `1`) of `vec_sum` in the same two-household model:
+initial shares `![3 / 4, 3 / 4]` sum to `3 / 2`, so the share path does
+not sum to `1` at every date. -/
+theorem stage437_negative_drop_shares_sum_one :
+    ¬ ∀ t : ℕ, ∑ i : Fin 2,
+      path (fun _ : ℕ => (1 : ℝ)) ((1 : ℝ) / 2) (Fintype.card (Fin 2))
+        (![((3 : ℝ) / 4), 3 / 4] i) t = 1 := by
+  intro h
+  have h0 := h 0
+  norm_num [path, Fin.sum_univ_two] at h0
+
 end OwnershipComposition
 
 #print axioms OwnershipComposition.vec_sum
 #print axioms OwnershipComposition.formation_ownership_dynamics
+#print axioms OwnershipComposition.stage437_witness_formation_dynamics
+#print axioms OwnershipComposition.stage437_negative_drop_shares_sum_one

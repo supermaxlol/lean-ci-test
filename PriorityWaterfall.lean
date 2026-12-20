@@ -1,6 +1,6 @@
 import CreditorPriority
 
-/-! Stage 419 (draft): any number of creditor classes; priority versus pro rata.
+/-! Stage 419: any number of creditor classes; priority versus pro rata.
 
 Stage 416 had two creditors. Here a list of claims `P₁, P₂, …` (most senior first) is paid
 from capacity `r ≥ 0` by absolute priority: each class takes `min Pₖ (what is left)` and
@@ -97,6 +97,35 @@ theorem example_priority : pay [6, 6] 6 = [6, 0] := by
 theorem example_prorata : prorata [6, 6] 6 = [3, 3] := by
   norm_num [prorata]
 
+
+/-- Non-vacuity witness for `same_total` and `total_priority`: claims
+`[6, 6]` against resources `6`. Priority pays `[6, 0]`, pro rata pays
+`[3, 3]`, and both totals equal `min 6 ([6, 6] : List ℝ).sum = 6`. -/
+theorem witness_same_total :
+    pay [(6 : ℝ), 6] 6 = [6, 0] ∧
+    prorata [(6 : ℝ), 6] 6 = [3, 3] ∧
+    (pay [(6 : ℝ), 6] 6).sum = (prorata [(6 : ℝ), 6] 6).sum ∧
+    (pay [(6 : ℝ), 6] 6).sum = min 6 ([(6 : ℝ), 6]).sum := by
+  have hP : ∀ P ∈ [(6 : ℝ), 6], 0 ≤ P := by
+    intro P hP
+    fin_cases hP <;> norm_num
+  exact ⟨example_priority, example_prorata,
+    same_total _ _ (by norm_num) hP (by norm_num),
+    total_priority _ _ (by norm_num) hP⟩
+
+/-- NEGATIVE for `total_priority`, dropping the named hypothesis
+`∀ P ∈ Ps, 0 ≤ P`. Claims `[12, -6]` against resources `6`: the
+negative claim is not nonnegative, the waterfall pays
+`[6, -6]` with total `0`, while `min 6 ([12, -6] : List ℝ).sum = 6`,
+so the total formula fails. -/
+theorem total_priority_NEGATIVE :
+    ¬ (∀ P ∈ [(12 : ℝ), -6], 0 ≤ P) ∧
+    ¬ (pay [(12 : ℝ), -6] 6).sum = min 6 ([(12 : ℝ), -6]).sum := by
+  constructor
+  · intro h
+    have hneg := h (-6) (by simp)
+    norm_num at hneg
+  · norm_num [pay]
 end PriorityWaterfall
 
 #print axioms PriorityWaterfall.total_priority
@@ -107,3 +136,5 @@ end PriorityWaterfall
 #print axioms PriorityWaterfall.same_total
 #print axioms PriorityWaterfall.example_priority
 #print axioms PriorityWaterfall.example_prorata
+#print axioms PriorityWaterfall.witness_same_total
+#print axioms PriorityWaterfall.total_priority_NEGATIVE

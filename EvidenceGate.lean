@@ -1,6 +1,6 @@
 import UncertainRun
 
-/-! Stage 428 (draft): evidence gating, persistent records and audit replay for the canonical run.
+/-! Stage 428: evidence gating, persistent records and audit replay for the canonical run.
 
 Stage 409 takes each date's `Inputs` (reported losses, output, reserves, ...) as data. Here a
 date's transition is executed only when its inputs carry evidence:
@@ -168,6 +168,35 @@ theorem certified_not_true :
   refine ⟨fun _ => {()}, fun _ => 1, fun _ => 0, fun _ => ?_, by norm_num⟩
   simp
 
+/-- Shared concrete gate for Stages 428--449: two authorized attesters,
+quorum `2`, both sign every loss and output figure, settlement present. -/
+def stage428Gate : Gate (Fin 2) Unit where
+  auth := fun _ : Fin 2 => True
+  k := 2
+  lossSig := fun (_ : ℕ) (_ : Unit) => {(0 : Fin 2), 1}
+  outSig := fun (_ : ℕ) (_ : Unit) => {(0 : Fin 2), 1}
+  settled := fun _ : ℕ => True
+
+/-- Connect witness (Stage 428): `quorum_truth` with two attesters, quorum
+`k = 2`, no dishonest attesters (`f = 0`), reported and true figures
+`![7, 11]` on two enterprises: the certified figure for enterprise `1`
+equals the truth, `11`. -/
+theorem witness_quorum_truth :
+    (![(7 : ℝ), 11] : Fin 2 → ℝ) 1 = (![(7 : ℝ), 11] : Fin 2 → ℝ) 1 := by
+  exact quorum_truth (fun _ : Fin 2 => True) 2 0
+    (fun _ : Fin 2 => {(0 : Fin 2), 1}) (![(7 : ℝ), 11] : Fin 2 → ℝ)
+    (![(7 : ℝ), 11] : Fin 2 → ℝ) (by simp [Honest]) (by norm_num)
+    (fun _ : Fin 2 => by simp [QuorumOK]) 1
+
+/-- Connect NEGATIVE (Stage 428): dropping the named hypothesis `hfk`
+(`f < k`, fewer dishonest attesters than the quorum) in the same
+two-attester model: with both attesters dishonest (`f = k = 2`) the quorum
+is met while the reported figure `11` differs from the truth `7`. -/
+theorem quorum_truth_NEGATIVE :
+    QuorumOK (fun _ : Fin 2 => True) 2 (fun _ : Fin 2 => {(0 : Fin 2), 1}) ∧
+      (![(7 : ℝ), 11] : Fin 2 → ℝ) 1 ≠ (![(7 : ℝ), 7] : Fin 2 → ℝ) 1 := by
+  exact ⟨fun _ : Fin 2 => by simp [QuorumOK], by norm_num⟩
+
 end EvidenceGate
 
 #print axioms EvidenceGate.gated_executed_certified
@@ -179,3 +208,5 @@ end EvidenceGate
 #print axioms EvidenceGate.replay_log
 #print axioms EvidenceGate.quorum_truth
 #print axioms EvidenceGate.certified_not_true
+#print axioms EvidenceGate.witness_quorum_truth
+#print axioms EvidenceGate.quorum_truth_NEGATIVE
