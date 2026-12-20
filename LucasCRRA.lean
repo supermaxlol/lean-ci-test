@@ -395,6 +395,268 @@ theorem hold_attains (π : S → S → ℝ) (Y w : S → ℝ) (p β θ : ℝ)
   simp only [e]
   simpa using hT.const_sub (1 / p * θ ^ p * w s)
 
+
+/-- Non-vacuity witness for `plan_optimal`. Two states, transition weights
+`1 / 2` to each, output `2` in both, power `1 / 2`, discount `1 / 2`,
+value weight `w = 2 * 2 ^ (1 / 2)` in both states (so
+`w = 2 ^ (1 / 2) + (1 / 2) * w`), tree price `2`. The plan holds share
+`1 / 2` forever and consumes `1 / 2 * 2` each period; its continuation term
+is `(1 / 2) ^ n` times a constant, hence vanishes, and its utility tends
+to the value by `hold_attains`. Every hypothesis holds and the headline is
+applied. -/
+theorem plan_optimal_witness :
+    (1 / 2 : ℝ) < 1 ∧ (1 / 2 : ℝ) ≠ 0 ∧ (0 : ℝ) ≤ 1 / 2 ∧
+    (∀ s : Fin 2, 0 < (fun (_ : Fin 2) => (2 : ℝ)) s) ∧
+    (∀ (s s' : Fin 2), (0 : ℝ) ≤ (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s') ∧
+    (∀ s : Fin 2, (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s
+      = (fun (_ : Fin 2) => (2 : ℝ)) s ^ (1 / 2 : ℝ)
+        + 1 / 2 * ∑ s' : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s'
+            * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s') ∧
+    (∀ s : Fin 2, 0 < (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) s h) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2), (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s' (s :: h)
+      = (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h)) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)), (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) s h
+        + price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+            (1 / 2) s * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h)
+      ≤ (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h
+          * (price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+              (1 / 2) s + (fun (_ : Fin 2) => (2 : ℝ)) s)) ∧
+    Tendsto (fun (n : ℕ) => planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 0) ∧
+    Tendsto (fun (n : ℕ) => planU (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2))) ∧
+    1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2)
+      ≤ 1 / (1 / 2) * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) (0 : Fin 2) ([] : List (Fin 2)) ^ (1 / 2 : ℝ)
+          * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2) := by
+  have hY : ∀ s : Fin 2, 0 < (fun (_ : Fin 2) => (2 : ℝ)) s := fun (s : Fin 2) => by norm_num
+  have hπ : ∀ (s s' : Fin 2), (0 : ℝ) ≤ (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s' :=
+    fun (s s' : Fin 2) => by norm_num
+  have hπ1 : ∀ s : Fin 2, ∑ s' : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s' = 1 := by
+    intro s
+    norm_num [Fin.sum_univ_two]
+  have hw : ∀ s : Fin 2, (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s
+      = (fun (_ : Fin 2) => (2 : ℝ)) s ^ (1 / 2 : ℝ)
+        + 1 / 2 * ∑ s' : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s'
+            * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s' := by
+    intro s
+    show 2 * (2 : ℝ) ^ (1 / 2 : ℝ)
+        = (2 : ℝ) ^ (1 / 2 : ℝ)
+          + 1 / 2 * ∑ s' : Fin 2, (1 / 2 : ℝ)
+              * (2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+    simp only [Fin.sum_univ_two]
+    ring
+  have hw0 : ∀ s : Fin 2, 0 < (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s := by
+    intro s
+    show (0 : ℝ) < 2 * (2 : ℝ) ^ (1 / 2 : ℝ)
+    positivity
+  have hprice : ∀ s : Fin 2, price (fun (_ : Fin 2) => (2 : ℝ))
+      (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (1 / 2) s = 2 := by
+    intro s
+    have hpos : (2 : ℝ) ^ (1 / 2 : ℝ) ≠ 0 :=
+      (Real.rpow_pos_of_pos (by norm_num) _).ne'
+    show (2 : ℝ) * (2 * (2 : ℝ) ^ (1 / 2 : ℝ) / (2 : ℝ) ^ (1 / 2 : ℝ) - 1) = 2
+    field_simp [hpos]
+    ring
+  have hc : ∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) s h :=
+    fun (s : Fin 2) (h : List (Fin 2)) => by norm_num
+  have ha : ∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h :=
+    fun (s : Fin 2) (h : List (Fin 2)) => by norm_num
+  have hsame : ∀ (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2), (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s' (s :: h)
+      = (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h) := fun (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2) => rfl
+  have hbud : ∀ (s : Fin 2) (h : List (Fin 2)), (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) s h
+        + price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+            (1 / 2) s * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h)
+      ≤ (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h
+          * (price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+              (1 / 2) s + (fun (_ : Fin 2) => (2 : ℝ)) s) := by
+    intro s h
+    rw [hprice s]
+    norm_num
+  have hTform : ∀ (n : ℕ) (s : Fin 2) (h : List (Fin 2)),
+      planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+          (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n s h
+        = (1 / 2 : ℝ) ^ n
+            * (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+              * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s) := by
+    intro n
+    induction n with
+    | zero =>
+      intro s h
+      simp [planT]
+    | succ n ih =>
+      intro s h
+      simp only [planT, ih, Fin.sum_univ_two]
+      rw [pow_succ]
+      ring
+  have hT : Tendsto (fun (n : ℕ) => planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 0) := by
+    simp only [hTform]
+    have h := (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).mul_const
+      (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2))
+    simpa using h
+  have hU : Tendsto (fun (n : ℕ) => planU (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2))) :=
+    hold_attains (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (fun (_ : Fin 2) => (2 : ℝ))
+      (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (1 / 2) (1 / 2) (1 / 2)
+      (by norm_num) (by norm_num) hY hπ hπ1 hw (by norm_num) (0 : Fin 2) ([] : List (Fin 2))
+  exact ⟨by norm_num, by norm_num, by norm_num, hY, hπ, hw, hw0, hc, ha,
+    hsame, hbud, hT, hU,
+    plan_optimal (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (fun (_ : Fin 2) => (2 : ℝ))
+      (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+      (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2))
+      (fun (s : Fin 2) (_ : List (Fin 2)) => 1 / 2 * (fun (_ : Fin 2) => (2 : ℝ)) s) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ))
+      (by norm_num) (by norm_num) (by norm_num) hY hπ hw hw0 hc ha hsame
+      hbud (0 : Fin 2) ([] : List (Fin 2)) hT hU⟩
+
+/-- NEGATIVE for `plan_optimal`, dropping the named budget hypothesis
+`hbud`. Same two-state CRRA model, same share `1 / 2` and vanishing
+continuation term, but consumption `4` every period instead of the
+affordable `1`: the budget fails at the root, total utility tends to `8`,
+and the value at share `1 / 2` is `4`, so the optimality conclusion fails.
+Transversality alone does not bound an unaffordable plan. -/
+theorem plan_optimal_NEGATIVE :
+    (1 / 2 : ℝ) < 1 ∧ (1 / 2 : ℝ) ≠ 0 ∧ (0 : ℝ) ≤ 1 / 2 ∧
+    (∀ s : Fin 2, 0 < (fun (_ : Fin 2) => (2 : ℝ)) s) ∧
+    (∀ (s s' : Fin 2), (0 : ℝ) ≤ (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s') ∧
+    (∀ s : Fin 2, (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s
+      = (fun (_ : Fin 2) => (2 : ℝ)) s ^ (1 / 2 : ℝ)
+        + 1 / 2 * ∑ s' : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s'
+            * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s') ∧
+    (∀ s : Fin 2, 0 < (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ)) s h) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h) ∧
+    (∀ (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2), (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s' (s :: h)
+      = (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h)) ∧
+    ¬ (∀ (s : Fin 2) (h : List (Fin 2)), (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ)) s h
+        + price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+            (1 / 2) s * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h)
+      ≤ (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h
+          * (price (fun (_ : Fin 2) => (2 : ℝ)) (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+              (1 / 2) s + (fun (_ : Fin 2) => (2 : ℝ)) s)) ∧
+    Tendsto (fun (n : ℕ) => planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 0) ∧
+    Tendsto (fun (n : ℕ) => planU (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2))) atTop (𝓝 8) ∧
+    ¬ (8 : ℝ) ≤ 1 / (1 / 2) * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) (0 : Fin 2) ([] : List (Fin 2)) ^ (1 / 2 : ℝ)
+          * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2) := by
+  have hY : ∀ s : Fin 2, 0 < (fun (_ : Fin 2) => (2 : ℝ)) s := fun (s : Fin 2) => by norm_num
+  have hπ : ∀ (s s' : Fin 2), (0 : ℝ) ≤ (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s' :=
+    fun (s s' : Fin 2) => by norm_num
+  have hw : ∀ s : Fin 2, (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s
+      = (fun (_ : Fin 2) => (2 : ℝ)) s ^ (1 / 2 : ℝ)
+        + 1 / 2 * ∑ s' : Fin 2, (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) s s'
+            * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s' := by
+    intro s
+    show 2 * (2 : ℝ) ^ (1 / 2 : ℝ)
+        = (2 : ℝ) ^ (1 / 2 : ℝ)
+          + 1 / 2 * ∑ s' : Fin 2, (1 / 2 : ℝ)
+              * (2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+    simp only [Fin.sum_univ_two]
+    ring
+  have hw0 : ∀ s : Fin 2, 0 < (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s := by
+    intro s
+    show (0 : ℝ) < 2 * (2 : ℝ) ^ (1 / 2 : ℝ)
+    positivity
+  have hprice : ∀ s : Fin 2, price (fun (_ : Fin 2) => (2 : ℝ))
+      (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (1 / 2) s = 2 := by
+    intro s
+    have hpos : (2 : ℝ) ^ (1 / 2 : ℝ) ≠ 0 :=
+      (Real.rpow_pos_of_pos (by norm_num) _).ne'
+    show (2 : ℝ) * (2 * (2 : ℝ) ^ (1 / 2 : ℝ) / (2 : ℝ) ^ (1 / 2 : ℝ) - 1) = 2
+    field_simp [hpos]
+    ring
+  have hc : ∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ)) s h := fun (s : Fin 2) (h : List (Fin 2)) => by norm_num
+  have ha : ∀ (s : Fin 2) (h : List (Fin 2)), 0 < (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s h :=
+    fun (s : Fin 2) (h : List (Fin 2)) => by norm_num
+  have hsame : ∀ (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2), (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s' (s :: h)
+      = (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) s (s :: h) := fun (s : Fin 2) (h : List (Fin 2)) (s' : Fin 2) => rfl
+  have hTform : ∀ (n : ℕ) (s : Fin 2) (h : List (Fin 2)),
+      planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+          (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n s h
+        = (1 / 2 : ℝ) ^ n
+            * (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+              * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) s) := by
+    intro n
+    induction n with
+    | zero =>
+      intro s h
+      simp [planT]
+    | succ n ih =>
+      intro s h
+      simp only [planT, ih, Fin.sum_univ_two]
+      rw [pow_succ]
+      ring
+  have hT : Tendsto (fun (n : ℕ) => planT (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2)))
+      atTop (𝓝 0) := by
+    simp only [hTform]
+    have h := (tendsto_pow_atTop_nhds_zero_of_lt_one
+      (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)).mul_const
+      (1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2))
+    simpa using h
+  have h4 : (4 : ℝ) ^ (1 / 2 : ℝ) = 2 := by
+    have e : (4 : ℝ) = (2 : ℝ) ^ (2 : ℝ) := by
+      rw [Real.rpow_two]
+      norm_num
+    rw [e, ← Real.rpow_mul (by norm_num)]
+    norm_num
+  have hUform : ∀ (n : ℕ) (s : Fin 2) (h : List (Fin 2)),
+      planU (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2) (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ))
+          n s h
+        = 8 * (1 - (1 / 2 : ℝ) ^ n) := by
+    intro n
+    induction n with
+    | zero =>
+      intro s h
+      simp [planU]
+    | succ n ih =>
+      intro s h
+      simp only [planU, ih, Fin.sum_univ_two, h4]
+      rw [pow_succ]
+      ring
+  have hU : Tendsto (fun (n : ℕ) => planU (fun (_ : Fin 2) (_ : Fin 2) => (1 / 2 : ℝ)) (1 / 2) (1 / 2)
+        (fun (_ : Fin 2) (_ : List (Fin 2)) => (4 : ℝ)) n (0 : Fin 2) ([] : List (Fin 2))) atTop (𝓝 8) := by
+    simp only [hUform]
+    have hpow : Tendsto (fun (n : ℕ) => (1 / 2 : ℝ) ^ n) atTop (𝓝 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+    have h := (tendsto_const_nhds (x := (8 : ℝ))).mul
+      ((tendsto_const_nhds (x := (1 : ℝ))).sub hpow)
+    simpa using h
+  have hV : 1 / (1 / 2) * (fun (_ : Fin 2) (_ : List (Fin 2)) => (1 / 2 : ℝ)) (0 : Fin 2) ([] : List (Fin 2)) ^ (1 / 2 : ℝ)
+        * (fun (_ : Fin 2) => 2 * (2 : ℝ) ^ (1 / 2 : ℝ)) (0 : Fin 2) = 4 := by
+    have hprod : (1 / 2 : ℝ) ^ (1 / 2 : ℝ) * (2 : ℝ) ^ (1 / 2 : ℝ) = 1 := by
+      rw [← Real.mul_rpow (by norm_num) (by norm_num)]
+      norm_num
+    show 1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+        * (2 * (2 : ℝ) ^ (1 / 2 : ℝ)) = 4
+    have e : 1 / (1 / 2) * (1 / 2 : ℝ) ^ (1 / 2 : ℝ)
+          * (2 * (2 : ℝ) ^ (1 / 2 : ℝ))
+        = 4 * ((1 / 2 : ℝ) ^ (1 / 2 : ℝ) * (2 : ℝ) ^ (1 / 2 : ℝ)) := by ring
+    rw [e, hprod]
+    norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num, hY, hπ, hw, hw0, hc, ha,
+    hsame, ?_, hT, hU, ?_⟩
+  · intro h
+    have := h (0 : Fin 2) ([] : List (Fin 2))
+    rw [hprice (0 : Fin 2)] at this
+    norm_num at this
+  · rw [hV]
+    norm_num
+
 end LucasCRRA
 
 end
@@ -408,3 +670,5 @@ end
 #print axioms LucasCRRA.plan_le
 #print axioms LucasCRRA.plan_optimal
 #print axioms LucasCRRA.hold_attains
+#print axioms LucasCRRA.plan_optimal_witness
+#print axioms LucasCRRA.plan_optimal_NEGATIVE
