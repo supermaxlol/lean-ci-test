@@ -1,6 +1,6 @@
 import PrimaryCRRAFormation
 
-/-! Stage 413 (draft): audit attestation and dispute resolution for protection claims.
+/-! Stage 413: audit attestation and dispute resolution for protection claims.
 
 A protection pool holds `funds` and `n` claims. Each claim moves through
 
@@ -249,6 +249,38 @@ theorem example_reversed_never_paid {attests : Fin 1 → Prop} {s : State 1}
     (s.claims 0).st ≠ .paid := fun hp =>
   paid_disputed_upheld 10 (fun _ => 3) hr 0 hp hw
 
+
+/-- Non-vacuity witness for `conservation`: the stage's example path
+(one claim of `3`, pool funds `10`, attested, disputed, upheld, paid)
+reaches a state with funds `7` and the claim paid, and there
+`funds + ∑ i : Fin 1, paidAmt s i = 10` with total paid `3`, by
+`conservation` applied to that reachable state. -/
+theorem witness_conservation :
+    ∃ s : State 1, Reachable (fun _ => True) (fun _ => True) ex0 s ∧
+      s.funds = 7 ∧ (s.claims 0).st = .paid ∧
+      s.funds + ∑ i : Fin 1, paidAmt s i = 10 ∧
+      ∑ i : Fin 1, paidAmt s i = 3 := by
+  obtain ⟨s, hr, hf, hp⟩ := example_upheld_paid
+  have hcons := conservation 10 (fun _ => 3) hr
+  exact ⟨s, hr, hf, hp, hcons, by omega⟩
+
+/-- NEGATIVE for `conservation`, dropping the named hypothesis
+`hr : Reachable attests upholds (initial f0 amt) s`. Same claim amount
+`3` and initial funds `10`, but the state with funds `0` and the claim
+already paid and disputed: it is not reachable from `ex0`, and
+conservation fails there, since `0 + 3 ≠ 10`. Reachability is what
+the invariant is about. -/
+theorem conservation_NEGATIVE :
+    ¬ Reachable (fun _ => True) (fun _ => True) ex0
+      (⟨0, fun _ : Fin 1 => ⟨3, .paid, true⟩⟩ : State 1) ∧
+    ¬ ((⟨0, fun _ : Fin 1 => ⟨3, .paid, true⟩⟩ : State 1).funds +
+      ∑ i : Fin 1, paidAmt (⟨0, fun _ : Fin 1 => ⟨3, .paid, true⟩⟩ : State 1) i
+      = 10) := by
+  constructor
+  · intro hr
+    have h := conservation 10 (fun _ => 3) hr
+    norm_num [paidAmt, Fin.sum_univ_one] at h
+  · norm_num [paidAmt, Fin.sum_univ_one]
 end DisputeAudit
 
 #print axioms DisputeAudit.conservation
@@ -257,3 +289,5 @@ end DisputeAudit
 #print axioms DisputeAudit.paid_disputed_upheld
 #print axioms DisputeAudit.example_upheld_paid
 #print axioms DisputeAudit.example_reversed_never_paid
+#print axioms DisputeAudit.witness_conservation
+#print axioms DisputeAudit.conservation_NEGATIVE

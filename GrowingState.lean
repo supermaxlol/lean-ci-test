@@ -1,6 +1,7 @@
 import OwnershipComposition
+import UncertainRun
 
-/-! Stage 439 (draft): new issuance as a transition of the canonical state, deriving the
+/-! Stage 439: new issuance as a transition of the canonical state, deriving the
 stage-435 share law.
 
 Stage 409 fixes the units outstanding `N` in the type of `State`. Here the economy carries its
@@ -157,6 +158,35 @@ theorem grow_converges (j : J) (i : H)
   rw [e]
   exact ShareConvergence.converges γ hg0 hg hl0 hlt hn
 
+
+/-- Shared concrete growing state for Stages 439--449: the Stage 427 model
+carrying its `6` units. -/
+def stage439GState : GState (Fin 2) Unit where
+  N := fun _ : Unit => (6 : ℝ)
+  hN := fun _ : Unit => by norm_num
+  s := UncertainRun.stage427State
+
+/-- Witness (Stage 439): `issue_share` on the shared model with issuance
+rate `γ = 1` and mixed rule `lam = 1 / 2`: household `0`'s share after
+issuance is the Stage 435 law applied to its initial share `1 / 2`. -/
+theorem stage439_witness_issue_share :
+    sh (issue (1 : ℝ) ((1 : ℝ) / 2) (by norm_num) (by norm_num) (by norm_num)
+        stage439GState) () 0 =
+      ShareConvergence.step (1 : ℝ) ((1 : ℝ) / 2) (Fintype.card (Fin 2))
+        (sh stage439GState () 0) ∧
+      sh stage439GState () 0 = 1 / 2 := by
+  refine ⟨issue_share (by norm_num) (by norm_num) (by norm_num) stage439GState () 0,
+    ?_⟩
+  norm_num [sh, stage439GState, UncertainRun.stage427State, CycleGovernance.share]
+
+/-- NEGATIVE (Stage 439): dropping the named hypothesis `hγ` (`0 ≤ γ`) of
+`alloc_nonneg` in the same model: with `γ = -2` and `lam = 1 / 2`
+household `0`'s allocation is `-6`, not nonnegative. -/
+theorem stage439_negative_drop_gamma_nonneg :
+    ¬ (0 : ℝ) ≤ alloc (-2 : ℝ) ((1 : ℝ) / 2) stage439GState 0 () := by
+  norm_num [alloc, sh, stage439GState, UncertainRun.stage427State,
+    CycleGovernance.share]
+
 end GrowingState
 
 #print axioms GrowingState.alloc_sum
@@ -167,3 +197,5 @@ end GrowingState
 #print axioms GrowingState.grow_share
 #print axioms GrowingState.grow_path
 #print axioms GrowingState.grow_converges
+#print axioms GrowingState.stage439_witness_issue_share
+#print axioms GrowingState.stage439_negative_drop_gamma_nonneg

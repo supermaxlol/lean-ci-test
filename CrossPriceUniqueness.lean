@@ -160,16 +160,20 @@ theorem stage429_negative_drop_scale_spend :
       MultiJoint ![(1 : ℝ), 1] ![(1 : ℝ), 1]
         (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) ![(2 : ℝ), 2] ∧
       (![(1 : ℝ), 1] : Fin 2 → ℝ) ≠ ![(2 : ℝ), 2] := by
-  have hflat : ∀ c : Fin 2 → ℝ, (∀ j : Fin 2, 0 < c j) →
+  have hflat : ∀ c : Fin 2 → ℝ, (∀ j : Fin 2, 1 ≤ c j) →
       MultiJoint ![(1 : ℝ), 1] ![(1 : ℝ), 1]
         (fun (_ : Fin 2 → ℝ) (_ : Fin 2) => (1 : ℝ)) c := by
     intro c hc
-    refine ⟨hc,
+    refine ⟨fun j : Fin 2 => one_pos.trans_le (hc j),
       fun j : Fin 2 => supply_optimal (by fin_cases j <;> norm_num)
-        (by fin_cases j <;> norm_num) (hc j),
-      fun j : Fin 2 => by fin_cases j <;> norm_num [supplyAt],
+        (by fin_cases j <;> norm_num) (one_pos.trans_le (hc j)),
+      fun j : Fin 2 => by
+        have h1 : (![(1 : ℝ), 1] : Fin 2 → ℝ) j = 1 := by
+          fin_cases j <;> norm_num
+        have hj : (1 : ℝ) ≤ c j := hc j
+        simp [supplyAt, h1, min_eq_right hj],
       fun j : Fin 2 => funded (by fin_cases j <;> norm_num)
-        (by fin_cases j <;> norm_num) (hc j)⟩
+        (by fin_cases j <;> norm_num) (one_pos.trans_le (hc j))⟩
   refine ⟨fun (_ : Fin 2 → ℝ) (_ : Fin 2 → ℝ) (_ : Fin 2) _ _ _ => by norm_num,
     hflat _ (fun j : Fin 2 => by fin_cases j <;> norm_num),
     hflat _ (fun j : Fin 2 => by fin_cases j <;> norm_num), ?_⟩

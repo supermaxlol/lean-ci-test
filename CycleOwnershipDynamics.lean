@@ -1,6 +1,6 @@
 import CycleGovernance
 
-/-! Stage 422 (draft): concentration, exclusion and convergence of ownership over cycles.
+/-! Stage 422: concentration, exclusion and convergence of ownership over cycles.
 
 Ownership shares `x : H → ℝ` (summing to 1) are carried from cycle to cycle. Two forces are
 studied separately.
@@ -170,6 +170,44 @@ theorem example_hhi : hhi (path (1 / 2) e3 x0 1) = 1 / 2 := by
   rw [example_one_cycle]
   norm_num [hhi, Fin.sum_univ_three]
 
+
+/-- Non-vacuity witness for `path_tendsto` and `access_floor` on the
+stage's example (three households, turnover `l = 1 / 2`, equal
+contribution profile `e3`, initial shares `x0` concentrated on
+household `0`): shares converge to `e3` at every household, after one
+cycle shares are `2 / 3, 1 / 6, 1 / 6` with Herfindahl index `1 / 2`,
+and every household holds at least `(1 / 2) * e3 i` after each cycle. -/
+theorem witness_path_tendsto :
+    (∀ i : Fin 3, Filter.Tendsto (fun t : ℕ => path (1 / 2) e3 x0 t i)
+      Filter.atTop (nhds (e3 i))) ∧
+    path (1 / 2) e3 x0 1 = (fun i : Fin 3 => if i = 0 then (2 / 3 : ℝ) else 1 / 6) ∧
+    hhi (path (1 / 2) e3 x0 1) = 1 / 2 ∧
+    ∀ t : ℕ, ∀ i : Fin 3, (1 / 2 : ℝ) * e3 i ≤ path (1 / 2) e3 x0 (t + 1) i := by
+  refine ⟨fun i => path_tendsto (by norm_num) (by norm_num) e3 x0 i,
+    example_one_cycle, example_hhi, fun t i => access_floor (by norm_num)
+      (by norm_num) (fun i => by fin_cases i <;> norm_num [x0])
+      (fun _ => by norm_num [e3]) t i⟩
+
+/-- NEGATIVE for `path_tendsto`, dropping the named hypothesis
+`hl0 : 0 < l`. Same `e3` and `x0` with turnover `l = 0`: household
+`0`'s share stays at `1` at every date (by `path_gap`), so it does
+not converge to `e3 0 = 1 / 3`. No turnover, no convergence. -/
+theorem path_tendsto_NEGATIVE :
+    ¬ (0 < (0 : ℝ)) ∧
+    (∀ t : ℕ, path 0 e3 x0 t 0 = 1) ∧
+    ¬ Filter.Tendsto (fun t : ℕ => path 0 e3 x0 t 0) Filter.atTop
+      (nhds (e3 0)) := by
+  have hval : ∀ t : ℕ, path 0 e3 x0 t 0 = 1 := by
+    intro t
+    have h := path_gap 0 e3 x0 0 t
+    norm_num [x0, e3] at h
+    linarith
+  refine ⟨by norm_num, hval, fun ht => ?_⟩
+  have hfun : (fun t : ℕ => path 0 e3 x0 t 0) = fun _ : ℕ => (1 : ℝ) :=
+    funext hval
+  rw [hfun] at ht
+  have huniq := tendsto_nhds_unique ht tendsto_const_nhds
+  norm_num [e3] at huniq
 end CycleOwnershipDynamics
 
 #print axioms CycleOwnershipDynamics.proportional_returns_preserve_shares
@@ -188,3 +226,5 @@ end CycleOwnershipDynamics
 #print axioms CycleOwnershipDynamics.fraction_included
 #print axioms CycleOwnershipDynamics.example_one_cycle
 #print axioms CycleOwnershipDynamics.example_hhi
+#print axioms CycleOwnershipDynamics.witness_path_tendsto
+#print axioms CycleOwnershipDynamics.path_tendsto_NEGATIVE

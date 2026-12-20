@@ -1,7 +1,9 @@
 import StochasticGrowth
 import EvidenceGate
+import UncertainRun
+import GrowingState
 
-/-! Stage 444 (draft): evidence gating, record and audit replay inside the growing stochastic run.
+/-! Stage 444: evidence gating, record and audit replay inside the growing stochastic run.
 
 Stage 443's run executes every date. Here a date (market step plus issuance) executes only when
 the stage-428 gate certifies it: a quorum of `k` authorized attesters signed every enterprise's
@@ -127,6 +129,91 @@ theorem g_truth [Fintype A] (t : ℕ) (hc : Cert G t) (truth : J → ℝ) (f : �
     (hfk : f < G.k) (j : J) : (X (ω t)).loss j = truth j :=
   quorum_truth G.auth G.k f (G.lossSig t) _ truth hf hfk hc.1 j
 
+
+/-- Witness (Stage 444): `g_invariants` and `g_replay` on the shared model
+with two-state rates `1` and `1 / 2`, mixed rule `lam = 1 / 2`, the shared
+Stage 428 gate and the constant good path: at date `2` shares sum to `1`
+with positive resources, and replaying the record reproduces the state. -/
+theorem stage444_witness_g_invariants_replay :
+    (∀ j : Unit, ∑ i : Fin 2,
+        sh (grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) EvidenceGate.stage428Gate
+          GrowingState.stage439GState (fun _ : ℕ => true) 2) j i = 1) ∧
+      (∀ i : Fin 2,
+        0 < (grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) EvidenceGate.stage428Gate
+          GrowingState.stage439GState (fun _ : ℕ => true) 2).s.resources i) ∧
+      greplay (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) GrowingState.stage439GState
+          (glog EvidenceGate.stage428Gate (fun _ : ℕ => true) 2) =
+        grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) EvidenceGate.stage428Gate
+          GrowingState.stage439GState (fun _ : ℕ => true) 2 := by
+  exact ⟨(g_invariants (g0 := (1 : ℝ) / 2) _ (by norm_num)
+      (fun b : Bool => by cases b <;> norm_num) _ ((1 : ℝ) / 2) (by norm_num)
+      (by norm_num) EvidenceGate.stage428Gate GrowingState.stage439GState
+      (fun _ : ℕ => true) 2).1,
+    (g_invariants (g0 := (1 : ℝ) / 2) _ (by norm_num)
+      (fun b : Bool => by cases b <;> norm_num) _ ((1 : ℝ) / 2) (by norm_num)
+      (by norm_num) EvidenceGate.stage428Gate GrowingState.stage439GState
+      (fun _ : ℕ => true) 2).2,
+    g_replay (g0 := (1 : ℝ) / 2) _ (by norm_num) (fun b : Bool => by cases b <;> norm_num) _
+      ((1 : ℝ) / 2) (by norm_num) (by norm_num) EvidenceGate.stage428Gate
+      GrowingState.stage439GState (fun _ : ℕ => true) 2⟩
+
+/-- NEGATIVE (Stage 444): dropping the named hypothesis `hc`
+(`Cert G t`) of `g_certified` in the same model, with settlement evidence
+removed from the shared gate: date `0` is not certified and the growing
+run is held at the initial state, with units still `6`. -/
+theorem stage444_negative_drop_cert :
+    let G : Gate (Fin 2) Unit :=
+      { EvidenceGate.stage428Gate with settled := fun _ : ℕ => False }
+    ¬ Cert G 0 ∧
+      grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) G GrowingState.stage439GState
+          (fun _ : ℕ => true) 1 = GrowingState.stage439GState ∧
+      (grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) G GrowingState.stage439GState
+          (fun _ : ℕ => true) 1).N () = 6 := by
+  intro G
+  have hcert : ¬ Cert G 0 := fun h => h.2.2
+  have hheld : grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+        (fun b : Bool => by cases b <;> norm_num)
+        (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+        (by norm_num) (by norm_num) G GrowingState.stage439GState
+        (fun _ : ℕ => true) 1 = GrowingState.stage439GState := by
+    show (if Cert G 0 then
+        tr (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) true
+          (grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+            (fun b : Bool => by cases b <;> norm_num)
+            (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+            (by norm_num) (by norm_num) G GrowingState.stage439GState
+            (fun _ : ℕ => true) 0)
+      else grun (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs) ((1 : ℝ) / 2)
+          (by norm_num) (by norm_num) G GrowingState.stage439GState
+          (fun _ : ℕ => true) 0) = GrowingState.stage439GState
+    simp [grun, hcert]
+  refine ⟨hcert, hheld, ?_⟩
+  rw [hheld]
+  norm_num [GrowingState.stage439GState]
+
 end GatedGrowth
 
 #print axioms GatedGrowth.g_provenance
@@ -136,3 +223,5 @@ end GatedGrowth
 #print axioms GatedGrowth.g_replay
 #print axioms GatedGrowth.g_nonanticipating
 #print axioms GatedGrowth.g_truth
+#print axioms GatedGrowth.stage444_witness_g_invariants_replay
+#print axioms GatedGrowth.stage444_negative_drop_cert

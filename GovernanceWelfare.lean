@@ -1,6 +1,6 @@
 import CycleGovernance
 
-/-! Stage 432 (draft): welfare comparison of distribution (governance) rules.
+/-! Stage 432: welfare comparison of distribution (governance) rules.
 
 At the end of a cycle a total payout `T` is distributed among households with prior resources
 `b`. A rule gives payouts `d` with `Σ d = T`. Compared rules: pro rata to ownership shares `x`
@@ -117,6 +117,22 @@ theorem equal_no_incentive (T : ℝ) (i : H) (x x' : H → ℝ) :
     (fun _ : H → ℝ => equalRule (H := H) T i) x = (fun _ : H → ℝ => equalRule (H := H) T i) x' :=
   rfl
 
+/-- Connect witness (Stage 432): `proRata_sum` and `equalRule_sum` at two
+households, payout `10`, shares `![1 / 4, 3 / 4]`: both rules pay out
+exactly `10` in total. -/
+theorem witness_proRata_sum :
+    (∑ i : Fin 2, proRata (10 : ℝ) (![((1 : ℝ) / 4), 3 / 4] : Fin 2 → ℝ) i) = 10 ∧
+      (∑ i : Fin 2, equalRule (10 : ℝ) i) = 10 := by
+  exact ⟨proRata_sum (10 : ℝ) (by norm_num [Fin.sum_univ_two]),
+    equalRule_sum (10 : ℝ)⟩
+
+/-- Connect NEGATIVE (Stage 432): dropping the named hypothesis `hx`
+(shares sum to one) in the same model breaks `proRata_sum`: shares
+`![1, 1]` pay out `20`, not the payout `10`. -/
+theorem proRata_sum_NEGATIVE :
+    ¬ (∑ i : Fin 2, proRata (10 : ℝ) (![(1 : ℝ), 1] : Fin 2 → ℝ) i) = 10 := by
+  norm_num [proRata, Fin.sum_univ_two]
+
 end GovernanceWelfare
 
 #print axioms GovernanceWelfare.proRata_sum
@@ -128,3 +144,5 @@ end GovernanceWelfare
 #print axioms GovernanceWelfare.pro_rata_not_utilitarian
 #print axioms GovernanceWelfare.equal_violates_rights
 #print axioms GovernanceWelfare.pro_rata_incentive
+#print axioms GovernanceWelfare.witness_proRata_sum
+#print axioms GovernanceWelfare.proRata_sum_NEGATIVE

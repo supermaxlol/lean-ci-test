@@ -1,4 +1,5 @@
 import EvidenceGate
+import UncertainRun
 
 /-! Stage 430: general end-to-end run: uncertainty, governance rule, protection,
 evidence gating and audit, for any number of households, enterprises and dates.
@@ -187,6 +188,7 @@ theorem stage430_negative_drop_cert :
   have hcert : ¬ Cert G 0 := fun h => h.2.2
   have hheld : e2eRun hN G P ω UncertainRun.stage427State 1 =
       UncertainRun.stage427State := by
+    classical
     show (if Cert G 0 then
         step hN (P (e2eRun hN G P ω UncertainRun.stage427State 0) (ω 0))
           (e2eRun hN G P ω UncertainRun.stage427State 0)
@@ -198,8 +200,8 @@ theorem stage430_negative_drop_cert :
   have hres := congrArg
     (fun s : State (Fin 2) Unit (fun _ : Unit => (6 : ℝ)) => s.reserve ()) heq
   rw [hheld] at hres
-  simp [CanonicalState.step, UncertainRun.stage427State, UncertainRun.stage427Inputs]
-    at hres
+  norm_num [CanonicalState.step, UncertainRun.stage427State,
+    UncertainRun.stage427Inputs] at hres
 
 end EndToEndRun
 
