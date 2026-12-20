@@ -15,6 +15,7 @@ import ControlRights
 import VotedOwnership
 import ConstrainedShares
 import NoArbitrageIssue
+import UnequalPatienceComputeVoting
 
 /-!
 # Dynamic ownership vote caps (Stage 1231)
@@ -56,8 +57,7 @@ floor–cap complementarity condition.
   every date and no singleton is ever decisive. Equal shares with
   `1 / card ≤ κ ≤ q` recover Stage 1145 `cap_no_dictator`.
 * `cap_breaks_under_concentration`: on the Stage 1181 full-sale
-  path (`lam = 1`, uniquely most patient type `i`, Stage 1228 not
-  yet landed so the capture regime is the 1181 path itself), the
+  path (`lam = 1`, uniquely most patient type `i`), the
   capped total tends to `κ`, not to `κ + (card - 1) * floor`:
   at `lam = 1` there is no grant floor and the other shares tend
   to zero. The break threshold is exactly `q = 1`: for every
@@ -67,6 +67,11 @@ floor–cap complementarity condition.
   eventually exceeds the capped weight of all others combined
   (decisive in effect), and its share eventually exceeds `κ`
   (Stage 1181 `cap_binds_eventually`).
+* `patience_capture_breaks_cap`: a Stage 1228 patience vote starting
+  above one half votes pro rata at every date. Its retaken-vote path
+  is then the Stage 1181 full-sale path. The capped total tends to
+  the cap there. Every quota below one eventually fails the cap
+  condition with the patient type decisive under capped weights.
 * `cap_distortion_priced`: capped majority and share majority
   disagree in both directions, exhibited at explicit weights:
   shares `![3/5, 1/5, 1/5]` at cap `1/4` let the two small holders
@@ -137,17 +142,18 @@ the capped-weight hook its weight function allows);
 `floor_pos`); `CaptureConcentration` (Stage 1083: `herf`,
 `majority_floor`); `ComputeGovernance` (Stage 1145:
 `cap_no_dictator`, `uncapped_dictator`, `grant_vote_transfers`);
-`ControlRights` (Stage 1080: `gain`); `VotingPower` (Stage 1081:
+`ControlRights` (Stage 1080: `gain`); Stage 1228
+(`PatienceVote`, `toRepeated`, `patience_path`,
+`eventual_rule_capture`); `VotingPower` (Stage 1081:
 `weight`, `Decisive`, `single_decisive_iff`, reached through the
 modules above).
 
 **Status: PARTIAL.** Dated cap validity, the exact break threshold
 `q = 1`, distortion bounds, splitting arithmetic and deterrence
 thresholds are proved given supplied cap, quota, identity
-assignment and identity cost. Stage 1228 (unequal-patience rule
-capture) is not yet landed, so the concentration leg runs on the
-Stage 1181 full-sale path directly and slots onto the 1228 path
-without restatement. Identity uniqueness in the world is not
+assignment and identity cost. The composition theorem binds the
+concentration leg to the Stage 1228 patience path after capture.
+Identity uniqueness in the world is not
 claimed and cannot be proved inside the model; the cap level's
 choice is Stage 1230's constitutional question.
 
@@ -284,7 +290,7 @@ theorem cap_holds_along_path [Nonempty I]
 
 /-- **Concentration breaks the cap, threshold exactly `q = 1`.** On
 the Stage 1181 full-sale path with uniquely most patient type `i`
-(Stage 1228 not yet landed; this is its capture regime), the capped
+(the Stage 1228 capture regime), the capped
 total tends to `κ`. For every quota `q < 1` the cap condition
 eventually fails and `i` is eventually decisive alone under capped
 weights; at `q = 1` the condition eventually holds. In all cases
@@ -878,5 +884,72 @@ theorem cap_evasion_free_lunch :
     norm_num
 
 #print axioms DynamicOwnershipVoteCaps.cap_evasion_free_lunch
+
+
+/-- **Composition with Stage 1228.** A patience vote starting above
+one half votes pro rata at every date. Its retaken-vote path is
+then the full-sale share path. The cap results transfer to that
+path. The capped total tends to the cap. Every quota below one
+eventually fails the cap condition. The patient type is then
+decisive alone under capped weights. At quota one the cap
+condition eventually holds. -/
+theorem patience_capture_breaks_cap [Nonempty I]
+    (p : UnequalPatienceComputeVoting.PatienceVote I) {i : I}
+    {κ : ℝ}
+    (hγ : 0 ≤ p.γ) (hlo0 : 0 ≤ p.lo) (hlo1 : p.lo ≤ 1)
+    (hβ : ∀ j, 0 < p.β j) (hx0 : VotedOwnership.Simplex p.x0)
+    (hi0 : 0 < p.x0 i) (hmax : ∀ j, j ≠ i → p.β j < p.β i)
+    (hcross : 1 / 2 < p.x0 i) (hκ0 : 0 < κ) (hκ1 : κ < 1) :
+    (∀ t, RepeatedComputeIssuanceVoting.lamAt
+        (UnequalPatienceComputeVoting.toRepeated p) t = 1) ∧
+    (∀ t, RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t
+      = UnequalPatienceComputeGE.sharePath p.γ 1 p.β p.x0 t) ∧
+    Tendsto (fun t => VotingPower.weight
+        (cappedWeights κ (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t))
+        Finset.univ) atTop (𝓝 κ) ∧
+    (∀ q : ℝ, q < 1 → ∃ T, ∀ t ≥ T,
+      ¬ CapHolds κ q (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) ∧
+      VotingPower.Decisive
+        (cappedWeights κ (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t)) q {i}) ∧
+    (∃ T, ∀ t ≥ T, CapHolds κ 1
+      (RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t)) := by
+  have hcap := UnequalPatienceComputeVoting.eventual_rule_capture
+    p hγ hlo0 hlo1 hβ hx0 hi0 hmax
+  have hlam : ∀ t, RepeatedComputeIssuanceVoting.lamAt
+      (UnequalPatienceComputeVoting.toRepeated p) t = 1 :=
+    hcap.2 hcross
+  have hstep := (UnequalPatienceComputeVoting.patience_path
+    p hγ hlo0 hlo1 hβ hx0).2.2.2.2.1
+  have hpath : ∀ t, RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t
+      = UnequalPatienceComputeGE.sharePath p.γ 1 p.β p.x0 t := by
+    intro t
+    induction t with
+    | zero => rfl
+    | succ t ih =>
+      rw [hstep t, hlam t, ih]
+      rfl
+  have hbreak := cap_breaks_under_concentration (γ := p.γ)
+    (κ := κ) (β := p.β) (x0 := p.x0) (i := i)
+    hγ hβ hx0 hi0 hmax hκ0 hκ1
+  refine ⟨hlam, hpath, ?_, fun q hq => ?_, ?_⟩
+  · exact hbreak.1.congr (fun t => by rw [hpath t])
+  · obtain ⟨T, hT⟩ := hbreak.2.2.1 q hq
+    exact ⟨T, fun t ht => by
+      have h := hT t ht
+      rw [← hpath t] at h
+      exact h⟩
+  · obtain ⟨T, hT⟩ := hbreak.2.2.2.1
+    exact ⟨T, fun t ht => by
+      have h := hT t ht
+      rw [← hpath t] at h
+      exact h⟩
+
+#print axioms DynamicOwnershipVoteCaps.patience_capture_breaks_cap
 
 end DynamicOwnershipVoteCaps

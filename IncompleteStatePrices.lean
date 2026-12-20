@@ -1,6 +1,6 @@
 import StatePrices
 
-/-! Stage 643 (draft): positive state prices at a household optimum with incomplete markets, for ANY smooth
+/-! Stage 643: positive state prices at a household optimum with incomplete markets, for ANY smooth
 increasing utility.
 
 Stage 551 derived stage 544's price form `q j = ∑ s p s R s j`, `p > 0`, by inverting `R` (as many firms as states)
@@ -27,7 +27,7 @@ and every `v⋆ j > 0`).
 So at any equilibrium of stage 522 in which some household is at an interior optimum, share prices have stage 544's
 form with positive state prices, whatever the number of firms (for CRRA this is already 371). Not claimed: uniqueness of `p` (it fails with
 incomplete markets), and spanning (544 (iii) still needs it).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators Topology
 open Finset Filter

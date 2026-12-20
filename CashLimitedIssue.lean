@@ -93,6 +93,45 @@ theorem cash_short_holders_lose (V0 γ lam C : ℝ) (hγ : 0 < γ) (hl : 0 < lam
     exact div_pos (mul_pos (mul_pos hl hγ) (by linarith)) (by linarith)
   linarith
 
+
+/-- Batch H witness and composition: firm value `3`, issue size `1`,
+sold fraction `1 / 2` and cash `1 / 2` are cash short, so
+`cash_short_buyers_gain` and `cash_short_holders_lose` apply. Cash
+`2` is enough, so `cash_enough` applies. -/
+theorem cash_witness_composition :
+    (0 : ℝ) < buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2)) ∧
+      unitValue 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) (1 / 2)) <
+        pstar 3 1 (1 / 2) ∧
+      cashPrice 3 1 (1 / 2) 2 = pstar 3 1 (1 / 2) ∧
+      buyerGain 3 1 (1 / 2) (cashPrice 3 1 (1 / 2) 2) = 0 := by
+  have hpstar : pstar 3 1 (1 / 2) = 2 := by
+    unfold pstar
+    norm_num
+  have hshort : (1 / 2 : ℝ) < 1 / 2 * 1 * pstar 3 1 (1 / 2) := by
+    rw [hpstar]
+    norm_num
+  have henough : 1 / 2 * 1 * pstar 3 1 (1 / 2) ≤ (2 : ℝ) := by
+    rw [hpstar]
+    norm_num
+  exact ⟨cash_short_buyers_gain 3 1 (1 / 2) (1 / 2) one_pos
+      (by norm_num) (by norm_num) hshort,
+    cash_short_holders_lose 3 1 (1 / 2) (1 / 2) one_pos
+      (by norm_num) (by norm_num) hshort,
+    (cash_enough 3 1 (1 / 2) 2 one_pos (by norm_num) (by norm_num)
+      henough).1,
+    (cash_enough 3 1 (1 / 2) 2 one_pos (by norm_num) (by norm_num)
+      henough).2⟩
+
+/-- Batch H NEGATIVE: dropping positive sold fraction in the same
+cash model, at `lam = 0` buyers gain exactly zero, not a strict gain. -/
+theorem no_buyer_gain_without_sold_fraction_NEGATIVE :
+    ¬ (0 : ℝ) < buyerGain 3 1 0 (cashPrice 3 1 0 (1 / 2)) := by
+  unfold buyerGain
+  norm_num
+
+#print axioms CashLimitedIssue.cash_witness_composition
+#print axioms CashLimitedIssue.no_buyer_gain_without_sold_fraction_NEGATIVE
+
 end CashLimitedIssue
 
 end

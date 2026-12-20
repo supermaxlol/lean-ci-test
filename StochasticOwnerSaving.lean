@@ -30,6 +30,9 @@ depreciation `δ`, owners' gross return `R = ((1 - δ) k + α Y) / k`, owners' w
   `α β - (1 - β)(1 - δ) k / Y` state by state. At `δ = 1` this is Stage 1108's `α β`.
 * `resources`: owners' consumption plus wages plus next capital equals output plus
   undepreciated capital.
+* `nonstochastic_kernel_euler_NEGATIVE` (NEGATIVE): with every other `owner_euler` hypothesis
+  kept, weights that sum to two make the Euler expression equal two, not one. The kernel must
+  be stochastic.
 
 **Built on.** Stage 1116 (`Plan`, `polW`, `polC`, `D`, `policy_plan`, `gain_bound`),
 Stage 1117 (the same saving formula without shocks), Stage 1108 (`StochasticProduction`,
@@ -172,6 +175,64 @@ theorem resources (δ α β Z k : ℝ) :
       output Z α k 1 + (1 - δ) * k := by
   unfold wealth; ring
 
+/-- **NEGATIVE: the Euler equation needs a stochastic kernel.**
+One state. Productivity is `1`. Depreciation, the capital share and discounting are `1 / 2`.
+Capital is `1`. Every `owner_euler` hypothesis holds except that the kernel is stochastic.
+The weights are constantly `2`, so they sum to `2`.
+The Euler expression is then `2`, not `1`. -/
+theorem nonstochastic_kernel_euler_NEGATIVE :
+    ¬ StochasticEconomy.Stochastic (fun _ _ : Unit => (2 : ℝ)) ∧
+      (∀ s : Unit, 0 < (fun _ : Unit => (1 : ℝ)) s) ∧
+      (1 / 2 : ℝ) ≤ 1 ∧ 0 < (1 / 2 : ℝ) ∧ 0 < (1 / 2 : ℝ) ∧ (1 / 2 : ℝ) < 1 ∧
+      0 < (1 : ℝ) ∧
+      (1 / 2 : ℝ) * StochasticEconomy.expect (fun _ _ : Unit => (2 : ℝ))
+          (fun s' => ret (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+              ((1 / 2 : ℝ) * wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) *
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) /
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+                ((1 / 2 : ℝ) *
+                  wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1))) () = 2 ∧
+      ¬ (1 / 2 : ℝ) * StochasticEconomy.expect (fun _ _ : Unit => (2 : ℝ))
+          (fun s' => ret (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+              ((1 / 2 : ℝ) * wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) *
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) /
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+                ((1 / 2 : ℝ) *
+                  wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1))) () = 1 := by
+  have hstoch : StochasticEconomy.Stochastic (fun _ _ : Unit => (1 : ℝ)) :=
+    ⟨fun _ _ => by norm_num, fun _ => by simp⟩
+  have hone := owner_euler (S := Unit) (Pk := fun _ _ : Unit => (1 : ℝ))
+    (Z := fun _ : Unit => (1 : ℝ)) (δ := (1 / 2 : ℝ)) (α := (1 / 2 : ℝ))
+    (β := (1 / 2 : ℝ)) hstoch (fun _ => by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (k := (1 : ℝ)) (by norm_num) ()
+  dsimp only at hone
+  have htwo :
+      (1 / 2 : ℝ) * StochasticEconomy.expect (fun _ _ : Unit => (2 : ℝ))
+          (fun s' => ret (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+              ((1 / 2 : ℝ) * wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) *
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1) /
+            ((1 - (1 / 2 : ℝ)) *
+              wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) s')
+                ((1 / 2 : ℝ) *
+                  wealth (1 / 2) (1 / 2) ((fun _ : Unit => (1 : ℝ)) ()) 1))) () = 2 := by
+    have hexp : ∀ (c : ℝ) (f : Unit → ℝ),
+        StochasticEconomy.expect (fun _ _ : Unit => c) f () = c * f () := by
+      intro c f
+      simp [StochasticEconomy.expect]
+    rw [hexp] at hone ⊢
+    dsimp only at hone ⊢
+    linarith
+  refine ⟨?_, fun _ => by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num, by norm_num, htwo, by rw [htwo]; norm_num⟩
+  intro hbad
+  have hsum := hbad.2 ()
+  simp at hsum
+
 end StochasticOwnerSaving
 
 #print axioms StochasticOwnerSaving.owner_path_eq_policy
@@ -180,3 +241,4 @@ end StochasticOwnerSaving
 #print axioms StochasticOwnerSaving.owner_euler
 #print axioms StochasticOwnerSaving.saving_share
 #print axioms StochasticOwnerSaving.resources
+#print axioms StochasticOwnerSaving.nonstochastic_kernel_euler_NEGATIVE

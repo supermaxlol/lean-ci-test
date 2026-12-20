@@ -1,7 +1,9 @@
 import TradeConvergence
 import EndogenousContribution
+import UncertainRun
+import GrowingState
 
-/-! Stage 443 (draft): one composed multi-period stochastic run, compared under alternative
+/-! Stage 443: one composed multi-period stochastic run, compared under alternative
 governance rules on every shock path.
 
 Shocks `ω : ℕ → Sh` (any type of states, any path) select at each date both
@@ -134,6 +136,53 @@ theorem two_state_rho :
     (∀ b : Bool, (1 / 2 : ℝ) ≤ (if b then 1 else 1 / 2)) ∧ rho (1 / 2) (1 / 2) = 5 / 6 := by
   refine ⟨fun b => by cases b <;> norm_num, by norm_num [rho]⟩
 
+
+/-- Witness (Stage 443): `stoch_invariants` and `stoch_units` on the shared
+model with two-state rates `1` (good) and `1 / 2` (bad), mixed rule
+`lam = 1 / 2` and the constant good path: at date `2` shares sum to `1`
+with positive resources, and units double from `6` to `12` at date `1`. -/
+theorem stage443_witness_stoch_invariants_units :
+    (∀ j : Unit, ∑ i : Fin 2,
+        sh (run (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs)
+          GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+          (fun _ : ℕ => true) 2) j i = 1) ∧
+      (∀ i : Fin 2,
+        0 < (run (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs)
+          GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+          (fun _ : ℕ => true) 2).s.resources i) ∧
+      (run (g0 := (1 : ℝ) / 2) (fun b : Bool => if b then (1 : ℝ) else 1 / 2) (by norm_num)
+          (fun b : Bool => by cases b <;> norm_num)
+          (fun _ : Bool => UncertainRun.stage427Inputs)
+          GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+          (fun _ : ℕ => true) 1).N () = 12 := by
+  refine ⟨(stoch_invariants (g0 := (1 : ℝ) / 2) _ (by norm_num)
+      (fun b : Bool => by cases b <;> norm_num) _ GrowingState.stage439GState
+      ((1 : ℝ) / 2) (by norm_num) (by norm_num) (fun _ : ℕ => true) 2).1,
+    (stoch_invariants (g0 := (1 : ℝ) / 2) _ (by norm_num)
+      (fun b : Bool => by cases b <;> norm_num) _ GrowingState.stage439GState
+      ((1 : ℝ) / 2) (by norm_num) (by norm_num) (fun _ : ℕ => true) 2).2, ?_⟩
+  rw [stoch_units (g0 := (1 : ℝ) / 2) _ (by norm_num) (fun b : Bool => by cases b <;> norm_num) _
+    GrowingState.stage439GState ((1 : ℝ) / 2) (by norm_num) (by norm_num)
+    (fun _ : ℕ => true) 0 ()]
+  norm_num [run, GrowingState.grow, GrowingState.stage439GState]
+
+/-- NEGATIVE (Stage 443): dropping the named hypothesis `hr`
+(`g0 ≤ rate s` for every shock, with `g0 = 1 / 2`) in the same two-state
+model: a rate of `-2` in the good state violates the bound and would take
+units from `6` to `-6`, so unit positivity fails. -/
+theorem stage443_negative_drop_rate_bound :
+    ¬ (∀ b : Bool, (1 : ℝ) / 2 ≤ (fun _ : Bool => (-2 : ℝ)) b) ∧
+      (1 + (-2 : ℝ)) * GrowingState.stage439GState.N () = -6 := by
+  constructor
+  · intro h
+    have htrue := h true
+    norm_num at htrue
+  · norm_num [GrowingState.stage439GState]
+
 end StochasticGrowth
 
 #print axioms StochasticGrowth.stoch_equilibrium
@@ -146,3 +195,5 @@ end StochasticGrowth
 #print axioms StochasticGrowth.rule_mixed_trade
 #print axioms StochasticGrowth.rule_incentives
 #print axioms StochasticGrowth.two_state_rho
+#print axioms StochasticGrowth.stage443_witness_stoch_invariants_units
+#print axioms StochasticGrowth.stage443_negative_drop_rate_bound

@@ -1,6 +1,6 @@
 import HoldingsFeedback
 
-/-! Stage 467 (draft): risk aversion in the holdings-feedback dynamic.
+/-! Stage 467: risk aversion in the holdings-feedback dynamic.
 
 Stage 462's pure pro-rata dynamic (`lam = 0`) with mean-variance contributors (stage 454): a
 household with share `x_i` keeps fraction `x_i` of its contribution's risky output, so it

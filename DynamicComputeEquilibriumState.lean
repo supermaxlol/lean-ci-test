@@ -836,6 +836,74 @@ theorem supplied_lam_not_voted_lam :
     rw [h0, h1] at h
     linarith [h.1, h.2], htail⟩
 
+/-- Concrete witness parameters. One household type. One input.
+One operator type. Unit cost is one at the stated numbers. -/
+noncomputable def witnessParamsFin1 : ComputeEquilibriumParams (Fin 1) (Fin 1)
+    (Fin 1) :=
+  ⟨⟨fun _ => 1, fun _ => 2, fun _ => 0, fun _ => 1 / 2, 0, 8,
+      1 / 4, 1 / 2, 1 / 2, 0, 0, 1, fun _ => 1⟩,
+    1 / 4, 1 / 2, 0, 0, 1 / 4, 2, 1, 1, fun _ => 1 / 2, fun _ => 1,
+    fun _ => 1, 0⟩
+
+#print axioms DynamicComputeEquilibriumState.witnessParamsFin1
+
+/-- Concrete witness state. Unit stocks. Full ownership.
+Hours are one quarter. Budget and book are zero. -/
+noncomputable def witnessStateFin1 : DynamicState (Fin 1) Unit :=
+  ⟨1, 1, fun _ => 1, fun _ => 1 / 4,
+    ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+      fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0,
+      0, 0⟩,
+    ⟨0, 1 / 2, 2 / 3, 1, 0, 0, 0, 0⟩,
+    ⟨∅, ∅, 1 / 2, 0⟩,
+    ⟨(), (), 0, 0, fun _ => [], fun _ => DisputeFinality.init⟩⟩
+
+#print axioms DynamicComputeEquilibriumState.witnessStateFin1
+
+/-- The concrete witness parameters are valid. -/
+theorem witnessParamsFin1_valid : ParamsValid witnessParamsFin1 :=
+  ⟨⟨fun _ => by norm_num [witnessParamsFin1],
+      fun _ => by norm_num [witnessParamsFin1],
+      fun _ => by norm_num [witnessParamsFin1],
+      fun _ => by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      by norm_num [witnessParamsFin1],
+      ⟨fun _ => by norm_num [witnessParamsFin1],
+        by simp [witnessParamsFin1]⟩⟩,
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by unfold outflowRate; norm_num [witnessParamsFin1],
+    by unfold outflowRate; norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    fun _ => by norm_num [witnessParamsFin1],
+    fun _ => by norm_num [witnessParamsFin1],
+    fun _ => by norm_num [witnessParamsFin1],
+    fun _ => by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1],
+    by norm_num [witnessParamsFin1]⟩
+
+#print axioms DynamicComputeEquilibriumState.witnessParamsFin1_valid
+
 end DynamicComputeEquilibriumState
 
 #print axioms DynamicComputeEquilibriumState.ComputeEquilibriumParams

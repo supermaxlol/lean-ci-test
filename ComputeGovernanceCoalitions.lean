@@ -10,6 +10,8 @@ import OwnershipFundCore
 import CaptureConcentration
 import QuorumConsistency
 import ComputeGovernance
+import RepeatedComputeIssuanceVoting
+import UnequalPatienceComputeVoting
 
 /-!
 # Governance coalitions at dated weights (Stage 1229)
@@ -81,6 +83,11 @@ link, and the core boundary.
   decisive coalitions. Governance stability cannot come from the
   allocation alone.
 
+* `retaken_vote_coalition_capture`: on the Stage 1227 retaken-vote
+  path of a Stage 1228 patience vote, crossing one half makes the
+  most patient type decisive, minimal winning and blocking at quota
+  `1 / 2` at every later date. The voted rule is pro rata there.
+  Eventually that type is decisive at every quota below one.
 * `blocking_minority_veto` (NEGATIVE): a coalition blocks without being
   able to enact exactly when its weight lies in the band
   `[(1 - q) W, q W]`, nonempty only above majority quota. Exhibited:
@@ -113,11 +120,10 @@ link, and the core boundary.
 
 **Status: PARTIAL.** Decisive, blocking and minimal winning structure
 is characterised at abstract weights and along the Stage 1181 share
-path at constant issuance rule. The retaken vote of Stage 1227 and the
-unequal-patience rule capture of Stage 1228 are not yet landed, so
-`decisiveAt` is stated over the Stage 1181 path; it slots onto the
-1227 vote path without restatement once that lands. Coalition
-formation and bargaining are supplied, not modelled.
+path at constant issuance rule. The composition theorem binds that
+structure to the Stage 1227 retaken-vote path under Stage 1228
+patience capture. `decisiveAt` itself stays over the Stage 1181 path.
+Coalition formation and bargaining are supplied, not modelled.
 
 **Not claimed.** Power indices (Shapley-Shubik, Banzhaf) are not
 computed — the Stage 1081 boundary is retained. No claim that a
@@ -591,6 +597,92 @@ theorem coalition_not_stable :
       hmax (by decide) (1 / 2 : ℝ) (le_refl (1 / 2 : ℝ))
         (by norm_num : (1 / 2 : ℝ) < 1)).exists
 
+
+/-- **Composition with Stages 1227 and 1228.** On the retaken-vote
+path of a patience vote, crossing one half captures the rule.
+The most patient type is then decisive, minimal winning and
+blocking at quota `1 / 2` at every later date. Eventually it is
+decisive at every quota below one. Shares stay on the simplex and
+the voted rule stays on the ballot at every date. -/
+theorem retaken_vote_coalition_capture [Nonempty ι]
+    (p : UnequalPatienceComputeVoting.PatienceVote ι) {i : ι}
+    (hγ : 0 ≤ p.γ) (hlo0 : 0 ≤ p.lo) (hlo1 : p.lo ≤ 1)
+    (hβ : ∀ j, 0 < p.β j) (hx0 : VotedOwnership.Simplex p.x0)
+    (hi0 : 0 < p.x0 i) (hmax : ∀ j, j ≠ i → p.β j < p.β i)
+    (T : ℕ) (hcross : 1 / 2 <
+      RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) T i) :
+    (∀ t, T ≤ t →
+      RepeatedComputeIssuanceVoting.lamAt
+          (UnequalPatienceComputeVoting.toRepeated p) t = 1 ∧
+        Decisive (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i} ∧
+        MinimalWinning (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i} ∧
+        Blocking (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i}) ∧
+    (∀ q : ℝ, q < 1 → ∀ᶠ t in Filter.atTop,
+      Decisive (RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t) q {i}) ∧
+    (∀ t, VotedOwnership.Simplex
+        (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) ∧
+      (RepeatedComputeIssuanceVoting.lamAt
+          (UnequalPatienceComputeVoting.toRepeated p) t = p.lo ∨
+        RepeatedComputeIssuanceVoting.lamAt
+          (UnequalPatienceComputeVoting.toRepeated p) t = 1)) := by
+  have hcap := UnequalPatienceComputeVoting.eventual_rule_capture
+    p hγ hlo0 hlo1 hβ hx0 hi0 hmax
+  have hpath : ∀ t, VotedOwnership.Simplex
+        (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) ∧
+      (RepeatedComputeIssuanceVoting.lamAt
+          (UnequalPatienceComputeVoting.toRepeated p) t = p.lo ∨
+        RepeatedComputeIssuanceVoting.lamAt
+          (UnequalPatienceComputeVoting.toRepeated p) t = 1) :=
+    fun t =>
+      let h := RepeatedComputeIssuanceVoting.vote_path_simplex
+        (UnequalPatienceComputeVoting.toRepeated p) i hγ hlo0 hlo1
+        (fun _ j => (hβ j).le) (fun _ => hβ i) hx0 hi0 t
+      ⟨h.1, h.2.2.1⟩
+  obtain ⟨hlater, hlim, -⟩ := hcap.1 T hcross
+  refine ⟨fun t ht => ?_, fun q hq => ?_, hpath⟩
+  · obtain ⟨hlam, hshare⟩ := hlater t ht
+    have hsimp := (hpath t).1
+    have hlink := concentration_power_link hsimp.1 hsimp.2
+    have hdec : Decisive (RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i} :=
+      (hlink.2.1 i hshare).1
+    have hmin : MinimalWinning
+        (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i} := by
+      have hmw := minimal_winning_exists hsimp.1 hdec
+      refine (hmw.2.2.1 i (by norm_num)).mpr ?_
+      have htot : weight (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t)
+          Finset.univ = 1 := hsimp.2
+      rw [htot, mul_one]
+      exact hshare
+    have hblock : Blocking (RepeatedComputeIssuanceVoting.votePath
+        (UnequalPatienceComputeVoting.toRepeated p) t) (1 / 2) {i} := by
+      have hchar := blocking_characterisation hsimp.1
+        (q := (1 / 2 : ℝ)) (S := {i})
+      refine hchar.1.mpr ?_
+      have htot : weight (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t)
+          Finset.univ = 1 := hsimp.2
+      have hsing : weight (RepeatedComputeIssuanceVoting.votePath
+          (UnequalPatienceComputeVoting.toRepeated p) t) {i}
+          = RepeatedComputeIssuanceVoting.votePath
+            (UnequalPatienceComputeVoting.toRepeated p) t i := by
+        simp [weight]
+      rw [htot, hsing]
+      linarith
+    exact ⟨hlam, hdec, hmin, hblock⟩
+  · filter_upwards [hlim.eventually (Ioi_mem_nhds hq)] with t ht
+    have hsimp := (hpath t).1
+    exact ((concentration_power_link hsimp.1 hsimp.2).1 q i).mpr ht
+
 #print axioms ComputeGovernanceCoalitions.Blocking
 #print axioms ComputeGovernanceCoalitions.MinimalWinning
 #print axioms ComputeGovernanceCoalitions.decisiveAt
@@ -603,5 +695,6 @@ theorem coalition_not_stable :
 #print axioms ComputeGovernanceCoalitions.blocking_minority_veto
 #print axioms ComputeGovernanceCoalitions.coalition_not_stable_aux
 #print axioms ComputeGovernanceCoalitions.coalition_not_stable
+#print axioms ComputeGovernanceCoalitions.retaken_vote_coalition_capture
 
 end ComputeGovernanceCoalitions

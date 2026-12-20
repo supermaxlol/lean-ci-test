@@ -118,6 +118,31 @@ theorem dynasty_converges (g σ c s0 : ℝ) (m : ℕ) (hg : 0 < g) (hσ : 0 < σ
     Tendsto (iter g σ ((m : ℝ) * c) s0) atTop (𝓝 ((m : ℝ) * c)) :=
   iter_tendsto g σ _ s0 hg hσ hσ1
 
+/-- Non-vacuity witness for `majority_dissolves`: issuance rate `g = 1`,
+equal-issuance fraction `σ = 1 / 2`, coalition equal share `cS = 1 / 4` and
+starting majority share `s0 = 3 / 4`. Every hypothesis is checked and
+`majority_dissolves` is applied. -/
+theorem majority_dissolves_witness :
+    ∃ g σ cS s0 : ℝ, 0 < g ∧ 0 < σ ∧ σ ≤ 1 ∧ cS < 1 / 2 ∧
+      ∀ᶠ n in atTop, iter g σ cS s0 n < 1 / 2 := by
+  exact ⟨1, 1 / 2, 1 / 4, 3 / 4, by norm_num, by norm_num, by norm_num, by norm_num,
+    majority_dissolves 1 (1 / 2) (1 / 4) (3 / 4) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)⟩
+
+/-- NEGATIVE for `majority_dissolves`, dropping the positive equal-issuance
+hypothesis `hσ : 0 < σ` in the same issuance model: with purely pro rata
+issuance `σ = 0`, the coalition share stays at `3 / 4` forever by
+`pro_rata_majority_persists`, so it is not eventually below `1 / 2`. All other
+hypotheses still hold. -/
+theorem majority_dissolves_without_equal_issuance_NEGATIVE :
+    ∃ g σ cS s0 : ℝ, 0 < g ∧ ¬ 0 < σ ∧ σ ≤ 1 ∧ cS < 1 / 2 ∧
+      ¬ ∀ᶠ n in atTop, iter g σ cS s0 n < 1 / 2 := by
+  refine ⟨1, 0, 1 / 4, 3 / 4, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  intro hev
+  obtain ⟨n, hn⟩ := hev.exists
+  rw [pro_rata_majority_persists 1 (1 / 4) (3 / 4) (by norm_num) n] at hn
+  norm_num at hn
+
 end ControlInheritance
 
 end
@@ -129,3 +154,5 @@ end
 #print axioms ControlInheritance.pro_rata_majority_persists
 #print axioms ControlInheritance.estate_split
 #print axioms ControlInheritance.dynasty_converges
+#print axioms ControlInheritance.majority_dissolves_witness
+#print axioms ControlInheritance.majority_dissolves_without_equal_issuance_NEGATIVE

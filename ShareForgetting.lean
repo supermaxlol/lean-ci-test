@@ -1,6 +1,6 @@
 import ContribContraction
 
-/-! Stage 611 (draft): with every household contributing, shares forget their start geometrically, on every path,
+/-! Stage 611: with every household contributing, shares forget their start geometrically, on every path,
 for ANY bounded returns.
 
 Stage 608 bounds each ratio of ratios after one step by `B = (1 + θ̄(M − 1))/(1 − θ̄(1 − m))`, where
@@ -18,7 +18,7 @@ path by path. This is the contraction half of the stationary-law argument. For i
 hypothesis of the classical iterated-random-functions theorem (Diaconis–Freedman 1999), which gives a unique
 stationary law and convergence in law. That step is still not in Lean. With dependent returns, (iv) still says the
 initial shares are forgotten (weak ergodicity), but no stationary law is claimed.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open Finset

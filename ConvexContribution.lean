@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 452 (draft): contribution responses with a convex (quadratic) cost.
+/-! Stage 452: contribution responses with a convex (quadratic) cost.
 
 Stage 442 used a linear contribution cost, which gives all-or-nothing responses. Here a
 household contributing `c ≥ 0` pays a convex cost `κ c² / 2` (`κ > 0`). Under the mixed payout

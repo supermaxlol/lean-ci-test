@@ -10,6 +10,7 @@ import ExpectedWelfare
 import CorrelatedComputeShockLaw
 import StochasticComputeSolvency
 import CRRAComputeHouseholds
+import StochasticWorkerOwnerGEPartialDepreciation
 
 /-!
 # Compute income risk sharing (Stage 1194)
@@ -19,7 +20,7 @@ The retained NEGATIVE line of the wave is that ownership shares do not
 insure wage risk: a household paid a state-contingent wage consumes a
 state-contingent amount, and linear dividends move with the same shocks
 that move wages. This stage proves what *would* share the risk —
-state-contingent transfers and nonlinear default-free contracts — and
+state-contingent transfers and nonlinear default-free contracts: and
 where the boundary lies: aggregate risk cannot be shared away, and a
 guaranteed floor is funded statewise or not at all.
 
@@ -28,10 +29,10 @@ Quantifier discipline (wave rule): contract statements are *statewise*
 supplied law, and no almost-sure claim is made anywhere; Wave 5 has no
 measure on histories. Dividends are never phrased as insurance.
 
-**Supplied:** the household income process (wage plus dividend by state;
-the Stage 1193 equilibrium that generates it is not yet landed, so the
-process enters here as a supplied object and every result is conditional
-on it), the law `μ` / state weights `π`, utilities and curvatures,
+**Supplied:** the household income process (wage plus dividend by
+state; the general theorems take it as supplied, and
+`wage_bill_risk_sharing_on_stochGE` binds the aggregate wage bill to a
+Stage 1193 economy), the law `μ` / state weights `π`, utilities and curvatures,
 contract weights, the reserve path. **Derived:** the Borch condition,
 nonlinear-over-linear dominance for household income, the insurability
 criterion, the convex-order/Jensen welfare ranking, floor capacity, and
@@ -89,8 +90,14 @@ the two NEGATIVE boundaries. Nothing about the shock law is derived.
   positive wage–dividend covariance, and when wages and dividends rise
   together the consumption gap across states strictly exceeds the wage
   gap: equity income amplifies rather than hedges wage risk.
+* `wage_bill_risk_sharing_on_stochGE` (composition): the aggregate
+  wage bill of a Stage 1193 economy, read at the constant history of
+  each state, is the wage share of output by Stage 1193 clearing.
+  The headline insurability criterion is then applied to that wage
+  bill process. A contingent transfer makes wage bill plus transfer
+  constant. A state-independent transfer does not.
 * `constant_income_no_risk` (regression): constant income with zero
-  transfers gives constant consumption — the deterministic Stage 1186
+  transfers gives constant consumption: the deterministic Stage 1186
   economy is the degenerate case of this one.
 
 **Built on.** Stage 853 (`IsDefaultFree`,
@@ -99,11 +106,12 @@ the two NEGATIVE boundaries. Nothing about the shock law is derived.
 Stage 862 (`IsConvexOrderLe`,
 `concave_utility_prefers_convex_order_smaller`), Stage 1046
 (`equilibrium_efficient`), Stage 450 (`expected_jensen`), Stage 1189
-(`cov`), Stage 1192 (`ExpectedSolvent`), Stage 1178 (`log_not_generic`).
-The Stage 1193 income process is supplied, not imported: that stage had
-not landed when this module was drafted, so the wage/dividend split
-enters as data and the insurability criterion is stated for an arbitrary
-wage process.
+(`cov`), Stage 1192 (`ExpectedSolvent`), Stage 1178 (`log_not_generic`),
+Stage 1193 (`StochGE`, `outPath`, `clearing_every_history`). The
+general insurability criterion is stated for an arbitrary wage
+process. The composition theorem instantiates it at the Stage 1193
+aggregate wage bill. The household wage and dividend split is not
+derived here.
 
 **Status: PARTIAL.** Contract characterisation given the income process:
 existence of the optimal contract is assumed in the Borch leg (the
@@ -126,7 +134,8 @@ open scoped BigOperators
 variable {S ι : Type*} [Fintype S] [Fintype ι]
 
 /-- Household income by state: wage plus dividend, supplied as a process.
-The Stage 1193 equilibrium generating it is not yet landed. -/
+The household split is supplied. The aggregate wage bill is bound to
+Stage 1193 in `wage_bill_risk_sharing_on_stochGE`. -/
 def Income (S ι : Type*) := ι → S → ℝ
 
 /-- A state-contingent transfer rule. -/
@@ -189,7 +198,7 @@ process `w` under a law `μ`:
    constant, and its covariance with the wage is minus the wage variance,
    hence non-positive (Stage 1189 `cov`);
 2. any transfer holding consumption constant across two states must
-   differ across them by minus the wage difference — contingency is
+   differ across them by minus the wage difference: contingency is
    necessary, not a design choice;
 3. any state-independent (share-only) transfer leaves consumption
    different across states where the wage differs.
@@ -376,6 +385,52 @@ theorem constant_income_no_risk (y₀ : ι → ℝ) :
         + (fun _ _ => 0 : Transfer S ι) i s₂ := by
   refine ⟨fun s => Finset.sum_eq_zero fun i _ => rfl, fun i s₁ s₂ => rfl⟩
 
+/-- Aggregate wage bill of a Stage 1193 economy in state `s`. The
+stocks are read at the constant history of `s` at date zero. -/
+noncomputable def wageBillOfStochGE
+    (E : StochasticWorkerOwnerGEPartialDepreciation.StochGE S ι)
+    (s : S) : ℝ :=
+  ComputeAugmentedProduction.wageC (E.tech.A s) E.α E.γ
+      (E.K (fun _ => s) 0) (E.L (fun _ => s) 0) (E.C (fun _ => s) 0)
+    * E.L (fun _ => s) 0
+
+/-- **Wage risk sharing on the Stage 1193 wage bill (composition).**
+Stage 1193 `clearing_every_history` gives the wage bill as the wage
+share of output in each state. The headline
+`wage_risk_insurable_only_contingently` is applied to that same wage
+bill process. The contingent transfer makes wage bill plus transfer
+constant. Its covariance with the wage bill is minus the wage bill
+variance, hence non-positive. A state-independent transfer leaves
+the sum state-dependent wherever the wage bill differs. -/
+theorem wage_bill_risk_sharing_on_stochGE
+    (E : StochasticWorkerOwnerGEPartialDepreciation.StochGE S ι)
+    {θ p : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hp : 0 < p)
+    (hK : ∀ h t, 0 < E.K h t) (hL : ∀ h t, 0 < E.L h t)
+    (hC : ∀ h t, 0 < E.C h t)
+    (μ : S → ℝ) (hμ : MarkovStationary.Law μ) (c₀ : ℝ) :
+    (∀ s, wageBillOfStochGE E s
+      = (1 - E.α - E.γ)
+          * StochasticWorkerOwnerGEPartialDepreciation.outPath
+            E (fun _ => s) 0) ∧
+    (∀ s, wageBillOfStochGE E s + (c₀ - wageBillOfStochGE E s) = c₀) ∧
+    CorrelatedComputeShockLaw.cov μ (wageBillOfStochGE E)
+        (fun s => c₀ - wageBillOfStochGE E s)
+      = (∑ s, μ s * wageBillOfStochGE E s) ^ 2
+        - ∑ s, μ s * wageBillOfStochGE E s ^ 2 ∧
+    CorrelatedComputeShockLaw.cov μ (wageBillOfStochGE E)
+        (fun s => c₀ - wageBillOfStochGE E s) ≤ 0 ∧
+    ∀ (τ : S → ℝ) (t : ℝ), (∀ s, τ s = t) →
+      ∀ s₁ s₂ : S, wageBillOfStochGE E s₁ ≠ wageBillOfStochGE E s₂ →
+        wageBillOfStochGE E s₁ + τ s₁
+          ≠ wageBillOfStochGE E s₂ + τ s₂ := by
+  have hclear :=
+    StochasticWorkerOwnerGEPartialDepreciation.clearing_every_history
+      E hθ0 hθ1 hp hK hL hC
+  have hshare :=
+    wage_risk_insurable_only_contingently μ (wageBillOfStochGE E) hμ c₀
+  exact ⟨fun s => (hclear.1 (fun _ => s) 0).2.1, hshare.1, hshare.2.1,
+    hshare.2.2.1, hshare.2.2.2.2⟩
+
 end ComputeIncomeRiskSharing
 
 #print axioms ComputeIncomeRiskSharing.borch_compute_income
@@ -387,3 +442,5 @@ end ComputeIncomeRiskSharing
 #print axioms ComputeIncomeRiskSharing.aggregate_risk_unshareable
 #print axioms ComputeIncomeRiskSharing.linear_equity_not_insurance
 #print axioms ComputeIncomeRiskSharing.constant_income_no_risk
+#print axioms ComputeIncomeRiskSharing.wageBillOfStochGE
+#print axioms ComputeIncomeRiskSharing.wage_bill_risk_sharing_on_stochGE

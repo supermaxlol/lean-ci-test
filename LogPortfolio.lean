@@ -1,6 +1,6 @@
 import BeliefGrowth
 
-/-! Stage 536 (draft): deriving stage 528's portfolio rule.
+/-! Stage 536: deriving stage 528's portfolio rule.
 
 Stage 528 assumed that a log-utility household spends on each state in proportion to belief divided by price. Here
 that rule is derived. A household with savings `S > 0` and belief `π` (positive, summing to one) buys state-contingent

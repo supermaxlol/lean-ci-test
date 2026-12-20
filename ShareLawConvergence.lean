@@ -1,6 +1,6 @@
 import StationaryUnique
 
-/-! Stage 615 (draft): from every start above the floor, the forward share chain converges in law to the stationary
+/-! Stage 615: from every start above the floor, the forward share chain converges in law to the stationary
 law `π` of stages 612–614.
 
 Forward chain: `X 0 ω x = x`, `X (n+1) ω x = X n (shift ω) (Φ (ω 0, x))`. By `X_succ'`,
@@ -12,7 +12,7 @@ Forward chain: `X 0 ω x = x`, `X (n+1) ω x = X n (shift ω) (Φ (ω 0, x))`. B
       the state sequence is needed.
 (iii) `converge`: for every bounded continuous `f ≥ 0`, `∫⁻ f (X n ω x) dμ → ∫⁻ f dπ`. That is convergence in law
       from every start above the floor (and every positive start reaches the floor in one step, 612 `next_floor`).
-Status: PROVED ON PAPER, Lean draft not yet compiled. With 612–614, the all-contribute share chain with i.i.d.
+Status: PARTIAL. Integrated and compiled in the library. With 612–614, the all-contribute share chain with i.i.d.
 states has a unique stationary law and converges to it in law from every start. -/
 noncomputable section
 open scoped BigOperators ENNReal NNReal Topology BoundedContinuousFunction
@@ -134,6 +134,111 @@ theorem converge {G ε D : ℝ} (hb : Bounds g e G ε D) [Nonempty A] (hΦ : Mea
   rw [Zlim_indep hb hφ hxφ h1 hx1 ω] at ht
   exact (ENNReal.continuous_coe.comp f.continuous).continuousAt.tendsto.comp ht
 
+/-! ## Concrete witness and NEGATIVE
+
+The chain is the stage 613 witness chain.
+The start is `StationaryLaw.witnessY`. The reference start is `StationaryLaw.witnessX0`.
+Both sit above the floor `1 / 4` and sum to `1`. -/
+
+/-- Non-vacuity witness. Every hypothesis of `converge` holds
+for the concrete chain and start. The conclusion is the headline
+conclusion for every bounded continuous test function. -/
+theorem converge_witness (f : (Fin 2 → ℝ) →ᵇ ℝ≥0) :
+    Tendsto (fun n => ∫⁻ ω, (f (X StationaryLaw.witnessG StationaryLaw.witnessE n ω StationaryLaw.witnessY) : ℝ≥0∞)
+        ∂(Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)))
+      atTop
+      (𝓝 (∫⁻ z, (f z : ℝ≥0∞)
+        ∂((Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)).map
+          (Zlim StationaryLaw.witnessG StationaryLaw.witnessE StationaryLaw.witnessX0)))) :=
+  converge (Measure.dirac (0 : Fin 2)) StationaryLaw.witnessBounds (StationaryLaw.measurable_phi_const 1 1)
+    (fun h => by norm_num [StationaryLaw.witnessX0])
+    (by norm_num [StationaryLaw.witnessX0, Fin.sum_univ_two])
+    (fun h => by fin_cases h <;> norm_num [StationaryLaw.witnessY])
+    (by norm_num [StationaryLaw.witnessY, Fin.sum_univ_two]) f
+
+/-- A bounded continuous test function. It reads the first share,
+capped at `1`. -/
+def witnessF : (Fin 2 → ℝ) →ᵇ ℝ≥0 :=
+  BoundedContinuousFunction.mkOfBound
+    ⟨fun z : Fin 2 → ℝ => (⟨min |z 0| 1, le_min (abs_nonneg _) zero_le_one⟩ : ℝ≥0),
+      by fun_prop⟩ 1 (fun z w => by
+      show dist (⟨min |z 0| 1, le_min (abs_nonneg _) zero_le_one⟩ : ℝ≥0)
+          (⟨min |w 0| 1, le_min (abs_nonneg _) zero_le_one⟩ : ℝ≥0) ≤ 1
+      simp only [Subtype.dist_eq, Real.dist_eq, abs_sub_le_iff]
+      have hz : (0 : ℝ) ≤ min |z 0| 1 := le_min (abs_nonneg _) zero_le_one
+      have hw : (0 : ℝ) ≤ min |w 0| 1 := le_min (abs_nonneg _) zero_le_one
+      constructor <;> linarith [min_le_right |z 0| (1 : ℝ), min_le_right |w 0| (1 : ℝ)])
+
+theorem witnessF_witnessY : (witnessF StationaryLaw.witnessY : ℝ≥0∞)
+    = ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+  show ENNReal.ofNNReal ⟨min |StationaryLaw.witnessY 0| 1,
+    le_min (abs_nonneg _) zero_le_one⟩ = ((3 / 4 : ℝ≥0) : ℝ≥0∞)
+  congr 1
+  apply Subtype.ext
+  norm_num [StationaryLaw.witnessY]
+
+theorem witnessF_witnessX0 : (witnessF StationaryLaw.witnessX0 : ℝ≥0∞)
+    = ((1 / 2 : ℝ≥0) : ℝ≥0∞) := by
+  show ENNReal.ofNNReal ⟨min |StationaryLaw.witnessX0 0| 1,
+    le_min (abs_nonneg _) zero_le_one⟩ = ((1 / 2 : ℝ≥0) : ℝ≥0∞)
+  congr 1
+  apply Subtype.ext
+  norm_num [StationaryLaw.witnessX0]
+
+theorem X_witness_NEGATIVE (n : ℕ) (ω : ℕ → Fin 2) :
+    X StationaryLaw.witnessG (fun _ _ => 0) n ω StationaryLaw.witnessY = StationaryLaw.witnessY := by
+  have hsumY : ∑ k, StationaryLaw.witnessY k = 1 := by
+    norm_num [StationaryLaw.witnessY, Fin.sum_univ_two]
+  induction n generalizing ω with
+  | zero => rfl
+  | succ n ih =>
+    show X StationaryLaw.witnessG (fun _ _ => 0) n (shift ω)
+        (Φ StationaryLaw.witnessG (fun _ _ => 0) (ω 0, StationaryLaw.witnessY)) = StationaryLaw.witnessY
+    have hstep : Φ StationaryLaw.witnessG (fun _ _ => 0) (ω 0, StationaryLaw.witnessY) = StationaryLaw.witnessY :=
+      StationaryLaw.next_witness_NEGATIVE hsumY
+    rw [hstep]
+    exact ih (shift ω)
+
+/-- NEGATIVE. The contribution floor in `Bounds` is dropped.
+Returns are `1` and contributions are `0`.
+The forward chain stays at `StationaryLaw.witnessY` forever.
+Its test integral stays at `3 / 4`.
+The backward limit law from `StationaryLaw.witnessX0` gives `1 / 2`.
+So convergence to that law fails. -/
+theorem converge_NEGATIVE :
+    ¬ Tendsto (fun n => ∫⁻ ω, (witnessF (X StationaryLaw.witnessG (fun _ _ => 0) n ω StationaryLaw.witnessY) : ℝ≥0∞)
+        ∂(Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)))
+      atTop
+      (𝓝 (∫⁻ z, (witnessF z : ℝ≥0∞)
+        ∂((Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)).map
+          (Zlim StationaryLaw.witnessG (fun _ _ => 0) StationaryLaw.witnessX0)))) := by
+  intro hlim
+  have hconst : (fun n => ∫⁻ ω,
+        (witnessF (X StationaryLaw.witnessG (fun _ _ => 0) n ω StationaryLaw.witnessY) : ℝ≥0∞)
+        ∂(Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)))
+      = fun _ => ((3 / 4 : ℝ≥0) : ℝ≥0∞) := by
+    funext n
+    have hfun : (fun ω => (witnessF (X StationaryLaw.witnessG (fun _ _ => 0) n ω StationaryLaw.witnessY) : ℝ≥0∞))
+        = fun _ => ((3 / 4 : ℝ≥0) : ℝ≥0∞) :=
+      funext fun ω => by rw [X_witness_NEGATIVE n ω]; exact witnessF_witnessY
+    rw [hfun]
+    simp
+  have hsumX0 : ∑ k, StationaryLaw.witnessX0 k = 1 := by
+    norm_num [StationaryLaw.witnessX0, Fin.sum_univ_two]
+  have hZ : Zlim StationaryLaw.witnessG (fun _ _ => 0) StationaryLaw.witnessX0 = fun _ => StationaryLaw.witnessX0 :=
+    funext fun ω => StationaryLaw.Zlim_witness_NEGATIVE hsumX0 ω
+  have hRHS : (∫⁻ z, (witnessF z : ℝ≥0∞)
+        ∂((Measure.infinitePi fun _ : ℕ => Measure.dirac (0 : Fin 2)).map
+          (Zlim StationaryLaw.witnessG (fun _ _ => 0) StationaryLaw.witnessX0)))
+      = ((1 / 2 : ℝ≥0) : ℝ≥0∞) := by
+    rw [hZ, Measure.map_const]
+    simp only [measure_univ, one_smul]
+    simp [witnessF_witnessX0]
+  rw [hconst, hRHS] at hlim
+  have heq := tendsto_nhds_unique tendsto_const_nhds hlim
+  have hle := ENNReal.coe_le_coe.1 heq.le
+  exact absurd (NNReal.coe_le_coe.2 hle) (by norm_num)
+
 end ShareLawConvergence
 
 end
@@ -141,3 +246,5 @@ end
 #print axioms ShareLawConvergence.X_succ'
 #print axioms ShareLawConvergence.h_iter
 #print axioms ShareLawConvergence.converge
+#print axioms ShareLawConvergence.converge_witness
+#print axioms ShareLawConvergence.converge_NEGATIVE

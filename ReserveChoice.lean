@@ -85,4 +85,20 @@ theorem best_worst_case {Lmax I : ℝ} (hL : 0 ≤ Lmax) :
 #print axioms ReserveChoice.covers_iff
 #print axioms ReserveChoice.best_worst_case
 
+/-- Connect witness (Stage 829): `covers_iff` at largest claim `5`, capacity
+`5`, reserve `0`: capacity equal to the largest claim covers. -/
+theorem witness_covers_iff : covers 5 5 0 := by
+  exact (covers_iff (by norm_num) (by norm_num)).2 (by norm_num)
+
+/-- Connect NEGATIVE (Stage 829): dropping the named hypothesis `hC`
+(`Lmax ≤ C`, capacity at least the largest claim) in the same model breaks
+coverage: capacity `3` against largest claim `5` does not cover, even with
+reserve `10`, by `covers_iff`. -/
+theorem covers_NEGATIVE : ¬ covers 5 3 10 := by
+  intro h
+  have hle := (covers_iff (by norm_num) (by norm_num)).1 h
+  norm_num at hle
+
 end ReserveChoice
+#print axioms ReserveChoice.witness_covers_iff
+#print axioms ReserveChoice.covers_NEGATIVE

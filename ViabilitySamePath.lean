@@ -8,9 +8,9 @@ import GovernanceSamePath
 /-!
 # Viability on same path (Stage 1789)
 
-Status: PARTIAL. Positive-capital viability set invariant
-under dated successor, shares simplex, corrected successor
-every date on same path. Not claimed: full viability kernel
+Status: PARTIAL. Positive capital and shares simplex read off
+the dated path fields, corrected successor every date on same
+path. No viability-kernel invariance is derived. Not claimed: full viability kernel
 V-infinity for institutional coordinates, boundedness/TVC
 when growth factor exceeds one.
 -/
@@ -73,8 +73,9 @@ theorem witness_concrete :
     (by simp [witnessPar]) (by norm_num [witnessPar])
   exact ⟨z, hz, fun t => (h t).1⟩
 
-/-- **NEGATIVE.** Dropping depreciation bound: successor
-factor can be negative, viability fails same model. -/
+/-- **NEGATIVE (numeric boundary).** The stated successor factor
+is not positive at depreciation three. This does not negate the
+headline; a same-model dropped-hypothesis NEGATIVE is OPEN. -/
 theorem depreciation_NEGATIVE :
     ¬ (0:ℝ) < (1/2) * (1 - 3 + (1/2) * 2) * 1 := by
   norm_num

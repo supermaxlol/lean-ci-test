@@ -15,9 +15,9 @@ import StochasticWorkerOwnerGEPartialDepreciation
 
 Stage 1194 characterised the transfers that would share compute-economy
 income risk; this stage prices the instruments. Claims pay in specified
-shock states — wage-floor insurance, demand-state revenue claims,
+shock states: wage-floor insurance, demand-state revenue claims,
 obsolescence-state replacement claims are all the same object, a payoff
-vector `Claim S` — and three questions are answered exactly: what a claim
+vector `Claim S`: and three questions are answered exactly: what a claim
 costs at an interior optimum (state prices from marginal utility), which
 transfers trading can implement (the span of the traded payoffs), and
 where the boundary lies (linear equity does not span wage insurance, and
@@ -27,7 +27,7 @@ no-arbitrage).
 Quantifier discipline (wave rule): payoff, span and default statements
 are *statewise*; price-versus-expected-payoff comparisons are *in
 expectation* under a supplied law; no almost-sure claim is made. Stage
-1195's stationary law has landed, but no leg here needs it: beliefs `π`
+1195's stationary law is integrated, but no leg here needs it: beliefs `π`
 and the law `μ` enter as supplied objects, and a stationary law can
 instantiate them later without restatement.
 
@@ -54,7 +54,7 @@ the two NEGATIVE boundaries.
   `wageClaim w F s = max (F - w s) 0` lifts wage income to exactly
   `max (w s) F`, so the floor `F` is met in every state; its premium
   `priceOf ψ (wageClaim w F)` is positive iff some positive-price state
-  has `w s < F` — insurance is bought, not free. The necessity leg of
+  has `w s < F`: insurance is bought, not free. The necessity leg of
   Stage 1194 is retained: any transfer holding consumption constant
   across two states must move by minus the wage difference
   (`wage_risk_insurable_only_contingently`). The floor claim is
@@ -110,7 +110,7 @@ the two NEGATIVE boundaries.
   rate `β'` and amplify the consumption gap when wages and output rise
   together.
 * `state_prices_not_unique_incomplete` (NEGATIVE): state prices are
-  determined only on the span — adding any `η` pricing every traded
+  determined only on the span: adding any `η` pricing every traded
   claim at zero leaves all claim prices unchanged. Exhibited: two
   states, one safe claim, span proper, two strictly positive state
   price vectors both pricing the safe claim at `1` and pricing the

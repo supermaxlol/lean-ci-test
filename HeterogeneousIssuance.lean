@@ -522,6 +522,84 @@ theorem common_rate_level (g σ c : ℝ) (hg : 0 < g) : g * σ * c / (1 + g - 1)
   rw [show (1:ℝ) + g - 1 = g by ring]
   field_simp
 
+/-- **Stage 356 witness.**  Concrete two-household instance applying the
+headline `most_patient_takes_all`: growth `g = 1`, equal part `c = 1/2`, saving
+rates `s t = ![1/4, 1/2]` at every date, initial shares `x0 = ![1/2, 1/2]`,
+most patient household `h = 1`, and ratios `ρ = ![1/2, 0]`.  Every hypothesis
+holds at these values, and the conclusion is that household `1`'s share under
+pro rata issuance tends to `1`. -/
+theorem stage356_witness_most_patient_takes_all :
+    Tendsto (fun n => path 1 0 (1 / 2) Finset.univ
+      (fun _ => (![1 / 4, 1 / 2] : Fin 2 → ℝ)) ![1 / 2, 1 / 2] n 1) atTop (𝓝 1) :=
+  most_patient_takes_all 1 (1 / 2) (fun _ => ![1 / 4, 1 / 2]) ![1 / 2, 1 / 2]
+    (by norm_num)
+    (by intro t h; fin_cases h <;> norm_num)
+    (by intro h; fin_cases h <;> norm_num)
+    (by norm_num [Fin.sum_univ_two])
+    1 ![1 / 2, 0]
+    (by intro k; fin_cases k <;> norm_num)
+    (by
+      intro k hk
+      rcases (by decide : ∀ k : Fin 2, k = 0 ∨ k = 1) k with rfl | rfl
+      · norm_num
+      · exact absurd rfl hk)
+    (by
+      intro k hk t
+      rcases (by decide : ∀ k : Fin 2, k = 0 ∨ k = 1) k with rfl | rfl
+      · norm_num
+      · exact absurd rfl hk)
+
+/-- **Stage 356 NEGATIVE, dropping the named hypothesis
+`hr : ∀ k, k ≠ h → ∀ t, s t k ≤ ρ k * s t h` of `most_patient_takes_all`.**
+Same two-household model, `g = 1`, `c = 1/2`, `x0 = ![1/2, 1/2]`, `h = 1`,
+`ρ = ![1/2, 0]`, but saving rates are equal, `s t = ![1/2, 1/2]` at every date.
+Every other hypothesis holds, `hr` fails at `k = 0` since
+`1/2 ≤ (1/2) * (1/2)` is false, and the conclusion fails: by the closed form
+`pro_rata_closed` household `1`'s share is `1/2` at every date, so it does not
+tend to `1`.  Composition with earlier stages is OPEN here: this module is
+Mathlib-only, saving rates are taken as given paths, and access and patience
+are exogenous. -/
+theorem stage356_negative_drop_hr :
+    ((1 : ℝ) + 1 ≠ 0) ∧
+      (∀ t : ℕ, ∀ h : Fin 2, 0 < (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t h) ∧
+      (∀ h : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) h) ∧
+      (∑ h : Fin 2, (![1 / 2, 1 / 2] : Fin 2 → ℝ) h = 1) ∧
+      (∀ k : Fin 2, 0 ≤ (![1 / 2, 0] : Fin 2 → ℝ) k) ∧
+      (∀ k : Fin 2, k ≠ 1 → (![1 / 2, 0] : Fin 2 → ℝ) k < 1) ∧
+      ¬ (∀ k : Fin 2, k ≠ 1 → ∀ t : ℕ, (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t k ≤
+          (![1 / 2, 0] : Fin 2 → ℝ) k *
+            (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t 1) ∧
+      ¬ Tendsto (fun n => path 1 0 (1 / 2) Finset.univ
+          (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (![1 / 2, 1 / 2] : Fin 2 → ℝ) n 1) atTop (𝓝 1) := by
+  have hpath : ∀ n, path 1 0 (1 / 2) Finset.univ
+      (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (![1 / 2, 1 / 2] : Fin 2 → ℝ) n 1 = 1 / 2 := by
+    intro n
+    rw [pro_rata_closed 1 (1 / 2) (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+      (by norm_num) (by intro t h; fin_cases h <;> norm_num)
+      (by intro h; fin_cases h <;> norm_num) (by norm_num [Fin.sum_univ_two]) n]
+    have hpow : (1 / 2 : ℝ) ^ n ≠ 0 := by positivity
+    simp only [P, S, Fin.sum_univ_two, Finset.prod_const, Finset.card_range,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    rw [show (1 / 2 : ℝ) ^ n * (1 / 2) + (1 / 2) ^ n * (1 / 2) = (1 / 2) ^ n by ring]
+    exact mul_div_cancel_left₀ (1 / 2) hpow
+  refine ⟨by norm_num, by intro t h; fin_cases h <;> norm_num,
+    by intro h; fin_cases h <;> norm_num, by norm_num [Fin.sum_univ_two],
+    by intro k; fin_cases k <;> norm_num, ?_, ?_, ?_⟩
+  · intro k hk
+    rcases (by decide : ∀ k : Fin 2, k = 0 ∨ k = 1) k with rfl | rfl
+    · norm_num
+    · exact absurd rfl hk
+  · intro h
+    have h1 := h 0 (by norm_num) 0
+    norm_num at h1
+  · intro h
+    have heq : (fun n => path 1 0 (1 / 2) Finset.univ
+        (fun _ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (![1 / 2, 1 / 2] : Fin 2 → ℝ) n 1) =
+        fun _ => (1 / 2 : ℝ) := funext hpath
+    rw [heq] at h
+    have hlim := tendsto_nhds_unique h tendsto_const_nhds
+    norm_num at hlim
+
 end HeterogeneousIssuance
 
 end
@@ -551,3 +629,5 @@ end
 #print axioms HeterogeneousIssuance.excluded_floor
 #print axioms HeterogeneousIssuance.excluded_floor_eventually
 #print axioms HeterogeneousIssuance.common_rate_level
+#print axioms HeterogeneousIssuance.stage356_witness_most_patient_takes_all
+#print axioms HeterogeneousIssuance.stage356_negative_drop_hr

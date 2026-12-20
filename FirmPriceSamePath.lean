@@ -95,8 +95,9 @@ theorem witness_concrete :
   rw [(h 0).2.2.1, hz.2.2.2.1]
   norm_num [dividendPool, witnessPar]
 
-/-- **NEGATIVE.** Dropping alpha<1: alpha=1 wage zero, labour
-optimum not unique in same profit model. -/
+/-- **NEGATIVE (numeric boundary).** At alpha=1 the stated labour
+optimum is not unique in the profit formula. This does not negate
+the headline; a same-model dropped-hypothesis NEGATIVE is OPEN. -/
 theorem alpha_one_not_unique_NEGATIVE :
     ¬ ∀ L : ℝ, 0 ≤ L →
       (2:ℝ) * (L / 1) ^ (1 - (1:ℝ)) - 0 * L ≤ 1 * 2

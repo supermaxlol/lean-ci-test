@@ -34,7 +34,7 @@ and the financing identity.
 
 * `deterrence_budget_exact`: deterring every job fits the budget exactly
   when `unitCost * (∑ i, gain i) / penalty ≤ budget` (Stage 1143
-  `audit_budget_iff`, Stage 1053 `deter_all_iff`); per job the least
+  `audit_budget_sum_form`, Stage 1053 `deter_all_iff`); per job the least
   deterring audit probability is `gain i / penalty` (Stage 1051
   `least_audit`), its cost falls as the penalty rises
   (`least_audit_cost`, Stage 313 `need_anti`), and stake and audit
@@ -91,7 +91,11 @@ and the financing identity.
   receipts or subscriptions; it cannot be covered by the false jobs
   it deters.
 
-**Built on.** Stage 1143 (`audit_budget_iff`,
+* `zero_unit_cost_no_unique_audit_NEGATIVE` (NEGATIVE): dropping
+  positive unit cost breaks unique least-cost audit. A larger
+  deterring allocation then spends the same.
+
+**Built on.** Stage 1143 (`audit_budget_sum_form`,
 `budget_short_someone_cheats`, `false_job_unprofitable`,
 `underaudit_profits`), Stage 1053 (`deter_all_iff`, `budget_short`),
 Stage 1051 (`deters_iff`, `least_audit`, `least_audit_cost`,
@@ -166,7 +170,7 @@ theorem deterrence_budget_exact (m : AuditMarket ι) (hF : 0 < m.penalty)
     fun D F F' hD hF0 hFF => BoundedPenalty.need_anti D F F' hD hF0 hFF,
     fun B S₁ S₂ hB h1 h12 => ArbiterIncentives.stake_audit_tradeoff hB h1 h12⟩
   show (∑ i, m.unitCost * (m.gain i / m.penalty)) ≤ m.budget ↔ _
-  exact AdversarialComputeEvidence.audit_budget_iff Finset.univ m.gain
+  exact AdversarialComputeEvidence.audit_budget_sum_form Finset.univ m.gain
     (F := m.penalty) (c := m.unitCost) (B := m.budget)
 
 /-- **NEGATIVE: a short budget leaves someone cheating.** Any allocation
@@ -186,7 +190,7 @@ theorem short_budget_someone_cheats (m : AuditMarket ι) (hF : 0 < m.penalty)
     by_contra h
     have hle : (∑ i, m.unitCost * (m.gain i / m.penalty)) ≤ m.budget :=
       le_of_not_gt h
-    have := (AdversarialComputeEvidence.audit_budget_iff Finset.univ m.gain
+    have := (AdversarialComputeEvidence.audit_budget_sum_form Finset.univ m.gain
       (F := m.penalty) (c := m.unitCost) (B := m.budget)).mp hle
     linarith
   obtain ⟨i, -, hi⟩ := AdversarialComputeEvidence.budget_short_someone_cheats
@@ -235,12 +239,12 @@ theorem audit_allocation_equilibrium (m : AuditMarket ι) (hF : 0 < m.penalty)
   refine ⟨hdet, ?_, ?_, ?_, ?_⟩
   · have h1 : m.unitCost * (∑ i, m.gain i) / m.penalty
         ≤ ∑ i, m.unitCost * (m.gain i / m.penalty) :=
-      (AdversarialComputeEvidence.audit_budget_iff Finset.univ m.gain
+      (AdversarialComputeEvidence.audit_budget_sum_form Finset.univ m.gain
         (F := m.penalty) (c := m.unitCost)
         (B := ∑ i, m.unitCost * (m.gain i / m.penalty))).mp le_rfl
     have h2 : (∑ i, m.unitCost * (m.gain i / m.penalty))
         ≤ m.unitCost * (∑ i, m.gain i) / m.penalty :=
-      (AdversarialComputeEvidence.audit_budget_iff Finset.univ m.gain
+      (AdversarialComputeEvidence.audit_budget_sum_form Finset.univ m.gain
         (F := m.penalty) (c := m.unitCost)
         (B := m.unitCost * (∑ i, m.gain i) / m.penalty)).mpr le_rfl
     show (∑ i, m.unitCost * (m.gain i / m.penalty)) = _
@@ -354,7 +358,7 @@ theorem regressions (m : AuditMarket ι) :
     ((∀ i, m.gain i = 0) → auditSpend m (requiredAudit m) = 0) := by
   refine ⟨?_, ?_, fun D => BoundedPenalty.need_tendsto D, ?_, ?_⟩
   · intro g F c B
-    have h := AdversarialComputeEvidence.audit_budget_iff
+    have h := AdversarialComputeEvidence.audit_budget_sum_form
       (Finset.univ : Finset (Fin 1)) (fun _ => g) (F := F) (c := c) (B := B)
     simpa [Fin.sum_univ_one] using h
   · intro P b lines price a F A auth k w t r e hdone hk h1 h2
@@ -414,6 +418,37 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
   show m.gain i - m.gain i / m.penalty * m.penalty = 0
   rw [div_mul_cancel₀ _ hF.ne', sub_self]
 
+/-- **NEGATIVE: zero unit cost breaks audit uniqueness.**
+`audit_allocation_equilibrium` needs the positive-cost hypothesis
+`hc : 0 < m.unitCost` for its unique least-cost leg. The positive
+penalty and a positive gain are retained. At zero unit cost a
+strictly larger deterring allocation spends the same. Uniqueness
+fails. -/
+theorem zero_unit_cost_no_unique_audit_NEGATIVE (m : AuditMarket ι)
+    (hF : 0 < m.penalty) (hc : m.unitCost = 0)
+    (hex : ∃ i, 0 < m.gain i) :
+    ∃ a : ι → ℝ, (∀ i, m.gain i ≤ a i * m.penalty) ∧
+      auditSpend m a ≤ auditSpend m (requiredAudit m) ∧
+      ∃ i, a i ≠ requiredAudit m i := by
+  classical
+  obtain ⟨i, -⟩ := hex
+  refine ⟨Function.update (requiredAudit m) i
+      (requiredAudit m i + 2), ?_, ?_, i, ?_⟩
+  · intro j
+    have hreq : requiredAudit m j * m.penalty = m.gain j := by
+      unfold requiredAudit
+      exact div_mul_cancel₀ _ hF.ne'
+    by_cases hj : j = i
+    · subst hj
+      rw [Function.update_self]
+      nlinarith [hreq, hF]
+    · rw [Function.update_of_ne hj]
+      exact le_of_eq hreq.symm
+  · unfold auditSpend
+    simp [hc]
+  · rw [Function.update_self]
+    exact ne_of_gt (by linarith)
+
 #print axioms ComputeAuditBudgetEquilibrium.AuditMarket
 #print axioms ComputeAuditBudgetEquilibrium.requiredAudit
 #print axioms ComputeAuditBudgetEquilibrium.auditSpend
@@ -425,5 +460,6 @@ theorem audit_not_self_financing (m : AuditMarket ι) (hF : 0 < m.penalty)
 #print axioms ComputeAuditBudgetEquilibrium.regressions
 #print axioms ComputeAuditBudgetEquilibrium.underfunded_audit_theatre
 #print axioms ComputeAuditBudgetEquilibrium.audit_not_self_financing
+#print axioms ComputeAuditBudgetEquilibrium.zero_unit_cost_no_unique_audit_NEGATIVE
 
 end ComputeAuditBudgetEquilibrium

@@ -1,6 +1,6 @@
 import HoldingsFeedback
 
-/-! Stage 468 (draft): non-quadratic (power) contribution costs in the holdings-feedback dynamic.
+/-! Stage 468: non-quadratic (power) contribution costs in the holdings-feedback dynamic.
 
 Cost `κ c^p / p` with `p > 1` replaces the quadratic `κc²/2` (the case `p = 2`).
 
