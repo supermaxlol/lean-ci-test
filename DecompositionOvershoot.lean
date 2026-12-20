@@ -68,6 +68,37 @@ theorem overshoot (e : Fin 2 → Fin 2 → ℝ) (he : ∀ i k s, -mx p2 Z0 i k s
   rw [Fin.sum_univ_two]
   linarith
 
+/-- Non-vacuity witness for `overshoot`. The constant endowment profile
+`e i s = 1` meets the stage-337 floor at both prices, since every
+`-mx p2 Z0 i k s` is at most `48 / 125`. The hypothesis holds and the
+headline is applied. Composition with earlier stages is OPEN: this
+module imports only Mathlib and restates the stage-337 definitions
+verbatim; inside the module `overshoot` uses `mx_00` and `mx_10`. -/
+theorem overshoot_witness :
+    (∀ i k s, -mx p2 Z0 i k s ≤ (fun _ _ => (1 : ℝ)) i s) ∧
+    12 / 125 ≤ ∑ i : Fin 2, (fun _ _ => (1 : ℝ)) i 0 ∧ ∀ k, -Z0 k 0 = 0 := by
+  have he : ∀ i k s, -mx p2 Z0 i k s ≤ (fun _ _ => (1 : ℝ)) i s := by
+    intro i k s
+    fin_cases i <;> fin_cases k <;> fin_cases s <;>
+      rw [mx, cZ0] <;> simp [mcoef, mdir, Z0, p2] <;> norm_num
+  exact ⟨he, overshoot _ he⟩
+
+/-- NEGATIVE for `overshoot`, dropping the named floor hypothesis `he`.
+The zero endowment profile `e i s = 0` violates the floor at
+`i = 1, k = 0, s = 0`, where `-mx p2 Z0 1 0 0 = 48 / 125 > 0`, and the
+conclusion fails: the aggregate of good `0` is `0 < 12 / 125`. -/
+theorem overshoot_NEGATIVE :
+    ¬ (∀ i k s, -mx p2 Z0 i k s ≤ (fun _ _ => (0 : ℝ)) i s) ∧
+    ¬ (12 / 125 ≤ ∑ i : Fin 2, (fun _ _ => (0 : ℝ)) i 0 ∧ ∀ k, -Z0 k 0 = 0) := by
+  constructor
+  · intro h
+    have h1 := h 1 0 0
+    rw [mx_10] at h1
+    norm_num at h1
+  · intro h
+    have h1 := h.1
+    norm_num [Fin.sum_univ_two] at h1
+
 end DecompositionOvershoot
 
 end
@@ -79,3 +110,5 @@ end
 #print axioms DecompositionOvershoot.mx_00
 #print axioms DecompositionOvershoot.mx_10
 #print axioms DecompositionOvershoot.overshoot
+#print axioms DecompositionOvershoot.overshoot_witness
+#print axioms DecompositionOvershoot.overshoot_NEGATIVE
