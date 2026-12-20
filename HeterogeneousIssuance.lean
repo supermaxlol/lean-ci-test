@@ -579,7 +579,7 @@ theorem stage356_negative_drop_hr :
       (by intro h; fin_cases h <;> norm_num) (by norm_num [Fin.sum_univ_two]) n]
     have hpow : (1 / 2 : ℝ) ^ n ≠ 0 := by positivity
     simp only [P, S, Fin.sum_univ_two, Finset.prod_const, Finset.card_range,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [show (1 / 2 : ℝ) ^ n * (1 / 2) + (1 / 2) ^ n * (1 / 2) = (1 / 2) ^ n by ring]
     exact mul_div_cancel_left₀ (1 / 2) hpow
   refine ⟨by norm_num, by intro t h; fin_cases h <;> norm_num,

@@ -415,7 +415,9 @@ theorem aggregates_converge (H : Hyp μ m φ A α i0) (hs : 0 < s) (hδ : 0 < δ
     have h := ((output_tendsto (A := A) (α := α) hK' hL' S.K_pos S.L_pos).const_mul s).div
       (hK'.const_mul (1 - δ)) hV
     have hlimit : s * output A α K L / ((1 - δ) * K) = γ := by
-      rw [S.issue, invest_self, ← (invest_stationary S).2]
+      have hγ : γ = issueRate δ K (invest δ K K) :=
+        (eq_issueRate_iff _ _ _ _ hδ1 S.K_pos).2 S.issue
+      rw [hγ, invest_self, ← (invest_stationary S).2]
       rfl
     rw [hlimit] at h
     exact h.congr (fun t => (e t).symm)

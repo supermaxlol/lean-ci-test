@@ -391,7 +391,10 @@ theorem state_projection_1024 (par : ComputeEquilibriumParams I κ J)
               (1 - par.δ) * (σ t).K
           rw [hsw.2.1, hinv]
           ring
-        issue := hissue
+        issue := fun t ht =>
+          (EnterpriseInvest.eq_issueRate_iff par.δ ((σ t).K)
+            (EnterpriseInvest.invest par.δ ((σ t).K) ((σ (t + 1)).K)) (γi t)
+            V.hδ1 (hK t ht.le)).1 (hissue t ht)
         shares := fun t _ => by
           obtain ⟨sel, hsw, -, hγi, hlam, -⟩ := hsel t
           show (σ (t + 1)).x =

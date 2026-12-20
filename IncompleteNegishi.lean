@@ -1488,7 +1488,7 @@ theorem exists_equilibrium_incomplete_NEGATIVE :
     have hzero : (∑ s : Fin 2, ψ s *
         pay (![![1, 2], ![2, 1]] : Fin 2 → Fin 2 → ℝ)
           ((fun (_ : Fin 2) (_ : Fin 2) => (0 : ℝ)) 0) s) = 0 := by
-      simp [pay, Fin.sum_univ_two]
+      simp [pay]
     rw [hzero] at hcost
     linarith
 
