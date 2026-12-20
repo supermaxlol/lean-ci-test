@@ -967,6 +967,85 @@ theorem mantel_debreu_not_continuous (Z : (S → ℝ) → S → ℝ) (ε : ℝ) 
 
 end Gap
 
+/-- Non-vacuity witness for `mantel_debreu_not_lsc` and
+`mantel_debreu_not_continuous`. Two goods, Debreu's domain `Seps (1 / 2)`,
+constant excess demand `![4, -3]`, weight shift `A = 0`, consumer `0`.
+The price `![3 / 5, 4 / 5]` lies in `Seps (1 / 2)` (squared length `1`,
+every coordinate at least `1 / 2`), so the domain is nonempty, every
+hypothesis holds, and both headlines are applied. Composition with
+earlier stages is OPEN: this module imports only Mathlib and reproduces
+stages 306/307/316/324 internally; inside the module
+`mantel_debreu_not_lsc` uses `mantel_not_lsc_compact`, which uses
+`not_lsc_compact`, `uu_usc` and `uu_gap`. -/
+theorem mantel_debreu_not_lsc_witness :
+    (0 : ℝ) < 1 / 2 ∧
+    ContinuousOn (fun _ => (![4, -3] : Fin 2 → ℝ)) (Seps (S := Fin 2) (1 / 2)) ∧
+    (Seps (S := Fin 2) (1 / 2)).Nonempty ∧
+    ¬ LowerSemicontinuous
+      (uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
+        (Seps (1 / 2))) ∧
+    ¬ Continuous
+      (uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
+        (Seps (1 / 2))) := by
+  have hε : (0 : ℝ) < 1 / 2 := by norm_num
+  have hZ : ContinuousOn (fun _ => (![4, -3] : Fin 2 → ℝ))
+      (Seps (S := Fin 2) (1 / 2)) := continuousOn_const
+  have hne : (Seps (S := Fin 2) (1 / 2)).Nonempty :=
+    ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
+      fun s => by fin_cases s <;> norm_num⟩
+  exact ⟨hε, hZ, hne,
+    mantel_debreu_not_lsc (fun _ => (![4, -3] : Fin 2 → ℝ)) (1 / 2) hε hZ 0 0 hne,
+    mantel_debreu_not_continuous (fun _ => (![4, -3] : Fin 2 → ℝ)) (1 / 2) hε hZ 0 0 hne⟩
+
+/-- NEGATIVE for `mantel_not_lsc_compact`, dropping the named nonemptiness
+hypothesis `hne`. Same constant excess demand, weight shift and consumer,
+but the empty price set: it is compact, the excess demand is continuous
+on it, and the sphere and nonnegativity conditions hold vacuously. The
+conclusion fails: with no prices there are no chosen trades, every level
+set below `2` is empty, the utility is the constant `-2`, and a constant
+function is lower semicontinuous. Nonemptiness is necessary, not a
+convenience. -/
+theorem mantel_not_lsc_compact_NEGATIVE :
+    IsCompact (∅ : Set (Fin 2 → ℝ)) ∧
+    ContinuousOn (fun _ => (![4, -3] : Fin 2 → ℝ)) (∅ : Set (Fin 2 → ℝ)) ∧
+    (∀ q ∈ (∅ : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ (∅ : Set (Fin 2 → ℝ)), ∀ s, 0 ≤ q s) ∧
+    ¬ (∅ : Set (Fin 2 → ℝ)).Nonempty ∧
+    LowerSemicontinuous
+      (uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
+        (∅ : Set (Fin 2 → ℝ))) := by
+  have hconst : ∀ y : Fin 2 → ℝ,
+      uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
+        (∅ : Set (Fin 2 → ℝ)) y = -2 := by
+    intro y
+    have hlev : ∀ s ∈ lev (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2))
+        (0 : Fin 2) (∅ : Set (Fin 2 → ℝ)) y, 2 ≤ s := by
+      rintro s ⟨-, hK | h2⟩
+      · obtain ⟨z, hz, r, -, -⟩ := hK
+        have hA : Aset (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2))
+            (0 : Fin 2) (∅ : Set (Fin 2 → ℝ)) s = ∅ := by
+          ext w
+          simp [Aset]
+        rw [hA, convexHull_empty] at hz
+        exact absurd hz (Set.not_mem_empty z)
+      · exact h2
+    have hle : sInf (lev (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2))
+        (0 : Fin 2) (∅ : Set (Fin 2 → ℝ)) y) ≤ 2 :=
+      csInf_le (lev_bdd _ _ _ _) ⟨by norm_num, Or.inr le_rfl⟩
+    have hge : 2 ≤ sInf (lev (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2))
+        (0 : Fin 2) (∅ : Set (Fin 2 → ℝ)) y) :=
+      le_csInf (lev_ne _ _ _ _) hlev
+    unfold uu
+    linarith
+  have hfun : uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
+      (∅ : Set (Fin 2 → ℝ)) = fun _ => (-2 : ℝ) := funext hconst
+  refine ⟨isCompact_empty, continuousOn_const,
+    fun q hq => (Set.not_mem_empty q hq).elim,
+    fun q hq => (Set.not_mem_empty q hq).elim,
+    fun h => h.ne_empty rfl, ?_⟩
+  rw [hfun]
+  exact continuous_const.lowerSemicontinuous
+
 end MantelNotLSCAll
 
 end
@@ -1005,3 +1084,5 @@ end
 #print axioms MantelNotLSCAll.mantel_not_lsc_compact
 #print axioms MantelNotLSCAll.mantel_debreu_not_lsc
 #print axioms MantelNotLSCAll.mantel_debreu_not_continuous
+#print axioms MantelNotLSCAll.mantel_debreu_not_lsc_witness
+#print axioms MantelNotLSCAll.mantel_not_lsc_compact_NEGATIVE
