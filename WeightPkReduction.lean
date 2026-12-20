@@ -424,6 +424,151 @@ theorem weight_pk_rationalised (P : Set (S → ℝ)) (ε β ℓ Λ : ℝ) (hε :
   refine ⟨_, hc1, hc2, hc3, fun p hp => ⟨hbud p hp, fun y hy => ?_⟩⟩
   exact hc5 p hp y (by rw [hbud p hp]; exact hy)
 
+/-- Non-vacuity witness for `weight_pk_rationalised`. The single diagonal
+unit price `![√2 / 2, √2 / 2]` with `ε = β = √2 / 2`, `ℓ = Λ = 1`,
+`k = 0`, `F = 0`, `L = 1`: on the one-point interval `[ε, β]` the scalar
+inequality holds with equality, since
+`a - a (a² + √((1 - a²)²)) = 0` at `a = √2 / 2`. Every hypothesis holds
+and the headline is applied. Composition with earlier stages is OPEN:
+this module imports only Mathlib and reproduces stage 330 internally, and
+the explicit `F, L` of stage 339 are not imported here; inside the module
+`weight_pk_rationalised` uses `weight_pk_afriat` and `continuum_afriat`. -/
+theorem weight_pk_rationalised_witness :
+    (0 : ℝ) < Real.sqrt 2 / 2 ∧ (0 : ℝ) < 1 ∧
+    (∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∀ s, Real.sqrt 2 / 2 ≤ q s) ∧
+    (∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∀ s, q s ≤ Real.sqrt 2 / 2) ∧
+    (∀ a, Real.sqrt 2 / 2 ≤ a → a ≤ Real.sqrt 2 / 2 →
+      1 ≤ (fun _ => (1 : ℝ)) a ∧ (fun _ => (1 : ℝ)) a ≤ 1) ∧
+    (∀ a b, Real.sqrt 2 / 2 ≤ a → a ≤ Real.sqrt 2 / 2 →
+      Real.sqrt 2 / 2 ≤ b → b ≤ Real.sqrt 2 / 2 →
+      (fun _ => (0 : ℝ)) b - (fun _ => (0 : ℝ)) a ≤
+        (fun _ => (1 : ℝ)) a *
+          (b * (a - b * (a * b + Real.sqrt ((1 - a ^ 2) * (1 - b ^ 2)))))) ∧
+    ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => p 0 * dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → u y ≤ u (fun s => p 0 * dirk 0 p s) := by
+  have h2 : (Real.sqrt 2 / 2) ^ 2 = 1 / 2 := by
+    rw [div_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num
+  have hP : ∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∑ s, q s ^ 2 = 1 := by
+    intro q hq
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    rw [Fin.sum_univ_two]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    rw [h2]
+    norm_num
+  have hpos : ∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∀ s, Real.sqrt 2 / 2 ≤ q s := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> exact le_rfl
+  have hβ : ∀ q ∈ ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)),
+      ∀ s, q s ≤ Real.sqrt 2 / 2 := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> exact le_rfl
+  have hL : ∀ a, Real.sqrt 2 / 2 ≤ a → a ≤ Real.sqrt 2 / 2 →
+      1 ≤ (fun _ => (1 : ℝ)) a ∧ (fun _ => (1 : ℝ)) a ≤ 1 :=
+    fun a _ _ => ⟨le_rfl, le_rfl⟩
+  have hscalar : ∀ a b, Real.sqrt 2 / 2 ≤ a → a ≤ Real.sqrt 2 / 2 →
+      Real.sqrt 2 / 2 ≤ b → b ≤ Real.sqrt 2 / 2 →
+      (fun _ => (0 : ℝ)) b - (fun _ => (0 : ℝ)) a ≤
+        (fun _ => (1 : ℝ)) a *
+          (b * (a - b * (a * b + Real.sqrt ((1 - a ^ 2) * (1 - b ^ 2))))) := by
+    intro a b ha0 ha1 hb0 hb1
+    have ha : a = Real.sqrt 2 / 2 := le_antisymm ha1 ha0
+    have hb : b = Real.sqrt 2 / 2 := le_antisymm hb1 hb0
+    subst ha
+    subst hb
+    have hsqrt : Real.sqrt ((1 - (Real.sqrt 2 / 2) ^ 2) *
+        (1 - (Real.sqrt 2 / 2) ^ 2)) = 1 / 2 := by
+      have h : ((1 : ℝ) / 2) ^ 2 = (1 - (Real.sqrt 2 / 2) ^ 2) *
+          (1 - (Real.sqrt 2 / 2) ^ 2) := by
+        rw [h2]
+        norm_num
+      rw [← h, Real.sqrt_sq (by norm_num)]
+    have hmul : Real.sqrt 2 / 2 * (Real.sqrt 2 / 2) = 1 / 2 := by
+      rw [← pow_two]
+      exact h2
+    have heq : (1 : ℝ) * (Real.sqrt 2 / 2 *
+        (Real.sqrt 2 / 2 - Real.sqrt 2 / 2 * (1 / 2 + 1 / 2))) = 0 := by ring
+    show (0 : ℝ) - 0 ≤ 1 * (Real.sqrt 2 / 2 *
+      (Real.sqrt 2 / 2 - Real.sqrt 2 / 2 *
+        (Real.sqrt 2 / 2 * (Real.sqrt 2 / 2) +
+          Real.sqrt ((1 - (Real.sqrt 2 / 2) ^ 2) * (1 - (Real.sqrt 2 / 2) ^ 2)))))
+    rw [hsqrt, hmul, heq]
+    norm_num
+  have hne : ({![Real.sqrt 2 / 2, Real.sqrt 2 / 2]} : Set (Fin 2 → ℝ)).Nonempty :=
+    ⟨![Real.sqrt 2 / 2, Real.sqrt 2 / 2], by simp⟩
+  exact ⟨by positivity, by norm_num, hP, hpos, hβ, hL, hscalar, hne,
+    weight_pk_rationalised _ _ _ _ _ (by positivity) (by norm_num) 0 (fun _ => 0)
+      (fun _ => 1) hP hpos hβ hL hscalar hne⟩
+
+/-- NEGATIVE for `weight_pk_rationalised`, dropping the named unit price
+hypothesis `hP`. Same shape with the single price `![1, 1]` and
+`ε = β = 1`, `ℓ = Λ = 1`, `F = 0`, `L = 1`: the scalar inequality still
+holds on the one-point interval, but the trade costs
+`![1, 1] · (e₀ - ![1, 1]) = -1 ≠ 0`, so no utility meets the conclusion. -/
+theorem weight_pk_rationalised_NEGATIVE :
+    (0 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
+    ¬ (∀ q ∈ ({![1, 1]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({![1, 1]} : Set (Fin 2 → ℝ)), ∀ s, (1 : ℝ) ≤ q s) ∧
+    (∀ q ∈ ({![1, 1]} : Set (Fin 2 → ℝ)), ∀ s, q s ≤ 1) ∧
+    (∀ a, (1 : ℝ) ≤ a → a ≤ 1 →
+      1 ≤ (fun _ => (1 : ℝ)) a ∧ (fun _ => (1 : ℝ)) a ≤ 1) ∧
+    (∀ a b, (1 : ℝ) ≤ a → a ≤ 1 → (1 : ℝ) ≤ b → b ≤ 1 →
+      (fun _ => (0 : ℝ)) b - (fun _ => (0 : ℝ)) a ≤
+        (fun _ => (1 : ℝ)) a *
+          (b * (a - b * (a * b + Real.sqrt ((1 - a ^ 2) * (1 - b ^ 2)))))) ∧
+    ({![1, 1]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({![1, 1]} : Set (Fin 2 → ℝ)),
+        dot p (fun s => p 0 * dirk 0 p s) = 0 ∧
+        ∀ y, dot p y ≤ 0 → u y ≤ u (fun s => p 0 * dirk 0 p s) := by
+  have hpos : ∀ q ∈ ({![1, 1]} : Set (Fin 2 → ℝ)), ∀ s, (1 : ℝ) ≤ q s := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> exact le_rfl
+  have hβ : ∀ q ∈ ({![1, 1]} : Set (Fin 2 → ℝ)), ∀ s, q s ≤ 1 := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> exact le_rfl
+  have hL : ∀ a, (1 : ℝ) ≤ a → a ≤ 1 →
+      1 ≤ (fun _ => (1 : ℝ)) a ∧ (fun _ => (1 : ℝ)) a ≤ 1 :=
+    fun a _ _ => ⟨le_rfl, le_rfl⟩
+  have hscalar : ∀ a b, (1 : ℝ) ≤ a → a ≤ 1 → (1 : ℝ) ≤ b → b ≤ 1 →
+      (fun _ => (0 : ℝ)) b - (fun _ => (0 : ℝ)) a ≤
+        (fun _ => (1 : ℝ)) a *
+          (b * (a - b * (a * b + Real.sqrt ((1 - a ^ 2) * (1 - b ^ 2))))) := by
+    intro a b ha0 ha1 hb0 hb1
+    have ha : a = 1 := le_antisymm ha1 ha0
+    have hb : b = 1 := le_antisymm hb1 hb0
+    subst ha
+    subst hb
+    norm_num
+  refine ⟨by norm_num, by norm_num, ?_, hpos, hβ, hL, hscalar,
+    ⟨![1, 1], by simp⟩, ?_⟩
+  · intro h
+    have h1 := h ![1, 1] (by simp)
+    norm_num [Fin.sum_univ_two] at h1
+  · rintro ⟨u, -, -, -, h⟩
+    have h1 := (h ![1, 1] (by simp)).1
+    norm_num [dot, dirk, Fin.sum_univ_two] at h1
+
 end WeightPkReduction
 
 end
@@ -447,3 +592,5 @@ end
 #print axioms WeightPkReduction.cs_bound
 #print axioms WeightPkReduction.weight_pk_afriat
 #print axioms WeightPkReduction.weight_pk_rationalised
+#print axioms WeightPkReduction.weight_pk_rationalised_witness
+#print axioms WeightPkReduction.weight_pk_rationalised_NEGATIVE

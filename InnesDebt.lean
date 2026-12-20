@@ -145,6 +145,112 @@ theorem debt_optimal (πL l y R : Ω → ℝ) (hL : ∀ ω, 0 ≤ πL ω) (hl : 
   obtain ⟨D, hD, hDI⟩ := debt_exists πL l y _ hy hI0 hI1
   exact ⟨D, hD, hDI, innes πL l y R D hL hl hmlrp hR hmono hDI.symm⟩
 
+/-- Non-vacuity witness for `debt_optimal`. Two states, low-effort weights
+`![1, 1]`, likelihood ratios `![1, 2]` increasing in output `![1, 3]`
+(MLRP), and the constant monotone limited-liability contract `![1, 1]`.
+Every hypothesis holds and the headline is applied. Composition with
+earlier stages is OPEN: this module imports only Mathlib; inside the
+module `debt_optimal` uses `debt_exists` and `innes`, and `innes` uses
+`single_crossing`. -/
+theorem debt_optimal_witness :
+    (∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, 0 ≤ (![1, 3] : Fin 2 → ℝ) ω) ∧
+    (∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω') ∧
+    (∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω) ∧
+    (∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 1] : Fin 2 → ℝ) ω ≤ (![1, 1] : Fin 2 → ℝ) ω') ∧
+    ∃ D : ℝ, 0 ≤ D ∧
+      ∑ ω : Fin 2, (![1, 2] : Fin 2 → ℝ) ω * (![1, 1] : Fin 2 → ℝ) ω *
+          min ((![1, 3] : Fin 2 → ℝ) ω) D
+        = ∑ ω : Fin 2, (![1, 2] : Fin 2 → ℝ) ω * (![1, 1] : Fin 2 → ℝ) ω *
+          (![1, 1] : Fin 2 → ℝ) ω ∧
+      ∑ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω * (![1, 1] : Fin 2 → ℝ) ω
+        ≤ ∑ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω * min ((![1, 3] : Fin 2 → ℝ) ω) D := by
+  have hL : ∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hl : ∀ ω : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hy : ∀ ω : Fin 2, 0 ≤ (![1, 3] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hmlrp : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω' := by
+    intro ω ω' h
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
+  have hR0 : ∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hR : ∀ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hmono : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 1] : Fin 2 → ℝ) ω ≤ (![1, 1] : Fin 2 → ℝ) ω' := by
+    intro ω ω' h
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
+  exact ⟨hL, hl, hy, hmlrp, hR0, hR, hmono,
+    debt_optimal (![1, 1] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) (![1, 3] : Fin 2 → ℝ)
+      (![1, 1] : Fin 2 → ℝ) hL hl hy hmlrp hR0 hR hmono⟩
+
+/-- NEGATIVE for `debt_optimal`, dropping the named monotonicity
+hypothesis `hmono`. Same weights, likelihood ratios and output, but the
+live-or-die contract `![1, 0]`: nonnegative and limited-liability, yet
+not monotone, since output rises from `1` to `3` while repayment falls
+from `1` to `0`. No debt contract meets the conclusion: matching the
+high-effort repayment `1` forces `min 1 D + 2 * min 3 D = 1`, while
+weakly beating the low-effort repayment `1` needs `1 ≤ min 1 D + min 3 D`,
+and `min 1 D ≤ min 3 D` makes the two incompatible. Monotonicity is
+necessary, not a convenience. -/
+theorem debt_optimal_NEGATIVE :
+    (∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, 0 ≤ (![1, 3] : Fin 2 → ℝ) ω) ∧
+    (∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω') ∧
+    (∀ ω : Fin 2, 0 ≤ (![1, 0] : Fin 2 → ℝ) ω) ∧
+    (∀ ω : Fin 2, (![1, 0] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω) ∧
+    ¬ (∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 0] : Fin 2 → ℝ) ω ≤ (![1, 0] : Fin 2 → ℝ) ω') ∧
+    ¬ ∃ D : ℝ, 0 ≤ D ∧
+      ∑ ω : Fin 2, (![1, 2] : Fin 2 → ℝ) ω * (![1, 1] : Fin 2 → ℝ) ω *
+          min ((![1, 3] : Fin 2 → ℝ) ω) D
+        = ∑ ω : Fin 2, (![1, 2] : Fin 2 → ℝ) ω * (![1, 1] : Fin 2 → ℝ) ω *
+          (![1, 0] : Fin 2 → ℝ) ω ∧
+      ∑ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω * (![1, 0] : Fin 2 → ℝ) ω
+        ≤ ∑ ω : Fin 2, (![1, 1] : Fin 2 → ℝ) ω * min ((![1, 3] : Fin 2 → ℝ) ω) D := by
+  have hL : ∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hl : ∀ ω : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hy : ∀ ω : Fin 2, 0 ≤ (![1, 3] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hmlrp : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
+      (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω' := by
+    intro ω ω' h
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
+  have hR0 : ∀ ω : Fin 2, 0 ≤ (![1, 0] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have hR : ∀ ω : Fin 2, (![1, 0] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  refine ⟨hL, hl, hy, hmlrp, hR0, hR, ?_, ?_⟩
+  · intro hmono
+    have h := hmono 0 1 (by norm_num)
+    norm_num at h
+  · rintro ⟨D, hD, heq, hle⟩
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at heq hle
+    have hab : min (1 : ℝ) D ≤ min (3 : ℝ) D := min_le_min (by norm_num) le_rfl
+    have hb0 : (0 : ℝ) ≤ min (3 : ℝ) D := le_min (by norm_num) hD
+    linarith
+
 end InnesDebt
 
 #print axioms InnesDebt.single_crossing
@@ -152,3 +258,5 @@ end InnesDebt
 #print axioms InnesDebt.innes_ic
 #print axioms InnesDebt.debt_exists
 #print axioms InnesDebt.debt_optimal
+#print axioms InnesDebt.debt_optimal_witness
+#print axioms InnesDebt.debt_optimal_NEGATIVE

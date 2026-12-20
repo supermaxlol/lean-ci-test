@@ -179,6 +179,91 @@ theorem debreu_delta {X : Type*} (P : Set X) (pk Zk : X → ℝ) (d : X → X �
       _ ≤ Lz / (A * ε) * d p q + M / (A * ε ^ 2) * d p q := add_le_add t1 t2
       _ = (Lz / (A * ε) + M / (A * ε ^ 2)) * d p q := by ring
 
+/-- Non-vacuity witness for `perturb_afriat`. Two prices `Fin 2`,
+`V = ![0, 1 / 2]`, `lam0 = w0 = 1`, perturbation `δ = ![0, 1 / 10]`,
+`c = 1`, margin `m = 1 / 2`: the margin inequality is tight at
+`(p, q) = (1, 0)`, and `|δ p - δ q| ≤ 1 / 10` is paid for by the margin.
+Every hypothesis holds and the headline is applied. Composition with
+earlier stages is OPEN: this module imports only Mathlib; inside the
+module `perturb_afriat_lip` uses `perturb_afriat`. -/
+theorem perturb_afriat_witness :
+    (∀ q ∈ (Set.univ : Set (Fin 2)), (-1 : ℝ) < (![0, 1 / 10] : Fin 2 → ℝ) q) ∧
+    (∀ q ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) q) ∧
+    (∀ p ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) p) ∧
+    (∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q + (fun _ _ => (1 / 2 : ℝ)) p q ≤
+        (fun _ => (1 : ℝ)) q * (fun _ => (1 : ℝ)) p * (fun _ _ => (1 : ℝ)) p q) ∧
+    (∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      |![0, 1 / 10] p - ![0, 1 / 10] q| * (fun _ => (1 : ℝ)) q *
+          (fun _ => (1 : ℝ)) p * |(fun _ _ => (1 : ℝ)) p q| ≤
+        (fun _ _ => (1 / 2 : ℝ)) p q * (1 + ![0, 1 / 10] q)) ∧
+    ∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q ≤
+        (fun _ => (1 : ℝ)) q / (1 + ![0, 1 / 10] q) *
+          ((fun _ => (1 : ℝ)) p * (1 + ![0, 1 / 10] p)) *
+          (fun _ _ => (1 : ℝ)) p q := by
+  have hδ : ∀ q ∈ (Set.univ : Set (Fin 2)), (-1 : ℝ) < (![0, 1 / 10] : Fin 2 → ℝ) q := by
+    intro q _
+    fin_cases q <;> norm_num
+  have hlam0 : ∀ q ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) q :=
+    fun q _ => by norm_num
+  have hw0 : ∀ p ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) p :=
+    fun p _ => by norm_num
+  have hmargin : ∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q + (fun _ _ => (1 / 2 : ℝ)) p q ≤
+        (fun _ => (1 : ℝ)) q * (fun _ => (1 : ℝ)) p * (fun _ _ => (1 : ℝ)) p q := by
+    intro p _ q _
+    fin_cases p <;> fin_cases q <;> norm_num
+  have hsmall : ∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      |![0, 1 / 10] p - ![0, 1 / 10] q| * (fun _ => (1 : ℝ)) q *
+          (fun _ => (1 : ℝ)) p * |(fun _ _ => (1 : ℝ)) p q| ≤
+        (fun _ _ => (1 / 2 : ℝ)) p q * (1 + ![0, 1 / 10] q) := by
+    intro p _ q _
+    fin_cases p <;> fin_cases q <;> norm_num
+  exact ⟨hδ, hlam0, hw0, hmargin, hsmall,
+    perturb_afriat _ _ _ _ _ _ _ hδ hlam0 hw0 hmargin hsmall⟩
+
+/-- NEGATIVE for `perturb_afriat`, dropping the named smallness hypothesis
+`hsmall`. Same two prices, levels, base weight and margin, but
+`δ = ![10, 0]`: at `(p, q) = (1, 0)` the change `|δ p - δ q| = 10`
+exceeds what the margin pays for, `1 / 2 · (1 + 10) = 11 / 2`, and the
+perturbed inequality fails there: `V 1 - V 0 = 1 / 2 > 1 / 11`. -/
+theorem perturb_afriat_NEGATIVE :
+    (∀ q ∈ (Set.univ : Set (Fin 2)), (-1 : ℝ) < (![10, 0] : Fin 2 → ℝ) q) ∧
+    (∀ q ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) q) ∧
+    (∀ p ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) p) ∧
+    (∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q + (fun _ _ => (1 / 2 : ℝ)) p q ≤
+        (fun _ => (1 : ℝ)) q * (fun _ => (1 : ℝ)) p * (fun _ _ => (1 : ℝ)) p q) ∧
+    ¬ (∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      |![10, 0] p - ![10, 0] q| * (fun _ => (1 : ℝ)) q *
+          (fun _ => (1 : ℝ)) p * |(fun _ _ => (1 : ℝ)) p q| ≤
+        (fun _ _ => (1 / 2 : ℝ)) p q * (1 + ![10, 0] q)) ∧
+    ¬ ∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q ≤
+        (fun _ => (1 : ℝ)) q / (1 + ![10, 0] q) *
+          ((fun _ => (1 : ℝ)) p * (1 + ![10, 0] p)) *
+          (fun _ _ => (1 : ℝ)) p q := by
+  have hδ : ∀ q ∈ (Set.univ : Set (Fin 2)), (-1 : ℝ) < (![10, 0] : Fin 2 → ℝ) q := by
+    intro q _
+    fin_cases q <;> norm_num
+  have hlam0 : ∀ q ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) q :=
+    fun q _ => by norm_num
+  have hw0 : ∀ p ∈ (Set.univ : Set (Fin 2)), 0 ≤ (fun _ => (1 : ℝ)) p :=
+    fun p _ => by norm_num
+  have hmargin : ∀ p ∈ (Set.univ : Set (Fin 2)), ∀ q ∈ (Set.univ : Set (Fin 2)),
+      ![0, 1 / 2] p - ![0, 1 / 2] q + (fun _ _ => (1 / 2 : ℝ)) p q ≤
+        (fun _ => (1 : ℝ)) q * (fun _ => (1 : ℝ)) p * (fun _ _ => (1 : ℝ)) p q := by
+    intro p _ q _
+    fin_cases p <;> fin_cases q <;> norm_num
+  refine ⟨hδ, hlam0, hw0, hmargin, ?_, ?_⟩
+  · intro h
+    have h1 := h 1 (Set.mem_univ 1) 0 (Set.mem_univ 0)
+    norm_num at h1
+  · intro h
+    have h1 := h 1 (Set.mem_univ 1) 0 (Set.mem_univ 0)
+    norm_num at h1
+
 end PerturbedWeight
 
 end
@@ -187,3 +272,5 @@ end
 #print axioms PerturbedWeight.perturb_afriat_lip
 #print axioms PerturbedWeight.lam_bounds
 #print axioms PerturbedWeight.debreu_delta
+#print axioms PerturbedWeight.perturb_afriat_witness
+#print axioms PerturbedWeight.perturb_afriat_NEGATIVE

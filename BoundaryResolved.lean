@@ -729,6 +729,72 @@ theorem closed_cap_unique_by_enlarging (ε ε' κ cmin cmax : ℝ) (hε' : 0 < �
     (fun p hp z hz => rich_open ε' p hp.1 hp.2 z hz)
   exact ⟨u, h1, h2, h3, fun p hp hpe => h4 p ⟨hp, fun s => hε'ε.trans_le (hpe s)⟩⟩
 
+/-- **Stage 345 witness.**  Concrete two-good instance applying the headline
+`boundary_nonunique`: the single unit price `p = ![3/5, 4/5]`, `ε = 3/5` (so
+coordinate `s0 = 0` is active, `p 0 = ε`), consumer `k = 1`, shift `μ = 1`.
+Every hypothesis holds at these values, and the conclusion is the non-unique
+demand of the canonical utility at this boundary price. -/
+theorem stage345_witness_boundary_nonunique :
+    Continuous (uc {![3 / 5, 4 / 5]} 1) ∧ ConcaveOn ℝ Set.univ (uc {![3 / 5, 4 / 5]} 1) ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+        uc {![3 / 5, 4 / 5]} 1 y < uc {![3 / 5, 4 / 5]} 1 z) ∧
+      dot ![3 / 5, 4 / 5] (dirk 1 ![3 / 5, 4 / 5]) = 0 ∧
+      dot ![3 / 5, 4 / 5] (bshift 1 0 (3 / 5) 1 ![3 / 5, 4 / 5]) = 0 ∧
+      bshift 1 0 (3 / 5) 1 ![3 / 5, 4 / 5] ≠ dirk 1 ![3 / 5, 4 / 5] ∧
+      uc {![3 / 5, 4 / 5]} 1 (bshift 1 0 (3 / 5) 1 ![3 / 5, 4 / 5]) =
+        uc {![3 / 5, 4 / 5]} 1 (dirk 1 ![3 / 5, 4 / 5]) ∧
+      ∀ y, dot ![3 / 5, 4 / 5] y ≤ 0 →
+        uc {![3 / 5, 4 / 5]} 1 y ≤ uc {![3 / 5, 4 / 5]} 1 (dirk 1 ![3 / 5, 4 / 5]) :=
+  boundary_nonunique {![3 / 5, 4 / 5]} (3 / 5) (by norm_num) (by norm_num) 1 0
+    (by
+      intro q hq
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      norm_num [Fin.sum_univ_two])
+    (by
+      intro q hq s
+      simp only [Set.mem_singleton_iff] at hq
+      subst hq
+      fin_cases s <;> norm_num)
+    ![3 / 5, 4 / 5] (by simp) (by norm_num) 1 (by norm_num)
+
+/-- **Stage 345 NEGATIVE, dropping the named hypothesis `hps : p s0 = ε` of
+`boundary_nonunique`.**  Same two-good model, single unit price
+`p = ![3/5, 4/5]`, `k = 1`, `s0 = 0`, `μ = 1`, but now `ε = 1/2`, so the
+retained hypotheses `0 < ε`, `ε < 1`, unit price and `ε ≤ q s` on `P` hold
+while `p 0 = 3/5 ≠ ε`.  The conclusion fails: the shifted trade is no longer
+on the budget, since `dot p (bshift 1 0 (1/2) 1 p) = 1/10 ≠ 0`.  Composition
+with earlier stages is OPEN here: this module is Mathlib-only and repeats stage
+335 internally. -/
+theorem stage345_negative_drop_hps :
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) < 1) ∧
+      (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+      (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, (1 / 2 : ℝ) ≤ q s) ∧
+      (0 < (1 : ℝ)) ∧
+      ¬ ((![3 / 5, 4 / 5] : Fin 2 → ℝ) 0 = 1 / 2) ∧
+      ¬ (Continuous (uc {![3 / 5, 4 / 5]} 1) ∧
+        ConcaveOn ℝ Set.univ (uc {![3 / 5, 4 / 5]} 1) ∧
+        (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+          uc {![3 / 5, 4 / 5]} 1 y < uc {![3 / 5, 4 / 5]} 1 z) ∧
+        dot ![3 / 5, 4 / 5] (dirk 1 ![3 / 5, 4 / 5]) = 0 ∧
+        dot ![3 / 5, 4 / 5] (bshift 1 0 (1 / 2) 1 ![3 / 5, 4 / 5]) = 0 ∧
+        bshift 1 0 (1 / 2) 1 ![3 / 5, 4 / 5] ≠ dirk 1 ![3 / 5, 4 / 5] ∧
+        uc {![3 / 5, 4 / 5]} 1 (bshift 1 0 (1 / 2) 1 ![3 / 5, 4 / 5]) =
+          uc {![3 / 5, 4 / 5]} 1 (dirk 1 ![3 / 5, 4 / 5]) ∧
+        ∀ y, dot ![3 / 5, 4 / 5] y ≤ 0 →
+          uc {![3 / 5, 4 / 5]} 1 y ≤ uc {![3 / 5, 4 / 5]} 1 (dirk 1 ![3 / 5, 4 / 5])) := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_, by norm_num, by norm_num, ?_⟩
+  · intro q hq
+    simp only [Set.mem_singleton_iff] at hq
+    subst hq
+    norm_num [Fin.sum_univ_two]
+  · intro q hq s
+    simp only [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  · rintro ⟨-, -, -, -, hdot, -, -, -⟩
+    norm_num [dot, bshift, dirk, Fin.sum_univ_two] at hdot
+
 end BoundaryResolved
 
 end
@@ -764,3 +830,5 @@ end
 #print axioms BoundaryResolved.uc_afriat
 #print axioms BoundaryResolved.boundary_nonunique
 #print axioms BoundaryResolved.closed_cap_unique_by_enlarging
+#print axioms BoundaryResolved.stage345_witness_boundary_nonunique
+#print axioms BoundaryResolved.stage345_negative_drop_hps
