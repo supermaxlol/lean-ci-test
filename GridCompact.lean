@@ -291,6 +291,155 @@ theorem grid_cluster_family {I : Type*} (M B : ℝ) (hM : 0 ≤ M) (u : I → �
 
 end Goods
 
+/-- Non-vacuity witness for `grid_cluster`: two goods, the constant sequence
+of utilities `u n y = (3 / 5) y 0 + (4 / 5) y 1` (the unit price
+`![3 / 5, 4 / 5]` as a linear utility, Lipschitz with constant `2`), the
+price set and every grid equal to `{![3 / 5, 4 / 5]}`, and the trade map
+`x = 0`, which `u n` rationalises at that price since `dot p y ≤ 0` is
+exactly `u n y ≤ 0`. Every hypothesis is checked and the headline is
+applied. -/
+theorem witness_grid_cluster :
+    (0 ≤ (2 : ℝ)) ∧
+    (∀ n : ℕ, (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+      by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n ∈ LipSet 0 2 1) ∧
+    (∀ n : ℕ, (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n ⊆
+      ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) ∧
+    (∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), ∀ δ > 0,
+      ∀ᶠ n in atTop, ∃ q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n,
+        dist q p < δ) ∧
+    (∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), 0 < ∑ s : Fin 2, p s) ∧
+    ContinuousOn (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ))
+      ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)) ∧
+    (∀ (n : ℕ) (q : Fin 2 → ℝ),
+      q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n →
+      ∀ y : Fin 2 → ℝ, dot q y ≤ 0 →
+        (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+          by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n y ≤
+        (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+          by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n
+          ((fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) q)) ∧
+    ∃ U ∈ LipSet (0 : Fin 2 → ℝ) 2 1,
+      MapClusterPt U atTop
+        (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+          by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) ∧
+      ∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), ∀ y : Fin 2 → ℝ,
+        dot p y ≤ 0 → U y ≤ U ((fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) p) := by
+  have hu : ∀ n : ℕ, (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ =>
+        (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1, by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n ∈
+      LipSet 0 2 1 := by
+    intro n
+    refine ⟨fun a b => ?_, ?_⟩
+    · have h0 := dist_le_pi_dist a b 0
+      have h1 := dist_le_pi_dist a b 1
+      rw [Real.dist_eq] at h0 h1 ⊢
+      calc |(3 / 5 : ℝ) * a 0 + (4 / 5 : ℝ) * a 1 -
+              ((3 / 5 : ℝ) * b 0 + (4 / 5 : ℝ) * b 1)|
+          = |(3 / 5 : ℝ) * (a 0 - b 0) + (4 / 5 : ℝ) * (a 1 - b 1)| := by
+            congr 1; ring
+        _ ≤ |(3 / 5 : ℝ) * (a 0 - b 0)| + |(4 / 5 : ℝ) * (a 1 - b 1)| := abs_add _ _
+        _ = (3 / 5 : ℝ) * |a 0 - b 0| + (4 / 5 : ℝ) * |a 1 - b 1| := by
+            rw [abs_mul, abs_mul]; norm_num
+        _ ≤ (3 / 5 : ℝ) * dist a b + (4 / 5 : ℝ) * dist a b :=
+            add_le_add (mul_le_mul_of_nonneg_left h0 (by norm_num))
+              (mul_le_mul_of_nonneg_left h1 (by norm_num))
+        _ ≤ 2 * dist a b := by
+            have hd : (0 : ℝ) ≤ dist a b := dist_nonneg
+            linarith
+    · show |(3 / 5 : ℝ) * (0 : Fin 2 → ℝ) 0 + (4 / 5 : ℝ) * (0 : Fin 2 → ℝ) 1| ≤ 1
+      norm_num
+  have hGP : ∀ n : ℕ, (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n ⊆
+      ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)) := fun _ _ hp => hp
+  have hdense : ∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), ∀ δ > 0,
+      ∀ᶠ n in atTop, ∃ q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n,
+        dist q p < δ :=
+    fun p hp δ hδ => Eventually.of_forall fun _ =>
+      ⟨p, hp, by rw [dist_self]; exact hδ⟩
+  have hP : ∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)),
+      0 < ∑ s : Fin 2, p s := by
+    intro p hp
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    norm_num [Fin.sum_univ_two]
+  have hopt : ∀ (n : ℕ) (q : Fin 2 → ℝ),
+      q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n →
+      ∀ y : Fin 2 → ℝ, dot q y ≤ 0 →
+        (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+          by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n y ≤
+        (fun _ : ℕ => (⟨fun y : Fin 2 → ℝ => (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1,
+          by fun_prop⟩ : C(Fin 2 → ℝ, ℝ))) n
+          ((fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) q) := by
+    intro n q hq y hy
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    have hdot : dot ![(3 / 5 : ℝ), 4 / 5] y =
+        (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1 := by
+      simp only [dot, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons]
+    rw [hdot] at hy
+    show (3 / 5 : ℝ) * y 0 + (4 / 5 : ℝ) * y 1 ≤
+      (3 / 5 : ℝ) * (0 : Fin 2 → ℝ) 0 + (4 / 5 : ℝ) * (0 : Fin 2 → ℝ) 1
+    simp only [Pi.zero_apply, mul_zero, add_zero]
+    exact hy
+  exact ⟨by norm_num, hu, hGP, hdense, hP, continuousOn_const, hopt,
+    grid_cluster 2 1 (by norm_num) _ hu _ _ hGP hdense hP _ continuousOn_const hopt⟩
+
+/-- NEGATIVE for `grid_cluster`, dropping the named hypothesis
+`hu : ∀ n, u n ∈ LipSet 0 M B` (the uniform Lipschitz/bound condition).
+The same price set, grids and trade map as the witness, but with the
+unbounded constant utilities `u n = n`, satisfies every other hypothesis
+and the conclusion fails: a cluster point in `LipSet 0 2 1` would have
+`|U 0| ≤ 1` yet be frequently within `1` of `u n 0 = n`. -/
+theorem grid_cluster_NEGATIVE :
+    (0 ≤ (2 : ℝ)) ∧
+    ¬ (∀ n : ℕ, (fun n : ℕ => (⟨fun _ : Fin 2 → ℝ => (n : ℝ),
+      continuous_const⟩ : C(Fin 2 → ℝ, ℝ))) n ∈ LipSet 0 2 1) ∧
+    (∀ n : ℕ, (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n ⊆
+      ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) ∧
+    (∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), ∀ δ > 0,
+      ∀ᶠ n in atTop, ∃ q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n,
+        dist q p < δ) ∧
+    (∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), 0 < ∑ s : Fin 2, p s) ∧
+    ContinuousOn (fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ))
+      ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)) ∧
+    (∀ (n : ℕ) (q : Fin 2 → ℝ),
+      q ∈ (fun _ : ℕ => ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ))) n →
+      ∀ y : Fin 2 → ℝ, dot q y ≤ 0 →
+        (fun n : ℕ => (⟨fun _ : Fin 2 → ℝ => (n : ℝ),
+          continuous_const⟩ : C(Fin 2 → ℝ, ℝ))) n y ≤
+        (fun n : ℕ => (⟨fun _ : Fin 2 → ℝ => (n : ℝ),
+          continuous_const⟩ : C(Fin 2 → ℝ, ℝ))) n
+          ((fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) q)) ∧
+    ¬ ∃ U ∈ LipSet (0 : Fin 2 → ℝ) 2 1,
+      MapClusterPt U atTop
+        (fun n : ℕ => (⟨fun _ : Fin 2 → ℝ => (n : ℝ),
+          continuous_const⟩ : C(Fin 2 → ℝ, ℝ))) ∧
+      ∀ p ∈ ({![(3 / 5 : ℝ), 4 / 5]} : Set (Fin 2 → ℝ)), ∀ y : Fin 2 → ℝ,
+        dot p y ≤ 0 → U y ≤ U ((fun _ : Fin 2 → ℝ => (0 : Fin 2 → ℝ)) p) := by
+  refine ⟨by norm_num, fun h => ?_, fun _ _ hp => hp,
+    fun p hp δ hδ => Eventually.of_forall fun _ =>
+      ⟨p, hp, by rw [dist_self]; exact hδ⟩, ?_, continuousOn_const,
+    fun n q _ y _ => le_rfl, fun h => ?_⟩
+  · have h2 := (h 2).2
+    norm_num at h2
+  · intro p hp
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    norm_num [Fin.sum_univ_two]
+  · obtain ⟨U, hU, hcl, -⟩ := h
+    have hW : {f : C(Fin 2 → ℝ, ℝ) | |f 0 - U 0| < 1} ∈ 𝓝 U :=
+      IsOpen.mem_nhds
+        (isOpen_lt (continuous_abs.comp
+          ((continuous_eval_const (0 : Fin 2 → ℝ)).sub continuous_const))
+          continuous_const)
+        (by simp)
+    have hfr := (mapClusterPt_iff_frequently.1 hcl) _ hW
+    obtain ⟨n, hn1, hn2⟩ := (hfr.and_eventually (eventually_ge_atTop 3)).exists
+    have hn3 : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
+    have hU0 := abs_le.1 hU.2
+    have hn1' : |(n : ℝ) - U 0| < 1 := hn1
+    have := (abs_lt.1 hn1').2
+    linarith
+
 end GridCompact
 
 #print axioms GridCompact.lip_small
@@ -308,3 +457,5 @@ end GridCompact
 #print axioms GridCompact.grid_cluster
 #print axioms GridCompact.grid_cluster_shape
 #print axioms GridCompact.grid_cluster_family
+#print axioms GridCompact.witness_grid_cluster
+#print axioms GridCompact.grid_cluster_NEGATIVE

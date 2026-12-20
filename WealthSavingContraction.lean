@@ -397,6 +397,106 @@ theorem stage365_rule_fails :
   · funext h
     fin_cases h <;> simp [T, pφ, Bφ, Fin.sum_univ_two, e1, e2, e3, e1', e3'] <;> norm_num
 
+/-- Non-vacuity witness for `wealth_saving_contraction`: two households,
+saving rising with wealth, `φe z = 1 / 2 + z / 20`, with `g = 1`,
+`σ = 3 / 5`, `c = 1 / 2` and constants `A = 1 / 2`, `δ = L = 1 / 20`, so
+`Kmod = 49 / 50 < 1`. Every hypothesis is checked and the headline is
+applied to these objects. -/
+theorem witness_wealth_saving_contraction :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (3 / 5 : ℝ)) ∧ ((3 / 5 : ℝ) ≤ 1) ∧
+    (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (0 < (1 / 2 : ℝ)) ∧ (0 ≤ (1 / 20 : ℝ)) ∧ (0 ≤ (1 / 20 : ℝ)) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1, (1 / 2 : ℝ) ≤ φe z) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1, φe z ≤ 1 / 2 + 1 / 20) ∧
+    (∀ a ∈ Icc (0 : ℝ) 1, ∀ b ∈ Icc (0 : ℝ) 1,
+      |φe a - φe b| ≤ (1 / 20) * |a - b|) ∧
+    Kmod 1 (3 / 5) (1 / 2) (1 / 20) (1 / 20) < 1 ∧
+    ∃ xs ∈ Simp (Fin 2), T 1 (3 / 5) (1 / 2) φe xs = xs ∧
+      (∀ y ∈ Simp (Fin 2), T 1 (3 / 5) (1 / 2) φe y = y → y = xs) ∧
+      ∀ x ∈ Simp (Fin 2),
+        (∀ n : ℕ, d1 ((T 1 (3 / 5) (1 / 2) φe)^[n] x) xs ≤
+          Kmod 1 (3 / 5) (1 / 2) (1 / 20) (1 / 20) ^ n * d1 x xs) ∧
+        Tendsto (fun n => (T 1 (3 / 5) (1 / 2) φe)^[n] x) atTop (𝓝 xs) := by
+  have hφl : ∀ z ∈ Icc (0 : ℝ) 1, (1 / 2 : ℝ) ≤ φe z :=
+    fun z hz => by unfold φe; linarith [hz.1]
+  have hφu : ∀ z ∈ Icc (0 : ℝ) 1, φe z ≤ 1 / 2 + 1 / 20 :=
+    fun z hz => by unfold φe; linarith [hz.2]
+  have hφL : ∀ a ∈ Icc (0 : ℝ) 1, ∀ b ∈ Icc (0 : ℝ) 1,
+      |φe a - φe b| ≤ (1 / 20) * |a - b| := by
+    intro a _ b _
+    unfold φe
+    rw [show 1 / 2 + a / 20 - (1 / 2 + b / 20) = (1 / 20) * (a - b) by ring,
+      abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 20)]
+  have hK : Kmod 1 (3 / 5) (1 / 2) (1 / 20) (1 / 20) < 1 := by
+    norm_num [Kmod]
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], by norm_num, by norm_num, by norm_num,
+    hφl, hφu, hφL, hK,
+    wealth_saving_contraction 1 (3 / 5) (1 / 2) (1 / 2) (1 / 20) (1 / 20) φe
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num [Fintype.card_fin]) (by norm_num) (by norm_num)
+      (by norm_num) hφl hφu hφL hK⟩
+
+/-- NEGATIVE for `wealth_saving_contraction`, dropping the named hypothesis
+`hK : Kmod g σ A δ L < 1`. The same `g = 1`, `σ = 3 / 5`, `c = 1 / 2`, but
+with saving rising steeply with wealth, `φ z = 1 / 20 + z / 5`, and
+constants `A = 1 / 20`, `δ = L = 1 / 5`, satisfies every other hypothesis,
+while `Kmod = 119 / 10` is not below `1`. The conclusion fails: both the
+equal distribution and `(1 / 4, 3 / 4)` are rest points (at the latter the
+saving rates are `1 / 10` and `1 / 5`, the post-saving shares `1 / 7` and
+`6 / 7`), so the rest point is not unique. -/
+theorem wealth_saving_contraction_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ (0 ≤ (3 / 5 : ℝ)) ∧ ((3 / 5 : ℝ) ≤ 1) ∧
+    (0 ≤ (1 / 2 : ℝ)) ∧ ((Fintype.card (Fin 2) : ℝ) * (1 / 2) = 1) ∧
+    (0 < (1 / 20 : ℝ)) ∧ (0 ≤ (1 / 5 : ℝ)) ∧ (0 ≤ (1 / 5 : ℝ)) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1, (1 / 20 : ℝ) ≤ (fun z => 1 / 20 + z / 5) z) ∧
+    (∀ z ∈ Icc (0 : ℝ) 1, (fun z => 1 / 20 + z / 5) z ≤ 1 / 20 + 1 / 5) ∧
+    (∀ a ∈ Icc (0 : ℝ) 1, ∀ b ∈ Icc (0 : ℝ) 1,
+      |(fun z => 1 / 20 + z / 5) a - (fun z => 1 / 20 + z / 5) b| ≤
+        (1 / 5) * |a - b|) ∧
+    ¬ Kmod 1 (3 / 5) (1 / 20) (1 / 5) (1 / 5) < 1 ∧
+    ¬ ∃ xs ∈ Simp (Fin 2),
+      T 1 (3 / 5) (1 / 2) (fun z => 1 / 20 + z / 5) xs = xs ∧
+      (∀ y ∈ Simp (Fin 2),
+        T 1 (3 / 5) (1 / 2) (fun z => 1 / 20 + z / 5) y = y → y = xs) ∧
+      ∀ x ∈ Simp (Fin 2),
+        (∀ n : ℕ, d1 ((T 1 (3 / 5) (1 / 2) (fun z => 1 / 20 + z / 5))^[n] x)
+          xs ≤ Kmod 1 (3 / 5) (1 / 20) (1 / 5) (1 / 5) ^ n * d1 x xs) ∧
+        Tendsto (fun n => (T 1 (3 / 5) (1 / 2)
+          (fun z => 1 / 20 + z / 5))^[n] x) atTop (𝓝 xs) := by
+  have hφl : ∀ z ∈ Icc (0 : ℝ) 1, (1 / 20 : ℝ) ≤ (fun z => 1 / 20 + z / 5) z :=
+    fun z hz => by show (1 / 20 : ℝ) ≤ 1 / 20 + z / 5; linarith [hz.1]
+  have hφu : ∀ z ∈ Icc (0 : ℝ) 1,
+      (fun z => 1 / 20 + z / 5) z ≤ 1 / 20 + 1 / 5 :=
+    fun z hz => by show 1 / 20 + z / 5 ≤ 1 / 20 + 1 / 5; linarith [hz.2]
+  have hφL : ∀ a ∈ Icc (0 : ℝ) 1, ∀ b ∈ Icc (0 : ℝ) 1,
+      |(fun z => 1 / 20 + z / 5) a - (fun z => 1 / 20 + z / 5) b| ≤
+        (1 / 5) * |a - b| := by
+    intro a _ b _
+    show |1 / 20 + a / 5 - (1 / 20 + b / 5)| ≤ (1 / 5) * |a - b|
+    rw [show 1 / 20 + a / 5 - (1 / 20 + b / 5) = (1 / 5) * (a - b) by ring,
+      abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 5)]
+  have hy1 : (fun _ => (1 / 2 : ℝ)) ∈ Simp (Fin 2) :=
+    ⟨fun _ => by norm_num, by norm_num [Fin.sum_univ_two]⟩
+  have hy2 : ![1 / 4, 3 / 4] ∈ Simp (Fin 2) :=
+    ⟨fun h => by fin_cases h <;> norm_num, by norm_num [Fin.sum_univ_two]⟩
+  have hfix1 : T 1 (3 / 5) (1 / 2) (fun z => 1 / 20 + z / 5)
+      ((fun _ => (1 / 2 : ℝ)) : Fin 2 → ℝ) = ((fun _ => (1 / 2 : ℝ)) : Fin 2 → ℝ) := by
+    funext h
+    norm_num [T, pφ, Bφ, Fin.sum_univ_two]
+  have hfix2 : T 1 (3 / 5) (1 / 2) (fun z => 1 / 20 + z / 5)
+      ![1 / 4, 3 / 4] = ![1 / 4, 3 / 4] := by
+    funext h
+    fin_cases h <;> norm_num [T, pφ, Bφ, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    by norm_num [Fintype.card_fin], by norm_num, by norm_num, by norm_num,
+    hφl, hφu, hφL, by norm_num [Kmod], ?_⟩
+  rintro ⟨xs, -, -, huniq, -⟩
+  have heq : (fun _ => (1 / 2 : ℝ)) = ![1 / 4, 3 / 4] :=
+    (huniq _ hy1 hfix1).trans (huniq _ hy2 hfix2).symm
+  have h0 := congrFun heq 0
+  norm_num at h0
+
 end WealthSavingContraction
 
 end
@@ -409,3 +509,5 @@ end
 #print axioms WealthSavingContraction.example_converges
 #print axioms WealthSavingContraction.no_contraction_of_two_rest
 #print axioms WealthSavingContraction.stage365_rule_fails
+#print axioms WealthSavingContraction.witness_wealth_saving_contraction
+#print axioms WealthSavingContraction.wealth_saving_contraction_NEGATIVE

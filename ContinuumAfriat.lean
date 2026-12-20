@@ -299,6 +299,120 @@ theorem debreu_constant_weight (P : Set (S → ℝ)) (ε c : ℝ) (hε : 0 < ε)
   refine ⟨_, hc1, hc2, hc3, fun p hp => ⟨hbud p hp, fun y hy => ?_⟩⟩
   exact hc5 p hp y (by rw [hbud p hp]; exact hy)
 
+/-- Non-vacuity witness for `continuum_afriat`. One price `![3 / 5, 4 / 5]`,
+levels `V = 0`, multipliers `λ = 1`, trades `x = 0`, with `ε = 1 / 2` and
+`Λ = 1`: the Afriat inequalities hold with equality. Every hypothesis
+holds and the headline is applied. Composition with earlier stages is
+OPEN: this module imports only Mathlib; inside the module
+`continuum_afriat` uses `U_continuous`, `U_concave`, `U_strictMono`,
+`U_at` and `U_le`, and `debreu_constant_weight` uses `continuum_afriat`. -/
+theorem continuum_afriat_witness :
+    (0 : ℝ) < 1 / 2 ∧
+    Afriat ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1)
+      (fun _ _ => 0) (1 / 2) 1 ∧
+    ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    Continuous (U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1)
+      (fun _ _ => 0)) ∧
+    ConcaveOn ℝ Set.univ (U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0)
+      (fun _ => 1) (fun _ _ => 0)) ∧
+    (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+      U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1) (fun _ _ => 0) y <
+        U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1)
+          (fun _ _ => 0) z) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1) (fun _ _ => 0)
+          ((fun _ _ => (0 : ℝ)) p) = (fun _ => (0 : ℝ)) p) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ y,
+      dot p y ≤ dot p ((fun _ _ => (0 : ℝ)) p) →
+      U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1) (fun _ _ => 0) y ≤
+        U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1)
+          (fun _ _ => 0) ((fun _ _ => (0 : ℝ)) p)) := by
+  have hA : Afriat ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => 1)
+      (fun _ _ => 0) (1 / 2) 1 := by
+    refine ⟨fun q _ => ⟨by norm_num, le_rfl⟩, fun q hq s => ?_, fun p _ q _ => ?_⟩
+    · rw [Set.mem_singleton_iff] at hq
+      subst hq
+      fin_cases s <;> norm_num
+    · simp [g, dot]
+  have hne : ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty := ⟨![3 / 5, 4 / 5], by simp⟩
+  exact ⟨by norm_num, hA, hne,
+    continuum_afriat _ _ _ _ _ _ (by norm_num) hA hne⟩
+
+/-- NEGATIVE for `continuum_afriat`, dropping the named lower bound on the
+multipliers, `ε ≤ lam q`, in the first clause of `Afriat`. Same price,
+levels and trades, but `λ = -1`: the price bounds and the Afriat
+inequalities still hold, yet `U y = -![3 / 5, 4 / 5] · y` is not strictly
+monotone, since `U 0 = 0` and `U ![1, 0] = -3 / 5`. -/
+theorem continuum_afriat_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧
+    (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s ∧ q s ≤ 1) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      (fun _ => (0 : ℝ)) p ≤
+        g (fun _ => 0) (fun _ => -1) (fun _ _ => 0) q ((fun _ _ => (0 : ℝ)) p)) ∧
+    ¬ (∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      1 / 2 ≤ (fun _ => (-1 : ℝ)) q ∧ (fun _ => (-1 : ℝ)) q ≤ 1) ∧
+    ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)).Nonempty ∧
+    ¬ (Continuous (U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+        (fun _ _ => 0)) ∧
+      ConcaveOn ℝ Set.univ (U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0)
+        (fun _ => -1) (fun _ _ => 0)) ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) →
+        U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+            (fun _ _ => 0) y <
+          U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+            (fun _ _ => 0) z) ∧
+      (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+            (fun _ _ => 0) ((fun _ _ => (0 : ℝ)) p) = (fun _ => (0 : ℝ)) p) ∧
+      (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ y,
+        dot p y ≤ dot p ((fun _ _ => (0 : ℝ)) p) →
+        U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+            (fun _ _ => 0) y ≤
+          U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+            (fun _ _ => 0) ((fun _ _ => (0 : ℝ)) p))) := by
+  have hprice : ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      1 / 2 ≤ q s ∧ q s ≤ 1 := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    fin_cases s <;> norm_num
+  have hineq : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      (fun _ => (0 : ℝ)) p ≤
+        g (fun _ => 0) (fun _ => -1) (fun _ _ => 0) q ((fun _ _ => (0 : ℝ)) p) := by
+    intro p _ q _
+    simp [g, dot]
+  have hU : ∀ y : Fin 2 → ℝ,
+      U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1) (fun _ _ => 0) y =
+        -dot ![3 / 5, 4 / 5] y := by
+    intro y
+    apply le_antisymm
+    · have hbdd : BddBelow (Set.range fun q : ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) =>
+          g (fun _ => 0) (fun _ => -1) (fun _ _ => 0) (q : Fin 2 → ℝ) y) :=
+        ⟨g (fun _ => 0) (fun _ => -1) (fun _ _ => 0) ![3 / 5, 4 / 5] y, by
+          rintro _ ⟨q, rfl⟩
+          dsimp only
+          rw [Set.mem_singleton_iff.mp q.2]⟩
+      have hle : U ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) (fun _ => 0) (fun _ => -1)
+          (fun _ _ => 0) y ≤
+          g (fun _ => 0) (fun _ => -1) (fun _ _ => 0) ![3 / 5, 4 / 5] y :=
+        ciInf_le hbdd ⟨![3 / 5, 4 / 5], by simp⟩
+      simpa [g, dot] using hle
+    · exact le_U _ _ _ _ ⟨![3 / 5, 4 / 5], by simp⟩ y _ fun q hq => by
+        rw [Set.mem_singleton_iff] at hq
+        subst hq
+        simp [g, dot]
+  refine ⟨by norm_num, hprice, hineq, ?_, ⟨![3 / 5, 4 / 5], by simp⟩, ?_⟩
+  · intro h
+    have h1 := (h ![3 / 5, 4 / 5] (by simp)).1
+    norm_num at h1
+  · intro h
+    have hmono := h.2.2.1 0 ![1, 0] (fun s => by fin_cases s <;> simp)
+      ⟨0, by simp⟩
+    rw [hU, hU] at hmono
+    norm_num [dot, Fin.sum_univ_two] at hmono
+
 end ContinuumAfriat
 
 end
@@ -319,3 +433,5 @@ end
 #print axioms ContinuumAfriat.dot_le_one
 #print axioms ContinuumAfriat.dot_dirk
 #print axioms ContinuumAfriat.debreu_constant_weight
+#print axioms ContinuumAfriat.continuum_afriat_witness
+#print axioms ContinuumAfriat.continuum_afriat_NEGATIVE

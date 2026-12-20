@@ -1,7 +1,7 @@
 import PathUniquenessNoIssuance
 
 /-!
-# Stage 396 (draft): path uniqueness with two patience classes, every γ > 1, every horizon
+# Stage 396: path uniqueness with two patience classes, every γ > 1, every horizon
 
 Setting: the stage-364 system with no issuance (`g = 0`), `IsFix N π c κ ρ` with
 `c h k = b h ^ k`, where every household's patience is one of two values `bL ≤ bU`
@@ -345,7 +345,7 @@ theorem Tc_step (N : ℕ) (c₀ ρ : ℕ → ℝ) {t : ℕ} (ht : t ≤ N) :
 theorem Tc_end (N : ℕ) (c₀ ρ : ℕ → ℝ) : Tc N c₀ ρ (N + 1) = 0 := by
   simp [Tc]
 
-/-- **Stage 396 (draft), abstract form.** Two patience classes `bL ≤ bU`, any `0 < κ < 1`,
+/-- **Stage 396, abstract form.** Two patience classes `bL ≤ bU`, any `0 < κ < 1`,
 any horizon: the fixed point of the stage-364 system is unique. -/
 theorem unique_fix_two (N : ℕ) (π b : H → ℝ) (bL bU : ℝ) (hL : 0 < bL) (hLU : bL ≤ bU)
     (hb : ∀ h, b h = bL ∨ b h = bU) (hπ : ∀ h, 0 ≤ π h) (κ : ℝ) (hκ0 : 0 < κ) (hκ1 : κ < 1)
@@ -483,7 +483,7 @@ theorem unique_fix_two (N : ℕ) (π b : H → ℝ) (bL bU : ℝ) (hL : 0 < bL) 
 
 /-! ## The model -/
 
-/-- **Stage 396 (draft).** No issuance, every household's patience is `bL` or `bU`
+/-- **Stage 396.** No issuance, every household's patience is `bL` or `bU`
 (`0 < bL ≤ bU`, any number of households of each kind), any `γ > 1`, any horizon `N`:
 any two equilibria with positive returns coincide at every date. -/
 theorem unique_noissuance_two (σ c γ bL bU : ℝ) (b x0 : H → ℝ)
@@ -501,6 +501,156 @@ theorem unique_noissuance_two (σ c γ bL bU : ℝ) (b x0 : H → ℝ)
     (by rw [div_lt_one hγ0]; linarith) _ _
     (eq_to_fix σ c γ b x0 hb0 N x Q he hQ) (eq_to_fix σ c γ b x0 hb0 N x' Q' he' hQ')
 
+/-- Non-vacuity witness for `unique_noissuance_two`: `σ = 2`, `c = 6 / 7`, `γ = 4`, two patience classes
+`![1, 4]` with `bL = 1`, `bU = 4`, horizon `N = 1`, starting
+distribution `![9 / 32, 3 / 32]` and the explicit equilibrium with
+return `16`, saving rates `![1 / 9, 1 / 3]`, aggregate saving `1 / 16`
+and date-`1` distribution `![1 / 2, 1 / 2]`.
+Every hypothesis is checked, this equilibrium is verified, and the
+headline is applied against an arbitrary second equilibrium with
+positive returns. -/
+theorem witness_unique_noissuance_two :
+    (1 < (4 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ ((1 : ℝ) ≤ 4) ∧
+    (∀ h : Fin 2, (![1, 4] : Fin 2 → ℝ) h = 1 ∨ (![1, 4] : Fin 2 → ℝ) h = 4) ∧
+    (∀ h : Fin 2, 0 ≤ (![9 / 32, 3 / 32] : Fin 2 → ℝ) h) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ) (![9 / 32, 3 / 32] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![9 / 32, 3 / 32] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) t) ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ) (![9 / 32, 3 / 32] : Fin 2 → ℝ) 1
+        x' Q' →
+      (∀ t : ℕ, t < 1 → 0 < Q' t) →
+      (∀ t : ℕ, t < 1 → (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) t = Q' t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![9 / 32, 3 / 32] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t = x' t := by
+  have hex : ex (4 : ℝ) = -3 / 4 := by norm_num [ex]
+  have hpow : (16 : ℝ) ^ (-3 / 4 : ℝ) = 1 / 8 := by
+    rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((4 : ℕ) : ℝ) * (-3 / 4) = -3 by norm_num,
+      show (-3 : ℝ) = -((3 : ℕ) : ℝ) by norm_num,
+      Real.rpow_neg (by norm_num), Real.rpow_natCast]
+    norm_num
+  have hsav : savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0 =
+      (![1 / 9, 1 / 3] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (1 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 9, 1 / 3] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (4 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (4 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 9, 1 / 3] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hE : IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ)
+      (![9 / 32, 3 / 32] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![9 / 32, 3 / 32] : Fin 2 → ℝ) else (![1 / 2, 1 / 2] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![1 / 2, 1 / 2] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0) (![9 / 32, 3 / 32] : Fin 2 → ℝ)
+      rw [hsav]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (16 : ℝ) = 1 / B (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0)
+        (![9 / 32, 3 / 32] : Fin 2 → ℝ)
+      rw [hsav]
+      norm_num [B, Fin.sum_univ_two]
+  have hQ : ∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) t :=
+    fun t ht => by interval_cases t <;> norm_num
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by fin_cases h <;> norm_num, hE, hQ, fun x' Q' hE' hQ' => ?_⟩
+  exact unique_noissuance_two (2 : ℝ) (6 / 7) 4 1 4 (![1, 4] : Fin 2 → ℝ) (![9 / 32, 3 / 32] : Fin 2 → ℝ) (by norm_num) (by norm_num)
+    (by norm_num) (fun h => by fin_cases h <;> norm_num)
+    (fun h => by fin_cases h <;> norm_num) 1 _ x' _ Q' hE hE' hQ hQ'
+
+/-- NEGATIVE for `unique_noissuance_two`, dropping the named hypothesis
+`hx0 : ∀ h, 0 ≤ x0 h`. The same economy with signed starting
+distribution `![51 / 14, -115 / 112]` satisfies every other hypothesis
+and has two equilibria with positive returns: return `16` with saving
+rates `![1 / 9, 1 / 3]` and aggregate saving `1 / 16`, and return `1`
+with saving rates `![1 / 2, 4 / 5]` and aggregate saving `1`. So uniqueness of the return fails. -/
+theorem unique_noissuance_two_NEGATIVE :
+    (1 < (4 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ ((1 : ℝ) ≤ 4) ∧
+    (∀ h : Fin 2, (![1, 4] : Fin 2 → ℝ) h = 1 ∨ (![1, 4] : Fin 2 → ℝ) h = 4) ∧
+    ¬ (∀ h : Fin 2, 0 ≤ (![51 / 14, -115 / 112] : Fin 2 → ℝ) h) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ) (![51 / 14, -115 / 112] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![51 / 28, -23 / 28] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) ∧
+    IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ) (![51 / 14, -115 / 112] : Fin 2 → ℝ) 1
+      (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![136 / 21, -115 / 21] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+    (∀ t : ℕ, t < 1 → 0 < (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) t) ∧
+    ¬ ((∀ t : ℕ, t < 1 → (fun _ : ℕ => (1 : ℝ)) t = (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) t) ∧
+      ∀ t : ℕ, t ≤ 1 → (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![51 / 28, -23 / 28] : Fin 2 → ℝ)) t = (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![136 / 21, -115 / 21] : Fin 2 → ℝ)) t) := by
+  have hex : ex (4 : ℝ) = -3 / 4 := by norm_num [ex]
+  have hpow : (16 : ℝ) ^ (-3 / 4 : ℝ) = 1 / 8 := by
+    rw [show (16 : ℝ) = (2 : ℝ) ^ (4 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((4 : ℕ) : ℝ) * (-3 / 4) = -3 by norm_num,
+      show (-3 : ℝ) = -((3 : ℕ) : ℝ) by norm_num,
+      Real.rpow_neg (by norm_num), Real.rpow_natCast]
+    norm_num
+  have hsavB : savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0 =
+      (![1 / 2, 4 / 5] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (1 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (1 : ℝ) * (1 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 2, 4 / 5] : Fin 2 → ℝ) 0
+      norm_num [hex]
+    · show (4 : ℝ) * (1 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (4 : ℝ) * (1 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 2, 4 / 5] : Fin 2 → ℝ) 1
+      norm_num [hex]
+  have hEB : IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ)
+      (![51 / 14, -115 / 112] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![51 / 28, -23 / 28] : Fin 2 → ℝ)) (fun _ : ℕ => (1 : ℝ)) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![51 / 28, -23 / 28] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0) (![51 / 14, -115 / 112] : Fin 2 → ℝ)
+      rw [hsavB]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (1 : ℝ) = 1 / B (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun _ : ℕ => (1 : ℝ)) 0)
+        (![51 / 14, -115 / 112] : Fin 2 → ℝ)
+      rw [hsavB]
+      norm_num [B, Fin.sum_univ_two]
+  have hsavA : savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0 =
+      (![1 / 9, 1 / 3] : Fin 2 → ℝ) := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (1 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 9, 1 / 3] : Fin 2 → ℝ) 0
+      norm_num [hex, hpow]
+    · show (4 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0) /
+          (1 + (4 : ℝ) * (16 : ℝ) ^ ex (4) * (1 + 0)) =
+        (![1 / 9, 1 / 3] : Fin 2 → ℝ) 1
+      norm_num [hex, hpow]
+  have hEA : IsEqN (0 : ℝ) 2 (6 / 7) (4) (![1, 4] : Fin 2 → ℝ)
+      (![51 / 14, -115 / 112] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (![51 / 14, -115 / 112] : Fin 2 → ℝ) else (![136 / 21, -115 / 21] : Fin 2 → ℝ)) (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    refine ⟨?_, ?_⟩
+    · show (![136 / 21, -115 / 21] : Fin 2 → ℝ) = T (0 : ℝ) 2 (6 / 7)
+        (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0) (![51 / 14, -115 / 112] : Fin 2 → ℝ)
+      rw [hsavA]
+      funext h
+      fin_cases h <;> norm_num [T, amp, B, Fin.sum_univ_two]
+    · show (16 : ℝ) = 1 / B (savN (4 : ℝ) (![1, 4] : Fin 2 → ℝ) 1 (fun t : ℕ => if t = 0 then (16 : ℝ) else 1) 0)
+        (![51 / 14, -115 / 112] : Fin 2 → ℝ)
+      rw [hsavA]
+      norm_num [B, Fin.sum_univ_two]
+  refine ⟨by norm_num, by norm_num, by norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by have h1 := h 1; norm_num at h1, hEB, hEA,
+    fun t ht => by interval_cases t <;> norm_num,
+    fun t ht => by interval_cases t <;> norm_num, fun h => ?_⟩
+  have h0 := h.1 0 (by norm_num)
+  norm_num at h0
+
 end PathUniquenessTwoClass
 
 #print axioms PathUniquenessTwoClass.back_nonneg
@@ -511,3 +661,5 @@ end PathUniquenessTwoClass
 #print axioms PathUniquenessTwoClass.key
 #print axioms PathUniquenessTwoClass.unique_fix_two
 #print axioms PathUniquenessTwoClass.unique_noissuance_two
+#print axioms PathUniquenessTwoClass.witness_unique_noissuance_two
+#print axioms PathUniquenessTwoClass.unique_noissuance_two_NEGATIVE

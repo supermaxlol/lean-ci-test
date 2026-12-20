@@ -735,6 +735,63 @@ theorem mantel_any_endow (Z : (S → ℝ) → S → ℝ) (P : Set (S → ℝ)) (
     exact key
 
 
+/-- **Stage 323 witness.**  Concrete one-good instance applying the headline
+`mantel_any_endow`: zero excess demand, the singleton price set containing the
+constant price `1`, `ε = 1`, endowment floor `η = 1`.  The conclusion is the
+existence of `A` and a positive scale `λ` such that for every endowment profile
+bounded below by `1`, `λ Z` is the aggregate excess demand of nonnegative,
+budget-exhausting consumers whose bundles uniquely maximize their utilities; it
+is not a supplied hypothesis.  Composition with stage 325's scale bound (a
+different module; this file imports only Mathlib) is OPEN here. -/
+theorem stage323_witness_mantel_any_endow :
+    ∃ A lam : ℝ, 0 < lam ∧
+      ∀ e : Fin 1 → Fin 1 → ℝ, (∀ k i, (1 : ℝ) ≤ e k i) →
+        ∀ p ∈ ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)),
+          (∀ s, ∑ k, (consL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A e lam k p s -
+            e k s) = lam * (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) p s) ∧
+          (∀ k i, 0 ≤ consL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A e lam k p i) ∧
+          (∀ k, dot p (consL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A e lam k p) =
+            dot p (e k)) ∧
+          (∀ k c, dot p c ≤ dot p (e k) →
+            c ≠ consL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A e lam k p →
+            UL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A
+                ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)) e lam k c <
+              UL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A
+                ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)) e lam k
+                (consL (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) A e lam k p)) :=
+  mantel_any_endow (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ))
+    ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)) 1 (by norm_num)
+    isCompact_singleton continuousOn_const
+    (fun p hp => by
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      simp)
+    (fun p hp s => by
+      rw [Set.mem_singleton_iff] at hp
+      subst hp
+      norm_num)
+    (fun p hp => by simp)
+    1 (by norm_num)
+
+/-- **Stage 323 NEGATIVE, dropping the named hypothesis
+`hW : ∑ s, p s * Z p s = 0` (Walras' law) of `decomposition`, the aggregate
+identity underlying `mantel_any_endow`.**  Same one-good model: the normalised
+price `p = 1` satisfies the retained hypothesis `∑ s, p s ^ 2 = 1`, but the
+constant excess demand `Z = 1` violates Walras' law (`1 * 1 ≠ 0`) and the trades
+do not add up to `Z p` (they sum to `0 ≠ 1`).  Walras' law is necessary, not a
+convenience. -/
+theorem stage323_negative_drop_hW :
+    (∑ s, (fun _ : Fin 1 => (1 : ℝ)) s ^ 2 = 1) ∧
+    (¬ ∑ s, (fun _ : Fin 1 => (1 : ℝ)) s *
+      (fun _ : Fin 1 → ℝ => fun _ : Fin 1 => (1 : ℝ))
+        (fun _ : Fin 1 => (1 : ℝ)) s = 0) ∧
+    ¬ (∑ k, xd (fun _ : Fin 1 → ℝ => fun _ : Fin 1 => (1 : ℝ)) 0 k
+        (fun _ : Fin 1 => (1 : ℝ)) 0 =
+      (fun _ : Fin 1 → ℝ => fun _ : Fin 1 => (1 : ℝ))
+        (fun _ : Fin 1 => (1 : ℝ)) 0) := by
+  refine ⟨by norm_num [Fin.sum_univ_one], by norm_num [Fin.sum_univ_one],
+    by norm_num [xd, alpha, dir, Fin.sum_univ_one]⟩
+
 end MantelEndow
 
 end
@@ -755,3 +812,5 @@ end
 #print axioms MantelEndow.mantel_endow
 #print axioms MantelEndow.dot_affine
 #print axioms MantelEndow.mantel_any_endow
+#print axioms MantelEndow.stage323_witness_mantel_any_endow
+#print axioms MantelEndow.stage323_negative_drop_hW
