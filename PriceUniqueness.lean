@@ -81,9 +81,106 @@ theorem price_proportional (π p Y : S → ℝ) (u m h : ℝ → ℝ) (w : ℝ)
   apply mul_left_cancel₀ hh
   linear_combination -h1
 
+/-- Witness for `price_proportional`: log utility, probabilities `1/2, 1/2`,
+output `2, 4`, share `w = 1/2`, prices `![1/4, 1/8]`. Optimality of the
+share bundle is proved from the log supergradient inequality, then the
+headline is applied at states `0` and `1`. -/
+theorem witness_price_proportional :
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧ (0 : ℝ) < 1 / 2 ∧
+    (∀ y : ℝ, 0 < y → HasDerivAt Real.log (1 / y) y) ∧
+    (∀ y : ℝ, 0 < y → 1 / (1 / 2 * y) = 1 / (1 / 2 : ℝ) * (1 / y)) ∧
+    1 / (1 / 2 : ℝ) ≠ 0 ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r)) ∧
+    (![1 / 4, 1 / 8] : Fin 2 → ℝ) 0
+        * ((![1 / 2, 1 / 2] : Fin 2 → ℝ) 1 * (1 / (![2, 4] : Fin 2 → ℝ) 1))
+      = (![1 / 4, 1 / 8] : Fin 2 → ℝ) 1
+        * ((![1 / 2, 1 / 2] : Fin 2 → ℝ) 0 * (1 / (![2, 4] : Fin 2 → ℝ) 0)) := by
+  have hp : ∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hu : ∀ y : ℝ, 0 < y → HasDerivAt Real.log (1 / y) y := by
+    intro y hy
+    rw [one_div]
+    exact Real.hasDerivAt_log hy.ne'
+  have hhom : ∀ y : ℝ, 0 < y → 1 / (1 / 2 * y) = 1 / (1 / 2 : ℝ) * (1 / y) := by
+    intro y hy; field_simp
+  have hlog : ∀ a b : ℝ, 0 < a → 0 < b →
+      Real.log a ≤ Real.log b + 1 / b * (a - b) := by
+    intro a b ha hb
+    have h1 := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    rw [Real.log_div ha.ne' hb.ne'] at h1
+    have e : 1 / b * (a - b) = a / b - 1 := by field_simp
+    linarith
+  have hopt : ∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) := by
+    intro x' hx' hbud'
+    have g0 := hlog (x' 0) 1 (hx' 0) one_pos
+    have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud' ⊢
+    norm_num at hbud' g0 g1 ⊢
+    linarith
+  exact ⟨hp, hY, by norm_num, hu, hhom, by norm_num, hopt,
+    price_proportional _ _ _ Real.log (fun y => 1 / y) (fun v => 1 / v) (1 / 2)
+      hp hY (by norm_num) hu hhom (by norm_num) hopt 0 1⟩
+
+/-- NEGATIVE for `price_proportional`, dropping the named hypothesis `hu`
+(`m` is the derivative of `u`). Same probabilities, output, share and
+prices, and the share bundle is still optimal for log utility, but with
+the wrong marginal utility `m = h = 1` the proportionality conclusion
+fails. -/
+theorem price_proportional_NEGATIVE :
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧ (0 : ℝ) < 1 / 2 ∧
+    ¬ (∀ y : ℝ, 0 < y → HasDerivAt Real.log 1 y) ∧
+    (∀ y : ℝ, 0 < y → (1 : ℝ) = 1 * 1) ∧ (1 : ℝ) ≠ 0 ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r)) ∧
+    ¬ (![1 / 4, 1 / 8] : Fin 2 → ℝ) 0
+        * ((![1 / 2, 1 / 2] : Fin 2 → ℝ) 1 * 1)
+      = (![1 / 4, 1 / 8] : Fin 2 → ℝ) 1
+        * ((![1 / 2, 1 / 2] : Fin 2 → ℝ) 0 * 1) := by
+  have hlog : ∀ a b : ℝ, 0 < a → 0 < b →
+      Real.log a ≤ Real.log b + 1 / b * (a - b) := by
+    intro a b ha hb
+    have h1 := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    rw [Real.log_div ha.ne' hb.ne'] at h1
+    have e : 1 / b * (a - b) = a / b - 1 := by field_simp
+    linarith
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num, by norm_num, ?_,
+    fun y _ => by norm_num, by norm_num, ?_, by norm_num⟩
+  · intro hu
+    have h1 := hu 2 (by norm_num)
+    have h2 := Real.hasDerivAt_log (show (2 : ℝ) ≠ 0 by norm_num)
+    have h3 := h1.unique h2
+    norm_num at h3
+  · intro x' hx' hbud'
+    have g0 := hlog (x' 0) 1 (hx' 0) one_pos
+    have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud' ⊢
+    norm_num at hbud' g0 g1 ⊢
+    linarith
+
 end PriceUniqueness
 
 end
 
 #print axioms PriceUniqueness.foc
 #print axioms PriceUniqueness.price_proportional
+#print axioms PriceUniqueness.witness_price_proportional
+#print axioms PriceUniqueness.price_proportional_NEGATIVE
