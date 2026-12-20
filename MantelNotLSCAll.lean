@@ -1027,7 +1027,7 @@ theorem mantel_not_lsc_compact_NEGATIVE :
           ext w
           simp [Aset]
         rw [hA, convexHull_empty] at hz
-        exact absurd hz (Set.not_mem_empty z)
+        exact absurd hz (Set.notMem_empty z)
       · exact h2
     have hle : sInf (lev (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2))
         (0 : Fin 2) (∅ : Set (Fin 2 → ℝ)) y) ≤ 2 :=
@@ -1040,8 +1040,8 @@ theorem mantel_not_lsc_compact_NEGATIVE :
   have hfun : uu (alpha (fun _ => (![4, -3] : Fin 2 → ℝ)) 0 (0 : Fin 2)) (0 : Fin 2)
       (∅ : Set (Fin 2 → ℝ)) = fun _ => (-2 : ℝ) := funext hconst
   refine ⟨isCompact_empty, continuousOn_const,
-    fun q hq => (Set.not_mem_empty q hq).elim,
-    fun q hq => (Set.not_mem_empty q hq).elim,
+    fun q hq => (Set.notMem_empty q hq).elim,
+    fun q hq => (Set.notMem_empty q hq).elim,
     fun h => h.ne_empty rfl, ?_⟩
   rw [hfun]
   exact continuous_const.lowerSemicontinuous
