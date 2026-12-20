@@ -329,7 +329,7 @@ theorem wilson_converse_all_NEGATIVE :
     · intro Y _
       simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
     · intro Y _
-      simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
+      simpa [Pi.neg_def] using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
   have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
