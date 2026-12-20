@@ -157,6 +157,42 @@ theorem debt_beats_share :
 
 end Example
 
+/-- **Stage 321 witness.**  Concrete binary-output instance applying the headline
+`tt_feasible_iff`: `pH = 1 / 2`, `pL = 1 / 4`, success output `Y = 4`, effort cost
+`κ = 1 / 2`, principal `I = 1`, at the boundary
+`pH * (Y - κ / (pH - pL)) = 1`.  The conclusion is existence of a limited-liability
+repayment that is incentive compatible and breaks even, not a supplied hypothesis. -/
+theorem stage321_witness_tt_feasible :
+    ∃ R, 0 ≤ R ∧ R ≤ 4 ∧ ttIC (1 / 2) (1 / 4) 4 R (1 / 2) ∧
+      (1 : ℝ) ≤ (1 / 2) * R :=
+  (tt_feasible_iff (1 / 2) (1 / 4) 4 (1 / 2) 1 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)).2 (by norm_num)
+
+/-- **Stage 321 NEGATIVE, dropping the named hypothesis
+`hLL : ∀ s, R s ≤ y s` of `pledgeable_bound`.**  Same finite-outcome model with two
+outcomes: `πH = ![0, 1]`, `πL = ![1, 0]`, `y = ![0, 10]`, `R = ![10, 10]`,
+`κ = 1`, `I = 10`.  The retained hypotheses hold (`πL` is nonnegative, incentive
+compatibility holds since the shirking payoff is `-10 ≤ -1`, and
+`I ≤ Ex πH R = 10`), but limited liability fails at state `0` (`10 ≤ 0` is false)
+and the pledgeable-income conclusion `10 ≤ Ex πH y - κ = 9` fails.  Composition
+with a general-finite-outcome optimal-contract result is OPEN here. -/
+theorem stage321_negative_drop_hLL :
+    (∀ s, 0 ≤ (![1, 0] : Fin 2 → ℝ) s) ∧
+      IC (![0, 1] : Fin 2 → ℝ) (![1, 0] : Fin 2 → ℝ) (![0, 10] : Fin 2 → ℝ)
+        (![10, 10] : Fin 2 → ℝ) 1 ∧
+      (10 : ℝ) ≤ Ex (![0, 1] : Fin 2 → ℝ) (![10, 10] : Fin 2 → ℝ) ∧
+      (¬ ∀ s, (![10, 10] : Fin 2 → ℝ) s ≤ (![0, 10] : Fin 2 → ℝ) s) ∧
+      ¬ ((10 : ℝ) ≤ Ex (![0, 1] : Fin 2 → ℝ) (![0, 10] : Fin 2 → ℝ) - 1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro s
+    fin_cases s <;> norm_num
+  · norm_num [IC, Ex, Fin.sum_univ_two]
+  · norm_num [Ex, Fin.sum_univ_two]
+  · intro h
+    have h0 := h 0
+    norm_num at h0
+  · norm_num [Ex, Fin.sum_univ_two]
+
 end MoralHazardLL
 
 end
@@ -171,3 +207,5 @@ end
 #print axioms MoralHazardLL.tt_min_rent
 #print axioms MoralHazardLL.tt_share_equiv
 #print axioms MoralHazardLL.debt_beats_share
+#print axioms MoralHazardLL.stage321_witness_tt_feasible
+#print axioms MoralHazardLL.stage321_negative_drop_hLL
