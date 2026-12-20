@@ -228,7 +228,7 @@ theorem wilson_converse_all_witness :
   have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+    simpa [neg_div] using (hasDerivAt_neg' Y).div_const (2 : ℝ)
   have hf : ∀ i : Fin 2, ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       (![1, 1] : Fin 2 → ℝ) i
           * (![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i
@@ -266,7 +266,7 @@ theorem wilson_converse_all_witness :
 /-- NEGATIVE for `wilson_converse_all`, dropping the named efficiency
 hypothesis `hf`. Household `0` is as in the witness. Household `1` instead
 has marginal utility `-exp x`, derivative `-exp x`, constant risk tolerance
-`1`, so cautiousness `0` against household `0`'s `-1`. Every other
+`-1`, so cautiousness `0` against household `0`'s `-1`. Every other
 hypothesis holds, `hf` fails for household `1` at `Y = 0`, and the common
 cautiousness conclusion fails. -/
 theorem wilson_converse_all_NEGATIVE :
@@ -291,11 +291,11 @@ theorem wilson_converse_all_NEGATIVE :
             ((![1 / 4, 1 / 2] : Fin 2 → ℝ) i * Y
               + (![0, 0] : Fin 2 → ℝ) i)
         = (fun Y : ℝ => -(Y / 2)) Y) ∧
-    (∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+    (∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
         * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x) ∧
     (∀ (i : Fin 2) (x : ℝ),
-      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
+      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
         ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i x) x) ∧
     ¬ ∀ (i j : Fin 2), ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       (![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i
@@ -329,13 +329,12 @@ theorem wilson_converse_all_NEGATIVE :
     · intro Y _
       simpa using (hasDerivAt_id' (1 / 4 * Y + 0)).const_mul (-2 : ℝ)
     · intro Y _
-      simpa using (hasDerivAt_neg' (Real.exp (1 / 2 * Y + 0))).comp (1 / 2 * Y + 0)
-        (Real.hasDerivAt_exp (1 / 2 * Y + 0))
+      simpa using (Real.hasDerivAt_exp (1 / 2 * Y + 0)).neg
   have hμ : ∀ (Y : ℝ), Y ∈ (Set.univ : Set ℝ) →
       HasDerivAt (fun Y : ℝ => -(Y / 2)) ((fun _ : ℝ => (-1 / 2 : ℝ)) Y) Y := by
     intro Y _
-    simpa using (hasDerivAt_neg' Y).div_const (2 : ℝ)
-  have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
+    simpa [neg_div] using (hasDerivAt_neg' Y).div_const (2 : ℝ)
+  have hT : ∀ (i : Fin 2) (x : ℝ), (![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
         * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x := by
     intro i x
@@ -343,13 +342,13 @@ theorem wilson_converse_all_NEGATIVE :
       simp <;>
       ring
   have hT' : ∀ (i : Fin 2) (x : ℝ),
-      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
+      HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
         ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i x)
         x := by
     intro i x
     fin_cases i
     · simpa using hasDerivAt_neg' x
-    · simpa using hasDerivAt_const x (1 : ℝ)
+    · simpa using hasDerivAt_const x (-1 : ℝ)
   refine ⟨isOpen_univ, hlam, hb, hh, hg, hμ, ?_, hT, hT', ?_⟩
   · intro h
     have := h (1 : Fin 2) (0 : ℝ) (Set.mem_univ (0 : ℝ))

@@ -1315,7 +1315,7 @@ theorem exact_equilibrium_NEGATIVE :
       simp [val, Fin.sum_univ_two]
       linarith
     have hval : val p ![1 / p 0, 0] = 1 := by
-      simp [val, Fin.sum_univ_two, mul_one_div_cancel (hpos 0).ne']
+      simp [val, Fin.sum_univ_two, mul_inv_cancel₀ (hpos 0).ne']
     have hmem : ![1 / p 0, 0]
         ∈ budgetU p (val p (E.ω 0) + ∑ j : Fin 1, E.θ 0 j * val p (y j)) := by
       refine ⟨Fin.forall_fin_two.2 ⟨(one_div_pos.2 (hpos 0)).le, le_rfl⟩, ?_⟩
