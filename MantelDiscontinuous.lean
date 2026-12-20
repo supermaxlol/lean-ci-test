@@ -491,6 +491,50 @@ theorem util_not_continuous (i : S) : ¬ ContinuousAt (util i) 0 := by
   have h4 := tendsto_nhds_unique tendsto_const_nhds h2
   linarith [util_zero_neg i]
 
+
+/-- Non-vacuity witness for `util_not_continuous`. Two goods, agent `0`:
+the trade `![1, 0]` is non-negative and positive in good `0`, so its
+utility is the top value `0`; the zero trade has strictly negative
+utility; and `util 0` is not continuous at `0`. The three stage headlines
+are applied. -/
+theorem util_not_continuous_witness :
+    (∀ s : Fin 2, 0 ≤ (![1, 0] : Fin 2 → ℝ) s) ∧
+    (0 : ℝ) < (![1, 0] : Fin 2 → ℝ) (0 : Fin 2) ∧
+    util (0 : Fin 2) (![1, 0] : Fin 2 → ℝ) = 0 ∧
+    util (0 : Fin 2) (0 : Fin 2 → ℝ) < 0 ∧
+    ¬ ContinuousAt (util (0 : Fin 2)) (0 : Fin 2 → ℝ) := by
+  have hw : ∀ s : Fin 2, 0 ≤ (![1, 0] : Fin 2 → ℝ) s := by
+    intro (s : Fin 2)
+    fin_cases s <;> norm_num
+  exact ⟨hw, by norm_num,
+    util_unaffordable (0 : Fin 2) (0 : Fin 2) (![1, 0] : Fin 2 → ℝ) hw
+      (by norm_num),
+    util_zero_neg (0 : Fin 2), util_not_continuous (0 : Fin 2)⟩
+
+/-- NEGATIVE, named for the lexical audit: the discontinuity mechanism in
+one statement. Arbitrarily small positive trades keep utility `0` (the
+top value, by `util_unaffordable`) while the zero trade has strictly
+negative utility, so continuity at the zero trade fails. This packages
+`util_unaffordable`, `util_zero_neg` and `util_not_continuous`; it is not
+a new claim beyond them. -/
+theorem util_not_continuous_NEGATIVE :
+    (∀ ε : ℝ, 0 < ε →
+      util (0 : Fin 2)
+        (fun s : Fin 2 => ε * (if s = (0 : Fin 2) then (1 : ℝ) else (0 : ℝ)))
+        = 0) ∧
+    util (0 : Fin 2) (0 : Fin 2 → ℝ) < 0 ∧
+    ¬ ContinuousAt (util (0 : Fin 2)) (0 : Fin 2 → ℝ) := by
+  refine ⟨fun (ε : ℝ) (hε : 0 < ε) =>
+      util_unaffordable (0 : Fin 2) (0 : Fin 2)
+        (fun s : Fin 2 => ε * (if s = (0 : Fin 2) then (1 : ℝ) else (0 : ℝ)))
+        ?_ ?_,
+    util_zero_neg (0 : Fin 2),
+    util_not_continuous (0 : Fin 2)⟩
+  · intro (s : Fin 2)
+    split_ifs <;> positivity
+  · show (0 : ℝ) < ε * (if (0 : Fin 2) = (0 : Fin 2) then (1 : ℝ) else (0 : ℝ))
+    simpa using hε
+
 end Mantel
 
 end
@@ -498,3 +542,5 @@ end
 #print axioms Mantel.util_unaffordable
 #print axioms Mantel.util_zero_neg
 #print axioms Mantel.util_not_continuous
+#print axioms Mantel.util_not_continuous_witness
+#print axioms Mantel.util_not_continuous_NEGATIVE
