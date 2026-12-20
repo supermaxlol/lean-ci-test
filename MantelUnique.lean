@@ -441,6 +441,137 @@ theorem mantel_unique (Z : (S → ℝ) → S → ℝ) (P : Set (S → ℝ)) (ε 
   exact unique_demand (alpha Z (B / ε + 1) k) k P ε ε (B + (B / ε + 1)) hε hε hu hpos ha p hp
     (hcont k p hp) y hy hne
 
+/-- Non-vacuity witness for `mantel_unique`. Two goods, the singleton price
+set `{![3 / 5, 4 / 5]}` (unit sphere, every coordinate `≥ 1 / 2`), constant
+excess demand `![4, -3]` bounded by `B = 4` and obeying Walras' law
+`3 / 5 * 4 + 4 / 5 * (-3) = 0`; trade-map continuity is immediate since the
+price set is a singleton. Every hypothesis holds and the headline is
+applied by name. Composition with an earlier stage is OPEN: this module
+imports only Mathlib. -/
+theorem mantel_unique_witness :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 4 ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, p s ^ 2 = 1) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, (1 / 2 : ℝ) ≤ p s) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      |(fun _ => (![4, -3] : Fin 2 → ℝ)) p s| ≤ 4) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      ∑ s, p s * (fun _ => (![4, -3] : Fin 2 → ℝ)) p s = 0) ∧
+    (∀ k, ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ d > 0, ∃ ρ > 0,
+      ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), 1 - ρ < dot p q →
+        ∑ i, |xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k q i
+          - xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p i| ≤ d) ∧
+    ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      (∀ s, ∑ k, xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p s
+        = (fun _ => (![4, -3] : Fin 2 → ℝ)) p s) ∧
+      (∀ k, dot p (xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p) = 0) ∧
+      (∀ k y, dot p y ≤ 0 → y ≠ xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p →
+        uu (alpha (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k) k
+            ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) y
+          < uu (alpha (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k) k
+            ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ))
+            (xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p)) := by
+  have hu : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, p s ^ 2 = 1 := by
+    intro p hp
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    norm_num [Fin.sum_univ_two]
+  have hpos : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      (1 / 2 : ℝ) ≤ p s := by
+    intro p hp s
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    fin_cases s <;> norm_num
+  have hB : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      |(fun _ => (![4, -3] : Fin 2 → ℝ)) p s| ≤ 4 := by
+    intro p _hp s
+    fin_cases s <;> norm_num
+  have hW : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      ∑ s, p s * (fun _ => (![4, -3] : Fin 2 → ℝ)) p s = 0 := by
+    intro p hp
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    norm_num [Fin.sum_univ_two]
+  have hcont : ∀ k, ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ d > 0,
+      ∃ ρ > 0, ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        1 - ρ < dot p q →
+          ∑ i, |xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k q i
+            - xd (fun _ => ![4, -3]) (4 / (1 / 2) + 1) k p i| ≤ d := by
+    intro k p hp d hd
+    refine ⟨1, one_pos, ?_⟩
+    intro q hq _
+    rw [Set.mem_singleton_iff] at hp hq
+    subst hp
+    subst hq
+    simpa using hd.le
+  exact ⟨by norm_num, by norm_num, hu, hpos, hB, hW, hcont,
+    mantel_unique (fun _ => ![4, -3]) {![3 / 5, 4 / 5]} (1 / 2) 4
+      (by norm_num) (by norm_num) hu hpos hB hW hcont⟩
+
+/-- NEGATIVE for `mantel_unique`, dropping the named Walras hypothesis
+`hW`. Same two-good singleton price set, same `ε = 1 / 2`, `B = 4`, but
+constant excess demand `![4, 0]`, whose value at the price is
+`3 / 5 * 4 = 12 / 5 ≠ 0`. Every other hypothesis still holds (bound,
+sphere, positivity, singleton trade-map continuity), yet the headline
+conclusion fails: the trades aggregate to `64 / 25 ≠ 4` in good `0`, since
+budget-balanced trades cannot sum to a demand violating Walras' law. -/
+theorem mantel_unique_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 4 ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, p s ^ 2 = 1) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s, (1 / 2 : ℝ) ≤ p s) ∧
+    (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      |(fun _ => (![4, 0] : Fin 2 → ℝ)) p s| ≤ 4) ∧
+    (∀ k, ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ d > 0, ∃ ρ > 0,
+      ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), 1 - ρ < dot p q →
+        ∑ i, |xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k q i
+          - xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p i| ≤ d) ∧
+    ¬ (∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      ∑ s, p s * (fun _ => (![4, 0] : Fin 2 → ℝ)) p s = 0) ∧
+    ¬ ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+      (∀ s, ∑ k, xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p s
+        = (fun _ => (![4, 0] : Fin 2 → ℝ)) p s) ∧
+      (∀ k, dot p (xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p) = 0) ∧
+      (∀ k y, dot p y ≤ 0 → y ≠ xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p →
+        uu (alpha (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k) k
+            ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)) y
+          < uu (alpha (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k) k
+            ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ))
+            (xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p)) := by
+  have hu : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∑ s, p s ^ 2 = 1 := by
+    intro p hp
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    norm_num [Fin.sum_univ_two]
+  have hpos : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      (1 / 2 : ℝ) ≤ p s := by
+    intro p hp s
+    rw [Set.mem_singleton_iff] at hp
+    subst hp
+    fin_cases s <;> norm_num
+  have hB : ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ s,
+      |(fun _ => (![4, 0] : Fin 2 → ℝ)) p s| ≤ 4 := by
+    intro p _hp s
+    fin_cases s <;> norm_num
+  have hcont : ∀ k, ∀ p ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)), ∀ d > 0,
+      ∃ ρ > 0, ∀ q ∈ ({![3 / 5, 4 / 5]} : Set (Fin 2 → ℝ)),
+        1 - ρ < dot p q →
+          ∑ i, |xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k q i
+            - xd (fun _ => ![4, 0]) (4 / (1 / 2) + 1) k p i| ≤ d := by
+    intro k p hp d hd
+    refine ⟨1, one_pos, ?_⟩
+    intro q hq _
+    rw [Set.mem_singleton_iff] at hp hq
+    subst hp
+    subst hq
+    simpa using hd.le
+  refine ⟨by norm_num, by norm_num, hu, hpos, hB, hcont, ?_, ?_⟩
+  · intro h
+    have h0 := h _ (Set.mem_singleton_iff.2 rfl)
+    norm_num [Fin.sum_univ_two] at h0
+  · intro h
+    obtain ⟨hagg, -, -⟩ := h _ (Set.mem_singleton_iff.2 rfl)
+    have h0 := hagg 0
+    norm_num [xd, alpha, dir, Fin.sum_univ_two] at h0
+
 end MantelUnique
 
 end
@@ -451,3 +582,5 @@ end
 #print axioms MantelUnique.uu_mono
 #print axioms MantelUnique.uu_quasiconcave
 #print axioms MantelUnique.mantel_unique
+#print axioms MantelUnique.mantel_unique_witness
+#print axioms MantelUnique.mantel_unique_NEGATIVE

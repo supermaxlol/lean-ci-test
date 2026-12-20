@@ -540,6 +540,145 @@ theorem crra_equilibrium_is_ownership [Nonempty S] (p : ℝ) (hp1 : p < 1) (hp0 
     (fun w y hw hy => GeneralCRRA.crra_homogeneous p w y hw hy)
     (fun _ hw => (Real.rpow_pos_of_pos hw _).le) hopt
 
+/-- Witness for `crra_equilibrium_is_ownership` at exponent `p = -1`:
+probabilities `1/2, 1/2`, output `2, 4`, ownership prices
+`π s * Y s ^ (-1 - 1)`, allocation `![![1, 2], ![1, 2]]` (half shares).
+Optimality is the inlined stage-268 `share_optimal` with the stage-279
+supergradient inequality, then the headline is applied. -/
+theorem witness_crra_equilibrium_is_ownership :
+    (-1 : ℝ) < 1 ∧ (-1 : ℝ) ≠ 0 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+      * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)) ∧
+    (∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    (∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (-1 : ℝ) * x' s ^ (-1 : ℝ))
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (1 / (-1 : ℝ)
+            * ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) ^ (-1 : ℝ))) ∧
+    ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hq : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+      * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) :=
+    fun s => mul_pos (hπ s) (Real.rpow_pos_of_pos (hY s) _)
+  have hx : ∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s := by
+    intro i s; fin_cases i <;> fin_cases s <;> norm_num
+  have hsum : ∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num [Fin.sum_univ_two]
+  have hopt : ∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (-1 : ℝ) * x' s ^ (-1 : ℝ))
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (1 / (-1 : ℝ)
+            * ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) ^ (-1 : ℝ)) := by
+    intro i x' hx' hbud
+    have hbud' : ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (1 / 2 * (![2, 4] : Fin 2 → ℝ) s) := by
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons] at hbud ⊢
+      fin_cases i <;> norm_num at hbud ⊢ <;> linarith
+    have h := HomotheticOwnership.share_optimal _ _ x'
+      (fun c => 1 / (-1 : ℝ) * c ^ (-1 : ℝ)) (fun y => y ^ ((-1 : ℝ) - 1))
+      (fun v => v ^ ((-1 : ℝ) - 1)) (1 / 2) (fun s => (hπ s).le) hY
+      (by norm_num)
+      (fun a b ha hb => GeneralCRRA.crra_supergradient (-1) a b
+        (by norm_num) (by norm_num) ha hb)
+      (fun y hy => GeneralCRRA.crra_homogeneous (-1) (1 / 2) y (by norm_num) hy)
+      (Real.rpow_pos_of_pos (by norm_num : (0 : ℝ) < 1 / 2) _).le hx' hbud'
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons] at h ⊢
+    fin_cases i <;> norm_num at h ⊢ <;> linarith
+  exact ⟨by norm_num, by norm_num, hπ, hY, hq, hx, hsum, hopt,
+    crra_equilibrium_is_ownership (-1) (by norm_num) (by norm_num) _ _ _
+      _ hπ hY hq hx hsum hopt⟩
+
+/-- NEGATIVE for `crra_equilibrium_is_ownership`, dropping the named
+hypothesis `hsum` (the allocation uses exactly output). Same exponent,
+probabilities, output and ownership prices, but each household holds all
+of output, `![![2, 4], ![2, 4]]`, which is optimal at these prices by the
+inlined stage-268 `share_optimal`. Every other hypothesis holds, but no
+shares summing to one give this allocation. -/
+theorem crra_equilibrium_is_ownership_NEGATIVE :
+    (-1 : ℝ) < 1 ∧ (-1 : ℝ) ≠ 0 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+      * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)) ∧
+    (∀ i s, 0 < (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    ¬ (∀ s, ∑ i, (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i (x' : Fin 2 → ℝ), (∀ s, 0 < x' s) →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s →
+      ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (-1 : ℝ) * x' s ^ (-1 : ℝ))
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (1 / (-1 : ℝ)
+            * ((![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s) ^ (-1 : ℝ))) ∧
+    ¬ ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![2, 4], ![2, 4]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hq : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+      * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) :=
+    fun s => mul_pos (hπ s) (Real.rpow_pos_of_pos (hY s) _)
+  refine ⟨by norm_num, by norm_num, hπ, hY, hq,
+    fun i s => by fin_cases i <;> fin_cases s <;> norm_num, ?_, ?_, ?_⟩
+  · intro hsum
+    have h := hsum 0
+    norm_num [Fin.sum_univ_two] at h
+  · intro i x' hx' hbud
+    have hbud' : ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1) * x' s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![2, 4] : Fin 2 → ℝ) s ^ ((-1 : ℝ) - 1)
+          * (1 * (![2, 4] : Fin 2 → ℝ) s) := by
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.head_cons] at hbud ⊢
+      fin_cases i <;> norm_num at hbud ⊢ <;> linarith
+    have h := HomotheticOwnership.share_optimal _ _ x'
+      (fun c => 1 / (-1 : ℝ) * c ^ (-1 : ℝ)) (fun y => y ^ ((-1 : ℝ) - 1))
+      (fun v => v ^ ((-1 : ℝ) - 1)) 1 (fun s => (hπ s).le) hY one_pos
+      (fun a b ha hb => GeneralCRRA.crra_supergradient (-1) a b
+        (by norm_num) (by norm_num) ha hb)
+      (fun y hy => GeneralCRRA.crra_homogeneous (-1) 1 y one_pos hy)
+      (Real.rpow_pos_of_pos one_pos _).le hx' hbud'
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons] at h ⊢
+    fin_cases i <;> norm_num at h ⊢ <;> linarith
+  · rintro ⟨w, _, hw1, hw⟩
+    have h0 := hw 0 0
+    have h1 := hw 1 0
+    simp only [Fin.sum_univ_two] at hw1
+    norm_num at h0 h1
+    linarith
+
 end CRRAUnique
 
 end
@@ -547,3 +686,5 @@ end
 #print axioms CRRAUnique.bernoulli_pos_strict
 #print axioms CRRAUnique.crra_strict_supergradient_all
 #print axioms CRRAUnique.crra_equilibrium_is_ownership
+#print axioms CRRAUnique.witness_crra_equilibrium_is_ownership
+#print axioms CRRAUnique.crra_equilibrium_is_ownership_NEGATIVE

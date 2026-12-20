@@ -148,6 +148,84 @@ theorem stack_sizing (π X : Ω → ℝ) (B α : ℝ) (hπ : ∀ ω, 0 ≤ π ω
   rw [div_le_iff₀ (pow_pos hd 2)]
   exact hα
 
+/-- Non-vacuity witness for `stack`. Two states with probabilities
+`![1 / 4, 3 / 4]` and pooled loss `![0, 4]`, so `Ex = 3` and `Var = 3`,
+matching the pool variance `ρ v + (1 - ρ) v / N` at `ρ = 1 / 2`, `v = 4`,
+`N = 2`. Principal `I = 10`, buffer components `κ = 5`, `c = 1`,
+`a = 1 / 2 ≤ θ = 1`, `k = 1`, `h = 1 / 2`, `C = 2`, so the `θ`-sized
+buffer is `6 > Ex = 3`. Every hypothesis holds and the headline is applied
+by name. Composition with an earlier stage is OPEN: this module imports
+only Mathlib, so stages 301/304/305/308/310 enter only as parameters. -/
+theorem stack_witness :
+    (∀ ω, 0 ≤ (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω) ∧
+    (∑ ω, (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω = 1) ∧
+    (0 : ℝ) ≤ 1 ∧ (1 / 2 : ℝ) ≤ 1 ∧
+    Ex ![1 / 4, 3 / 4] ![0, 4] < buffer 5 1 1 1 (1 / 2) 2 ∧
+    Var ![1 / 4, 3 / 4] ![0, 4]
+      = 1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ) ∧
+    (∀ ω, receipts 10 ![0, 4] (buffer 5 1 (1 / 2) 1 (1 / 2) 2) ω ≤ 10) ∧
+    (∀ ω, (![0, 4] : Fin 2 → ℝ) ω ≤ buffer 5 1 (1 / 2) 1 (1 / 2) 2 →
+      receipts 10 ![0, 4] (buffer 5 1 (1 / 2) 1 (1 / 2) 2) ω = 10) ∧
+    failProb ![1 / 4, 3 / 4] ![0, 4] (buffer 5 1 (1 / 2) 1 (1 / 2) 2) ≤
+      (1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ))
+        / (buffer 5 1 1 1 (1 / 2) 2 - Ex ![1 / 4, 3 / 4] ![0, 4]) ^ 2 ∧
+    10 - Ex ![1 / 4, 3 / 4]
+        (receipts 10 ![0, 4] (buffer 5 1 (1 / 2) 1 (1 / 2) 2)) ≤
+      (1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ))
+        / (buffer 5 1 1 1 (1 / 2) 2 - Ex ![1 / 4, 3 / 4] ![0, 4]) := by
+  have hπ : ∀ ω, 0 ≤ (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have h1 : ∑ ω, (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hcover : Ex ![1 / 4, 3 / 4] ![0, 4] < buffer 5 1 1 1 (1 / 2) 2 := by
+    norm_num [Ex, buffer, Fin.sum_univ_two]
+  have hpool : Var ![1 / 4, 3 / 4] ![0, 4]
+      = 1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ) := by
+    norm_num [Var, Ex, Fin.sum_univ_two]
+  exact ⟨hπ, h1, by norm_num, by norm_num, hcover, hpool,
+    stack ![1 / 4, 3 / 4] ![0, 4] 10 5 1 (1 / 2) 1 1 (1 / 2) 2 (1 / 2) 4 2
+      hπ h1 (by norm_num) (by norm_num) hcover hpool⟩
+
+/-- NEGATIVE for `stack`, dropping the named hypothesis `ha : a ≤ θ`.
+Same two-state pool (`Ex = 3`, `Var = 3`), same buffer components and
+`θ = 1`, so the `θ`-sized buffer `6` still exceeds the mean loss and every
+other hypothesis holds; but the actual audit probability is `a = 10 > θ`,
+so verification cost eats the buffer down to `-3`. The lender then fails
+to be repaid in full in both states (failure probability `1`), while the
+headline bound is `3 / (6 - 3) ^ 2 = 1 / 3`: the conclusion fails, so
+sizing at `θ` is conservative only when `a ≤ θ`. -/
+theorem stack_NEGATIVE :
+    (∀ ω, 0 ≤ (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω) ∧
+    (∑ ω, (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω = 1) ∧
+    (0 : ℝ) ≤ 1 ∧ ¬ (10 : ℝ) ≤ 1 ∧
+    Ex ![1 / 4, 3 / 4] ![0, 4] < buffer 5 1 1 1 (1 / 2) 2 ∧
+    Var ![1 / 4, 3 / 4] ![0, 4]
+      = 1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ) ∧
+    ¬ ((∀ ω, receipts 10 ![0, 4] (buffer 5 1 10 1 (1 / 2) 2) ω ≤ 10) ∧
+      (∀ ω, (![0, 4] : Fin 2 → ℝ) ω ≤ buffer 5 1 10 1 (1 / 2) 2 →
+        receipts 10 ![0, 4] (buffer 5 1 10 1 (1 / 2) 2) ω = 10) ∧
+      failProb ![1 / 4, 3 / 4] ![0, 4] (buffer 5 1 10 1 (1 / 2) 2) ≤
+        (1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ))
+          / (buffer 5 1 1 1 (1 / 2) 2 - Ex ![1 / 4, 3 / 4] ![0, 4]) ^ 2 ∧
+      10 - Ex ![1 / 4, 3 / 4]
+          (receipts 10 ![0, 4] (buffer 5 1 10 1 (1 / 2) 2)) ≤
+        (1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ))
+          / (buffer 5 1 1 1 (1 / 2) 2 - Ex ![1 / 4, 3 / 4] ![0, 4])) := by
+  have hπ : ∀ ω, 0 ≤ (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω := by
+    intro ω
+    fin_cases ω <;> norm_num
+  have h1 : ∑ ω, (![1 / 4, 3 / 4] : Fin 2 → ℝ) ω = 1 := by
+    norm_num [Fin.sum_univ_two]
+  have hcover : Ex ![1 / 4, 3 / 4] ![0, 4] < buffer 5 1 1 1 (1 / 2) 2 := by
+    norm_num [Ex, buffer, Fin.sum_univ_two]
+  have hpool : Var ![1 / 4, 3 / 4] ![0, 4]
+      = 1 / 2 * 4 + (1 - 1 / 2) * 4 / ((2 : ℕ) : ℝ) := by
+    norm_num [Var, Ex, Fin.sum_univ_two]
+  refine ⟨hπ, h1, by norm_num, by norm_num, hcover, hpool, ?_⟩
+  rintro ⟨-, -, hfail, -⟩
+  norm_num [failProb, buffer, Ex, Fin.sum_univ_two] at hfail
+
 end IntermediationStack
 
 end
@@ -162,3 +240,5 @@ end
 #print axioms IntermediationStack.stack
 #print axioms IntermediationStack.stack_limit
 #print axioms IntermediationStack.stack_sizing
+#print axioms IntermediationStack.stack_witness
+#print axioms IntermediationStack.stack_NEGATIVE
