@@ -231,6 +231,255 @@ theorem unique_log (g σ c : ℝ) (b x0 : H → ℝ) (N : ℕ) (x x' : ℕ → H
   refine ⟨fun t ht => ?_, hx⟩
   rw [(hE'.2 t ht).2, (hE.2 t ht).2, hsav t, hx t ht.le]
 
+/-- Non-vacuity witness for `ordered_unique`: two households with patience
+factors `1` and `2`, `γ = 1 / 2` (so `ex γ = 1`, gross substitutes),
+`g = 1`, `σ = 2`, `c = 6 / 7` (so `amp = 0`), horizon `2`, starting
+distribution `(1, 2)` and the explicit equilibrium with returns
+`(1 / 2, 1)`: date-`0` saving rates are `(1 / 2, 3 / 4)`, so aggregate
+saving is `2`; date-`1` rates are `(1 / 2, 2 / 3)` at distribution
+`(6 / 7, 6 / 7)`, so aggregate saving is `1`. Every hypothesis is checked,
+the equilibrium is verified, and the headline is applied against an
+arbitrary second equilibrium whose returns lie weakly above. -/
+theorem witness_ordered_unique :
+    IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(1 : ℝ), 2] 2
+      (fun t => if t = 0 then ![(1 : ℝ), 2] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 1 / 2 else 1) ∧
+    (∀ j < 2, 0 < (fun t => if t = 0 then (1 / 2 : ℝ) else 1) j) ∧
+    (∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h) ∧
+    (∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h) ∧
+    (0 ≤ (1 : ℝ)) ∧ (0 ≤ amp 1 2) ∧ (0 ≤ 1 * 2 * (6 / 7 : ℝ)) ∧
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(1 : ℝ), 2] 2 x' Q' →
+      (∀ j < 2, (fun t => if t = 0 then (1 / 2 : ℝ) else 1) j ≤ Q' j) →
+      (∀ t < 2, Q' t = (fun t => if t = 0 then (1 / 2 : ℝ) else 1) t) ∧
+      ∀ t ≤ 2, x' t = (fun t => if t = 0 then ![(1 : ℝ), 2]
+        else fun _ => (6 / 7 : ℝ)) t := by
+  have hex : ex (1 / 2 : ℝ) = 1 := by norm_num [ex]
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav0 : savN (1 / 2) ![(1 : ℝ), 2] 2
+        (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 = ![(1 / 2 : ℝ), 3 / 4] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) /
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+            (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+              (1 + 0))) =
+        ![(1 / 2 : ℝ), 3 / 4] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) /
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+            (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+              (1 + 0))) =
+        ![(1 / 2 : ℝ), 3 / 4] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hsav1 : savN (1 / 2) ![(1 : ℝ), 2] 2
+        (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 = ![(1 / 2 : ℝ), 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+          (1 + 0) /
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+          (1 + 0) /
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hE : IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(1 : ℝ), 2] 2
+      (fun t => if t = 0 then ![(1 : ℝ), 2] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 1 / 2 else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(1 : ℝ), 2] else fun _ => (6 / 7 : ℝ)) =
+          fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 / 2 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2
+            (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0) ![(1 : ℝ), 2]
+        rw [hsav0]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![(1 : ℝ), 2] else fun _ => (6 / 7 : ℝ)) =
+          fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2
+            (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1) (fun _ => 6 / 7)
+        rw [hsav1]
+        norm_num [B, Fin.sum_univ_two]
+  have hQ : ∀ j < 2, 0 < (fun t => if t = 0 then (1 / 2 : ℝ) else 1) j :=
+    fun j hj => by interval_cases j <;> norm_num
+  have hb : ∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h :=
+    fun h => by fin_cases h <;> norm_num
+  refine ⟨hE, hQ, hb, hb, by norm_num, by norm_num [amp], by norm_num,
+    by norm_num, by norm_num, fun x' Q' hE' hle => ?_⟩
+  exact ordered_unique 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(1 : ℝ), 2] 2
+    _ x' _ Q' hE hE' hQ hle hb hb (by norm_num) (by norm_num [amp]) (by norm_num)
+    (by norm_num) (by norm_num)
+
+/-- NEGATIVE for `ordered_unique`, dropping the named hypothesis
+`hx0 : ∀ h, 0 ≤ x0 h`. The same economy as the witness, but with the
+signed starting distribution `(-27 / 2, 35 / 3)`, satisfies every other
+hypothesis and has two equilibria with the same distribution path and
+ordered returns: returns `(1 / 2, 1)`, where date-`0` saving rates are
+`(1 / 2, 3 / 4)` and aggregate saving is `2`, and returns `(1, 1)`, where
+they are `(2 / 3, 6 / 7)` and aggregate saving is `1`. So ordered
+uniqueness fails without nonnegative starting holdings, even for
+`γ = 1 / 2 ≤ 1`. -/
+theorem ordered_unique_NEGATIVE :
+    IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(-27 / 2 : ℝ), 35 / 3] 2
+      (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 1 / 2 else 1) ∧
+    IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(-27 / 2 : ℝ), 35 / 3] 2
+      (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3] else fun _ => 6 / 7)
+      (fun _ => 1) ∧
+    (∀ j < 2, 0 < (fun t => if t = 0 then (1 / 2 : ℝ) else 1) j) ∧
+    (∀ j < 2, (fun t => if t = 0 then (1 / 2 : ℝ) else 1) j ≤
+      (fun _ : ℕ => (1 : ℝ)) j) ∧
+    (∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h) ∧
+    ¬ (∀ h : Fin 2, 0 ≤ ![(-27 / 2 : ℝ), 35 / 3] h) ∧
+    (0 ≤ (1 : ℝ)) ∧ (0 ≤ amp 1 2) ∧ (0 ≤ 1 * 2 * (6 / 7 : ℝ)) ∧
+    (0 < (1 / 2 : ℝ)) ∧ ((1 / 2 : ℝ) ≤ 1) ∧
+    ¬ ((∀ t < 2, (fun _ : ℕ => (1 : ℝ)) t =
+        (fun t => if t = 0 then (1 / 2 : ℝ) else 1) t) ∧
+      ∀ t ≤ 2, (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+          else fun _ => (6 / 7 : ℝ)) t =
+        (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+          else fun _ => (6 / 7 : ℝ)) t) := by
+  have hex : ex (1 / 2 : ℝ) = 1 := by norm_num [ex]
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav0a : savN (1 / 2) ![(1 : ℝ), 2] 2
+        (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 = ![(1 / 2 : ℝ), 3 / 4] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) /
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+            (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+              (1 + 0))) =
+        ![(1 / 2 : ℝ), 3 / 4] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) /
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0 ^ ex (1 / 2) *
+            (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+              (1 + 0))) =
+        ![(1 / 2 : ℝ), 3 / 4] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hsav0b : savN (1 / 2) ![(1 : ℝ), 2] 2 (fun _ => 1) 0 =
+      ![(2 / 3 : ℝ), 6 / 7] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (1 / 2) *
+          (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0)) /
+          (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (1 / 2) *
+            (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0))) =
+        ![(2 / 3 : ℝ), 6 / 7] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (1 / 2) *
+          (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0)) /
+          (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 0 ^ ex (1 / 2) *
+            (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0))) =
+        ![(2 / 3 : ℝ), 6 / 7] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hsav1a : savN (1 / 2) ![(1 : ℝ), 2] 2
+        (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 = ![(1 / 2 : ℝ), 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+          (1 + 0) /
+          (1 + 1 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+          (1 + 0) /
+          (1 + 2 * (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1 ^ ex (1 / 2) *
+            (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hsav1b : savN (1 / 2) ![(1 : ℝ), 2] 2 (fun _ => 1) 1 =
+      ![(1 / 2 : ℝ), 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0) /
+          (1 + 1 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 0
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+    · show (2 : ℝ) * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0) /
+          (1 + 2 * (fun _ : ℕ => (1 : ℝ)) 1 ^ ex (1 / 2) * (1 + 0)) =
+        ![(1 / 2 : ℝ), 2 / 3] 1
+      norm_num [hex, Real.rpow_one, Real.one_rpow]
+  have hE : IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(-27 / 2 : ℝ), 35 / 3] 2
+      (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 1 / 2 else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 / 2 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2
+            (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 0)
+            ![(-27 / 2 : ℝ), 35 / 3]
+        rw [hsav0a]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2
+            (fun t => if t = 0 then (1 / 2 : ℝ) else 1) 1) (fun _ => 6 / 7)
+        rw [hsav1a]
+        norm_num [B, Fin.sum_univ_two]
+  have hE' : IsEqN 1 2 (6 / 7) (1 / 2) ![(1 : ℝ), 2] ![(-27 / 2 : ℝ), 35 / 3] 2
+      (fun t => if t = 0 then ![(-27 / 2 : ℝ), 35 / 3] else fun _ => 6 / 7)
+      (fun _ => 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2 (fun _ => 1) 0)
+            ![(-27 / 2 : ℝ), 35 / 3]
+        rw [hsav0b]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![(-27 / 2 : ℝ), 35 / 3]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (1 / 2) ![(1 : ℝ), 2] 2 (fun _ => 1) 1)
+            (fun _ => 6 / 7)
+        rw [hsav1b]
+        norm_num [B, Fin.sum_univ_two]
+  refine ⟨hE, hE',
+    fun j hj => by interval_cases j <;> norm_num,
+    fun j hj => by interval_cases j <;> norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by have h0 := h 0; norm_num at h0,
+    by norm_num, by norm_num [amp], by norm_num, by norm_num, by norm_num,
+    fun h => ?_⟩
+  have h0 := h.1 0 (by norm_num)
+  norm_num at h0
+
 end PathUniquenessGS
 
 #print axioms PathUniquenessGS.ex_nonneg
@@ -241,3 +490,5 @@ end PathUniquenessGS
 #print axioms PathUniquenessGS.ordered_unique
 #print axioms PathUniquenessGS.no_higher_path
 #print axioms PathUniquenessGS.unique_log
+#print axioms PathUniquenessGS.witness_ordered_unique
+#print axioms PathUniquenessGS.ordered_unique_NEGATIVE

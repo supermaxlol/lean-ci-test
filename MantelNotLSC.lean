@@ -880,6 +880,88 @@ theorem mantel_not_continuous (Z : (S → ℝ) → S → ℝ) (P : Set (S → �
     ¬ Continuous (uu (alpha Z A k) k P) := fun hc =>
   mantel_not_lsc Z P hfin hZ A k hPs hpos hne hc.lowerSemicontinuous
 
+/-- **Stage 324 witness.**  Concrete one-good instance applying the headlines
+`mantel_not_lsc` and `mantel_not_continuous`: zero excess demand, the finite
+singleton price set containing the constant price `1`, `A = 0`, consumer `0`.
+The conclusions are that the constructed utility is neither lower semicontinuous
+nor continuous; they are not supplied hypotheses.  Composition with stage 316's
+upper semicontinuity into a single statement about the same utility (USC and not
+LSC together), and the infinite-price-set case, are OPEN here. -/
+theorem stage324_witness_mantel_not_lsc :
+    ¬ LowerSemicontinuous
+        (uu (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+          ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ))) ∧
+      ¬ Continuous
+        (uu (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+          ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ))) := by
+  have hPs : ∀ q ∈ ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)),
+      ∑ s, q s ^ 2 = 1 := by
+    intro q hq
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    simp
+  have hpos : ∀ q ∈ ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)),
+      ∀ s, 0 ≤ q s := by
+    intro q hq s
+    rw [Set.mem_singleton_iff] at hq
+    subst hq
+    norm_num
+  exact ⟨mantel_not_lsc (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ))
+      ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)) (Set.finite_singleton _)
+      continuousOn_const 0 0 hPs hpos (Set.singleton_nonempty _),
+    mantel_not_continuous (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ))
+      ({fun _ : Fin 1 => (1 : ℝ)} : Set (Fin 1 → ℝ)) (Set.finite_singleton _)
+      continuousOn_const 0 0 hPs hpos (Set.singleton_nonempty _)⟩
+
+/-- **Stage 324 NEGATIVE, dropping the named hypothesis `hne : P.Nonempty` of
+`mantel_not_lsc`.**  Same one-good model with zero excess demand, `A = 0`,
+consumer `0`, but the empty price set: it is finite, `Z` is continuous on it, and
+the normalisation and nonnegativity conditions hold vacuously, so the retained
+hypotheses hold, yet the conclusion fails: with no prices there are no chosen
+trades, every level below `2` is empty, the utility is the constant `-2`, and a
+constant function is lower semicontinuous.  Nonemptiness is necessary, not a
+convenience. -/
+theorem stage324_negative_drop_hne :
+    (∅ : Set (Fin 1 → ℝ)).Finite ∧
+    ContinuousOn (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) (∅ : Set (Fin 1 → ℝ)) ∧
+    (∀ q ∈ (∅ : Set (Fin 1 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ (∅ : Set (Fin 1 → ℝ)), ∀ s, 0 ≤ q s) ∧
+    ¬ (∅ : Set (Fin 1 → ℝ)).Nonempty ∧
+    LowerSemicontinuous
+      (uu (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+        (∅ : Set (Fin 1 → ℝ))) := by
+  have hconst : ∀ y : Fin 1 → ℝ,
+      uu (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+        (∅ : Set (Fin 1 → ℝ)) y = -2 := by
+    intro y
+    have hlev : ∀ s ∈ lev (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+        (∅ : Set (Fin 1 → ℝ)) y, 2 ≤ s := by
+      rintro s ⟨-, hK | h2⟩
+      · obtain ⟨z, hz, r, -, -⟩ := hK
+        have hA : Aset (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+            (∅ : Set (Fin 1 → ℝ)) s = ∅ := by
+          ext w
+          simp [Aset]
+        rw [hA, convexHull_empty] at hz
+        exact absurd hz (Set.notMem_empty z)
+      · exact h2
+    have hle : sInf (lev (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+        (∅ : Set (Fin 1 → ℝ)) y) ≤ 2 :=
+      csInf_le (lev_bdd _ _ _ _) ⟨by norm_num, Or.inr le_rfl⟩
+    have hge : 2 ≤ sInf (lev (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+        (∅ : Set (Fin 1 → ℝ)) y) :=
+      le_csInf (lev_ne _ _ _ _) hlev
+    unfold uu
+    linarith
+  have hfun : uu (alpha (fun _ : Fin 1 → ℝ => (0 : Fin 1 → ℝ)) 0 0) 0
+      (∅ : Set (Fin 1 → ℝ)) = fun _ => (-2 : ℝ) := funext hconst
+  refine ⟨Set.finite_empty, continuousOn_const,
+    fun q hq => (Set.notMem_empty q hq).elim,
+    fun q hq => (Set.notMem_empty q hq).elim,
+    fun h => h.ne_empty rfl, ?_⟩
+  rw [hfun]
+  exact continuous_const.lowerSemicontinuous
+
 end NotLSC
 
 end MantelUSC
@@ -914,3 +996,5 @@ end
 #print axioms MantelUSC.not_lsc
 #print axioms MantelUSC.mantel_not_lsc
 #print axioms MantelUSC.mantel_not_continuous
+#print axioms MantelUSC.stage324_witness_mantel_not_lsc
+#print axioms MantelUSC.stage324_negative_drop_hne

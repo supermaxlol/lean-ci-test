@@ -992,6 +992,161 @@ theorem pk_unique_explicit {S : Type*} [Fintype S] [DecidableEq S] (P : Set (S �
     (fun a ha0 ha1 => F_diff K a (by linarith) (by linarith))
     (fun a ha0 ha1 => L_diff K a (by linarith) (by linarith)) hne hrich
 
+/-- **Stage 347 witness.**  Concrete two-good instance applying the headline
+`pk_unique_explicit`: the rich open cap of unit prices with both coordinates
+`> 1/2` (rich by `WeightPkUnique.rich_open`, nonempty since `![3/5, 4/5]` lies
+in it, and every coordinate is `≤ 9/10` there), with `K = 70`, `σ = 1/10`,
+`ε = 1/2`, `β = 9/10`, consumer `k = 0`.  Every hypothesis holds at these
+values, and the conclusion is the continuous, concave, strictly monotone
+utility whose unique maximiser on each budget is the weight-`p_k` trade. -/
+theorem stage347_witness_pk_unique_explicit :
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ {q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, (1 / 2 : ℝ) < q s},
+        WeightPkUnique.dot p (fun s => p 0 * WeightPkUnique.dirk 0 p s) = 0 ∧
+        (∀ y, WeightPkUnique.dot p y ≤ 0 →
+          u y ≤ u (fun s => p 0 * WeightPkUnique.dirk 0 p s)) ∧
+        ∀ y, WeightPkUnique.dot p y ≤ 0 →
+          y ≠ (fun s => p 0 * WeightPkUnique.dirk 0 p s) →
+          u y < u (fun s => p 0 * WeightPkUnique.dirk 0 p s) :=
+  pk_unique_explicit {q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, (1 / 2 : ℝ) < q s}
+    70 (1 / 10) (1 / 2) (9 / 10) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+    (by
+      intro a ha0 ha1
+      have h1 : (1 / 4 : ℝ) ≤ a ^ 2 := by nlinarith
+      have h2 : (19 / 100 : ℝ) ≤ 1 - a ^ 2 := by nlinarith
+      nlinarith [mul_le_mul h1 h2 (by norm_num) (sq_nonneg a)])
+    0 (fun q hq => hq.1) (fun q hq s => (hq.2 s).le)
+    (by
+      intro q hq s
+      have hsum := hq.1
+      rw [Fin.sum_univ_two] at hsum
+      rcases (by decide : ∀ s : Fin 2, s = 0 ∨ s = 1) s with rfl | rfl
+      · by_contra h
+        push Not at h
+        have e0 : (9 / 10 : ℝ) ^ 2 < q 0 ^ 2 := by
+          nlinarith [mul_pos (sub_pos.mpr h) (show (0 : ℝ) < q 0 + 9 / 10 by
+            have := hq.2 0; linarith)]
+        have e1 : (1 / 2 : ℝ) ^ 2 < q 1 ^ 2 := by
+          nlinarith [mul_pos (sub_pos.mpr (hq.2 1)) (show (0 : ℝ) < q 1 + 1 / 2 by
+            have := hq.2 1; linarith)]
+        nlinarith
+      · by_contra h
+        push Not at h
+        have e1 : (9 / 10 : ℝ) ^ 2 < q 1 ^ 2 := by
+          nlinarith [mul_pos (sub_pos.mpr h) (show (0 : ℝ) < q 1 + 9 / 10 by
+            have := hq.2 1; linarith)]
+        have e0 : (1 / 2 : ℝ) ^ 2 < q 0 ^ 2 := by
+          nlinarith [mul_pos (sub_pos.mpr (hq.2 0)) (show (0 : ℝ) < q 0 + 1 / 2 by
+            have := hq.2 0; linarith)]
+        nlinarith)
+    ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
+      by intro s; fin_cases s <;> norm_num⟩
+    (fun p hp z hz => WeightPkUnique.rich_open (1 / 2) p hp.1 hp.2 z hz)
+
+/-- **Stage 347 NEGATIVE, dropping the named hypothesis
+`hpos : ∀ q ∈ P, ∀ s, ε ≤ q s` of `pk_unique_explicit`.**  Three goods,
+`K = 70`, `σ = 1/10`, `ε = 1/2`, `β = 9/10`, consumer `k = 0`, and
+`P = {q unit | ∀ s, q s < 9/10 ∧ ∀ s ≠ 0, 0 < q s}`, which is rich (the arc
+stays in `P` for small `t > 0` by continuity) and nonempty.  Every other
+hypothesis holds, but `hpos` fails at `p = ![0, 3/5, 4/5] ∈ P`, and the
+conclusion fails there: the weight-`p_0` trade is `0`, the bundle `![1, 0, 0]`
+is on the budget, and strict monotonicity gives it strictly higher utility
+than `0`, contradicting maximality of the trade.  Composition with earlier
+stages is OPEN here: this module is Mathlib-only and repeats stages 336 and 339
+internally, and uniqueness for Debreu's weight `A p_k + Z_k` is not assembled. -/
+theorem stage347_negative_drop_hpos :
+    (0 < (1 / 10 : ℝ)) ∧ ((7 : ℝ) ≤ 70 * (1 / 10)) ∧ (0 < (1 / 2 : ℝ)) ∧
+      ((1 / 2 : ℝ) ≤ 9 / 10) ∧ ((9 / 10 : ℝ) < 1) ∧
+      (∀ a, (1 / 2 : ℝ) ≤ a → a ≤ 9 / 10 →
+        (1 / 10 : ℝ) ^ 2 ≤ 4 * a ^ 2 * (1 - a ^ 2)) ∧
+      (∀ q ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s}, ∑ s, q s ^ 2 = 1) ∧
+      (∀ q ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s}, ∀ s, q s ≤ (9 / 10 : ℝ)) ∧
+      ({q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s}).Nonempty ∧
+      (∀ p ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s}, ∀ z : Fin 3 → ℝ, WeightPkUnique.dot p z = 0 →
+        ∃ t0 > 0, ∀ t, 0 < t → t < t0 → WeightPkUnique.arc p z t ∈
+          {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+            ∀ s, s ≠ 0 → 0 < q s}) ∧
+      ¬ (∀ q ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s}, ∀ s, (1 / 2 : ℝ) ≤ q s) ∧
+      ¬ ∃ u : (Fin 3 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+        (∀ y z : Fin 3 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+        ∀ p ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+            ∀ s, s ≠ 0 → 0 < q s},
+          WeightPkUnique.dot p (fun s => p 0 * WeightPkUnique.dirk 0 p s) = 0 ∧
+          (∀ y, WeightPkUnique.dot p y ≤ 0 →
+            u y ≤ u (fun s => p 0 * WeightPkUnique.dirk 0 p s)) ∧
+          ∀ y, WeightPkUnique.dot p y ≤ 0 →
+            y ≠ (fun s => p 0 * WeightPkUnique.dirk 0 p s) →
+            u y < u (fun s => p 0 * WeightPkUnique.dirk 0 p s) := by
+  have hmem : (![0, 3 / 5, 4 / 5] : Fin 3 → ℝ) ∈
+      {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+        ∀ s, s ≠ 0 → 0 < q s} := by
+    refine ⟨by norm_num [Fin.sum_univ_three], fun s => ?_, fun s hs => ?_⟩
+    · fin_cases s <;> norm_num
+    · rcases (by decide : ∀ s : Fin 3, s = 0 ∨ s = 1 ∨ s = 2) s with rfl | rfl | rfl
+      · exact absurd rfl hs
+      · norm_num
+      · norm_num
+  have hrich : ∀ p ∈ {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+        ∀ s, s ≠ 0 → 0 < q s}, ∀ z : Fin 3 → ℝ, WeightPkUnique.dot p z = 0 →
+      ∃ t0 > 0, ∀ t, 0 < t → t < t0 → WeightPkUnique.arc p z t ∈
+        {q : Fin 3 → ℝ | ∑ s, q s ^ 2 = 1 ∧ (∀ s, q s < 9 / 10) ∧
+          ∀ s, s ≠ 0 → 0 < q s} := by
+    intro p hp z hz
+    have hev : ∀ᶠ t in nhds (0 : ℝ), ∀ s, WeightPkUnique.arc p z t s < 9 / 10 ∧
+        (s ≠ 0 → 0 < WeightPkUnique.arc p z t s) := by
+      rw [Filter.eventually_all]
+      intro s
+      have hc : Continuous fun t : ℝ => WeightPkUnique.arc p z t s := by
+        show Continuous fun t : ℝ =>
+          ((1 - t ^ 2 * WeightPkUnique.nsq z) * p s - 2 * t * z s) /
+            (1 + t ^ 2 * WeightPkUnique.nsq z)
+        exact Continuous.div (by fun_prop) (by fun_prop)
+          fun t => (WeightPkUnique.arc_den z t).ne'
+      have h0 : WeightPkUnique.arc p z 0 s = p s :=
+        congrFun (WeightPkUnique.arc_zero p z) s
+      have ht := hc.tendsto 0
+      rw [h0] at ht
+      refine (ht.eventually (eventually_lt_nhds (hp.2.1 s))).and ?_
+      by_cases hs : s = 0
+      · exact Filter.Eventually.of_forall fun t hne => absurd hs hne
+      · exact (ht.eventually (eventually_gt_nhds (hp.2.2 s hs))).mono
+          fun t ht' _ => ht'
+    obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
+    refine ⟨δ, hδ, fun t ht htd => ⟨WeightPkUnique.arc_unit p z t hp.1 hz,
+      fun s => ?_, fun s hs => ?_⟩⟩
+    · exact (hball (by
+        rw [Real.dist_eq, sub_zero, abs_of_pos ht]; exact htd) s).1
+    · exact (hball (by
+        rw [Real.dist_eq, sub_zero, abs_of_pos ht]; exact htd) s).2 hs
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_,
+    fun q hq => hq.1, fun q hq s => (hq.2.1 s).le, ⟨![0, 3 / 5, 4 / 5], hmem⟩, hrich,
+    ?_, ?_⟩
+  · intro a ha0 ha1
+    have h1 : (1 / 4 : ℝ) ≤ a ^ 2 := by nlinarith
+    have h2 : (19 / 100 : ℝ) ≤ 1 - a ^ 2 := by nlinarith
+    nlinarith [mul_le_mul h1 h2 (by norm_num) (sq_nonneg a)]
+  · intro h
+    have h1 := h ![0, 3 / 5, 4 / 5] hmem 0
+    norm_num at h1
+  · rintro ⟨u, -, -, hmono, hu⟩
+    have htrade : (fun s => (![0, 3 / 5, 4 / 5] : Fin 3 → ℝ) 0 *
+        WeightPkUnique.dirk 0 ![0, 3 / 5, 4 / 5] s) = fun _ => 0 := by
+      funext s
+      norm_num
+    have hmax := (hu ![0, 3 / 5, 4 / 5] hmem).2.1 ![1, 0, 0] (by
+      norm_num [WeightPkUnique.dot, Fin.sum_univ_three])
+    rw [htrade] at hmax
+    have hlt := hmono (fun _ => 0) ![1, 0, 0]
+      (by intro s; fin_cases s <;> norm_num) ⟨0, by norm_num⟩
+    linarith
+
 end PkExplicit
 
 end
@@ -1041,3 +1196,5 @@ end
 #print axioms PkExplicit.F_diff
 #print axioms PkExplicit.L_diff
 #print axioms PkExplicit.pk_unique_explicit
+#print axioms PkExplicit.stage347_witness_pk_unique_explicit
+#print axioms PkExplicit.stage347_negative_drop_hpos
