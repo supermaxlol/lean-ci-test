@@ -398,6 +398,68 @@ theorem cd_stable (α ω : S → ℝ) (hα0 : ∀ s, 0 < α s) (hα : ∑ s, α 
   exact converges_on (zcd α ω) (pstar α ω κ) C hC hz hwal
     (fun q hq hne => cd_value_pos α ω hα0 hα hω κ hκ q (hCpos q hq) hq.1 hne) p hp hpC
 
+/-- **Stage 351 witness.**  Concrete two-good instance applying the headline
+`cd_stable`: common weights `α = ![1/2, 1/2]`, aggregate endowment
+`ω = ![1, 1]`, scale `κ = 1` (so `pstar α ω κ = ![1/2, 1/2]`), floor
+`δ = 1/2`, and the constant price path `p t = ![1/2, 1/2]`, which satisfies
+the tâtonnement equation since excess demand vanishes there.  Every hypothesis
+holds at these values, and the conclusion is convergence of the path to
+`pstar α ω κ`. -/
+theorem stage351_witness_cd_stable :
+    Tendsto (fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) atTop
+      (𝓝 (pstar ![1 / 2, 1 / 2] ![1, 1] 1)) :=
+  cd_stable ![1 / 2, 1 / 2] ![1, 1]
+    (by intro s; fin_cases s <;> norm_num)
+    (by norm_num [Fin.sum_univ_two])
+    (by intro s; fin_cases s <;> norm_num)
+    1 (by norm_num) (1 / 2) (by norm_num) (fun _ => ![1 / 2, 1 / 2])
+    (by
+      intro t s
+      have hz : zcd ![1 / 2, 1 / 2] ![1, 1] ![1 / 2, 1 / 2] s = 0 := by
+        rcases (by decide : ∀ s : Fin 2, s = 0 ∨ s = 1) s with rfl | rfl <;>
+          norm_num [zcd, Fin.sum_univ_two]
+      rw [hz]
+      exact hasDerivAt_const t _)
+    (by intro t s; fin_cases s <;> norm_num)
+    (by norm_num [pstar, Fin.sum_univ_two])
+
+/-- **Stage 351 NEGATIVE, dropping the named hypothesis `hκ : 0 < κ` of
+`cd_stable`.**  Same two-good model, `α = ![1/2, 1/2]`, `ω = ![1, 1]`,
+`δ = 1/2`, constant path `p t = ![1/2, 1/2]`, but `κ = -1`, so
+`pstar α ω κ = ![-1/2, -1/2]`.  Every other hypothesis holds (the path is the
+equilibrium path, stays above the floor, and starts on the sphere through
+`pstar`), `hκ` fails, and the conclusion fails: the constant path tends to
+`![1/2, 1/2]`, not to `![-1/2, -1/2]`.  Composition with earlier stages is
+OPEN here: this module is Mathlib-only, the stage-259 convergence proof is
+inlined, and existence of the price path and of the floor `δ` is assumed, not
+proved. -/
+theorem stage351_negative_drop_hκ :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+      (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s = 1) ∧
+      (∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s) ∧ (0 < (1 / 2 : ℝ)) ∧
+      (∀ t s, HasDerivAt (fun τ => (fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) τ s)
+        (zcd ![1 / 2, 1 / 2] ![1, 1] ((fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t) s) t) ∧
+      (∀ t s, (1 / 2 : ℝ) ≤ (fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) t s) ∧
+      (∑ s, (fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) 0 s ^ 2 =
+        ∑ s, pstar ![1 / 2, 1 / 2] ![1, 1] (-1) s ^ 2) ∧
+      ¬ (0 < (-1 : ℝ)) ∧
+      ¬ Tendsto (fun _ : ℝ => (![1 / 2, 1 / 2] : Fin 2 → ℝ)) atTop
+        (𝓝 (pstar ![1 / 2, 1 / 2] ![1, 1] (-1))) := by
+  refine ⟨by intro s; fin_cases s <;> norm_num, by norm_num [Fin.sum_univ_two],
+    by intro s; fin_cases s <;> norm_num, by norm_num, ?_,
+    by intro t s; fin_cases s <;> norm_num,
+    by norm_num [pstar, Fin.sum_univ_two], by norm_num, ?_⟩
+  · intro t s
+    have hz : zcd ![1 / 2, 1 / 2] ![1, 1] ![1 / 2, 1 / 2] s = 0 := by
+      rcases (by decide : ∀ s : Fin 2, s = 0 ∨ s = 1) s with rfl | rfl <;>
+        norm_num [zcd, Fin.sum_univ_two]
+    rw [hz]
+    exact hasDerivAt_const t _
+  · intro h
+    have heq := tendsto_nhds_unique tendsto_const_nhds h
+    have h0 := congrFun heq 0
+    norm_num [pstar] at h0
+
 end OwnershipStability
 
 #print axioms OwnershipStability.dist2_continuous
@@ -415,3 +477,5 @@ end OwnershipStability
 #print axioms OwnershipStability.cd_value_pos
 #print axioms OwnershipStability.cd_unique
 #print axioms OwnershipStability.cd_stable
+#print axioms OwnershipStability.stage351_witness_cd_stable
+#print axioms OwnershipStability.stage351_negative_drop_hκ
