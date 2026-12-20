@@ -1,7 +1,7 @@
 import OwnershipComposition
 import IntegratedExample
 
-/-! Stage 438 (draft): the integrated theorem on a concrete accepted economy.
+/-! Stage 438: the integrated theorem on a concrete accepted economy.
 
 The economy is the accepted stage-405 voluntary formation: two CRRA households with cash 16
 and 20, plan cap 6, physical cost 7, reserve 5, risky output, equilibrium price 2 and 3 units
@@ -64,9 +64,51 @@ theorem equal_holders_stay (γ : ℕ → ℝ) (hγ : ∀ t, 0 ≤ γ t) (lam : �
     have : (1 + γ t) ≠ 0 := by linarith [hγ t]
     unfold ShareConvergence.step; field_simp; ring
 
+
+/-- Witness (Stage 438): `concrete_run` in formation state `0` with the
+shared Stage 428 gate, constant rule and shock path: first-date loss
+accounting is exact and at every date shares sum to `1` with positive
+resources. -/
+theorem stage438_witness_concrete_run :
+    (min (8 : ℝ) IntegratedExample.plan.buffer +
+        IntegratedCycle.firstLoss IntegratedExample.plan IntegratedExample.economy 0 8 +
+        IntegratedCycle.firstWriteOff IntegratedExample.plan IntegratedExample.economy
+          0 8 = 8) ∧
+      ∀ t : ℕ,
+        (∀ j : Unit, ∑ i : Fin 2,
+            CycleGovernance.share (Nc j)
+              (fun i : Fin 2 =>
+                (e2eRun hNc EvidenceGate.stage428Gate
+                  (fun (_ : State (Fin 2) Unit Nc) (_ : Fin 2) =>
+                    UncertainRun.stage427Inputs)
+                  (fun _ : ℕ => 0) (s0 0) t).ownership i j) i = 1) ∧
+          ∀ i : Fin 2,
+            0 < (e2eRun hNc EvidenceGate.stage428Gate
+              (fun (_ : State (Fin 2) Unit Nc) (_ : Fin 2) =>
+                UncertainRun.stage427Inputs)
+              (fun _ : ℕ => 0) (s0 0) t).resources i := by
+  have h := concrete_run 0 EvidenceGate.stage428Gate
+    (fun (_ : State (Fin 2) Unit Nc) (_ : Fin 2) => UncertainRun.stage427Inputs)
+    (fun _ : ℕ => 0)
+  exact ⟨h.1, h.2.2.2.1⟩
+
+/-- NEGATIVE (Stage 438): dropping the named hypothesis `hγ`
+(`γ t ≥ 0` for every date) of `equal_holders_stay`: with issuance rate
+`γ = -1` the equal share `1 / 2` moves to `0` after one date instead of
+staying at `1 / 2`. -/
+theorem stage438_negative_drop_gamma_nonneg :
+    ¬ ∀ t : ℕ,
+      ShareConvergence.path (fun _ : ℕ => (-1 : ℝ)) ((1 : ℝ) / 2) (2 : ℝ)
+        ((1 : ℝ) / 2) t = 1 / 2 := by
+  intro h
+  have h1 := h 1
+  norm_num [ShareConvergence.path, ShareConvergence.step] at h1
+
 end ConcreteIntegrated
 
 #print axioms ConcreteIntegrated.concrete_run
 #print axioms ConcreteIntegrated.two_rules
 #print axioms ConcreteIntegrated.formation_shares
 #print axioms ConcreteIntegrated.equal_holders_stay
+#print axioms ConcreteIntegrated.stage438_witness_concrete_run
+#print axioms ConcreteIntegrated.stage438_negative_drop_gamma_nonneg

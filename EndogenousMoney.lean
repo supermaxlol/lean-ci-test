@@ -463,6 +463,101 @@ theorem exists_iff (γ β G μ e1 e2 : ℝ) (u : ℝ → ℝ)
     exact feedback_exists γ β G e1 e2 (fun _ => μ) u hu hγ hβ hG he1 he2 continuousOn_const
       (fun _ _ => hμ) hS
 
+/-- Non-vacuity witness for `feedback_exists`: log utility (`γ = 1`),
+`β = 1`, `G = 2`, `e1 = 2`, `e2 = 1` and the feedback rule `f m = m / 4`
+(continuous, above `-1`, non-decreasing; at `m = 0` the Samuelson
+condition is `2⁻¹ < 2`). Every hypothesis is checked, the headline gives a
+stationary equilibrium with money growing at `f m`, and `feedback_unique`
+shows it is the only one. -/
+theorem witness_feedback_exists :
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    ContinuousOn (fun m : ℝ => m / 4) (Icc 0 2) ∧
+    (∀ m ∈ Icc (0 : ℝ) 2, -1 < (fun m : ℝ => m / 4) m) ∧
+    (2 : ℝ) ^ (-(1 : ℝ)) < 1 * ret 2 ((fun m : ℝ => m / 4) 0) * (1 : ℝ) ^ (-(1 : ℝ)) ∧
+    ∃ m, IsEq Real.log 1 2 ((fun m : ℝ => m / 4) m) 2 1 m ∧
+      ∀ m' : ℝ, IsEq Real.log 1 2 ((fun m : ℝ => m / 4) m') 2 1 m' → m = m' := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c := by
+    intro c hc
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  have hf : ContinuousOn (fun m : ℝ => m / 4) (Icc 0 2) :=
+    (continuous_id.div_const 4).continuousOn
+  have hf1 : ∀ m ∈ Icc (0 : ℝ) 2, -1 < (fun m : ℝ => m / 4) m := by
+    intro m hm
+    show (-1 : ℝ) < m / 4
+    linarith [hm.1]
+  have hS : (2 : ℝ) ^ (-(1 : ℝ)) <
+      1 * ret 2 ((fun m : ℝ => m / 4) 0) * (1 : ℝ) ^ (-(1 : ℝ)) := by
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one, Real.one_rpow]
+    norm_num [ret]
+  obtain ⟨m, hm⟩ := feedback_exists 1 1 2 2 1 (fun m : ℝ => m / 4) Real.log hu
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hf hf1 hS
+  refine ⟨hu, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    hf, hf1, hS, m, hm, fun m' hm' => ?_⟩
+  exact feedback_unique 1 1 2 2 1 m m' (fun m : ℝ => m / 4) Real.log hu
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun a _ b _ hab => by show a / 4 ≤ b / 4; linarith) hf1 hm hm'
+
+/-- NEGATIVE for `feedback_exists`, dropping the named hypothesis
+`hf : ContinuousOn f (Icc 0 e1)`. The same economy as the witness, but
+with the discontinuous rule `f m = 0` at `m = 0` and `f m = 10` for
+`m ≠ 0`, satisfies every other hypothesis (including the Samuelson
+condition at `f 0 = 0`) and has no stationary equilibrium: any equilibrium
+has `m > 0`, hence money growth `10`, at which the Samuelson condition
+`2⁻¹ < 2 / 11` fails, so `exists_iff` rules it out. -/
+theorem feedback_exists_NEGATIVE :
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    ¬ ContinuousOn (fun m : ℝ => if m = 0 then (0 : ℝ) else 10) (Icc 0 2) ∧
+    (∀ m ∈ Icc (0 : ℝ) 2, -1 < (fun m : ℝ => if m = 0 then (0 : ℝ) else 10) m) ∧
+    (2 : ℝ) ^ (-(1 : ℝ)) <
+      1 * ret 2 ((fun m : ℝ => if m = 0 then (0 : ℝ) else 10) 0) *
+        (1 : ℝ) ^ (-(1 : ℝ)) ∧
+    ¬ ∃ m, IsEq Real.log 1 2
+      ((fun m : ℝ => if m = 0 then (0 : ℝ) else 10) m) 2 1 m := by
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c := by
+    intro c hc
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hc.ne'
+  have hf1 : ∀ m ∈ Icc (0 : ℝ) 2,
+      -1 < (fun m : ℝ => if m = 0 then (0 : ℝ) else 10) m := by
+    intro m _
+    show (-1 : ℝ) < if m = 0 then (0 : ℝ) else 10
+    split_ifs <;> norm_num
+  have hS : (2 : ℝ) ^ (-(1 : ℝ)) <
+      1 * ret 2 ((fun m : ℝ => if m = 0 then (0 : ℝ) else 10) 0) *
+        (1 : ℝ) ^ (-(1 : ℝ)) := by
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one, Real.one_rpow]
+    norm_num [ret]
+  refine ⟨hu, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num,
+    fun hf => ?_, hf1, hS, fun h => ?_⟩
+  · have hc := hf 0 ⟨le_rfl, by norm_num⟩
+    rw [Metric.continuousWithinAt_iff] at hc
+    obtain ⟨δ, hδ, hδ'⟩ := hc 1 one_pos
+    set x : ℝ := min (δ / 2) 1 with hx
+    have hxpos : 0 < x := lt_min (by linarith) one_pos
+    have hx1 : x ≤ 1 := min_le_right _ _
+    have hdist : dist x 0 < δ := by
+      rw [Real.dist_eq, sub_zero, abs_of_pos hxpos]
+      have hle : x ≤ δ / 2 := min_le_left _ _
+      linarith
+    have hclose := hδ' ⟨hxpos.le, by linarith⟩ hdist
+    have hfx : (if x = 0 then (0 : ℝ) else 10) = 10 :=
+      if_neg hxpos.ne'
+    have hf0 : (if (0 : ℝ) = 0 then (0 : ℝ) else 10) = 0 := if_pos rfl
+    rw [hfx, hf0] at hclose
+    norm_num at hclose
+  · obtain ⟨m, hm⟩ := h
+    have hfm : (fun m : ℝ => if m = 0 then (0 : ℝ) else 10) m = 10 :=
+      if_neg hm.1.ne'
+    rw [hfm] at hm
+    have hS' := (exists_iff 1 1 2 10 2 1 Real.log hu (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num)).1 ⟨m, hm⟩
+    rw [show (-(1 : ℝ)) = (-1 : ℝ) by norm_num, Real.rpow_neg_one,
+      Real.one_rpow] at hS'
+    norm_num [ret] at hS'
+
 end EndogenousMoney
 
 end
@@ -479,3 +574,5 @@ end
 #print axioms EndogenousMoney.golden_rule
 #print axioms EndogenousMoney.feedback_exists
 #print axioms EndogenousMoney.feedback_unique
+#print axioms EndogenousMoney.witness_feedback_exists
+#print axioms EndogenousMoney.feedback_exists_NEGATIVE

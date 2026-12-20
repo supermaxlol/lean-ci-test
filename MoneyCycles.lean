@@ -459,6 +459,67 @@ theorem example_cycle :
     (by norm_num) (by norm_num) (Kc_pos _ _ _ (by norm_num) one_pos (by norm_num))
     example_stat example_flip
 
+/-- Non-vacuity witness for `two_cycle_exists`: the explicit economy of
+`example_stat`/`example_flip` (`γ = 3`, `β = 343 / 32768`, `G = 1`,
+`μ = 0`, `e1 = 20`, `e2 = 5 / 16`, stationary point `ms = 10 / 3`).
+Every hypothesis is checked and the headline is applied. -/
+theorem witness_two_cycle_exists :
+    (0 < (3 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (20 : ℝ)) ∧ (0 < (5 / 16 : ℝ)) ∧
+    (0 < Kc (343 / 32768 : ℝ) 1 0) ∧
+    IsStat (3 : ℝ) (343 / 32768) 1 0 20 (5 / 16) (10 / 3) ∧
+    Nn (3 : ℝ) 20 (10 / 3) < -Dd (3 : ℝ) 1 (5 / 16) (10 / 3) ∧
+    ∃ x y : ℝ, (10 / 3 : ℝ) < x ∧ x < 20 ∧ 0 < y ∧ y < 20 ∧ x ≠ y ∧
+      IsPath (3 : ℝ) (343 / 32768) 1 0 20 (5 / 16)
+        (fun t : ℕ => if t % 2 = 0 then x else y) := by
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    Kc_pos (343 / 32768 : ℝ) 1 0 (by norm_num) (by norm_num) (by norm_num),
+    example_stat, example_flip, ?_⟩
+  exact two_cycle_exists (3 : ℝ) (343 / 32768) 1 0 20 (5 / 16) (10 / 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (Kc_pos (343 / 32768 : ℝ) 1 0 (by norm_num) (by norm_num) (by norm_num))
+    example_stat example_flip
+
+/-- NEGATIVE for `two_cycle_exists`, dropping the named hypothesis
+`hflip : Nn γ e1 ms < -Dd γ G e2 ms`. The log-utility economy
+`γ = 1`, `β = 1`, `G = 1`, `μ = 0`, `e1 = 2`, `e2 = 1`, `ms = 1 / 2`
+satisfies every other hypothesis, but `Nn = 4 / 3` is not below
+`-Dd = -2 / 3`, and no two-cycle exists: the two forward-map equations
+`x / (2 - x) = y / (1 + y)` and `y / (2 - y) = x / (1 + x)` force
+`x = y`. -/
+theorem two_cycle_exists_NEGATIVE :
+    (0 < (1 : ℝ)) ∧ (0 < (1 : ℝ)) ∧ (0 < (2 : ℝ)) ∧ (0 < (1 : ℝ)) ∧
+    (0 < Kc (1 : ℝ) 1 0) ∧
+    IsStat (1 : ℝ) 1 1 0 2 1 (1 / 2) ∧
+    ¬ Nn (1 : ℝ) 2 (1 / 2) < -Dd (1 : ℝ) 1 1 (1 / 2) ∧
+    ¬ ∃ x y : ℝ, (1 / 2 : ℝ) < x ∧ x < 2 ∧ 0 < y ∧ y < 2 ∧ x ≠ y ∧
+      IsPath (1 : ℝ) 1 1 0 2 1 (fun t : ℕ => if t % 2 = 0 then x else y) := by
+  have hs : IsStat (1 : ℝ) 1 1 0 2 1 (1 / 2) := by
+    refine ⟨by norm_num, by norm_num, ?_⟩
+    norm_num [Av, Bv, Kc, Real.rpow_neg_one]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    Kc_pos (1 : ℝ) 1 0 (by norm_num) (by norm_num) (by norm_num), hs,
+    by norm_num [Nn, Dd], ?_⟩
+  rintro ⟨x, y, _hx1, hx2, hy1, hy2, hxy, hpath⟩
+  have e0raw : Av (1 : ℝ) 2 x = Kc (1 : ℝ) 1 0 * Bv (1 : ℝ) 1 1 y :=
+    (hpath 0).2.2
+  have e1raw : Av (1 : ℝ) 2 y = Kc (1 : ℝ) 1 0 * Bv (1 : ℝ) 1 1 x :=
+    (hpath 1).2.2
+  have e0 : x / (2 - x) = y / (1 + y) := by
+    have h := e0raw
+    norm_num [Av, Bv, Kc, Real.rpow_neg_one, div_eq_mul_inv] at h ⊢
+    linarith
+  have e1 : y / (2 - y) = x / (1 + x) := by
+    have h := e1raw
+    norm_num [Av, Bv, Kc, Real.rpow_neg_one, div_eq_mul_inv] at h ⊢
+    linarith
+  have hx2' : (2 : ℝ) - x ≠ 0 := by linarith
+  have hy2' : (2 : ℝ) - y ≠ 0 := by linarith
+  have hx1' : (1 : ℝ) + x ≠ 0 := by linarith
+  have hy1' : (1 : ℝ) + y ≠ 0 := by linarith
+  field_simp [hx2', hy2', hx1', hy1'] at e0 e1
+  ring_nf at e0 e1
+  exact hxy (by linarith)
+
 end
 
 end MoneyCycles
@@ -472,3 +533,5 @@ end MoneyCycles
 #print axioms MoneyCycles.two_cycle_exists
 #print axioms MoneyCycles.example_stat
 #print axioms MoneyCycles.example_cycle
+#print axioms MoneyCycles.witness_two_cycle_exists
+#print axioms MoneyCycles.two_cycle_exists_NEGATIVE
