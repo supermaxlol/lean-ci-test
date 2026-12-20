@@ -288,6 +288,105 @@ theorem cara_corner_optimal (c1 c2 : ℝ) (h2 : 0 ≤ c2)
   rw [neg_zero, Real.exp_zero] at s2 ⊢
   linarith
 
+
+/-- Non-vacuity witness for `power_optimum_interior`. Two equally likely
+states, prices `![1, 1]`, power `1 / 2`, bundle `![1, 1]`, which is optimal
+over non-negative bundles costing at most `2` since `sqrt a ≤ (a + 1) / 2`.
+Every hypothesis holds and the headline is applied. -/
+theorem power_optimum_interior_witness :
+    (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s) ∧
+    (0 : ℝ) < (![1, 1] : Fin 2 → ℝ) 0 ∧
+    (∀ s, 0 ≤ (![1, 1] : Fin 2 → ℝ) s) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 ≤ x' r) →
+      ∑ r, (![1, 1] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1, 1] : Fin 2 → ℝ) r * (![1, 1] : Fin 2 → ℝ) r →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * x' r ^ (1 / 2 : ℝ)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+            * (![1, 1] : Fin 2 → ℝ) r ^ (1 / 2 : ℝ)) ∧
+    ∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hq : ∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hx : ∀ s, 0 ≤ (![1, 1] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hopt : ∀ x' : Fin 2 → ℝ, (∀ r, 0 ≤ x' r) →
+      ∑ r, (![1, 1] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1, 1] : Fin 2 → ℝ) r * (![1, 1] : Fin 2 → ℝ) r →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * x' r ^ (1 / 2 : ℝ)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+            * (![1, 1] : Fin 2 → ℝ) r ^ (1 / 2 : ℝ) := by
+    intro x' hx' hbud
+    have key : ∀ a : ℝ, 0 ≤ a → a ^ (1 / 2 : ℝ) ≤ (a + 1) / 2 := by
+      intro a ha
+      rw [← Real.sqrt_eq_rpow]
+      have h := sq_nonneg (Real.sqrt a - 1)
+      rw [sub_sq, Real.sq_sqrt ha] at h
+      linarith
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons] at hbud ⊢
+    norm_num at hbud ⊢
+    have h0 := key (x' 0) (hx' 0)
+    have h1 := key (x' 1) (hx' 1)
+    have hone : (1 : ℝ) ^ (1 / 2 : ℝ) = 1 := Real.one_rpow _
+    rw [hone] at *
+    linarith
+  exact ⟨by norm_num, by norm_num, hπ, hq, by norm_num, hx, hopt,
+    power_optimum_interior ![1 / 2, 1 / 2] ![1, 1] ![1, 1] (1 / 2)
+      (by norm_num) (by norm_num) 0 hπ hq (by norm_num) hx hopt⟩
+
+/-- NEGATIVE for `power_optimum_interior`, dropping the named hypothesis
+`hp1 : p < 1`. Same two states and prices, but power `2` and bundle
+`![2, 0]`: it is optimal over non-negative bundles costing at most `2`,
+since `a ^ 2 + b ^ 2 ≤ (a + b) ^ 2 ≤ 4`, yet it consumes nothing in state
+`1`, so the interiority conclusion fails. Without `p < 1` there is no
+Inada force at the boundary. -/
+theorem power_optimum_interior_NEGATIVE :
+    (0 : ℝ) < 2 ∧ ¬ (2 : ℝ) < 1 ∧
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s) ∧
+    (0 : ℝ) < (![2, 0] : Fin 2 → ℝ) 0 ∧
+    (∀ s, 0 ≤ (![2, 0] : Fin 2 → ℝ) s) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 ≤ x' r) →
+      ∑ r, (![1, 1] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1, 1] : Fin 2 → ℝ) r * (![2, 0] : Fin 2 → ℝ) r →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * x' r ^ (2 : ℝ)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+            * (![2, 0] : Fin 2 → ℝ) r ^ (2 : ℝ)) ∧
+    ¬ ∀ s, 0 < (![2, 0] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hq : ∀ s, 0 < (![1, 1] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hx : ∀ s, 0 ≤ (![2, 0] : Fin 2 → ℝ) s := by
+    intro s
+    fin_cases s <;> norm_num
+  have hopt : ∀ x' : Fin 2 → ℝ, (∀ r, 0 ≤ x' r) →
+      ∑ r, (![1, 1] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1, 1] : Fin 2 → ℝ) r * (![2, 0] : Fin 2 → ℝ) r →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * x' r ^ (2 : ℝ)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+            * (![2, 0] : Fin 2 → ℝ) r ^ (2 : ℝ) := by
+    intro x' hx' hbud
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons, Real.rpow_two] at hbud ⊢
+    norm_num at hbud ⊢
+    have hab : 0 ≤ x' 0 * x' 1 := mul_nonneg (hx' 0) (hx' 1)
+    have hle : (2 - (x' 0 + x' 1)) * (2 + (x' 0 + x' 1)) ≥ 0 :=
+      mul_nonneg (by linarith) (by linarith [hx' 0, hx' 1])
+    nlinarith
+  refine ⟨by norm_num, by norm_num, hπ, hq, by norm_num, hx, hopt, ?_⟩
+  intro h
+  have := h 1
+  norm_num at this
+
 end BoundaryPower
 
 end
@@ -298,3 +397,5 @@ end
 #print axioms BoundaryPower.cara_not_inada
 #print axioms BoundaryPower.cara_sg
 #print axioms BoundaryPower.cara_corner_optimal
+#print axioms BoundaryPower.power_optimum_interior_witness
+#print axioms BoundaryPower.power_optimum_interior_NEGATIVE
