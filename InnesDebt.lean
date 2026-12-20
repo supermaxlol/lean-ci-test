@@ -181,7 +181,7 @@ theorem debt_optimal_witness :
   have hmlrp : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
       (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω' := by
     intro ω ω' h
-    fin_cases ω <;> fin_cases ω' <;> norm_num at h ⊢
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
   have hR0 : ∀ ω : Fin 2, 0 ≤ (![1, 1] : Fin 2 → ℝ) ω := by
     intro ω
     fin_cases ω <;> norm_num
@@ -191,7 +191,7 @@ theorem debt_optimal_witness :
   have hmono : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
       (![1, 1] : Fin 2 → ℝ) ω ≤ (![1, 1] : Fin 2 → ℝ) ω' := by
     intro ω ω' h
-    fin_cases ω <;> fin_cases ω' <;> norm_num at h ⊢
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
   exact ⟨hL, hl, hy, hmlrp, hR0, hR, hmono,
     debt_optimal (![1, 1] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ) (![1, 3] : Fin 2 → ℝ)
       (![1, 1] : Fin 2 → ℝ) hL hl hy hmlrp hR0 hR hmono⟩
@@ -234,7 +234,7 @@ theorem debt_optimal_NEGATIVE :
   have hmlrp : ∀ ω ω' : Fin 2, (![1, 3] : Fin 2 → ℝ) ω ≤ (![1, 3] : Fin 2 → ℝ) ω' →
       (![1, 2] : Fin 2 → ℝ) ω ≤ (![1, 2] : Fin 2 → ℝ) ω' := by
     intro ω ω' h
-    fin_cases ω <;> fin_cases ω' <;> norm_num at h ⊢
+    fin_cases ω <;> fin_cases ω' <;> revert h <;> norm_num
   have hR0 : ∀ ω : Fin 2, 0 ≤ (![1, 0] : Fin 2 → ℝ) ω := by
     intro ω
     fin_cases ω <;> norm_num
