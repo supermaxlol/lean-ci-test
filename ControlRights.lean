@@ -51,9 +51,23 @@ alias share_vote_496 := OwnerControl.share_vote
 alias no_stake_496 := OwnerControl.no_stake_no_vote
 alias majority_496 := OwnerControl.majority_controls
 
+/-- Connect witness (Stage 1080): `aligned_iff` at cash-flow share `1 / 2`,
+value change `4`, no private benefit: the controller's gain is positive. -/
+theorem witness_aligned_iff : 0 < gain (1 / 2) 4 0 := by
+  exact (aligned_iff (by norm_num)).2 (by norm_num)
+
+/-- Connect NEGATIVE (Stage 1080): dropping the named hypothesis `hs`
+(`0 < s`, a positive cash-flow share) in the same model breaks
+`aligned_iff`: at `s = 0` the gain is `0` although the action raises value
+by `4`. -/
+theorem aligned_iff_NEGATIVE : ¬ (0 < gain 0 4 0 ↔ (0 : ℝ) < 4) := by
+  norm_num [gain]
+
 end ControlRights
 
 #print axioms ControlRights.aligned_iff
 #print axioms ControlRights.wedge_destroys
 #print axioms ControlRights.outside_loss
 #print axioms ControlRights.no_stake_follows_benefit
+#print axioms ControlRights.witness_aligned_iff
+#print axioms ControlRights.aligned_iff_NEGATIVE

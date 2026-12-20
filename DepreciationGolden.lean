@@ -112,6 +112,23 @@ theorem others_d (α A b δ β : ℝ) (hα : 0 < α) (hα1 : α < 1) (hA : 0 < A
   have hR : 0 < rgross α A δ (kstar_d α A b δ) := by nlinarith
   nlinarith
 
+/-- Connect witness (Stage 922): `golden_rule_d` and `kstar_d_pos` at
+`α = β = 1 / 2`, `A = 1`, `δ = 0`: the stationary capital is positive and
+`β` times its gross return is exactly `1`. -/
+theorem witness_golden_rule_d :
+    0 < kstar_d (1 / 2) 1 (1 / 2) 0 ∧
+      (1 / 2) * rgross (1 / 2) 1 0 (kstar_d (1 / 2) 1 (1 / 2) 0) = 1 := by
+  refine ⟨kstar_d_pos _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num),
+    golden_rule_d _ _ _ _ (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)⟩
+
+/-- Connect NEGATIVE (Stage 922): dropping the named hypothesis `hβ1`
+(`β < 1`) in the same parameter shape breaks `D_pos`, the positivity the
+golden-rule proof divides by: at `β = 2`, `δ = 0`, `1 - β * (1 - δ) = -1`. -/
+theorem D_pos_NEGATIVE : ¬ (0 : ℝ) < 1 - 2 * (1 - 0) := by
+  norm_num
+
 end DepreciationGolden
 
 #print axioms DepreciationGolden.D_pos
@@ -121,3 +138,5 @@ end DepreciationGolden
 #print axioms DepreciationGolden.kstar_d_zero
 #print axioms DepreciationGolden.kstar_d_anti
 #print axioms DepreciationGolden.others_d
+#print axioms DepreciationGolden.witness_golden_rule_d
+#print axioms DepreciationGolden.D_pos_NEGATIVE

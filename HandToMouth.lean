@@ -20,12 +20,19 @@ no borrowing, `c t ≤ a t`.
 * `hand_to_mouth_optimal`: under that condition, consuming the wage each date is optimal among
   all no-borrowing plans, at every horizon: `Σ_{t<n} β^t (log c t - log w t) ≤ 0`. No
   transversality condition is needed.
-* `constant_case`: with a constant wage, the condition is `β R ≤ 1` (Stage 908's condition).
+* `constant_case`: with a constant wage, the condition is `β R ≤ 1`.
+* `composition_workerSaving`: at a constant wage and return with `β R ≤ 1`, Stage 1124's
+  unconstrained rule carries a nonpositive amount, and consuming the wage is optimal among
+  no-borrowing plans. The two statements share `β`, `R` and the wage.
+* `saving_beats_wage_NEGATIVE` (NEGATIVE): with every other `hand_to_mouth_optimal` hypothesis
+  kept and the wage growth condition dropped, saving part of the first wage beats consuming
+  the wage. The condition cannot be dropped.
 
-**Built on.** Stage 1124 (`WorkerSaving`), Stage 908 (`β R ≤ 1` at a stationary point),
-Stage 950 (the condition can fail along a transition).
+**Built on.** Stage 1124 (`WorkerSaving.constant_saves_iff`, applied in
+`composition_workerSaving`). Stage 908 and Stage 950 are not imported or applied here.
+The condition `β R ≤ 1` is identified by arithmetic in `constant_case` only.
 
-**Status: PROVED** for given paths of wages and returns.
+**Status: PARTIAL. Given wage and return paths under the stated wage growth condition. Price formation is not proved.
 
 **Not claimed.** That the condition holds along a particular equilibrium path. Stage 1129 checks
 it in the owner and worker economy.
@@ -94,9 +101,107 @@ theorem constant_case {β Rc wc : ℝ} (hw : 0 < wc) : β * Rc * wc ≤ wc ↔ �
   · intro h; nlinarith
   · intro h; nlinarith
 
+/-- **Composition with Stage 1124 at a constant wage and return.**
+Stage 1124's unconstrained rule carries `β w - (1 - β) H` in the form
+`w - (1 - β) (w + H)`. At `H = w / (R - 1)` that carry is nonpositive
+exactly in the case `β R ≤ 1` covered here. So the rule wants to borrow,
+or exactly consumes the wage at the boundary. Under no borrowing,
+consuming the wage is optimal against every competing plan `c`. -/
+theorem composition_workerSaving {β Rc wc : ℝ} {a c : ℕ → ℝ}
+    (hβ : 0 < β) (hR : 1 < Rc) (hw : 0 < wc) (hbr : β * Rc ≤ 1)
+    (ha0 : a 0 = wc)
+    (ha : ∀ t, a (t + 1) = Rc * (a t - c t) + wc)
+    (hc : ∀ t, 0 < c t) (hnb : ∀ t, c t ≤ a t) (n : ℕ) :
+    wc - (1 - β) * (wc + wc / (Rc - 1)) ≤ 0 ∧
+      ∑ t ∈ range n, β ^ t * (Real.log (c t) - Real.log wc) ≤ 0 := by
+  obtain ⟨-, -, heq, hlt⟩ := WorkerSaving.constant_saves_iff hR hw
+  have hcarry : wc - (1 - β) * (wc + wc / (Rc - 1)) ≤ 0 := by
+    rcases eq_or_lt_of_le hbr with h | h
+    · exact (heq.mpr h).le
+    · exact (hlt.mpr h).le
+  have hcond : ∀ t, β * (fun _ : ℕ => Rc) (t + 1) * (fun _ : ℕ => wc) t
+      ≤ (fun _ : ℕ => wc) (t + 1) := by
+    intro t
+    show β * Rc * wc ≤ wc
+    have h := mul_le_mul_of_nonneg_right hbr hw.le
+    calc β * Rc * wc = (β * Rc) * wc := by ring
+      _ ≤ 1 * wc := h
+      _ = wc := one_mul wc
+  have hopt := hand_to_mouth_optimal (R := fun _ : ℕ => Rc)
+    (w := fun _ : ℕ => wc) hβ (fun _ => by linarith) (fun _ => hw)
+    ha0 ha hc hnb hcond n
+  exact ⟨hcarry, hopt⟩
+
+/-- **NEGATIVE: without the wage growth condition, saving beats the wage.**
+The wage is `1` at every date. The gross return is `3`. Discounting is `β = 1 / 2`.
+So `β R w t = 3 / 2 > 1 = w (t + 1)` and the condition fails.
+The worker consumes `7 / 8` at date `0` and `11 / 8` at date `1`.
+After that the worker consumes the wage `1`.
+No borrowing holds. The budget law holds. Consumption and wages are positive.
+At horizon `2` discounted utility exceeds consuming the wage. -/
+theorem saving_beats_wage_NEGATIVE :
+    0 < (1 / 2 : ℝ) ∧
+      (∀ t, 0 < (fun _ : ℕ => (3 : ℝ)) t) ∧
+      (∀ t, 0 < (fun _ : ℕ => (1 : ℝ)) t) ∧
+      (fun t : ℕ => if t = 1 then (11 / 8 : ℝ) else 1) 0 =
+        (fun _ : ℕ => (1 : ℝ)) 0 ∧
+      (∀ t, (fun t : ℕ => if t = 1 then (11 / 8 : ℝ) else 1) (t + 1) =
+        (fun _ : ℕ => (3 : ℝ)) (t + 1) *
+            ((fun t : ℕ => if t = 1 then (11 / 8 : ℝ) else 1) t -
+              (fun t : ℕ => if t = 0 then (7 / 8 : ℝ) else if t = 1 then 11 / 8 else 1) t) +
+          (fun _ : ℕ => (1 : ℝ)) (t + 1)) ∧
+      (∀ t, 0 < (fun t : ℕ =>
+        if t = 0 then (7 / 8 : ℝ) else if t = 1 then 11 / 8 else 1) t) ∧
+      (∀ t, (fun t : ℕ =>
+          if t = 0 then (7 / 8 : ℝ) else if t = 1 then 11 / 8 else 1) t ≤
+        (fun t : ℕ => if t = 1 then (11 / 8 : ℝ) else 1) t) ∧
+      ¬ (∀ t, (1 / 2 : ℝ) * (fun _ : ℕ => (3 : ℝ)) (t + 1) *
+          (fun _ : ℕ => (1 : ℝ)) t ≤ (fun _ : ℕ => (1 : ℝ)) (t + 1)) ∧
+      ¬ ∑ t ∈ range 2, (1 / 2 : ℝ) ^ t *
+          (Real.log ((fun t : ℕ =>
+              if t = 0 then (7 / 8 : ℝ) else if t = 1 then 11 / 8 else 1) t) -
+            Real.log ((fun _ : ℕ => (1 : ℝ)) t)) ≤ 0 := by
+  have hsum :
+      ∑ t ∈ range 2, (1 / 2 : ℝ) ^ t *
+          (Real.log ((fun t : ℕ =>
+              if t = 0 then (7 / 8 : ℝ) else if t = 1 then 11 / 8 else 1) t) -
+            Real.log ((fun _ : ℕ => (1 : ℝ)) t)) =
+        Real.log (7 / 8) + (1 / 2) * Real.log (11 / 8) := by
+    norm_num [sum_range_succ]
+  have hpos : 0 < Real.log (7 / 8 : ℝ) + (1 / 2) * Real.log (11 / 8) := by
+    have h2 : (0 : ℝ) < 2 * (Real.log (7 / 8) + (1 / 2) * Real.log (11 / 8)) := by
+      have heq : 2 * (Real.log (7 / 8 : ℝ) + (1 / 2) * Real.log (11 / 8)) =
+          Real.log (539 / 512) := by
+        have hstep : 2 * (Real.log (7 / 8 : ℝ) + (1 / 2) * Real.log (11 / 8)) =
+            Real.log ((7 / 8 : ℝ) ^ 2) + Real.log (11 / 8) := by
+          rw [Real.log_pow]
+          push_cast
+          ring
+        rw [hstep, ← Real.log_mul (by norm_num) (by norm_num)]
+        congr 1
+        norm_num
+      rw [heq]
+      exact Real.log_pos (by norm_num)
+    linarith
+  refine ⟨by norm_num, fun _ => by norm_num, fun _ => by norm_num, by norm_num,
+    ?_, ?_, ?_, ?_, ?_⟩
+  · intro t
+    rcases t with _ | _ | t <;> norm_num
+  · intro t
+    rcases t with _ | _ | t <;> norm_num
+  · intro t
+    rcases t with _ | _ | t <;> norm_num
+  · intro hcond
+    have h0 := hcond 0
+    norm_num at h0
+  · rw [hsum]
+    exact not_le_of_gt hpos
+
 end HandToMouth
 
 #print axioms HandToMouth.tele_bound
 #print axioms HandToMouth.above_wage
 #print axioms HandToMouth.hand_to_mouth_optimal
 #print axioms HandToMouth.constant_case
+#print axioms HandToMouth.composition_workerSaving
+#print axioms HandToMouth.saving_beats_wage_NEGATIVE

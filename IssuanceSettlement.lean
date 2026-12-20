@@ -25,12 +25,16 @@ the issued units. Its bid is an obligation to the enterprise, and settlement pay
 * `grant_shortfall` (NEGATIVE): with `0 < λ < 1` the bids that clear the market sum to `λ` times
   investment. The remaining `(1 - λ)` share is granted, not settled. So settlement equals
   investment exactly when `λ = 1`.
+* `settlement_derived_witness`: the joint hypotheses are inhabited. Stage 1105's concrete
+  two-type witness economy is valid with `λ = 1`, its constructed path is an equilibrium, and
+  the headline conclusion holds at date `0`. The witness does not derive an equilibrium or an
+  independent settlement amount.
 
 **Built on.** Stage 1105 (`settlement_finances_issuance`), Stage 1026 (`no_transfer_one`,
 `grant_transfer`, `financed`), Stage 1028 (`issuanceFinances`), Stage 909
 (`saveStep_simplex`), Stage 967 (`mass_pos`), Stage 1013 (`price`).
 
-**Status: PARTIAL.** The saving share `s` is still a parameter of the economy. It is chosen by
+**Status: PARTIAL. Settlement is defined from investment shares. Equilibrium is assumed. Independent settlement equal to investment is not derived.
 owners only at the stationary state (Stage 1106). That each bid is entered as one obligation in
 the ESC book is a modelling step, stated as a hypothesis in `book_matches`.
 
@@ -113,9 +117,35 @@ theorem grant_shortfall (V : e.Valid) (hl0 : 0 < e.lam) (hl : e.lam < 1)
       (MainExistence.issue_pos V E t)
   refine ⟨(DecentralWelfare.grant_transfer V hl0 hl E t (Classical.arbitrary I)).1, hsum, ?_⟩
   · rw [hsum]; nlinarith
+
+/-- **Non-vacuity witness for `settlement_derived`.** The joint hypotheses
+are inhabited: Stage 1105's concrete two-type witness economy is valid with
+every unit sold (`lam = 1`), its constructed path is an equilibrium
+(Stage 1024 `Valid.equilibrium`), and the headline conclusion holds at
+date `0`. This does not derive an equilibrium or an independent settlement
+amount. -/
+theorem settlement_derived_witness :
+    ∃ (e : ProductiveOwnershipEconomy (Fin 2)) (K L w r γ : ℕ → ℝ)
+      (ℓ x : ℕ → Fin 2 → ℝ),
+      e.Valid ∧ e.lam = 1 ∧ e.Equilibrium K L w r γ ℓ x ∧
+        settled e K x 0 = IntegratedIssuance.price e.δ (K 0) * γ 0 ∧
+        settled e K x 0 = e.s * FactorPrices.output e.A e.α (K 0) (L 0) ∧
+        0 < settled e K x 0 :=
+  ⟨InstitutionalFinance.witnessEconomy, InstitutionalFinance.witnessEconomy.capital,
+    InstitutionalFinance.witnessEconomy.labour,
+    InstitutionalFinance.witnessEconomy.wagePath,
+    InstitutionalFinance.witnessEconomy.rentPath,
+    InstitutionalFinance.witnessEconomy.issuePath,
+    InstitutionalFinance.witnessEconomy.hoursPath,
+    InstitutionalFinance.witnessEconomy.sharesPath,
+    InstitutionalFinance.witnessEconomy_valid, rfl,
+    InstitutionalFinance.witnessEconomy_valid.equilibrium,
+    settlement_derived InstitutionalFinance.witnessEconomy_valid rfl
+      InstitutionalFinance.witnessEconomy_valid.equilibrium 0⟩
 end IssuanceSettlement
 
 #print axioms IssuanceSettlement.settled_is_invest
 #print axioms IssuanceSettlement.settlement_derived
 #print axioms IssuanceSettlement.book_matches
 #print axioms IssuanceSettlement.grant_shortfall
+#print axioms IssuanceSettlement.settlement_derived_witness

@@ -92,7 +92,7 @@ the double-count impossibility.
 **Built on.** Stage 1147 (`Kc`, `inv`, `δc`, `spending_split`,
 `stock_flow`, `outflow_decomposition`), Stage 1126 (`cashFlow`,
 `cash_flow`, `claims_conserve`), Stage 1138 (`V`, `used_buyer_earns`,
-`scrapped`, `loss_shared`), Stage 1144 (`losses_by_share`). Stage 1125
+`negative_running_value_at_zero_scrap`, `loss_shared`), Stage 1144 (`losses_by_share`). Stage 1125
 is the optimum benchmark for idle; no result from it is re-proved.
 
 **Status: PARTIAL.** The accounting and reconciliation are proved for
@@ -370,7 +370,7 @@ theorem scrapped_units_must_retire (α : H → ℝ) (hαsum : ∑ i, α i = 1)
       (∑ i, α i * (q * S)) = q * S ∧
       q * S - S * max (HardwareObsolescenceShocks.V u δh ρ c') 0 =
         q * S := by
-  have hs := HardwareObsolescenceShocks.scrapped (q := q) (u := u) (δh := δh)
+  have hs := HardwareObsolescenceShocks.negative_running_value_at_zero_scrap (q := q) (u := u) (δh := δh)
       (ρ := ρ) (c' := c') hρ hc
   refine ⟨hs.2.2.1, ComputeClaims.claims_conserve α hαsum (q * S), ?_⟩
   rw [hs.2.2.1]

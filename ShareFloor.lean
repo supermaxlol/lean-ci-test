@@ -1,7 +1,7 @@
 import HouseholdFloor
 import CostlyGrowth
 
-/-! Stage 781 (draft): a household savings floor with no condition on the voted pooling rate (688's open case).
+/-! Stage 781: a household savings floor with no condition on the voted pooling rate (688's open case).
 
 778 (`HouseholdFloor`) gives each household a floor when every voted pooling rate is at least `τ0 > 0`. Its note
 leaves open the case with no lower bound on the rate. Here the founders' surplus does the work that pooling did in

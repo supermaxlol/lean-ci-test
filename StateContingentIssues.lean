@@ -1,7 +1,7 @@
 import LogUniqueness
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
-/-! Stage 453 (draft): outcome-dependent payoffs inside the multi-issue equilibrium.
+/-! Stage 453: outcome-dependent payoffs inside the multi-issue equilibrium.
 
 Stage 414 took household demand for issues as given. Here demand comes from outcome-dependent
 payoffs. Issues `j` are state-contingent: issue `j` pays `x_j > 0` per unit in outcome state

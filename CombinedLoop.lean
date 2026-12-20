@@ -1,7 +1,7 @@
 import InstalledVote
 import OutsideClaims
 
-/-! Stage 702 (draft): reserve, operating costs, installed votes and outside claims in ONE loop (691's open item).
+/-! Stage 702: reserve, operating costs, installed votes and outside claims in ONE loop (691's open item).
 
 689 (carried reserve), 690 (operating costs on installed units), 691 (installed units vote) and 700 (outside claims on
 installed output) were separate loops. Here they run together in a single step relation `KStep`:
@@ -22,7 +22,7 @@ With `oc = f X` a committed fee, owners' cash flow is 699's limited-liability pa
 Not claimed: the incomes compared in the vote count installed payoff GROSS of operating cost and outside claims
 (as 691). A vote on net-of-cost incomes is a different selection and is not re-proved here. Joint failure (698)
 needs the storage-augmented asset set and is not wired in.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

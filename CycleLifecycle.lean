@@ -1,7 +1,7 @@
 import Lifecycle
 import Restructuring
 
-/-! Stage 538 (draft): escrow and wind-down inside one period's accounts.
+/-! Stage 538: escrow and wind-down inside one period's accounts.
 
 Stage 530 has the steps of a period (deposit, release, spend, settle). Stage 529 has the wind-down of a failed firm.
 Here a failed project's remaining firm cash is wound down inside stage 530's accounts: outside claims are paid

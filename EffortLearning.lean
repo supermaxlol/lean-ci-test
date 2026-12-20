@@ -1,6 +1,6 @@
 import PooledLoop
 
-/-! Stage 681 (draft): the managers' contract value is determined by the loop.
+/-! Stage 681: the managers' contract value is determined by the loop.
 
 In stages 507–680 the managers' contract value `m_j` (expected unit payoff at unit effort, which sets effort
 `m_j / (2 κ_j)` and pay under the preferred contract, 495) is part of the date's setup and supplied from outside.
@@ -26,7 +26,7 @@ Not claimed: a within-period fixed point where `m` equals an equilibrium valuati
 fixed-point argument through the stage-490 price map); convergence under random payoffs (on paper: with i.i.d.
 states and constant λ, `m_t` is an exponentially weighted average and its mean converges to the expected payoff;
 not formalised); learning rules other than this one.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

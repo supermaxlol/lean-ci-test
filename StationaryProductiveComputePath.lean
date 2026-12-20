@@ -26,7 +26,7 @@ like Stage 1131's `Ks`, not a fixed-point existence statement; general
 **Convention, fixed here once.** Household compute spending at the
 stationary state is compute's Euler share, `Mh = γ * Y*`, and it is
 exactly the resource bill: price equals unit cost `uc` and
-`uc * C* = γ * Y*` (Stage 1171 `cost_deducted_once`). Hardware
+`uc * C* = γ * Y*` (Stage 1171 `resource_cost_identity_of_supplied_prices`). Hardware
 replacement is funded separately from saving and retained cash (Stage
 1173), at cash cost `ph * I*` for `I*` units; the share `lam` of
 compute spending allocated to hardware in Stage 1147's accounting is

@@ -2,7 +2,7 @@ import CombinedLoop
 import RobustLoop
 import EffortLearning
 
-/-! Stage 703 (draft): ONE master loop for the productive economy.
+/-! Stage 703: ONE master loop for the productive economy.
 
 702 put the reserve (689), operating costs (690), installed votes (691) and outside claims (700) into one step.
 Here the remaining features join it, so a single step relation `MStep` determines, date by date:
@@ -36,7 +36,7 @@ menu `Av X`, where `X = Xc H` is installed capacity.
 
 Not claimed: the within-period effort fixed point (681; see 704); votes on net-of-cost incomes (705); non-log
 households in the master loop (696/706); a selection-free anticipated vote profile (697/707).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

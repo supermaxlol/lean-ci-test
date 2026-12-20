@@ -1,6 +1,6 @@
 import NegishiCommon
 
-/-! Stage 749 (draft): the A3 equilibrium with reserve income for HETEROGENEOUS beliefs (748's open case).
+/-! Stage 749: the A3 equilibrium with reserve income for HETEROGENEOUS beliefs (748's open case).
 
 Same model as 748, but each household has its own beliefs `π_h > 0`. Fix one issue `j₀`, put `E_h = Σ_s π_h R_{s j₀}`,
 and scale the top weights by the household's own valuation: `w̄_h = T·y_h/E_h`. Then at zero holdings every

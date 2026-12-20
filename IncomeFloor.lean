@@ -1,6 +1,6 @@
 import SelfSustaining
 
-/-! Stage 688 (draft): the income floor and the investment floor from primitives.
+/-! Stage 688: the income floor and the investment floor from primitives.
 
 Stage 687 (`SelfSustaining`) bounded aggregate savings from below ASSUMING an income floor (`hInc`) and an
 investment floor (`hInv`). Here both come from the primitives of the setup, and the floor on savings follows.
@@ -30,7 +30,7 @@ Not claimed here: a floor when every project has positive unit cost (proved sepa
 savings level: savings must be spent on new units, so investment cannot stop); bounds on the
 EFFORT/CLAIMS transforms beyond what the hypotheses state about `eco Q` and `altNet Q` (they are stated on the
 transformed payoffs, which the setup determines); a floor state by state for each household (the bound is aggregate).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

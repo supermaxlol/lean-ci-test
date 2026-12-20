@@ -1,6 +1,6 @@
 import LogInfinite
 
-/-! Stage 771 (draft): shocks up to `R ≥ 2` in 708's price-impact model, by removing dominated rates (partly
+/-! Stage 771: shocks up to `R ≥ 2` in 708's price-impact model, by removing dominated rates (partly
 closes the "746 for `R ≥ 2`" item; 762 showed the unrestricted model is ill-posed there).
 
 With `z = (1 − κ) W`, next wealth is `ρ · g W κ`, `g = z (2 − z)`, and the reward is `log κ`.

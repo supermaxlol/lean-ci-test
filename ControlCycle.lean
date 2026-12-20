@@ -1,6 +1,6 @@
 import VotedCycle
 
-/-! Stage 501 (draft): owners' control decisions inside the recurring cycle.
+/-! Stage 501: owners' control decisions inside the recurring cycle.
 
 After issue and before the state is known, the owners of each project `j` vote, one unit one vote,
 on a tilt `a_j ∈ [0,1]` from the issued payoffs `R` to an alternative design with payoffs `B`. The

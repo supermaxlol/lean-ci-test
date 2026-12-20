@@ -17,6 +17,8 @@ import GovernanceComparison
   (pooled share `μ`, the rest by holdings) pays out exactly that total.
 * `waterfall_total`: paying a pool against a priority list of claims pays the smaller of the
   pool and the claims (Stage 1067).
+* `reversed_paid_without_reach_NEGATIVE` (NEGATIVE): without reachability, a reversed event
+  can be paid. The empty run does not repair the state.
 
 **Built on.** Stage 1068 (`reach_inv`, `run_final`, `reversed_unpaid`), Stage 1102
 (`settled_mono`), Stage 1088 (`mix_total`), Stage 1067 (`waterfall_sum`).
@@ -54,8 +56,21 @@ theorem waterfall_total (Pool : ℕ) (cs : List ℕ) :
     (FinancingClaims.waterfall Pool cs).sum = min Pool cs.sum :=
   FinancingClaims.waterfall_sum Pool cs
 
+/-- NEGATIVE. Drop reachability in `settlement_path`.
+The state has event `0` reversed and paid. The run is empty.
+The last conclusion of `settlement_path` fails. -/
+theorem reversed_paid_without_reach_NEGATIVE :
+    Run (fun _ => True) (fun _ => True) (fun _ => True)
+        (⟨∅, ∅, {0}, {0}⟩ : St) (⟨∅, ∅, {0}, {0}⟩ : St) ∧
+      ¬ Reach (fun _ => True) (fun _ => True) (fun _ => True)
+        (⟨∅, ∅, {0}, {0}⟩ : St) ∧
+      ¬ ∀ i ∈ (⟨∅, ∅, {0}, {0}⟩ : St).rev, i ∉ (⟨∅, ∅, {0}, {0}⟩ : St).paid := by
+  refine ⟨Run.refl _, fun hs => ?_, by simp⟩
+  exact reversed_unpaid hs (s := (⟨∅, ∅, {0}, {0}⟩ : St)) (i := 0) (by simp) (by simp)
+
 end DynamicSettlement
 
+#print axioms DynamicSettlement.reversed_paid_without_reach_NEGATIVE
 #print axioms DynamicSettlement.reach_run
 #print axioms DynamicSettlement.settlement_path
 #print axioms DynamicSettlement.distribution_total

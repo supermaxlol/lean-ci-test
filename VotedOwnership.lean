@@ -418,6 +418,23 @@ theorem share_weighted_frozen (γ lo : ℝ) (hγ : 0 ≤ γ) (t : ℕ) : votedPa
     rw [ih]
     rw [hv, issue_one γ ex hγ]
 
+/-- Connect witness (Stage 882): `issue_simplex` at two households, `γ = 1`,
+`λ = 1 / 2`, concentrated shares `![1, 0]`: the issued shares are a
+distribution and household 1 receives exactly the grant part `1 / 8`. -/
+theorem witness_issue_simplex :
+    Simplex (issue 1 (1 / 2) ![1, 0]) ∧ issue 1 (1 / 2) ![1, 0] 1 = 1 / 8 := by
+  refine ⟨issue_simplex 1 (1 / 2) ![1, 0] (by norm_num) (by norm_num) (by norm_num)
+    ⟨fun i => by fin_cases i <;> norm_num, by norm_num [Fin.sum_univ_two]⟩, ?_⟩
+  norm_num [issue]
+
+/-- Connect NEGATIVE (Stage 882): dropping the named hypothesis `hl1`
+(`λ ≤ 1`) in the same model breaks `issue_simplex`: at `λ = 2` household 1's
+issued share is `-1 / 4`, so the result is not a distribution. -/
+theorem issue_simplex_NEGATIVE : ¬ Simplex (issue 1 2 ![1, 0]) := by
+  intro h
+  have h1 := h.1 1
+  norm_num [issue] at h1
+
 end VotedOwnership
 
 end
@@ -435,3 +452,5 @@ end
 #print axioms VotedOwnership.voted_closed_form
 #print axioms VotedOwnership.per_head_mixes
 #print axioms VotedOwnership.share_weighted_frozen
+#print axioms VotedOwnership.witness_issue_simplex
+#print axioms VotedOwnership.issue_simplex_NEGATIVE

@@ -2,6 +2,9 @@
 Copyright (c) 2026 Shehzad Ahmed. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shehzad Ahmed
+
+**Batch F hollow audit.** PARTIAL bundle. Institutional consistency and network equilibrium are proved separately and conjoined. Payments do not set demand or prices. That link is OPEN here.
+
 -/
 import EscTransition
 import IntegratedNetwork
@@ -20,7 +23,7 @@ final demand.
 * `institutional_consistent`: at any reachable dispute state, what is paid is at most what is
   final, which is at most what is recognised; every recognised event was admitted; no reversed
   event is recognised.
-* `unified_economy`: the institutional layer is consistent and, at the same time, the
+* `institutional_and_network_bundle`: the institutional layer is consistent and, at the same time, the
   productive layer has exactly one gross output for each demand and non-negative ownership
   prices.
 * `paid_without_reach_NEGATIVE` (NEGATIVE): without reachability, a paid event need not be
@@ -61,7 +64,7 @@ theorem institutional_consistent {adm upholds closed : ℕ → Prop} {s : St}
   obtain ⟨hfr, hpf, hd, ha⟩ := reach_inv hs
   exact ⟨payable_mono cs h hpf, payable_mono cs h hfr, ha, hd⟩
 
-theorem unified_economy {adm upholds closed : ℕ → Prop} {s : St}
+theorem institutional_and_network_bundle {adm upholds closed : ℕ → Prop} {s : St}
     (hs : Reach adm upholds closed s) (cs : List (Contract P K)) (h : List (Event K))
     {G : Type*} [Fintype G] [DecidableEq G] {A : G → G → ℝ} (hA : ∀ g j, 0 ≤ A g j)
     (hP : Productive A) {π : ℝ} (hπ : 0 ≤ π) (hPπ : Productive (fun j g => (1 + π) * A g j))
@@ -106,4 +109,4 @@ end EventEconomy
 #print axioms EventEconomy.total_append
 #print axioms EventEconomy.payable_mono
 #print axioms EventEconomy.institutional_consistent
-#print axioms EventEconomy.unified_economy
+#print axioms EventEconomy.institutional_and_network_bundle

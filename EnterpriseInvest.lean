@@ -320,6 +320,16 @@ theorem resource_identity_one (A α δ K K' C : ℝ) :
   unfold RamseyConcave.fK output
   rw [Real.one_rpow, mul_one]
 
+/-- NEGATIVE: at full depreciation the financing equation cannot
+fund nonzero investment, although Lean division makes
+`issueRate 1 K I = 0`. The real constraint is the equation, not
+the quotient at the boundary. -/
+theorem full_depreciation_financing_NEGATIVE (K I : ℝ) (hI : I ≠ 0) :
+    issueRate 1 K I = 0 ∧ ¬ ∃ γ : ℝ, (1 - 1) * K * γ = I := by
+  constructor
+  · unfold issueRate; simp
+  · rintro ⟨γ, hγ⟩; simp at hγ; exact hI hγ.symm
+
 end EnterpriseInvest
 
 #print axioms EnterpriseInvest.rent_mul
@@ -347,3 +357,4 @@ end EnterpriseInvest
 #print axioms EnterpriseInvest.advance_invest_valid
 #print axioms EnterpriseInvest.resource_identity
 #print axioms EnterpriseInvest.resource_identity_one
+#print axioms EnterpriseInvest.full_depreciation_financing_NEGATIVE

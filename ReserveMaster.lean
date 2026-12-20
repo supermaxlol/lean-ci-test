@@ -1,7 +1,7 @@
 import MultiIssueUnique
 import MasterLoop
 
-/-! Stage 754 (draft): the master loop with reserve income instead of a storage asset (703/751 merge; T2 of
+/-! Stage 754: the master loop with reserve income instead of a storage asset (703/751 merge; T2 of
 CLOSE_PLAN_2).
 
 State: savings `S > 0`, aggregate installed capacity `X ≥ 0` and learned contract values `m > 0`. At each date:

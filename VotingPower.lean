@@ -78,9 +78,28 @@ alias share_rule_891 := ShareWeightedVoting.share_rule_frozen
 alias rule_frozen_890 := SincereVoting.rule_frozen
 alias lowest_undefeated_667 := TieRule.lowest_undefeated
 
+/-- Connect witness (Stage 1081): `quota_proper` at weights `![3, 1, 1]`,
+quota `1 / 2`: coalition `{0}` is decisive, and it and `{1, 2}` are not both
+decisive. -/
+theorem witness_quota_proper :
+    Decisive ![3, 1, 1] (1 / 2) {0} ∧
+      ¬ (Decisive ![3, 1, 1] (1 / 2) {0} ∧ Decisive ![3, 1, 1] (1 / 2) {1, 2}) := by
+  refine ⟨?_, quota_proper (fun i => by fin_cases i <;> norm_num) (by norm_num)
+    (by decide)⟩
+  norm_num [Decisive, weight, Fin.sum_univ_three]
+
+/-- Connect NEGATIVE (Stage 1081): dropping the named hypothesis `hq`
+(`1 / 2 ≤ q`) in the same kind of model breaks `quota_proper`: at quota
+`1 / 4` with weights `![2, 2]`, both disjoint singletons are decisive. -/
+theorem quota_proper_NEGATIVE :
+    Decisive ![2, 2] (1 / 4) {0} ∧ Decisive ![2, 2] (1 / 4) {1} := by
+  constructor <;> norm_num [Decisive, weight, Fin.sum_univ_two]
+
 end VotingPower
 
 #print axioms VotingPower.quota_proper
 #print axioms VotingPower.single_decisive_iff
 #print axioms VotingPower.complement_blocks
 #print axioms VotingPower.decisive_mono
+#print axioms VotingPower.witness_quota_proper
+#print axioms VotingPower.quota_proper_NEGATIVE

@@ -1,6 +1,6 @@
 import CombinedLoop
 
-/-! Stage 705 (draft): votes on net-of-cost incomes (702's open item).
+/-! Stage 705: votes on net-of-cost incomes (702's open item).
 
 In 691/702 the incomes compared in each project's control vote count installed payoff GROSS of operating cost and of
 outside claims. Owners actually receive `max(payoff − oc, 0) · (1 − ω_j) · H h j` (690/700). Here the vote compares
@@ -20,7 +20,7 @@ those NET incomes:
 
 Not claimed: the net vote composed with the menu, failure and shock features of 703 in one Lean statement (703's
 step is built on 702's `KStep`; replacing it by `NStep` is the same wrapping, done on paper).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

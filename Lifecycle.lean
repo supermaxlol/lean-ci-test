@@ -1,6 +1,6 @@
 import Mathlib
 
-/-! Stage 530 (draft): the steps inside one period, with escrow.
+/-! Stage 530: the steps inside one period, with escrow.
 
 State within a period: household cash `h`, escrow `e`, firm cash `f`, paid-out expenses `x` (held by suppliers and
 workers). Steps:

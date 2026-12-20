@@ -3,7 +3,7 @@ import EquilibriumContinuity
 import OverlapHeteroExistence
 import IncomeMultiplier
 
-/-! Stage 738 (draft): the spending shares are continuous in the planner weights (737's remaining hypothesis).
+/-! Stage 738: the spending shares are continuous in the planner weights (737's remaining hypothesis).
 
 737 found Negishi weights by Brouwer, given that each household's spending share `Φ_h` at the weighted planner
 optimum is continuous in the weight profile. Here that hypothesis is derived, from theorems already in the program:
@@ -21,7 +21,7 @@ optimum is continuous in the weight profile. Here that hypothesis is derived, fr
 With income `y_h > 0` the log term is finite at zero wealth, so no wealth floor is needed (unlike 490, 724).
 Not claimed here: that the weighted planner's first-order conditions are the households' first-order conditions
 at income-adjusted reservation prices (the planner VI with income; the y = 0 case is 490 `planner_vi`).
-Status: draft, not yet REPL-checked. 
+Status: compiled in the library build (see the stage note for the label). 
 Update 2026-12-02: closed by later stages: price step and full D1 (742, 747, 748, 749).
 -/
 noncomputable section

@@ -34,7 +34,7 @@ Owners are the households with `ℓ = 0`.
 **Built on.** Stage 1124 (`WorkerSaving`), Stage 1128 (`HandToMouth`), Stage 1116
 (`OwnerTransition`: `Plan`, `polC`, `polW`, `D`), Stages 1108 and 1118 (`K (t + 1) = α β Y t`).
 
-**Status: PROVED** for full depreciation, log utility and a common discount `β`, for any positive
+**Status: PARTIAL. Log utility, common patience and full depreciation. Output path is given. Capital law is assumed, not derived. Optimality is a gain bound.
 output path with the stated prices.
 
 **Not claimed.** Partial depreciation (Stage 1117 shows the owners' share then moves). Different

@@ -98,6 +98,27 @@ theorem no_recognition_no_duty (cs : List (Contract P K)) (h : List (Event K)) :
 /-- Stage 409: losses are met exactly. -/
 alias canonical_accounting := CanonicalState.step_accounting
 
+/-- Connect witness (Stage 1064): `duty_eq_right` on the two-obligation book
+`[0 owes 1: 7, 1 owes 0: 3]`: total duty equals total right, both `10`. -/
+theorem witness_duty_eq_right :
+    (∑ p : Fin 2, duty ([⟨0, 1, 7, 1⟩, ⟨1, 0, 3, 2⟩] : List (Obligation (Fin 2))) p) =
+        ∑ p : Fin 2, right ([⟨0, 1, 7, 1⟩, ⟨1, 0, 3, 2⟩] : List (Obligation (Fin 2))) p ∧
+      (∑ p : Fin 2, duty ([⟨0, 1, 7, 1⟩, ⟨1, 0, 3, 2⟩] : List (Obligation (Fin 2))) p) = 10 := by
+  refine ⟨duty_eq_right _, by decide⟩
+
+/-- Connect NEGATIVE (Stage 1064): dropping the named hypothesis `hR`
+(`R ⊆ R'`, recognition only grows) in `triggered_mono`, same contract and
+history: the obligation sourced at event 1 is triggered under `{1}` but
+not under the non-superset `{2}`. -/
+theorem triggered_mono_NEGATIVE :
+    (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)) ∈
+        triggered (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool)
+          [⟨1, 0, true⟩, ⟨2, 0, true⟩] {1} ∧
+      (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)) ∉
+        triggered (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool)
+          [⟨1, 0, true⟩, ⟨2, 0, true⟩] {2} := by
+  constructor <;> decide
+
 end RightsObligations
 
 #print axioms RightsObligations.triggered_mono
@@ -107,3 +128,5 @@ end RightsObligations
 #print axioms RightsObligations.duty_contract
 #print axioms RightsObligations.no_recognition_no_duty
 #print axioms RightsObligations.canonical_accounting
+#print axioms RightsObligations.witness_duty_eq_right
+#print axioms RightsObligations.triggered_mono_NEGATIVE

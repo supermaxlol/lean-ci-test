@@ -25,6 +25,12 @@ This stage puts the vote inside the economy, where saving also moves shares.
   with shares `(3/10, 3/10, 2/5)` vote for the mixed rule. If the third saves three times as
   much per unit held, one date of saving gives shares `(1/6, 1/6, 2/3)`, and the vote becomes pro
   rata. Stage 891's frozen vote does not survive unequal patience.
+* `governed_settlement_witness`: the joint hypotheses are inhabited. Stage 1105's concrete
+  two-type witness economy has equal saving weights and equal initial shares, so with
+  `lo = 1 / 2` the date-0 share-weighted vote is pro rata (`λ = 1`), its constructed path is an
+  equilibrium, and the headline conclusion holds at date `0`, with the settled amount equal to
+  that date's investment. The witness does not cover unequal patience or a vote retaken each
+  date.
 
 **Built on.** Stage 891 (`step_frozen`), Stage 882 (`votedRule`, `issue`, `below`, `above`),
 Stage 1122 (`OwnerWeights`: weights are patience), Stage 1121 (`settlement_derived`,
@@ -101,9 +107,53 @@ theorem saving_flips_vote {lo : ℝ} (hlo : lo ≠ 1) :
     norm_num
   exact ⟨h1, hs, h2, by rw [h1, h2]; exact fun h => hlo h.symm⟩
 
+/-- **Non-vacuity witness for `governed_settlement`.** The joint hypotheses
+are inhabited: Stage 1105's concrete two-type witness economy is valid with
+equal saving weights (`κ` constantly `1`) and equal initial shares, so with
+`lo = 1 / 2` the date-0 share-weighted vote is pro rata and equals the rule
+in force (`lam = 1`); its constructed path is an equilibrium (Stage 1024
+`Valid.equilibrium`), the headline conclusion holds at date `0`, and the
+settled amount there equals that date's investment. This does not cover
+unequal patience or a vote retaken each date. -/
+theorem governed_settlement_witness :
+    ∃ (e : ProductiveOwnershipEconomy (Fin 2)) (c lo : ℝ) (K L w r γ : ℕ → ℝ)
+      (ℓ x : ℕ → Fin 2 → ℝ),
+      e.Valid ∧ 0 < c ∧ e.κ = (fun _ => c) ∧ 0 ≤ lo ∧ lo ≤ 1 ∧
+        e.Equilibrium K L w r γ ℓ x ∧ e.lam = votedRule lo (x 0) (x 0) ∧
+        e.lam = 1 ∧
+        (votedRule lo (x 0) (x 0) = e.lam ∧
+          (e.lam = 1 → IssuanceSettlement.settled e K x 0 =
+            EnterpriseInvest.invest e.δ (K 0) (K (0 + 1))) ∧
+          (0 < e.lam → e.lam < 1 →
+            ∑ j, e.lam * γ 0 * IntegratedIssuance.price e.δ (K 0) *
+                saveStep e.κ (x 0) j =
+              e.lam * EnterpriseInvest.invest e.δ (K 0) (K (0 + 1)))) ∧
+        IssuanceSettlement.settled e K x 0 =
+          EnterpriseInvest.invest e.δ (K 0) (K (0 + 1)) := by
+  have hlam : InstitutionalFinance.witnessEconomy.lam =
+      votedRule (1 / 2) (InstitutionalFinance.witnessEconomy.sharesPath 0)
+        (InstitutionalFinance.witnessEconomy.sharesPath 0) := by
+    show (1 : ℝ) = votedRule (1 / 2) (fun _ : Fin 2 => 1 / 2) (fun _ : Fin 2 => 1 / 2)
+    norm_num [votedRule, above, below, Finset.sum_filter, Fin.sum_univ_two]
+  have hgov := governed_settlement InstitutionalFinance.witnessEconomy_valid
+    (c := 1) (lo := 1 / 2) (by norm_num) rfl (by norm_num) (by norm_num)
+    InstitutionalFinance.witnessEconomy_valid.equilibrium hlam 0
+  exact ⟨InstitutionalFinance.witnessEconomy, 1, 1 / 2,
+    InstitutionalFinance.witnessEconomy.capital,
+    InstitutionalFinance.witnessEconomy.labour,
+    InstitutionalFinance.witnessEconomy.wagePath,
+    InstitutionalFinance.witnessEconomy.rentPath,
+    InstitutionalFinance.witnessEconomy.issuePath,
+    InstitutionalFinance.witnessEconomy.hoursPath,
+    InstitutionalFinance.witnessEconomy.sharesPath,
+    InstitutionalFinance.witnessEconomy_valid, by norm_num, rfl, by norm_num,
+    by norm_num, InstitutionalFinance.witnessEconomy_valid.equilibrium, hlam,
+    rfl, hgov, hgov.2.1 rfl⟩
+
 end GovernedEconomy
 
 #print axioms GovernedEconomy.equal_weights_keep
 #print axioms GovernedEconomy.governed_vote_constant
 #print axioms GovernedEconomy.governed_settlement
 #print axioms GovernedEconomy.saving_flips_vote
+#print axioms GovernedEconomy.governed_settlement_witness

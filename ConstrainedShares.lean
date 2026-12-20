@@ -180,6 +180,26 @@ theorem other_share [DecidableEq I] (γ lam : ℝ) (i0 i : I) (h : i ≠ i0) :
       (1 - lam) * γ / (Fintype.card I : ℝ) / (1 + γ) := by
   simp [issue, h]
 
+/-- Connect witness (Stage 909): `floor_any_saving` at two households, `γ = 1`,
+`λ = 0`, saving fractions `![1, 0]`, equal starting shares: household 1 holds at
+least the floor `1 / 4` after one date. -/
+theorem witness_floor_any_saving :
+    (1 / 4 : ℝ) ≤ pathK 1 0 (fun _ => ![1, 0]) ![1 / 2, 1 / 2] 1 1 := by
+  have h := floor_any_saving (I := Fin 2) 1 0 (fun _ => ![1, 0]) ![1 / 2, 1 / 2]
+    (by norm_num) (by norm_num) (by norm_num)
+    (fun _ i => by fin_cases i <;> norm_num)
+    (fun i => by fin_cases i <;> norm_num) 0 1
+  norm_num at h ⊢
+  exact h
+
+/-- Connect NEGATIVE (Stage 909): dropping the named hypothesis `hκ`
+(saving fractions nonnegative) in the same two-household model breaks the
+floor: with `κ = ![-2, 1]` household 1's carried share is negative and it
+holds `-1 / 4`, below the floor `1 / 4`. -/
+theorem floor_any_saving_NEGATIVE :
+    ¬ ((1 / 4 : ℝ) ≤ pathK 1 0 (fun _ => ![-2, 1]) ![1 / 2, 1 / 2] 1 1) := by
+  norm_num [pathK, stepK, saveStep, VotedOwnership.issue, Fin.sum_univ_two]
+
 end ConstrainedShares
 
 #print axioms ConstrainedShares.pathK_succ
@@ -196,3 +216,5 @@ end ConstrainedShares
 #print axioms ConstrainedShares.single_saver_stationary
 #print axioms ConstrainedShares.saver_share
 #print axioms ConstrainedShares.other_share
+#print axioms ConstrainedShares.witness_floor_any_saving
+#print axioms ConstrainedShares.floor_any_saving_NEGATIVE

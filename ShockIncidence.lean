@@ -112,4 +112,25 @@ theorem public_cost_pos_iff {π R : S → ℝ} {D : ℝ} (hπ : ∀ s, 0 ≤ π 
 #print axioms ShockIncidence.own_no_default
 #print axioms ShockIncidence.public_cost_pos_iff
 
+/-- Connect witness (Stage 807): `equal_value` at two equally likely states,
+revenues `![0, 10]`, debt face `5`: the equal-value ownership share exists
+and is exactly `1 / 2`. -/
+theorem witness_equal_value :
+    ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧ α = 1 / 2 := by
+  obtain ⟨α, h0, h1, hα⟩ := equal_value (π := ![1 / 2, 1 / 2]) (R := ![0, 10])
+    (D := 5) (fun s => by fin_cases s <;> norm_num)
+    (fun s => by fin_cases s <;> norm_num) (by norm_num)
+    (by norm_num [E, Fin.sum_univ_two])
+  refine ⟨α, h0, h1, ?_⟩
+  norm_num [E, Fin.sum_univ_two] at hα
+  linarith
+
+/-- Connect NEGATIVE (Stage 807): dropping the named hypothesis `hα1`
+(`α ≤ 1`) in the same model breaks `own_shortfall_zero`: an ownership claim
+of `2 * 10` against revenue `10` has shortfall `10`, not `0`. -/
+theorem own_shortfall_zero_NEGATIVE : ¬ shortfall (2 * 10) 10 = 0 := by
+  norm_num [shortfall]
+
 end ShockIncidence
+#print axioms ShockIncidence.witness_equal_value
+#print axioms ShockIncidence.own_shortfall_zero_NEGATIVE

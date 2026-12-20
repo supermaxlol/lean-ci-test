@@ -1,6 +1,6 @@
 import PoolVote
 
-/-! Stage 496 (draft): shareholders vote on a project's risk.
+/-! Stage 496: shareholders vote on a project's risk.
 
 A project chooses `a ∈ [0,1]`, paying `(1-a) A s + a B s` per unit in state `s`. Owner `h` holds
 `u h ≥ 0` units and has other wealth `D h s > 0`. Votes are proportional to units held.

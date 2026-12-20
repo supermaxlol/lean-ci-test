@@ -10,6 +10,7 @@ import UnequalPatienceComputeGE
 import HouseholdPortfolioComputeEquilibrium
 
 /-!
+Status: PARTIAL. Goods convergence uses full depreciation and fixed labour. Goods output has no productive compute. Coupled partial depreciation convergence is OPEN.
 # Compute transition stability (Stage 1185)
 
 Stages 1177–1182 gave the dated household margins (partial-depreciation
@@ -18,7 +19,7 @@ portfolio allocation) and Stage 1175 a stationary state with two inherited
 converging legs. This stage assembles the transition those margins generate
 and asks the dynamic question: is the path well defined, is every date's
 choice the optimal one given that date's prices and budgets (dynamic
-consistency), and do aggregates converge — and where convergence fails,
+consistency), and do aggregates converge: and where convergence fails,
 is that failure visible in the dated accounts or only in the parameters?
 
 The aggregate path is the pair of inherited legs: goods capital under
@@ -26,14 +27,14 @@ Stage 1131's saving law `Kp`, compute capital under Stage 1147's
 stock-flow transition `Kc`, with the Stage 1181 ownership-share path and
 Stage 1179's dated labour aggregate alongside. Stage 1184's stationary
 tuple (partial depreciation on both stocks, CRRA, chosen labour, unequal
-patience, portfolio, borrowing constraints jointly) has not landed when
-this stage is drafted, so convergence is stated to the limits the landed
-legs actually have — Stage 1131's `Ks`, Stage 1147's investment-over-outflow
-compute stock, Stage 1181's concentration boundary — and binding those
+patience, portfolio, borrowing constraints jointly) has integrated but not imported here; binding is OPEN when
+this stage is written, so convergence is stated to the limits the integrated
+legs actually have: Stage 1131's `Ks`, Stage 1147's investment-over-outflow
+compute stock, Stage 1181's concentration boundary: and binding those
 limits to the Stage 1184 tuple is deferred, not asserted. Likewise the
-no-borrowing KKT conditions of Stage 1183 are not yet available, so
+no-borrowing KKT conditions of Stage 1183 are not available, so
 `dynamic_consistency` states the Euler, portfolio and funding margins that
-have landed and flags the borrowing wedge as the missing conjunct.
+are integrated and flags the borrowing wedge as the missing conjunct.
 
 **Supplied:** initial stocks `K0`, `Kc0`, initial shares `x0`, parameters,
 the outflow-rate paths, dated wage and non-labour-income paths, and the
@@ -55,7 +56,7 @@ optimality margins, its limits and rates, and the stability region.
   (Stage 1182 `portfolio_optimal`), and the funding identity holds with no
   external term (Stage 1173 `Funding`). No date uses a supplied
   allocation; the borrowing-constraint wedge (Stage 1183) is the one
-  margin not yet landed and is not claimed.
+  margin integrated but not imported here; binding is OPEN and is not claimed.
 * `goods_log_gap`: the goods leg contracts in logs at exact rate `α`,
   `log (Kp t) - log Ks = α ^ t * (log K0 - log Ks)` (Stage 1131
   `log_step`), so the rate is proved, not asserted. The compute leg's
@@ -64,7 +65,7 @@ optimality margins, its limits and rates, and the stability region.
 * `convergence`: goods capital tends to `Ks` and compute capital to
   investment over outflow (Stage 1175 `legs_converge`), and under a unique
   most patient type ownership concentrates on it (Stage 1181
-  `patient_concentration`) — the distribution limit is a boundary, as
+  `patient_concentration`): the distribution limit is a boundary, as
   Stage 1181's no-interior-stationary result requires. Labour and prices
   are bounded along the path (`transition_well_defined`); their limits
   bind to the Stage 1184 tuple when it lands.
@@ -80,7 +81,7 @@ optimality margins, its limits and rates, and the stability region.
   initial condition, as consistency requires.
 * `clearing_not_stability` (NEGATIVE): at the boundary gain `γ = 2 - δc`
   the compute path satisfies its dated stock-flow recursion at every date
-  — every date's accounts clear — yet it is an exact two-cycle and does
+ : every date's accounts clear: yet it is an exact two-cycle and does
   not converge to the rest point from any other initial stock (Stage 1162
   `persistent_cycle`). Dated clearing plus dated funding does not imply
   convergence; stability is a parameter-region theorem, not an accounting
@@ -96,7 +97,7 @@ Stage 1179 (`hours_path`), Stage 1181 (`share_dynamics`,
 
 **Status: PARTIAL.** The transition, its uniqueness, dated margins, leg
 convergence with exact rates and the stability boundary are proved for
-the landed legs. Not yet landed and therefore not claimed: convergence to
+the integrated legs. Binding is OPEN and therefore not claimed: convergence to
 Stage 1184's joint stationary tuple (the limits here are the legs' own),
 the Stage 1183 no-borrowing KKT wedge inside `dynamic_consistency`,
 convergence of the coupled partial-depreciation system as opposed to the
@@ -172,11 +173,11 @@ theorem transition_well_defined [Nonempty ι] (θ lam q Kc0 : ℝ)
       (μ := μ) (φ := φ) (w := w) (m := m) hw hm hφ hμ t
     exact ⟨hagg, hnn, hle⟩
 
-/-- **Dynamic consistency of the landed margins.** At every date,
+/-- **Dynamic consistency of the integrated margins.** At every date,
 consumption growth satisfies the Stage 1177 Euler equation, an interior
 portfolio split is optimal exactly at return equalisation (Stage 1182),
 and investment is funded from saving plus retained cash with no external
-term (Stage 1173). The Stage 1183 borrowing wedge is not yet landed and
+term (Stage 1173). The Stage 1183 borrowing wedge is integrated but not imported here; binding is OPEN and
 is not part of this statement. -/
 theorem dynamic_consistency (γ δ a0 : ℝ) (L C : ℕ → ℝ)
     (δc p q : ℝ) {savings retained : ℕ → ℝ}
@@ -240,10 +241,10 @@ theorem goods_log_gap (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1)
       pow_succ]
     linear_combination α * ih - hls
 
-/-- **Convergence of the landed legs.** Goods capital tends to Stage
+/-- **Convergence of the integrated legs.** Goods capital tends to Stage
 1131's `Ks`, compute capital to investment over outflow (Stage 1175
 `legs_converge`), and with a unique most patient type ownership
-concentrates on it (Stage 1181) — a boundary limit, as Stage 1181's
+concentrates on it (Stage 1181): a boundary limit, as Stage 1181's
 no-interior-stationary result requires. Binding these limits to Stage
 1184's joint tuple is deferred until that stage lands. -/
 theorem convergence [Nonempty ι] (θ lam ph Kc0 δstar : ℝ)
@@ -278,7 +279,7 @@ theorem convergence [Nonempty ι] (θ lam ph Kc0 δstar : ℝ)
 for every `α ∈ (0, 1)`; the behavioural compute leg's capacity, price and
 additions converge if and only if `|1 - δc - γ| < 1` (Stage 1162
 `stability_boundary`). Outside the region, cycles or explosion are
-possible — cited, not re-proved. -/
+possible: cited, not re-proved. -/
 theorem stability_region (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1)
     (hβ : 0 < β) (hK0 : 0 < K0)
     {δc γ Kcstar Kc0 M : ℝ} (hd : Kc0 ≠ Kcstar) (hKs : Kcstar ≠ 0) :
@@ -321,7 +322,7 @@ theorem stationary_path_included (hA : 0 < A) (hα : 0 < α) (hα1 : α < 1)
 
 /-- **Clearing is not stability (NEGATIVE).** At the boundary gain
 `γ = 2 - δc` the compute path satisfies its dated stock-flow recursion at
-every date — each date's accounts clear — yet from any initial stock
+every date: each date's accounts clear: yet from any initial stock
 other than the rest point it is an exact two-cycle and does not converge.
 Stability is a parameter-region theorem, not an accounting identity. -/
 theorem clearing_not_stability {δc Kcstar Kc0 M : ℝ} (hd : Kc0 ≠ Kcstar) :

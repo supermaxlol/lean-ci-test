@@ -158,10 +158,11 @@ theorem full_depreciation_boundary {α β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) 
     have := le_abs_self M
     linarith
 
-/-- **NEGATIVE: unequal patience is excluded.** Milestone A1 has one patience `β`.
-In the full-sale ownership dynamics an owner more patient than the share-weighted
-average strictly gains share, so no interior stationary division survives there.
-Whether this structure survives unequal patience is open (Wave 4, Stage 1181). -/
+/-- **Unequal patience in the full-sale share dynamics (restatement of 1122).** This is
+`OwnerWeights.patient_grows` under a new name: in the full-sale ownership dynamics an owner more
+patient than the share-weighted average strictly gains share in one step. It does not mention
+the A1 structure of this file, so it does not by itself rule A1 out under unequal patience.
+That question is taken up in Wave 4 (Stage 1181). -/
 theorem unequal_patience_excluded {β x : I → ℝ} (hβ : ∀ i, 0 < β i)
     (hx : ∀ i, 0 < x i) {γ : ℝ} (hγ : 0 ≤ γ) (i : I)
     (hi : ∑ j, β j * x j < β i) :

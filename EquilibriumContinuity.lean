@@ -1,6 +1,6 @@
 import BeliefVote
 
-/-! Stage 651 (draft): continuity of unique equilibria in a parameter; discharges stage 645's continuity input.
+/-! Stage 651: continuity of unique equilibria in a parameter; discharges stage 645's continuity input.
 
 Stage 645 (`BeliefVote.foreseen_vote`) finds a design mixture `τ` that anticipates the share-weighted vote. It
 assumes that incomes `A k τ s`, `B k τ s` and voting weights `w k τ` move continuously with `τ`. Here that input
@@ -19,7 +19,7 @@ graph: the equilibrium conditions (`CEq`: positive prices, Kuhn–Tucker, cleari
 weak inequalities in functions continuous where state wealth is positive. Compact range: holdings lie in
 `[0, K]`. Prices lie in the bounded supply-inverse range. State wealth is bounded above by output, and below by
 516's interior bound, which is continuous in the payoffs and so uniform on `τ ∈ [0, 1]`.
-Status: (i)–(iii) PROVED ON PAPER, Lean draft not yet compiled; instance verification PROVED ON PAPER. -/
+Status: (i)–(iii) PROVED ON PAPER, Lean draft compiled in the library; instance verification PROVED ON PAPER. -/
 noncomputable section
 open Set Filter Topology
 
@@ -84,6 +84,42 @@ theorem foreseen_vote_unique {ι Sx : Type*} [Fintype ι] [DecidableEq ι] [Fint
     (fun k s => by fun_prop)
     hA hB hdiff (fun k => (continuous_apply k).comp (continuous_snd.comp (continuous_snd.comp hf))) hw0
 
+/-- Connect witness (Stage 651): `cont_of_unique` for the constant equilibrium
+correspondence `Eq τ x := x = 0` on `ℝ` with compact range `{0}`: the unique
+equilibrium outcome is continuous in the parameter. -/
+theorem witness_cont_of_unique :
+    Continuous (fun _ : ℝ => (0 : ℝ)) := by
+  refine cont_of_unique (Eq := fun (_ : ℝ) (x : ℝ) => x = 0) (f := fun _ : ℝ => (0 : ℝ)) (K := {(0 : ℝ)}) ?_ (fun τ x => Iff.rfl)
+    isCompact_singleton (fun _ => rfl)
+  have h : IsClosed {p : ℝ × ℝ | p.2 = 0} :=
+    isClosed_eq continuous_snd continuous_const
+  exact h
+
+/-- Connect NEGATIVE (Stage 651): dropping the named hypothesis `hG`
+(closed graph) in `closed_graph_cont`, same one-parameter shape: the jump
+function `fun x => if x = 0 then 1 else 0` is not continuous. -/
+theorem closed_graph_cont_NEGATIVE :
+    ¬ Continuous (fun x : ℝ => if x = 0 then (1 : ℝ) else 0) := by
+  intro hcont
+  have hseq : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1)) Filter.atTop
+      (nhds 0) := by
+    have h : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n + 1)) Filter.atTop
+        (nhds 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    exact h
+  have hcomp := (hcont.tendsto 0).comp hseq
+  have hval : ∀ n : ℕ, (fun x : ℝ => if x = 0 then (1 : ℝ) else 0)
+        ((1 : ℝ) / (n + 1)) = 0 := by
+    intro n
+    have hne : (1 : ℝ) / (n + 1) ≠ 0 :=
+      div_ne_zero one_ne_zero (ne_of_gt (by positivity : (0 : ℝ) < n + 1))
+    simp only [hne, ite_false]
+  have hcomp' : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop
+      (nhds 1) := by
+    have h := hcomp.congr hval
+    simpa only [ite_true] using h
+  have hlim := tendsto_nhds_unique hcomp' tendsto_const_nhds
+  norm_num at hlim
+
 end EquilibriumContinuity
 
 end
@@ -91,3 +127,5 @@ end
 #print axioms EquilibriumContinuity.closed_graph_cont
 #print axioms EquilibriumContinuity.cont_of_unique
 #print axioms EquilibriumContinuity.foreseen_vote_unique
+#print axioms EquilibriumContinuity.witness_cont_of_unique
+#print axioms EquilibriumContinuity.closed_graph_cont_NEGATIVE

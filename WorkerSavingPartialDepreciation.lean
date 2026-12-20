@@ -11,6 +11,7 @@ import FirmComputeInvestmentFunding
 import ComputeAugmentedProduction
 
 /-!
+Status: PARTIAL. Worker saving amount is a free real in the feedback headline. Finance identities are conditional. Optimal worker saving feedback is not derived.
 # Worker saving under partial depreciation (Stage 1180)
 
 Stage 1124 derived a worker's optimal saving rule for a supplied wage path
@@ -19,7 +20,7 @@ optimal when the wage grows at least at `β * R`; neither fed the saving
 back into the economy. Stage 1177 made the household return
 state-dependent under partial depreciation, `1 - δ + rentC A α γ K L C`,
 and Stage 1173 wrote the funding identity investment must satisfy. This
-stage closes the loop for workers: the wage is Stage 1167's `wageC` read
+stage states a conditional accounting identity for workers: the wage is Stage 1167's `wageC` read
 off the state path, the return is Stage 1177's `grossReturn` read off the
 same path, worker saving is a named part of the saving term in Stage
 1173's funding identity, and goods capital next date is surviving capital
@@ -58,9 +59,9 @@ next date's capital and wage.
   consuming the wage is optimal among no-borrowing plans (Stage 1128
   `hand_to_mouth_optimal` with the wage and return now read off the
   state, not supplied).
-* `worker_share_positive`: above the threshold — a worker holding only
+* `worker_share_positive`: above the threshold: a worker holding only
   the wage with `(1 - β) * H t < β * w t`, `H t` the value of future
-  wages — the optimal rule carries a positive amount, next date's wealth
+  wages: the optimal rule carries a positive amount, next date's wealth
   exceeds next date's wage, and the carried share of next date's capital
   is positive. Contrast Stage 1130 `worker_owns_nothing` (no saving
   margin at all: capital allocated by initial shares only) and Stage A2
@@ -69,8 +70,8 @@ next date's capital and wage.
   the worker buys in by saving, there the allocation or the issuance
   rule decides.
 * `stationary_worker_state`: at a constant wage with `β * R ≤ 1` the
-  stationary worker state is explicit — wealth `wc`, consumption `wc`,
-  saving nothing — and no feasible plan beats it on any finite horizon
+  stationary worker state is explicit: wealth `wc`, consumption `wc`,
+  saving nothing: and no feasible plan beats it on any finite horizon
   (Stage `ConstrainedEuler` `constant_grant_hand_to_mouth`); at
   `β * R = 1` the unconstrained rule also carries exactly nothing, so
   the constraint stops binding at the threshold. Binding this state to
@@ -85,7 +86,7 @@ next date's capital and wage.
   The stochastic form is Stage 1193.
 
 **Built on.** Stage 1124 (`saves_iff`, `constant_saves_iff`,
-`borrowing_needed`, `no_borrowing_optimal` — supplied paths there, state
+`borrowing_needed`, `no_borrowing_optimal`: supplied paths there, state
 paths here), Stage 1128 (`hand_to_mouth_optimal`, `constant_case`),
 Stage `ConstrainedEuler` (`kkt_optimal`, `constant_grant_hand_to_mouth`),
 Stage 1177 (`grossReturn`), Stage 1173 (`funding_identity`, `Funding`),
@@ -97,7 +98,7 @@ the stated economy, but labour and compute paths are still supplied
 with the dated return entering through `hand_to_mouth_optimal_path` and
 the threshold, initial worker wealth and shares are supplied not
 derived (Stages 1181–1182 endogenise the distribution), and the
-stationary worker state is the hand-to-mouth one — above the threshold
+stationary worker state is the hand-to-mouth one: above the threshold
 worker wealth grows and no finite stationary worker state is claimed
 here.
 
@@ -173,7 +174,7 @@ retained operator cash, with no external term. Goods capital next date
 is surviving capital `(1 - δ) * K t` plus the goods investment so
 funded, and the wage bill is the labour share of compute-augmented
 output. Worker saving therefore moves next date's capital, and next
-date's wage is `wageC` read off that capital — the feedback Stage 1124
+date's wage is `wageC` read off that capital: the feedback Stage 1124
 left open, closed. -/
 theorem saving_feedback {J : Type*} [Fintype J]
     (b : J → ComputeFirmBudgetPath.Budget) (t : ℕ)
@@ -317,7 +318,7 @@ does not stabilise consumption against wage movements in this
 deterministic form (the stochastic form is Stage 1193). And below the
 threshold, `(1 - β) * H` above `β * w`, the unconstrained optimum
 consumes `(1 - β) * (w + H)`, strictly more than the wage, carrying a
-negative amount — debt this economy does not supply (Stage 1124
+negative amount: debt this economy does not supply (Stage 1124
 `borrowing_needed`). The constrained optimum's consumption falls short
 of the unconstrained one by the signed gap `(1 - β) * H - β * w > 0`. -/
 theorem ownership_not_insurance {β w H : ℝ} {cw cc : ℕ → ℝ} {s t : ℕ}

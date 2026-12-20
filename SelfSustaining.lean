@@ -1,6 +1,6 @@
 import PooledLoop
 
-/-! Stage 687 (draft): when the loop sustains itself.
+/-! Stage 687: when the loop sustains itself.
 
 "Self-sustaining" (LOOP_PLAN): along every path, total savings and installed capacity stay bounded away from zero
 (the economy never dies out) and total savings stay bounded (it never explodes without real growth).
@@ -24,7 +24,7 @@ Conditions, on the setup family `P` (so on primitives):
 Not claimed: that 507 setups satisfy the income floor or the investment floor from primitives (the floor needs
 income not proportional to savings, e.g. a positive surplus share `ς` with positive surplus; OPEN in general);
 growth (the bounds are levels, not rates). With `ag ≥ 1` savings never fall, by the same step.
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

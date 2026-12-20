@@ -34,6 +34,11 @@ A payment is an obligation that the contract creates from the events the institu
 * `recognition_not_truth`: an on-time authorised quorum gets any event admitted, so everything
   above is about recorded evidence, not about what happened in the world.
 
+* `esc_transition_witness`: one event is recognised, finalised and paid in a reachable
+  state. The payment obligation is in `triggered` at that state.
+* `esc_transition_NEGATIVE_hs`: the same payment in a record that lists it as paid with
+  nothing final. That record is not reachable. The conclusion fails there.
+
 Label: **PROVED** for the chain event, evidence, recognition, contract, obligation, claim and
 final settlement in this model. **PARTIAL** for the roadmap goal: the link from these claims to the
 prices and ownership of the productive economy (Stage 1024) is not proved.
@@ -113,6 +118,84 @@ theorem recognition_not_truth {h : List (Event K)} {auth : Finset A} {k w : ℕ}
 /-- Stage 428: a certified date meets the Stage 409 date equilibrium and exact accounting. -/
 alias gated_interface_428 := EvidenceGate.gated_interface
 
+/-- **Witness for `esc_transition`.** One recorded event is recognised, then
+finalised, then paid. The state is reachable by those three steps. A payment
+of 7 from party 0 to party 1 was made. The full conclusion of
+`esc_transition` holds for it. The proof applies `esc_transition` by name. -/
+theorem esc_transition_witness :
+    ∃ s : St, ∃ x : Obligation (Fin 2),
+      Reach (admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0))
+          (fun _ => False) (fun _ => True) s ∧
+        1 ∈ s.paid ∧
+        WF ([⟨1, 0, true⟩] : List (Event Bool)) ∧
+        Forms (⟨0, ⟨0, 1, true, 7⟩⟩ : Offer (Fin 2) Bool)
+          (⟨1, ⟨0, 1, true, 7⟩⟩ : Acceptance (Fin 2) Bool) ∧
+        x ∈ triggered (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool) [⟨1, 0, true⟩] s.paid ∧
+        x = ⟨0, 1, 7, 1⟩ ∧
+        ∃ e ∈ ([⟨1, 0, true⟩] : List (Event Bool)), x.source = e.id ∧
+          (∀ e' ∈ ([⟨1, 0, true⟩] : List (Event Bool)), e'.id = e.id → e' = e) ∧
+          e.kind = true ∧
+          Admits {()} 1 10 (fun _ => true) 0 e ∧
+          e.id ∈ s.fin ∧ e.id ∉ s.rev ∧ x.payer = 0 ∧ x.payee = 1 ∧ x.amount = 7 ∧
+          ((0 = 0 ∧ 1 = 1) ∨ (0 = 1 ∧ 1 = 0)) := by
+  have hw : WF ([⟨1, 0, true⟩] : List (Event Bool)) := by simp [WF]
+  have hadm : admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0) 1 :=
+    ⟨⟨1, 0, true⟩, by simp, rfl, by simp [Admits, authYes]⟩
+  have h1 : Reach (admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0))
+      (fun _ => False) (fun _ => True) { init with recog := {1} } :=
+    Reach.step Reach.init
+      (Step.recognise init 1 hadm (by simp [init]) (by simp [init]))
+  have h2 : Reach (admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0))
+      (fun _ => False) (fun _ => True) { init with recog := {1}, fin := {1} } :=
+    Reach.step h1 (Step.finalise _ 1 (by simp) trivial)
+  have h3 : Reach (admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0))
+      (fun _ => False) (fun _ => True)
+      { init with recog := {1}, fin := {1}, paid := {1} } :=
+    Reach.step h2 (Step.pay _ 1 (by simp) (by simp [init]))
+  have hf : Forms (⟨0, ⟨0, 1, true, 7⟩⟩ : Offer (Fin 2) Bool)
+      (⟨1, ⟨0, 1, true, 7⟩⟩ : Acceptance (Fin 2) Bool) :=
+    forms_example (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool) (by decide) (by norm_num)
+  have hx : (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)) ∈
+      triggered (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool) [⟨1, 0, true⟩]
+        { init with recog := {1}, fin := {1}, paid := {1} }.paid := by decide
+  exact ⟨{ init with recog := {1}, fin := {1}, paid := {1} }, ⟨0, 1, 7, 1⟩, h3,
+    by simp, hw, hf, hx, rfl, by simpa using esc_transition hw h3 hf hx⟩
+
+/-- **NEGATIVE for `esc_transition`, dropping `hs`.** The same history,
+contract and payment. The record lists event 1 as paid. Nothing is final.
+That record is not reachable. The conclusion of `esc_transition` is false
+for it. So reachability cannot be dropped. -/
+theorem esc_transition_NEGATIVE_hs :
+    WF ([⟨1, 0, true⟩] : List (Event Bool)) ∧
+      Forms (⟨0, ⟨0, 1, true, 7⟩⟩ : Offer (Fin 2) Bool)
+        (⟨1, ⟨0, 1, true, 7⟩⟩ : Acceptance (Fin 2) Bool) ∧
+      (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)) ∈
+        triggered (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool) [⟨1, 0, true⟩]
+          (⟨∅, ∅, ∅, {1}⟩ : St).paid ∧
+      ¬ Reach (admRule [⟨1, 0, true⟩] {()} 1 10 (fun _ _ => true) (fun _ => 0))
+          (fun _ => False) (fun _ => True) (⟨∅, ∅, ∅, {1}⟩ : St) ∧
+      ¬ ∃ e ∈ ([⟨1, 0, true⟩] : List (Event Bool)),
+          (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)).source = e.id ∧
+          (∀ e' ∈ ([⟨1, 0, true⟩] : List (Event Bool)), e'.id = e.id → e' = e) ∧
+          e.kind = true ∧
+          Admits {()} 1 10 (fun _ => true) 0 e ∧
+          e.id ∈ (⟨∅, ∅, ∅, {1}⟩ : St).fin ∧ e.id ∉ (⟨∅, ∅, ∅, {1}⟩ : St).rev ∧
+          (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)).payer = 0 ∧
+          (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)).payee = 1 ∧
+          (⟨0, 1, 7, 1⟩ : Obligation (Fin 2)).amount = 7 ∧
+          ((0 = 0 ∧ 1 = 1) ∨ (0 = 1 ∧ 1 = 0)) := by
+  have hw : WF ([⟨1, 0, true⟩] : List (Event Bool)) := by simp [WF]
+  have hf : Forms (⟨0, ⟨0, 1, true, 7⟩⟩ : Offer (Fin 2) Bool)
+      (⟨1, ⟨0, 1, true, 7⟩⟩ : Acceptance (Fin 2) Bool) :=
+    forms_example (⟨0, 1, true, 7⟩ : Contract (Fin 2) Bool) (by decide) (by norm_num)
+  refine ⟨hw, hf, by decide, ?_, ?_⟩
+  · intro hreach
+    have hfin := (reach_inv hreach).2.1
+      (show (1 : ℕ) ∈ (⟨∅, ∅, ∅, {1}⟩ : St).paid by simp)
+    simp at hfin
+  · rintro ⟨e, _he, -, -, -, -, hfin, -⟩
+    simp at hfin
+
 end EscTransition
 
 #print axioms EscTransition.esc_transition
@@ -121,3 +204,5 @@ end EscTransition
 #print axioms EscTransition.payment_claims
 #print axioms EscTransition.recognition_not_truth
 #print axioms EscTransition.gated_interface_428
+#print axioms EscTransition.esc_transition_witness
+#print axioms EscTransition.esc_transition_NEGATIVE_hs

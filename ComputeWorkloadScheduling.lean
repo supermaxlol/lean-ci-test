@@ -22,7 +22,7 @@ This stage adds the physical scheduling state.
 
 Per date `t`, in compute units: `W t` workload arriving, `C t` service capacity
 (the most that can be served), `S t` workload actually served, and `B t` the
-backlog at the start of the date — arrived, not yet served. A schedule requires
+backlog at the start of the date: arrived, awaiting service. A schedule requires
 `S t ≤ C t`, `S t ≤ B t + W t` and `B (t+1) = B t + W t - S t`: unserved work
 carries forward. A schedule is work-conserving if capacity never idles while
 work waits, `S t = min (B t + W t) (C t)`.
@@ -42,7 +42,7 @@ per-operator available capacity.
 * `backlog_accounting`, `served_le_arrived`: conservation of work,
   `B t + ∑ s < t, S s = B 0 + ∑ s < t, W s`. Everything that arrived has been
   served or is still backlogged; cumulative service never exceeds cumulative
-  arrivals plus initial backlog — capacity cannot serve work that has not
+  arrivals plus initial backlog: capacity cannot serve work that has not
   arrived yet.
 * `capacity_bound`: the backlog is at least cumulative arrivals minus
   cumulative capacity, under every schedule.
@@ -67,7 +67,7 @@ per-operator available capacity.
   shortfall; only capacity or arrivals change that. It is the physical premise
   behind rationing (Stage 1159).
 * `idle_capacity_cannot_be_banked` (NEGATIVE): capacity idled at one date is
-  lost — cumulative service falls short of cumulative capacity by at least the
+  lost: cumulative service falls short of cumulative capacity by at least the
   idled amount. Future work cannot be pre-served with past idle hardware.
 * `demand_shortfall_enters_backlog`: the bridge to Stage 1133. In the idle
   regime demand `M / v` fits capacity and creates no backlog from new
@@ -78,7 +78,7 @@ per-operator available capacity.
 * `served_bounds_recognised`: the bridge to Stage 1142. Under the stated
   unit-job counting hypothesis, physical service bounds recognised completion,
   which bounds what the buyer owes (Stage 1142 `buyer_owes`). A backlog is
-  work that cannot yet be owed for, however it is attested — the scheduling
+  work that cannot be owed at that date for, however it is attested: the scheduling
   complement of `certified_not_done`.
 * `capacity_from_register`: with capacity instantiated as aggregate available
   capacity (Stage 1151) over the register (Stage 1148), per-operator served
@@ -363,9 +363,9 @@ theorem demand_shortfall_enters_backlog (h : Schedule W C S B)
     linarith
 
 /-- **Service bounds recognised completion (Stage 1142 bridge).** Under the
-unit-job counting hypothesis — finished jobs in the history number at most
-cumulative service — what the buyer owes is at most price times cumulative
-service. A backlog is work that cannot yet be owed for. -/
+unit-job counting hypothesis: finished jobs in the history number at most
+cumulative service: what the buyer owes is at most price times cumulative
+service. A backlog is work that cannot be owed at that date for. -/
 theorem served_bounds_recognised {P : Type*} (buyer op : P) (price : ℕ)
     (hist : List (EscPrimitives.Event ComputeEventStateContracts.JobKind))
     (R : Finset ℕ) {t : ℕ}

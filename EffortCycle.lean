@@ -1,7 +1,7 @@
 import VotedCycle
 import EffortContract
 
-/-! Stage 499 (draft): effort, private losses, the voted pool and chosen saving in one cycle.
+/-! Stage 499: effort, private losses, the voted pool and chosen saving in one cycle.
 
 Stage 497 runs on a fixed payoff matrix; stage 495 determines that matrix from managers' effort and
 the pay contract. Here the recurring economy of stage 497 runs on the owners' payoffs of stage 495.

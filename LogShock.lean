@@ -1,7 +1,7 @@
 import LogInfinite
 import StochasticInfinite
 
-/-! Stage 746 (draft): unbounded log rewards on the infinite horizon WITH finitely many random shocks (740 × 739).
+/-! Stage 746: unbounded log rewards on the infinite horizon WITH finitely many random shocks (740 × 739).
 
 708's price-impact model as in 740 (consume `κ W`, next wealth `g(W, κ) = z(2 − z)`, `z = (1 − κ)W`), now hit by a
 multiplicative shock: next wealth `ρ(s)·g(W, κ)` with probability `p(s)`, `0 < ρ(s) ≤ 1`. The 740 change of

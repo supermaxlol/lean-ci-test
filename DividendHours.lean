@@ -6,6 +6,7 @@ Authors: Shehzad Ahmed
 import HouseholdSaving
 
 /-!
+Status: PROVED. Stationary state, positive masses, partial depreciation and grant share below one. Hours equal the stated rule at dividend income. Household optimality beyond that is not concluded.
 # Dividend income inside the hours decision (Stage 1107)
 
 In Stages 1006-1028 the non-labour income `m_i` in the hours decision is a given number. Here it
@@ -23,6 +24,8 @@ that is its `m_i`. Labour then depends on dividends and dividends on labour, thr
   its own dividend income, every household's hours are optimal given that income, and every
   household's constant plan is optimal (`β (1 - δ + r) = 1`). Its labour is the unique fixed
   point above.
+* `no_labour_without_mass_NEGATIVE` (NEGATIVE): without positive masses, `labour_fixed` can
+  fail. Zero mass supplies zero labour at every positive `L`.
 
 **What this closes.** The incomes `m_i` of Stages 1014, 1015, 1025 and 1028 are no longer
 given at the stationary state: they are dividends, and the hours decision uses them.
@@ -166,8 +169,25 @@ theorem dividend_equilibrium [Nonempty I] {μ φ κ : I → ℝ} {A α δ lam β
   show (r - δ) * x i * k / μ i * L = (r - δ) * (x i * (L * k)) / μ i
   ring
 
+/-- NEGATIVE. Drop positive masses in `labour_fixed`.
+There is one type. Its mass is zero. Its leisure weight is one.
+Its dividend coefficient is zero. Supply is zero for every `L`.
+So no positive `L` is a fixed point. -/
+theorem no_labour_without_mass_NEGATIVE :
+    ¬ (∀ i : Unit, 0 < (fun _ => (0 : ℝ)) i) ∧
+      ¬ ∃! L : ℝ, 0 < L ∧
+        supply (I := Unit) 1 (fun _ => (0 : ℝ)) (fun _ => (1 : ℝ)) (fun _ => (0 : ℝ)) L = L := by
+  refine ⟨by simp, ?_⟩
+  rintro ⟨L, ⟨hL, hfix⟩, -⟩
+  have hsupply : supply (I := Unit) 1 (fun _ => (0 : ℝ)) (fun _ => (1 : ℝ))
+      (fun _ => (0 : ℝ)) L = 0 := by
+    simp [supply]
+  rw [hsupply] at hfix
+  linarith
+
 end DividendHours
 
+#print axioms DividendHours.no_labour_without_mass_NEGATIVE
 #print axioms DividendHours.lopt_continuous_income
 #print axioms DividendHours.supply_continuous
 #print axioms DividendHours.supply_antitone

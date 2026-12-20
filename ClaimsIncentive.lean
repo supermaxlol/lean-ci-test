@@ -1,6 +1,6 @@
 import SustainablePayout
 
-/-! Stage 805 (draft): an incentive-compatible claims rule, and the claims cap that pays it in full.
+/-! Stage 805: an incentive-compatible claims rule, and the claims cap that pays it in full.
 
 787–799 take the claims rule and the cap `κ` as given (513 makes honest filing a best reply in the earlier claims
 cycle; here the rule is tied to the funded cycle's cap). A member who has suffered no loss may still file a claim

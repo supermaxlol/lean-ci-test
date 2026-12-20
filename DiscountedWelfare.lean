@@ -1,6 +1,6 @@
 import ExpectedWelfare
 
-/-! Stage 451 (draft): discounted expected household welfare over many dates.
+/-! Stage 451: discounted expected household welfare over many dates.
 
 A law on outcome paths over `T` dates: paths `p : P` (finite) with weights `w p ≥ 0`. On path `p`
 at date `t < T`, households have prior resources `b p t` and a distribution rule pays `d p t`

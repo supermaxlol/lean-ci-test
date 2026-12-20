@@ -1,6 +1,6 @@
 import IncomeFloor
 
-/-! Stage 778 (draft): a savings floor for each household (688's household-level item).
+/-! Stage 778: a savings floor for each household (688's household-level item).
 
 688 bounds AGGREGATE savings from below along every path. Its note leaves open "a floor state by state for each
 household (the bound is aggregate)". The voted income pool turns the aggregate floor into a household one.

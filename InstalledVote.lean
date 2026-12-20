@@ -1,6 +1,6 @@
 import Reserves
 
-/-! Stage 691 (draft): installed units carry control rights.
+/-! Stage 691: installed units carry control rights.
 
 In stages 678–690 the control vote on project `j`'s design (497/500) is cast by NEW unit holders only, with weight
 `u h j`; a household holding installed units of `j` has no say, although the vote changes its installed payoff
@@ -22,7 +22,7 @@ holding `H h j + u h j`, and the incomes it compares include its installed payof
 Not claimed: a resale market for installed units (holdings move only by purchase and depreciation); outside
 claimants on installed output; composition with 689's reserve and 690's operating cost in one Lean statement (the
 proofs are the same chain of rewrites; done on paper).
-Status: PROVED ON PAPER, Lean draft not yet compiled. -/
+Status: PARTIAL. Integrated and compiled in the library. -/
 noncomputable section
 open scoped BigOperators
 open scoped Classical

@@ -24,6 +24,10 @@ factor `β ∈ (0, 1)` (Stage 1011). The gross return on holdings is `R = 1 - δ
   sufficiency theorem applied to the stationary prices.
 * `aggregate_consumption`: summed over holdings, consumption is `(1 - s)` times output, so the
   households' own plans add up to the economy's saving share.
+* `saving_pinned_witness`: the hypotheses are inhabited. One type, `α = δ = β = 1 / 2`,
+  `s = 1 / 6`. A stationary state exists, `r = 3 / 2`, and the Euler equation holds.
+* `euler_without_stationary_NEGATIVE` (NEGATIVE): without a stationary state, the Euler
+  equation can hold at a saving share other than `s*`.
 
 **What this closes.** Stages 1014, 1015, 1025 and 1028 take `s` as given. At the stationary
 state, `s` is now derived: it is the one value at which households' optimal plans sustain the
@@ -134,10 +138,64 @@ theorem aggregate_consumption {μ m φ κ : I → ℝ} {A α s δ lam K L w r γ
   rw [S.wage_eq, S.rent_eq]
   linarith [he]
 
+/-- **Non-vacuity witness.** One household type. Mass `1`, income `0`, leisure weight `1`.
+Saving fraction `1`. Productivity `A = 1`, capital share `α = 1 / 2`.
+Saving share `s = 1 / 6`, depreciation `δ = 1 / 2`, pro rata fraction `λ = 0`.
+Discount factor `β = 1 / 2`. A stationary state exists by Stage 1015.
+Its rent is `r = 3 / 2`. The Euler equation holds. The share equals `sstar`. -/
+theorem saving_pinned_witness :
+    ∃ K L w r γ : ℝ, ∃ ℓ x : Fin 1 → ℝ,
+      IsStationary (fun _ => 1) (fun _ => 0) (fun _ => 1) (fun _ => 1)
+        1 (1 / 2) (1 / 6) (1 / 2) 0 K L w r γ ℓ x ∧
+      0 < (1 / 6 : ℝ) ∧ r = 3 / 2 ∧
+      ((1 / 2 : ℝ) * (1 - 1 / 2 + r) = 1 ↔
+        (1 / 6 : ℝ) = LabourConverge.sstar (1 / 2) (1 / 2) (1 / 2)) ∧
+      (1 / 2 : ℝ) * (1 - 1 / 2 + r) = 1 := by
+  have hHyp : LabourCorners.Hyp (fun _ : Fin 1 => (1 : ℝ)) (fun _ => 0) (fun _ => 1)
+      1 (1 / 2) 0 :=
+    ⟨fun _ => by norm_num, fun _ => by norm_num, fun _ => by norm_num,
+      by norm_num, by norm_num, by norm_num, rfl, by norm_num⟩
+  obtain ⟨⟨K, L, w, r, γ, ℓ, x, S⟩, -⟩ :=
+    IntegratedStationary.exists_unique (s := (1 / 6 : ℝ)) (δ := (1 / 2 : ℝ))
+      (lam := (0 : ℝ)) (κ := fun _ : Fin 1 => (1 : ℝ)) hHyp
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (fun _ => by norm_num)
+  have hs : 0 < (1 / 6 : ℝ) := by norm_num
+  have hr : r = 3 / 2 := by
+    have h := stationary_rent S hs
+    norm_num at h
+    exact h
+  have hiff := saving_pinned S hs (β := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
+    (by norm_num)
+  have heuler : (1 / 2 : ℝ) * (1 - 1 / 2 + r) = 1 := by
+    apply hiff.mpr
+    unfold LabourConverge.sstar
+    norm_num
+  exact ⟨K, L, w, r, γ, ℓ, x, S, hs, hr, hiff, heuler⟩
+
+/-- NEGATIVE. Drop the stationary state in `saving_pinned`.
+Take `α = δ = β = 1 / 2`, `s = 1 / 2` and `r = 3 / 2`.
+The Euler equation holds. The share is not `s* = 1 / 6`.
+No stationary state has these values. Stationary rent would be `1 / 2`. -/
+theorem euler_without_stationary_NEGATIVE {μ m φ κ : I → ℝ} {A lam K L w γ : ℝ}
+    {ℓ x : I → ℝ} :
+    ¬ IsStationary μ m φ κ A (1 / 2) (1 / 2) (1 / 2) lam K L w (3 / 2) γ ℓ x ∧
+      (1 / 2 : ℝ) * (1 - 1 / 2 + 3 / 2) = 1 ∧
+      ¬ ((1 / 2 : ℝ) * (1 - 1 / 2 + 3 / 2) = 1 ↔
+        (1 / 2 : ℝ) = LabourConverge.sstar (1 / 2) (1 / 2) (1 / 2)) := by
+  have hsstar : LabourConverge.sstar (1 / 2 : ℝ) (1 / 2) (1 / 2) = 1 / 6 := by
+    unfold LabourConverge.sstar
+    norm_num
+  refine ⟨fun S => ?_, by norm_num, by rw [hsstar]; norm_num⟩
+  have hr := stationary_rent S (by norm_num : (0 : ℝ) < 1 / 2)
+  norm_num at hr
+
 end HouseholdSaving
 
+#print axioms HouseholdSaving.euler_without_stationary_NEGATIVE
 #print axioms HouseholdSaving.rent_capital
 #print axioms HouseholdSaving.stationary_rent
 #print axioms HouseholdSaving.saving_pinned
 #print axioms HouseholdSaving.constant_plan_optimal
 #print axioms HouseholdSaving.aggregate_consumption
+#print axioms HouseholdSaving.saving_pinned_witness

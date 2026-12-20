@@ -1,6 +1,6 @@
 import ReserveLoop
 
-/-! Stage 752 (draft): uniqueness of the A3 equilibrium with reserve income for ONE issue, and uniqueness of the
+/-! Stage 752: uniqueness of the A3 equilibrium with reserve income for ONE issue, and uniqueness of the
 751 path in that case (749/751's open uniqueness item, single-issue scope).
 
 With one issue the budgets force `u_h = S_h/q`, so clearing reads `Σ_h S_h / q = supplyC(q)`: the left side is

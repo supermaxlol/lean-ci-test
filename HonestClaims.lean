@@ -1,7 +1,7 @@
 import HonestPool
 import ClaimsCycle
 
-/-! Stage 513 (draft): honest claim filing in the cycle with claims.
+/-! Stage 513: honest claim filing in the cycle with claims.
 
 In stage 502 the pool pays allowed claims in full or pro rata and returns the rest equally. Here a member may file
 `d ≥ 0` above the allowed claim. With probability `a ∈ (0,1)` the filing is audited and the member pays a fine `F d`.
