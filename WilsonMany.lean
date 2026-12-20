@@ -243,9 +243,8 @@ theorem wilson_converse_all_witness :
         * (![fun _ : ℝ => (-2 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ) i x := by
     intro i x
-    fin_cases i <;>
-      simp <;>
-      ring
+    fin_cases i <;> simp
+    ring
   have hT' : ∀ (i : Fin 2) (x : ℝ),
       HasDerivAt (((![fun x : ℝ => -x, fun x : ℝ => -x] : Fin 2 → ℝ → ℝ)) i)
         ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ) i x)
@@ -338,9 +337,8 @@ theorem wilson_converse_all_NEGATIVE :
         * (![fun _ : ℝ => (-2 : ℝ), fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x
       = -(![fun x : ℝ => -2 * x, fun x : ℝ => -Real.exp x] : Fin 2 → ℝ → ℝ) i x := by
     intro i x
-    fin_cases i <;>
-      simp <;>
-      ring
+    fin_cases i <;> simp
+    ring
   have hT' : ∀ (i : Fin 2) (x : ℝ),
       HasDerivAt (((![fun x : ℝ => -x, fun _ : ℝ => (-1 : ℝ)] : Fin 2 → ℝ → ℝ)) i)
         ((![fun _ : ℝ => (-1 : ℝ), fun _ : ℝ => (0 : ℝ)] : Fin 2 → ℝ → ℝ) i x)

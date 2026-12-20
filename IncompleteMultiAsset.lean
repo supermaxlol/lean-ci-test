@@ -506,6 +506,77 @@ theorem exists_unique_optimum [Nonempty S] (π : S → ℝ) (hπ : ∀ s, 0 < π
   exact portfolio_unique d hli θ2 θ (optimum_payoff_unique π hπ γ hγ u hu d (qp ψ d) _ θ2 θ
     h2 h1 hp2 hp1 ho2 ho1)
 
+/-- Non-vacuity witness for `exists_optimum`: two states with common
+probabilities `(1 / 2, 1 / 2)`, one asset paying `(1, 2)` (so markets are
+incomplete), log utility (`γ = 1`), state prices `(1, 1)` and endowment
+portfolio `![1]`, paying a positive amount in every state. Every
+hypothesis is checked and the headline is applied to these objects. -/
+theorem witness_exists_optimum :
+    (∀ s : Fin 2, 0 < ![(1 : ℝ) / 2, 1 / 2] s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 2, 0 < ![(1 : ℝ), 1] s) ∧
+    (∀ s : Fin 2, 0 < pay (fun _ s => ![1, 2] s) ![1] s) ∧
+    ∃ θ : Fin 1 → ℝ,
+      cost (qp ![1, 1] (fun _ s => ![1, 2] s)) θ ≤
+        cost (qp ![1, 1] (fun _ s => ![1, 2] s)) ![1] ∧
+      (∀ s, 0 < pay (fun _ s => ![1, 2] s) θ s) ∧
+      ∀ θ' : Fin 1 → ℝ, cost (qp ![1, 1] (fun _ s => ![1, 2] s)) θ' ≤
+          cost (qp ![1, 1] (fun _ s => ![1, 2] s)) ![1] →
+        (∀ s, 0 < pay (fun _ s => ![1, 2] s) θ' s) →
+        EU ![1 / 2, 1 / 2] Real.log (fun _ s => ![1, 2] s) θ' ≤
+          EU ![1 / 2, 1 / 2] Real.log (fun _ s => ![1, 2] s) θ := by
+  have hπ : ∀ s : Fin 2, 0 < ![(1 : ℝ) / 2, 1 / 2] s :=
+    fun s => by fin_cases s <;> norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have hψ : ∀ s : Fin 2, 0 < ![(1 : ℝ), 1] s :=
+    fun s => by fin_cases s <;> norm_num
+  have he : ∀ s : Fin 2, 0 < pay (fun _ s => ![1, 2] s) ![1] s :=
+    fun s => by fin_cases s <;> norm_num [pay, Fin.sum_univ_one]
+  exact ⟨hπ, by norm_num, hu, hψ, he,
+    exists_optimum ![1 / 2, 1 / 2] hπ 1 (by norm_num) Real.log hu
+      (fun _ s => ![1, 2] s) ![1, 1] hψ ![1] he⟩
+
+/-- NEGATIVE for `exists_optimum`, dropping the named hypothesis
+`he : ∀ s, 0 < pay d e s`. The same economy with zero endowment portfolio
+`![0]` satisfies every other hypothesis, but no optimum exists: a
+portfolio with positive consumption in every state costs a positive amount
+at the strictly positive state prices `(1, 1)`, while the endowment
+portfolio costs nothing. -/
+theorem exists_optimum_NEGATIVE :
+    (∀ s : Fin 2, 0 < ![(1 : ℝ) / 2, 1 / 2] s) ∧ (0 < (1 : ℝ)) ∧
+    (∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c) ∧
+    (∀ s : Fin 2, 0 < ![(1 : ℝ), 1] s) ∧
+    ¬ (∀ s : Fin 2, 0 < pay (fun _ s => ![1, 2] s) ![0] s) ∧
+    ¬ ∃ θ : Fin 1 → ℝ,
+      cost (qp ![1, 1] (fun _ s => ![1, 2] s)) θ ≤
+        cost (qp ![1, 1] (fun _ s => ![1, 2] s)) ![0] ∧
+      (∀ s, 0 < pay (fun _ s => ![1, 2] s) θ s) ∧
+      ∀ θ' : Fin 1 → ℝ, cost (qp ![1, 1] (fun _ s => ![1, 2] s)) θ' ≤
+          cost (qp ![1, 1] (fun _ s => ![1, 2] s)) ![0] →
+        (∀ s, 0 < pay (fun _ s => ![1, 2] s) θ' s) →
+        EU ![1 / 2, 1 / 2] Real.log (fun _ s => ![1, 2] s) θ' ≤
+          EU ![1 / 2, 1 / 2] Real.log (fun _ s => ![1, 2] s) θ := by
+  have hπ : ∀ s : Fin 2, 0 < ![(1 : ℝ) / 2, 1 / 2] s :=
+    fun s => by fin_cases s <;> norm_num
+  have hu : ∀ c : ℝ, 0 < c → HasDerivAt Real.log (c ^ (-(1 : ℝ))) c :=
+    fun c hc => by
+      simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+  have hψ : ∀ s : Fin 2, 0 < ![(1 : ℝ), 1] s :=
+    fun s => by fin_cases s <;> norm_num
+  refine ⟨hπ, by norm_num, hu, hψ, fun h => ?_, ?_⟩
+  · have h0 := h 0
+    norm_num [pay, Fin.sum_univ_one] at h0
+  · rintro ⟨θ, hcost, hpay, -⟩
+    rw [cost_qp, cost_qp] at hcost
+    have hpos : 0 < ∑ s, ![1, 1] s * pay (fun _ s => ![1, 2] s) θ s :=
+      Finset.sum_pos (fun s _ => mul_pos (hψ s) (hpay s))
+        Finset.univ_nonempty
+    have he0 : ∑ s, ![1, 1] s * pay (fun _ s => ![1, 2] s) ![0] s = 0 := by
+      norm_num [pay, Fin.sum_univ_two, Fin.sum_univ_one]
+    linarith
+
 end IncompleteMultiAsset
 
 end
@@ -520,3 +591,5 @@ end
 #print axioms IncompleteMultiAsset.optimum_payoff_unique
 #print axioms IncompleteMultiAsset.portfolio_unique
 #print axioms IncompleteMultiAsset.exists_unique_optimum
+#print axioms IncompleteMultiAsset.witness_exists_optimum
+#print axioms IncompleteMultiAsset.exists_optimum_NEGATIVE

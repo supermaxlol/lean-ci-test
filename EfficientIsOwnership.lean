@@ -252,8 +252,126 @@ theorem efficient_is_ownership [Nonempty S] (π Y : S → ℝ) (u m h : ℝ → 
     (fun s => le_of_eq ((hclear s).trans (hsum s)))
     (fun i => hopt i (x i) (hx i) le_rfl) i hstrict
 
+/-- Witness for `efficient_is_ownership`: log utility, probabilities
+`1/2, 1/2`, output `2, 4`, allocation `![![1, 2], ![1, 2]]` (half shares).
+Efficiency is proved from the log supergradient inequality summed over
+households and states, then the headline is applied. -/
+theorem witness_efficient_is_ownership :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    (∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ y : ℝ, 0 < y → 0 < 1 / y) ∧
+    (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b)) ∧
+    (∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y)) ∧
+    (∀ w : ℝ, 0 < w → 0 ≤ 1 / w) ∧
+    (∀ x' : Fin 2 → Fin 2 → ℝ, (∀ i s, 0 < x' i s) →
+      (∀ s, ∑ i, x' i s ≤ (![2, 4] : Fin 2 → ℝ) s) →
+      (∀ i, ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' i s)) →
+      ∀ k, ¬ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) k s)
+        < ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' k s)) ∧
+    ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hx : ∀ i s, 0 < (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s := by
+    intro i s; fin_cases i <;> fin_cases s <;> norm_num
+  have hsum : ∀ s, ∑ i, (![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num [Fin.sum_univ_two]
+  have hm : ∀ y : ℝ, 0 < y → 0 < 1 / y := fun y hy => by positivity
+  have hsg : ∀ a b : ℝ, 0 < a → 0 < b → a ≠ b →
+      Real.log a < Real.log b + 1 / b * (a - b) :=
+    fun a b ha hb hab => HomotheticFixedClaim.log_strict_supergradient a b ha hb hab
+  have hhom : ∀ w y : ℝ, 0 < w → 0 < y → 1 / (w * y) = 1 / w * (1 / y) := by
+    intro w y hw hy; field_simp
+  have hh : ∀ w : ℝ, 0 < w → 0 ≤ 1 / w := fun w hw => by positivity
+  have heff : ∀ x' : Fin 2 → Fin 2 → ℝ, (∀ i s, 0 < x' i s) →
+      (∀ s, ∑ i, x' i s ≤ (![2, 4] : Fin 2 → ℝ) s) →
+      (∀ i, ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) i s)
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' i s)) →
+      ∀ k, ¬ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * Real.log ((![![1, 2], ![1, 2]] : Fin 2 → Fin 2 → ℝ) k s)
+        < ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * Real.log (x' k s) := by
+    intro x' hx' hfeas hweak k hstrict
+    have hlog : ∀ a b : ℝ, 0 < a → 0 < b →
+        Real.log a ≤ Real.log b + 1 / b * (a - b) :=
+      fun a b ha hb => HomotheticOwnership.log_supergradient a b ha hb
+    have g00 := hlog (x' 0 0) 1 (hx' 0 0) one_pos
+    have g01 := hlog (x' 0 1) 2 (hx' 0 1) (by norm_num)
+    have g10 := hlog (x' 1 0) 1 (hx' 1 0) one_pos
+    have g11 := hlog (x' 1 1) 2 (hx' 1 1) (by norm_num)
+    have hf0 := hfeas 0
+    have hf1 := hfeas 1
+    have hw0 := hweak 0
+    have hw1 := hweak 1
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hf0 hf1 hw0 hw1 hstrict
+    fin_cases k <;> norm_num at hw0 hw1 hstrict g00 g01 g10 g11 hf0 hf1 ⊢ <;> linarith
+  exact ⟨hπ, hY, hx, hsum, hm, hsg, hhom, hh, heff,
+    efficient_is_ownership _ _ Real.log (fun y => 1 / y) (fun v => 1 / v) _
+      hπ hY hx hsum hm hsg hhom hh heff⟩
+
+/-- NEGATIVE for `efficient_is_ownership`, dropping the named hypothesis
+`hsg` (strict supergradient). Same probabilities and output, but linear
+felicity `u c = c` with `m = h = 1` and allocation
+`![![3/2, 1], ![1/2, 3]]`. Every other hypothesis holds, including
+efficiency, but the allocation is not a division of ownership. -/
+theorem efficient_is_ownership_NEGATIVE :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ i s, 0 < (![![3 / 2, 1], ![1 / 2, 3]] : Fin 2 → Fin 2 → ℝ) i s) ∧
+    (∀ s, ∑ i, (![![3 / 2, 1], ![1 / 2, 3]] : Fin 2 → Fin 2 → ℝ) i s
+      = (![2, 4] : Fin 2 → ℝ) s) ∧
+    (∀ y : ℝ, 0 < y → 0 < (1 : ℝ)) ∧
+    ¬ (∀ a b : ℝ, 0 < a → 0 < b → a ≠ b → a < b + 1 * (a - b)) ∧
+    (∀ w y : ℝ, 0 < w → 0 < y → (1 : ℝ) = 1 * 1) ∧
+    (∀ w : ℝ, 0 < w → 0 ≤ (1 : ℝ)) ∧
+    (∀ x' : Fin 2 → Fin 2 → ℝ, (∀ i s, 0 < x' i s) →
+      (∀ s, ∑ i, x' i s ≤ (![2, 4] : Fin 2 → ℝ) s) →
+      (∀ i, ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![![3 / 2, 1], ![1 / 2, 3]] : Fin 2 → Fin 2 → ℝ) i s
+        ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * x' i s) →
+      ∀ k, ¬ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s
+          * (![![3 / 2, 1], ![1 / 2, 3]] : Fin 2 → Fin 2 → ℝ) k s
+        < ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * x' k s) ∧
+    ¬ ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧ ∑ i, w i = 1 ∧
+      ∀ i s, (![![3 / 2, 1], ![1 / 2, 3]] : Fin 2 → Fin 2 → ℝ) i s
+        = w i * (![2, 4] : Fin 2 → ℝ) s := by
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun i s => by fin_cases i <;> fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num [Fin.sum_univ_two],
+    fun y _ => one_pos, ?_, fun w y _ _ => by norm_num,
+    fun w _ => by norm_num, ?_, ?_⟩
+  · intro hsg
+    have h := hsg 2 1 (by norm_num) one_pos (by norm_num)
+    norm_num at h
+  · intro x' _ hfeas hweak k hstrict
+    have hf0 := hfeas 0
+    have hf1 := hfeas 1
+    have hw0 := hweak 0
+    have hw1 := hweak 1
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hf0 hf1 hw0 hw1 hstrict
+    fin_cases k <;> norm_num at hw0 hw1 hstrict hf0 hf1 ⊢ <;> linarith
+  · rintro ⟨w, _, _, hw⟩
+    have h0 := hw 0 0
+    have h1 := hw 0 1
+    norm_num at h0 h1
+    linarith
+
 end EfficientIsOwnership
 
 end
 
 #print axioms EfficientIsOwnership.efficient_is_ownership
+#print axioms EfficientIsOwnership.witness_efficient_is_ownership
+#print axioms EfficientIsOwnership.efficient_is_ownership_NEGATIVE
