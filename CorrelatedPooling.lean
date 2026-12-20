@@ -145,6 +145,65 @@ theorem n_needed (N v c δ : ℝ) (hN : 0 < N) (hδ : 0 < δ) (h : (v - c) / δ 
   rw [div_le_iff₀ hδ] at h
   linarith [mul_comm N δ]
 
+/-- **Stage 322 witness.**  Concrete two-member, two-outcome instance applying the
+headlines `var_equi` and `pool_tail_avg`: weights `![1 / 2, 1 / 2]`, both losses
+`![1, -1]`, so each variance and the pairwise covariance are `1` (`v = c = 1`,
+perfect correlation).  The conclusions are the pool variance `4` and, at `b = 2`,
+the per-member Chebyshev tail bound `Pr (|total - mean| ≥ 4) ≤ 1 / 4`, not supplied
+hypotheses.  Composition with `floor_le`/`n_needed` into a pool-sizing guarantee,
+and with the stage 310 common-factor limit, is OPEN here. -/
+theorem stage322_witness_pool_tail :
+    cov (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+        (tot (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)))
+        (tot (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ))) = 4 ∧
+      Pr (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+        (fun ω => |tot (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) ω -
+          Ex (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+            (tot (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)))|) 4 ≤ 1 / 4 := by
+  have hv : ∀ i, cov (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+      ((fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) i)
+      ((fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) i) = 1 := by
+    intro i
+    norm_num [cov, Ex, Fin.sum_univ_two]
+  have hc : ∀ i j, i ≠ j → cov (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+      ((fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) i)
+      ((fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) j) = 1 := by
+    intro i j _
+    norm_num [cov, Ex, Fin.sum_univ_two]
+  have hcard : (Fintype.card (Fin 2) : ℝ) = 2 := by norm_num [Fintype.card_fin]
+  have hvar := var_equi (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+    (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) 1 1 hv hc
+  have htail := pool_tail_avg (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+    (fun _ : Fin 2 => (![1, -1] : Fin 2 → ℝ)) 1 1 2
+    (fun ω => by fin_cases ω <;> norm_num) hv hc
+    (by rw [hcard]; norm_num) (by norm_num)
+  rw [hcard] at hvar htail
+  norm_num at hvar htail
+  exact ⟨hvar, htail⟩
+
+/-- **Stage 322 NEGATIVE, dropping the named hypothesis `hπ : ∀ ω, 0 ≤ π ω` of
+`corr_lower`.**  Same equicorrelated model with two members and one outcome, but
+the weight is `-1` and both losses are constantly `1`: every variance and the
+pairwise covariance are `-4` (`v = c = -4`) and `1 < N = 2`, so the retained
+hypotheses hold, yet the conclusion `-v / (N - 1) ≤ c`, i.e. `4 ≤ -4`, fails.
+Nonnegative weights are necessary, not a convenience. -/
+theorem stage322_negative_drop_hπ :
+    (∀ i, cov (fun _ : Fin 1 => (-1 : ℝ))
+      ((fun _ : Fin 2 => fun _ : Fin 1 => (1 : ℝ)) i)
+      ((fun _ : Fin 2 => fun _ : Fin 1 => (1 : ℝ)) i) = -4) ∧
+    (∀ i j, i ≠ j → cov (fun _ : Fin 1 => (-1 : ℝ))
+      ((fun _ : Fin 2 => fun _ : Fin 1 => (1 : ℝ)) i)
+      ((fun _ : Fin 2 => fun _ : Fin 1 => (1 : ℝ)) j) = -4) ∧
+    1 < (Fintype.card (Fin 2) : ℝ) ∧
+    (¬ ∀ ω : Fin 1, 0 ≤ (fun _ : Fin 1 => (-1 : ℝ)) ω) ∧
+    ¬ (-(-4 : ℝ) / ((Fintype.card (Fin 2) : ℝ) - 1) ≤ -4) := by
+  refine ⟨fun i => by norm_num [cov, Ex, Fin.sum_univ_one],
+    fun i j _ => by norm_num [cov, Ex, Fin.sum_univ_one],
+    by norm_num [Fintype.card_fin], ?_, by norm_num [Fintype.card_fin]⟩
+  intro h
+  have h0 := h 0
+  norm_num at h0
+
 end CorrelatedPooling
 
 end
@@ -161,3 +220,5 @@ end
 #print axioms CorrelatedPooling.floor_le
 #print axioms CorrelatedPooling.avg_antitone
 #print axioms CorrelatedPooling.n_needed
+#print axioms CorrelatedPooling.stage322_witness_pool_tail
+#print axioms CorrelatedPooling.stage322_negative_drop_hπ
