@@ -231,6 +231,60 @@ theorem two_state_optimum (pL pH c yL yH I : ℝ) (hp : pL + pH = 1) (hpL : 0 �
     have : 0 ≤ pH * aH := mul_nonneg hpH haH
     nlinarith [mul_le_mul_of_nonneg_left (show pL * a + pH * 0 ≤ pL * aL + pH * aH by linarith) hc]
 
+/-- **Stage 319 witness.**  Concrete two-state instance applying the headline
+`two_state_optimum`: `pL = pH = 1 / 2`, audit cost `c = 1`, outputs `yL = 0`, `yH = 4`,
+principal `I = 1`.  Hence the bottom audit probability in the conclusion is
+`(1 - 0) / ((1 / 2) * (4 - 0) - 1 * (1 / 2)) = 2 / 3`, and the conclusion includes
+feasibility of that scheme together with optimality against every competing scheme,
+not a supplied hypothesis. -/
+theorem stage319_witness_two_state_optimum :
+    let a := ((1 : ℝ) - 0) / ((1 / 2 : ℝ) * (4 - 0) - 1 * (1 / 2))
+    let rH := (0 : ℝ) + a * (4 - 0)
+    (0 ≤ a ∧ rH ≤ 4 ∧ 0 ≤ rH ∧
+      (1 - a) * (4 - 0) ≤ 4 - rH ∧ (1 - 0) * (0 - rH) ≤ 0 - 0 ∧
+      1 ≤ (1 / 2 : ℝ) * 0 + (1 / 2) * rH - 1 * ((1 / 2) * a + (1 / 2) * 0)) ∧
+    ∀ rL rH' aL aH, rL ≤ (0 : ℝ) → 0 ≤ aL → aL ≤ 1 → 0 ≤ aH →
+      (1 - aL) * (4 - rL) ≤ 4 - rH' →
+      1 ≤ (1 / 2 : ℝ) * rL + (1 / 2) * rH' - 1 * ((1 / 2) * aL + (1 / 2) * aH) →
+      1 * ((1 / 2 : ℝ) * a + (1 / 2) * 0) ≤
+        1 * ((1 / 2) * aL + (1 / 2) * aH) :=
+  two_state_optimum (1 / 2) (1 / 2) 1 0 4 1 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+
+/-- **Stage 319 NEGATIVE, dropping the named hypothesis `hc : 0 < c` of
+`audit_free_iff`.**  Same two-state model with the retained hypotheses
+`π = ![1 / 2, 1 / 2]` strictly positive, summing to `1`, and `0 ≤ I = 1`, but with
+audit cost `c = 0` and outputs `y = ![0, 2]`.  Repayments `R = ![0, 2]` with audits
+`a = ![1, 0]` are feasible and have cost `0` (audits are free), yet state `0` has
+output `0 < I`, so the `audit_free_iff` equivalence fails without `0 < c`.
+Composition with a general-`S` optimum or with monotonicity of optimal repayments
+is OPEN here. -/
+theorem stage319_negative_drop_hc :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+      (∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s = 1) ∧ (0 ≤ (1 : ℝ)) ∧
+      ¬ ((∃ R a, Feasible (![1 / 2, 1 / 2] : Fin 2 → ℝ) (![0, 2] : Fin 2 → ℝ)
+            0 1 R a ∧ cost (![1 / 2, 1 / 2] : Fin 2 → ℝ) 0 a = 0) ↔
+        ∀ s, (1 : ℝ) ≤ (![0, 2] : Fin 2 → ℝ) s) := by
+  refine ⟨?_, ?_, by norm_num, ?_⟩
+  · intro s
+    fin_cases s <;> norm_num
+  · norm_num [Fin.sum_univ_two]
+  · intro h
+    have hex : ∃ R a, Feasible (![1 / 2, 1 / 2] : Fin 2 → ℝ)
+        (![0, 2] : Fin 2 → ℝ) 0 1 R a ∧
+        cost (![1 / 2, 1 / 2] : Fin 2 → ℝ) 0 a = 0 := by
+      refine ⟨![0, 2], ![1, 0], ⟨?_, ?_, ?_, ?_⟩, by simp [cost]⟩
+      · intro s
+        fin_cases s <;> norm_num
+      · intro m
+        fin_cases m <;> norm_num
+      · intro s m
+        fin_cases s <;> fin_cases m <;> norm_num [IC]
+      · norm_num [Fin.sum_univ_two]
+    have hle := (h.1 hex) 0
+    norm_num at hle
+
 end BorderSobelJoint
 
 end
@@ -248,3 +302,5 @@ end
 #print axioms BorderSobelJoint.audit_free_iff
 #print axioms BorderSobelJoint.two_state_lower
 #print axioms BorderSobelJoint.two_state_optimum
+#print axioms BorderSobelJoint.stage319_witness_two_state_optimum
+#print axioms BorderSobelJoint.stage319_negative_drop_hc
