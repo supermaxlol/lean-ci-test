@@ -335,6 +335,54 @@ theorem mantel_rationalizable [Nontrivial S] (z : (S → ℝ) → (S → ℝ))
   choose F hF using h
   exact ⟨fun i p => F p i, fun p hp => hF p hp⟩
 
+/-- Non-vacuity witness for `mantel_rationalizable`: two goods and the
+nonzero excess demand `z p = ![p 1, -p 0]`, which obeys Walras' law at
+every strictly positive price. The hypothesis holds and the headline is
+applied to this `z`. -/
+theorem witness_mantel_rationalizable :
+    (∀ p : Fin 2 → ℝ, (∀ s, 0 < p s) →
+      ∑ s, p s * (fun q => ![q 1, -q 0]) p s = 0) ∧
+    (fun q => ![q 1, -q 0]) ![1, 2] = ![2, -1] ∧
+    ∃ f : Fin 2 → (Fin 2 → ℝ) → (Fin 2 → ℝ),
+      ∀ p : Fin 2 → ℝ, (∀ s, 0 < p s) →
+        (∀ t, ∑ i, f i p t = (fun q => ![q 1, -q 0]) p t) ∧
+        ∀ i, (∑ s, p s * f i p s = 0) ∧
+          (∀ w : Fin 2 → ℝ, (∑ s, p s * w s) ≤ 0 → util i w ≤ util i (f i p)) ∧
+          (∀ w : Fin 2 → ℝ, (∑ s, p s * w s) < 0 → util i w < util i (f i p)) := by
+  have hwal : ∀ p : Fin 2 → ℝ, (∀ s, 0 < p s) →
+      ∑ s, p s * (fun q => ![q 1, -q 0]) p s = 0 := by
+    intro p _
+    simp [Fin.sum_univ_two]
+    ring
+  exact ⟨hwal, by norm_num, mantel_rationalizable _ hwal⟩
+
+/-- NEGATIVE for `mantel_rationalizable`, dropping the named hypothesis
+`hwal` (Walras' law). The constant excess demand `z p = ![1, 0]` has
+`p · z p = 1` at `p = ![1, 1]`, and the conclusion fails there: agents
+whose net trades each cost zero at `p` cannot sum to `z p`. -/
+theorem mantel_rationalizable_NEGATIVE :
+    ¬ (∀ p : Fin 2 → ℝ, (∀ s, 0 < p s) →
+      ∑ s, p s * (fun _ => ![1, 0]) p s = 0) ∧
+    ¬ ∃ f : Fin 2 → (Fin 2 → ℝ) → (Fin 2 → ℝ),
+      ∀ p : Fin 2 → ℝ, (∀ s, 0 < p s) →
+        (∀ t, ∑ i, f i p t = (fun _ => ![1, 0]) p t) ∧
+        ∀ i, (∑ s, p s * f i p s = 0) ∧
+          (∀ w : Fin 2 → ℝ, (∑ s, p s * w s) ≤ 0 → util i w ≤ util i (f i p)) ∧
+          (∀ w : Fin 2 → ℝ, (∑ s, p s * w s) < 0 → util i w < util i (f i p)) := by
+  constructor
+  · intro hwal
+    have h := hwal ![1, 1] (fun s => by fin_cases s <;> norm_num)
+    norm_num [Fin.sum_univ_two] at h
+  · rintro ⟨f, hf⟩
+    obtain ⟨hsum, hagent⟩ := hf ![1, 1] (fun s => by fin_cases s <;> norm_num)
+    have h0 := hsum 0
+    have h1 := hsum 1
+    have ha0 := (hagent 0).1
+    have ha1 := (hagent 1).1
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.head_cons] at h0 h1 ha0 ha1
+    linarith
+
 end Mantel
 
 end
@@ -346,3 +394,5 @@ end
 #print axioms Mantel.util_lt
 #print axioms Mantel.decompose_rational
 #print axioms Mantel.mantel_rationalizable
+#print axioms Mantel.witness_mantel_rationalizable
+#print axioms Mantel.mantel_rationalizable_NEGATIVE
