@@ -478,6 +478,154 @@ theorem exists_equilibrium_complete [Nonempty I] [Nonempty S] (π : S → ℝ) (
     simp only [Pi.zero_apply] at this
     linarith
 
+/-- Non-vacuity witness for `exists_equilibrium_complete`: two households,
+two states and two Arrow securities (asset `j` pays `1` in state `j` and
+`0` otherwise, so markets are complete and non-redundant), common
+probabilities `(1 / 2, 1 / 2)`, heterogeneous curvature `γ = (1, 2)` with
+utilities `log c` and `-c⁻¹`, and endowment portfolios `(1, 1 / 2)` and
+`(1 / 2, 1)`, each paying a positive amount in every state. Every
+hypothesis is checked and the headline is applied to these objects. -/
+theorem witness_exists_equilibrium_complete :
+    (∀ s : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ c : Fin 2 → ℝ, ∃ θ : Fin 2 → ℝ, ∀ s,
+      pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = c s) ∧
+    (∀ θ : Fin 2 → ℝ,
+      (∀ s, pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = 0) →
+      θ = 0) ∧
+    (∀ i s : Fin 2, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0)
+      (![![1, 1 / 2], ![1 / 2, 1]] i) s) ∧
+    (∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧
+    (∀ i : Fin 2, ∀ c : ℝ, 0 < c →
+      HasDerivAt ((fun i c => if i = 0 then Real.log c else -c⁻¹) i)
+        (c ^ (-((![1, 2] : Fin 2 → ℝ) i))) c) ∧
+    ∃ (ψ : Fin 2 → ℝ) (q : Fin 2 → ℝ) (θ : Fin 2 → Fin 2 → ℝ),
+      (∀ s, 0 < ψ s) ∧
+      (∀ j, q j = ∑ s, ψ s * (fun j s => if s = j then (1 : ℝ) else 0) j s) ∧
+      (∀ i, cost q (θ i) = cost q (![![1, 1 / 2], ![1 / 2, 1]] i)) ∧
+      (∀ i s, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0) (θ i) s) ∧
+      (∀ i θ', cost q θ' ≤ cost q (![![1, 1 / 2], ![1 / 2, 1]] i) →
+        (∀ s, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0) θ' s) →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+            (fun i c => if i = 0 then Real.log c else -c⁻¹) i
+              (pay (fun j s => if s = j then (1 : ℝ) else 0) θ' s) ≤
+          ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+            (fun i c => if i = 0 then Real.log c else -c⁻¹) i
+              (pay (fun j s => if s = j then (1 : ℝ) else 0) (θ i) s)) ∧
+      ∀ j, ∑ i, θ i j = ∑ i, ![![1, 1 / 2], ![1 / 2, 1]] i j := by
+  have hπ : ∀ s : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s :=
+    fun s => by fin_cases s <;> norm_num
+  have hspan : ∀ c : Fin 2 → ℝ, ∃ θ : Fin 2 → ℝ, ∀ s,
+      pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = c s :=
+    fun c => ⟨c, fun s => by fin_cases s <;> simp [pay]⟩
+  have hnr : ∀ θ : Fin 2 → ℝ,
+      (∀ s, pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = 0) →
+      θ = 0 := by
+    intro θ hθ
+    funext j
+    fin_cases j
+    · simpa [pay, Fin.sum_univ_two] using hθ 0
+    · simpa [pay, Fin.sum_univ_two] using hθ 1
+  have hθ0 : ∀ i s : Fin 2, 0 < pay
+      (fun j s => if s = j then (1 : ℝ) else 0)
+      (![![1, 1 / 2], ![1 / 2, 1]] i) s :=
+    fun i s => by fin_cases i <;> fin_cases s <;>
+      norm_num [pay, Fin.sum_univ_two]
+  have hγ : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ i : Fin 2, ∀ c : ℝ, 0 < c →
+      HasDerivAt ((fun i c => if i = 0 then Real.log c else -c⁻¹) i)
+        (c ^ (-((![1, 2] : Fin 2 → ℝ) i))) c := by
+    intro i c hc
+    fin_cases i
+    · simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+    · have h2 : c ^ (-(2 : ℝ)) = (c ^ 2)⁻¹ := by
+        rw [Real.rpow_neg hc.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+          Real.rpow_natCast]
+      simpa [h2] using (hasDerivAt_inv (ne_of_gt hc)).neg
+  exact ⟨hπ, hspan, hnr, hθ0, hγ, hu,
+    exists_equilibrium_complete (![1 / 2, 1 / 2] : Fin 2 → ℝ) hπ
+      (fun j s => if s = j then (1 : ℝ) else 0) hspan hnr
+      ![![1, 1 / 2], ![1 / 2, 1]] hθ0 (![1, 2] : Fin 2 → ℝ) hγ
+      (fun i c => if i = 0 then Real.log c else -c⁻¹) hu⟩
+
+/-- NEGATIVE for `exists_equilibrium_complete`, dropping the named
+hypothesis `hθ0 : ∀ i s, 0 < pay d (θ0 i) s`. The same economy with zero
+endowment portfolios satisfies every other hypothesis, but no equilibrium
+exists: positive consumption in every state at strictly positive state
+prices costs a positive amount, while the endowment portfolio costs
+nothing, so the budget equality cannot hold. -/
+theorem exists_equilibrium_complete_NEGATIVE :
+    (∀ s : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ c : Fin 2 → ℝ, ∃ θ : Fin 2 → ℝ, ∀ s,
+      pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = c s) ∧
+    (∀ θ : Fin 2 → ℝ,
+      (∀ s, pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = 0) →
+      θ = 0) ∧
+    ¬ (∀ i s : Fin 2, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0)
+      ((fun _ _ => (0 : ℝ)) i) s) ∧
+    (∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i) ∧
+    (∀ i : Fin 2, ∀ c : ℝ, 0 < c →
+      HasDerivAt ((fun i c => if i = 0 then Real.log c else -c⁻¹) i)
+        (c ^ (-((![1, 2] : Fin 2 → ℝ) i))) c) ∧
+    ¬ ∃ (ψ : Fin 2 → ℝ) (q : Fin 2 → ℝ) (θ : Fin 2 → Fin 2 → ℝ),
+      (∀ s, 0 < ψ s) ∧
+      (∀ j, q j = ∑ s, ψ s * (fun j s => if s = j then (1 : ℝ) else 0) j s) ∧
+      (∀ i, cost q (θ i) = cost q ((fun _ _ => (0 : ℝ)) i)) ∧
+      (∀ i s, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0) (θ i) s) ∧
+      (∀ i θ', cost q θ' ≤ cost q ((fun _ _ => (0 : ℝ)) i) →
+        (∀ s, 0 < pay (fun j s => if s = j then (1 : ℝ) else 0) θ' s) →
+        ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+            (fun i c => if i = 0 then Real.log c else -c⁻¹) i
+              (pay (fun j s => if s = j then (1 : ℝ) else 0) θ' s) ≤
+          ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s *
+            (fun i c => if i = 0 then Real.log c else -c⁻¹) i
+              (pay (fun j s => if s = j then (1 : ℝ) else 0) (θ i) s)) ∧
+      ∀ j, ∑ i, θ i j = ∑ i : Fin 2, (fun _ _ => (0 : ℝ)) i j := by
+  have hπ : ∀ s : Fin 2, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s :=
+    fun s => by fin_cases s <;> norm_num
+  have hspan : ∀ c : Fin 2 → ℝ, ∃ θ : Fin 2 → ℝ, ∀ s,
+      pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = c s :=
+    fun c => ⟨c, fun s => by fin_cases s <;> simp [pay]⟩
+  have hnr : ∀ θ : Fin 2 → ℝ,
+      (∀ s, pay (fun j s => if s = j then (1 : ℝ) else 0) θ s = 0) →
+      θ = 0 := by
+    intro θ hθ
+    funext j
+    fin_cases j
+    · simpa [pay, Fin.sum_univ_two] using hθ 0
+    · simpa [pay, Fin.sum_univ_two] using hθ 1
+  have hγ : ∀ i : Fin 2, 0 < (![1, 2] : Fin 2 → ℝ) i :=
+    fun i => by fin_cases i <;> norm_num
+  have hu : ∀ i : Fin 2, ∀ c : ℝ, 0 < c →
+      HasDerivAt ((fun i c => if i = 0 then Real.log c else -c⁻¹) i)
+        (c ^ (-((![1, 2] : Fin 2 → ℝ) i))) c := by
+    intro i c hc
+    fin_cases i
+    · simpa [Real.rpow_neg_one] using Real.hasDerivAt_log (ne_of_gt hc)
+    · have h2 : c ^ (-(2 : ℝ)) = (c ^ 2)⁻¹ := by
+        rw [Real.rpow_neg hc.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+          Real.rpow_natCast]
+      simpa [h2] using (hasDerivAt_inv (ne_of_gt hc)).neg
+  refine ⟨hπ, hspan, hnr, fun h => ?_, hγ, hu, ?_⟩
+  · have h00 := h 0 0
+    norm_num [pay, Fin.sum_univ_two] at h00
+  · rintro ⟨ψ, q, θ, hψ, hq, hcost, hpay, -, -⟩
+    have hqeq : q = fun j => ∑ s, ψ s *
+        (fun j s => if s = j then (1 : ℝ) else 0) j s := funext hq
+    have hcostθ : cost q (θ 0) = ∑ s, ψ s *
+        pay (fun j s => if s = j then (1 : ℝ) else 0) (θ 0) s := by
+      rw [hqeq]
+      exact cost_eq _ ψ (θ 0)
+    have hpos : 0 < ∑ s, ψ s *
+        pay (fun j s => if s = j then (1 : ℝ) else 0) (θ 0) s :=
+      Finset.sum_pos (fun s _ => mul_pos (hψ s) (hpay 0 s))
+        Finset.univ_nonempty
+    have h0 := hcost 0
+    rw [hcostθ] at h0
+    simp [cost] at h0
+    exact ne_of_gt (add_pos (mul_pos (hψ 0) (hpay 0 0))
+      (mul_pos (hψ 1) (hpay 0 1))) h0
+
 end MultiAssetHetero
 
 end
@@ -489,3 +637,5 @@ end
 #print axioms MultiAssetHetero.exists_weights
 #print axioms MultiAssetHetero.exists_ad_equilibrium
 #print axioms MultiAssetHetero.exists_equilibrium_complete
+#print axioms MultiAssetHetero.witness_exists_equilibrium_complete
+#print axioms MultiAssetHetero.exists_equilibrium_complete_NEGATIVE

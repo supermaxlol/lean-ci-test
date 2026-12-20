@@ -545,6 +545,99 @@ theorem exists_equilibrium {I : Type*} [Fintype I] [Nonempty I] (π Y : S → �
     rw [Finset.sum_sub_distrib] at this
     rw [show ∑ i, w i - ∑ i, θ i = 0 by linarith, mul_zero]
 
+/-- Non-vacuity witness for `exists_equilibrium`: two states with
+probabilities `(1 / 2, 1 / 2)` and output `Y = (1, 2)`, two households
+each endowed with one unit of equity, CRRA coefficients `γ = (1, 2)` with
+utilities `log` and `-c⁻¹`. Every hypothesis is checked and the headline
+is applied. -/
+theorem witness_exists_equilibrium :
+    (∀ s : Fin 2, 0 < ![(1 / 2 : ℝ), 1 / 2] s) ∧
+    (∀ s : Fin 2, ![(1 : ℝ), 2] 0 ≤ ![(1 : ℝ), 2] s) ∧
+    (∀ s : Fin 2, ![(1 : ℝ), 2] s ≤ ![(1 : ℝ), 2] 1) ∧
+    ![(1 : ℝ), 2] 0 < ![(1 : ℝ), 2] 1 ∧
+    (0 < ![(1 : ℝ), 2] 0) ∧
+    (∀ i : Fin 2, 0 < ![(1 : ℝ), 1] i) ∧
+    (∀ i : Fin 2, 0 < ![(1 : ℝ), 2] i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt (![Real.log, fun c : ℝ => -c⁻¹] i) (c ^ (-![(1 : ℝ), 2] i)) c) ∧
+    ∃ (R : ℝ) (θ b : Fin 2 → ℝ), ![(1 : ℝ), 2] 0 < R ∧ R < ![(1 : ℝ), 2] 1 ∧
+      (∀ i, θ i + R⁻¹ * b i = ![(1 : ℝ), 1] i) ∧
+      (∀ i s, 0 < θ i * ![(1 : ℝ), 2] s + b i) ∧
+      (∀ i θ' b', θ' + R⁻¹ * b' = ![(1 : ℝ), 1] i →
+        (∀ s, 0 < θ' * ![(1 : ℝ), 2] s + b') →
+        ∑ s : Fin 2, ![(1 / 2 : ℝ), 1 / 2] s *
+            ![Real.log, fun c : ℝ => -c⁻¹] i (θ' * ![(1 : ℝ), 2] s + b') ≤
+          ∑ s : Fin 2, ![(1 / 2 : ℝ), 1 / 2] s *
+            ![Real.log, fun c : ℝ => -c⁻¹] i (θ i * ![(1 : ℝ), 2] s + b i)) ∧
+      ∑ i : Fin 2, θ i = ∑ i : Fin 2, ![(1 : ℝ), 1] i ∧
+      ∑ i : Fin 2, b i = 0 := by
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt (![Real.log, fun c : ℝ => -c⁻¹] i) (c ^ (-![(1 : ℝ), 2] i)) c := by
+    intro i c hc
+    fin_cases i
+    · simpa [Real.rpow_neg_one] using Real.hasDerivAt_log hc.ne'
+    · have h2 : c ^ (-(2 : ℝ)) = (c ^ 2)⁻¹ := by
+        rw [Real.rpow_neg hc.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+          Real.rpow_natCast]
+      simpa [h2] using (hasDerivAt_inv hc.ne').neg
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num, by norm_num, by norm_num,
+    fun i => by fin_cases i <;> norm_num,
+    fun i => by fin_cases i <;> norm_num, hu,
+    exists_equilibrium ![(1 / 2 : ℝ), 1 / 2]
+      (fun s => by fin_cases s <;> norm_num) 0 1
+      (fun s => by fin_cases s <;> norm_num)
+      (fun s => by fin_cases s <;> norm_num) (by norm_num) (by norm_num)
+      ![(1 : ℝ), 1] ![(1 : ℝ), 2]
+      (fun i => by fin_cases i <;> norm_num)
+      (fun i => by fin_cases i <;> norm_num)
+      ![Real.log, fun c : ℝ => -c⁻¹] hu⟩
+
+/-- NEGATIVE for `exists_equilibrium`, dropping the named hypothesis
+`hlh : Y lo < Y hi` (output is not constant). The same economy as the
+witness, but with constant output `Y = (1, 1)`, satisfies every other
+hypothesis and the conclusion fails, since it requires a bond return
+strictly between `Y lo = 1` and `Y hi = 1`. -/
+theorem exists_equilibrium_NEGATIVE :
+    (∀ s : Fin 2, 0 < ![(1 / 2 : ℝ), 1 / 2] s) ∧
+    (∀ s : Fin 2, ![(1 : ℝ), 1] 0 ≤ ![(1 : ℝ), 1] s) ∧
+    (∀ s : Fin 2, ![(1 : ℝ), 1] s ≤ ![(1 : ℝ), 1] 1) ∧
+    ¬ (![(1 : ℝ), 1] 0 < ![(1 : ℝ), 1] 1) ∧
+    (0 < ![(1 : ℝ), 1] 0) ∧
+    (∀ i : Fin 2, 0 < ![(1 : ℝ), 1] i) ∧
+    (∀ i : Fin 2, 0 < ![(1 : ℝ), 2] i) ∧
+    (∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt (![Real.log, fun c : ℝ => -c⁻¹] i) (c ^ (-![(1 : ℝ), 2] i)) c) ∧
+    ¬ ∃ (R : ℝ) (θ b : Fin 2 → ℝ), ![(1 : ℝ), 1] 0 < R ∧ R < ![(1 : ℝ), 1] 1 ∧
+      (∀ i, θ i + R⁻¹ * b i = ![(1 : ℝ), 1] i) ∧
+      (∀ i s, 0 < θ i * ![(1 : ℝ), 1] s + b i) ∧
+      (∀ i θ' b', θ' + R⁻¹ * b' = ![(1 : ℝ), 1] i →
+        (∀ s, 0 < θ' * ![(1 : ℝ), 1] s + b') →
+        ∑ s : Fin 2, ![(1 / 2 : ℝ), 1 / 2] s *
+            ![Real.log, fun c : ℝ => -c⁻¹] i (θ' * ![(1 : ℝ), 1] s + b') ≤
+          ∑ s : Fin 2, ![(1 / 2 : ℝ), 1 / 2] s *
+            ![Real.log, fun c : ℝ => -c⁻¹] i (θ i * ![(1 : ℝ), 1] s + b i)) ∧
+      ∑ i : Fin 2, θ i = ∑ i : Fin 2, ![(1 : ℝ), 1] i ∧
+      ∑ i : Fin 2, b i = 0 := by
+  have hu : ∀ (i : Fin 2) (c : ℝ), 0 < c →
+      HasDerivAt (![Real.log, fun c : ℝ => -c⁻¹] i) (c ^ (-![(1 : ℝ), 2] i)) c := by
+    intro i c hc
+    fin_cases i
+    · simpa [Real.rpow_neg_one] using Real.hasDerivAt_log hc.ne'
+    · have h2 : c ^ (-(2 : ℝ)) = (c ^ 2)⁻¹ := by
+        rw [Real.rpow_neg hc.le, show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num,
+          Real.rpow_natCast]
+      simpa [h2] using (hasDerivAt_inv hc.ne').neg
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num, by norm_num, by norm_num,
+    fun i => by fin_cases i <;> norm_num,
+    fun i => by fin_cases i <;> norm_num, hu, fun h => ?_⟩
+  obtain ⟨R, -, -, h1, h2, -⟩ := h
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at h1 h2
+  linarith
+
 end IncompleteExistence
 
 end
@@ -560,3 +653,5 @@ end
 #print axioms IncompleteExistence.w_le_dem
 #print axioms IncompleteExistence.dem_le_w
 #print axioms IncompleteExistence.exists_equilibrium
+#print axioms IncompleteExistence.witness_exists_equilibrium
+#print axioms IncompleteExistence.exists_equilibrium_NEGATIVE

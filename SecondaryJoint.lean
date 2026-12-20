@@ -1,6 +1,6 @@
 import MultiIssueEquilibrium
 
-/-! Stage 415 (draft): a new issue and the same-date secondary market, in joint equilibrium.
+/-! Stage 415: a new issue and the same-date secondary market, in joint equilibrium.
 
 Stage 414 cleared several *new* issues at once. Here existing shares also trade on the
 same date. The new feature is a wealth effect: households who already own shares are
@@ -177,9 +177,42 @@ theorem example_joint : SecJoint exH (3 / 4) 10 (4 / 3) (2 / 3) := by
   · norm_num [newDemand, wealth, exH, supplyAt]
   · norm_num [oldDemand, oldSupply, wealth, exH]
 
+
+/-- Non-vacuity witness for `log_secondary_exists` on `exH` (cash `2`,
+old holdings `1`, shares `α = 1 / 2`, `β = 1 / 4`) with `θ = 3 / 4`,
+`K = 10`: the three sums are `1`, `1 / 2` and `3 / 4`, all positive,
+the headline gives a joint new-issue and secondary equilibrium, and
+`example_joint` identifies prices `qn = 4 / 3`, `qo = 2 / 3`. -/
+theorem witness_log_secondary_exists :
+    (∑ i : Unit, exH.α i * exH.c i = 1) ∧
+    (∑ i : Unit, exH.β i * exH.c i = 1 / 2) ∧
+    (∑ i : Unit, (1 - exH.β i) * exH.a i = 3 / 4) ∧
+    (∃ qn qo : ℝ, SecJoint exH (3 / 4) 10 qn qo) ∧
+    SecJoint exH (3 / 4) 10 (4 / 3) (2 / 3) := by
+  refine ⟨by norm_num [exH], by norm_num [exH], by norm_num [exH], ?_,
+    example_joint⟩
+  exact log_secondary_exists exH (by norm_num) (by norm_num)
+    (by norm_num [exH]) (by norm_num [exH]) (by norm_num [exH])
+
+/-- NEGATIVE for `log_secondary_exists`, dropping the named hypothesis
+`hθ : 0 < θ`. Same `exH` and `K = 10` with `θ = 0`: supply at any
+price is `min 0 10 = 0`, but profit `qn * x` over `Icc 0 10` is
+maximised at `x = 10`, not at `0`, when `qn > 0`; so the firm
+optimality part of `SecJoint` cannot hold and no joint equilibrium
+exists. -/
+theorem log_secondary_exists_NEGATIVE :
+    ¬ (0 < (0 : ℝ)) ∧
+    ¬ ∃ qn qo : ℝ, SecJoint exH 0 10 qn qo := by
+  refine ⟨by norm_num, ?_⟩
+  rintro ⟨qn, qo, hj⟩
+  have hopt := hj.firm_optimal.2 10 ⟨by norm_num, by norm_num⟩
+  norm_num [profit, cost, supplyAt] at hopt
+  linarith [hj.new_pos]
 end SecondaryJoint
 
 #print axioms SecondaryJoint.general_exists
 #print axioms SecondaryJoint.log_secondary_exists
 #print axioms SecondaryJoint.no_seller_no_clearing
 #print axioms SecondaryJoint.example_joint
+#print axioms SecondaryJoint.witness_log_secondary_exists
+#print axioms SecondaryJoint.log_secondary_exists_NEGATIVE

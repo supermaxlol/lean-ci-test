@@ -810,8 +810,8 @@ inaction): at any simplex price some good has positive price, firm
 profit is unbounded above, and no plan maximises it, so the headline
 conclusion is false. -/
 theorem competitive_equilibrium_NEGATIVE :
-    (∀ j : Fin 2, Convex ℝ (Set.univ : Set (Fin 2 → ℝ))) ∧
-    (∀ j : Fin 2, (0 : Fin 2 → ℝ) ∈ (Set.univ : Set (Fin 2 → ℝ))) ∧
+    (∀ _j : Fin 2, Convex ℝ (Set.univ : Set (Fin 2 → ℝ))) ∧
+    (∀ _j : Fin 2, (0 : Fin 2 → ℝ) ∈ (Set.univ : Set (Fin 2 → ℝ))) ∧
     ¬ ∃ p ∈ priceSimplex (Fin 2), ∃ x : Fin 2 → Fin 2 → ℝ,
         ∃ y : Fin 2 → Fin 2 → ℝ,
           (∀ j, y j ∈ (Set.univ : Set (Fin 2 → ℝ)) ∧
