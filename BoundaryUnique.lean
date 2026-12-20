@@ -876,6 +876,111 @@ theorem debreu_closed_cap_unique (ε κ cmin cmax : ℝ) (hε : 0 < ε) (hκ : 0
       inward_arc ε hε p hp.1 hp.2 _ htan fun s hs => absurd hs (hint s).ne'⟩)
 
 
+/-- Non-vacuity witness for `debreu_closed_cap_unique`. The closed cap
+`Pc (1 / 2)`, with `κ = 1 / 8`, `cmin = cmax = 1`, constant weight
+`w = 1`, `k = 0`; `![3 / 5, 4 / 5]` shows the cap is non-empty. Every
+hypothesis holds and the headline is applied. Composition with earlier
+stages is OPEN: this module imports only Mathlib and repeats stage 335
+internally; inside the module `debreu_closed_cap_unique` uses
+`debreu_directional_unique` and `inward_arc`. -/
+theorem debreu_closed_cap_unique_witness :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty ∧
+    (∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (1 : ℝ)) q ∧ (fun _ => (1 : ℝ)) q ≤ 1) ∧
+    (∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+      ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ Pc (1 / 2), dot p (dx (fun _ => 1) 0 p) = 0 ∧
+        (∀ y, dot p y ≤ 0 → u y ≤ u (dx (fun _ => 1) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 1) 0 p → (∀ s, 1 / 2 < p s) →
+          u y < u (dx (fun _ => 1) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 1) 0 p →
+          (∃ z' : Fin 2 → ℝ, dot p z' = 0 ∧ (∀ s, p s = 1 / 2 → z' s < 0) ∧
+            0 < dot z' (fun s => y s - dx (fun _ => 1) 0 p s)) →
+          u y < u (dx (fun _ => 1) 0 p)) := by
+  have hne : (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty :=
+    ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
+      fun s => by fin_cases s <;> norm_num⟩
+  have hw : ∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (1 : ℝ)) q ∧
+      (fun _ => (1 : ℝ)) q ≤ 1 := fun q _ => ⟨le_rfl, le_rfl⟩
+  have hvar : ∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+      ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2 := by
+    intro p _ q _
+    have h : (0 : ℝ) ≤ ∑ s, (p s - q s) ^ 2 :=
+      Finset.sum_nonneg fun s _ => sq_nonneg _
+    nlinarith
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, hne, hw, hvar,
+    debreu_closed_cap_unique _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (fun _ => 1) 0 hne hw hvar⟩
+
+/-- NEGATIVE for `debreu_closed_cap_unique`, dropping the named weight
+bound hypothesis `hw`. Same closed cap and constants, but `w = 0`, so
+every trade is `0` while `cmin = 1`: relative variation still holds, yet
+interior uniqueness at `![3 / 5, 4 / 5]` against `![4, -3]` and at
+`![4 / 5, 3 / 5]` against `![-4, 3]` contradicts concavity at their
+midpoint `0`, so no utility meets the conclusion. -/
+theorem debreu_closed_cap_unique_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (Pc (1 / 2) : Set (Fin 2 → ℝ)).Nonempty ∧
+    ¬ (∀ q ∈ Pc (1 / 2), 1 ≤ (fun _ => (0 : ℝ)) q ∧ (fun _ => (0 : ℝ)) q ≤ 1) ∧
+    (∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+      ((fun _ => (0 : ℝ)) p - (fun _ => (0 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (0 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+    ¬ ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ Pc (1 / 2), dot p (dx (fun _ => 0) 0 p) = 0 ∧
+        (∀ y, dot p y ≤ 0 → u y ≤ u (dx (fun _ => 0) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 0) 0 p → (∀ s, 1 / 2 < p s) →
+          u y < u (dx (fun _ => 0) 0 p)) ∧
+        (∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 0) 0 p →
+          (∃ z' : Fin 2 → ℝ, dot p z' = 0 ∧ (∀ s, p s = 1 / 2 → z' s < 0) ∧
+            0 < dot z' (fun s => y s - dx (fun _ => 0) 0 p s)) →
+          u y < u (dx (fun _ => 0) 0 p)) := by
+  have hm0 : ![3 / 5, 4 / 5] ∈ Pc (1 / 2) :=
+    ⟨by norm_num [Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩
+  have hm1 : ![4 / 5, 3 / 5] ∈ Pc (1 / 2) :=
+    ⟨by norm_num [Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩
+  have hvar : ∀ p ∈ Pc (1 / 2), ∀ q ∈ Pc (1 / 2),
+      ((fun _ => (0 : ℝ)) p - (fun _ => (0 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (0 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2 := by
+    intro p _ q _
+    simp
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, ⟨_, hm0⟩, ?_, hvar, ?_⟩
+  · intro h
+    have h1 := (h _ hm0).1
+    norm_num at h1
+  · rintro ⟨u, -, hconc, -, h⟩
+    have hdx0 : dx (fun _ => (0 : ℝ)) 0 ![3 / 5, 4 / 5] = 0 := by
+      funext s
+      simp [dx]
+    have hdx1 : dx (fun _ => (0 : ℝ)) 0 ![4 / 5, 3 / 5] = 0 := by
+      funext s
+      simp [dx]
+    have h0 := (h _ hm0).2.2.1 ![4, -3] (by norm_num [dot, Fin.sum_univ_two]) (by
+      intro hcon
+      rw [hdx0] at hcon
+      have h2 := congrFun hcon 0
+      norm_num at h2) (fun s => by fin_cases s <;> norm_num)
+    have h1 := (h _ hm1).2.2.1 ![-4, 3] (by norm_num [dot, Fin.sum_univ_two]) (by
+      intro hcon
+      rw [hdx1] at hcon
+      have h2 := congrFun hcon 0
+      norm_num at h2) (fun s => by fin_cases s <;> norm_num)
+    rw [hdx0] at h0
+    rw [hdx1] at h1
+    have hmid := hconc.2 (Set.mem_univ ![4, -3]) (Set.mem_univ ![-4, 3])
+      (show (0 : ℝ) ≤ 1 / 2 by norm_num) (show (0 : ℝ) ≤ 1 / 2 by norm_num)
+      (by norm_num)
+    have heq : (1 / 2 : ℝ) • ![4, -3] + (1 / 2 : ℝ) • ![-4, 3] = (0 : Fin 2 → ℝ) := by
+      funext s
+      fin_cases s <;> simp <;> norm_num
+    rw [heq] at hmid
+    simp only [smul_eq_mul] at hmid
+    linarith
+
 end BoundaryUnique
 
 end
@@ -913,3 +1018,5 @@ end
 #print axioms BoundaryUnique.inward_arc
 #print axioms BoundaryUnique.arc_exits
 #print axioms BoundaryUnique.debreu_closed_cap_unique
+#print axioms BoundaryUnique.debreu_closed_cap_unique_witness
+#print axioms BoundaryUnique.debreu_closed_cap_unique_NEGATIVE
