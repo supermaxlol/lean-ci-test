@@ -1,7 +1,10 @@
-ArrowDebreuGeneral
-DecompositionOvershoot
-IncompleteExistence
-MantelFiniteEndow
-PathUniqueness
-PriceUniqueness
-WeightPkReduction
+ArbiterIncentives
+ConsumptionFloor
+CycleReinvest
+EquilibriumIsOwnership
+HeterogeneousSharing
+LucasTree
+MultiAssetGEI
+PathUniquenessN
+SaverOptimalityAll
+VariableWeightUnique

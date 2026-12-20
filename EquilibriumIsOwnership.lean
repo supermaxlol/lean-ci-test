@@ -400,16 +400,14 @@ theorem witness_equilibrium_is_ownership :
           * x' s
         ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
           * (1 / 2 * (![2, 4] : Fin 2 → ℝ) s) := by
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hbud ⊢
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
       fin_cases i <;> norm_num at hbud ⊢ <;> linarith
     have h := HomotheticOwnership.share_optimal _ _ x' Real.log (fun y => 1 / y)
       (fun v => 1 / v) (1 / 2) (fun s => (hπ s).le) hY (by norm_num)
       (fun a b ha hb => HomotheticOwnership.log_supergradient a b ha hb)
       (fun y hy => hhom (1 / 2) y (by norm_num) hy) (hh (1 / 2) (by norm_num))
       hx' hbud'
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at h ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
     fin_cases i <;> norm_num at h ⊢ <;> linarith
   exact ⟨hπ, hY, hp, hx, hsum, hm, hsg, hhom, hh, hopt,
     equilibrium_is_ownership _ _ _ Real.log (fun y => 1 / y) (fun v => 1 / v) _
@@ -463,15 +461,13 @@ theorem equilibrium_is_ownership_NEGATIVE :
           * x' s
         ≤ ∑ s, (![1 / 2, 1 / 2] : Fin 2 → ℝ) s * (1 / (![2, 4] : Fin 2 → ℝ) s)
           * (1 * (![2, 4] : Fin 2 → ℝ) s) := by
-      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.head_cons] at hbud ⊢
+      simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
       fin_cases i <;> norm_num at hbud ⊢ <;> linarith
     have h := HomotheticOwnership.share_optimal _ _ x' Real.log (fun y => 1 / y)
       (fun v => 1 / v) 1 (fun s => (hπ s).le) hY one_pos
       (fun a b ha hb => HomotheticOwnership.log_supergradient a b ha hb)
       (fun y hy => hhom 1 y one_pos hy) (hh 1 one_pos) hx' hbud'
-    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons] at h ⊢
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h ⊢
     fin_cases i <;> norm_num at h ⊢ <;> linarith
   · rintro ⟨w, _, hw1, hw⟩
     have h0 := hw 0 0

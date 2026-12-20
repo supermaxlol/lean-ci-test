@@ -406,6 +406,271 @@ theorem unique_three_period (g σ c γ : ℝ) (b x0 : H → ℝ) (x x' : ℕ →
     have e : |1 / γ - 1| * ((3:ℕ):ℝ) * ((2:ℝ) ^ 3 - 1) = 21 * |1 / γ - 1| := by push_cast; ring
     rw [e]; linarith)
 
+/-- Non-vacuity witness for `unique_N_band` at horizon `N = 2`: two
+households with patience factors `1` and `2`, `γ = 11 / 10` (so
+`|1 / γ - 1| * 2 * (2 ^ 2 - 1) = 6 / 11 < 1`), `g = 1`, `σ = 2`,
+`c = 6 / 7` (so `amp = 0` and `g σ c = 12 / 7`), starting distribution
+`(1 / 2048, 1 / 3072)` and the explicit equilibrium with returns
+`(2048, 1)` and date-`1` distribution `(6 / 7, 6 / 7)`: at date `0` the
+saving rates are `(1 / 2, 3 / 4)`, so aggregate saving is `1 / 2048`; at
+date `1` they are `(1 / 2, 2 / 3)`, so aggregate saving is `1`. Every
+hypothesis is checked, this equilibrium is verified, and the headline is
+applied against an arbitrary second equilibrium with positive returns. -/
+theorem witness_unique_N_band :
+    IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2] ![1 / 2048, 1 / 3072] 2
+      (fun t => if t = 0 then ![1 / 2048, 1 / 3072] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 2048 else 1) ∧
+    (∀ j < 2, 0 < (fun t => if t = 0 then (2048 : ℝ) else 1) j) ∧
+    (∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h) ∧
+    (∀ h : Fin 2, (0 : ℝ) ≤ (![1 / 2048, 1 / 3072] : Fin 2 → ℝ) h) ∧
+    (0 ≤ (1 : ℝ)) ∧ (0 ≤ amp 1 2) ∧ (0 ≤ 1 * 2 * (6 / 7 : ℝ)) ∧
+    (0 < (11 / 10 : ℝ)) ∧
+    |1 / (11 / 10 : ℝ) - 1| * ((2 : ℕ) : ℝ) * ((2 : ℝ) ^ 2 - 1) < 1 ∧
+    ∀ (x' : ℕ → Fin 2 → ℝ) (Q' : ℕ → ℝ),
+      IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2] ![1 / 2048, 1 / 3072] 2 x' Q' →
+      (∀ j < 2, 0 < Q' j) →
+      (∀ t < 2, Q' t = (fun t => if t = 0 then (2048 : ℝ) else 1) t) ∧
+      ∀ t ≤ 2, x' t = (fun t => if t = 0 then ![1 / 2048, 1 / 3072]
+        else fun _ => (6 / 7 : ℝ)) t := by
+  have hex : ex (11 / 10 : ℝ) = -1 / 11 := by norm_num [ex]
+  have h2048 : (2048 : ℝ) ^ (-1 / 11 : ℝ) = 1 / 2 := by
+    rw [show (2048 : ℝ) = (2 : ℝ) ^ (11 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((11 : ℕ) : ℝ) * (-1 / 11) = -1 by norm_num, Real.rpow_neg_one]
+    norm_num
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav0 : savN (11 / 10) ![1, 2] 2
+      (fun t => if t = 0 then (2048 : ℝ) else 1) 0 = ![1 / 2, 3 / 4] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+          ex (11 / 10) *
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) /
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+            ex (11 / 10) *
+            (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+              ex (11 / 10) * (1 + 0))) = ![1 / 2, 3 / 4] 0
+      norm_num [hex, h2048]
+    · show (2 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+          ex (11 / 10) *
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) /
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+            ex (11 / 10) *
+            (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+              ex (11 / 10) * (1 + 0))) = ![1 / 2, 3 / 4] 1
+      norm_num [hex, h2048]
+  have hsav1 : savN (11 / 10) ![1, 2] 2
+      (fun t => if t = 0 then (2048 : ℝ) else 1) 1 = ![1 / 2, 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+          ex (11 / 10) * (1 + 0) /
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) = ![1 / 2, 2 / 3] 0
+      norm_num [hex]
+    · show (2 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+          ex (11 / 10) * (1 + 0) /
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) = ![1 / 2, 2 / 3] 1
+      norm_num [hex]
+  have hE : IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2] ![1 / 2048, 1 / 3072] 2
+      (fun t => if t = 0 then ![1 / 2048, 1 / 3072] else fun _ => 6 / 7)
+      (fun t => if t = 0 then 2048 else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![1 / 2048, 1 / 3072]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (2048 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2
+            (fun t => if t = 0 then (2048 : ℝ) else 1) 0)
+            ![1 / 2048, 1 / 3072]
+        rw [hsav0]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![1 / 2048, 1 / 3072]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2
+            (fun t => if t = 0 then (2048 : ℝ) else 1) 1) (fun _ => 6 / 7)
+        rw [hsav1]
+        norm_num [B, Fin.sum_univ_two]
+  have hQ : ∀ j < 2, 0 < (fun t => if t = 0 then (2048 : ℝ) else 1) j :=
+    fun j hj => by interval_cases j <;> norm_num
+  have hb : ∀ h : Fin 2, 0 ≤ ![(1 : ℝ), 2] h :=
+    fun h => by fin_cases h <;> norm_num
+  have hx0 : ∀ h : Fin 2, (0 : ℝ) ≤ (![1 / 2048, 1 / 3072] : Fin 2 → ℝ) h :=
+    fun h => by fin_cases h <;> norm_num
+  refine ⟨hE, hQ, hb, hx0, by norm_num, by norm_num [amp], by norm_num,
+    by norm_num, by norm_num, fun x' Q' hE' hQ' => ?_⟩
+  exact unique_N_band 1 2 (6 / 7) (11 / 10) ![1, 2] ![1 / 2048, 1 / 3072] 2
+    _ x' _ Q' hE hE' hQ hQ' hb hx0 (by norm_num) (by norm_num [amp])
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- NEGATIVE for `unique_N_band`, dropping the named hypothesis
+`hx0 : ∀ h, 0 ≤ x0 h`. The same economy as the witness at horizon `2`, but
+with the signed starting distribution `(37611 / 3584, -10745 / 1536)`,
+satisfies every other hypothesis, including the band, and has two
+equilibria with positive returns and the same distribution path: returns
+`(1, 1)`, where date-`0` saving rates are `(2 / 3, 6 / 7)` and aggregate
+saving is `1`, and returns `(2048, 1)`, where they are `(1 / 2, 3 / 4)` and
+aggregate saving is `1 / 2048`. So uniqueness of the returns fails without
+nonnegative starting holdings. -/
+theorem unique_N_band_NEGATIVE :
+    IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2] ![37611 / 3584, -10745 / 1536] 2
+      (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+        else fun _ => 6 / 7) (fun _ => 1) ∧
+    IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2] ![37611 / 3584, -10745 / 1536] 2
+      (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+        else fun _ => 6 / 7) (fun t => if t = 0 then 2048 else 1) ∧
+    (∀ j < 2, 0 < (fun _ => (1 : ℝ)) j) ∧
+    (∀ j < 2, 0 < (fun t => if t = 0 then (2048 : ℝ) else 1) j) ∧
+    (∀ h : Fin 2, 0 ≤ ![1, 2] h) ∧
+    ¬ (∀ h : Fin 2, 0 ≤ ![37611 / 3584, -10745 / 1536] h) ∧
+    (0 ≤ (1 : ℝ)) ∧ (0 ≤ amp 1 2) ∧ (0 ≤ 1 * 2 * (6 / 7 : ℝ)) ∧
+    (0 < (11 / 10 : ℝ)) ∧
+    |1 / (11 / 10 : ℝ) - 1| * ((2 : ℕ) : ℝ) * ((2 : ℝ) ^ 2 - 1) < 1 ∧
+    ¬ ((∀ t < 2, (fun t => if t = 0 then (2048 : ℝ) else 1) t =
+        (fun _ => (1 : ℝ)) t) ∧
+      ∀ t ≤ 2, (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+          else fun _ => (6 / 7 : ℝ)) t =
+        (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+          else fun _ => (6 / 7 : ℝ)) t) := by
+  have hex : ex (11 / 10 : ℝ) = -1 / 11 := by norm_num [ex]
+  have h2048 : (2048 : ℝ) ^ (-1 / 11 : ℝ) = 1 / 2 := by
+    rw [show (2048 : ℝ) = (2 : ℝ) ^ (11 : ℕ) by norm_num,
+      ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num),
+      show ((11 : ℕ) : ℝ) * (-1 / 11) = -1 by norm_num, Real.rpow_neg_one]
+    norm_num
+  have hT : ∀ s y : Fin 2 → ℝ, T 1 2 (6 / 7) s y = fun _ => 6 / 7 :=
+    fun s y => funext fun h => by norm_num [T, amp]
+  have hsav0a : savN (11 / 10) ![1, 2] 2 (fun _ => (1 : ℝ)) 0 =
+      ![2 / 3, 6 / 7] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ => (1 : ℝ)) 0 ^ ex (11 / 10) *
+          (1 + 1 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0)) /
+          (1 + 1 * (fun _ => (1 : ℝ)) 0 ^ ex (11 / 10) *
+            (1 + 1 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0))) =
+        ![2 / 3, 6 / 7] 0
+      norm_num [hex]
+    · show (2 : ℝ) * (fun _ => (1 : ℝ)) 0 ^ ex (11 / 10) *
+          (1 + 2 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0)) /
+          (1 + 2 * (fun _ => (1 : ℝ)) 0 ^ ex (11 / 10) *
+            (1 + 2 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0))) =
+        ![2 / 3, 6 / 7] 1
+      norm_num [hex]
+  have hsav0b : savN (11 / 10) ![1, 2] 2
+      (fun t => if t = 0 then (2048 : ℝ) else 1) 0 = ![1 / 2, 3 / 4] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+          ex (11 / 10) *
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) /
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+            ex (11 / 10) *
+            (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+              ex (11 / 10) * (1 + 0))) = ![1 / 2, 3 / 4] 0
+      norm_num [hex, h2048]
+    · show (2 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+          ex (11 / 10) *
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) /
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 0 ^
+            ex (11 / 10) *
+            (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+              ex (11 / 10) * (1 + 0))) = ![1 / 2, 3 / 4] 1
+      norm_num [hex, h2048]
+  have hsav1a : savN (11 / 10) ![1, 2] 2 (fun _ => (1 : ℝ)) 1 =
+      ![1 / 2, 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0) /
+          (1 + 1 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0)) =
+        ![1 / 2, 2 / 3] 0
+      norm_num [hex]
+    · show (2 : ℝ) * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0) /
+          (1 + 2 * (fun _ => (1 : ℝ)) 1 ^ ex (11 / 10) * (1 + 0)) =
+        ![1 / 2, 2 / 3] 1
+      norm_num [hex]
+  have hsav1b : savN (11 / 10) ![1, 2] 2
+      (fun t => if t = 0 then (2048 : ℝ) else 1) 1 = ![1 / 2, 2 / 3] := by
+    funext h
+    fin_cases h
+    · show (1 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+          ex (11 / 10) * (1 + 0) /
+          (1 + 1 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) = ![1 / 2, 2 / 3] 0
+      norm_num [hex]
+    · show (2 : ℝ) * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+          ex (11 / 10) * (1 + 0) /
+          (1 + 2 * (fun t => if t = 0 then (2048 : ℝ) else 1) 1 ^
+            ex (11 / 10) * (1 + 0)) = ![1 / 2, 2 / 3] 1
+      norm_num [hex]
+  have hE : IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2]
+      ![37611 / 3584, -10745 / 1536] 2
+      (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+        else fun _ => 6 / 7) (fun _ => 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![37611 / 3584, -10745 / 1536]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2 (fun _ => (1 : ℝ)) 0)
+            ![37611 / 3584, -10745 / 1536]
+        rw [hsav0a]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![37611 / 3584, -10745 / 1536]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2 (fun _ => (1 : ℝ)) 1)
+            (fun _ => 6 / 7)
+        rw [hsav1a]
+        norm_num [B, Fin.sum_univ_two]
+  have hE' : IsEqN 1 2 (6 / 7) (11 / 10) ![1, 2]
+      ![37611 / 3584, -10745 / 1536] 2
+      (fun t => if t = 0 then ![37611 / 3584, -10745 / 1536]
+        else fun _ => 6 / 7) (fun t => if t = 0 then 2048 else 1) := by
+    refine ⟨rfl, fun t ht => ?_⟩
+    interval_cases t
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 0 + 1 = 0 then ![37611 / 3584, -10745 / 1536]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (2048 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2
+            (fun t => if t = 0 then (2048 : ℝ) else 1) 0)
+            ![37611 / 3584, -10745 / 1536]
+        rw [hsav0b]
+        norm_num [B, Fin.sum_univ_two]
+    · refine ⟨?_, ?_⟩
+      · rw [hT]
+        show (if 1 + 1 = 0 then ![37611 / 3584, -10745 / 1536]
+            else fun _ => (6 / 7 : ℝ)) = fun _ => 6 / 7
+        rw [ite_eq_right (by norm_num)]
+      · show (1 : ℝ) = 1 / B (savN (11 / 10) ![1, 2] 2
+            (fun t => if t = 0 then (2048 : ℝ) else 1) 1) (fun _ => 6 / 7)
+        rw [hsav1b]
+        norm_num [B, Fin.sum_univ_two]
+  refine ⟨hE, hE', fun j _ => by norm_num,
+    fun j hj => by interval_cases j <;> norm_num,
+    fun h => by fin_cases h <;> norm_num,
+    fun h => by have h1 := h 1; norm_num at h1, by norm_num,
+    by norm_num [amp], by norm_num, by norm_num, by norm_num,
+    fun h => ?_⟩
+  have h0 := h.1 0 (by norm_num)
+  norm_num at h0
+
 end PathUniquenessN
 
 #print axioms PathUniquenessN.F_ratio
@@ -419,3 +684,5 @@ end PathUniquenessN
 #print axioms PathUniquenessN.unique_N
 #print axioms PathUniquenessN.unique_N_band
 #print axioms PathUniquenessN.unique_three_period
+#print axioms PathUniquenessN.witness_unique_N_band
+#print axioms PathUniquenessN.unique_N_band_NEGATIVE

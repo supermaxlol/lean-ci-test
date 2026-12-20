@@ -387,7 +387,7 @@ to `0`, while `saverValue (1/2) 1 1 = -4 * Real.log 2 < 0`, so the
 conclusion fails. -/
 theorem rule_optimal_all_NEGATIVE :
     (0 : ℝ) < 1 / 2 ∧ (1 / 2 : ℝ) < 1 ∧ (0 : ℝ) < 1 ∧
-    (∀ (t : ℕ), 0 < (1 : ℝ)) ∧
+    (∀ (_t : ℕ), 0 < (1 : ℝ)) ∧
     ¬ (∀ (t : ℕ), (1 : ℝ) < 1 - (t : ℝ)) ∧
     (∀ (t : ℕ), 1 - ((t + 1 : ℕ) : ℝ) = 1 * (1 - (t : ℝ) - 1)) ∧
     Tendsto (fun T : ℕ => ∑ t ∈ Finset.range T,

@@ -194,6 +194,123 @@ theorem ownership_fails_heterogeneous (π q Y : S → ℝ) (u₁ u₂ : ℝ → 
   · exact absurd (Real.log_injOn_pos (Set.mem_Ioi.2 (hY s)) (Set.mem_Ioi.2 (hY t))
       (by linarith)) hst
 
+/-- Witness for `ownership_fails_heterogeneous`: both households have log
+utility (exponents `a = b = -1`), probabilities `1/2, 1/2`, prices
+`![1/4, 1/8]`, output `2, 4`, shares `w₁ = w₂ = 1/2`. Optimality is proved
+from the log supergradient inequality, then the headline is applied. -/
+theorem witness_ownership_fails_heterogeneous :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 / 2 ∧
+    (∀ y : ℝ, 0 < y → HasDerivAt Real.log (y ^ (-1 : ℝ)) y) ∧
+    (∀ y : ℝ, 0 < y → HasDerivAt Real.log (y ^ (-1 : ℝ)) y) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r)) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r)) ∧
+    (![2, 4] : Fin 2 → ℝ) 0 ≠ (![2, 4] : Fin 2 → ℝ) 1 ∧
+    (-1 : ℝ) = -1 := by
+  have hπ : ∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hq : ∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hY : ∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s := by
+    intro s; fin_cases s <;> norm_num
+  have hu : ∀ y : ℝ, 0 < y → HasDerivAt Real.log (y ^ (-1 : ℝ)) y := by
+    intro y hy
+    rw [Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hy.ne'
+  have hlog : ∀ a b : ℝ, 0 < a → 0 < b →
+      Real.log a ≤ Real.log b + 1 / b * (a - b) := by
+    intro a b ha hb
+    have h1 := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    rw [Real.log_div ha.ne' hb.ne'] at h1
+    have e : 1 / b * (a - b) = a / b - 1 := by field_simp
+    linarith
+  have hopt : ∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) := by
+    intro x' hx' hbud
+    have g0 := hlog (x' 0) 1 (hx' 0) one_pos
+    have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
+    norm_num at hbud g0 g1 ⊢
+    linarith
+  have hst : (![2, 4] : Fin 2 → ℝ) 0 ≠ (![2, 4] : Fin 2 → ℝ) 1 := by norm_num
+  exact ⟨hπ, hq, hY, by norm_num, by norm_num, hu, hu, hopt, hopt, hst,
+    ownership_fails_heterogeneous _ _ _ Real.log Real.log (-1) (-1) (1 / 2) (1 / 2)
+      hπ hq hY (by norm_num) (by norm_num) hu hu hopt hopt 0 1 hst⟩
+
+/-- NEGATIVE for `ownership_fails_heterogeneous`, dropping the named
+hypothesis `hopt₂` (the second household optimally holds a pure share).
+Same probabilities, prices and output; the first household has log utility
+(exponent `-1`) and optimally holds the half share, but the second has
+felicity `-(1 / c)` (exponent `-2`), for which the bundle `![6/5, 8/5]` of
+the same cost is strictly better than the half share. Every other
+hypothesis holds, but the exponents differ. -/
+theorem ownership_fails_heterogeneous_NEGATIVE :
+    (∀ s, 0 < (![1 / 2, 1 / 2] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![1 / 4, 1 / 8] : Fin 2 → ℝ) s) ∧
+    (∀ s, 0 < (![2, 4] : Fin 2 → ℝ) s) ∧
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) < 1 / 2 ∧
+    (∀ y : ℝ, 0 < y → HasDerivAt Real.log (y ^ (-1 : ℝ)) y) ∧
+    (∀ y : ℝ, 0 < y → HasDerivAt (fun c => -(1 / c)) (y ^ (-2 : ℝ)) y) ∧
+    (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * Real.log (x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * Real.log (1 / 2 * (![2, 4] : Fin 2 → ℝ) r)) ∧
+    ¬ (∀ x' : Fin 2 → ℝ, (∀ r, 0 < x' r) →
+      ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * x' r
+        ≤ ∑ r, (![1 / 4, 1 / 8] : Fin 2 → ℝ) r * (1 / 2 * (![2, 4] : Fin 2 → ℝ) r) →
+      ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r * -(1 / x' r)
+        ≤ ∑ r, (![1 / 2, 1 / 2] : Fin 2 → ℝ) r
+          * -(1 / (1 / 2 * (![2, 4] : Fin 2 → ℝ) r))) ∧
+    (![2, 4] : Fin 2 → ℝ) 0 ≠ (![2, 4] : Fin 2 → ℝ) 1 ∧
+    ¬ (-1 : ℝ) = -2 := by
+  have hlog : ∀ a b : ℝ, 0 < a → 0 < b →
+      Real.log a ≤ Real.log b + 1 / b * (a - b) := by
+    intro a b ha hb
+    have h1 := Real.log_le_sub_one_of_pos (div_pos ha hb)
+    rw [Real.log_div ha.ne' hb.ne'] at h1
+    have e : 1 / b * (a - b) = a / b - 1 := by field_simp
+    linarith
+  refine ⟨fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num,
+    fun s => by fin_cases s <;> norm_num, by norm_num, by norm_num, ?_, ?_, ?_,
+    ?_, by norm_num, by norm_num⟩
+  · intro y hy
+    rw [Real.rpow_neg_one]
+    exact Real.hasDerivAt_log hy.ne'
+  · intro y hy
+    have h := (hasDerivAt_inv hy.ne').neg
+    simp only [one_div, neg_neg] at h ⊢
+    rw [Real.rpow_neg hy.le, Real.rpow_two]
+    exact h
+  · intro x' hx' hbud
+    have g0 := hlog (x' 0) 1 (hx' 0) one_pos
+    have g1 := hlog (x' 1) 2 (hx' 1) (by norm_num)
+    simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hbud ⊢
+    norm_num at hbud g0 g1 ⊢
+    linarith
+  · intro hopt
+    have h := hopt ![6 / 5, 8 / 5] (by intro r; fin_cases r <;> norm_num)
+      (by norm_num [Fin.sum_univ_two])
+    norm_num [Fin.sum_univ_two] at h
+
 end HeterogeneousSharing
 
 end
@@ -203,3 +320,5 @@ end
 #print axioms HeterogeneousSharing.linear_rule
 #print axioms HeterogeneousSharing.side_payments_cancel
 #print axioms HeterogeneousSharing.ownership_fails_heterogeneous
+#print axioms HeterogeneousSharing.witness_ownership_fails_heterogeneous
+#print axioms HeterogeneousSharing.ownership_fails_heterogeneous_NEGATIVE

@@ -641,6 +641,109 @@ theorem debreu_variable_unique (P : Set (S → ℝ)) (ε κ cmin cmax : ℝ) (h�
     rw [hup]
     linarith
 
+/-- Non-vacuity witness for `debreu_variable_unique`. The open cap of unit
+prices with both coordinates above `1 / 2`, which is rich by `rich_open`;
+`ε = 1 / 2`, `κ = 1 / 8`, `cmin = cmax = 1`, constant weight `w = 1`,
+`k = 0`. Every hypothesis holds and the headline is applied. Composition
+with earlier stages is OPEN: this module imports only Mathlib and
+reproduces stages 330/334 internally; inside the module
+`debreu_variable_unique` uses `variable_afriat`, `continuum_afriat` and
+`key_upper`, and the witness uses `rich_open` for richness. -/
+theorem debreu_variable_unique_witness :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)).Nonempty ∧
+    (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), 1 ≤ (fun _ => (1 : ℝ)) q ∧ (fun _ => (1 : ℝ)) q ≤ 1) ∧
+    (∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+    (∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)), ∀ z : Fin 2 → ℝ, dot p z = 0 →
+      ∃ t0 > 0, ∀ t, 0 < t → t < t0 →
+        arc p z t ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+          Set (Fin 2 → ℝ))) ∧
+    ∃ u : (Fin 2 → ℝ) → ℝ, Continuous u ∧ ConcaveOn ℝ Set.univ u ∧
+      (∀ y z : Fin 2 → ℝ, (∀ s, y s ≤ z s) → (∃ s, y s < z s) → u y < u z) ∧
+      ∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+          Set (Fin 2 → ℝ)),
+        dot p (dx (fun _ => 1) 0 p) = 0 ∧
+        (∀ y, dot p y ≤ 0 → u y ≤ u (dx (fun _ => 1) 0 p)) ∧
+        ∀ y, dot p y ≤ 0 → y ≠ dx (fun _ => 1) 0 p → u y < u (dx (fun _ => 1) 0 p) := by
+  have hP : ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1 := fun q hq => hq.1
+  have hpos : ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s := fun q hq s => (hq.2 s).le
+  have hne : ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)).Nonempty :=
+    ⟨![3 / 5, 4 / 5], by norm_num [Fin.sum_univ_two],
+      fun s => by fin_cases s <;> norm_num⟩
+  have hw : ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), 1 ≤ (fun _ => (1 : ℝ)) q ∧ (fun _ => (1 : ℝ)) q ≤ 1 :=
+    fun q _ => ⟨le_rfl, le_rfl⟩
+  have hvar : ∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ((fun _ => (1 : ℝ)) p - (fun _ => (1 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (1 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2 := by
+    intro p _ q _
+    have h : (0 : ℝ) ≤ ∑ s, (p s - q s) ^ 2 :=
+      Finset.sum_nonneg fun s _ => sq_nonneg _
+    nlinarith
+  have hrich : ∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)), ∀ z : Fin 2 → ℝ, dot p z = 0 →
+      ∃ t0 > 0, ∀ t, 0 < t → t < t0 →
+        arc p z t ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+          Set (Fin 2 → ℝ)) :=
+    fun p hp z hz => rich_open (1 / 2) p hp.1 hp.2 z hz
+  exact ⟨by norm_num, by norm_num, by norm_num, by norm_num, hP, hpos, hne, hw, hvar,
+    hrich,
+    debreu_variable_unique _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (fun _ => 1) 0 hP hpos hne hw hvar hrich⟩
+
+/-- NEGATIVE for `variable_afriat`, dropping the named weight-bound
+hypothesis `hw`. Same open cap and constants, but `w = 0`: relative
+variation still holds, yet the Afriat conclusion fails, because its
+multiplier bound requires `min (1/2) (1/1) ≤ 1 / w q = 0` at prices in
+the cap. So the weight bound cannot be dropped from `variable_afriat`;
+whether uniqueness itself survives without `hw` is OPEN here. -/
+theorem variable_afriat_NEGATIVE :
+    (0 : ℝ) < 1 / 2 ∧ (0 : ℝ) ≤ 1 / 8 ∧ 4 * (1 / 8 : ℝ) ≤ 1 / 2 ∧ (0 : ℝ) < 1 ∧
+    (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∑ s, q s ^ 2 = 1) ∧
+    (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), ∀ s, 1 / 2 ≤ q s) ∧
+    ¬ (∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)), 1 ≤ (fun _ => (0 : ℝ)) q ∧ (fun _ => (0 : ℝ)) q ≤ 1) ∧
+    (∀ p ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ∀ q ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)),
+      ((fun _ => (0 : ℝ)) p - (fun _ => (0 : ℝ)) q) ^ 2 ≤
+        (1 / 8 * (fun _ => (0 : ℝ)) q) ^ 2 * ∑ s, (p s - q s) ^ 2) ∧
+    ¬ Afriat ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+        Set (Fin 2 → ℝ)) (fun q => -q 0) (fun q => 1 / (fun _ => (0 : ℝ)) q)
+        (dx (fun _ => (0 : ℝ)) 0) (min (1 / 2) (1 / 1)) (1 / 1) := by
+  have hm0 : ![3 / 5, 4 / 5] ∈ ({q : Fin 2 → ℝ | ∑ s, q s ^ 2 = 1 ∧ ∀ s, 1 / 2 < q s} :
+      Set (Fin 2 → ℝ)) :=
+    ⟨by norm_num [Fin.sum_univ_two], fun s => by fin_cases s <;> norm_num⟩
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num,
+    fun q hq => hq.1, fun q hq s => (hq.2 s).le, ?_, fun p _ q _ => by simp, ?_⟩
+  · intro h
+    have h1 := (h _ hm0).1
+    norm_num at h1
+  · intro hA
+    have h1 := (hA.1 _ hm0).1
+    norm_num at h1
+
 end VariableWeightUnique
 
 end
@@ -672,3 +775,5 @@ end
 #print axioms VariableWeightUnique.arc_unit
 #print axioms VariableWeightUnique.rich_open
 #print axioms VariableWeightUnique.debreu_variable_unique
+#print axioms VariableWeightUnique.debreu_variable_unique_witness
+#print axioms VariableWeightUnique.variable_afriat_NEGATIVE

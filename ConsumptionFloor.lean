@@ -1457,6 +1457,118 @@ theorem example_two_period :
     (fun _ _ => 1) (fun _ _ => 1) (fun _ _ => one_pos) (fun _ _ => one_pos)
   exact ⟨q, θ, hq 0 0 (by decide), fun n j => (hclr n).1 j, hopt⟩
 
+/-- Non-vacuity witness for `equilibrium_exists`: the concrete economy
+of `example_two_period` (root `0` with children `1, 2`, one asset
+traded only at the root paying `![0, 1, 2]`, two households with
+`γ = ![2, 2]`, unit weights and unit endowments), with every hypothesis
+checked and the headline applied in its full form. -/
+theorem witness_equilibrium_exists :
+    (∀ n m : Fin 3, exPar n = some m → exRank m < exRank n) ∧
+    (∀ n : Fin 3, exRank n < 2) ∧
+    (∀ (k : Fin 1) (n : Fin 3), 0 ≤ exD k n) ∧
+    (0 ≤ (1 : ℝ)) ∧
+    (∀ (m : Fin 3) (v : Fin 1 → ℝ) (b : ℝ), 0 ≤ b →
+      (∀ j : Fin 1, exTr m j = false → v j = 0) →
+      (∀ n : Fin 3, exPar n = some m →
+        |∑ j : Fin 1, v j * exD j n| ≤ b) →
+      ∀ j : Fin 1, |v j| ≤ 1 * b) ∧
+    (∀ i : Fin 2, 1 < (![2, 2] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (n : Fin 3),
+      0 < (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i n) ∧
+    (∀ (i : Fin 2) (n : Fin 3),
+      0 < (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i n) ∧
+    ∃ q : Fin 3 → Fin 1 → ℝ,
+      (∀ (n : Fin 3) (j : Fin 1), exTr n j = true → 0 < q n j) ∧
+      ∃ θ : Fin 2 → Fin 3 → Fin 1 → ℝ,
+        (∀ (i : Fin 2) (n : Fin 3) (j : Fin 1),
+          exTr n j = false → θ i n j = 0) ∧
+        (∀ (i : Fin 2) (n : Fin 3),
+          0 < cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i) (θ i) n) ∧
+        (∀ (i : Fin 2) (θ' : Fin 3 → Fin 1 → ℝ),
+          (∀ (n : Fin 3) (j : Fin 1), exTr n j = false → θ' n j = 0) →
+          (∀ n : Fin 3, 0 < cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i) θ' n) →
+          U ((![2, 2] : Fin 2 → ℝ) i)
+              ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i)
+              (cons exPar exD q
+                ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i) θ') ≤
+            U ((![2, 2] : Fin 2 → ℝ) i)
+              ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i)
+              (cons exPar exD q
+                ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i) (θ i))) ∧
+        ∀ n : Fin 3, (∀ j : Fin 1, Zθ θ n j = 0) ∧
+          (∑ i : Fin 2, cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i) (θ i) n) =
+            ∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i n := by
+  refine ⟨ex_hrank, ex_hR, ex_hd, by norm_num, ex_hinv,
+    fun i => by fin_cases i <;> norm_num,
+    fun _ _ => by norm_num, fun _ _ => by norm_num, ?_⟩
+  exact equilibrium_exists (I := Fin 2) exPar exRank ex_hrank 2 ex_hR
+    exD ex_hd exTr 1 (by norm_num) ex_hinv (![2, 2] : Fin 2 → ℝ)
+    (fun i => by fin_cases i <;> norm_num)
+    (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ))
+    (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ))
+    (fun _ _ => by norm_num) (fun _ _ => by norm_num)
+
+/-- NEGATIVE for `equilibrium_exists`, dropping the named hypothesis
+`he : ∀ i n, 0 < e i n`. The same economy with zero endowments
+satisfies every other hypothesis, but no equilibrium exists:
+consumption is positive for both households at the root, so it cannot
+clear against zero aggregate endowment there. -/
+theorem equilibrium_exists_NEGATIVE :
+    (∀ n m : Fin 3, exPar n = some m → exRank m < exRank n) ∧
+    (∀ n : Fin 3, exRank n < 2) ∧
+    (∀ (k : Fin 1) (n : Fin 3), 0 ≤ exD k n) ∧
+    (0 ≤ (1 : ℝ)) ∧
+    (∀ (m : Fin 3) (v : Fin 1 → ℝ) (b : ℝ), 0 ≤ b →
+      (∀ j : Fin 1, exTr m j = false → v j = 0) →
+      (∀ n : Fin 3, exPar n = some m →
+        |∑ j : Fin 1, v j * exD j n| ≤ b) →
+      ∀ j : Fin 1, |v j| ≤ 1 * b) ∧
+    (∀ i : Fin 2, 1 < (![2, 2] : Fin 2 → ℝ) i) ∧
+    (∀ (i : Fin 2) (n : Fin 3),
+      0 < (fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i n) ∧
+    ¬ (∀ (i : Fin 2) (n : Fin 3),
+      0 < (fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i n) ∧
+    ¬ ∃ q : Fin 3 → Fin 1 → ℝ,
+      (∀ (n : Fin 3) (j : Fin 1), exTr n j = true → 0 < q n j) ∧
+      ∃ θ : Fin 2 → Fin 3 → Fin 1 → ℝ,
+        (∀ (i : Fin 2) (n : Fin 3) (j : Fin 1),
+          exTr n j = false → θ i n j = 0) ∧
+        (∀ (i : Fin 2) (n : Fin 3),
+          0 < cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) (θ i) n) ∧
+        (∀ (i : Fin 2) (θ' : Fin 3 → Fin 1 → ℝ),
+          (∀ (n : Fin 3) (j : Fin 1), exTr n j = false → θ' n j = 0) →
+          (∀ n : Fin 3, 0 < cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) θ' n) →
+          U ((![2, 2] : Fin 2 → ℝ) i)
+              ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i)
+              (cons exPar exD q
+                ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) θ') ≤
+            U ((![2, 2] : Fin 2 → ℝ) i)
+              ((fun (_ : Fin 2) (_ : Fin 3) => (1 : ℝ)) i)
+              (cons exPar exD q
+                ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) (θ i))) ∧
+        ∀ n : Fin 3, (∀ j : Fin 1, Zθ θ n j = 0) ∧
+          (∑ i : Fin 2, cons exPar exD q
+            ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) (θ i) n) =
+            ∑ i : Fin 2, (fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i n := by
+  refine ⟨ex_hrank, ex_hR, ex_hd, by norm_num, ex_hinv,
+    fun i => by fin_cases i <;> norm_num,
+    fun _ _ => by norm_num, ?_, ?_⟩
+  · intro h
+    have h00 := h 0 0
+    norm_num at h00
+  · rintro ⟨q, -, θ, -, hpos, -, hclr⟩
+    have hsum : 0 < ∑ i : Fin 2, cons exPar exD q
+        ((fun (_ : Fin 2) (_ : Fin 3) => (0 : ℝ)) i) (θ i) 0 :=
+      Finset.sum_pos (fun i _ => hpos i 0) Finset.univ_nonempty
+    have h0 := (hclr 0).2
+    norm_num [Fin.sum_univ_two] at h0 hsum
+    linarith
+
 end ConsumptionFloor
 
 #print axioms ConsumptionFloor.floor
@@ -1499,3 +1611,5 @@ end ConsumptionFloor
 #print axioms ConsumptionFloor.traded_pos
 #print axioms ConsumptionFloor.equilibrium_exists
 #print axioms ConsumptionFloor.example_two_period
+#print axioms ConsumptionFloor.witness_equilibrium_exists
+#print axioms ConsumptionFloor.equilibrium_exists_NEGATIVE
